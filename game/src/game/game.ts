@@ -1418,7 +1418,7 @@ export class Game {
       F.bob.position.y = by;
     } else if (F.state === 'nibble') {
       F.bob.position.y = F.target.y - (F.t > 0.5 ? 0.04 : 0); if (F.t > 0.5 && F.t - dt <= 0.5) this.sfx.play('pop');
-      if (F.t <= 0) { F.nibbles--; if (F.nibbles <= 0) { F.state = 'bite'; F.t = 0.85; F.bob.position.y = F.target.y - 0.14; this.sfx.play('splash'); this.ui.setHint('Ça mord ! ESPACE !'); this.player.setMood('surprised', 0.9); } else F.t = 0.6 + Math.random() * 0.8; }
+      if (F.t <= 0) { F.nibbles--; if (F.nibbles <= 0) { F.state = 'bite'; F.t = 1.5; /* fenêtre de réaction quand ça mord (était 0,85 s) */ F.bob.position.y = F.target.y - 0.14; this.sfx.play('splash'); this.ui.setHint('Ça mord ! ESPACE !'); this.player.setMood('surprised', 0.9); } else F.t = 0.6 + Math.random() * 0.8; }
     } else if (F.state === 'bite') { if (F.t <= 0) { F.state = 'gone'; F.bob.position.y = by; sh.target = undefined; this.ui.setHint('Raté… Espace pour ramener.'); } }
     else F.bob.position.y = by;
   }

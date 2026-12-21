@@ -36,6 +36,9 @@ Fichiers : `game/src/world/interior.ts` (museumInterior), `game/src/game/game.ts
 6. **Terrariums** : barre haute/basse du fond à 0,035 (au lieu de 0,022, collée à la vitre).
 Vérifié dans le HTML TEST (Playwright) : captures de l'étage, des statues, du jardin, des insectes ; don d'une sardine/bar → l'objet apparaît sans ressortir ; montée/descente de l'escalier au clavier ; aucune erreur JS.
 Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
+## 21/12 — Pêche : plus de temps pour réagir quand ça mord
+- `game/src/game/game.ts` (état `bite` de la pêche) : la fenêtre pour appuyer sur Espace passe de 0,85 s à 1,5 s. Les bots testeurs la jugeaient trop courte.
+- HTML reconstruits depuis `game/`. Pas testé à la main.
 ## 21/12 (~5 h 30) — bugs de l'aéroport et des voyages (branche claude/project-thread-rfcj1j)
 Testé dans le jeu (Playwright, HTML TEST reconstruit) avant et après : entrée par la porte, carte des collisions du ponton, sièges, voyage aller-retour sur les 5 îles.
 - `game/src/game/game.ts`
