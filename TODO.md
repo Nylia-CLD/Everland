@@ -80,3 +80,15 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Vérifier toutes les espèces d’insectes, les cartels et l’exactitude des fossiles, nouvelles sculptures et peintures. Améliorer les interactions du mobilier, la brouette, les tables et les variantes de pont et rampe.
 - [ ] Contrôler les fenêtres de la mairie selon la distance et les clôtures après agrandissement du camping. Développer davantage les choix de drapeaux et la décoration libre du chalet.
 - [ ] Affiner l’emploi du temps des marchands, la nouveauté du stock selon la collection, les visiteurs sur plusieurs jours et les îles rares. Mesurer les performances sur GPU et valider sur plusieurs résolutions.
+
+## 21/12 — bots testeurs automatiques (dossier `bots/`)
+- [x] Système de bots qui jouent tout seuls dans un navigateur sans fenêtre et écrivent un rapport (bots/LISEZMOI.md)
+- [x] Partie banale **depuis zéro** qui suit l'histoire, avec des goûts différents à chaque bot
+- [x] Un bot par activité : bûcheron, fossiles + musée, pêche, insectes, perche/échelle, outils (chaque outil sur chaque chose), bâtiments, dialogues/personnages, apparence/téléphone, économie
+- [x] Bots « au hasard » et « absurdes » (foncer dans les murs, spammer, entrer/sortir vite, mer sans combinaison…)
+- [x] Détecteurs : murs invisibles, coincé, dans un obstacle, fausses pentes, sous le sol / en l'air, objets flottants ou enterrés, fruits qui apparaissent sans tomber, objets dans l'eau, PNJ dans les murs, joueur caché par la caméra, dialogues cassés ou bloqués, erreurs JS, saccades
+- [x] « Regard de joueur » (cosy, bac à sable, gestion) + récit d'une partie vue par le bot
+- [ ] Réutiliser les bots après chaque correction (série ciblée) et une grosse série de temps en temps
+- [ ] Adapter le bot pêcheur au nouveau mini-jeu à jauge quand il sera fusionné
+- [ ] Traiter un par un les problèmes du rapport `bots/rapports/2026-12-21-serie1/RAPPORT.md` (voir la liste plus bas quand elle sera triée)
+- [ ] Plus tard : accélérer le temps du jeu pendant les tests (horloge truquée) pour faire plus de parties par heure

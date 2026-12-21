@@ -1,0 +1,14 @@
+{
+  "name": "everland-bots-testeurs",
+  "private": true,
+  "type": "module",
+  "description": "Bots qui jouent tout seuls au jeu Petite Île à Deux pour trouver les bugs et les pistes d'amélioration.",
+  "scripts": {
+    "test": "node lancer.mjs",
+    "rapide": "node lancer.mjs --parties 6 --duree 60",
+    "gros": "node lancer.mjs --parties 60 --duree 300"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0"
+  }
+}
