@@ -10,6 +10,69 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (nuit) — refonte de l'interface « île vivante » (branche claude/project-thread-ds3top)
+Validé par la créatrice sur maquette (/mnt/project-files/interface/v2) : ramassage, carte, dialogues, style général. Refusé : l'ancien écran de chargement en carte.
+- `game/src/ui/theme-ile.css` (nouveau, chargé après style.css) : fonds crème à petits pois, couture en pointillés, titres de fenêtre et noms en rubans, boutons ronds, police Fraunces variable (axes SOFT/WONK) + Nunito. Dialogue façon maquette (bulle, feuille, ruban coloré par personnage). Ramassage sans fond, icônes 42 px, remonte au-dessus du menu F et s'efface quand une fenêtre est ouverte. Jauge de pêche refaite (vagues animées, zone à pois), sans emoji.
+- `game/src/ui/minimap.ts` (nouveau) : petite carte ronde en bas à gauche, avec l'heure, quand on ne bouge plus. L'île est photographiée vue du dessus avec le vrai rendu (caméra orthographique, sans joueurs ni brouillard), une seule fois puis après un changement (au plus toutes les 15 s, et toutes les 2 min). Image adoucie pour que les zones très boisées restent lisibles. Rayon affiché : 22 m.
+- `game/src/ui/thumbs.ts` : icônes « dessin » pour tous les objets (matériaux en aplats doux le temps du rendu, puis contour coloré et petit reflet peint). Les vrais matériaux sont remis juste après. Icônes de plans différentes (maison, mairie, musée, boutique, parcelle, camping, pont, rampe).
+- `game/src/ui/loading.ts` : nouvel écran de chargement en scène illustrée (ciel, nuages, mer animée, petite île avec maison qui fume et palmier, mouette qui donne l'astuce). La progression par étapes de la PR 8 est gardée.
+- `game/src/ui/ui.ts` : heure du téléphone = heure du jeu ; noms courts dans la roue des outils ; emoji de la combinaison remplacé par un dessin.
+- `game/src/main.ts` : charge Fraunces variable et Nunito 900. `game/src/game/game.ts` : texte de la jauge de pêche raccourci, carte marquée à refaire à chaque modification.
+- Vérifié : tsc et build OK, captures sur l'île TEST (dialogue, sac, réglages, téléphone, roue, pêche, carte, ramassage, chargement), bots (bâtiments, dialogues, pêcheur, aléatoire) : 0 erreur JS.
+- Pas vérifié : sur son PC, à deux, sur téléphone. La roue des outils et le téléphone gardent leur forme d'avant (seulement police et couleurs).
+## RÉSUMÉ DE LA NUIT DU 20 AU 21/12 (à lire en premier pour reprendre)
+État au 21/12 vers 13 h (heure de Paris) : **main = b696bb2, aucune PR ouverte**. Toutes les PR de la nuit (1 à 20) sont dans main.
+
+**1. Le code source redevient la référence.**
+- Avant : le source du .zip datait du 19/12 et ~300 Ko d'ajouts n'existaient que dans les HTML construits.
+- Report complet dans `game/` (99 fonctions modifiées, 37 ajoutées, noms d'origine retrouvés par sourcemap). Le HTML reconstruit a été comparé à l'ancien : même image, mêmes bâtiments, intérieurs et objets.
+- Depuis : on modifie `game/src`, puis on reconstruit les 2 HTML avec `cd game && npm install && npm run build && node scripts_single.mjs`.
+
+**2. Ce qui a été ajouté ou corrigé cette nuit (une PR par sujet, détails dans les sections plus bas) :**
+- Collisions (carte de collisions au 10 cm), fruits qui tombent vraiment de l'arbre, notifications de ramassage « x1 / x2 » en bas à droite, alertes plus discrètes (`game/src/game/pickups.js` + game.ts).
+- Construction : aperçu bleu puis réaliste des plans (rampe, pont, bâtiments), rotation R par crans de 15°, rampes et ponts en biais, nouvelle échelle (une seule à la fois), construction de nuit plus lisible, bouton Tourner.
+- Pêche : jauge avec zone verte, poisson qui saute, plus de temps pour réagir à la touche.
+- Musée (étage visible, dons tout de suite, étiquettes), mairie (plans perdus ou redonnés, sortie bloquée, mur invisible), aéroport et voyages (porte, collisions, panneau, pilote).
+- Corrections de la revue du code : sac plein (plus de plans ni d'objets perdus, `slotsNeeded`/`bagRoom`), état partagé fusionné au lieu d'écrasé à deux, performances.
+- Jeu à deux sur deux ordinateurs avec un code de 5 lettres (peerjs ; voir `JOUER_A_DEUX.md`, test `bots/duo/duo.mjs`).
+- Animations : outils (module `animations/anim_outils.js`, importé par main.ts, version 2 : chocs, sons, ramassage), personnages (nage, plongée, dialogues, s'asseoir, portes).
+- Modèles 3D refaits : récoltes du potager, objets du sac (lots 2 à 5), décos (haie, clôture, poubelle, coffre, pas japonais).
+- Écran de chargement : vrai pourcentage, astuces visibles.
+- Bug corrigé pendant l'intégration : la touche Action plantait quand rien n'était devant le joueur (erreur du report).
+
+**3. Comment les fusions ont été faites et vérifiées.**
+- Une PR à la fois dans main. Le code de game/src a été fusionné par git. Les conflits sur les HTML n'ont jamais été tranchés en prenant un côté : les HTML ont été reconstruits depuis le source fusionné.
+- Contrôles après chaque fusion :
+  - `tsc` sans erreur et build ;
+  - démarrage des 2 HTML sans erreur JS (Playwright + Chromium) ;
+  - 5 × Action sans erreur ;
+  - mêmes bâtiments sur l'île TEST ;
+  - les 345 objets ont un modèle 3D.
+- Scripts de l'intégrateur (hors dépôt, à refaire si besoin) : fusion, puis `git checkout --ours` des HTML, puis reconstruction et tests.
+
+**4. Ce qui n'a pas été vérifié.**
+- Jeu à la main sur le PC de la créatrice.
+- Jeu à deux sur deux vrais ordinateurs : testé seulement avec deux navigateurs et un serveur de mise en relation local.
+- Entrée dans les bâtiments en vrai : le test sans écran est trop lent pour la poussée de porte.
+
+**5. Reste à faire (voir TODO.md).**
+- Grille en cases carrées à vérifier partout (un arbre = une case, un fruit = une case).
+- Alertes à réécrire une par une.
+- Objets flottants : rien trouvé ; attendre ses captures.
+- Amélioration générale.
+- Idée « île vivante multijoueur » mise de côté (`/mnt/project-files/conception/`).
+- Revue du code : il reste le réseau via window.claude pour la version en ligne, et la réapplication de toutes les modifications à chaque changement reçu.
+## 21/12 (nuit) — refonte de l'interface « île vivante » (branche claude/project-thread-ds3top)
+Validé par la créatrice sur maquette (/mnt/project-files/interface/v2) : ramassage, carte, dialogues, style général. Refusé : l'ancien écran de chargement en carte.
+- `game/src/ui/theme-ile.css` (nouveau, chargé après style.css) : fonds crème à petits pois, couture en pointillés, titres de fenêtre et noms en rubans, boutons ronds, police Fraunces variable (axes SOFT/WONK) + Nunito. Dialogue façon maquette (bulle, feuille, ruban coloré par personnage). Ramassage sans fond, icônes 42 px, remonte au-dessus du menu F et s'efface quand une fenêtre est ouverte. Jauge de pêche refaite (vagues animées, zone à pois), sans emoji.
+- `game/src/ui/minimap.ts` (nouveau) : petite carte ronde en bas à gauche, avec l'heure, quand on ne bouge plus. L'île est photographiée vue du dessus avec le vrai rendu (caméra orthographique, sans joueurs ni brouillard), une seule fois puis après un changement (au plus toutes les 15 s, et toutes les 2 min). Image adoucie pour que les zones très boisées restent lisibles. Rayon affiché : 22 m.
+- `game/src/ui/thumbs.ts` : icônes « dessin » pour tous les objets (matériaux en aplats doux le temps du rendu, puis contour coloré et petit reflet peint). Les vrais matériaux sont remis juste après. Icônes de plans différentes (maison, mairie, musée, boutique, parcelle, camping, pont, rampe).
+- `game/src/ui/loading.ts` : nouvel écran de chargement en scène illustrée (ciel, nuages, mer animée, petite île avec maison qui fume et palmier, mouette qui donne l'astuce). La progression par étapes de la PR 8 est gardée.
+- `game/src/ui/ui.ts` : heure du téléphone = heure du jeu ; noms courts dans la roue des outils ; emoji de la combinaison remplacé par un dessin.
+- `game/src/main.ts` : charge Fraunces variable et Nunito 900. `game/src/game/game.ts` : texte de la jauge de pêche raccourci, carte marquée à refaire à chaque modification.
+- Vérifié : tsc et build OK, captures sur l'île TEST (dialogue, sac, réglages, téléphone, roue, pêche, carte, ramassage, chargement), bots (bâtiments, dialogues, pêcheur, aléatoire) : 0 erreur JS.
+- Pas vérifié : sur son PC, à deux, sur téléphone. La roue des outils et le téléphone gardent leur forme d'avant (seulement police et couleurs).
+
 ## 21/12 (nuit) — aperçu de construction plus beau, rotation téléphone, ponts et échelles (branche claude/nuit-construction)
 Fichiers : `game/src/game/game.ts` (méthodes *35), `game/src/ui/ui.ts` + `style.css` (bouton Tourner), `animations/anim_outils.js`.
 1. **Aperçu** : `planGhost35` = forme bleue + tuiles lumineuses sur chaque case de 1 m occupée (`footprint35`, bleu si bon, rouge si refusé), qui suivent la pente de la future rampe. Apparition en fondu (0,18 s), glisse en douceur d'une case à l'autre (0,16 s), angle affiché dans l'indice. La rampe a des bordures sur les deux côtés.
@@ -214,7 +277,7 @@ Pas vérifié : entrée dans les bâtiments en vrai (le test sans écran tourne 
 jeu à deux, performance sur son PC.
 
 ## Où en est le projet
-- Voir `TODO.md` (section « Message du 21/12 »). Reste : alertes à réécrire une par une, amélioration générale du jeu, bots testeurs (autre tâche).
+- Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
 ### 21/12 — Échelle refaite et rotation R reportées dans game/src
 - Désormais on modifie game/src (plus les HTML à la main). Report du lot 35 (3e partie) :
@@ -265,6 +328,7 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - PR 18 (4e lot de modèles : lampe de chevet, tabouret, portillon, sac de Poufs) fusionnée : HTML reconstruits, contrôles OK.
 - PR 19 (construction de nuit) fusionnée : HTML reconstruits, contrôles OK.
 - PR 20 (animations perfectionnées : chocs, sons, ramassage) fusionnée : HTML reconstruits, contrôles OK.
+- PR 18 à 20 fusionnées (4e et 5e lots de modèles, construction de nuit, animations perfectionnées) ; plus aucune PR ouverte au 21/12 13 h.
 
 ## 21/12 après-midi — tentes du camping et neige (PR modèles lot 6)
 - Cause des « taches autocollant » : le shader du sol (game/src/world/terrain.ts) passait d'herbe à blanc pur avec un seuil net sur un bruit grossier. Correctif : champ de bruit à 3 échelles, transition douce (smoothstep large), voile léger partout sur le plat, blanc bleuté plutôt que blanc pur, rien dans les pentes.
