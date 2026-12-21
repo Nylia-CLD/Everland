@@ -219,3 +219,6 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 
 - [x] (à valider) Icônes d'objets plus « dessin » : rendu en aplats + contour coloré (elle trouvait les icônes peintes encore trop réalistes).
 - [x] Bots : ramassage par-dessus le menu F, heure du téléphone différente, noms trop longs dans la roue, 3 plans avec la même icône.
+- [x] (à valider) Même style pour la roue des outils, le téléphone, les gestes, la création du personnage et le choix de l'île.
+- [x] Plus aucun emoji affiché (gestes, Paysage, alertes, dialogues, drapeaux).
+- [x] Choix de l'île : 4 îles sur 6 écrasées en petits carrés (corrigé, grille 3 × 2).
