@@ -80,3 +80,16 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Vérifier toutes les espèces d’insectes, les cartels et l’exactitude des fossiles, nouvelles sculptures et peintures. Améliorer les interactions du mobilier, la brouette, les tables et les variantes de pont et rampe.
 - [ ] Contrôler les fenêtres de la mairie selon la distance et les clôtures après agrandissement du camping. Développer davantage les choix de drapeaux et la décoration libre du chalet.
 - [ ] Affiner l’emploi du temps des marchands, la nouveauté du stock selon la collection, les visiteurs sur plusieurs jours et les îles rares. Mesurer les performances sur GPU et valider sur plusieurs résolutions.
+
+## 21/12 — Refonte de toute l'interface (branche claude/project-thread-ds3top)
+- [ ] Tout le visuel de l'interface est à refaire, plus moderne : polices, emojis (aucun), panneaux, barres, textes. Les fonctions restent les mêmes.
+- [ ] Les 3 premiers styles (parchemin, noyer et laiton, lin clair) sont refusés : « même chose, juste les couleurs qui changent ». Proposer des formes vraiment différentes (sans cadre / vrais objets / aquarelle).
+- [ ] Notifications de ramassage en bas à droite : garder le fond TRANSPARENT (elle préférait l'ancien). Elle aime le principe, disparition après ~3,5 s OK.
+- [ ] Argent (Poufs) : affiché seulement quand c'est utile (boutique, achat, gain), pas en permanence.
+- [ ] Heure : apparaît seulement quand on ne bouge plus un moment (AFK).
+- [ ] Petite carte de l'île en bas à gauche, qui apparaît aussi quand on ne bouge plus un moment. Le rendu doit être beau (jamais réussi avant).
+- [ ] Dialogues : le style parchemin était « un peu mieux » mais pas assez.
+- [ ] Icônes d'objets (inventaire + ramassage) : orange, bois (« cylindre marron »), pierre (« juste un caillou ») sont moches. Pistes : rendu depuis vrais modèles 3D ou illustration.
+- [ ] Jauge de pêche : moins de texte, pas d'emoji, autre police (visuel dans conception/retours/peche_jauge.py, branche tqco7s).
+- [ ] Dialogues de construction à refaire dans le nouveau style.
+- [ ] Écran de chargement beaucoup plus beau. Bug : le pourcentage bloque (~22 %, ~40 %) puis saute d'un coup à 100 ; les astuces ne s'affichent pas toujours.
