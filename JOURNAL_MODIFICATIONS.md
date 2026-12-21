@@ -96,6 +96,13 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
 - Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
+## 21/12 — 4e lot de modèles
+- `objets3d.ts` : lampe de chevet (pied balustre en céramique vert d'eau, col en laiton, abat-jour plissé qui luit), tabouret (assise ronde, 3 pieds écartés, barreau),
+  portillon (poteaux à chapeau, barreaux arrondis, écharpe, gonds et loquet), sac de Poufs (toile de jute, étoile à 16 branches brodée devant, corde, pièces qui débordent).
+  Branchés dans `deco.ts` (f_lamp_table, f_chair_stool_wood, o_portillon) via `decoMesh`, et dans `itemMesh` pour sac_poufs. Ancien modèle en secours.
+- Correctif : dans le coffre, une pièce de la serrure faisait pivoter tout le coffre (`g.add(...).rotation` tourne le groupe, pas la pièce) ; même piège évité dans le portillon.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche `planches/Lot4-apres.jpg`. Pas vérifié en jouant (s'asseoir sur le nouveau tabouret à tester).
+
 ## 21/12 — 3e lot de modèles (objets encore simples)
 - Dans `game/src/world/objets3d.ts` : ticket (billet imprimé avec talon pointillé), cadeau (papier à pois, ruban, nœud), cristal de glace (prismes hexagonaux),
   flocon géant (6 branches ramifiées), amanite rouge à points blancs, cèpe, champignons lumineux (bouquet bleu qui brille),
@@ -103,6 +110,11 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   rabat, illustration dessinée selon le type : fleur de la bonne couleur, légume, arbre, tournesol).
 - `objetMesh(id, def)` reçoit maintenant la fiche de l'objet (couleur, type de plante) ; `bake()` garde les UV des pièces texturées et accepte les géométries mélangées.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche `planches/Lot3-avant-apres.jpg`. Pas vérifié en jouant.
+- Décos posables (même lot, `deco.ts`) : haie et haie d'angle → modèle Blender G_haie (feuillage en tuiles, comme les buissons aimés) ;
+  clôture en bois → G_cloture_campagne ; poubelle du parc → corbeille ronde en lattes de bois cerclée de fer, couvercle pointu ;
+  coffre → planches de chêne, ferrures rivetées, serrure en laiton, poignées ; pas japonais → 3 pierres plates naturelles à fleur du sol.
+  Nouveaux modèles dans `objets3d.ts` (`decoMesh('coffre'|'poubelle'|'paves')`), ancien modèle gardé en secours. Planche `planches/Decos-avant-apres.jpg`.
+  Les meubles Kenney (lits, canapés, chaises, commodes…) sont cohérents entre eux : pas touchés.
 
 ## 21/12 — objets du sac refaits en vraie 3D (2e lot de modèles)
 - Problèmes vus (planche `planches/Objets-sac-avant-apres.jpg`, en haut) : pop-corn, biscuit et brochette grillée n'avaient **pas de modèle** (cube bleu) ;
@@ -221,6 +233,7 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - PR 1 et 3 fermées (déjà incluses par le report du 21/12).
 - PR 15 (jeu à deux sur deux PC, code de 5 lettres, dépendance peerjs) fusionnée : HTML reconstruits, build OK, test bots/duo/duo.mjs avec serveur de mise en relation local : île, présence, coffre, musée, objet posé, reconnexion après rechargement = OK.
 - PR 16 (modèles, 3e lot) fusionnée : HTML reconstruits, contrôles OK.
+<<<<<<< HEAD
 
 ### 21/12 nuit — animations perfectionnées (anim-outils 2)
 - `animations/anim_outils.js` : clés avec accélération (`'in'`/`'out'`), `hitStop` (le geste se fige 0,04 à 0,08 s au choc), `camShake` (écart retiré avant chaque calcul de caméra : aucune dérive), sons synthétisés `SND` (thock, crunch, clank, swish, twang, stretch, pour, plop, thud, creak, splash, knock) ; les sons d'origine joués trop tôt sont coupés par `muteSfx` pendant quelques ms.
@@ -229,3 +242,7 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - Filet (`swingNet`) : l'insecte suit le bout du filet. Arrosoir : `sprinkle` décalé de 0,3 s (l'eau sort quand le bec est baissé), arrosoir tenu plus haut, tache d'eau qui sèche en 5 s.
 - Silhouette « à travers le décor » : jamais sur l'outil, coupée pendant un geste.
 - Testé (Chromium sans GPU, GIF image par image) : hache, rocher, pelle, arrosoir, ramassage. Pas testé : sons (pas de haut-parleur ici), vrai PC, jeu à deux.
+=======
+- PR 17 (décos refaites : haie, clôture, poubelle, coffre, pas japonais) fusionnée : HTML reconstruits, contrôles OK.
+- PR 18 (4e lot de modèles : lampe de chevet, tabouret, portillon, sac de Poufs) fusionnée : HTML reconstruits, contrôles OK.
+>>>>>>> origin/main

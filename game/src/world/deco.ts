@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { workbenchModel, chestModel } from './craft';
+import { decoMesh } from './objets3d';
+/** haie d'angle : deux demi-haies G_haie en L */
+function haieCoin() { const g = new THREE.Group(); const a = fitCells(rawModel('G_haie'), 1, 1); a.scale.x *= 0.56; a.position.x = 0.22; g.add(a); const b = fitCells(rawModel('G_haie'), 1, 1); b.scale.x *= 0.56; b.rotation.y = Math.PI / 2; b.position.z = 0.22; g.add(b); return g; }
 import { M, sph, box, rbox, cyl, roof, roofMat, seaplane } from './props';
 import { model, rawModel, hasModel } from './models';
 import { deerStatue } from './skeleton';
@@ -96,16 +99,16 @@ export const OBJECTS = [
   D('o_banc_bois', 'Banc en bois', '🪑', 1400, 2, 1, () => atelierIle('rondins'), 'out'),
   D('o_fontaine', 'Fontaine', '⛲', 9e3, 3, 3, fountain, 'out'),
   D('o_lampadaire', 'Lampadaire', '💡', 1500, 1, 1, () => model('street_lantern', { height: 2.3 }), 'out'),
-  D('o_haie', 'Haie', '🌳', 400, 1, 1, () => model('hedge_straight', { width: 1 }), 'out'),
-  D('o_haie_coin', 'Haie (coin)', '🌳', 400, 1, 1, () => model('hedge_corner', { width: 1 }), 'out'),
-  D('o_cloture', 'Clôture en bois', '🪵', 300, 1, 1, () => model('fence_straight', { width: 1 }), 'out'),
-  D('o_portillon', 'Portillon', '🚪', 600, 1, 1, () => model('gate_single', { width: 1 }), 'out'),
+  D('o_haie', 'Haie', '🌳', 400, 1, 1, () => (hasModel('G_haie') ? fitCells(rawModel('G_haie'), 1, 1) : model('hedge_straight', { width: 1 })), 'out'),
+  D('o_haie_coin', 'Haie (coin)', '🌳', 400, 1, 1, () => (hasModel('G_haie') ? haieCoin() : model('hedge_corner', { width: 1 })), 'out'),
+  D('o_cloture', 'Clôture en bois', '🪵', 300, 1, 1, () => (hasModel('G_cloture_campagne') ? fitCells(rawModel('G_cloture_campagne'), 1, 1) : model('fence_straight', { width: 1 })), 'out'),
+  D('o_portillon', 'Portillon', '🚪', 600, 1, 1, () => decoMesh('portillon') ?? model('gate_single', { width: 1 }), 'out'),
   D('o_boite', 'Boîte aux lettres', '📮', 900, 1, 1, () => model('mailbox', { height: 1.1 }), 'out'),
-  D('o_poubelle', 'Poubelle du parc', '🗑️', 500, 1, 1, () => model('trashcan', { height: 0.8 }), 'out'),
+  D('o_poubelle', 'Poubelle du parc', '🗑️', 500, 1, 1, () => decoMesh('poubelle') ?? model('trashcan', { height: 0.8 }), 'out'),
   D('o_buisson', 'Buisson', '🌿', 300, 1, 1, () => bush(), 'out'),
   D('o_buisson_fleuri', 'Buisson fleuri', '🌺', 500, 1, 1, () => model('Bush_Common_Flowers', { width: 1, lighten: 1.4 }), 'out'),
   D('o_etabli', 'Établi', '🛠️', 2e3, 2, 1, () => workbenchModel()),
-  D('o_coffre', 'Coffre', '🧰', 1500, 1, 1, () => chestModel()),
+  D('o_coffre', 'Coffre', '🧰', 1500, 1, 1, () => decoMesh('coffre') ?? chestModel()),
   D('o_banc_parc', 'Banc de parc en bois', '🪑', 1600, 2, 1, () => parkBench(), 'out'),
   D('o_statue_cerf', 'Statue : squelette de mégacéros', '🦌', 28e3, 3, 3, () => deerStatue(), 'out'),
   D('o_ruche_bois', 'Ruche ouvragée (bois)', '🐝', 4800, 1, 1, () => model('HV_bois', { height: 0.95 }), 'out'),
@@ -117,7 +120,7 @@ export const OBJECTS = [
   D('o_etal_miel', 'Étal de miel', '🍯', 6500, 2, 1, () => model('ST_miel', { height: 2.93 }), 'out'),
   D('o_tonneau', 'Tonneau', '🛢️', 1600, 1, 1, () => model('BR_tonneau', { height: 0.85 })),
   D('o_pots_miel', 'Pot de miel en grès', '🏺', 1200, 1, 1, () => model('PT_miel', { height: 0.45 })),
-  D('o_paves', 'Pas japonais', '🪨', 200, 1, 1, () => model('cobble_stones', { width: 0.95 }), 'out'),
+  D('o_paves', 'Pas japonais', '🪨', 200, 1, 1, () => decoMesh('paves') ?? model('cobble_stones', { width: 0.95 }), 'out'),
   D('f_armchair', 'Fauteuil', '🛋️', 2200, 1, 1, K('armchair')),
   D('f_armchair_pillows', 'Fauteuil à coussins', '🛋️', 2600, 1, 1, K('armchair_pillows')),
   D('f_bed_double_A', 'Grand lit bleu', '🛏️', 4200, 2, 2, K('bed_double_A'), 'in'),
@@ -134,11 +137,11 @@ export const OBJECTS = [
   D('f_chair_A', 'Chaise bleue', '🪑', 800, 1, 1, K('chair_A')),
   D('f_chair_A_wood', 'Chaise en bois', '🪑', 700, 1, 1, K('chair_A_wood')),
   D('f_chair_C', 'Chaise moderne', '🪑', 900, 1, 1, K('chair_C')),
-  D('f_chair_stool_wood', 'Tabouret', '🪑', 400, 1, 1, K('chair_stool_wood')),
+  D('f_chair_stool_wood', 'Tabouret', '🪑', 400, 1, 1, () => decoMesh('tabouret') ?? K('chair_stool_wood')()),
   D('f_couch', 'Canapé bleu', '🛋️', 3800, 2, 1, K('couch')),
   D('f_couch_pillows', 'Canapé jaune', '🛋️', 4200, 2, 1, K('couch_pillows')),
   D('f_lamp_standing', 'Lampadaire de salon', '💡', 1500, 1, 1, K('lamp_standing'), 'in'),
-  D('f_lamp_table', 'Lampe de chevet', '💡', 900, 1, 1, K('lamp_table'), 'in'),
+  D('f_lamp_table', 'Lampe de chevet', '💡', 900, 1, 1, () => decoMesh('lampe') ?? K('lamp_table')(), 'in'),
   D('f_pictureframe_large_A', 'Grand tableau', '🖼️', 1800, 1, 1, K('pictureframe_large_A'), 'in'),
   D('f_pictureframe_standing_A', 'Cadre photo', '🖼️', 500, 1, 1, K('pictureframe_standing_A'), 'in'),
   D('f_rug_oval_A', 'Tapis ovale', '🟠', 1500, 2, 2, K('rug_oval_A'), 'in'),
