@@ -97,7 +97,7 @@ function install(g: any) {
   const matOf = (key: string) => {
     if (!baseMat[key]) {
       const o: any = { foam: { color: 0xffffff, roughness: 0.35, emissive: 0x7f8f99 }, drop: { color: 0xcdeeff, roughness: 0.1, metalness: 0.1, emissive: 0x2a5a7a }, bubble: { color: 0xeafcff, roughness: 0.05, emissive: 0x5a8aa0 },
-        ripple: { color: 0xffffff, roughness: 0.4, emissive: 0x9fb4c0, side: THREE.DoubleSide }, heart: { color: 0xff6f91, roughness: 0.5, emissive: 0x6a1030 }, zed: { color: 0x9db0ff, roughness: 0.6, emissive: 0x30407a },
+        ripple: { color: 0xffffff, roughness: 0.4, emissive: 0x9fb4c0, side: THREE.DoubleSide }, heart: { color: 0xff6f91, roughness: 0.5, emissive: 0x6a1030 }, zed: { color: 0x6f86e8, roughness: 0.6, emissive: 0x24306a },
         star: { color: 0xfff0a0, roughness: 0.3, emissive: 0xc0a040 }, dust: { color: 0xe8dcc0, roughness: 1, emissive: 0x403828 } }[key];
       baseMat[key] = new THREE.MeshStandardMaterial({ ...o, transparent: true, depthWrite: false });
     }
@@ -139,7 +139,7 @@ function install(g: any) {
   function bubbles(at: THREE.Vector3, n: number, topY: number) { for (let k = 0; k < n; k++) spawn({ mat: 'bubble', pos: at.clone().add(new THREE.Vector3(rnd(-0.12, 0.12), rnd(-0.1, 0.1), rnd(-0.12, 0.12))), vel: new THREE.Vector3(0, rnd(0.8, 1.6), 0), grav: -1.5, size: rnd(0.02, 0.045), life: rnd(0.5, 0.9), wob: 1.2, floorY: undefined, op: 0.8 }); void topY; }
   function sparkles(at: THREE.Vector3, n = 14) { for (let k = 0; k < n; k++) { const a = rnd(0, 6.283), s = rnd(0.6, 1.4); spawn({ geo: GEO.star, mat: k % 2 ? 'star' : 'bubble', pos: at.clone().add(new THREE.Vector3(0, rnd(0.2, 0.9), 0)), vel: new THREE.Vector3(Math.cos(a) * s, rnd(0.6, 1.8), Math.sin(a) * s), grav: 1.2, drag: 2.5, size: rnd(0.025, 0.05), life: rnd(0.6, 1.0), spin: 6 }); } }
   function heart(at: THREE.Vector3) { spawn({ geo: GEO.heart, mat: 'heart', pos: at.clone().add(new THREE.Vector3(rnd(-0.15, 0.15), 0, rnd(-0.1, 0.1))), vel: new THREE.Vector3(rnd(-0.1, 0.1), 0.55, 0), grav: 0, size: 0.07, life: 1.4, wob: 0.6, face: true, op: 0.95 }); }
-  function zed(at: THREE.Vector3, k: number) { spawn({ geo: GEO.zed, mat: 'zed', pos: at.clone(), vel: new THREE.Vector3(0.12 + 0.05 * k, 0.32, 0), grav: 0, size: 0.06 + 0.02 * k, life: 2.0, wob: 0.35, face: true, op: 0.9 }); }
+  function zed(at: THREE.Vector3, k: number) { spawn({ geo: GEO.zed, mat: 'zed', pos: at.clone(), vel: new THREE.Vector3(0.12 + 0.05 * k, 0.32, 0), grav: 0, size: 0.09 + 0.03 * k, life: 2.2, wob: 0.35, face: true, op: 0.9 }); }
 
   // -------------------------------------------------------------------------
   // état par personnage
@@ -226,6 +226,10 @@ function install(g: any) {
     if (A.action === 'wave') wavePose(T, A.actionT);
     else if (A.action === 'no') noPose(T, A.actionT);
     else if (A.action === 'jump') jumpPose(T, A.actionT);
+    // démarche (marche / course) : rebond, dandinement, élan, virages penchés, poussière
+    if (!A.swim && !A.sit && !lying && !S.dive && (!A.action || A.action === 'fish')) locomotion(T, S, dt);
+    // regard : la tête suit les personnages proches
+    lookAround(T, S, dt, !A.action && !S.speak && !S.dive && !lying);
     // parler (habitants, personnel, joueur) ou écouter
     if (S.speak) { S.speak.t += dt; if (S.speak.t > S.speak.dur + 0.45) S.speak = null; }
     const talking = g.ui && g.ui.dialogOpen;
@@ -245,6 +249,55 @@ function install(g: any) {
     if (S.fid) { S.fid.t += dt; const k = S.fid.cut ? (S.fid.kt = (S.fid.kt || 0) + dt, 1 - sm(S.fid.kt / 0.3)) : 1; fidgetPose(T, S.fid, k); if (S.fid.t > S.fid.dur || k <= 0) S.fid = null; }
     else if (idle && S.still > (S.role === 'staff' ? 2 : 4.5)) { S.fidNext -= dt; if (S.fidNext <= 0) { S.fidNext = 4 + Math.random() * 5; S.fid = pickFidget(S); } }
     return mode;
+  }
+
+  // ---------- démarche ----------
+  function locomotion(T: any, S: any, dt: number) {
+    const R = T.root, k = clamp(S.spd), run = clamp((S.spd - 1.0) / 0.4), w = T.walkPhase || 0;
+    // vitesse de rotation (virages) et accélération, lissées
+    const ry = R.rotation.y; const om = S.pry == null ? 0 : wrapA(ry - S.pry) / Math.max(dt, 1e-3); S.pry = ry;
+    S.om = (S.om || 0) + (clamp(om, -8, 8) - (S.om || 0)) * (1 - Math.exp(-dt * 10));
+    const acc = S.psp == null ? 0 : (S.spd - S.psp) / Math.max(dt, 1e-3); S.psp = S.spd;
+    S.acc = (S.acc || 0) + (clamp(acc, -10, 10) - (S.acc || 0)) * (1 - Math.exp(-dt * 8));
+    if (k < 0.02 && Math.abs(S.acc) < 0.05 && Math.abs(S.om) < 0.05) return;
+    const sw = Math.sin(w), bob = Math.abs(sw), land = 1 - bob;   // land = 1 au moment où le pied touche le sol
+    // rebond et écrasement au contact du pied
+    add(T, 'body.py', (0.022 * k + 0.045 * run) * bob);
+    const sq = (0.035 * k + 0.04 * run) * Math.pow(land, 3);
+    set(T, C('body.sy'), get(T, C('body.sy')) - sq); set(T, C('body.sx'), get(T, C('body.sx')) + sq * 0.6); set(T, C('body.sz'), get(T, C('body.sz')) + sq * 0.6);
+    // dandinement à la marche (moins en courant), penché en avant en courant, élan au départ / à l'arrêt
+    const wad = sw * 0.055 * k * (1 - run * 0.6);
+    add(T, 'body.rz', wad); add(T, 'body.rx', 0.05 * k + 0.12 * run + clamp(Math.abs(S.acc) * 0.035, 0, 0.12));
+    // virages : on se penche dans le virage et on regarde où l'on va
+    const bank = clamp(-S.om * 0.05 * (0.4 + k), -0.22, 0.22);
+    add(T, 'body.rz', bank); add(T, 'head.ry', clamp(S.om * 0.07, -0.35, 0.35));
+    // la tête compense (le regard reste stable)
+    add(T, 'head.rx', -(0.05 * k + 0.12 * run) * 0.6 - (0.022 * k + 0.045 * run) * Math.cos(w * 2) * 0.4); add(T, 'head.rz', -wad * 0.7 - bank * 0.4);
+    // bras : plus d'ampleur, écartés du corps ; jambes plus hautes en courant
+    const hold = T.tool && T.tool !== 'none';
+    add(T, 'armL.rx', -sw * 0.25 * run); if (!hold) add(T, 'armR.rx', sw * 0.25 * run);
+    add(T, 'armL.rz', -(0.08 * k + 0.22 * run)); if (!hold) add(T, 'armR.rz', 0.08 * k + 0.22 * run);
+    add(T, 'legL.rx', sw * 0.22 * run); add(T, 'legR.rx', -sw * 0.22 * run);
+    // poussière quand on court (dehors seulement)
+    if (run > 0.5 && !g.interior && R.parent) {
+      const ph = Math.floor(w / Math.PI); if (S.step !== ph) { S.step = ph; const fx = Math.sin(ry), fz = Math.cos(ry), side = ph % 2 ? 1 : -1;
+        for (let n = 0; n < 3; n++) spawn({ mat: 'dust', pos: new THREE.Vector3(R.position.x - fx * 0.1 + fz * 0.08 * side, R.position.y + 0.04, R.position.z - fz * 0.1 - fx * 0.08 * side), vel: new THREE.Vector3(-fx * rnd(0.3, 0.6) + rnd(-0.2, 0.2), rnd(0.2, 0.45), -fz * rnd(0.3, 0.6) + rnd(-0.2, 0.2)), grav: 0.15, drag: 2.5, size: [rnd(0.06, 0.09), rnd(0.045, 0.06), rnd(0.06, 0.09)], grow: 2.6, life: rnd(0.5, 0.8), op: 0.4 }); }
+    }
+  }
+  // ---------- regard ----------
+  function lookAround(T: any, S: any, dt: number, on: boolean) {
+    S.lkT = (S.lkT || 0) - dt;
+    if (S.lkT <= 0) {   // on choisit qui regarder 4 fois par seconde
+      S.lkT = 0.25; S.lk = null; const R = T.root; if (!R.parent || !on) return;
+      let best = 3.6, ry = R.rotation.y;
+      for (const O of toys) { if (O === T || !O.root.parent || !O.root.visible) continue; const dx = O.root.position.x - R.position.x, dz = O.root.position.z - R.position.z, d = Math.hypot(dx, dz);
+        if (d > best || d < 0.3 || Math.abs(O.root.position.y - R.position.y) > 1.5) continue; const a = wrapA(Math.atan2(dx, dz) - ry); if (Math.abs(a) > 1.9) continue; best = d; S.lk = O; }
+    }
+    let want = 0, wantX = 0;
+    if (S.lk && on && S.lk.root.parent) { const R = T.root, O = S.lk.root; const dx = O.position.x - R.position.x, dz = O.position.z - R.position.z, d = Math.hypot(dx, dz);
+      want = clamp(wrapA(Math.atan2(dx, dz) - R.rotation.y), -0.95, 0.95); wantX = clamp((R.position.y - O.position.y) * 0.3 / Math.max(d, 0.5), -0.3, 0.3) - 0.04; }
+    const r = 1 - Math.exp(-dt * 5); S.lky = (S.lky || 0) + (want - (S.lky || 0)) * r; S.lkx = (S.lkx || 0) + (wantX - (S.lkx || 0)) * r;
+    if (Math.abs(S.lky) > 0.002 || Math.abs(S.lkx) > 0.002) { add(T, 'head.ry', S.lky); add(T, 'head.rx', S.lkx); add(T, 'body.ry', S.lky * 0.15); }
   }
 
   // ---------- nage ----------
@@ -426,9 +479,14 @@ function install(g: any) {
   // ---------- attente ----------
   function pickFidget(S: any) {
     const night = (() => { try { return g.isNight && g.isNight(); } catch { return false; } })();
-    const list = S.role === 'staff' ? ['look', 'look', 'sway', 'nod'] : night ? ['look', 'stretch', 'yawn', 'tap', 'yawn'] : ['look', 'stretch', 'tap', 'sway', 'look', 'hum'];
+    const season = g.island && g.island.season, out = !g.interior;
+    let list = S.role === 'staff' ? ['look', 'look', 'sway', 'nod'] : night ? ['look', 'stretch', 'yawn', 'tap', 'yawn'] : ['look', 'stretch', 'tap', 'sway', 'look', 'hum'];
+    if (out && S.role !== 'staff' && season === 'hiver') list = list.concat(['shiver', 'shiver', 'blow']);
+    if (out && S.role !== 'staff' && season === 'ete' && !night) list = list.concat(['fan', 'fan']);
+    if (out && S.role !== 'staff' && season === 'automne') list = list.concat(['blow']);
+    if (out && S.role !== 'staff' && season === 'printemps') list = list.concat(['sniff']);
     const kind = list[Math.floor(Math.random() * list.length)];
-    const dur = { look: 3.2, stretch: 2.2, tap: 2.0, sway: 3.0, yawn: 2.2, nod: 1.6, hum: 3.0 }[kind];
+    const dur = { look: 3.2, stretch: 2.2, tap: 2.0, sway: 3.0, yawn: 2.2, nod: 1.6, hum: 3.0, shiver: 2.4, blow: 2.2, fan: 2.4, sniff: 2.2 }[kind];
     return { kind, t: 0, dur, dir: Math.random() < 0.5 ? -1 : 1 };
   }
   function fidgetPose(T: any, f: any, kk: number) {
@@ -438,6 +496,23 @@ function install(g: any) {
     else if (f.kind === 'yawn') { const s = bump(t, 0.1, 2.0); if (!hold) { put(T, 'armR.rx', -2.6, s * kk); put(T, 'armR.rz', 0.5, s * kk); } add(T, 'head.rx', -0.28 * s * kk); set(T, C('body.sy'), get(T, C('body.sy')) + 0.04 * s * kk); if (!f.m && t > 0.3) { f.m = 1; T.setMood('sleepy', 1.6); } }
     else if (f.kind === 'tap') { const tap = Math.max(0, Math.sin(t * 9)) * k; add(T, 'legR.rx', -0.35 * tap); add(T, 'body.py', 0.01 * tap); put(T, 'armL.rz', -0.9, k); put(T, 'armL.rx', -0.2, k); if (!hold) { put(T, 'armR.rz', 0.9, k); put(T, 'armR.rx', -0.2, k); } add(T, 'head.rz', 0.08 * k); }
     else if (f.kind === 'sway' || f.kind === 'hum') { const s = Math.sin(t * (f.kind === 'hum' ? 4.2 : 2.4)); add(T, 'body.rz', 0.07 * s * k); add(T, 'head.rz', -0.12 * s * k); add(T, 'body.py', 0.012 * Math.abs(s) * k); if (f.kind === 'hum') { put(T, 'armL.rx', -0.5, k * 0.8); add(T, 'head.rx', -0.06 * k); } }
+    else if (f.kind === 'shiver') {   // il fait froid : bras croisés, on se frotte les bras, on grelotte
+      put(T, 'armL.rx', -1.35, k); put(T, 'armR.rx', -1.35, k); put(T, 'armL.rz', 0.62 + 0.12 * Math.sin(t * 9), k); put(T, 'armR.rz', -0.62 - 0.12 * Math.sin(t * 9 + 1.5), k);
+      add(T, 'body.rz', Math.sin(t * 38) * 0.018 * k); add(T, 'head.rz', Math.sin(t * 41) * 0.025 * k); add(T, 'body.py', -0.015 * k); add(T, 'head.rx', 0.08 * k);
+      if (!f.m && t > 0.3) { f.m = 1; T.setMood('sleepy', 0.5); }   // on plisse les yeux (pas de larme : on a froid, on n'est pas triste)
+    } else if (f.kind === 'blow') {   // on souffle dans ses mains (buée)
+      put(T, 'armL.rx', -1.95, k); put(T, 'armR.rx', -1.95, k); put(T, 'armL.rz', 0.48, k); put(T, 'armR.rz', -0.48, k); add(T, 'head.rx', 0.12 * k);
+      const b = bump(t, 0.6, 1.6); if (b > 0.5 && !f.b) { f.b = 1; const hp = T.head.getWorldPosition(new THREE.Vector3()); const R = T.root, fx = Math.sin(R.rotation.y), fz = Math.cos(R.rotation.y);
+        for (let n = 0; n < 5; n++) spawn({ mat: 'foam', pos: new THREE.Vector3(hp.x + fx * 0.32, hp.y - 0.1, hp.z + fz * 0.32), vel: new THREE.Vector3(fx * rnd(0.2, 0.4), rnd(0.05, 0.15), fz * rnd(0.2, 0.4)), grav: -0.1, drag: 1.5, size: rnd(0.03, 0.05), grow: 2.2, life: rnd(0.8, 1.2), op: 0.35 }); }
+      if (!f.m && t > 0.5) { f.m = 1; T.setMood('happy', 1.4); }
+    } else if (f.kind === 'fan') {   // il fait chaud : on s'évente avec la main
+      if (!hold) { put(T, 'armR.rx', -2.2, k); put(T, 'armR.rz', -0.15 + 0.35 * Math.sin(t * 16), k); put(T, 'armR.ry', 0.4 * Math.sin(t * 16), k); }
+      add(T, 'head.rx', -0.12 * k); add(T, 'head.rz', 0.1 * k); add(T, 'body.py', -0.01 * k);
+      if (!f.m && t > 0.4) { f.m = 1; T.setMood('sleepy', 1.5); }
+    } else if (f.kind === 'sniff') {   // printemps : on hume l'air
+      add(T, 'head.rx', -0.3 * bump(t, 0.2, 1.8) * kk); add(T, 'body.sy', 0); set(T, C('body.sy'), get(T, C('body.sy')) + 0.04 * bump(t, 0.3, 1.2) * kk); add(T, 'head.ry', 0.25 * Math.sin(t * 2.2) * k);
+      if (!f.m && t > 0.9) { f.m = 1; T.setMood('happy', 1.2); }
+    }
     else if (f.kind === 'nod') { add(T, 'head.rx', 0.12 * Math.sin(t * 7) * bump(t, 0, 1.2) * kk); }
   }
 
@@ -475,6 +550,22 @@ function install(g: any) {
   // minuteries au rythme des images (et pas de l'horloge réelle) : le résultat tombe pile à la fin du geste
   const timers: { t: number; f: () => void }[] = [];
   const later = (secs: number, f: () => void) => timers.push({ t: secs, f });
+  // les habitants saluent le joueur (et se saluent entre eux) quand ils se croisent
+  const greetCD = new Map<string, number>(); let greetT = 0;
+  function greetings(dt: number) {
+    greetT -= dt; if (greetT > 0 || g.interior || !g.npcs) return; greetT = 0.3;
+    const now = performance.now() / 1000, P = g.player;
+    const walkers = g.npcs.filter((n: any) => !n.staff && n.toy.root.visible && n.toy.root.parent);
+    const can = (a: string, b: string) => { const k2 = a < b ? a + '|' + b : b + '|' + a; const t0 = greetCD.get(k2) || -1e9; if (now - t0 < 45) return false; greetCD.set(k2, now); return true; };
+    const facing = (A: any, B: any) => Math.abs(wrapA(Math.atan2(B.root.position.x - A.root.position.x, B.root.position.z - A.root.position.z) - A.root.rotation.y)) < 1.3;
+    for (const n of walkers) {
+      const T = n.toy; if (T.anim.action || (g.ui && g.ui.talkingTo === T)) continue;
+      const dP = P ? T.root.position.distanceTo(P.root.position) : 99;
+      if (dP < 2.6 && dP > 0.6 && facing(T, P) && can(n.id, 'joueur')) { T.act('wave'); T.setMood('happy', 1.4); continue; }
+      for (const m of walkers) { if (m === n || m.toy.anim.action) continue; const d = T.root.position.distanceTo(m.toy.root.position);
+        if (d < 2.0 && d > 0.5 && facing(T, m.toy) && can(n.id, m.id)) { T.act('wave'); T.setMood('happy', 1.2); setTimeout(() => { if (!m.toy.anim.action) { m.toy.act('wave'); m.toy.setMood('happy', 1.2); } }, 350); break; } }
+    }
+  }
   const origFrame = GP.frame;
   let lastT = performance.now();
   GP.frame = function () {
@@ -490,6 +581,7 @@ function install(g: any) {
       for (const T of toys) if (!T.root.parent) toys.delete(T);
       applyRoots(d); stepParts(d);
       for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= d; if (timers[i].t <= 0) { const f = timers[i].f; timers.splice(i, 1); try { f(); } catch (e) { console.error('[anim-persos]', e); } } }
+      greetings(d);
       // arrivée dans un bâtiment / dehors
       const inside = !!this.interior; if (this.__apIn !== undefined && inside !== this.__apIn && this.player) { const S = st(this.player); S.enter = null; S.arrive = { t: 0, kind: inside ? 'in' : 'out' }; } this.__apIn = inside;
     } catch (e) { console.error('[anim-persos]', e); }
@@ -541,6 +633,48 @@ function install(g: any) {
     if (!on && was && !this.interior && !this.entering) st(this.player).shake = { t: 0 };
     return r;
   };
+  // les habitants vont parfois s'asseoir sur un banc proche de chez eux
+  const benchTaken = new Set<any>();
+  const BENCH = /banc|bench|rondin/;
+  function seatOf(obj: any) {
+    const bb = new THREE.Box3().setFromObject(obj), ctr = bb.getCenter(new THREE.Vector3()), h = bb.max.y - bb.min.y, ry = obj.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry);
+    let y = bb.min.y + Math.min(0.5, h * 0.42), off = 0.08; const rc = new THREE.Raycaster();
+    for (const o of [0.12, 0.08, 0.16, 0.04, 0.2]) { rc.set(new THREE.Vector3(ctr.x + fx * o, bb.max.y + 0.5, ctr.z + fz * o), new THREE.Vector3(0, -1, 0)); const hit = rc.intersectObject(obj, true)[0]; if (hit && hit.point.y < bb.min.y + 0.62 && hit.point.y > bb.min.y + 0.15) { off = o; y = hit.point.y + 0.02; break; } }
+    const front = new THREE.Vector3(ctr.x + fx * 0.8, 0, ctr.z + fz * 0.8); front.y = W.__hAt ? W.__hAt(front.x, front.z) : bb.min.y;
+    return { seat: new THREE.Vector3(ctr.x + fx * (off + 0.04), y, ctr.z + fz * (off + 0.04)), front, ry };
+  }
+  function goBench(n: any, maxD: number) {
+    let best: any = null, bd = maxD;
+    for (const [id, o] of g.island.objs) { const k = g.island.edits['obj:' + id]?.k || ''; if (!BENCH.test(k) || benchTaken.has(o.mesh) || !o.mesh.parent) continue; const d = o.mesh.position.distanceTo(n.home); if (d < bd) { bd = d; best = o.mesh; } }
+    if (!best) return false;
+    const sObj = seatOf(best), p0 = n.toy.root.position, d = p0.distanceTo(sObj.front);
+    // les habitants marchent tout droit : on ne choisit le banc que si le chemin est libre
+    for (let u = 0.5; u < d; u += 0.5) { const x = p0.x + (sObj.front.x - p0.x) * (u / d), z = p0.z + (sObj.front.z - p0.z) * (u / d); if (!g.island.canStand(x, z, p0.y, false).ok) return false; }
+    n.__bench = { obj: best, s: sObj, sitting: false, t: 0 }; n.target = sObj.front.clone();
+    return true;
+  }
+  const origNPC = GP.updateNPC;
+  if (origNPC) GP.updateNPC = function (n: any, dt: number) {
+    const T = n.toy;
+    if (n.staff || n.quad || !T.root.visible || this.interior) return origNPC.apply(this, arguments);
+    const B = n.__bench;
+    if (B && B.sitting) {
+      T.anim.speed = 0; T.anim.sit = true; if (this.ui.talkingTo !== T) B.t -= dt;
+      if (B.t <= 0 || !B.obj.parent) { const from = T.root.position.clone(); T.anim.sit = false; T.root.position.copy(B.s.front); glideRoot(T, from, 0.4, 0.12); benchTaken.delete(B.obj); n.__bench = null; n.wait = 1 + Math.random() * 2; }
+      T.update(dt); return;
+    }
+    const r = origNPC.apply(this, arguments);
+    try {
+      if (B && !n.target) {
+        if (T.root.position.distanceTo(B.s.front) < 0.6 && !benchTaken.has(B.obj)) { const from = T.root.position.clone(); T.root.position.copy(B.s.seat); T.root.rotation.y = B.s.ry; T.anim.sit = true; T.anim.speed = 0; glideRoot(T, from, 0.45, 0.14); B.sitting = true; B.t = 9 + Math.random() * 12; benchTaken.add(B.obj); }
+        else n.__bench = null;
+      } else if (!B && !n.target && n.wait > 0.5 && Math.random() < dt * 0.05) {
+        goBench(n, 9);
+      }
+    } catch (e) { console.error('[anim-persos]', e); n.__bench = null; }
+    return r;
+  };
+
   // entrer / sortir d'un bâtiment : on avance vers la porte pendant le fondu
   const origEnter = GP.enter;
   GP.enter = function () { const b = !!this.entering; const r = origEnter.apply(this, arguments); if (!b && this.entering && this.player) st(this.player).enter = { t: 0 }; return r; };
@@ -599,6 +733,6 @@ function install(g: any) {
   // la combinaison déjà portée au démarrage reçoit aussi palmes et tuba
   try { if (g.player && (g.save?.suitOn || g.swimming)) g.player.setWetsuit(true); } catch { /* */ }
 
-  W.__animPersosAPI = { st, splash, sparkles, heart, zed, ripple, toys };
+  W.__animPersosAPI = { goBench, st, splash, sparkles, heart, zed, ripple, toys };
   console.log('[anim-persos] prêt');
 }

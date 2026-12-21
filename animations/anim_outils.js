@@ -921,6 +921,42 @@
       return r;
     };
 
+    // ------------------------------------------------------------------
+    // CANNE — le bouchon part du bout de la canne, vole en arc et plonge dans l'eau
+    // ------------------------------------------------------------------
+    function ripple(at) {   // rond dans l'eau qui s'agrandit et s'efface
+      var m = mesh(DISC, new Mat({ color: 0xe8f6ff, roughness: 0.2, transparent: true, opacity: 0.6, depthWrite: false }));
+      m.position.copy(at); m.position.y += 0.01; g.scene.add(m);
+      tween(0.9, function (e) { var k = 0.05 + 0.5 * (1 - (1 - e) * (1 - e)); m.scale.set(k, 1, k); m.material.opacity = 0.55 * (1 - e); }, function () { g.scene.remove(m); m.material.dispose(); });
+    }
+    function rodTip(me) { var P = me.player, info = P && toolInfo(P); if (info && info.tip) return toolWorld(P, info.tip); var h = new V3(); if (P) P.hand.getWorldPosition(h); h.y += 0.7; return h; }
+    var origCast = GP.cast;
+    if (origCast) GP.cast = function () {
+      var before = this.fishing, r = origCast.apply(this, arguments), F = this.fishing;
+      if (F && F !== before && F.bob) { F.__fly = { t: 0 }; F.bob.visible = false; }
+      return r;
+    };
+    var origFishUpd = GP.updateFishing;
+    if (origFishUpd) GP.updateFishing = function (dt) {
+      var r = origFishUpd.apply(this, arguments), F = this.fishing; if (!F || !F.bob) return r;
+      try {
+        var tip = rodTip(this);
+        if (F.__fly) {
+          var Fl = F.__fly; Fl.t += dt || 0.016;
+          if (Fl.t < 0.36) { F.bob.visible = true; F.bob.position.copy(tip); }   // accroché au bout pendant l'élan
+          else {
+            if (!Fl.from) Fl.from = tip.clone();
+            var u = clamp((Fl.t - 0.36) / 0.5), to = F.target, p = Fl.from.clone().lerp(to, u);
+            p.y = Fl.from.y + (to.y - Fl.from.y) * u + Math.sin(u * Math.PI) * 0.9 - (u > 0.9 ? 0 : 0);
+            F.bob.position.copy(p); F.bob.rotation.z = (1 - u) * 6;
+            if (u >= 1) { F.__fly = null; F.bob.rotation.z = 0; F.bob.position.copy(to); splash(to.clone(), 6); ripple(to.clone()); snd('splash'); }
+          }
+        }
+        F.line.geometry.setFromPoints([tip, F.bob.position]);   // la ligne part du bout de la canne
+      } catch (e) { F.__fly = null; }
+      return r;
+    };
+
     // la silhouette « vue à travers le décor » ne doit pas dessiner l'outil quand sa lame entre dans le sol
     hooks.push(function () {
       var P = g.player; if (!P || !P.toolSlot) return;
