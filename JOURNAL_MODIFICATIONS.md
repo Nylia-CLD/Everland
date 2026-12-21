@@ -316,4 +316,5 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - PR 18 (4e lot de modèles : lampe de chevet, tabouret, portillon, sac de Poufs) fusionnée : HTML reconstruits, contrôles OK.
 - PR 19 (construction de nuit) fusionnée : HTML reconstruits, contrôles OK.
 - PR 20 (animations perfectionnées : chocs, sons, ramassage) fusionnée : HTML reconstruits, contrôles OK.
+- Canne (`cast` + `updateFishing` enveloppés) : le bouchon reste au bout de la canne pendant l'élan, vole en arc 0,5 s, éclaboussure + rond dans l'eau ; la ligne est tracée depuis le bout de la canne (avant : main + 0,7 m).
 - PR 18 à 20 fusionnées (4e et 5e lots de modèles, construction de nuit, animations perfectionnées) ; plus aucune PR ouverte au 21/12 13 h.
