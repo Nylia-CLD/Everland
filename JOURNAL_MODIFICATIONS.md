@@ -225,3 +225,4 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - Après chaque fusion : tsc sans erreur, build, démarrage des 2 HTML sans erreur JS, 5 × Action sans erreur, mêmes bâtiments sur l'île TEST, les 345 objets ont un modèle 3D.
 - PR 1 et 3 fermées (déjà incluses par le report du 21/12).
 - PR 15 (jeu à deux sur deux PC, code de 5 lettres, dépendance peerjs) fusionnée : HTML reconstruits, build OK, test bots/duo/duo.mjs avec serveur de mise en relation local : île, présence, coffre, musée, objet posé, reconnexion après rechargement = OK.
+- PR 16 (modèles, 3e lot) fusionnée : HTML reconstruits, contrôles OK.
