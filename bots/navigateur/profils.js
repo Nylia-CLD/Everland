@@ -197,7 +197,9 @@
       } else if (essais % 40 === 0) await sleep(0.02);
     }
     find('placement', 'gene', `Impossible de trouver une place pour « ${id} » autour du joueur (${essais} cases essayées)`);
-    g.cancelPlacing?.(); if (g.topView) await B.key('g'); return false;
+    g.cancelPlacing?.(); if (g.topView) await B.key('g');
+    // un joueur irait voir ailleurs : on part explorer avant de réessayer
+    B.echecsPose = (B.echecsPose ?? 0) + 1; await A.explorer(); return false;
   };
 
   /** suit l'objectif affiché (questSummary) comme le ferait un joueur qui lit le panneau */
@@ -248,7 +250,8 @@
       // 1. suivre la flèche jaune (le guide) comme un nouveau joueur
       if (g.guide?.visible) { const p = g.guide.position; await B.walkTo(p.x, p.z, { range: 1.4, timeout: 30, label: 'flèche du guide' }); await A.parler('premier'); continue; }
       // 2. poser ce qu'on a en main ou un plan du sac
-      if (g.placing || g.save.inv.some((s) => s && /^plan_(maison|mairie|boutique|musee|camping|tente)/.test(s.id))) { await A.placerPlan(); continue; }
+      if ((B.echecsPose ?? 0) < 6 && (g.placing || g.save.inv.some((s) => s && /^plan_(maison|mairie|boutique|musee|camping|tente)/.test(s.id)))) { await A.placerPlan(); continue; }
+      if ((B.echecsPose ?? 0) >= 6) { find('placement', 'bug', 'Partie bloquée : impossible de poser un bâtiment obligatoire après 6 essais à différents endroits', { quete: B.quete() }, null); B.echecsPose = 3; }
       // 2b. suivre l'objectif du moment (une fois sur deux : un vrai joueur se laisse distraire)
       if (rnd() < 0.5 && (await A.histoire())) continue;
       // 3. vendre quand le sac déborde, donner au musée

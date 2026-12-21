@@ -128,7 +128,7 @@ async function jouer(r) {
     await page.evaluate(() => window.__bots.scanIle()).catch(() => {});
     res = { ...res, ...(await page.evaluate(() => window.__bots.rapport())), issue: fin, objetsScannes: n0, ok: true };
     if (captures) {
-      const graves = Object.values(res.findings).filter((f) => f.gravite === 'bloquant' || f.gravite === 'bug').slice(0, 3);
+      const graves = [...Object.values(res.findings).filter((f) => f.gravite === 'bloquant' || f.gravite === 'bug').slice(0, 3), ...Object.values(res.findings).filter((f) => f.gravite === 'gene' && /collision|camera|placement/.test(f.type)).slice(0, 2)];
       for (const [k, f] of graves.entries()) f.capture = await capture(page, f, path.join(sortie, 'captures', `p${r.n}-${r.profil}-${k + 1}.jpg`)).catch(() => null);
     }
   } catch (e) { res.issue = 'ERREUR ' + e.message.split('\n')[0]; }

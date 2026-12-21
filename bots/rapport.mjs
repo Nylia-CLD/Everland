@@ -67,7 +67,10 @@ export function regardJoueur(A) {
     const reac = Lst['réactions ratées (s)'] ?? [];
     if (rates / Math.max(1, pris + rates) > 0.4) add('cosy', 'Beaucoup de poissons ratés', `${rates} ratés pour ${pris} attrapés ; réactions ratées : médiane ${f1(med(reac))} s`, 'Élargir la fenêtre de ferrage (environ 0,8 s) ou faire vibrer/sonner plus fort à la touche.');
     else add('cosy', 'La pêche est confortable', `${pris} poissons pour ${lancers} lancers`, '');
-    if ((S['lancers ratés (pas de ligne)'] ?? 0) > lancers * 0.2) add('cosy', 'Le lancer refuse souvent de partir', `${S['lancers ratés (pas de ligne)']} lancers sans ligne`, 'Accepter un angle plus large face à l\'eau, ou montrer pourquoi ça ne lance pas.');
+    const refus = Object.values(A.findings).filter((f) => /lancer refuse/.test(f.titre)).reduce((a, f) => a + f.n, 0);
+    if (refus > 3) add('cosy', 'Le lancer refuse de partir face à l\'eau', `${refus} refus alors que l'eau était juste devant`, 'Accepter un angle plus large face à l\'eau, ou montrer pourquoi ça ne lance pas.');
+    const ok = Lst['temps de réaction du bot (s)'] ?? [], ko = Lst['réactions ratées (s)'] ?? [];
+    if (ko.length >= 3) add('cosy', 'Le temps pour ferrer le poisson', `réussi jusqu'à ${f1(Math.max(...ok.filter((x) => !ko.includes(x)), 0))} s ; raté dès ${f1(Math.min(...ko))} s (un humain réagit en 0,3 à 0,8 s, plus sur téléphone)`, 'Si la fenêtre est plus courte que 0,8 s, beaucoup de joueurs rateront sans comprendre pourquoi.');
   }
   const envoles = S['insectes envolés'] ?? 0, ins = S['insectes attrapés'] ?? 0, filets = S['coups de filet ratés'] ?? 0;
   if (envoles + ins + filets >= 4) {

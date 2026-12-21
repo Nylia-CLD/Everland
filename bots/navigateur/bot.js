@@ -159,6 +159,7 @@
     }
     if (occ === 1) return ici.length ? nom(ici[0]) : 'CASE BLOQUÉE SANS OBJET (occ=1)';
     if (occ === 2) return 'eau sous un pont';
+    if (occ === 4) return 'objet posé (banc, lampadaire, déco…)';
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const t of I.things.values()) if (t.i === c.i + a && t.j === c.j + b && ['tree', 'rock', 'bush'].includes(t.type) && t.mesh && Math.hypot(t.mesh.position.x - x, t.mesh.position.z - z) < ({ tree: 0.75, rock: 0.62, bush: 0.55 })[t.type]) return nom(t);
     const kind = M.cell[k];
     if (WATER.has(kind)) return 'eau';
@@ -167,7 +168,7 @@
     if (Math.abs(y - g.pos.y) > 0.5) return 'marche trop haute (' + r1(y - g.pos.y) + ' m)';
     if (pente > 0.42) return 'pente trop raide sans falaise visible';
     for (const n of g.npcs) if (n.toy.root.visible && dist2(n.toy.root.position, { x, z }) < 0.8) return 'personnage';
-    if (I.canStand(x, z, g.pos.y, suitOn()).ok) return 'rien (le jeu dit que la place est libre)';
+    if (I.canStand(x, z, g.pos.y, suitOn()).ok) return 'rien (le jeu dit que la place est libre : objet posé, clôture ou carte de collisions ?)';
     return 'rien de visible';
   };
   /**
@@ -194,6 +195,7 @@
           let cause = B.blockCause(Math.sin(a), Math.cos(a), 0.3); if (/^rien/.test(cause)) cause = B.blockCause(Math.sin(a), Math.cos(a), 0.55);
           L.blocages.push({ ...P(), cause });
           if (/CASE|MUR INVISIBLE|rien de visible/.test(cause)) find('collision', 'bug', 'Mur invisible : ' + cause, {});
+          else if (/^rien/.test(cause)) find('collision', 'gene', 'Bloqué alors que le jeu dit la place libre (à vérifier sur la capture)', {});
           if (/pente trop raide/.test(cause)) find('collision', 'gene', 'Fausse pente : une pente bloque le joueur sans contour de falaise', { cause });
           if (blocks >= 6 && (await B.escapeCheck())) return false;
           detour = (rnd() < 0.5 ? -1 : 1) * (0.7 + rnd() * 1.4); detourUntil = now() + 0.6 + rnd() * 0.9;
@@ -271,7 +273,7 @@
     if (!isFinite(p.x + p.y + p.z)) { find('position', 'bloquant', 'Position du joueur invalide (NaN)'); return; }
     // téléportation inattendue (hors portes / échelles / voyages)
     const jump = dist2(p, prev);
-    if (lieu === prevLieu && jump > 2.5 && !g.moveAnim && !g.entering && !g.exiting && !g.traveling && !B.expectTeleport) {
+    if (lieu === prevLieu && !g.interior && jump > 2.5 && !g.moveAnim && !g.entering && !g.exiting && !g.traveling && !B.expectTeleport) {
       find('position', 'bug', `Le joueur a été téléporté de ${r1(jump)} m d'un coup`, { de: { x: r1(prev.x), z: r1(prev.z) }, message: B.lastToast && t - B.lastToastT < 1 ? B.lastToast : '' });
     }
     if (lieu !== prevLieu && g.interior) { B.intX = p.x; B.intZ = p.z; stat('changements de lieu'); }
