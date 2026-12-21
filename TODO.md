@@ -100,3 +100,14 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
+
+## Message du 21/12 (5 h 26) — « améliore tout » : partie aéroport
+- [x] Aéroport : on n'arrivait parfois pas à entrer en poussant contre la porte (porte décalée par rapport au centre du ponton + compteur remis à zéro par une image lente)
+- [x] Aéroport : jardinières de la façade traversables → solides
+- [x] Aéroport : banc de droite qui rentrait dans la jardinière → bancs décalés
+- [x] Aéroport : panneau « Embarquement » au milieu du passage et traversable → déplacé à côté du ponton, solide ; pointillés qui mènent maintenant au ponton
+- [x] Aéroport : tabourets du bar : on s'asseyait DANS le tabouret → assis dessus
+- [x] Voyages : Capitaine Plume flottait au-dessus de l'eau à côté du ponton de l'île visitée → sur la plage
+- [x] Voyages : partir en étant assis·e / en nageant / en déco laissait l'état en cours → remis à zéro au départ
+- [x] Sortie d'un bâtiment : si devant la porte il n'y a pas de sol, on ressort à l'endroit sûr le plus proche (bot coincé dans l'eau sur l'île « bambou »)
+- [ ] Aéroport, plus tard : horloge murale = pendule de table collée au mur (pied visible), à remplacer par une vraie horloge murale

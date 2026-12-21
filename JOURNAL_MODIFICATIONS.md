@@ -10,6 +10,22 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (~5 h 30) — bugs de l'aéroport et des voyages (branche claude/project-thread-rfcj1j)
+Testé dans le jeu (Playwright, HTML TEST reconstruit) avant et après : entrée par la porte, carte des collisions du ponton, sièges, voyage aller-retour sur les 5 îles.
+- `game/src/game/game.ts`
+  - Entrée par la porte (updateHint) : le temps passé à pousser se cumule image par image (≤ 0,1 s par image) au lieu d'être remis à zéro dès qu'une image dure > 0,3 s ;
+    chaque bâtiment peut donner `inDir` (sens vers l'intérieur) et `doorHalf` (demi-largeur de la porte). Avant, pour l'aéroport, le sens était calculé vers le centre du ponton,
+    décalé de 22° : en visant un peu à gauche on n'entrait jamais. Vérifié : entrée en poussant droit, 0,55 m à gauche et 0,6 m à droite.
+  - loadWorld : Capitaine Plume (île visitée) est placé sur la plage avec `standNear`, plus à côté de la rambarde au-dessus de l'eau.
+  - travel : au départ, on se lève (seat), on arrête de nager, on remet à zéro porte/sortie, et on ferme aussi intNpc2, carry, deco.
+  - exitInterior : si la case devant la porte n'est pas praticable, on ressort à l'endroit sûr le plus proche (`standNear`).
+  - useSeat : pour les tabourets (`tabouret|stool`), le dessus du siège peut être jusqu'à 0,95 m (avant 0,62 m → on s'asseyait dans le tabouret).
+- `game/src/world/interior.ts` (aéroport) : les 4 tabourets du bar ont l'id `tabouret`.
+- `game/src/world/airport.ts` : bancs déplacés (x 2,35 et 3,95), panneau « Embarquement » à côté du ponton (x 2,45), pointillés courbés de la porte vers le ponton.
+- `game/src/world/island.ts` (buildAirport) : solides ajoutés pour les 2 jardinières et le poteau du panneau, solides des bancs déplacés, `inDir`/`doorHalf` de l'aéroport.
+- Pas changé : la déco intérieure (déjà refaite le 18-19/12 : tapis à bagages plat, guirlande, bar avec tabourets, présentoir à cartes, bancs) ; voir TODO pour l'horloge murale.
+- Pas vérifié : partie à deux, sur son PC.
+
 ## 21/12 (5 h) — report complet HTML → code source
 - Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
   a été reprise depuis le HTML, avec les noms d'origine retrouvés grâce à la carte des sources (sourcemap), puis remise dans le bon fichier .ts.

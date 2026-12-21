@@ -1732,6 +1732,7 @@ export function airportInterior() {
     let st = new THREE.Group();
     st.add(cyl(metal, 0, 0, 0, 0.219, 0.05), cyl(metal, 0, 0.05, 0, 0.044, 0.61), cyl(wood, 0, 0.64, 0, 0.248, 0.082), cyl(teal, 0, 0.72, 0, 0.22, 0.07));
     bench(st, 5.15, z, Math.PI / 2, 0.45, 0.45);
+    st.userData.furn = { id: 'tabouret' }; // tabouret haut du bar : on s'assoit dessus, pas dedans
     add(cyl(ivory, 6.15, 1.06, z, 0.09, 0.13));
     add(cyl(M(0x3a1c12), 6.15, 1.19, z, 0.077, 0.009));
     let ear = add(new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 6, 12), ivory));
