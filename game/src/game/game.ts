@@ -295,6 +295,10 @@ export class Game {
         this.interior ? (this.rampRebuild = true) : this.rebuildHome();
         return;
       }
+      if (k.startsWith('ladder:')) {
+        this.syncLadders35();
+        return;
+      }
       this.island.applyEdit(k, v);
     }
   }
@@ -379,6 +383,7 @@ export class Game {
     this.spawnCritters();
     yield [0.93, 'Réveil des habitants…'];
     (this.spawnDaily(), this.spawnAnimals(), (this.scene.background as any)?.set?.(11460854));
+    if (!theme) this.syncLadders35();   // les échelles posées restent après un rechargement de l'île
   }
   onBuilt(b: Bld) {
     if (this.started) this.syncMayorOutside();
@@ -723,7 +728,7 @@ export class Game {
     if (this.fishing) return this.pecheAction(); // pêche à jauge (PR 2)
     {
       const L = this.ladderNear();
-      if (L) return this.save.tool === 'ladder' ? this.takeLadder(L) : this.climbLadder(L);
+      if (L) return this.climbLadder(L);   // Espace = grimper ; X = reprendre l'échelle
     }
     if (this.placing) return this.place();
     if (this.deco && (this.carry || this.decoTarget())) return this.decoAction();
@@ -1491,7 +1496,7 @@ export class Game {
   }
   // ---------- échelle et perche ----------
   /** échelles posées contre les falaises : a = pied (en bas), b = sommet (en haut) */
-  ladders: { mesh: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3 }[] = [];
+  ladders: { mesh: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; key35?: string }[] = [];
   ladderNear() { const p = this.pos; return this.ladders.find((L) => [L.a, L.b].some((q) => Math.abs(q.y - p.y) < 0.5 && Math.hypot(q.x - p.x, q.z - p.z) < 0.95)); }
   useLadder() {
     const g35 = this.grid35(), d = g35.dir, p = g35.at; // lot 35 : échelle calée sur la grille
@@ -1501,24 +1506,50 @@ export class Game {
         const ok = this.island.canStand(tx, tz, th, false);
         if (ok.ok) {   // on pose l'échelle contre la paroi, côté bas, et elle reste là
           const up = diff > 0; const a = up ? p.clone() : new THREE.Vector3(tx, th, tz), b = up ? new THREE.Vector3(tx, th, tz) : p.clone();
-          const H = b.y - a.y; const m = new THREE.Group(); const lad = ladder35(H + 0.45); m.add(lad);   // lot 35 : vraie échelle, barreaux selon la hauteur
-          const dirAB = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize(); let face = 0.2; while (face < 1.6 && heightAt(a.x + dirAB.x * face, a.z + dirAB.z * face) < a.y + 0.12) face += 0.05;   // où commence la paroi
-          const foot = a.clone().addScaledVector(dirAB, Math.max(0.1, face - 0.18));
-          m.position.copy(foot); m.rotation.y = Math.atan2(dirAB.x, dirAB.z); lad.rotation.x = 0.1;   // légèrement penchée contre la falaise
-          m.traverse((o: any) => { if (o.isMesh) o.castShadow = true; }); for (const L of this.ladders) this.scene.remove(L.mesh); this.ladders.length = 0;   // une seule échelle : la reposer la déplace
-          this.scene.add(m); this.ladders.push({ mesh: m, a, b });
+          const key = this.ladderKey35(), m = this.makeLadder35(a, b);
+          for (const L of [...this.ladders] as any[]) if (L.key35 === key) { this.scene.remove(L.mesh); this.ladders.splice(this.ladders.indexOf(L), 1); }   // une échelle par joueur : la reposer la déplace
+          this.scene.add(m); this.ladders.push({ mesh: m, a, b, key35: key, __aoPlaced: true } as any);
+          this.net.edit(key, { a: [a.x, a.y, a.z].map((n) => +n.toFixed(2)), b: [b.x, b.y, b.z].map((n) => +n.toFixed(2)) });   // elle reste posée (et l'autre joueur la voit)
           this.player.act('raise'); this.sfx.play('rustle'); this.ui.toast('Échelle posée ! Espace pour grimper.'); return;
         }
       }
     }
     this.refuse('Mets-toi juste devant une falaise pour poser l\'échelle.');
   }
+  /** pont dont on est à un bout (pour le ranger avec X) */
+  bridgeEnd35() {
+    return this.island.bridgeList.find(
+      (b) => Math.min(Math.hypot(this.pos.x - b.x0, this.pos.z - b.z0), Math.hypot(this.pos.x - b.x0 - b.dx * b.len, this.pos.z - b.z0 - b.dz * b.len)) < 1.6,
+    );
+  }
+  ladderKey35() { return 'ladder:' + String(this.net.me).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24); }
+  /** modèle d'échelle posée de a (pied) à b (sommet), penchée contre la paroi */
+  makeLadder35(a: THREE.Vector3, b: THREE.Vector3) {
+    const H = b.y - a.y, m = new THREE.Group(), lad = ladder35(H + 0.45);
+    m.add(lad);
+    const dirAB = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize(); let face = 0.2; while (face < 1.6 && heightAt(a.x + dirAB.x * face, a.z + dirAB.z * face) < a.y + 0.12) face += 0.05;   // où commence la paroi
+    m.position.copy(a.clone().addScaledVector(dirAB, Math.max(0.1, face - 0.18))); m.rotation.y = Math.atan2(dirAB.x, dirAB.z); lad.rotation.x = 0.1;
+    m.traverse((o: any) => { if (o.isMesh) o.castShadow = true; });
+    return m;
+  }
+  /** échelles enregistrées dans les modifications de l'île (ladder:<joueur>) → posées dans la scène */
+  syncLadders35() {
+    if (this.where !== 'home') return;
+    const want = Object.entries(this.edits).filter(([k, v]) => k.startsWith('ladder:') && v && (v as any).a && (v as any).b) as [string, any][];
+    const same = (L, v) => L.a.distanceTo(new THREE.Vector3(...v.a)) < 0.05 && L.b.distanceTo(new THREE.Vector3(...v.b)) < 0.05;
+    for (const L of [...this.ladders] as any[]) { const w = want.find(([k]) => k === L.key35); if (L.key35 && (!w || !same(L, w[1]))) { this.scene.remove(L.mesh); this.ladders.splice(this.ladders.indexOf(L), 1); } }
+    for (const [k, v] of want) {
+      if ((this.ladders as any[]).some((L) => L.key35 === k)) continue;
+      const a = new THREE.Vector3(...v.a), b = new THREE.Vector3(...v.b), m = this.makeLadder35(a, b);
+      this.scene.add(m); this.ladders.push({ mesh: m, a, b, key35: k, __aoPlaced: k === this.ladderKey35() } as any);
+    }
+  }
   climbLadder(L: { a: THREE.Vector3; b: THREE.Vector3 }) {
     const atTop = Math.abs(this.pos.y - L.b.y) < 0.5; const to = (atTop ? L.a : L.b).clone();
     this.facing = Math.atan2(L.b.x - L.a.x, L.b.z - L.a.z) + (atTop ? Math.PI : 0);
     this.player.act('climb'); this.sfx.play('rustle'); this.moveAnim = { from: this.pos.clone(), to, t: 0, dur: 1.1, arc: 0.15 };
   }
-  takeLadder(L: { mesh: THREE.Object3D }) { this.scene.remove(L.mesh); this.ladders.splice(this.ladders.indexOf(L as any), 1); this.player.act('raise'); this.sfx.play('pop'); this.ui.toast('Tu as repris ton échelle.'); }
+  takeLadder(L: { mesh: THREE.Object3D }) { const key = (L as any).key35; this.scene.remove(L.mesh); this.ladders.splice(this.ladders.indexOf(L as any), 1); if (key) this.net.edit(key, null); this.player.act('raise'); this.sfx.play('pop'); this.ui.toast('Tu as repris ton échelle.'); }
   usePole() {
     const d = this.dir(); const p = this.pos; let water = false, w0 = 0;
     for (let dist = 0.6; dist <= 4.6; dist += 0.2) {
@@ -3998,8 +4029,9 @@ export class Game {
       const npc = this.nearestNPC(),
         bld = this.nearDoor(),
         tool = this.save.tool;
-      if (this.ladderNear() && tool !== 'ladder')
-        h = Math.abs(this.pos.y - this.ladderNear().b.y) < 0.5 ? "Espace : descendre par l'échelle" : "Espace : grimper à l'échelle";
+      if (this.ladderNear())
+        h = (Math.abs(this.pos.y - this.ladderNear().b.y) < 0.5 ? "Espace : descendre par l'échelle" : "Espace : grimper à l'échelle") + " · X : reprendre l'échelle";
+      else if (!this.interior && this.where === 'home' && tool === 'none' && this.bridgeEnd35()) h = 'X : ranger le pont (tu récupères le kit)';
       else if (npc && tool === 'none') h = `Espace : parler à ${npc.name}`;
       else if (bld && tool === 'none')
         h = bld.kind === 'house' && bld.villager && !this.isHome(bld.villager) ? `${bld.name} (absent·e)` : `Avance dans l'entrée — ${bld.name}`;
@@ -4025,7 +4057,7 @@ export class Game {
                 : tool === 'can'
                   ? (h = 'Espace : arroser')
                   : tool === 'ladder'
-                    ? (h = this.ladderNear() ? "Espace : reprendre l'échelle" : "Espace face à une falaise : poser l'échelle")
+                    ? (h = "Espace face à une falaise : poser l'échelle")
                     : tool === 'pole' && (h = 'Espace face à une rivière : sauter à la perche');
     }
     if (!this.interior && !this.deco && !this.seat) {
@@ -4412,10 +4444,9 @@ changeRoom20(part) {
 
 stow22() {
     if (this.where !== 'home' || this.seat || this.placing || this.ui.blocking() || this.busy || this.fishing) return;
+    { const L = this.ladderNear(); if (L && !this.interior) return this.takeLadder(L); }   // X près d'une échelle : on la reprend
     if (!this.interior && this.where === 'home') {
-      let b = this.island.bridgeList.find(
-        (b) => Math.min(Math.hypot(this.pos.x - b.x0, this.pos.z - b.z0), Math.hypot(this.pos.x - b.x0 - b.dx * b.len, this.pos.z - b.z0 - b.dz * b.len)) < 1.6,
-      );
+      let b = this.bridgeEnd35();
       if (b && !this.front22()) {
         if (waterAt(this.pos.x, this.pos.z)) return this.ui.toast('Remonte sur la rive.');
         return this.ui.say('Pont', 'Récupérer le pont en kit pour le placer ailleurs ?', null, 'smile', [
@@ -4629,6 +4660,13 @@ stow22() {
       slab.position.set(0, rise * frac + 0.02, len * frac);
       grp.add(slab);
     }
+    const slope = Math.atan2(rise, len);   // bordures des deux côtés, comme la vraie rampe
+    for (const side of [-1, 1]) {
+      const kerb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, Math.hypot(len, rise)), M(13221806, 0.85));
+      kerb.position.set(side * (width / 2 - 0.06), rise / 2 + 0.1, len / 2);
+      kerb.rotation.x = -slope;
+      grp.add(kerb);
+    }
     return real ? grp : (this as any).tint35(grp, 5944575, 0.5);
   }
   terrain35() {
@@ -4683,6 +4721,53 @@ stow22() {
     rG.set(save.Ur);
     this.carved35 = null;
     this.terrain35();
+  }
+  /** cases de la grille occupées par la rampe ou le pont : petites dalles lumineuses (bleu = possible, rouge = refusé) */
+  tileTex35?: THREE.CanvasTexture;
+  footprint35(t) {
+    const cells = new Map<string, { i: number; j: number }>();
+    const add = (u: number, v: number) => { const i = Math.floor(u), j = Math.floor(v); if (inside(i, j)) cells.set(i + ',' + j, { i, j }); };
+    if (t.ramp) {
+      const r = t.ramp, len = Math.hypot(r.u1 - r.u0, r.v1 - r.v0), au = (r.u1 - r.u0) / len, av = (r.v1 - r.v0) / len;
+      for (let k = 0; k <= len; k += 0.25) for (let side = -r.w / 2 + 0.15; side <= r.w / 2 - 0.15; side += 0.25) add(r.u0 + au * k - av * side, r.v0 + av * k + au * side);
+    } else if (t.bridge) {
+      const b = t.bridge, len = Math.hypot(b.x1 - b.x0, b.z1 - b.z0), dx = (b.x1 - b.x0) / len, dz = (b.z1 - b.z0) / len;
+      for (let k = 0; k <= len; k += 0.25) for (let side = -0.75; side <= 0.75; side += 0.25) { const uv = worldToUV(b.x0 + dx * k - dz * side, b.z0 + dz * k + dx * side); add(uv.u, uv.v); }
+    }
+    if (!this.tileTex35) {
+      const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!;
+      g.fillStyle = 'rgba(255,255,255,.28)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5;
+      g.beginPath(); (g as any).roundRect(5, 5, 54, 54, 12); g.fill(); g.stroke();
+      this.tileTex35 = new THREE.CanvasTexture(c);
+    }
+    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: this.tileTex35, color: t.why ? 0xff8a80 : 0x8fd8ff, transparent: true, opacity: 0.75, depthTest: false, depthWrite: false }), geo = new THREE.PlaneGeometry(0.9, 0.9);
+    // hauteur de chaque dalle : sur la pente de la future rampe, ou au niveau du pont / du sol
+    let yOf = (x: number, z: number) => heightAt(x, z) + 0.05;
+    if (t.ramp) {
+      const r = t.ramp, p0 = toWorld(r.u0 - 0.5, r.v0 - 0.5), p1 = toWorld(r.u1 - 0.5, r.v1 - 0.5), y0 = heightAt(p0.x, p0.z), y1 = heightAt(p1.x, p1.z), dx = p1.x - p0.x, dz = p1.z - p0.z, l2 = dx * dx + dz * dz || 1;
+      yOf = (x, z) => y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - p0.x) * dx + (z - p0.z) * dz) / l2)) + 0.06;
+    } else if (t.bridge) {
+      const b = t.bridge, deck = Math.max(heightAt(b.x0, b.z0), heightAt(b.x1, b.z1));
+      yOf = (x, z) => Math.max(heightAt(x, z), (waterAt(x, z)?.y ?? -5), deck - 0.6) + 0.05;
+    }
+    for (const { i, j } of cells.values()) {
+      const c = toWorld(i, j), tile = new THREE.Mesh(geo, mat);
+      tile.rotation.x = -Math.PI / 2; tile.position.set(c.x, yOf(c.x, c.z), c.z); tile.renderOrder = 30; tile.userData.keep35 = true; grp.add(tile);
+    }
+    return grp;
+  }
+  /** fantôme calé : forme teintée + cases de la grille ; il glisse d'une place à l'autre au lieu de sauter */
+  planGhost35(t) {
+    const shape = this.planMesh35(t, false), wrap = new THREE.Group();
+    wrap.add(shape);
+    if (t.ramp || t.bridge) wrap.add(this.footprint35(t));
+    wrap.userData.base35 = shape.userData.base35;
+    const c = new THREE.Box3().setFromObject(shape).getCenter(new THREE.Vector3());
+    wrap.userData.center35 = c;
+    const old = this.ghost?.userData.center35;
+    if (old && old.distanceTo(c) < 4) wrap.userData.glide35 = old.clone().sub(c);
+    wrap.userData.born35 = performance.now();
+    return wrap;
   }
   planMesh35(t, real) {
     const pl = this.placing;
@@ -4759,17 +4844,23 @@ stow22() {
     const t = this.planTarget35(),
       key = ((t as any).why || '') + ((t as any).ramp || (t as any).bridge ? JSON.stringify((t as any).ramp || (t as any).bridge) : 'x');
     if (key !== this.ghostKey) {
+      const next = this.planGhost35(t);
       this.ghost && this.scene.remove(this.ghost);
-      this.ghost = this.planMesh35(t, false);
+      this.ghost = next;
       this.scene.add(this.ghost);
       this.ghostKey = key;
-      this.ui.setHint((t as any).why ? '✋ ' + (t as any).why + ' · R : tourner · Échap pour annuler' : '✅ Bon emplacement ! Espace : voir le résultat en vrai · R : tourner · Échap : annuler');
+      const ang = pl.rot35 ? ' (' + (pl.rot35 > 0 ? '+' : '') + pl.rot35 + '°)' : '';
+      this.ui.setHint((t as any).why ? '✋ ' + (t as any).why + ' · R : tourner' + ang + ' · Échap pour annuler' : '✅ Bon emplacement ! Espace : voir le résultat en vrai · R : tourner' + ang + ' · Échap : annuler');
     }
     if (this.ghost?.userData.base35) {
-      const glow = this.ghost.userData.base35 * (0.8 + 0.25 * Math.sin(performance.now() / 260));
+      const age = (performance.now() - (this.ghost.userData.born35 ?? 0)) / 1000,
+        appear = Math.min(1, age / 0.18),
+        glow = this.ghost.userData.base35 * appear * (0.82 + 0.2 * Math.sin(performance.now() / 260));
       this.ghost.traverse((part) => {
-        if ((part as any).isMesh) (part as any).material.opacity = glow;
+        if ((part as any).isMesh && !part.userData.keep35) (part as any).material.opacity = glow;
       });
+      const gl = this.ghost.userData.glide35;
+      if (gl) { const e = Math.min(1, age / 0.16), k = 1 - (1 - (1 - e) * (1 - e)); this.ghost.position.copy(gl).multiplyScalar(k); if (e >= 1) this.ghost.userData.glide35 = null; }
     }
     if ((t as any).why && !(t as any).ramp) {
       const f = this.front(pl.plan === 'pont' ? 2.4 : 1.6);

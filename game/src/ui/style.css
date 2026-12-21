@@ -666,6 +666,7 @@ canvas.map { border-radius: 18px; box-shadow: 0 0 0 3px var(--brown), 0 0 0 6px 
 .topbtn.on { background: linear-gradient(#ffe896, #f9c94c); box-shadow: var(--p-yel); }
 .topbtn kbd { font-size: 11px; }
 .topbtn.hidden { display: none; }
+.topbtn.rotbtn { top: calc(50% + 92px); }
 
 /* viseur du lance-pierre */
 .viseur { position: fixed; inset: 0; pointer-events: none; z-index: 12; }

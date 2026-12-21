@@ -10,6 +10,14 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (nuit) — aperçu de construction plus beau, rotation téléphone, ponts et échelles (branche claude/nuit-construction)
+Fichiers : `game/src/game/game.ts` (méthodes *35), `game/src/ui/ui.ts` + `style.css` (bouton Tourner), `animations/anim_outils.js`.
+1. **Aperçu** : `planGhost35` = forme bleue + tuiles lumineuses sur chaque case de 1 m occupée (`footprint35`, bleu si bon, rouge si refusé), qui suivent la pente de la future rampe. Apparition en fondu (0,18 s), glisse en douceur d'une case à l'autre (0,16 s), angle affiché dans l'indice. La rampe a des bordures sur les deux côtés.
+2. **Bouton « Tourner »** (rotbtn, ui.ts) visible pendant qu'on place un plan : clic = +15°, clic droit = −15° (comme R / Maj+R). Pour le téléphone.
+3. **Ranger un pont** : X près d'un bout de pont (stow22 + `bridgeEnd35`) le retire et rend le kit. Indice affiché près du pont.
+4. **Échelles gardées** : une échelle posée est sauvée dans les edits `ladder:<joueur>` (`ladderKey35`, `makeLadder35`, `syncLadders35`) : elle reste après la montée, après rechargement de l'île, et l'autre joueur la voit. Une seule échelle par joueur (en poser une autre déplace la première). Espace = grimper, X = la reprendre. anim_outils.js ne la reprend plus automatiquement en haut.
+Testé (Playwright, île TEST) : bouton Tourner (+30°), échelle sauvée et toujours là après montée et reconstruction, X la reprend, pont rangé (kit rendu), captures d'aperçu sans erreur console. Pas testé : vrai téléphone tactile, échelle vue par un 2e joueur en ligne.
+
 ## 21/12 (5 h) — animations des personnages, nage et plongée (tâche « Animer les personnages et la plongée »)
 Fichier principal : `game/src/actors/animPersos.ts` (module séparé, importé par `main.ts` juste après `anim_outils.js`). Il ne remplace rien : il enveloppe
 `Toy.update` / `Toy.setWetsuit` et quelques méthodes du jeu (`dive`, `useSeat`, `standUp`, `toggleSuit`, `setSwim`, `enter`, `exitInterior`, `talkTo`, `frame`, `fadeOccluders`, `ui.next`).
@@ -96,6 +104,26 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
 - Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
+## 21/12 — 4e lot de modèles
+- `objets3d.ts` : lampe de chevet (pied balustre en céramique vert d'eau, col en laiton, abat-jour plissé qui luit), tabouret (assise ronde, 3 pieds écartés, barreau),
+  portillon (poteaux à chapeau, barreaux arrondis, écharpe, gonds et loquet), sac de Poufs (toile de jute, étoile à 16 branches brodée devant, corde, pièces qui débordent).
+  Branchés dans `deco.ts` (f_lamp_table, f_chair_stool_wood, o_portillon) via `decoMesh`, et dans `itemMesh` pour sac_poufs. Ancien modèle en secours.
+- Correctif : dans le coffre, une pièce de la serrure faisait pivoter tout le coffre (`g.add(...).rotation` tourne le groupe, pas la pièce) ; même piège évité dans le portillon.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche `planches/Lot4-apres.jpg`. Pas vérifié en jouant (s'asseoir sur le nouveau tabouret à tester).
+
+## 21/12 — 3e lot de modèles (objets encore simples)
+- Dans `game/src/world/objets3d.ts` : ticket (billet imprimé avec talon pointillé), cadeau (papier à pois, ruban, nœud), cristal de glace (prismes hexagonaux),
+  flocon géant (6 branches ramifiées), amanite rouge à points blancs, cèpe, champignons lumineux (bouquet bleu qui brille),
+  pousse dorée (jeune arbre à feuilles d'or ; c'était un cube bleu), et TOUS les sachets de graines (`seedPacket` : sachet en papier gonflé,
+  rabat, illustration dessinée selon le type : fleur de la bonne couleur, légume, arbre, tournesol).
+- `objetMesh(id, def)` reçoit maintenant la fiche de l'objet (couleur, type de plante) ; `bake()` garde les UV des pièces texturées et accepte les géométries mélangées.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche `planches/Lot3-avant-apres.jpg`. Pas vérifié en jouant.
+- Décos posables (même lot, `deco.ts`) : haie et haie d'angle → modèle Blender G_haie (feuillage en tuiles, comme les buissons aimés) ;
+  clôture en bois → G_cloture_campagne ; poubelle du parc → corbeille ronde en lattes de bois cerclée de fer, couvercle pointu ;
+  coffre → planches de chêne, ferrures rivetées, serrure en laiton, poignées ; pas japonais → 3 pierres plates naturelles à fleur du sol.
+  Nouveaux modèles dans `objets3d.ts` (`decoMesh('coffre'|'poubelle'|'paves')`), ancien modèle gardé en secours. Planche `planches/Decos-avant-apres.jpg`.
+  Les meubles Kenney (lits, canapés, chaises, commodes…) sont cohérents entre eux : pas touchés.
+
 ## 21/12 — objets du sac refaits en vraie 3D (2e lot de modèles)
 - Problèmes vus (planche `planches/Objets-sac-avant-apres.jpg`, en haut) : pop-corn, biscuit et brochette grillée n'avaient **pas de modèle** (cube bleu) ;
   citron et banane s'affichaient comme une **boule rouge** ; fer et or étaient **la même pierre grise** que la pierre ; coquillage, nacre et Saint-Jacques
@@ -212,3 +240,16 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - Après chaque fusion : tsc sans erreur, build, démarrage des 2 HTML sans erreur JS, 5 × Action sans erreur, mêmes bâtiments sur l'île TEST, les 345 objets ont un modèle 3D.
 - PR 1 et 3 fermées (déjà incluses par le report du 21/12).
 - PR 15 (jeu à deux sur deux PC, code de 5 lettres, dépendance peerjs) fusionnée : HTML reconstruits, build OK, test bots/duo/duo.mjs avec serveur de mise en relation local : île, présence, coffre, musée, objet posé, reconnexion après rechargement = OK.
+- PR 16 (modèles, 3e lot) fusionnée : HTML reconstruits, contrôles OK.
+
+### 21/12 nuit — animations perfectionnées (anim-outils 2)
+- `animations/anim_outils.js` : clés avec accélération (`'in'`/`'out'`), `hitStop` (le geste se fige 0,04 à 0,08 s au choc), `camShake` (écart retiré avant chaque calcul de caméra : aucune dérive), sons synthétisés `SND` (thock, crunch, clank, swish, twang, stretch, pour, plop, thud, creak, splash, knock) ; les sons d'origine joués trop tôt sont coupés par `muteSfx` pendant quelques ms.
+- Hache : anticipation, élan au-dessus de l'épaule, frappe accélérée. Pelle : frappe accélérée, son de terre. Rocher : étincelles. Abattage : craquement puis choc lourd.
+- Ramassage (`collectDrops` enveloppé + pose `pickup`) : l'objet rebondit, vole dans les bras en tournant et rapetisse.
+- Filet (`swingNet`) : l'insecte suit le bout du filet. Arrosoir : `sprinkle` décalé de 0,3 s (l'eau sort quand le bec est baissé), arrosoir tenu plus haut, tache d'eau qui sèche en 5 s.
+- Silhouette « à travers le décor » : jamais sur l'outil, coupée pendant un geste.
+- Testé (Chromium sans GPU, GIF image par image) : hache, rocher, pelle, arrosoir, ramassage. Pas testé : sons (pas de haut-parleur ici), vrai PC, jeu à deux.
+- PR 17 (décos refaites : haie, clôture, poubelle, coffre, pas japonais) fusionnée : HTML reconstruits, contrôles OK.
+- PR 18 (4e lot de modèles : lampe de chevet, tabouret, portillon, sac de Poufs) fusionnée : HTML reconstruits, contrôles OK.
+- PR 19 (construction de nuit) fusionnée : HTML reconstruits, contrôles OK.
+- PR 20 (animations perfectionnées : chocs, sons, ramassage) fusionnée : HTML reconstruits, contrôles OK.
