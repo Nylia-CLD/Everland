@@ -200,3 +200,10 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [ ] À essayer pour de vrai sur deux PC avec internet (testé seulement avec deux navigateurs sur la même machine)
 - [ ] La partie jouée dans Claude ne se retrouve pas dans le fichier ouvert hors de Claude (stockage différent) : ajouter un export / import de sauvegarde si elle le veut
 - [ ] Plus tard (mis de côté) : proposition « île vivante / métiers » (conception/proposition_ile_vivante_multijoueur.md du projet)
+
+## 21/12 (nuit) — construction : demandes de la nuit (fil « Ajouter l'aperçu des plans de construction »)
+- [x] Aperçu de construction vraiment beau (cases lumineuses sur la grille, bleu/rouge, fondu, glisse, bordures de rampe).
+- [x] Tourner un plan sur téléphone (bouton « Tourner »).
+- [x] Pouvoir retirer un pont (X près du pont, le kit est rendu).
+- [x] Les échelles posées restent (sauvegardées, X pour les reprendre).
+- [ ] À vérifier par la créatrice sur téléphone.

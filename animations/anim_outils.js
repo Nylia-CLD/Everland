@@ -632,7 +632,7 @@
           lad.scale.set(sx, sy * (0.45 + 0.55 * seg(e, 0.15, 0.8)), sz);
         }, function () { m.position.copy(fp); lad.rotation.x = rx; lad.scale.set(sx, sy, sz); sfx('clink'); });
       }
-      try { this.ui.toast('Échelle posée ! Espace pour grimper : tu la reprendras en arrivant.'); } catch (e) { }
+      try { this.ui.toast('Échelle posée ! Espace pour grimper · X pour la reprendre.'); } catch (e) { }
       return r;
     };
     function takeAnim(me, L, done) {   // l'échelle quitte la paroi et revient dans les mains
@@ -646,8 +646,10 @@
         if (lad) { lad.rotation.x = rx - 1.0 * ease(e); lad.scale.set(s0.x * (1 - 0.6 * seg(e, 0.4, 1)), s0.y * (1 - 0.7 * seg(e, 0.1, 0.9)), s0.z * (1 - 0.6 * seg(e, 0.4, 1))); }
       }, function () { g.scene.remove(m); me.player.toolSlot.visible = true; sfx('pop'); if (done) done(); });
     }
-    GP.takeLadder = function (L) {   // Espace avec l'échelle en main près d'une échelle posée : on grimpe (on la reprend en arrivant)
-      return this.climbLadder(L);
+    GP.takeLadder = function (L) {   // X près d'une échelle posée : on la reprend (lot 35 : elle reste posée sinon)
+      var key = L && L.key35;
+      takeAnim(this, L, function () { try { g.ui.toast('Tu as repris ton échelle.'); } catch (e) { } });
+      if (key) try { this.net.edit(key, null); } catch (e) { }
     };
     var origClimb = GP.climbLadder;
     GP.climbLadder = function (L) {
@@ -674,7 +676,7 @@
       };
       A.end = function () {
         me.player.__ao = null; me.player.toolSlot.visible = true;
-        if (mine && me.ladders.indexOf(L) >= 0) { me.facing = up ? Math.atan2(-dirAB.x, -dirAB.z) : Math.atan2(dirAB.x, dirAB.z); me.player.root.rotation.y = me.facing; takeAnim(me, L, function () { try { me.ui.toast('Tu as repris ton échelle.'); } catch (e) { } }); }
+        if (mine && me.ladders.indexOf(L) >= 0) { me.facing = up ? Math.atan2(-dirAB.x, -dirAB.z) : Math.atan2(dirAB.x, dirAB.z); me.player.root.rotation.y = me.facing; }   // lot 35 : l'échelle reste posée (X pour la reprendre)
       };
       return r;
     };
