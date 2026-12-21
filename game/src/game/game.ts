@@ -4043,7 +4043,9 @@ export class Game {
     if ((this.player && (this.player.root.visible = mode !== 'fps'), mode === 'tps')) {
       const want = new THREE.Vector3(target.x + Math.sin(this.camYaw) * 6.2, target.y + 2.7, target.z + Math.cos(this.camYaw) * 6.2),
         gh = heightAt(want.x, want.z);
-      (want.y < gh + 0.8 && (want.y = gh + 0.8), this.camera.position.lerp(want, Math.min(1, dt * 6)), this.camera.lookAt(target.x, target.y + 1.1, target.z));
+      want.y < gh + 0.8 && (want.y = gh + 0.8);
+      this.safe('caméra épaule', () => this.camWall(target, want, dt));
+      (this.camera.position.lerp(want, Math.min(1, dt * 6)), this.camera.lookAt(target.x, target.y + 1.1, target.z));
       return;
     }
     if (mode === 'fps') {
@@ -4074,6 +4076,7 @@ export class Game {
       want = new THREE.Vector3(cx, target.y + hgt * k, cz),
       lead21 = this.interior && !this.interior.camFull ? Math.max(0, target.z - INT_ORIGIN.z - this.interior.d / 2 + 2.42) : 0;
     want.z -= lead21;
+    if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt));
     (this.interior && !this.interior.camFull && (want.x = INT_ORIGIN.x + (target.x - INT_ORIGIN.x) * 0.6),
       this.camera.position.lerp(want, Math.min(1, dt * 5)),
       this.camera.lookAt(
@@ -4081,6 +4084,46 @@ export class Game {
         target.y + 0.6,
         target.z - (this.interior ? 0.8 : 0) - lead21,
       ));
+  }
+  /** Caméra qui ne se laisse plus cacher le personnage par un bâtiment ou un arbre (sans transparence) :
+   *  si le décor coupe la vue, la caméra se rapproche et passe plus au-dessus du personnage, puis revient doucement. */
+  private camObs: THREE.Box3[] = []; private camObsT = 0; private camObsIsl: any = null; camPull = 0;
+  /** Caméra derrière l'épaule (V) : si un mur ou un feuillage est entre le personnage et la caméra, la caméra se rapproche devant l'obstacle au lieu d'entrer dedans. */
+  camWall(target: THREE.Vector3, want: THREE.Vector3, dt: number) {
+    this.camObsUpdate(dt);
+    if (this.interior) return;
+    const head = new THREE.Vector3(target.x, target.y + 1.1, target.z), ray = new THREE.Ray(), hit = new THREE.Vector3(), c = new THREE.Vector3();
+    // essaie la place voulue, puis de plus en plus haut (on regarde par-dessus le toit) ; garde la première où la caméra reste à plus de 2,5 m
+    let pick: THREE.Vector3 | null = null, pickD = -1;
+    for (const up of [0, 1.2, 2.4, 3.6, 5]) {
+      c.copy(want); c.y += up; const len = c.distanceTo(head); ray.origin.copy(head); ray.direction.copy(c).sub(head).normalize(); let best = len;
+      for (const b of this.camObs) { if (b.containsPoint(head) || b.distanceToPoint(head) > len) continue; if (ray.intersectBox(b, hit)) best = Math.min(best, hit.distanceTo(head) - 0.3); }
+      if (best > pickD) { pickD = best; pick = head.clone().addScaledVector(ray.direction, Math.max(0.6, best)); }
+      if (best >= Math.min(len, 2.5)) break;
+    }
+    if (pick && pickD < 1.6) { const dx = want.x - head.x, dz = want.z - head.z, L = Math.hypot(dx, dz) || 1; pick.set(head.x + (dx / L) * 0.9, head.y + 2.2, head.z + (dz / L) * 0.9); }   // collé à un mur : la caméra passe au-dessus de la tête et regarde vers le bas
+    pick && want.copy(pick);
+  }
+  camObsUpdate(dt: number) {
+    if ((this.camObsT -= dt) <= 0 || this.camObsIsl !== this.island) {
+      this.camObsT = 1.5; this.camObsIsl = this.island; const L: THREE.Box3[] = [];
+      for (const b of this.island.buildings) { if (b.kind === 'hydravion') continue; const bb = new THREE.Box3().setFromObject(b.group); bb.min.y += 0.6; bb.expandByScalar(0.35); L.push(bb); }   // le bas des murs ne compte pas (marches, perrons)
+      for (const t of this.island.things.values()) if (t.type === 'tree' && t.data?.kind !== 'stump' && t.data?.kind !== 'bamboo') { const q = t.mesh.position; L.push(new THREE.Box3(new THREE.Vector3(q.x - 1.05, q.y + 1.4, q.z - 1.05), new THREE.Vector3(q.x + 1.05, q.y + 3.6, q.z + 1.05))); }   // couronne du feuillage
+      this.camObs = L;
+    }
+  }
+  camClear(target: THREE.Vector3, want: THREE.Vector3, dt: number) {
+    this.camObsUpdate(dt);
+    const head = new THREE.Vector3(target.x, target.y + 0.9, target.z), near = this.camObs.filter((b) => b.distanceToPoint(head) < 16);
+    const ray = new THREE.Ray(), hit = new THREE.Vector3(), cand = new THREE.Vector3();
+    const waist = new THREE.Vector3(target.x, target.y + 0.15, target.z);   // la tête ET le corps doivent être visibles
+    const cut = (o: THREE.Vector3) => { const len = cand.distanceTo(o); ray.origin.copy(o); ray.direction.copy(cand).sub(o).normalize();
+      for (const b of near) { if (b.containsPoint(o)) continue; if (ray.intersectBox(b, hit) && hit.distanceTo(o) < len) return true; } return false; };
+    const blocked = (f: number) => { cand.set(head.x + (want.x - head.x) * (1 - f), want.y + f * 2.5, head.z + (want.z - head.z) * (1 - f)); return cut(head) || cut(waist); };
+    let need = 0; for (const f of [0, 0.2, 0.35, 0.5, 0.62, 0.72, 0.8]) { need = f; if (!blocked(f)) break; }
+    this.camPull += (need - this.camPull) * Math.min(1, dt * (need > this.camPull ? 5 : 1.5));   // vite pour dégager la vue, doucement pour revenir
+    const f = this.camPull; if (f < 0.01) return;
+    want.set(head.x + (want.x - head.x) * (1 - f), want.y + f * 2.5, head.z + (want.z - head.z) * (1 - f));
   }
   updateHint() {
     if (this.gridOn && !this.placing && !this.deco) { this.gridOn = false; this.island?.setGrid(this.topView); }   // le quadrillage s'éteint en quittant la construction

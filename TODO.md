@@ -236,6 +236,20 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] (à valider) Icônes d'objets plus « dessin » : rendu en aplats + contour coloré (elle trouvait les icônes peintes encore trop réalistes).
 - [x] Bots : ramassage par-dessus le menu F, heure du téléphone différente, noms trop longs dans la roue, 3 plans avec la même icône.
 
+## 21/12 (midi) — critique visuelle des bots, série 3 (bots/rapports/2026-12-21-serie3/visuel/CRITIQUE_VISUELLE.md)
+- [x] On ne voit pas son personnage à l'arrivée sur l'île TEST : un toit énorme le cache. Plus généralement, bâtiments et arbres le cachent. (21/12 : la caméra monte et se rapproche quand un toit ou un feuillage est entre elle et le personnage, sans transparence ; vérifié en capture devant le musée et derrière la mairie)
+- [x] Caméra derrière l'épaule (V) dans les murs. (21/12 : elle se rapproche devant le mur, ou passe au-dessus de la tête si on est collé au mur ; vérifié en capture)
+- [x] Notifications de ramassage écrites par-dessus le menu F. (21/12 : corrigé en parallèle sur main, theme-ile.css)
+- [x] Heure du téléphone différente de l'horloge du jeu. (21/12 : corrigé en parallèle sur main)
+- [x] Grande bande noire en bas de l'écran à l'entrée des intérieurs. (21/12 : muret coupé, herbe et chemin de dalles devant la porte ; vérifié maison, mairie, boutique. Musée et aéroport non vérifiés)
+- [ ] Maison du joueur vide (fenêtres, rideaux, lampe, tapis, lit de départ…)
+- [ ] Tentes du camping en pyramides plates
+- [ ] Neige en taches blanches « autocollant »
+- [ ] Trous à fossiles en croix marron
+- [ ] Entrée du musée = rectangle noir
+- [ ] Toits vus de près = grands aplats
+- [x] Roue des outils (noms longs) et 3 plans avec la même icône : faits sur main.
+- [ ] Herbe à rayures ; accueil du musée caché ; boutique (socles, étiquettes) ; tapis de la mairie plat ; lumière jour/crépuscule/nuit à revérifier
 ## Message du 21/12 (5 h 36) — perfectionner les animations, être critique comme un vrai joueur
 - [x] Marche et course : rebond, écrasement au pas, dandinement, penché en avant en courant, élan au départ et à l'arrêt, on se penche dans les virages, poussière en courant.
 - [x] Regard vivant : la tête suit les personnages proches (joueur ↔ habitants).

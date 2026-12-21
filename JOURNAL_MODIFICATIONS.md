@@ -19,6 +19,11 @@ Fichiers : `game/src/game/game.ts` (méthodes *36 + decoAction, updateDecoGhost,
 5. **Échap en portant un objet** : il retourne à sa place (avant : quittait tout le mode). Bouton « Tourner » à l'écran aussi pour l'objet porté (téléphone). Maj+R tourne dans l'autre sens.
 6. **Intérieur** : un meuble pris dans le sac passe par l'aperçu (avant : posé d'un coup devant soi). Les meubles ne peuvent plus se chevaucher (les tapis si), taille réelle en cases (2×2 calé sur les lignes), passage devant la porte gardé libre.
 Testé (Playwright, île TEST) : prendre/tourner/poser un banc, refus sur la statue (non de la tête), Échap remet en place, tapis posé dans la maison avec aperçu, aucune erreur console. Pas testé : téléphone tactile, jeu à deux.
+## 21/12 (midi) — caméra et critique visuelle des bots (branche claude/project-thread-jpuch8)
+- `game/src/game/game.ts` : `camClear` (caméra normale) teste toutes les 1,5 s les boîtes des bâtiments et des couronnes d'arbres (`camObsUpdate`) ; si la tête ou le bas du corps est caché, la caméra monte et se rapproche (`camPull`, 0 à 0,8), puis revient doucement. `camWall` (caméra V) : se rapproche devant l'obstacle, essaie plus haut, et passe au-dessus de la tête si on est collé à un mur. Pas de transparence.
+- Heure du téléphone et notifications au-dessus du menu F : déjà corrigées en parallèle sur main (theme-ile.css), mon doublon a été retiré à la fusion.
+- `game/src/world/interior.ts` (`room`) : muret coupé devant, herbe et dalles devant la porte (plus de bande noire en bas de l'écran).
+
 ## 21/12 (nuit) — refonte de l'interface « île vivante » (branche claude/project-thread-ds3top)
 Validé par la créatrice sur maquette (/mnt/project-files/interface/v2) : ramassage, carte, dialogues, style général. Refusé : l'ancien écran de chargement en carte.
 - `game/src/ui/theme-ile.css` (nouveau, chargé après style.css) : fonds crème à petits pois, couture en pointillés, titres de fenêtre et noms en rubans, boutons ronds, police Fraunces variable (axes SOFT/WONK) + Nunito. Dialogue façon maquette (bulle, feuille, ruban coloré par personnage). Ramassage sans fond, icônes 42 px, remonte au-dessus du menu F et s'efface quand une fenêtre est ouverte. Jauge de pêche refaite (vagues animées, zone à pois), sans emoji.
