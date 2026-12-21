@@ -4,7 +4,7 @@ import { previewSetup, samplePt, W, H, LH, SPOTS } from '../world/map';
 import { cell as CELL, level as LEVEL, idx as IDX, heightAt as HAT, OX as MOX, OY as MOY } from '../world/map';
 
 
-const sst = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const sst = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 type C = [number, number, number];
 const mix = (a: C, b: C, t: number): C => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const hx = (n: number): C => [(n >> 16) & 255, (n >> 8) & 255, n & 255];

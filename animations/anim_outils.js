@@ -1,0 +1,735 @@
+/* =====================================================================
+   Petite Île à Deux — ANIMATIONS DES OUTILS ET DES RÉCOLTES  (anim-outils)
+   ---------------------------------------------------------------------
+   Module autonome, injecté en tête des 2 HTML par animations/injecter.py.
+   Il ne remplace aucun fichier du jeu : il attend que le jeu soit lancé
+   (window.__game, window.__Toy) puis enveloppe quelques méthodes :
+
+     Toy.act / Toy.update      → gestes plus longs et plus lisibles
+     game.dig                  → la pelle s'enfonce, la terre vole, le trou se creuse en 2 temps
+     game.chop                 → élan, coup, tronc qui tremble, copeaux, feuilles,
+                                 le bois TOMBE au sol (à ramasser), l'arbre abattu bascule
+     game.hitRock              → éclats de pierre, poussière, l'objet sort du rocher
+     game.usePole              → la perche se plante dans l'eau, on passe par-dessus
+     game.useLadder / climbLadder / takeLadder
+                               → on pose l'échelle, on grimpe barreau par barreau,
+                                 en haut (ou en bas) on la reprend automatiquement
+     game.startAim / shoot     → on tend l'élastique, la pierre part vite avec une traînée
+     island.applyEdit('hole:') → le trou grandit / se rebouche progressivement (aussi pour l'autre joueur)
+
+   OUTILS INTERCHANGEABLES : les gestes bougent les bras, le corps et le
+   « toolSlot » (la main), jamais le modèle de l'outil lui-même. Les effets
+   (bout de la pelle, fourche du lance-pierre, longueur de la perche) sont
+   déduits de la boîte englobante du modèle tenu. Un futur modèle peut
+   préciser, en coordonnées locales du modèle :
+     userData.tip   = Vector3  bout actif (lame de pelle, fer de hache…)
+     userData.forks = [Vector3, Vector3]  extrémités de la fourche (lance-pierre)
+     userData.band  = [Object3D…]  pièces de l'élastique à cacher quand on tend
+   Convention : la main est à l'origine, le manche suit l'axe +Y du modèle.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var VERSION = 'anim-outils 1';
+  if (window.__animOutils) return;
+  window.__animOutils = VERSION;
+
+  function boot() {
+    var g = window.__game, Toy = window.__Toy;
+    if (!g || !Toy || !g.player || !g.island || !g.scene || !g.started) return setTimeout(boot, 400);
+    try { install(g, Toy); } catch (e) { console.error('[anim-outils] installation impossible', e); }
+  }
+  setTimeout(boot, 400);
+
+  function install(g, Toy) {
+    // ------------------------------------------------------------------
+    // Classes three.js récupérées sur les objets du jeu (pas de 2e copie de three)
+    // ------------------------------------------------------------------
+    var V3 = g.pos.constructor, Group = g.player.root.constructor, Quat = g.player.root.quaternion.constructor;
+    var Mesh = null, Mat = null, BufGeo = null, BufAttr = null;
+    g.scene.traverse(function (o) {
+      if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return;
+      if (!Mesh && o.type === 'Mesh') Mesh = o.constructor;
+      var m = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (!Mat && m && m.type === 'MeshStandardMaterial') Mat = m.constructor;
+      var geo = o.geometry;
+      if (geo && !BufGeo) { var C = geo.constructor; while (C && C.prototype && Object.getPrototypeOf(C.prototype) && Object.getPrototypeOf(C.prototype).isBufferGeometry) C = Object.getPrototypeOf(C); BufGeo = C; }
+      if (geo && !BufAttr) { var a = geo.attributes && geo.attributes.position; if (a && a.isBufferAttribute && !a.isInterleavedBufferAttribute) BufAttr = a.constructor; }
+    });
+    if (!Mesh || !Mat || !BufGeo || !BufAttr) { console.warn('[anim-outils] classes three introuvables'); return; }
+    var hAt = window.__hAt || function () { return 0; };
+    var UP = new V3(0, 1, 0);
+
+    // ------------------------------------------------------------------
+    // petites géométries (faites ici, indépendantes du jeu)
+    // ------------------------------------------------------------------
+    function geoFrom(pos) { var gg = new BufGeo(); gg.setAttribute('position', new BufAttr(new Float32Array(pos), 3)); gg.computeVertexNormals(); return gg; }
+    function boxGeo(w, h, d) {
+      var x = w / 2, y = h / 2, z = d / 2, P = [], q = function (a, b, c, e) { P.push.apply(P, a.concat(b, c, a, c, e)); };
+      var v = [[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z], [-x, -y, -z], [x, -y, -z], [x, y, -z], [-x, y, -z]];
+      q(v[0], v[1], v[2], v[3]); q(v[5], v[4], v[7], v[6]); q(v[4], v[0], v[3], v[7]); q(v[1], v[5], v[6], v[2]); q(v[3], v[2], v[6], v[7]); q(v[4], v[5], v[1], v[0]);
+      return geoFrom(P);
+    }
+    function icoGeo(r) {   // icosaèdre irrégulier : caillou, motte de terre
+      var t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]];
+      V = V.map(function (p) { var l = Math.hypot(p[0], p[1], p[2]) / (r * (0.8 + Math.random() * 0.4)); return [p[0] / l, p[1] / l, p[2] / l]; });
+      var F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]], P = [];
+      F.forEach(function (f) { P.push.apply(P, V[f[0]].concat(V[f[1]], V[f[2]])); });
+      return geoFrom(P);
+    }
+    function cylGeo(r, h, n) {   // cylindre de 0 à h sur +Y (élastique, traînées)
+      var P = [];
+      for (var k = 0; k < n; k++) {
+        var a0 = k / n * 6.2832, a1 = (k + 1) / n * 6.2832, c0 = Math.cos(a0) * r, s0 = Math.sin(a0) * r, c1 = Math.cos(a1) * r, s1 = Math.sin(a1) * r;
+        P.push(c0, 0, s0, c0, h, s0, c1, h, s1, c0, 0, s0, c1, h, s1, c1, 0, s1);
+      }
+      return geoFrom(P);
+    }
+    var GEO = { chip: boxGeo(1, 1, 1), lump: icoGeo(1), leaf: boxGeo(1, 0.12, 0.7), puff: icoGeo(1), band: cylGeo(1, 1, 6) };
+    var MATS = {};
+    function mat(color, opts) {
+      var key = color + JSON.stringify(opts || {});
+      if (!MATS[key]) { var o = { color: color, roughness: 0.9, flatShading: true }; for (var k in opts) o[k] = opts[k]; MATS[key] = new Mat(o); }
+      return MATS[key];
+    }
+    function mesh(geo, material) { var m = new Mesh(geo, material); m.castShadow = false; m.receiveShadow = false; return m; }
+
+    // ------------------------------------------------------------------
+    // moteur : particules + interpolations, une seule boucle
+    // ------------------------------------------------------------------
+    var parts = [], tweens = [], hooks = [];
+    function spawn(o) {   // o: {geo, mat, pos, vel, size, life, grav, bounce, spin, drag, flutter, fadeGrow}
+      var m = mesh(o.geo, o.mat); m.position.copy(o.pos); var s = o.size;
+      if (typeof s === 'number') m.scale.setScalar(s); else m.scale.set(s[0], s[1], s[2]);
+      m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6); g.scene.add(m);
+      parts.push({ m: m, v: o.vel || new V3(), sp: o.spin || new V3((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12), t: 0, life: o.life || 1.2, grav: o.grav == null ? 9.8 : o.grav, bounce: o.bounce == null ? 0.3 : o.bounce, drag: o.drag || 0, flutter: o.flutter || 0, grow: o.grow || 0, s0: m.scale.clone(), floor: o.floor, landed: 0 });
+      return m;
+    }
+    function tween(dur, fn, done) { tweens.push({ t: 0, dur: dur, fn: fn, done: done }); }
+    var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+    var ease = function (x) { x = clamp(x); return x * x * (3 - 2 * x); };
+    var seg = function (t, a, b) { return ease((t - a) / (b - a)); };
+    var last = performance.now();
+    function frame() {
+      var now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+      for (var i = parts.length - 1; i >= 0; i--) {
+        var p = parts[i], m = p.m; p.t += dt;
+        p.v.y -= p.grav * dt; if (p.drag) p.v.multiplyScalar(Math.max(0, 1 - p.drag * dt));
+        if (p.flutter) { p.v.x += Math.sin(p.t * 7 + i) * p.flutter * dt; p.v.z += Math.cos(p.t * 5 + i) * p.flutter * dt; }
+        m.position.addScaledVector(p.v, dt);
+        m.rotation.x += p.sp.x * dt; m.rotation.y += p.sp.y * dt; m.rotation.z += p.sp.z * dt;
+        var fy = p.floor != null ? p.floor : hAt(m.position.x, m.position.z), r = m.scale.y * 0.5;
+        if (p.grav > 0 && m.position.y < fy + r) {
+          m.position.y = fy + r;
+          if (p.v.y < -0.6 && p.bounce > 0) { p.v.y = -p.v.y * p.bounce; p.v.x *= 0.55; p.v.z *= 0.55; p.sp.multiplyScalar(0.5); }
+          else { p.v.set(0, 0, 0); p.sp.set(0, 0, 0); }
+        }
+        var k = p.t / p.life;
+        if (p.grow) { m.scale.copy(p.s0).multiplyScalar(1 + p.grow * k); m.material.opacity = 0.55 * (1 - k); }
+        else if (k > 0.7) m.scale.copy(p.s0).multiplyScalar(Math.max(0.001, 1 - (k - 0.7) / 0.3));
+        if (p.t >= p.life) { g.scene.remove(m); if (p.grow) m.material.dispose(); parts.splice(i, 1); }
+      }
+      for (var j = tweens.length - 1; j >= 0; j--) {
+        var tw = tweens[j]; tw.t += dt; var e = clamp(tw.t / tw.dur);
+        try { tw.fn(e, tw.t); } catch (err) { console.error('[anim-outils]', err); e = 1; }
+        if (e >= 1) { tweens.splice(j, 1); if (tw.done) try { tw.done(); } catch (err) { console.error('[anim-outils]', err); } }
+      }
+      for (var h = 0; h < hooks.length; h++) try { hooks[h](dt); } catch (err) { console.error('[anim-outils]', err); }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    // effets réutilisables -------------------------------------------------
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function burst(at, n, o) {   // éclats / mottes qui sautent
+      for (var k = 0; k < n; k++) {
+        var a = (o.dir != null ? o.dir : Math.random() * 6.28) + rnd(-(o.spread || 3.14), o.spread || 3.14), sp = rnd(o.sp0 || 0.8, o.sp1 || 2.2);
+        spawn({ geo: o.geo || GEO.chip, mat: o.mats ? o.mats[k % o.mats.length] : o.mat, pos: at.clone().add(new V3(rnd(-0.08, 0.08), rnd(0, 0.08), rnd(-0.08, 0.08))),
+          vel: new V3(Math.sin(a) * sp, rnd(o.up0 || 1.8, o.up1 || 3.4), Math.cos(a) * sp), size: typeof o.size === 'function' ? o.size() : o.size || rnd(0.04, 0.07), life: o.life || rnd(0.9, 1.4), bounce: o.bounce, grav: o.grav, floor: o.floor });
+      }
+    }
+    function puff(at, n, color, size) {   // nuage de poussière qui gonfle et s'efface
+      for (var k = 0; k < n; k++) {
+        var m = new Mat({ color: color, roughness: 1, transparent: true, opacity: 0.55, depthWrite: false });
+        var a = Math.random() * 6.28;
+        spawn({ geo: GEO.puff, mat: m, pos: at.clone().add(new V3(Math.cos(a) * 0.12, rnd(0.02, 0.12), Math.sin(a) * 0.12)), vel: new V3(Math.cos(a) * rnd(0.2, 0.6), rnd(0.2, 0.6), Math.sin(a) * rnd(0.2, 0.6)), size: (size || 0.12) * rnd(0.7, 1.2), life: rnd(0.5, 0.8), grav: 0, drag: 2, grow: 2.2, spin: new V3() });
+      }
+    }
+    function splash(at, n) {
+      burst(at, n, { geo: GEO.lump, mat: mat(0xbfe6ff, { roughness: 0.1, flatShading: false }), size: function () { return rnd(0.025, 0.05); }, up0: 2.2, up1: 3.8, sp0: 0.3, sp1: 1.2, life: 0.7, bounce: 0, floor: at.y - 0.4 });
+    }
+    var DIRT = [mat(0x6b4a2e), mat(0x5a3d25), mat(0x8a6040)], STONE = [mat(0x9a9a96), mat(0x7d7c78), mat(0xb4b1a8)], WOOD = [mat(0xc89a62), mat(0xa87a46), mat(0xe0c08a)];
+    var LEAF = [mat(0x5f9a3c, { side: 2 }), mat(0x77b04a, { side: 2 }), mat(0x4c8434, { side: 2 })], LEAF_AUT = [mat(0xd98a2b, { side: 2 }), mat(0xc0582a, { side: 2 }), mat(0xe6b640, { side: 2 })];
+    function leaves(tree, n, toward) {
+      var p = tree.mesh.position, season = g.island && g.island.season; if (season === 'hiver' || (tree.data && (tree.data.kind === 'stump' || tree.data.kind === 'bamboo'))) return;
+      var M = season === 'automne' ? LEAF_AUT : LEAF;
+      for (var k = 0; k < n; k++) {
+        var a = Math.random() * 6.28, r = rnd(0.3, 1.1);
+        spawn({ geo: GEO.leaf, mat: M[k % 3], pos: new V3(p.x + Math.cos(a) * r, p.y + rnd(1.8, 3.0), p.z + Math.sin(a) * r), vel: new V3(toward.x * 0.3, rnd(-0.2, 0.4), toward.z * 0.3), size: rnd(0.07, 0.11), life: rnd(1.8, 2.6), grav: 1.1, drag: 1.5, flutter: 4, bounce: 0, spin: new V3(rnd(-4, 4), rnd(-4, 4), rnd(-4, 4)) });
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // lecture du modèle tenu (indépendant du dessin de l'outil)
+    // ------------------------------------------------------------------
+    function toolModel(toy) { return toy.toolSlot.children[0] || null; }
+    function localBox(root, ref) {   // boîte englobante de root, dans le repère de ref (par défaut root)
+      var mn = new V3(1e9, 1e9, 1e9), mx = new V3(-1e9, -1e9, -1e9), v = new V3();
+      (ref || root).updateMatrixWorld(true); root.updateMatrixWorld(true);
+      var inv = (ref || root).matrixWorld.clone().invert();
+      root.traverse(function (o) {
+        if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+        var a = o.geometry.attributes.position, M = inv.clone().multiply(o.matrixWorld), step = Math.max(1, Math.floor(a.count / 300));
+        for (var i = 0; i < a.count; i += step) { v.fromBufferAttribute(a, i).applyMatrix4(M); mn.min(v); mx.max(v); }
+      });
+      return { min: mn, max: mx };
+    }
+    function toolInfo(toy) {   // mis en cache par modèle
+      var t = toolModel(toy); if (!t) return null;
+      if (t.userData.__ao) return t.userData.__ao;
+      var b = localBox(t), ud = t.userData, info = { box: b };
+      // bout actif : userData.tip, sinon l'extrémité la plus éloignée de la main sur le grand axe
+      if (ud.tip) info.tip = ud.tip.clone();
+      else {
+        var ext = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z], ax = ext.indexOf(Math.max.apply(null, ext)), key = 'xyz'[ax];
+        var c = b.min.clone().add(b.max).multiplyScalar(0.5); var hi = c.clone(), lo = c.clone(); hi[key] = b.max[key]; lo[key] = b.min[key];
+        info.tip = hi.length() >= lo.length() ? hi : lo;
+      }
+      if (ud.forks) info.forks = ud.forks.map(function (f) { return f.clone(); });
+      else { var top = b.max.y, cz = (b.min.z + b.max.z) / 2; info.forks = [new V3(b.min.x * 0.9, top - 0.01, Math.max(cz, -0.01)), new V3(b.max.x * 0.9, top - 0.01, Math.max(cz, -0.01))]; }
+      ud.__ao = info; return info;
+    }
+    function toolWorld(toy, local) { var t = toolModel(toy); return t ? t.localToWorld(local.clone()) : toy.hand.getWorldPosition(new V3()); }
+    function predictTip(toy, name, t) {   // où sera le bout de l'outil à l'instant t du geste
+      var keep = toy.__ao, act = toy.anim.action; toy.__ao = { name: name, t: t - 1e-4 }; toy.anim.action = '';
+      PROTO.update.call(toy, 1e-4); toy.root.updateMatrixWorld(true);
+      var info = toolInfo(toy), w = info ? toolWorld(toy, info.tip) : toy.hand.getWorldPosition(new V3());
+      toy.__ao = keep; toy.anim.action = act; return w;
+    }
+    function leftHand(toy) { return toy.armL.localToWorld(new V3(-0.04, -0.21, 0.02)); }
+
+    // ------------------------------------------------------------------
+    // GESTES (poses clés) — appliqués après l'animation d'origine
+    // ------------------------------------------------------------------
+    // clés : [temps, {aR, aL, aRz, aLz, tool, toolZ, bx, by, bpy, lL, lR, hx}]
+    function kf(keys, t) {
+      if (t <= keys[0][0]) return keys[0][1];
+      for (var i = 0; i < keys.length - 1; i++) {
+        var A = keys[i], B = keys[i + 1]; if (t > B[0]) continue;
+        var e = ease((t - A[0]) / (B[0] - A[0])), o = {};
+        for (var k in A[1]) o[k] = A[1][k] + ((B[1][k] != null ? B[1][k] : A[1][k]) - A[1][k]) * e;
+        for (var k2 in B[1]) if (o[k2] == null) o[k2] = B[1][k2] * e;
+        return o;
+      }
+      return keys[keys.length - 1][1];
+    }
+    function applyPose(toy, o, w) {   // w = poids (fondu d'entrée/sortie)
+      w = w == null ? 1 : w; var L = function (cur, v) { return v == null ? cur : cur + (v - cur) * w; };
+      toy.armR.rotation.x = L(toy.armR.rotation.x, o.aR); toy.armL.rotation.x = L(toy.armL.rotation.x, o.aL);
+      toy.armR.rotation.z = L(toy.armR.rotation.z, o.aRz); toy.armL.rotation.z = L(toy.armL.rotation.z, o.aLz);
+      if (o.tool != null) toy.toolSlot.rotation.x = L(toy.toolSlot.rotation.x, toy.toolRest + o.tool);
+      if (o.toolZ != null) toy.toolSlot.rotation.z = L(toy.toolSlot.rotation.z, o.toolZ);
+      toy.body.rotation.x = L(toy.body.rotation.x, o.bx); toy.body.rotation.y = L(toy.body.rotation.y, o.by);
+      if (o.bpy != null) toy.body.position.y += o.bpy * w;
+      toy.legL.rotation.x = L(toy.legL.rotation.x, o.lL); toy.legR.rotation.x = L(toy.legR.rotation.x, o.lR);
+      toy.head.rotation.x = L(toy.head.rotation.x, o.hx);
+    }
+    var REST = { aR: -0.35, aL: 0, aRz: 0.04, aLz: -0.04, tool: 0, toolZ: -0.22, bx: 0, by: 0, bpy: 0, lL: 0, lR: 0, hx: 0 };
+    function R(o) { var r = {}; for (var k in REST) r[k] = REST[k]; for (var k2 in o) r[k2] = o[k2]; return r; }
+
+    var POSES = {
+      // PELLE : on lève, on plante (pied sur la lame), on fait levier, on jette la terre de côté
+      dig: { dur: 1.05, keys: [
+        [0, R({})],
+        [0.24, R({ aR: -1.55, aL: -1.25, aLz: -0.3, tool: -0.35, bx: -0.12, hx: -0.1 })],
+        [0.34, R({ aR: -0.55, aL: -0.5, aLz: -0.3, tool: 0.8, bx: 0.42, bpy: -0.05, lR: -0.55, hx: 0.15 })],
+        [0.44, R({ aR: -0.5, aL: -0.45, aLz: -0.3, tool: 0.88, bx: 0.46, bpy: -0.06, lR: -0.2, hx: 0.15 })],
+        [0.6, R({ aR: -1.05, aL: -0.85, aLz: -0.3, tool: 0.35, bx: 0.12, hx: 0 })],
+        [0.78, R({ aR: -1.55, aL: -1.0, aLz: -0.2, tool: -0.15, bx: -0.05, by: 0.6, hx: -0.05 })],
+        [1.05, R({})]] },
+      // HACHE : grand élan au-dessus de l'épaule, coup sec, petit rebond à l'impact
+      chop: { dur: 0.95, keys: [
+        [0, R({})],
+        [0.3, R({ aR: -2.75, aL: -2.2, aRz: 0.25, aLz: -0.1, tool: -1.45, bx: -0.18, by: 0.45, hx: -0.15 })],
+        [0.4, R({ aR: -0.7, aL: -0.55, aRz: 0.05, tool: 0.3, bx: 0.33, by: -0.15, bpy: -0.03, hx: 0.1 })],
+        [0.48, R({ aR: -0.95, aL: -0.7, tool: 0.1, bx: 0.22, by: -0.1, hx: 0.05 })],
+        [0.6, R({ aR: -0.9, aL: -0.65, tool: 0.1, bx: 0.2, by: -0.08 })],
+        [0.95, R({})]] },
+      // ROCHER (pelle ou hache) : coup puis recul, mains qui vibrent
+      recoil: { dur: 0.5, keys: [
+        [0, R({ aR: -0.7, aL: -0.55, tool: 0.3, bx: 0.3 })],
+        [0.12, R({ aR: -1.1, aL: -0.8, tool: -0.1, bx: -0.25, bpy: 0.02, hx: -0.2 })],
+        [0.5, R({})]] },
+      // ÉCHELLE : on la pousse vers le haut contre la falaise
+      ladderPush: { dur: 0.85, keys: [
+        [0, R({})],
+        [0.25, R({ aR: -1.3, aL: -1.3, aRz: 0.1, aLz: -0.1, bx: 0.1 })],
+        [0.6, R({ aR: -2.4, aL: -2.4, aRz: 0.15, aLz: -0.15, bx: -0.1, hx: -0.3 })],
+        [0.85, R({})]] },
+      // ÉCHELLE : on la tire vers soi et on la reprend
+      ladderPull: { dur: 0.8, keys: [
+        [0, R({})],
+        [0.2, R({ aR: -1.7, aL: -1.7, aRz: 0.1, aLz: -0.1, bx: 0.25 })],
+        [0.55, R({ aR: -1.0, aL: -1.0, bx: -0.12, bpy: 0.02 })],
+        [0.8, R({})]] },
+      // LANCE-PIERRE : relâché (après le tir)
+      shoot: { dur: 0.55, keys: [
+        [0, R({ aR: -1.5, aL: -1.15, aLz: -0.25, tool: 1.5, toolZ: 0, bx: -0.08 })],
+        [0.08, R({ aR: -1.55, aL: -0.55, aLz: -0.7, tool: 1.55, toolZ: 0, bx: 0.05 })],
+        [0.55, R({})]] }
+    };
+    // poses continues (pilotées par une phase 0..1 ou par le temps)
+    function climbPose(toy, t, w) {
+      var s = Math.sin(t * 9);
+      applyPose(toy, { aR: -2.55 + s * 0.45, aL: -2.55 - s * 0.45, aRz: 0.15, aLz: -0.15, lL: -0.5 - s * 0.45, lR: -0.5 + s * 0.45, bx: -0.05, hx: -0.25 }, w);
+      toy.body.position.y += Math.abs(s) * 0.03 * w;
+    }
+    function vaultPose(toy, p) {   // p = avancement du saut 0..1
+      var run = seg(p, 0, 0.2), sw = seg(p, 0.2, 0.55), over = seg(p, 0.55, 0.8), land = seg(p, 0.85, 1);
+      var w = 1 - land, ph = p * 30;
+      var o = {
+        aR: -1.1 * run * (1 - sw) - 2.7 * sw * (1 - over) - 1.6 * over, aL: -0.9 * run * (1 - sw) - 2.5 * sw * (1 - over) - 1.4 * over,
+        aRz: 0.15 * sw, aLz: -0.15 * sw,
+        lL: run < 1 ? Math.sin(ph) * 0.7 : -1.2 * sw * (1 - over) - 0.3 * over, lR: run < 1 ? -Math.sin(ph) * 0.7 : -0.8 * sw * (1 - over) - 0.5 * over,
+        bx: 0.2 * run * (1 - sw) - 0.45 * sw * (1 - over) + 0.25 * over, hx: -0.3 * sw * (1 - over)
+      };
+      applyPose(toy, o, w); toy.body.position.y += -0.1 * Math.sin(land * Math.PI);
+    }
+    function aimPose(toy, t, pitch) {   // tenir le lance-pierre à bout de bras, tirer l'élastique
+      var pull = seg(t, 0.1, 0.55), lift = (pitch - 0.4) * 0.7, aR = -1.5 - lift;
+      applyPose(toy, { aR: aR, aL: aR + 0.35 + 0.3 * pull, aRz: 0.05, aLz: -0.15 - 0.2 * pull, bx: -0.05 - 0.1 * pull - lift * 0.15, by: -0.15 * pull, hx: -lift * 0.5 }, seg(t, 0, 0.15));
+      toy.toolSlot.rotation.x = -aR; toy.toolSlot.rotation.z = 0;   // fourche droite vers le ciel quel que soit l'angle du bras
+    }
+
+    // états par personnage : toy.__ao = { name, t, dur, loop }
+    var PROTO = Toy.prototype, origAct = PROTO.act, origUpdate = PROTO.update;
+    PROTO.act = function (a) {
+      origAct.call(this, a);
+      if (POSES[a]) this.__ao = { name: a, t: 0 };
+      else if (a === 'raise' && this === g.player && g.aim) this.__ao = { name: 'aim', t: 0 };
+      else if (a === 'climb' && this !== g.player) this.__ao = { name: 'climbR', t: 0 };    // l'autre joueur
+      else if (a === 'vault' && this !== g.player) this.__ao = { name: 'vaultR', t: 0 };
+      else if (a === 'climb' || a === 'vault') { /* piloté par le déplacement local */ }
+      else this.__ao = null;
+    };
+    PROTO.update = function (dt) {
+      origUpdate.call(this, dt);
+      var S = this.__ao; if (!S) return;
+      S.t += dt;
+      try {
+        if (S.name === 'aim') { if (this !== g.player || !g.aim) { this.__ao = null; return; } aimPose(this, S.t, g.aim.pitch); return; }
+        if (S.name === 'climbL') { climbPose(this, S.t, S.w == null ? 1 : S.w); return; }
+        if (S.name === 'vaultL') { vaultPose(this, S.p || 0); return; }
+        if (S.name === 'climbR') { climbPose(this, S.t, 1 - seg(S.t, 1.0, 1.2)); if (S.t > 1.2) this.__ao = null; return; }
+        if (S.name === 'vaultR') { vaultPose(this, clamp(S.t / 1.5)); if (S.t > 1.5) this.__ao = null; return; }
+        var P = POSES[S.name]; if (!P) { this.__ao = null; return; }
+        if (S.t >= P.dur) { this.__ao = null; this.toolSlot.rotation.x = this.toolRest; this.toolSlot.rotation.z = (this.tool || '').indexOf('can') === 0 ? 0 : -0.22; return; }
+        applyPose(this, kf(P.keys, S.t));
+      } catch (e) { this.__ao = null; console.error('[anim-outils]', e); }
+    };
+
+    var GP = Object.getPrototypeOf(g), IP = Object.getPrototypeOf(g.island);
+    function setBusy(ms) { g.busy = true; clearTimeout(g.__aoBusy); g.__aoBusy = setTimeout(function () { g.busy = false; }, ms); }
+    function sfx(n) { try { g.sfx.play(n); } catch (e) { } }
+
+    // ------------------------------------------------------------------
+    // PELLE — le trou se creuse en deux pelletées
+    // ------------------------------------------------------------------
+    var holeAnim = {};   // clé 'hole:i,j' → instant du coup de pelle qui l'a créé / rebouché
+    var origDig = GP.dig;
+    GP.dig = function () {
+      if (this.interior) return origDig.apply(this, arguments);
+      var fc = this.frontCell(1), rock = this.nearest(['rock'], 1.5), at = null;
+      try { at = this.island.at(fc.i, fc.j).clone(); } catch (e) { }
+      var key = 'hole:' + fc.i + ',' + fc.j; holeAnim[key] = performance.now();
+      var r = origDig.apply(this, arguments);
+      if (rock) return r;   // le rocher a ses propres effets (hitRock)
+      setBusy(980);
+      if (at) {
+        // on se place à côté du trou pour que la lame tombe pile dedans (mesuré sur l'outil tenu, quel que soit son modèle)
+        try {
+          var tip = predictTip(this.player, 'dig', 0.4), off = new V3(at.x - tip.x, 0, at.z - tip.z), L = off.length();
+          if (L > 0.05 && L < 1.2) {
+            var me0 = this, p0 = this.pos.clone(), p1 = p0.clone().add(off); p1.y = hAt(p1.x, p1.z);
+            if (Math.abs(p1.y - p0.y) < 0.3 && this.island.canStand(p1.x, p1.z, p1.y, false).ok)
+              tween(0.3, function (e) { if (!me0.busy) return; me0.pos.lerpVectors(p0, p1, ease(e)); me0.player.root.position.copy(me0.pos); });
+          }
+        } catch (e) { }
+        var me = this, blade = function () { return me.player ? toolWorld(me.player, (toolInfo(me.player) || {}).tip || new V3()) : at; };
+        at.y = hAt(at.x, at.z) + 0.02;
+        setTimeout(function () { burst(at, 7, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.035, 0.06); }, up0: 1.2, up1: 2.4, sp0: 0.3, sp1: 1.0 }); puff(at, 3, 0xb89a74, 0.1); sfx('dig'); }, 340);
+        // motte sur la lame pendant le levier, puis lancée sur le tas
+        var clod = null;
+        setTimeout(function () { clod = mesh(GEO.lump, DIRT[0]); clod.scale.setScalar(0.07); g.scene.add(clod); }, 440);
+        tween(0.6, function (e, t) { if (clod && t < 0.33) clod.position.copy(blade()); }, null);
+        setTimeout(function () {
+          if (!clod) return; g.scene.remove(clod);
+          var f = me.dir(), side = new V3(f.z, 0, -f.x), v = side.multiplyScalar(1.4).add(f.clone().multiplyScalar(0.3)); v.y = 2.4;
+          spawn({ geo: GEO.lump, mat: DIRT[1], pos: blade(), vel: v, size: 0.08, life: 0.9, bounce: 0.15 });
+          for (var k = 0; k < 4; k++) spawn({ geo: GEO.lump, mat: DIRT[k % 3], pos: blade(), vel: v.clone().add(new V3(rnd(-0.4, 0.4), rnd(-0.3, 0.5), rnd(-0.4, 0.4))), size: rnd(0.03, 0.05), life: 0.9 });
+        }, 640);
+      }
+      return r;
+    };
+    // le trou apparaît petit puis grandit au rythme des pelletées (et se rebouche de même)
+    var origApply = IP.applyEdit;
+    IP.applyEdit = function (key, val) {
+      var isHole = typeof key === 'string' && key.indexOf('hole:') === 0;
+      if (!isHole) return origApply.apply(this, arguments);
+      var before = this.things.get(key), t0 = holeAnim[key] || 0, now = performance.now();
+      var remoteDig = false;
+      if (g.remotes && now - t0 > 1500) g.remotes.forEach(function (r) { var a = r.toy && r.toy.__ao; if (a && a.name === 'dig' && a.t < 0.6) remoteDig = true; });
+      var live = now - t0 < 1500 || remoteDig; if (remoteDig) t0 = now;
+      var res = origApply.apply(this, arguments);
+      if (!live || g.island !== this) return res;
+      var el0 = (now - t0) / 1000;
+      if (val && !before) {   // creuser
+        var th = this.things.get(key); if (!th || !th.mesh) return res;
+        var m = th.mesh, kids = m.children.slice(), s0 = kids.map(function (c) { return c.scale.clone(); });
+        var f = function (e, t) {
+          var T = el0 + t, a = 0.05 + 0.5 * seg(T, 0.32, 0.42) + 0.45 * seg(T, 0.6, 0.74), b = 0.02 + 0.98 * seg(T, 0.42, 0.9);
+          kids.forEach(function (c, i) { var k = i === 0 || kids.length === 1 ? a : b; c.scale.set(s0[i].x * k, s0[i].y * Math.max(0.2, k), s0[i].z * k); });
+        };
+        f(0, 0); tween(Math.max(0.05, 1.0 - el0), f, function () { kids.forEach(function (c, i) { c.scale.copy(s0[i]); }); });
+      } else if (!val && before && before.mesh) {   // reboucher : le tas retourne dans le trou
+        var gm = before.mesh; g.scene.add(gm);
+        var k2 = gm.children.slice(), z0 = k2.map(function (c) { return c.scale.clone(); }), pos = gm.position.clone();
+        tween(Math.max(0.05, 1.0 - el0), function (e, t) {
+          var T = el0 + t, a = 1 - 0.5 * seg(T, 0.34, 0.44) - 0.5 * seg(T, 0.62, 0.76), b = 1 - seg(T, 0.3, 0.6);
+          k2.forEach(function (c, i) { var k = i === 0 || k2.length === 1 ? a : b; c.scale.set(z0[i].x * Math.max(0.001, k), z0[i].y * Math.max(0.001, k), z0[i].z * Math.max(0.001, k)); });
+        }, function () { g.scene.remove(gm); k2.forEach(function (c, i) { c.scale.copy(z0[i]); }); });
+        setTimeout(function () { burst(pos.clone().add(new V3(0, 0.05, 0)), 5, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.03, 0.05); }, up0: 0.8, up1: 1.4, sp0: 0.1, sp1: 0.4 }); }, Math.max(0, 640 - el0 * 1000));
+      }
+      return res;
+    };
+
+    // ------------------------------------------------------------------
+    // HACHE — coup, tronc qui tremble, copeaux, bois qui tombe, arbre qui bascule
+    // ------------------------------------------------------------------
+    function shakeTree(tree, from) {
+      var m = tree.mesh; if (!m) return;
+      if (m.userData.__aoQ) { m.quaternion.copy(m.userData.__aoQ); }
+      var q0 = m.quaternion.clone(); m.userData.__aoQ = q0;
+      var away = new V3(m.position.x - from.x, 0, m.position.z - from.z); if (away.lengthSq() < 1e-6) away.set(0, 0, 1); away.normalize();
+      var axis = new V3(away.z, 0, -away.x), q = new Quat();
+      tween(1.1, function (e, t) { var ang = 0.12 * Math.exp(-t * 3.8) * Math.sin(t * 17); q.setFromAxisAngle(axis, ang); m.quaternion.copy(q).multiply(q0); },
+        function () { m.quaternion.copy(q0); delete m.userData.__aoQ; });
+    }
+    function trunkHit(tree, from) {   // point d'impact sur le tronc, côté joueur
+      var p = tree.mesh.position, d = new V3(from.x - p.x, 0, from.z - p.z); if (d.lengthSq() < 1e-6) d.set(0, 0, 1); d.normalize();
+      return { at: new V3(p.x + d.x * 0.18, p.y + 0.6, p.z + d.z * 0.18), out: d };
+    }
+    function dropFrom(item, from, near) {   // un vrai objet qui tombe et qu'on ramasse
+      var to = new V3(near.x, 0, near.z); to.y = hAt(to.x, to.z) + 0.1;
+      try { g.island.drop(item, from, to); var d = g.island.drops[g.island.drops.length - 1]; if (d && d.id === item) d.fall = 1; } catch (e) { g.give(item); }   // fall : chute verticale puis roule (si la gestion des chutes est présente)
+    }
+    function fellTree(tree, from) {   // copie de l'arbre qui bascule puis s'efface
+      var src = tree.mesh; if (!src) return;
+      var c = src.clone(true); if (src.userData.__aoQ) c.quaternion.copy(src.userData.__aoQ);
+      g.scene.add(c);
+      var away = new V3(src.position.x - from.x, 0, src.position.z - from.z); if (away.lengthSq() < 1e-6) away.set(0, 0, 1); away.normalize();
+      var axis = new V3(away.z, 0, -away.x), q0 = c.quaternion.clone(), q = new Quat(), s0 = c.scale.clone(), base = c.position.clone();
+      sfx('rustle');
+      tween(1.25, function (e) { var a = 1.5 * e * e * (1 + 0.04 * Math.sin(e * 3)); q.setFromAxisAngle(axis, a); c.quaternion.copy(q).multiply(q0); }, function () {
+        sfx('chop');
+        var land = base.clone().addScaledVector(away, 1.6); land.y = hAt(land.x, land.z) + 0.05;
+        puff(land, 6, 0xc9b48e, 0.2); leaves(tree, 10, away);
+        // petit rebond, puis l'arbre couché disparaît doucement dans un nuage
+        tween(0.9, function (e) { var a = 1.5 - 0.06 * Math.sin(Math.min(1, e * 3) * Math.PI); q.setFromAxisAngle(axis, a); c.quaternion.copy(q).multiply(q0); var k = 1 - seg(e, 0.45, 1); c.scale.set(s0.x * Math.max(0.001, k), s0.y * Math.max(0.001, k), s0.z * Math.max(0.001, k)); },
+          function () { g.scene.remove(c); });
+        setTimeout(function () { puff(land, 5, 0xd8c8a8, 0.18); }, 500);
+      });
+      return function (k) { var p = base.clone().addScaledVector(away, 0.9 + k * 0.6); p.y += 0.3; return p; };
+    }
+    var origChop = GP.chop;
+    GP.chop = function (soft) {
+      if (this.interior) return origChop.apply(this, arguments);
+      var me = this;
+      var rk = this.nearest(['rock'], 1.5); if (rk) { this.player.act('chop'); return this.hitRock(rk); }
+      var tree = this.nearest(['tree'], 1.4); this.player.act('chop'); setBusy(700);
+      if (!tree) { setTimeout(function () { sfx('whoosh'); }, 280); return; }
+      setTimeout(function () { sfx('whoosh'); }, 250);
+      setTimeout(function () {
+        sfx('chop');
+        var from = me.pos.clone(), hit = trunkHit(tree, from);
+        shakeTree(tree, from);
+        var sideA = Math.atan2(hit.out.x, hit.out.z);
+        burst(hit.at, 6, { mats: WOOD, size: function () { return rnd(0.03, 0.055); }, dir: sideA, spread: 0.9, sp0: 1.0, sp1: 2.0, up0: 1.2, up1: 2.4 });
+        puff(hit.at, 2, 0xd9c7a0, 0.07);
+        var kind = tree.data && tree.data.kind;
+        if (kind === 'stump') return;
+        leaves(tree, 8, hit.out);
+        me.dropFruits(tree); me.wildHive(tree, 0.03);
+        var crown = new V3(tree.mesh.position.x + hit.out.x * 0.35, tree.mesh.position.y + 1.6, tree.mesh.position.z + hit.out.z * 0.35);
+        var nearP = function () { var a = sideA + (Math.random() < 0.5 ? -1 : 1) * rnd(0.9, 1.5), r = rnd(0.9, 1.2); return new V3(tree.mesh.position.x + Math.sin(a) * r, 0, tree.mesh.position.z + Math.cos(a) * r); };
+        if (kind === 'bamboo') { if (me.dailyCount('bam' + tree.i + ',' + tree.j, 2)) dropFrom('bambou', crown, nearP(0.8)); return; }
+        var k = 'wood' + tree.i + ',' + tree.j;
+        if (me.dailyCount(k, 3)) dropFrom('bois', crown, nearP(0.9));
+        else if (soft) me.ui.toast('La hache de pierre ne fait que récolter du bois : cet arbre reste debout. (Reviens demain pour plus de bois.)');
+        else if (me.dailyCount('fell' + tree.i + ',' + tree.j, 1)) me.ui.toast('Encore un coup pour abattre l\'arbre…');
+        else {
+          var logAt = fellTree(tree, from);
+          me.doEdit('tree:' + tree.i + ',' + tree.j, 'stump');
+          me.ui.toast('L\'arbre est abattu ! (pelle sur la souche pour l\'enlever)'); me.player.setMood('surprised', 1);
+          setTimeout(function () { for (var n = 0; n < 2; n++) { var p = logAt ? logAt(n) : crown; dropFrom('bois', p, new V3(p.x + rnd(-0.3, 0.3), 0, p.z + rnd(-0.3, 0.3))); } }, 1300);
+        }
+      }, 400);
+    };
+
+    // ------------------------------------------------------------------
+    // ROCHER — éclats, poussière, l'objet jaillit du rocher
+    // ------------------------------------------------------------------
+    var rockPop = null;
+    var origHit = GP.hitRock;
+    GP.hitRock = function (rock) {
+      var r = origHit.apply(this, arguments), me = this;
+      rockPop = { rock: rock, until: performance.now() + 900 };
+      setTimeout(function () {
+        var p = rock.mesh.position, d = new V3(me.pos.x - p.x, 0, me.pos.z - p.z); if (d.lengthSq() < 1e-6) d.set(0, 0, 1); d.normalize();
+        var at = new V3(p.x + d.x * 0.35, p.y + 0.35, p.z + d.z * 0.35);
+        burst(at, 8, { mats: STONE, size: function () { return rnd(0.03, 0.06); }, dir: Math.atan2(d.x, d.z), spread: 1.3, sp0: 1.0, sp1: 2.4, up0: 1.4, up1: 2.8, bounce: 0.35 });
+        puff(at, 3, 0xcfcac0, 0.09);
+        // le rocher s'écrase un peu sous le coup puis reprend sa forme
+        var m = rock.mesh, s0 = m.userData.__aoS || m.scale.clone(); m.userData.__aoS = s0;
+        tween(0.35, function (e) { var k = Math.sin(e * Math.PI) * Math.exp(-e * 2); m.scale.set(s0.x * (1 + 0.06 * k), s0.y * (1 - 0.08 * k), s0.z * (1 + 0.06 * k)); }, function () { m.scale.copy(s0); delete m.userData.__aoS; });
+      }, 250);
+      return r;
+    };
+    var origDrop = IP.drop;
+    IP.drop = function (item, from, to) {
+      var res = origDrop.apply(this, arguments);
+      var d = this.drops && this.drops[this.drops.length - 1];
+      if (d && rockPop && performance.now() < rockPop.until) {
+        var rp = rockPop.rock.mesh.position;
+        if (Math.hypot(from.x - rp.x, from.z - rp.z) < 0.5) {   // l'objet part du cœur du rocher et grossit en sortant
+          rockPop = null;
+          var start = new V3(rp.x, rp.y + 0.3, rp.z); if (d.from) d.from.copy(start); d.mesh.position.copy(start);
+          var s1 = d.mesh.scale.clone(); d.mesh.scale.multiplyScalar(0.2);
+          tween(0.25, function (e) { d.mesh.scale.copy(s1).multiplyScalar(0.2 + 0.8 * e); }, function () { d.mesh.scale.copy(s1); });
+          sfx('pop');
+        }
+      }
+      return res;
+    };
+
+    // ------------------------------------------------------------------
+    // PERCHE — on court, on plante la perche dans l'eau, on passe par-dessus
+    // ------------------------------------------------------------------
+    function poleClone(toy) {   // copie du modèle tenu, alignée sur +Y, pied à l'origine
+      var t = toolModel(toy); if (!t) return null;
+      var c = t.clone(true), b = localBox(t), ext = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z], ax = ext.indexOf(Math.max.apply(null, ext));
+      var inner = new Group(); inner.add(c);
+      if (ax === 0) c.rotation.z = Math.PI / 2; else if (ax === 2) c.rotation.x = -Math.PI / 2;
+      inner.updateMatrixWorld(true); var bb = localBox(inner);
+      c.position.y -= bb.min.y; c.position.x -= (bb.min.x + bb.max.x) / 2; c.position.z -= (bb.min.z + bb.max.z) / 2;
+      var s = new V3(); toy.toolSlot.getWorldScale(s); inner.scale.setScalar(s.y || 1);
+      var holder = new Group(); holder.add(inner); holder.userData.len = (bb.max.y - bb.min.y) * (s.y || 1);
+      return holder;
+    }
+    var origPole = GP.usePole;
+    GP.usePole = function () {
+      var r = origPole.apply(this, arguments), A = this.moveAnim;
+      if (!A || A.arc !== 1.4) return r;   // pas de saut (refus) : rien à faire
+      var from = A.from.clone(), to = A.to.clone(), dir = new V3(to.x - from.x, 0, to.z - from.z), dist = dir.length(); dir.normalize();
+      var plant = from.clone().addScaledVector(dir, dist * 0.5); plant.y = Math.min(from.y, to.y) - 0.3;
+      var me = this, pole = poleClone(this.player); if (pole) g.scene.add(pole);
+      var HH = 1.15, HF = 0.18, splashed = false;   // hauteur / avance des mains par rapport aux pieds
+      var start = from.clone().addScaledVector(dir, Math.min(0.35, dist * 0.15));
+      var h0 = start.clone().addScaledVector(dir, HF); h0.y += HH; var h1 = to.clone().addScaledVector(dir, HF); h1.y += HH;
+      var polar = function (h) { var d = new V3(h.x - plant.x, 0, h.z - plant.z), s = d.dot(dir) >= 0 ? 1 : -1; return { r: Math.hypot(d.length(), h.y - plant.y), a: Math.atan2(s * d.length(), h.y - plant.y) }; };
+      var P0 = polar(h0), P1 = polar(h1);
+      this.moveAnim = { from: from, to: to, t: 0, dur: 1.5, arc: 0, __ao: 'vault' };
+      this.player.__ao = { name: 'vaultL', t: 0, p: 0 }; this.player.toolSlot.visible = !pole;
+      A = this.moveAnim;
+      A.step = function (p) {
+        var run = seg(p, 0, 0.2), fly = clamp((p - 0.2) / 0.62), pos, hand;
+        if (p < 0.2) { pos = from.clone().lerp(start, run); hand = pos.clone().addScaledVector(dir, HF); hand.y += HH; }
+        else if (p < 0.82) {   // les mains tournent autour du point d'appui : le corps passe par-dessus la perche
+          var u = ease(fly), ang = P0.a + (P1.a - P0.a) * u, r = P0.r + (P1.r - P0.r) * u;
+          hand = plant.clone().addScaledVector(dir, Math.sin(ang) * r); hand.y = plant.y + Math.cos(ang) * r;
+          pos = hand.clone().addScaledVector(dir, -HF); pos.y -= HH;
+        } else { pos = to.clone(); hand = null; }
+        me.pos.copy(pos); me.player.root.position.copy(pos); me.facing = Math.atan2(dir.x, dir.z); me.player.root.rotation.y = me.facing;
+        me.player.__ao = { name: 'vaultL', t: 0, p: p };
+        if (pole) {
+          if (hand && p < 0.84) {
+            var base = p < 0.2 ? hand.clone().addScaledVector(dir, 1.0).setY(hand.y - 0.6).lerp(plant, run) : plant;
+            var v = hand.clone().sub(base), L = v.length() + 0.3; pole.position.copy(base); pole.quaternion.setFromUnitVectors(UP, v.normalize());
+            pole.scale.set(1, Math.max(1, L / (pole.userData.len || 1.5)), 1); pole.visible = true;
+          } else pole.visible = false;
+        }
+        if (!splashed && p >= 0.2) { splashed = true; splash(plant.clone().setY(plant.y + 0.3), 10); sfx('splash'); }
+      };
+      A.end = function () { if (pole) g.scene.remove(pole); me.player.toolSlot.visible = true; me.player.__ao = null; puff(to.clone().setY(to.y + 0.02), 3, 0xc8b894, 0.1); };
+      return r;
+    };
+
+    // ------------------------------------------------------------------
+    // ÉCHELLE — poser, grimper, reprendre
+    // ------------------------------------------------------------------
+    var origUseLadder = GP.useLadder;
+    GP.useLadder = function () {
+      var n0 = this.ladders.length, ui = this.ui, toast0 = ui && ui.toast, r;
+      if (ui) ui.toast = function (m) { if (typeof m === 'string' && m.indexOf('chelle pos') >= 0) return; return toast0.apply(ui, arguments); };
+      try { r = origUseLadder.apply(this, arguments); } finally { if (ui) ui.toast = toast0; }
+      if (this.ladders.length <= n0) return r;
+      var L = this.ladders[this.ladders.length - 1], m = L.mesh, lad = m.children[0], me = this;
+      L.__aoPlaced = true;
+      this.player.act('ladderPush'); setBusy(800);
+      if (lad) {
+        var fp = m.position.clone(), rx = lad.rotation.x, sy = lad.scale.y, sx = lad.scale.x, sz = lad.scale.z;
+        var start = this.pos.clone().addScaledVector(this.dir(), 0.35); start.y = this.pos.y;
+        tween(0.8, function (e) {
+          var a = ease(e), bounce = e > 0.85 ? Math.sin((e - 0.85) / 0.15 * Math.PI) * 0.03 : 0;
+          m.position.lerpVectors(start, fp, a);
+          lad.rotation.x = -0.9 + (rx + 0.9) * Math.min(1, e / 0.85) + bounce;
+          lad.scale.set(sx, sy * (0.45 + 0.55 * seg(e, 0.15, 0.8)), sz);
+        }, function () { m.position.copy(fp); lad.rotation.x = rx; lad.scale.set(sx, sy, sz); sfx('clink'); });
+      }
+      try { this.ui.toast('Échelle posée ! Espace pour grimper : tu la reprendras en arrivant.'); } catch (e) { }
+      return r;
+    };
+    function takeAnim(me, L, done) {   // l'échelle quitte la paroi et revient dans les mains
+      var m = L.mesh, lad = m.children[0];
+      var i = me.ladders.indexOf(L); if (i >= 0) me.ladders.splice(i, 1);
+      me.player.act('ladderPull'); sfx('rustle');
+      var p0 = m.position.clone(), rx = lad ? lad.rotation.x : 0, s0 = lad ? lad.scale.clone() : null, q0 = m.quaternion.clone();
+      tween(0.75, function (e) {
+        var hand = me.pos.clone(); hand.y += 0.6;
+        m.position.lerpVectors(p0, hand, ease(seg(e, 0.2, 1)));
+        if (lad) { lad.rotation.x = rx - 1.0 * ease(e); lad.scale.set(s0.x * (1 - 0.6 * seg(e, 0.4, 1)), s0.y * (1 - 0.7 * seg(e, 0.1, 0.9)), s0.z * (1 - 0.6 * seg(e, 0.4, 1))); }
+      }, function () { g.scene.remove(m); me.player.toolSlot.visible = true; sfx('pop'); if (done) done(); });
+    }
+    GP.takeLadder = function (L) {   // Espace avec l'échelle en main près d'une échelle posée : on grimpe (on la reprend en arrivant)
+      return this.climbLadder(L);
+    };
+    var origClimb = GP.climbLadder;
+    GP.climbLadder = function (L) {
+      var r = origClimb.apply(this, arguments), A = this.moveAnim;
+      if (!A) return r;
+      var me = this, up = Math.abs(this.pos.y - L.b.y) >= 0.5;   // on part d'en bas ?
+      var dirAB = new V3(L.b.x - L.a.x, 0, L.b.z - L.a.z).normalize(), foot = L.mesh.position.clone();
+      var H = L.b.y - L.a.y, lean = 0.1 * H;
+      var bottom = foot.clone().addScaledVector(dirAB, -0.28); bottom.y = L.a.y;
+      var edge = foot.clone().addScaledVector(dirAB, lean - 0.05); edge.y = L.b.y + 0.02;
+      var start = this.pos.clone(), end = (up ? L.b : L.a).clone();
+      var pts = up ? [start, bottom, edge, end] : [start, edge, bottom, end];
+      var durs = [0.25, Math.max(0.8, H * 0.55), 0.35], tot = durs[0] + durs[1] + durs[2];
+      this.facing = Math.atan2(dirAB.x, dirAB.z); this.player.root.rotation.y = this.facing;   // toujours face à l'échelle
+      this.moveAnim = { from: start, to: end, t: 0, dur: tot, arc: 0, __ao: 'climb' }; A = this.moveAnim;
+      var mine = !!L.__aoPlaced || (this.save && String(this.save.tool || '').indexOf('ladder') === 0);
+      A.step = function (p) {
+        var t = p * tot, k = t < durs[0] ? 0 : t < durs[0] + durs[1] ? 1 : 2, t0 = k === 0 ? 0 : k === 1 ? durs[0] : durs[0] + durs[1], e = clamp((t - t0) / durs[k]);
+        var a = pts[k], b = pts[k + 1], pos = a.clone().lerp(b, k === 1 ? e : ease(e));
+        if (k === 2 && up) pos.y += Math.sin(e * Math.PI) * 0.12;   // on enjambe le bord
+        me.pos.copy(pos); me.player.root.position.copy(pos);
+        if (k === 1) me.player.__ao = { name: 'climbL', t: t, w: 1 }; else me.player.__ao = { name: 'climbL', t: t, w: k === 0 ? e : 1 - e };
+        me.player.toolSlot.visible = false;
+      };
+      A.end = function () {
+        me.player.__ao = null; me.player.toolSlot.visible = true;
+        if (mine && me.ladders.indexOf(L) >= 0) { me.facing = up ? Math.atan2(-dirAB.x, -dirAB.z) : Math.atan2(dirAB.x, dirAB.z); me.player.root.rotation.y = me.facing; takeAnim(me, L, function () { try { me.ui.toast('Tu as repris ton échelle.'); } catch (e) { } }); }
+      };
+      return r;
+    };
+
+    // déplacement piloté (perche, échelle) : remplace l'interpolation simple d'origine
+    var origMove = GP.movePlayer;
+    GP.movePlayer = function (dt) {
+      var A = this.moveAnim;
+      if (A && A.__ao && A.step) {
+        A.t += dt; var p = clamp(A.t / A.dur);
+        try { A.step(p); } catch (e) { console.error('[anim-outils]', e); p = 1; }
+        if (p >= 1) { this.moveAnim = null; this.pos.copy(A.to); this.player.root.position.copy(A.to); try { A.end && A.end(); } catch (e) { console.error(e); } }
+        return;
+      }
+      return origMove.apply(this, arguments);
+    };
+    // échelle posée : elle n'est plus dans la main
+    hooks.push(function () {
+      var P = g.player; if (!P || g.moveAnim) return;
+      var hasLadder = String(P.tool || '').indexOf('ladder') === 0;
+      if (hasLadder) P.toolSlot.visible = !g.ladders.some(function (L) { return L.__aoPlaced; });
+    });
+    // texte d'aide cohérent avec le nouveau fonctionnement
+    if (g.ui && g.ui.setHint && !g.ui.__aoHint) {
+      var origHint = g.ui.setHint; g.ui.__aoHint = true;
+      g.ui.setHint = function (h) { if (typeof h === 'string') h = h.replace('Espace : reprendre l\'échelle', 'Espace : grimper (tu reprends l\'échelle en arrivant)'); return origHint.call(this, h); };
+    }
+
+    // ------------------------------------------------------------------
+    // LANCE-PIERRE — on tend l'élastique, la pierre part vite
+    // ------------------------------------------------------------------
+    var band = null;
+    function makeBand() {
+      var gb = new Group(), rm = mat(0xd8483f, { roughness: 0.6, flatShading: false });
+      var b1 = mesh(GEO.band, rm), b2 = mesh(GEO.band, rm), pouch = mesh(GEO.lump, mat(0x6e4a2c)), stone = mesh(GEO.lump, mat(0x8a8a86));
+      pouch.scale.set(0.035, 0.022, 0.03); stone.scale.setScalar(0.03);
+      gb.add(b1, b2, pouch, stone); g.scene.add(gb);
+      return { g: gb, b1: b1, b2: b2, pouch: pouch, stone: stone, hidden: [] };
+    }
+    function stretch(m, a, b, r) { var v = b.clone().sub(a), l = v.length(); m.position.copy(a); m.quaternion.setFromUnitVectors(UP, v.normalize()); m.scale.set(r, Math.max(0.001, l), r); }
+    function bandUpdate(pouchAt, withStone) {
+      var P = g.player, info = toolInfo(P); if (!info) return false;
+      if (!band) {
+        band = makeBand(); var tm = toolModel(P);
+        var hide = (tm.userData.band) || []; if (!tm.userData.band) tm.traverse(function (o) { if (o.isMesh && o !== tm) { var bx = localBox(o, tm); if ((bx.min.z + bx.max.z) / 2 < -0.02 && o.visible) hide.push(o); } });   // élastique et pochette d'origine (derrière la fourche)
+        hide.forEach(function (o) { if (o.visible) { o.visible = false; band.hidden.push(o); } });
+      }
+      var f1 = toolWorld(P, info.forks[0]), f2 = toolWorld(P, info.forks[1]);
+      var pc = pouchAt || f1.clone().add(f2).multiplyScalar(0.5);
+      stretch(band.b1, f1, pc, 0.006); stretch(band.b2, f2, pc, 0.006);
+      band.pouch.position.copy(pc); band.pouch.quaternion.copy(P.root.quaternion);
+      band.stone.visible = !!withStone; band.stone.position.copy(pc);
+      band.forkMid = f1.clone().add(f2).multiplyScalar(0.5);
+      return true;
+    }
+    function bandRemove() { if (!band) return; g.scene.remove(band.g); band.hidden.forEach(function (o) { o.visible = true; }); band = null; }
+    var releaseT = -1, releaseFrom = null;
+    hooks.push(function (dt) {
+      var P = g.player; if (!P) return;
+      if (g.aim && String(P.tool || '').indexOf('slingshot') === 0) {
+        var S = P.__ao, t = S && S.name === 'aim' ? S.t : 1, info = toolInfo(P); if (!info) return;
+        var f1 = toolWorld(P, info.forks[0]), f2 = toolWorld(P, info.forks[1]), mid = f1.clone().add(f2).multiplyScalar(0.5);
+        var back = mid.clone().lerp(leftHand(P), seg(t, 0.1, 0.55));
+        bandUpdate(back, true); releaseT = -1;
+        if (S && S.t < 0.6 && !S.__creak && S.t > 0.15) { S.__creak = true; sfx('rustle'); }
+        return;
+      }
+      if (releaseT >= 0) {   // l'élastique claque vers l'avant et vibre
+        releaseT += dt; var info2 = toolInfo(P);
+        if (!info2 || releaseT > 0.4) { releaseT = -1; bandRemove(); return; }
+        var a = toolWorld(P, info2.forks[0]), b = toolWorld(P, info2.forks[1]), m2 = a.clone().add(b).multiplyScalar(0.5);
+        var fwd = new V3(Math.sin(g.facing), 0, Math.cos(g.facing));
+        var k = releaseT < 0.06 ? 1 - releaseT / 0.06 : 0, wob = releaseT >= 0.06 ? Math.sin((releaseT - 0.06) * 60) * 0.05 * Math.exp(-(releaseT - 0.06) * 10) : 0;
+        var pc = releaseFrom ? m2.clone().lerp(releaseFrom, k) : m2.clone(); pc.addScaledVector(fwd, wob);
+        bandUpdate(pc, false);
+        return;
+      }
+      if (band) bandRemove();
+    });
+    var origShoot = GP.shoot;
+    GP.shoot = function (dirv) {
+      var P = this.player, kids = new Set(this.scene.children);
+      releaseFrom = band ? band.pouch.position.clone() : null; var mid = band && band.forkMid ? band.forkMid.clone() : null;
+      var r = origShoot.apply(this, arguments);
+      releaseT = 0; sfx('pop');
+      var stone = this.scene.children.find(function (c) { return !kids.has(c); });
+      if (stone) {
+        if (releaseFrom) stone.position.copy(releaseFrom); else if (mid) stone.position.copy(mid);
+        var me = this, lastP = stone.position.clone(), n = 0;
+        tween(0.6, function () {   // traînée : petites bulles d'air qui s'effacent
+          if (!stone.parent) return; n++;
+          if (n % 1 === 0) {
+            var m = new Mat({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.5, depthWrite: false });
+            spawn({ geo: GEO.puff, mat: m, pos: stone.position.clone(), vel: new V3(), size: 0.035, life: 0.28, grav: 0, grow: 1.5, spin: new V3() });
+          }
+          lastP.copy(stone.position);
+        });
+      }
+      return r;
+    };
+
+    console.log('[anim-outils] ' + VERSION + ' installé');
+    window.__animOutilsReady = true;
+  }
+})();

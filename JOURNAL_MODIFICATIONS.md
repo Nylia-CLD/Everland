@@ -3,11 +3,24 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
-## Où est la version à jour (important)
-- La version de référence du jeu, ce sont les **2 HTML** à la racine (`Petite Ile a Deux - jeu.html` et `- TEST.html`).
-- Le code source TypeScript du `.zip` s'arrête au 19/12 : beaucoup d'ajouts ont été écrits directement dans le code construit des HTML
-  (scripts `conception/retours/*.py`). Ne pas reconstruire depuis le zip sans reporter ces ajouts.
-- Les corrections se font donc par **scripts de remplacement** sur les deux HTML, comme `conception/retours/corrections34.py`.
+## Où est la version à jour (important) — CHANGÉ le 21/12 à 5 h
+- **Le code source à jour est maintenant dans `game/`** (Vite + TypeScript + three.js). Les 2 HTML à la racine sont **construits depuis ce source** :
+  `cd game && npm install && npm run build && node scripts_single.mjs` (écrit les 2 HTML à la racine ; `OUT=/autre/dossier` pour écrire ailleurs).
+- Ne plus modifier les HTML à la main ni par scripts de remplacement : modifier `game/src/`, puis reconstruire.
+- Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
+- Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
+
+## 21/12 (5 h) — report complet HTML → code source
+- Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
+  a été reprise depuis le HTML, avec les noms d'origine retrouvés grâce à la carte des sources (sourcemap), puis remise dans le bon fichier .ts.
+  Les morceaux non typés venant du HTML portent des `as any` et les classes Game/Island ont `[key: string]: any` : c'est voulu, pour compiler sans changer le comportement.
+- Ajouté aussi : les 2 blocs de style du HTML (style.css), le nouveau modèle skel.glb, mes corrections du 21/12 (game/src/game/pickups.js + code TS),
+  l'aperçu des plans de construction (PR 1, méthodes *35 dans game.ts, rampDeco35 dans island.ts), la pêche à jauge (PR 2, méthodes peche* dans game.ts),
+  les animations d'outils (PR 3, `animations/anim_outils.js` importé tel quel par main.ts).
+- Vérifié : `tsc` sans erreur, build OK ; HTML reconstruit comparé à l'ancien sur l'île TEST : même image de départ (0,001 % de pixels différents), mêmes bâtiments,
+  mêmes intérieurs (aéroport 648 objets, musée 5592), objets de déco ajoutés identiques (grande roue, four, clôtures, manège…), aucune erreur JS ;
+  notifications x1/x2, chute des fruits, carte de collisions, aperçu de rampe, jauge de pêche et animations d'outils actifs.
+- Pas vérifié : partie à deux, jeu à la main sur son PC.
 
 ## 21/12 — collisions, chutes, objets flottants, notifications (lot « corrections34 »)
 Fichiers : `conception/retours/corrections34.py` (remplacements dans le code du jeu + injection), `corrections34.js` (nouveau module), `corrections34.css` (styles).

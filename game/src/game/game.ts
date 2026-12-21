@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf } from '../world/island';
+import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35 } from '../world/island';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
-import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG } from '../world/map';
+import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
 import * as P from '../world/props';
-import { balloon } from '../world/props';
+import { balloon, M, bridge, museumBuilding, tent, itemMesh } from '../world/props';
 import * as D from '../world/deco';
 import { mayorTent3 } from '../world/tent';
 import { poufId, isPouf } from '../world/poufs';
@@ -18,7 +18,8 @@ import { animalModel, animateAnimal } from '../world/animals';
 import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, ACCS, rarity, cultures25, plats26 } from '../core/data';
 import type { UI } from '../ui/ui';
 import { Sfx } from '../core/sfx';
-import { bottle, objDef } from '../world/deco';
+import { bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
+import { sst } from '../ui/mapart';
 
 export interface Save {
   [key: string]: any;
@@ -62,8 +63,8 @@ export class Game {
   bugs: { mesh: THREE.Object3D; c: Critter; base: THREE.Vector3; ph: number; flee: number; mode: string }[] = [];
   fishSh: { mesh: THREE.Object3D; c: Critter; base: THREE.Vector3; ph: number; kind: string; target?: THREE.Vector3 }[] = [];
   balloon: { mesh: THREE.Object3D; x: number; z: number; y: number } | null = null; balloonT = 40;
-  fishing: { state: 'wait' | 'approach' | 'nibble' | 'bite' | 'gone' | 'empty'; t: number; bob: THREE.Object3D; line: THREE.Line; target: THREE.Vector3; sh?: any; nibbles: number } | null = null;
-  placing: { kind: 'path' | 'fence' | 'build' | 'furn'; style?: string; bkind?: string; item?: string } | null = null; ghost: THREE.Object3D | null = null; ghostKey = '';
+  fishing: { state: 'wait' | 'approach' | 'nibble' | 'bite' | 'gone' | 'empty' | 'fight' | 'escaped'; [k: string]: any; t: number; bob: THREE.Object3D; line: THREE.Line; target: THREE.Vector3; sh?: any; nibbles: number } | null = null;
+  placing: { kind: 'path' | 'fence' | 'build' | 'furn' | 'plan35'; style?: string; bkind?: string; item?: string; [k: string]: any } | null = null; ghost: THREE.Object3D | null = null; ghostKey = '';
   busy = false; started = false; hint = '';
   growT = 0; camYaw = 0; camDist = 14; camH = 7.2; camMode: 'iso' | 'tps' | 'fps' = 'iso'; camPitch = 0;
   where: 'home' | 'myst' = 'home'; theme: Theme | null = null; interior: Interior | null = null; interiorBld: Bld | null = null; intNpc: Toy | null = null; outPos = new THREE.Vector3();
@@ -627,7 +628,7 @@ export class Game {
       if (now - this.lastAct < 300) return;
       this.lastAct = now;
     }
-    if (this.fishing) return this.reel();
+    if (this.fishing) return this.pecheAction(); // pêche à jauge (PR 2)
     {
       const L = this.ladderNear();
       if (L) return this.save.tool === 'ladder' ? this.takeLadder(L) : this.climbLadder(L);
@@ -1327,15 +1328,16 @@ export class Game {
     this.ui.setHint(sh ? 'Patience… attends qu\'un poisson remarque le bouchon.' : 'Aucune ombre par ici… vise une ombre de poisson ! (Espace pour ramener)');
   }
   reel() {
-    const F = this.fishing!; this.scene.remove(F.bob, F.line); this.fishing = null; this.player.anim.action = ''; this.ui.setHint('');
-    if (F.state === 'bite' && F.sh) { this.scene.remove(F.sh.mesh); this.fishSh.splice(this.fishSh.indexOf(F.sh), 1); this.catchCritter(F.sh.c); }
+    const F = this.fishing!; F.fg?.off?.(); F.fg = null; this.scene.remove(F.bob, F.line); this.fishing = null; this.player.anim.action = ''; this.ui.setHint('');
+    if (F.state === 'bite' && F.sh) { this.scene.remove(F.sh.mesh); this.fishSh.splice(this.fishSh.indexOf(F.sh), 1); this.pecheSaut(F, F.sh.c); }
     else if (F.state === 'empty') { /* rien */ }
-    else { if (F.sh && F.state !== 'approach') { F.sh.target = undefined; F.sh.base.add(new THREE.Vector3((Math.random() - 0.5) * 3, 0, (Math.random() - 0.5) * 3)); } this.ui.toast(F.state === 'gone' ? 'Trop tard, il s\'est enfui !' : 'Trop tôt… le poisson a eu peur.'); this.player.setMood('sad', 1.2); }
+    else { if (F.sh && F.state !== 'approach') { F.sh.target = undefined; F.sh.base.add(new THREE.Vector3((Math.random() - 0.5) * 3, 0, (Math.random() - 0.5) * 3)); } this.ui.toast(F.state === 'gone' ? 'Trop tard, il s\'est enfui !' : F.state === 'escaped' ? 'Oh non… le poisson s\'est décroché !' : 'Trop tôt… le poisson a eu peur.'); this.player.setMood('sad', 1.2); }
   }
   updateFishing(dt: number) {
     const F = this.fishing; if (!F) return;
     const hand = new THREE.Vector3(); this.player.hand.getWorldPosition(hand); hand.y += 0.7;
     (F.line.geometry as THREE.BufferGeometry).setFromPoints([hand, F.bob.position]);
+    if (F.state === 'fight') { this.pecheTick(F, dt); return; }
     const by = F.target.y + Math.sin(this.t * 3) * 0.015;
     if (F.state === 'empty') { F.bob.position.y = by; return; }
     const sh = F.sh; F.t -= dt;
@@ -1356,8 +1358,8 @@ export class Game {
   ladders: { mesh: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3 }[] = [];
   ladderNear() { const p = this.pos; return this.ladders.find((L) => [L.a, L.b].some((q) => Math.abs(q.y - p.y) < 0.5 && Math.hypot(q.x - p.x, q.z - p.z) < 0.95)); }
   useLadder() {
-    const d = this.dir(); const p = this.pos;
-    for (const dist of [1.2, 1.5, 1.8]) {
+    const g35 = this.grid35(), d = g35.dir, p = g35.at; // lot 35 : échelle calée sur la grille
+    for (const dist of [1, 2, 3]) {
       const tx = p.x + d.x * dist, tz = p.z + d.z * dist; const th = heightAt(tx, tz); const diff = th - p.y;
       if (Math.abs(diff) > 0.8 && Math.abs(diff) < 3.0) {
         const ok = this.island.canStand(tx, tz, th, false);
@@ -2236,8 +2238,7 @@ export class Game {
     }
     if (def.kind === 'plan') {
       if (this.where !== 'home' || this.interior) return this.ui.toast('Les plans se posent dehors, sur notre île.');
-      if (s.id === 'plan_pont') return this.placeBridge(i);
-      if (s.id === 'plan_rampe') return this.placeRamp(i);
+      if (s.id === 'plan_pont' || s.id === 'plan_rampe') return this.startPlan35(s.id); // lot 35 : aperçu avant de construire
       const bkind =
         s.id === 'plan_maison'
           ? 'house'
@@ -2691,6 +2692,7 @@ export class Game {
   }
   startPlacing(kind: 'path' | 'fence', style: string) { this.placing = { kind, style }; this.ui.closeAll(); this.ui.setHint('Mode construction : Espace pour poser / retirer · Échap pour quitter'); this.ui.refresh(); }
   cancelPlacing() {
+    this.real35 && (this.scene.remove(this.real35), (this.real35 = null)), this.uncarve35?.();
     if (this.topView && !this.deco) this.toggleTopView(false); this.placing = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.ui.setHint(''); this.ui.refresh(); }
   buildTarget() {
     const P2 = this.placing!; const kind = P2.bkind === 'parcel' ? 'house' : P2.bkind!; const [w, h] = BSIZE[kind];
@@ -2699,12 +2701,16 @@ export class Game {
   }
   place() {
     const P2 = this.placing;
+    if (P2.kind === 'plan35') return this.planPlace35();
+    if (P2.wait35) return;
     if (P2.kind === 'build') {
       const t = this.buildTarget();
       if (t.why) {
+        if (P2.item) return this.refuse(t.why);
         (this.ui.toast(t.why), this.sfx.play('clink'));
         return;
       }
+      if (P2.item && !P2.ok35) return this.planConfirm35({ build: t });
       if ((P2 as any).move) {
         const id = (P2 as any).move,
           v0 = this.island.edits['bld:' + id] ?? { kind: P2.bkind };
@@ -2812,6 +2818,7 @@ export class Game {
     }
   }
   updateGhost() {
+    if (this.planStep35()) return;
     const P2 = this.placing!;
     if (P2.kind === 'build') {
       const t = this.buildTarget(); const key = t.kind + ':' + t.i0 + ',' + t.j0 + ':' + (t.why ? 0 : 1);
@@ -2821,6 +2828,7 @@ export class Game {
         const g = new THREE.Group(); g.add(P.ghost(model, !t.why)); const pad = new THREE.Mesh(new THREE.BoxGeometry(t.w, 0.06, t.h), new THREE.MeshBasicMaterial({ color: t.why ? 0xff6a6a : 0x6af08a, transparent: true, opacity: 0.5, depthWrite: false })); pad.position.y = 0.05; g.add(pad);
         g.position.copy(this.island.at(t.i0, t.j0, t.w, t.h)); this.scene.add(g); this.ghost = g; this.ghostKey = key;
         this.ui.setHint(t.why ? '✋ ' + t.why : '✅ Emplacement possible — Espace pour construire · Échap pour annuler');
+        this.planLook35(g, t);
       }
       return;
     }
@@ -4226,6 +4234,544 @@ stow22() {
         this.carry = null;
       }
     }
+  }
+
+  // --- méthodes ajoutées dans le HTML (reportées le 21/12) ---
+/* plans35 : aperçu des plans de construction (rampe, pont, bâtiments). 1) fantôme bleu transparent qui suit le joueur et se cale ; 2) Espace = aperçu réaliste + question avant de construire. */
+  startPlan35(item) {
+    this.ui.closeAll();
+    this.cancelPlacing();
+    this.placing = { kind: 'plan35', plan: item === 'plan_pont' ? 'pont' : 'rampe', item };
+    this.ghostKey = '';
+    this.ui.setHint("✋ Avance vers l'endroit où construire · Échap pour annuler");
+    this.ui.refresh();
+  }
+  planTarget35() {
+    const pl = this.placing;
+    if (pl.kind === 'build') return { build: this.buildTarget() };
+    return pl.plan === 'pont' ? this.bridgeTarget35() : this.rampTarget35();
+  }
+  grid35() {
+    const sx = Math.sin(this.facing),
+      sz = Math.cos(this.facing),
+      ax = Math.abs(sx) >= Math.abs(sz),
+      dir = ax ? new THREE.Vector3(Math.sign(sx), 0, 0) : new THREE.Vector3(0, 0, Math.sign(sz));
+    const cell = toCell(this.pos.x, this.pos.z),
+      mid = toWorld(cell.i, cell.j),
+      uv = worldToUV(this.pos.x, this.pos.z);
+    /* rampes et ponts : axe sur une ligne de la grille (2 cases de large) ; échelles : centre de la case */
+    const line = ax ? { u: cell.i + 0.5, v: Math.round(uv.v) } : { u: Math.round(uv.u), v: cell.j + 0.5 };
+    return { dir, ax, cell, at: new THREE.Vector3(mid.x, this.pos.y, mid.z), line };
+  }
+  rampTarget35() {
+    const grid = this.grid35(),
+      here = grid.line,
+      du = grid.dir.x,
+      dv = -grid.dir.z,
+      base = naturalH(here.u, here.v),
+      hAt = (k) => naturalH(here.u + du * k, here.v + dv * k);
+    let edge = -1,
+      sign = 0;
+    for (let k = 0.3; k <= 5; k += 0.1) {
+      const cur = hAt(k);
+      if (Math.abs(cur - base) > 0.7) {
+        edge = k;
+        sign = Math.sign(cur - base);
+        break;
+      }
+    }
+    if (edge < 0) return { why: 'Mets-toi face à une falaise (en bas ou en haut), assez près' };
+    let far = edge,
+      near = edge;
+    {
+      let prev = hAt(edge);
+      for (let k = edge + 0.1; k <= edge + 5; k += 0.1) {
+        const cur = hAt(k);
+        if (Math.abs(cur - prev) < 0.004) {
+          far = k;
+          break;
+        }
+        prev = cur;
+        far = k;
+      }
+    }
+    {
+      let prev = hAt(edge);
+      for (let k = edge - 0.1; k >= edge - 5; k -= 0.1) {
+        const cur = hAt(k);
+        if (Math.abs(cur - prev) < 0.004) {
+          near = k;
+          break;
+        }
+        prev = cur;
+        near = k;
+      }
+    }
+    const a0 = sign > 0 ? Math.floor(near - 0.8) : Math.ceil(far + 0.8),
+      a1 = sign > 0 ? Math.ceil(far + 0.55) : Math.floor(near - 0.55);
+    const low = { u: here.u + du * a0, v: here.v + dv * a0 },
+      high = { u: here.u + du * a1, v: here.v + dv * a1 },
+      hl = naturalH(low.u, low.v),
+      hh = naturalH(high.u, high.v),
+      rise = hh - hl;
+    const ramp = { u0: +low.u.toFixed(2), v0: +low.v.toFixed(2), u1: +high.u.toFixed(2), v1: +high.v.toFixed(2), w: 1.8, h0: 0, h1: 0 };
+    if (rise < 1.1 || rise > 1.95) return { why: "Une rampe relie deux niveaux qui se touchent : choisis une falaise d'un seul étage" };
+    const grassy = (u, v) => {
+      const ci = Math.floor(u),
+        cj = Math.floor(v);
+      return inside(ci, cj) && !isWater(idx(ci, cj)) && cell[idx(ci, cj)] !== 'sand';
+    };
+    if (!grassy(low.u, low.v) || !grassy(high.u, high.v)) return { why: "Il faut de l'herbe en bas et en haut de la rampe", ramp };
+    const len = Math.hypot(high.u - low.u, high.v - low.v),
+      au = (high.u - low.u) / len,
+      av = (high.v - low.v) / len,
+      pu = -av,
+      pv = au;
+    for (const side of [-1.3, -0.65, 0.65, 1.3]) {
+      const lu = low.u + pu * side,
+        lv = low.v + pv * side,
+        tu = high.u + pu * side,
+        tv = high.v + pv * side;
+      if (Math.abs(naturalH(lu, lv) - hl) > 0.3 || Math.abs(naturalH(tu, tv) - hh) > 0.3 || !grassy(lu, lv) || !grassy(tu, tv))
+        return { why: 'Pas assez de place : il faut un morceau de falaise bien droit', ramp };
+    }
+    for (const other of getRamps())
+      if (Math.hypot((other.u0 + other.u1) / 2 - (low.u + high.u) / 2, (other.v0 + other.v1) / 2 - (low.v + high.v) / 2) < 5.5)
+        return { why: 'Il y a déjà une rampe juste à côté', ramp };
+    for (let k = -0.3; k <= len + 0.3; k += 0.4)
+      for (let side = -1; side <= 1; side += 0.5) {
+        const cu = Math.floor(low.u + au * k + pu * side),
+          cv = Math.floor(low.v + av * k + pv * side);
+        if (inside(cu, cv) && this.island.occ[idx(cu, cv)]) return { why: 'Quelque chose gêne ici (arbre, rocher, objet ou bâtiment)', ramp };
+      }
+    return { ramp };
+  }
+  bridgeTarget35() {
+    const grid = this.grid35(),
+      dir = grid.dir,
+      from = toWorld(grid.line.u - 0.5, grid.line.v - 0.5);
+    let wet = -1;
+    for (let k = 0.4; k <= 9; k += 0.2) {
+      const x = from.x + dir.x * k,
+        z = from.z + dir.z * k,
+        wat = waterAt(x, z);
+      if (wat && wat.kind === 'mer') break;
+      if (wat && wet < 0) wet = k;
+      if (!wat && wet >= 0) {
+        const t0 = Math.max(0, Math.floor(wet - 0.5)),
+          t1 = Math.ceil(k + 0.5),
+          start = new THREE.Vector3(from.x + dir.x * t0, 0, from.z + dir.z * t0),
+          end = new THREE.Vector3(from.x + dir.x * t1, 0, from.z + dir.z * t1);
+        if (Math.abs(heightAt(end.x, end.z) - heightAt(start.x, start.z)) > 0.5 || waterAt(end.x, end.z) || waterAt(start.x, start.z)) break;
+        return { bridge: { x0: +start.x.toFixed(2), z0: +start.z.toFixed(2), x1: +end.x.toFixed(2), z1: +end.z.toFixed(2) } };
+      }
+    }
+    return { why: "Mets-toi au bord d'une rivière, face à l'autre rive" };
+  }
+  tint35(obj, color, opacity, onTop) {
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: !onTop, depthTest: !onTop });
+    let order = 20;
+    obj.traverse((part) => {
+      if (part.isMesh) {
+        part.material = onTop ? mat.clone() : mat;
+        part.castShadow = false;
+        part.receiveShadow = false;
+        if (onTop) {
+          part.renderOrder = order;
+          if (order++ > 20) part.material.color.offsetHSL(0, 0, 0.15);
+        }
+      }
+    });
+    obj.userData.base35 = opacity;
+    return obj;
+  }
+  rampShape35(len, rise, width, real) {
+    const grp = new THREE.Group(),
+      geo = new THREE.BoxGeometry(width, rise + 0.12, len),
+      pos = geo.attributes.position;
+    for (let k = 0; k < pos.count; k++) {
+      const z = pos.getZ(k),
+        y = pos.getY(k);
+      if (y > 0) pos.setY(k, z < 0 ? -(rise + 0.12) / 2 + 0.12 : y);
+    }
+    geo.computeVertexNormals();
+    const body = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 11107406, roughness: 1 }));
+    body.position.set(0, (rise + 0.12) / 2 - 0.12, len / 2);
+    grp.add(body);
+    const count = Math.max(4, Math.round(len / 0.42));
+    for (let k = 0; k < count; k++) {
+      const frac = (k + 0.5) / count,
+        slab = new THREE.Mesh(new THREE.BoxGeometry(width * 0.86, 0.08, (len / count) * 0.8), M(13221806, 0.85));
+      slab.position.set(0, rise * frac + 0.02, len * frac);
+      grp.add(slab);
+    }
+    return real ? grp : (this as any).tint35(grp, 5944575, 0.5);
+  }
+  terrain35() {
+    const ground = this.world.getObjectByName('terrain');
+    if (ground) {
+      this.world.remove(ground);
+      (ground as any).geometry.dispose();
+      (ground as any).material.dispose();
+    }
+    this.world.add(buildTerrain(this.island.season, 'normal'));
+  }
+  carve35(r) {
+    this.uncarve35();
+    const len = Math.hypot(r.u1 - r.u0, r.v1 - r.v0),
+      au = (r.u1 - r.u0) / len,
+      av = (r.v1 - r.v0) / len,
+      h0 = landH(r.u0, r.v0),
+      h1 = landH(r.u1, r.v1);
+    const save = { Ot: hG.slice(), vi: wG.slice(), Ur: rG.slice() };
+    const minU = Math.min(r.u0, r.u1) - 3,
+      maxU = Math.max(r.u0, r.u1) + 3,
+      minV = Math.min(r.v0, r.v1) - 3,
+      maxV = Math.max(r.v0, r.v1) + 3;
+    for (let row = Math.max(0, Math.floor(minV * S)); row <= Math.min(NY - 1, Math.ceil(maxV * S)); row++)
+      for (let col = Math.max(0, Math.floor(minU * S)); col <= Math.min(NX - 1, Math.ceil(maxU * S)); col++) {
+        const cu = col / S,
+          cv = row / S;
+        if (rampAt(cu, cv)) continue;
+        const along = (cu - r.u0) * au + (cv - r.v0) * av,
+          across = Math.abs(-(cu - r.u0) * av + (cv - r.v0) * au);
+        if (along < -1 || along > len + 1 || across > r.w / 2 + 1) continue;
+        const mix = (1 - sst(r.w / 2, r.w / 2 + 0.55, across)) * (1 - sst(0, 0.7, -along)) * (1 - sst(0, 0.7, along - len));
+        if (mix <= 0) continue;
+        const old = landH(cu, cv),
+          target = lerp(h0, h1, sst(0, 1, along / len) * 0.25 + Math.max(0, Math.min(1, along / len)) * 0.75),
+          delta = lerp(old, target, mix) - old,
+          idx = row * NX + col;
+        hG[idx] += delta;
+        wG[idx] += delta;
+        rG[idx] = Math.max(rG[idx], mix);
+      }
+    this.carved35 = save;
+    this.terrain35();
+    const grp = rampDeco35(r);
+    return grp;
+  }
+  uncarve35() {
+    const save = this.carved35;
+    if (!save) return;
+    hG.set(save.Ot);
+    wG.set(save.vi);
+    rG.set(save.Ur);
+    this.carved35 = null;
+    this.terrain35();
+  }
+  planMesh35(t, real) {
+    const pl = this.placing;
+    if (t.build) {
+      const m = this.realBuild35(t.build);
+      return real ? m : (this as any).tint35(m, 5944575, 0.5);
+    }
+    if (t.ramp && real) return this.carve35(t.ramp);
+    if (t.ramp) {
+      const r = t.ramp,
+        p0 = toWorld(r.u0 - 0.5, r.v0 - 0.5),
+        p1 = toWorld(r.u1 - 0.5, r.v1 - 0.5),
+        y0 = heightAt(p0.x, p0.z),
+        y1 = heightAt(p1.x, p1.z),
+        len = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+      const m = this.rampShape35(len, y1 - y0, r.w, true);
+      m.position.set(p0.x, y0, p0.z);
+      m.rotation.y = Math.atan2(p1.x - p0.x, p1.z - p0.z);
+      return this.tint35(m, t.why ? 16738922 : 5944575, t.why ? 0.4 : 0.5, true);
+    }
+    if (t.bridge) {
+      const b = t.bridge,
+        len = Math.hypot(b.x1 - b.x0, b.z1 - b.z0),
+        m = (bridge as any)(len);
+      m.position.set(
+        (b.x0 + b.x1) / 2,
+        Math.max(heightAt(b.x0, b.z0), heightAt(b.x1, b.z1), (waterAt((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)?.y ?? -5) + 0.045) + 0.08,
+        (b.z0 + b.z1) / 2,
+      );
+      m.rotation.y = -Math.atan2(b.z1 - b.z0, b.x1 - b.x0);
+      return real ? m : (this as any).tint35(m, 5944575, 0.5);
+    }
+    const grp = new THREE.Group();
+    if (pl.plan === 'pont') {
+      const m = (bridge as any)(4);
+      m.rotation.y = -Math.PI / 2;
+      grp.add(m);
+      return (this as any).tint35(grp, 10466504, 0.22);
+    }
+    grp.add(this.rampShape35(2.6, 1.5, 1.8, true));
+    return this.tint35(grp, 10466504, 0.25, true);
+  }
+  realBuild35(s) {
+    const kind = s.kind;
+    let m;
+    if (kind === 'mairie') m = townHall2();
+    else if (kind === 'boutique') m = shopFront();
+    else if (kind === 'musee') {
+      m = museumBuilding();
+      m.scale.setScalar(0.75);
+    } else if (kind === 'tente') m = mayorTent3();
+    else if (kind === 'camping') m = tent(this.island.season === 'hiver' ? 5933792 : 15769680, 0);
+    else {
+      const color = this.placing?.bkind === 'house' ? hashStr(this.net.me) % 12 : 0,
+        front = [...('house_' + this.net.me.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24))].reduce((g, c) => (g * 31 + c.charCodeAt(0)) >>> 0, 7) % 4;
+      m = maison26(playerHouse(ROOFS[color % ROOFS.length], front), 0, ROOFS[color % ROOFS.length], 3);
+    }
+    if (kind === 'mairie' || kind === 'boutique') {
+      const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+      m.scale.multiplyScalar(museumWidth() / Math.max(size.x, 0.1));
+    }
+    const grp = new THREE.Group();
+    grp.add(m);
+    grp.position.copy(this.island.at(s.i0, s.j0, s.w, s.h));
+    return grp;
+  }
+  planStep35() {
+    const pl = this.placing;
+    if (pl.wait35) {
+      if (!this.ui.blocking()) this.planResume35();
+      return true;
+    }
+    if (pl.kind !== 'plan35') return false;
+    const t = this.planTarget35(),
+      key = ((t as any).why || '') + ((t as any).ramp || (t as any).bridge ? JSON.stringify((t as any).ramp || (t as any).bridge) : 'x');
+    if (key !== this.ghostKey) {
+      this.ghost && this.scene.remove(this.ghost);
+      this.ghost = this.planMesh35(t, false);
+      this.scene.add(this.ghost);
+      this.ghostKey = key;
+      this.ui.setHint((t as any).why ? '✋ ' + (t as any).why + ' · Échap pour annuler' : '✅ Bon emplacement ! Espace : voir le résultat en vrai · Échap : annuler');
+    }
+    if (this.ghost?.userData.base35) {
+      const glow = this.ghost.userData.base35 * (0.8 + 0.25 * Math.sin(performance.now() / 260));
+      this.ghost.traverse((part) => {
+        if ((part as any).isMesh) (part as any).material.opacity = glow;
+      });
+    }
+    if ((t as any).why && !(t as any).ramp) {
+      const f = this.front(pl.plan === 'pont' ? 2.4 : 1.6);
+      this.ghost.position.set(f.x, heightAt(f.x, f.z) + 0.02, f.z);
+      this.ghost.rotation.y = this.facing;
+    }
+    return true;
+  }
+  planLook35(grp, s) {
+    if (!this.placing?.item || s.why) return;
+    (this as any).tint35(grp, 5944575, 0.5);
+    this.ui.setHint('✅ Bon emplacement ! Espace : voir le résultat en vrai · Échap : annuler');
+  }
+  planPlace35() {
+    const pl = this.placing;
+    if (pl.wait35) return;
+    const t = this.planTarget35();
+    if ((t as any).why) return this.refuse((t as any).why + '.');
+    this.planConfirm35(t);
+  }
+  planConfirm35(t) {
+    const pl = this.placing;
+    if (!pl || pl.wait35) return;
+    this.real35 && this.scene.remove(this.real35);
+    this.real35 = this.planMesh35(t, true);
+    this.scene.add(this.real35);
+    this.ghost && (this.ghost.visible = false);
+    pl.wait35 = true;
+    this.sfx.play('pop');
+    const what = t.ramp ? 'la rampe' : t.bridge ? 'le pont' : 'le bâtiment';
+    this.ui.say('Aperçu', `Voilà à quoi ressemblera ${what} en vrai. On construit ici ?`, null, 'happy', [
+      ['Oui, construire ici', () => this.planCommit35(t)],
+      ['Non, je cherche ailleurs', () => this.planResume35()],
+      ['Annuler le plan', () => this.cancelPlacing()],
+    ]);
+  }
+  planResume35() {
+    this.real35 && (this.scene.remove(this.real35), (this.real35 = null));
+    this.uncarve35();
+    const pl = this.placing;
+    if (!pl) return;
+    pl.wait35 = false;
+    this.ghost && (this.ghost.visible = true);
+    this.ghostKey = '';
+    if (pl.kind === 'build') this.ui.setHint('✅ Bon emplacement ! Espace : voir le résultat en vrai · Échap : annuler');
+  }
+  planCommit35(t) {
+    const pl = this.placing;
+    if (!pl) return;
+    this.real35 && (this.scene.remove(this.real35), (this.real35 = null));
+    this.uncarve35();
+    pl.wait35 = false;
+    if (t.build) {
+      pl.ok35 = true;
+      this.ghost && (this.ghost.visible = true);
+      this.place();
+      return;
+    }
+    if (!this.count(pl.item)) {
+      this.cancelPlacing();
+      return this.ui.toast("Tu n'as plus ce kit dans ton sac.");
+    }
+    this.take(pl.item, 1);
+    this.cancelPlacing();
+    this.sfx.play('fanfare');
+    this.player.act('raise');
+    if (t.ramp) {
+      const all = this.edits.ramps ?? { add: [], off: [] };
+      this.net.edit('ramps', { add: [...(all.add ?? []), { ...t.ramp, id: 'u' + Date.now().toString(36) }], off: all.off ?? [] });
+      this.ui.toast('Nouvelle rampe construite ! 🪜', true);
+    } else {
+      this.net.edit('bridge:' + Date.now().toString(36), t.bridge);
+      this.ui.toast('Le pont est construit ! 🌉', true);
+    }
+  }
+
+  // --- méthodes ajoutées dans le HTML (reportées le 21/12) ---
+pecheAction() {
+    const f = this.fishing;
+    if (f.state === 'fight') return;
+    if (f.state === 'bite' && f.sh) return this.pecheJauge(f);
+    this.reel();
+  }
+  pecheJauge(f) {
+    const c = f.sh.c || {},
+      d = Math.max(0, Math.min(1, ((c.size ?? 1) - 1) * 0.25 + (c.rare ? (1 - c.rare) * 0.55 : 0)));
+    f.state = 'fight';
+    const g: any = (f.fg = { d, zone: 0.5, zv: 0, zt: 0.5, zT: 0.4, w: 0.3 - 0.13 * d, hook: 0.5, hv: 0, p: 0.35, hold: false, t: 0, was: true });
+    const el = document.createElement('div');
+    el.className = 'pecheJ';
+    el.innerHTML =
+      '<style>.pecheJ{position:fixed;left:50%;bottom:64px;transform:translate(-50%);width:min(460px,88vw);z-index:60;pointer-events:none;background:#fdf6e8f5;color:#4a3320;border-radius:22px;padding:9px 16px 10px;box-shadow:0 0 0 2.5px #7a5332,0 0 0 5px #fff6e4,0 12px 24px -8px #3c230f80;font-weight:800;text-align:center;font-size:15px;user-select:none}.pecheJ .pj-t{margin-bottom:8px}.pecheJ .pj-bar{position:relative;height:42px;border-radius:14px;overflow:hidden;background:linear-gradient(#5fb7d6,#2f7fa6);box-shadow:inset 0 0 0 3px #7a5332,inset 0 6px 10px #00000030}.pecheJ .pj-zone{position:absolute;top:3px;bottom:3px;border-radius:10px;background:linear-gradient(#8fe07acc,#4fb04acc);box-shadow:inset 0 0 0 2px #2f7a2b}.pecheJ .pj-fish{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;opacity:.75;filter:brightness(.35) saturate(0)}.pecheJ .pj-hook{position:absolute;top:-2px;width:26px;height:46px;transform:translate(-50%);transition:filter .15s}.pecheJ .pj-hook.in{filter:drop-shadow(0 0 5px #fff6a8)}.pecheJ .pj-g{margin-top:9px;height:12px;border-radius:8px;background:#e9dcc3;box-shadow:inset 0 0 0 2px #7a5332;overflow:hidden}.pecheJ .pj-g i{display:block;height:100%;width:35%;border-radius:8px;background:linear-gradient(90deg,#f2c14e,#6cc04a)}.pecheJ .pj-h{margin-top:7px;font-size:12.5px;font-weight:700;opacity:.85}.pecheJ kbd{background:#ffd35a;border-radius:6px;padding:1px 6px;box-shadow:inset 0 -2px 0 #d9a92c}.pecheJ.out .pj-bar{box-shadow:inset 0 0 0 3px #c0442f,inset 0 6px 10px #00000030}</style><div class="pj-t">🎣 Ça tire ! Garde l\'hameçon dans la zone verte</div><div class="pj-bar"><div class="pj-zone"><span class="pj-fish">🐟</span></div><svg class="pj-hook" viewBox="0 0 26 46"><line x1="17" y1="0" x2="17" y2="10" stroke="#fff" stroke-width="1.5"/><circle cx="17" cy="13" r="3" fill="none" stroke="#4b5560" stroke-width="2.6"/><path d="M17 16 V31 A6.5 6.5 0 0 1 4 31 V26 L8 29.5" fill="none" stroke="#4b5560" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 16 V31 A6.5 6.5 0 0 1 4 31 V26 L8 29.5" fill="none" stroke="#c9d3dc" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="pj-g"><i></i></div><div class="pj-h">Maintiens <kbd>Espace</kbd> (ou ton doigt) : l\'hameçon va à droite. Lâche : il revient.</div>';
+    document.body.append(el);
+    g.el = el;
+    g.zoneEl = el.querySelector('.pj-zone');
+    g.hookEl = el.querySelector('.pj-hook');
+    g.gEl = el.querySelector('.pj-g i');
+    const dn = (v) => {
+        if (v.target?.closest?.('.win,.dialog,.dock,.tel22,.joy,.wheel')) return;
+        g.hold = true;
+      },
+      up = () => {
+        g.hold = false;
+      };
+    addEventListener('pointerdown', dn, true);
+    addEventListener('pointerup', up, true);
+    addEventListener('pointercancel', up, true);
+    g.off = () => {
+      removeEventListener('pointerdown', dn, true);
+      removeEventListener('pointerup', up, true);
+      removeEventListener('pointercancel', up, true);
+      el.remove();
+    };
+    this.ui.setHint('');
+    this.sfx.play('splash');
+    this.player.setMood('surprised', 0.9);
+    this.pecheDraw(g, true);
+  }
+  pecheDraw(g, i) {
+    g.zoneEl.style.left = (g.zone - g.w / 2) * 100 + '%';
+    g.zoneEl.style.width = g.w * 100 + '%';
+    g.hookEl.style.left = g.hook * 100 + '%';
+    g.gEl.style.width = Math.max(0, Math.min(1, g.p)) * 100 + '%';
+    g.hookEl.classList.toggle('in', i);
+    g.el.classList.toggle('out', !i);
+  }
+  pecheTick(f, dt) {
+    const g = f.fg;
+    if (!g || this.ui.blocking()) return;
+    dt = Math.min(dt, 0.05);
+    g.t += dt;
+    const k = this.keys,
+      hold = g.hold || k.has(' ') || k.has('e');
+    if (((g.zT -= dt), g.zT <= 0)) {
+      g.zT = (0.45 + Math.random() * 1.1) * (1 - 0.35 * g.d);
+      g.zt = g.w / 2 + Math.random() * (1 - g.w);
+      Math.random() < 0.25 * g.d && (g.zv += (Math.random() - 0.5) * 2.2 * g.d);
+    }
+    g.zv += ((g.zt - g.zone) * (3 + 6 * g.d) - g.zv * (2.4 - 0.9 * g.d)) * dt;
+    g.zone += g.zv * dt;
+    g.zone < g.w / 2 && ((g.zone = g.w / 2), (g.zv = 0));
+    g.zone > 1 - g.w / 2 && ((g.zone = 1 - g.w / 2), (g.zv = 0));
+    g.hv += (hold ? 2.6 : -2.6) * dt;
+    g.hv *= 1 - dt * 0.8;
+    g.hook += g.hv * dt;
+    g.hook < 0 && ((g.hook = 0), (g.hv = -g.hv * 0.3));
+    g.hook > 1 && ((g.hook = 1), (g.hv = -g.hv * 0.3));
+    const i = Math.abs(g.hook - g.zone) <= g.w / 2;
+    g.p += i ? (0.3 - 0.08 * g.d) * dt : -(0.17 + 0.12 * g.d) * dt;
+    i && !g.was && this.sfx.play('pop');
+    g.was = i;
+    this.pecheDraw(g, i);
+    f.bob.position.y = f.target.y - 0.1 + Math.sin(g.t * (i ? 14 : 24)) * (i ? 0.025 : 0.05);
+    const s = f.sh.mesh.position;
+    s.x += (f.target.x + (g.zone - 0.5) * 0.9 - s.x) * Math.min(1, dt * 6);
+    s.z += (f.target.z + Math.sin(g.t * 3) * 0.25 - s.z) * Math.min(1, dt * 6);
+    if (g.p >= 1) {
+      f.state = 'bite';
+      this.reel();
+    } else if (g.p <= 0) {
+      f.state = 'escaped';
+      this.reel();
+    }
+  }
+  pecheSaut(f, c) {
+    const o = itemMesh(c.id, itemDef(c.id), c.look, c.size);
+    o.scale.multiplyScalar(1.25);
+    this.scene.add(o);
+    const a = f.target.clone();
+    a.y -= 0.15;
+    const h = new THREE.Vector3();
+    this.player.hand.getWorldPosition(h);
+    h.y += 0.35;
+    const top = Math.max(a.y, h.y) + 1.5 + 0.25 * (c.size ?? 1),
+      D = 0.95,
+      geo = new THREE.SphereGeometry(0.035, 6, 5),
+      mat = new THREE.MeshStandardMaterial({ color: 9425151, emissive: 2779802, emissiveIntensity: 0.35, roughness: 0.15, transparent: true, opacity: 0.85 }),
+      dr = [];
+    const drop = (p, n, up) => {
+      for (let k = 0; k < n; k++) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.copy(p);
+        this.scene.add(m);
+        const an = Math.random() * 6.283,
+          sp = 0.6 + Math.random() * 1.4;
+        dr.push({ m, v: new THREE.Vector3(Math.cos(an) * sp, up * (1.2 + Math.random() * 2.2), Math.sin(an) * sp), t: 0 });
+      }
+    };
+    drop(a, 18, 1.6);
+    this.sfx.play('splash');
+    this.busy = true;
+    this.player.act('raise');
+    this.player.setMood('happy', 1.5);
+    this.facing = Math.atan2(a.x - this.pos.x, a.z - this.pos.z);
+    const t0 = performance.now();
+    let last = t0,
+      fin = false;
+    const step = () => {
+      const now = performance.now(),
+        dt = Math.min(0.05, (now - last) / 1e3);
+      last = now;
+      const u = Math.min(1, (now - t0) / 1e3 / D);
+      if (!fin) {
+        const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        this.player.hand.getWorldPosition(h);
+        h.y += 0.35;
+        o.position.set(a.x + (h.x - a.x) * e, a.y + (h.y - a.y) * e + 4 * u * (1 - u) * (top - Math.max(a.y, h.y)), a.z + (h.z - a.z) * e);
+        o.rotation.set(Math.sin(now / 45) * 0.35, Math.atan2(h.x - a.x, h.z - a.z) + Math.PI / 2 + Math.sin(now / 70) * 0.6, Math.PI / 2 - (u - 0.5) * 2.4);
+        Math.random() < 0.35 && drop(o.position, 1, 0.2);
+        if (u >= 1) {
+          fin = true;
+          this.scene.remove(o);
+          this.busy = false;
+          this.catchCritter(c);
+        }
+      }
+      for (const d of dr) {
+        ((d.t += dt), (d.v.y -= 7 * dt), d.m.position.addScaledVector(d.v, dt));
+        const k = Math.max(0.2, 1 - d.t * 0.9);
+        d.m.scale.set(k * 0.8, k * 1.4, k * 0.8);
+      }
+      for (let k = dr.length - 1; k >= 0; k--) (dr[k].t > 1.1 || dr[k].m.position.y < a.y - 0.3) && (this.scene.remove(dr[k].m), dr.splice(k, 1));
+      if (!fin || dr.length) requestAnimationFrame(step);
+      else (geo.dispose(), mat.dispose());
+    };
+    requestAnimationFrame(step);
   }
 }
 export { level, SPOTS };

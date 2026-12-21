@@ -17,7 +17,7 @@ function vnoise(x: number, y: number) {
 }
 export function fbm(x: number, y: number) { return vnoise(x, y) * 0.6 + vnoise(x * 2.1, y * 2.1) * 0.3 + vnoise(x * 4.3, y * 4.3) * 0.1; }
 const sst = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export const cell = new Array<Cell>(W * H).fill('sea');
 export const level = new Uint8Array(W * H);
@@ -145,7 +145,7 @@ function levelF(u: number, v: number) {
   const x = Math.max(0, Math.min(NX - 1.001, u * S)), y = Math.max(0, Math.min(NY - 1.001, v * S)); const i0 = Math.floor(x), j0 = Math.floor(y), tx = x - i0, ty = y - j0, k = j0 * NX + i0;
   return (LVg[k] * (1 - tx) + LVg[k + 1] * tx) * (1 - ty) + (LVg[k + NX] * (1 - tx) + LVg[k + NX + 1] * tx) * ty;
 }
-function landH(u: number, v: number) {
+export function landH(u: number, v: number) {
   const d = coastD(u, v), s = sandW(u, v), n = northK(v);
   let h = lerp(-0.75, 0.14, sst(lerp(-3.2, -0.6, n), Math.max(0.05, s * 0.85), d));
   if (d < -3.2) h = Math.max(-1.62, -0.75 + (d + 3.2) * 0.09);
@@ -163,7 +163,7 @@ function freshMask(u: number, v: number) {
   for (const p of ponds) { const a = Math.atan2(v - p.v, u - p.u); const ph = p.u * 1.7 + p.v; const rr = p.r * (1 + 0.16 * Math.sin(a * 2 + ph) + 0.07 * Math.sin(a * 3 + ph * 2)); m = Math.max(m, 1 - sst(rr - 0.6, rr + 0.4, Math.hypot(u - p.u, (v - p.v) * 1.15))); }   // étangs ronds, en haricot
   return m;
 }
-function rampAt(u: number, v: number) {
+export function rampAt(u: number, v: number) {
   for (const r of ramps) {
     const dx = r.u1 - r.u0, dy = r.v1 - r.v0, len = Math.hypot(dx, dy); const ax = dx / len, ay = dy / len;
     const t = (u - r.u0) * ax + (v - r.v0) * ay, s = Math.abs(-(u - r.u0) * ay + (v - r.v0) * ax);

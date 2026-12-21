@@ -12,7 +12,7 @@ import { Decor, Ground, GRID_U } from './terrain';
 import { seasonOf, Season, VILLAGERS, Theme, itemDef, FLOWER_SPECIES, flowerSpecies } from '../core/data';
 import { hasModel, rawModel } from './models';
 import { flattenTerrain, paintPath } from './terrain';
-import { M, PATHS, bakeStatic, box, bridge, cyl, fence, flower, hole, itemMesh, museumBuilding, paquet22, pathTile, sapling, sph, stump, tent } from './props';
+import { M, PATHS, bakeStatic, box, bridge, cyl, fence, flower, hole, itemMesh, museumBuilding, paquet22, pathTile, sapling, sph, stump, tent, rbox } from './props';
 import { animateFountain, animateMoney, boardwalk2, bush, flowerRow, maison26, objDef, playerHouse, shopFront, sign, townHall2 } from './deco';
 
 export const daysSince = (s: string) => { const [y, m, d] = String(s).split('-').map(Number); if (!y) return 99; return Math.floor((Date.now() - new Date(y, m - 1, d).getTime()) / 86400000); };
@@ -112,7 +112,7 @@ function campReception() {
 }
 let _museW = 0;
 /** largeur de la façade du musée (référence de taille pour la mairie et la boutique) */
-function museumWidth() { if (!_museW) { const m = P.museumBuilding(); m.scale.setScalar(0.75); const s = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()); _museW = Math.min(s.x, 7.2); } return _museW; }
+export function museumWidth() { if (!_museW) { const m = P.museumBuilding(); m.scale.setScalar(0.75); const s = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()); _museW = Math.min(s.x, 7.2); } return _museW; }
 export const BSIZE: Record<string, [number, number]> = { house: [3, 3], mairie: [7, 5], boutique: [7, 5], musee: [7, 5], camping: [5, 5], tente: [4, 4] };
 export const ROOFS = [0xe8603a, 0x4a8ad8, 0x8a5ad0, 0x3aa86a, 0xe0a030, 0xd8508a, 0x3a9ab0, 0xa05a3a, 0x6a7ad8, 0xc84a4a, 0x5ab45a, 0xd07a3a];
 const HOUSE_COLORS: [number, number, number][] = [[0xfff2dc, 0xf0705f, 0x6ea0e0], [0xdff2e6, 0x5a8ae0, 0xf0a050], [0xfff0b4, 0xb48cf0, 0x6ac08a], [0xffe0e6, 0xff8aa8, 0x8a6ae0], [0xe6eeff, 0x5ab4a0, 0xf07070], [0xf6e8d6, 0xc87a4a, 0x5a9ad0], [0xfffadc, 0x6ac0e0, 0xe08a5a], [0xeaf6d6, 0xe0a040, 0x8a5ac8], [0xffeede, 0x7a9a5a, 0xd06a8a], [0xe8e4ff, 0xe06a6a, 0x5aa0c8], [0xfff4e8, 0x4a8ac8, 0xf0c050], [0xf0fff4, 0xd87aa0, 0x6aa0e0]];
@@ -523,14 +523,8 @@ export class Island {
   }
   /** marches en pierre sur les rampes (plus lisible qu'une pente brune) */
   private buildSteps() {
-    const g = new THREE.Group(); const stone = [P.M(0xc9bfae, 0.85), P.M(0xbdb2a0, 0.85), P.M(0xd4cab8, 0.85)];
-    for (const r of getRamps()) {
-      const dx = r.u1 - r.u0, dy = r.v1 - r.v0, len = Math.hypot(dx, dy); const n = Math.max(3, Math.round(len / 0.55)); const ang = Math.atan2(dx, -dy);
-      for (let k = 0; k < n; k++) {
-        const t = (k + 0.5) / n; const u = r.u0 + dx * t, v = r.v0 + dy * t; const w = toWorld(u - 0.5, v - 0.5); const y = heightAt(w.x, w.z);
-        const s = P.rbox(stone[k % 3], w.x, y - 0.06, w.z, r.w * 0.92, 0.1, len / n * 0.82, 0.05); s.rotation.y = ang; s.receiveShadow = true; g.add(s);
-      }
-    }
+    const g = new THREE.Group();
+    for (const r of getRamps()) g.add(rampDeco35(r)); // lot 35 : marches arrondies + bordures
     this.scene.add(g);
   }
   private buildHome() {
@@ -1672,3 +1666,44 @@ blocked22(x, z) {
   }
 }
 export { def, freshAt };
+
+// --- aperçu des plans (lot 35, PR 1) : rampe plus jolie ---
+export function rampDeco35(n) {
+  /* rampe plus jolie (lot 35) : marches de pierre arrondies plus nombreuses, légèrement irrégulières, avec bordures de pierre des deux côtés */
+  const grp = new THREE.Group(),
+    du = n.u1 - n.u0,
+    dv = n.v1 - n.v0,
+    len = Math.hypot(du, dv),
+    yaw = Math.atan2(du, -dv),
+    count = Math.max(4, Math.round(len / 0.42)),
+    au = du / len,
+    av = dv / len,
+    pu = -av,
+    pv = au;
+  const stones = [M(13221806, 0.85), M(12432032, 0.85), M(13945528, 0.85), M(11971232, 0.9)],
+    kerb = M(9867904, 0.92),
+    step = len / count;
+  for (let l = 0; l < count; l++) {
+    const h = (l + 0.5) / count,
+      u = n.u0 + du * h,
+      v = n.v0 + dv * h,
+      p = toWorld(u - 0.5, v - 0.5),
+      y = heightAt(p.x, p.z),
+      jit = (((l * 7919) % 13) - 6) / 150;
+    const slab = rbox(stones[(l * 5) % 4], p.x, y - 0.04, p.z, n.w * 0.84, 0.13, step * 0.88, 0.045);
+    slab.rotation.y = yaw + jit;
+    slab.castShadow = slab.receiveShadow = true;
+    grp.add(slab);
+    for (const side of [-1, 1]) {
+      const ku = u + pu * side * (n.w / 2 - 0.04),
+        kv = v + pv * side * (n.w / 2 - 0.04),
+        kp = toWorld(ku - 0.5, kv - 0.5),
+        ky = heightAt(kp.x, kp.z),
+        curb = rbox(kerb, kp.x, ky + 0.01, kp.z, 0.17, 0.2, step * 0.97, 0.035);
+      curb.rotation.y = yaw;
+      curb.castShadow = curb.receiveShadow = true;
+      grp.add(curb);
+    }
+  }
+  return grp;
+}

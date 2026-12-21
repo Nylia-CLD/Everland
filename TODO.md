@@ -92,6 +92,11 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Ramassage : plus de grosse alerte en haut au milieu (« Bois ! »). À la place, en bas à droite : petite ligne sans fond, icône de l'objet, « x1 », nom (ex. Bois, Bois de chêne). (21/12, vérifié en capture)
 - [x] Si on ramasse le même objet juste après, la même ligne passe de x1 à x2 (pas de nouvelle ligne). Pareil pour tous les objets. (21/12, vérifié)
 - [ ] Les autres alertes ne doivent plus « faire IA » : messages courts et discrets. (21/12 : plus petites, sans émoji au début, plus de « grosse » alerte ; reste à réécrire les textes un par un)
+### Grille (message de 5 h 06)
+- [ ] Le monde doit être découpé en cases carrées (pas hexagonales) : un arbre = une case, un fruit posé au sol = une case. Vérifier que c'est bien respecté partout et que la taille des cases est bonne (aujourd'hui : cases de 1 m, voir game/src/world/map.ts).
+- [x] Capture d'écran du nouveau ramassage envoyée (21/12).
+### Code source
+- [x] Code source remis à jour dans game/ : tous les ajouts faits dans le HTML y sont reportés, plus les corrections du 21/12, l'aperçu des plans (PR 1), la pêche à jauge (PR 2) et les animations d'outils (PR 3). Les 2 HTML sont maintenant reconstruits depuis ce source.
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
