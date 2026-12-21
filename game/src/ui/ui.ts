@@ -33,7 +33,7 @@ export class UI {
   bar = this.dock; // compatibilité
   dialogOpen = false; talkingTo: Toy | null = null; private queue: { name: string; text: string; toy: Toy | null; mood: Mood; choices?: [string, () => void][] }[] = [];
   private typing = 0; private fullText = ''; private selfBub: HTMLElement | null = null; private selfT = 0; panelKind = ''; private selInv = -1;
-  private page = 0; private pageCount = 1; private rerender: (() => void) | null = null; private choiceSel = 0;
+  private page = 0; private pageCount = 1; rerender: (() => void) | null = null; private choiceSel = 0;
 
   constructor(public g: Game) {
     document.getElementById('app')!.append(this.root);
@@ -61,9 +61,10 @@ export class UI {
   private clockHtml = ''; private idleT = 0; private moneyT = 0; private lastMoney = -1;
   /** appelé à chaque image : l'horloge n'apparaît que quand on ne bouge plus, l'argent seulement quand il sert */
   topBtn!: HTMLElement;
+  rotBtn!: HTMLElement;   // lot 35 : tourner la rampe / le pont (téléphone, sans touche R)
   setTopView(on: boolean) { this.topBtn.classList.toggle('on', on); this.topBtn.querySelector('span')!.textContent = on ? 'Vue normale' : 'Vue de dessus'; }
   tickHud(dt: number, moving: boolean) {
-    { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); }
+    { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.rotBtn.classList.toggle('hidden', !(g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior && !this.blocking())); }
     this.idleT = moving || this.blocking() ? 0 : this.idleT + dt;
     this.clock.classList.toggle('show', this.idleT > 1.4 || (!!(this.g.settings as any).clockAlways && !this.blocking()));
     const s = this.g.save; if (!s) return;
@@ -105,6 +106,10 @@ export class UI {
     const cur = h('button', 'db cur', ''); cur.onclick = () => this.toggleWheel(); this.root.append(cur); this.curBtn = cur;
     const tip = h('button', 'menutip', `<kbd>F</kbd> menu`); tip.onclick = () => this.toggleMenu(); this.root.append(tip);
     this.topBtn = h('button', 'topbtn hidden', `${icon('map', 30)}<span>Vue de dessus</span><kbd>G</kbd>`); this.topBtn.onclick = () => (this.g as any).toggleTopView(); this.root.append(this.topBtn);
+    this.rotBtn = h('button', 'topbtn rotbtn hidden', `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>Tourner</span><kbd>R</kbd>`);
+    this.rotBtn.onclick = (e) => { e.stopPropagation(); (this.g as any).rotPlan35?.(); };
+    this.rotBtn.oncontextmenu = (e) => { e.preventDefault(); (this.g as any).rotPlan35?.(true); };
+    this.root.append(this.rotBtn);
   }
   curBtn: HTMLElement | null = null;
   buildJoystick() {
@@ -402,10 +407,25 @@ export class UI {
       this.pageCount = 1; const sh: any = g.shared; const names: Record<string, string> = { ...(sh.names ?? {}) }; for (const [id, r] of g.remotes) names[id] = r.name;
       const others = Object.keys(names).filter((id) => id !== g.net.me); const mine: string[] = (sh.perms ?? {})[g.net.me] ?? [];
       const couple = sh.couple as string[] | null;
-      frame('Joueurs', `<p class="small">${g.net.online ? 'Connecté·e à l\'île partagée (jusqu\'à 8 joueurs).' : 'Mode solo : partage le lien de la page pour jouer à plusieurs.'}</p>
+      const n = g.net; const last = esc(localStorage.getItem('ile-dernier-code') ?? '');
+      const duo = n.mode === 'claude' ? `<p class="small">${n.online ? 'Connecté·e à l\'île partagée (jusqu\'à 8 joueurs).' : 'Mode solo.'}</p>`
+        : n.mode === 'host' ? `<div class="note"><b>Ton île est ${n.online ? 'ouverte' : 'en cours d\'ouverture…'}</b><p>Code à donner à ton amie : <b class="duo-code">${esc(n.code)}</b></p><p class="small">Elle ouvre le même fichier du jeu sur son ordinateur, puis téléphone, appli Joueurs, « Rejoindre », et tape ce code. Ton île reste ouverte tant que ton jeu est lancé.</p><button class="btn soft sm" data-net="close">Fermer mon île</button></div>`
+        : n.mode === 'guest' ? `<div class="note"><b>Tu es sur l'île de ${esc(n.hostName || 'ton amie')}</b><p class="small">Code ${esc(n.code)} · ${n.online ? 'connecté·e' : 'connexion perdue, on réessaie…'}. Ce que tu gagnes ici reste ici ; ta propre île t'attend.</p><button class="btn soft sm" data-net="leave">Revenir sur mon île</button></div>`
+        : `<div class="note"><b>Jouer à deux, chacun sur son ordinateur</b><p class="small">L'une ouvre son île et reçoit un code ; l'autre rejoint avec ce code. Il faut internet, et le même fichier du jeu des deux côtés.</p>
+            <p><button class="btn sm" data-net="open">Ouvrir mon île à une amie</button></p>
+            <p><input class="duo-in" maxlength="8" placeholder="Code de l'île" value="${last}" style="width:9em;text-transform:uppercase"> <button class="btn soft sm" data-net="join">Rejoindre</button></p></div>`;
+      frame('Joueurs', `${duo}
         <div class="plist"><div>${icon('person', 22)}<b>${esc(s.name)}</b><span>toi</span></div>
         ${others.map((id) => `<div>${icon('people', 22)}<b>${esc(names[id])}</b><span>${g.remotes.has(id) ? 'sur l\'île' : 'absent·e'}${couple?.includes(id) && couple.includes(g.net.me) ? ' · maison commune' : ''}</span><button class="btn ${mine.includes(id) ? '' : 'soft'} sm" data-perm="${id}">${mine.includes(id) ? icon('check', 16) + ' Accès donné' : 'Donner l\'accès'}</button></div>`).join('') || '<p class="small">Personne d\'autre n\'est encore venu sur ton île.</p>'}</div>
         <p class="small">L'accès permet d'entrer chez toi, d'ouvrir tes coffres et de déplacer tes meubles.</p>`);
+      this.panel.querySelectorAll<HTMLElement>('[data-net]').forEach((b) => (b.onclick = () => {
+        const a = b.dataset.net;
+        if (a === 'open') { n.openIsland(); this.openPhoneApp('joueurs', 'x'); }
+        else if (a === 'close') { n.closeIsland(); this.toast('Ton île est fermée : tu joues seul·e.'); setTimeout(() => this.openPhoneApp('joueurs', 'x'), 400); }
+        else if (a === 'join') { const c = (this.panel.querySelector<HTMLInputElement>('.duo-in')?.value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return this.toast('Tape le code donné par ton amie.'); if (c === n.code || c === localStorage.getItem('ile-code')) return this.toast('C\'est le code de ta propre île !'); g.persist(); localStorage.setItem('ile-rejoindre', c); this.toast('On part sur l\'île de ton amie…', true); setTimeout(() => location.reload(), 900); }
+        else if (a === 'leave') { g.persist(); n.leaveIsland(); this.toast('Retour sur ton île…', true); setTimeout(() => location.reload(), 900); }
+      }));
+      const inp = this.panel.querySelector<HTMLInputElement>('.duo-in'); if (inp) { inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') this.panel.querySelector<HTMLElement>('[data-net="join"]')?.click(); }; inp.onkeyup = (e) => e.stopPropagation(); }
       this.panel.querySelectorAll<HTMLElement>('[data-perm]').forEach((b) => (b.onclick = () => { const id = b.dataset.perm!; const P = sh.perms ?? (sh.perms = {}); const l: string[] = P[g.net.me] ?? (P[g.net.me] = []); const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); g.pushShared(); this.openPhoneApp('joueurs', 'x'); }));
       return;
     }
