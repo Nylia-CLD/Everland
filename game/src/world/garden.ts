@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { M, sph, cyl } from './props';
 import { cultures25 } from '../core/data';
+import { produceMesh } from './produits3d';
 
 export const VEG = {
   chou: { name: 'Chou', c: 0x96ba66, leaf: 0x538943, shape: 'round' },
@@ -110,7 +111,9 @@ export function vegMesh(kind, stage) {
     }
   } else if (kind === 'chou' || kind === 'citrouille') {
     for (let i = 0; i < 11; i++) leaf(0, 0.12, 0, 0.39, 0.148, 0.22 + 0.18 * Math.cos(i), i * 2.4, greens[i % 4]);
-    if (kind === 'chou') {
+    if (kind === 'chou' && stage === 2 && produceMesh('chou')) {
+      const o = produceMesh('chou')!; o.scale.setScalar(2.1); o.position.y = 0.06; g.add(o);
+    } else if (kind === 'chou') {
       for (let i = 0; i < 17; i++) {
         let t = i * 2.4,
           k = i * 0.012;
@@ -173,7 +176,18 @@ export function vegMesh(kind, stage) {
   } else {
     let a = cultures25[kind]?.[1] ?? 0x83a745;
     for (let j = 0; j < 10; j++) leaf(0, 0.12, 0, 0.39, 0.11, 0.25 + 0.25 * (j % 3), j * 2.4, greens[j % 4]);
-    if (stage === 2)
+    // récoltes mûres en vraie 3D (produits3d.ts) au lieu de boules de couleur
+    const mur3d: Record<string, [number, number, number][]> = {
+      fraise: [[0.22, 0, 0.05], [-0.18, 0, 0.16], [0.02, 0, -0.24], [-0.12, 0, -0.1]],
+      melon: [[0, 0, 0]], pasteque: [[0, 0, 0]],
+      courgette: [[0.05, 0, 0.18], [-0.08, 0, -0.16]],
+      radis: [[0.18, 0, 0.1], [-0.17, 0, 0.08], [0.0, 0, -0.2]],
+      betterave: [[0.16, 0, 0.12], [-0.15, 0, 0.1], [0.0, 0, -0.18]],
+    };
+    if (stage === 2 && mur3d[kind] && produceMesh(kind)) {
+      const sc: Record<string, number> = { fraise: 1.0, melon: 1.9, pasteque: 1.35, courgette: 1.35, radis: 1.0, betterave: 1.0 };
+      mur3d[kind].forEach(([x, , z], i) => { const o = produceMesh(kind)!; o.scale.setScalar(sc[kind]); o.position.set(x, 0.06, z); o.rotation.y = i * 2.1 + 0.4; g.add(o); });
+    } else if (stage === 2)
       for (let i = 0; i < (kind === 'fraise' ? 7 : kind === 'melon' || kind === 'pasteque' ? 1 : 3); i++) {
         let k = kind === 'fraise' ? 0.074 : kind === 'melon' || kind === 'pasteque' ? 0.253 : 0.112,
           x = k > 0.2 ? 0 : 0.26 * Math.cos(i * 2.4),

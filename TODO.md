@@ -141,3 +141,8 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [ ] Jeu à deux hors de Claude (le réseau passe par window.claude) : choisir un vrai serveur
 - [ ] Coffres et meubles d'une maison modifiés en même temps à deux : encore « le dernier gagne »
 - [ ] Échelles posées non gardées ; pont impossible à retirer ; ménage du code mort ; poids du dépôt (HTML de 36 Mo à chaque version)
+## 21/12 (absence d'1 h) — modèles 3D ratés
+- [x] Récoltes du potager refaites en vraie 3D, d'après le vrai légume dans un style cosy : fraise, melon, pastèque, aubergine, poivron, radis, betterave, courgette, blé, myrtille, carotte, navet, chou, canne à sucre (chou et canne étaient un cube bleu). Planche planches/Recoltes-avant-apres.jpg — attendre son avis
+- [x] Potager mûr : les nouveaux modèles apparaissent dans la parcelle (fraise, melon, pastèque, courgette, radis, betterave, chou)
+- [ ] À vérifier en jouant : récolte réelle au potager et objets dans la main
+- [ ] Piste suivante : d'autres objets encore simples (graines en sachet, minerais, argile, sac de Poufs) à refaire de la même façon
