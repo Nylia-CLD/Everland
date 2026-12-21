@@ -610,6 +610,80 @@ B.deco_paves = function () {
   return g;
 };
 
+// ---------- 4e lot ----------
+// LAMPE DE CHEVET : pied balustre en céramique émaillée, col en laiton, abat-jour plissé en tissu, lueur chaude
+B.deco_lampe = function () {
+  const g = new T.Group();
+  const base = lathe([[0, 0], [0.075, 0], [0.078, 0.012], [0.06, 0.03], [0.085, 0.09], [0.095, 0.15], [0.075, 0.22], [0.035, 0.26], [0.028, 0.29], [0, 0.29]], 40);
+  paint(base, function (v, a, h) { return mix(col(0x5f8f7a), col(0x8fc0a8), smooth(0.05, 0.2, h) * (0.5 + 0.5 * Math.cos(a - 0.7))); });
+  g.add(mesh(base, vmat(0.2)));
+  const brass = mat(0xc99a3e, 0.3, { metalness: 0.8 });
+  g.add(mesh(new T.Cyl(0.009, 0.012, 0.12, 10), brass, 0, 0.35, 0));
+  g.add(mesh(new T.Cyl(0.03, 0.03, 0.012, 16), brass, 0, 0.295, 0));
+  const shade = lathe([[0.15, 0.36], [0.085, 0.52]], 64); shade.computeVertexNormals();
+  deform(shade, function (v, a) { const k = 1 + 0.025 * Math.abs(Math.sin(a * 14)); v.x *= k; v.z *= k; });
+  paint(shade, function (v, a, h) { return mix(col(0xfff0d0), col(0xf6dcae), 0.5 + 0.5 * Math.sin(a * 14)); });
+  g.add(mesh(shade, mat(0xffffff, 0.85, { vertexColors: true, side: 2, emissive: 0xffc070, emissiveIntensity: 0.25 })));
+  for (const y of [0.362, 0.518]) { const t = mesh(new T.Torus(y < 0.4 ? 0.152 : 0.087, 0.005, 6, 48), mat(0xd9a05a, 0.6), 0, y, 0); t.rotation.x = Math.PI / 2; g.add(t); }
+  g.add(mesh(new T.Sphere(0.03, 12, 10), mat(0xfff6dc, 0.2, { emissive: 0xffd890, emissiveIntensity: 1.2 }), 0, 0.42, 0));
+  return g;
+};
+// TABOURET : assise ronde en bois tourné, 3 pieds écartés, barreau circulaire
+B.deco_tabouret = function () {
+  const g = new T.Group(), wood = mat(0xa8743e, 0.7), dark = mat(0x8a5c30, 0.75);
+  const seat = lathe([[0, 0.43], [0.17, 0.43], [0.18, 0.44], [0.18, 0.46], [0.17, 0.47], [0, 0.472]], 36);
+  paint(seat, function (v) { const r = Math.hypot(v.x, v.z); return mix(col(0xb27c44), col(0x93622f), 0.5 + 0.5 * Math.sin(r * 120 + noise3(v.x * 20, 0, v.z * 20))); });
+  g.add(mesh(seat, vmat(0.65)));
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * Math.PI * 2;
+    stem(g, [[Math.cos(a) * 0.1, 0.43, Math.sin(a) * 0.1], [Math.cos(a) * 0.15, 0.2, Math.sin(a) * 0.15], [Math.cos(a) * 0.19, 0.0, Math.sin(a) * 0.19]], 0.018, 0xa8743e, 0.7);
+  }
+  const ring = mesh(new T.Torus(0.15, 0.011, 6, 30), dark, 0, 0.18, 0); ring.rotation.x = Math.PI / 2; g.add(ring);
+  return g;
+};
+// PORTILLON : poteaux à chapeau, barreaux arrondis, écharpe en Z, gonds et loquet en fer
+B.deco_portillon = function () {
+  const g = new T.Group(), wood = mat(0xd9a15a, 0.7), wood2 = mat(0xc48c48, 0.72), iron = mat(0x2e2c2a, 0.45, { metalness: 0.7 });
+  for (const s of [-1, 1]) {
+    g.add(mesh(new T.Box(0.1, 1.0, 0.1), wood2, s * 0.44, 0.5, 0));
+    { const cap = mesh(new T.Cone(0.08, 0.08, 4), wood, s * 0.44, 1.04, 0); cap.rotation.y = Math.PI / 4; g.add(cap); }
+  }
+  const n = 6, w = 0.78;
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + (i + 0.5) * (w / n), h = 0.72 + 0.08 * Math.sin((i + 0.5) / n * Math.PI);
+    g.add(mesh(new T.Box(0.085, h, 0.03), i % 2 ? wood : wood2, x, 0.12 + h / 2, 0));
+    { const top = mesh(new T.Cyl(0.0425, 0.0425, 0.03, 12, 1, false, 0, Math.PI), i % 2 ? wood : wood2, x, 0.12 + h, 0); top.rotation.set(Math.PI / 2, 0, Math.PI / 2); g.add(top); }
+  }
+  for (const y of [0.25, 0.7]) g.add(mesh(new T.Box(w, 0.07, 0.03), wood2, 0, y, -0.03));
+  const br = mesh(new T.Box(0.06, 0.58, 0.03), wood2, 0, 0.475, -0.03); br.rotation.z = Math.atan2(w - 0.1, 0.45); g.add(br);
+  for (const y of [0.25, 0.7]) g.add(mesh(new T.Box(0.14, 0.025, 0.01), iron, -0.33, y, -0.05));
+  g.add(mesh(new T.Box(0.06, 0.04, 0.03), iron, 0.37, 0.55, 0.03));
+  g.add(mesh(new T.Torus(0.025, 0.006, 6, 14), iron, 0.33, 0.5, 0.035));
+  return g;
+};
+// SAC DE POUFS : grand sac en toile de jute, col froncé lié d'une corde, étoile brodée, pièces qui débordent
+B.sac_poufs = function () {
+  const tex = canvasTex('jute', 256, 256, function (c, w, h) {
+    c.fillStyle = '#c9a26a'; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) { c.fillStyle = y % 8 ? 'rgba(120,80,40,.18)' : 'rgba(255,240,200,.12)'; c.fillRect(0, y, w, 2); }
+    for (let x = 0; x < w; x += 4) { c.fillStyle = x % 8 ? 'rgba(120,80,40,.14)' : 'rgba(255,240,200,.1)'; c.fillRect(x, 0, 2, h); }
+    // étoile à 16 branches brodée (symbole des Poufs)
+    const cx = w * 0.5, cy = h * 0.55; c.fillStyle = '#e8b52a'; c.strokeStyle = '#8a5a1a'; c.lineWidth = 3; c.beginPath();
+    for (let i = 0; i < 32; i++) { const r = i % 2 ? 16 : 36, a = i / 32 * Math.PI * 2 - Math.PI / 2; c.lineTo(cx + Math.cos(a) * r * 0.45, cy + Math.sin(a) * r); }
+    c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#fff0b0'; c.beginPath(); c.ellipse(cx, cy, 4, 8, 0, 0, 6.3); c.fill();
+  });
+  const g = new T.Group();
+  const geo = lathe([[0, 0], [0.12, 0.004], [0.19, 0.04], [0.215, 0.12], [0.2, 0.22], [0.13, 0.3], [0.07, 0.34], [0.065, 0.37], [0.11, 0.42], [0.13, 0.45]], 48);
+  deform(geo, function (v, a, h) { const k = 1 + 0.04 * Math.sin(a * 7 + h * 10) * smooth(0.25, 0.45, h) + 0.03 * noise3(v.x * 12, v.y * 12, v.z * 12); v.x *= k; v.z *= k; });
+  const sack = mesh(geo, texMat(tex, 0.95, { side: 2 })); sack.rotation.y = -Math.PI; g.add(sack); // étoile devant (+z)
+  const rope = mesh(new T.Torus(0.072, 0.012, 6, 24), mat(0x9a6a36, 0.9), 0, 0.345, 0); rope.rotation.x = Math.PI / 2; g.add(rope);
+  stem(g, [[0.06, 0.345, 0.03], [0.1, 0.3, 0.06], [0.12, 0.22, 0.07]], 0.009, 0x9a6a36, 0.9);
+  const gold = mat(0xffc93a, 0.35, { metalness: 0.35, emissive: 0x6a4a00, emissiveIntensity: 0.2 }), R = rnd(16);
+  for (let i = 0; i < 9; i++) { const c = mesh(new T.Cyl(0.032, 0.032, 0.008, 16), gold, (R() - 0.5) * 0.12, 0.43 + R() * 0.02, (R() - 0.5) * 0.12); c.rotation.set(R() - 0.5, 0, R() - 0.5); g.add(c); }
+  for (let i = 0; i < 4; i++) { const a = 0.6 + i * 0.5; const c = mesh(new T.Cyl(0.032, 0.032, 0.008, 16), gold, Math.cos(a) * 0.27, 0.004 + (i % 2) * 0.008, Math.sin(a) * 0.27); c.rotation.set(0, 0, i % 2 ? 0.05 : 0); g.add(c); }
+  return g;
+};
+
 export const OBJETS3D = Object.keys(B);
 /** Modèle de déco posable refait ici (deco.ts), ou null. */
 export function decoMesh(id: string): THREE.Group | null { return objetMesh('deco_' + id); }
