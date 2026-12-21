@@ -271,3 +271,10 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - Tentes de l'accueil du camping (game/src/world/interior.ts) : les 2 pyramides ConeGeometry sont remplacées par miniTent(couleur) (nouvelle fonction exportée de game/src/world/objets3d.ts) : 2 pans de toile légèrement creusés, fond, rabats roulés et attachés, mâts et faîtière en bois, haubans et piquets, tapis de sol. Mêmes positions et mêmes collisions.
 - Rattrapage : les créatures aquatiques (creatures3d.ts, poussées après la fusion de la PR 18) sont incluses dans cette PR.
 - Planche : planches/Tentes-neige-avant-apres.jpg. Test scénario OK (tests/scen.mjs). Non testé en jouant : la neige d'une vraie partie en hiver, l'accueil du camping vu de l'intérieur.
+
+## 21/12 après-midi — insectes : bug du papillon Citron, bernard-l'ermite
+- Cause du bug : le papillon « Citron » (game/src/core/data.ts, liste des bestioles) avait l'id 'citron', comme le fruit. itemDef() cherche d'abord dans les objets : une prise devenait donc un citron (fruit) dans le sac, impossible à donner au musée.
+- Correctif : id du papillon → 'papillon_citron' (nom affiché inchangé). Conversion des anciennes sauvegardes dans game.ts : encyclopédie (save.caught) au démarrage, musée (shared.museum) dans setSharedState. Les citrons déjà dans le sac restent des fruits.
+- Bernard-l'ermite (game/src/world/bugs.ts, forme 'hermit') : le cône + anneaux est remplacé par une coquille en spirale (tube qui s'enroule en s'affinant, bandes de couleur, ouverture sombre avec lèvre claire, tournée vers l'avant pour que le crabe en sorte).
+- Revue des autres insectes (planche des 28 principaux) : corrects, gardés.
+- Contrôles : build, tsc, tests/scen.mjs OK. Non testé en jouant : capture réelle du Citron et don au musée.

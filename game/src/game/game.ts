@@ -248,7 +248,7 @@ export class Game {
       this.pushShared();
     }
   }
-  setSharedState(v: any) { this.shared = { ...v, museum: v.museum ?? {}, upgrades: v.upgrades ?? [], quest: { musee: [], bois: 0, pierre: 0, ...(v.quest ?? {}) }, perms: v.perms ?? {}, couple: v.couple ?? null, chests: v.chests ?? {} } as any; }
+  setSharedState(v: any) { this.shared = { ...v, museum: v.museum ?? {}, upgrades: v.upgrades ?? [], quest: { musee: [], bois: 0, pierre: 0, ...(v.quest ?? {}) }, perms: v.perms ?? {}, couple: v.couple ?? null, chests: v.chests ?? {} } as any; const mu: any = this.shared.museum; if (mu.citron && !mu.papillon_citron) { mu.papillon_citron = mu.citron; delete mu.citron; } }
   /** a-t-on le droit d'utiliser ce qui appartient à `owner` ? (soi-même, accès donné, ou maison commune) */
   allowed(owner?: string) { if (!owner || owner === this.net.me) return true; const P = (this.shared as any).perms ?? {}; if ((P[owner] ?? []).includes(this.net.me)) return true; const c = (this.shared as any).couple; return !!c && c.includes(owner) && c.includes(this.net.me); }
   /** fusion de l'état partagé reçu avec le nôtre : ce qui ne fait que s'ajouter (musée, améliorations, quêtes, noms, animaux) est gardé des deux côtés */
@@ -402,6 +402,8 @@ export class Game {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
     if (save.island !== this.seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: this.seed }); }
     save.tools = TOOLS.map((t) => t.id); save.accs ??= [];
+    // 21/12 : le papillon Citron avait le même id que le fruit citron (une prise devenait un citron dans le sac). Ancien id dans l'encyclopédie → nouvel id.
+    if (save.caught?.includes('citron')) save.caught = [...new Set(save.caught.map((c: string) => (c === 'citron' ? 'papillon_citron' : c)))];
     this.save = save; if (save.day !== today()) { save.day = today(); save.daily = {}; }
     if (this.player) this.player.root.removeFromParent();
     this.player = new Toy({ ...save.look, wetsuit: !!(save as any).suitOn }); this.scene.add(this.player.root);

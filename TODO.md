@@ -167,6 +167,8 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Outils en main revus : déjà détaillés, gardés
 - [ ] Signalé par la critique visuelle des bots : tentes du camping (simples pyramides), neige en taches blanches « autocollant »
 - [x] Tentes du camping (accueil) : pyramides → vraies petites tentes canadiennes (toile, faîtière, rabats roulés, haubans, piquets). Neige : plus de taches blanches « autocollant », neige poudrée aux bords fondus (planches/Tentes-neige-avant-apres.jpg) — à vérifier en jouant : la neige en hiver sur une vraie partie
+- [x] BUG : attraper le papillon « Citron » donnait un citron (fruit) dans le sac, car les deux avaient le même identifiant. Corrigé (papillon_citron), anciennes sauvegardes converties — à vérifier en jouant : attraper un Citron et le donner au musée
+- [x] Bernard-l'ermite (normal et rose) : coquille en cornet → vraie coquille en spirale (planches/Bernard-avant-apres.jpg). Autres insectes revus : corrects, gardés
 - [ ] Nuit du 21/12 : revue exigeante de tous les autres modèles (bâtiments, habitants, poissons, insectes, outils en main, végétation hors arbres) et refonte de ce qui peut être mieux
 
 ## Message du 21/12 (4 h 22 et 4 h 26) — animations des personnages (tâche « Animer les personnages et la plongée »)
