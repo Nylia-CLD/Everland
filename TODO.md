@@ -80,3 +80,7 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Vérifier toutes les espèces d’insectes, les cartels et l’exactitude des fossiles, nouvelles sculptures et peintures. Améliorer les interactions du mobilier, la brouette, les tables et les variantes de pont et rampe.
 - [ ] Contrôler les fenêtres de la mairie selon la distance et les clôtures après agrandissement du camping. Développer davantage les choix de drapeaux et la décoration libre du chalet.
 - [ ] Affiner l’emploi du temps des marchands, la nouveauté du stock selon la collection, les visiteurs sur plusieurs jours et les îles rares. Mesurer les performances sur GPU et valider sur plusieurs résolutions.
+
+## Message du 21/12 (plans de construction)
+- [x] Plans de construction (rampe, pont, maison, bâtiments) : aperçu bleu transparent qui suit le joueur et se cale au bon endroit ; Espace = aperçu réaliste de ce que ça donnera, puis « Oui, construire ici / Non, je cherche ailleurs / Annuler le plan ». Testé en capture sur l'île TEST (rampe, pont, parcelle) — attendre son avis.
+- [ ] Pêche avec jauge et zone verte (tâche séparée).

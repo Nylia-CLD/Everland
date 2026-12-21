@@ -1,0 +1,116 @@
+ /* plans35 : aperçu des plans de construction (rampe, pont, bâtiments). 1) fantôme bleu transparent qui suit le joueur et se cale ; 2) Espace = aperçu réaliste + question avant de construire. */
+ startPlan35(item){
+  this.ui.closeAll();this.cancelPlacing()
+  this.placing={kind:"plan35",plan:item==="plan_pont"?"pont":"rampe",item}
+  this.ghostKey="";this.ui.setHint("✋ Avance vers l'endroit où construire · Échap pour annuler");this.ui.refresh()
+ }
+ planTarget35(){
+  const pl=this.placing
+  if(pl.kind==="build")return{build:this.buildTarget()}
+  return pl.plan==="pont"?this.bridgeTarget35():this.rampTarget35()
+ }
+ rampTarget35(){
+  const dir=this.dir(),here=Dh(this.pos.x,this.pos.z),du=dir.x,dv=-dir.z,base=Js(here.u,here.v),hAt=k=>Js(here.u+du*k,here.v+dv*k)
+  let edge=-1,sign=0
+  for(let k=.3;k<=5;k+=.1){const cur=hAt(k);if(Math.abs(cur-base)>.7){edge=k;sign=Math.sign(cur-base);break}}
+  if(edge<0)return{why:"Mets-toi face à une falaise (en bas ou en haut), assez près"}
+  let far=edge,near=edge
+  {let prev=hAt(edge);for(let k=edge+.1;k<=edge+5;k+=.1){const cur=hAt(k);if(Math.abs(cur-prev)<.004){far=k;break}prev=cur;far=k}}
+  {let prev=hAt(edge);for(let k=edge-.1;k>=edge-5;k-=.1){const cur=hAt(k);if(Math.abs(cur-prev)<.004){near=k;break}prev=cur;near=k}}
+  const a0=sign>0?near-.8:far+.8,a1=sign>0?far+.55:near-.55
+  const low={u:here.u+du*a0,v:here.v+dv*a0},high={u:here.u+du*a1,v:here.v+dv*a1},rise=Js(high.u,high.v)-Js(low.u,low.v)
+  if(rise<1.1||rise>1.95)return{why:"Une rampe relie deux niveaux qui se touchent : choisis une falaise d'un seul étage"}
+  for(const pt of[low,high]){const ci=Math.floor(pt.u),cj=Math.floor(pt.v);if(!ht(ci,cj)||Oo(Le(ci,cj))||We[Le(ci,cj)]==="sand")return{why:"Il faut de l'herbe en bas et en haut de la rampe"}}
+  return{ramp:{u0:+low.u.toFixed(2),v0:+low.v.toFixed(2),u1:+high.u.toFixed(2),v1:+high.v.toFixed(2),w:1.8,h0:0,h1:0}}
+ }
+ bridgeTarget35(){
+  const dir=this.dir(),from=this.pos;let start=null
+  for(let k=.4;k<=9;k+=.2){
+   const x=from.x+dir.x*k,z=from.z+dir.z*k,wat=yn(x,z);if(wat&&wat.kind==="mer")break
+   if(wat&&!start)start=new R(from.x+dir.x*Math.max(0,k-.7),0,from.z+dir.z*Math.max(0,k-.7))
+   if(!wat&&start){const end=new R(x+dir.x*.7,0,z+dir.z*.7);if(Math.abs(_e(end.x,end.z)-_e(start.x,start.z))>.5)break
+    return{bridge:{x0:+start.x.toFixed(2),z0:+start.z.toFixed(2),x1:+end.x.toFixed(2),z1:+end.z.toFixed(2)}}}
+  }
+  return{why:"Mets-toi au bord d'une rivière, face à l'autre rive"}
+ }
+ tint35(obj,color,opacity){
+  const mat=new on({color,transparent:!0,opacity,depthWrite:!0})
+  obj.traverse(part=>{if(part.isMesh){part.material=mat;part.castShadow=!1;part.receiveShadow=!1}})
+  return obj
+ }
+ rampShape35(len,rise,width,real){
+  const grp=new W,slope=Math.atan2(rise,len),body=new O(new zt(width,.3,Math.hypot(len,rise)),new Qe({color:11107406,roughness:1}))
+  body.rotation.x=-slope;body.position.set(0,rise/2-.15*Math.cos(slope),len/2+.15*Math.sin(slope));body.receiveShadow=!0;grp.add(body)
+  const stones=[S(13221806,.85),S(12432032,.85),S(13945528,.85)],count=Math.max(3,Math.round(len/.55))
+  for(let k=0;k<count;k++){const frac=(k+.5)/count,slab=new O(new zt(width*.92,.1,len/count*.82),stones[k%3]);slab.position.set(0,rise*frac,len*frac);slab.castShadow=slab.receiveShadow=!0;grp.add(slab)}
+  return real?grp:this.tint35(grp,5944575,.5)
+ }
+ planMesh35(t,real){
+  const pl=this.placing
+  if(t.build){const m=this.realBuild35(t.build);return real?m:this.tint35(m,5944575,.5)}
+  if(t.ramp){
+   const r=t.ramp,p0=bn(r.u0-.5,r.v0-.5),p1=bn(r.u1-.5,r.v1-.5),y0=_e(p0.x,p0.z),y1=_e(p1.x,p1.z),len=Math.hypot(p1.x-p0.x,p1.z-p0.z)
+   const m=this.rampShape35(len,y1-y0,r.w,real);m.position.set(p0.x,y0,p0.z);m.rotation.y=Math.atan2(p1.x-p0.x,p1.z-p0.z);return m
+  }
+  if(t.bridge){
+   const b=t.bridge,len=Math.hypot(b.x1-b.x0,b.z1-b.z0),m=gx(len)
+   m.position.set((b.x0+b.x1)/2,Math.max(_e(b.x0,b.z0),_e(b.x1,b.z1),(yn((b.x0+b.x1)/2,(b.z0+b.z1)/2)?.y??-5)+.045)+.08,(b.z0+b.z1)/2)
+   m.rotation.y=-Math.atan2(b.z1-b.z0,b.x1-b.x0);return real?m:this.tint35(m,5944575,.5)
+  }
+  const grp=new W
+  if(pl.plan==="pont"){const m=gx(4);m.rotation.y=-Math.PI/2;grp.add(m)}else grp.add(this.rampShape35(2.6,1.5,1.8,!0))
+  return this.tint35(grp,10466504,.22)
+ }
+ realBuild35(s){
+  const kind=s.kind;let m
+  if(kind==="mairie")m=jh();else if(kind==="boutique")m=r6();else if(kind==="musee"){m=Rl();m.scale.setScalar(.75)}
+  else if(kind==="tente")m=ym();else if(kind==="camping")m=Uh(this.island.season==="hiver"?5933792:15769680,0)
+  else{const color=this.placing?.bkind==="house"?hh(this.net.me)%12:0,front=[..."house_"+this.net.me.replace(/[^a-zA-Z0-9]/g,"").slice(0,24)].reduce((g,c)=>g*31+c.charCodeAt(0)>>>0,7)%4;m=maison26(Gh(Ep[color%Ep.length],front),0,Ep[color%Ep.length],3)}
+  if(kind==="mairie"||kind==="boutique"){const size=new an().setFromObject(m).getSize(new R);m.scale.multiplyScalar(x6()/Math.max(size.x,.1))}
+  const grp=new W;grp.add(m);grp.position.copy(this.island.at(s.i0,s.j0,s.w,s.h));return grp
+ }
+ planStep35(){
+  const pl=this.placing
+  if(pl.wait35){if(!this.ui.blocking())this.planResume35();return!0}
+  if(pl.kind!=="plan35")return!1
+  const t=this.planTarget35(),key=t.why?"x":JSON.stringify(t.ramp||t.bridge)
+  if(key!==this.ghostKey){
+   this.ghost&&this.scene.remove(this.ghost);this.ghost=this.planMesh35(t,!1);this.scene.add(this.ghost);this.ghostKey=key
+   this.ui.setHint(t.why?"✋ "+t.why+" · Échap pour annuler":"✅ Bon emplacement ! Espace : voir le résultat en vrai · Échap : annuler")
+  }
+  if(t.why){const f=this.front(pl.plan==="pont"?2.4:1.6);this.ghost.position.set(f.x,_e(f.x,f.z)+.02,f.z);this.ghost.rotation.y=this.facing}
+  return!0
+ }
+ planLook35(grp,s){
+  if(!this.placing?.item||s.why)return
+  this.tint35(grp,5944575,.5)
+  this.ui.setHint("✅ Bon emplacement ! Espace : voir le résultat en vrai · Échap : annuler")
+ }
+ planPlace35(){
+  const pl=this.placing;if(pl.wait35)return
+  const t=this.planTarget35();if(t.why){this.ui.toast(t.why+".");this.sfx.play("clink");return}
+  this.planConfirm35(t)
+ }
+ planConfirm35(t){
+  const pl=this.placing;if(!pl||pl.wait35)return
+  this.real35&&this.scene.remove(this.real35)
+  this.real35=this.planMesh35(t,!0);this.scene.add(this.real35);this.ghost&&(this.ghost.visible=!1)
+  pl.wait35=!0;this.sfx.play("pop")
+  const what=t.ramp?"la rampe":t.bridge?"le pont":"le bâtiment"
+  this.ui.say("Aperçu",`Voilà à quoi ressemblera ${what} en vrai. On construit ici ?`,null,"happy",[["Oui, construire ici",()=>this.planCommit35(t)],["Non, je cherche ailleurs",()=>this.planResume35()],["Annuler le plan",()=>this.cancelPlacing()]])
+ }
+ planResume35(){
+  this.real35&&(this.scene.remove(this.real35),this.real35=null)
+  const pl=this.placing;if(!pl)return
+  pl.wait35=!1;this.ghost&&(this.ghost.visible=!0);this.ghostKey=""
+  if(pl.kind==="build")this.ui.setHint("✅ Bon emplacement ! Espace : voir le résultat en vrai · Échap : annuler")
+ }
+ planCommit35(t){
+  const pl=this.placing;if(!pl)return
+  this.real35&&(this.scene.remove(this.real35),this.real35=null);pl.wait35=!1
+  if(t.build){pl.ok35=!0;this.ghost&&(this.ghost.visible=!0);this.place();return}
+  if(!this.count(pl.item)){this.cancelPlacing();return this.ui.toast("Tu n'as plus ce kit dans ton sac.")}
+  this.take(pl.item,1);this.cancelPlacing();this.sfx.play("fanfare");this.player.act("raise")
+  if(t.ramp){const all=this.edits.ramps??{add:[],off:[]};this.net.edit("ramps",{add:[...all.add??[],{...t.ramp,id:"u"+Date.now().toString(36)}],off:all.off??[]});this.ui.toast("Nouvelle rampe construite ! 🪜",!0)}
+  else{this.net.edit("bridge:"+Date.now().toString(36),t.bridge);this.ui.toast("Le pont est construit ! 🌉",!0)}
+ }

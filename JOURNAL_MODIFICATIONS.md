@@ -1,0 +1,14 @@
+# Journal des modifications
+
+## 21/12 — Aperçu des plans de construction (lot 35)
+- Demande : avec un plan (ex. kit de rampe), voir un aperçu bleu transparent qui bouge avec le joueur et se cale au bon endroit, puis un aperçu « en vrai » avant de poser.
+- Avant : le kit de rampe et le kit de pont construisaient tout de suite, sans aperçu. Les plans de bâtiments avaient un aperçu vert/rouge et se posaient directement avec Espace.
+- Maintenant (dans les 2 HTML) :
+  - Kit de rampe / kit de pont : mode construction « plan35 ». Fantôme bleu transparent : pâle devant le joueur tant qu'il n'y a pas de bon endroit (message ✋), puis calé sur la falaise (rampe) ou en travers de la rivière (pont) avec le message ✅.
+  - Espace : le fantôme est remplacé par le vrai modèle (marches de pierre + terre pour la rampe, pont BR_pierre, vraie maison/mairie/boutique/musée/camping) et une question : Oui, construire ici / Non, je cherche ailleurs / Annuler le plan.
+  - Plans de bâtiments : fantôme bleu quand l'emplacement est bon (rouge sinon, comme avant), même aperçu réaliste avant de construire. Les déménagements (« Déplacer un bâtiment », tente) ne changent pas.
+- Code : `conception/retours/plans35.js` (nouvelles méthodes de la classe du jeu : startPlan35, rampTarget35, bridgeTarget35, planStep35, planConfirm35, planCommit35…) et `conception/retours/plans35.py` qui les insère dans les HTML (après changeRoom20) et branche 5 petits points : useItem (kits), place(), updateGhost(), cancelPlacing(), aperçu des bâtiments. Le script refuse de patcher deux fois et s'arrête si le code visé a changé.
+- placeRamp / placeBridge sont gardées (plus appelées par les kits) : mêmes règles de validité recopiées dans rampTarget35 / bridgeTarget35.
+- Testé (Chromium sans écran, île TEST) : rampe (aperçu, « Non », « Oui » → rampe construite, kit retiré), pont (aperçu, construit), parcelle (aperçu bleu, maison réelle, puis choix de l'habitant). Aucune erreur console. Captures : planches/plans35-*.jpg.
+- Pas testé : vue de dessus (G) pendant un plan, jeu à deux, téléphone tactile. Échap ne ferme pas la question (comme les autres dialogues du jeu) : il faut choisir un bouton.
+- À reporter dans le source TypeScript (game.ts) quand le source sera synchronisé avec les HTML.
