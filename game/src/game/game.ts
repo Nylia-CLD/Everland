@@ -715,7 +715,16 @@ export class Game {
   /** action impossible : le personnage fait « non » de la tête + message */
   refuse(msg: string) { this.player.act('no'); this.sfx.play('nope'); this.ui.toast(msg); }
   action() {
-    if (this.busy || this.moveAnim) return;
+    // appui pendant un geste (coup de hache, pelle…) : gardé en mémoire et joué dès que le geste finit,
+    // au lieu d'être ignoré sans rien dire (signalé par les bots : « la hache ne donne rien »)
+    if (this.busy || this.moveAnim) {
+      this.actQueued = performance.now();
+      if (!this.actQT) this.actQT = setInterval(() => {
+        if (performance.now() - this.actQueued > 900) { clearInterval(this.actQT); this.actQT = 0; return; }
+        if (!this.busy && !this.moveAnim) { clearInterval(this.actQT); this.actQT = 0; this.lastAct = 0; this.action(); }
+      }, 40);
+      return;
+    }
     if (this.seat) return this.standUp();
     if (this.interior?.kind === 'musee' && this.passage33()) return;
     {
@@ -730,7 +739,9 @@ export class Game {
     }
     if (this.placing) return this.place();
     if (this.deco && (this.carry || this.decoTarget())) return this.decoAction();
-    if (this.useStation()) return;
+    // hache en main juste devant un arbre : on coupe, même si un feu de camp ou un objet est posé à côté (avant, l'action allumait/éteignait le feu sans rien dire)
+    const axeTree = !this.interior && (this.save.tool === 'axe' || this.save.tool === 'axe_pierre') && this.nearest(['tree'], 1.1);
+    if (!axeTree && this.useStation()) return;
     if (!this.interior && this.bottlePos && this.bottlePos.distanceTo(this.pos) < 1.4) {
       this.readBottle();
       return;

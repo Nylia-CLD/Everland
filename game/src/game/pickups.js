@@ -12,10 +12,22 @@
     const P = window.__ilePick; const w = document.createElement('span'); w.className = 'pk-ic';
     try {
       if (id === '__poufs') w.innerHTML = P.icon('coin', 26);
-      else { w.innerHTML = P.thumb(id, 'pk-th'); P.fill(w); }
+      else { w.innerHTML = P.thumb(id, 'pk-th'); later(() => P.fill(w)); }   // icône 3D dessinée hors de l'image en cours (évitait un gel de 1 à 2 s au 1er ramassage d'un objet)
     } catch (e) { w.textContent = (P && P.def && P.def(id)?.icon) || ''; }
     return w;
   }
+  // exécute quand le navigateur est libre (au plus tard 1,2 s après)
+  const later = (f) => (window.requestIdleCallback ? requestIdleCallback(() => { try { f(); } catch (e) {} }, { timeout: 1200 }) : setTimeout(() => { try { f(); } catch (e) {} }, 120));
+  // pré-dessine en douceur les icônes des objets les plus ramassés, une par moment libre, pour que le 1er ramassage ne fasse pas saccader le jeu
+  const WARM = ['bois', 'pierre', 'branche', 'bambou', 'herbe', 'buisson', 'pomme', 'orange', 'poire', 'peche', 'cerise', 'coco', 'argile', 'fer', 'or', 'coquillage', 'fossile', 'pepite', 'fraise', 'framboise'];
+  let warmed = false;
+  function warm() {
+    if (warmed || !window.__ilePick || !live()) return; warmed = true;
+    const P = window.__ilePick; const ids = WARM.filter((id) => { try { return !!P.def(id); } catch (e) { return false; } });
+    const step = () => { const id = ids.shift(); if (!id) return; const s = document.createElement('span'); s.innerHTML = P.thumb(id, 'pk-th'); try { P.fill(s); } catch (e) {} setTimeout(() => later(step), 250); };
+    setTimeout(() => later(step), 4000);
+  }
+  setInterval(warm, 2000);
   function nameOf(id, n) {
     if (id === '__poufs') return 'Poufs';
     try { return window.__ilePick.def(id).name; } catch (e) { return id; }
