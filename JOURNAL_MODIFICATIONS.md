@@ -59,6 +59,16 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
 - Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
+## 21/12 — objets du sac refaits en vraie 3D (2e lot de modèles)
+- Problèmes vus (planche `planches/Objets-sac-avant-apres.jpg`, en haut) : pop-corn, biscuit et brochette grillée n'avaient **pas de modèle** (cube bleu) ;
+  citron et banane s'affichaient comme une **boule rouge** ; fer et or étaient **la même pierre grise** que la pierre ; coquillage, nacre et Saint-Jacques
+  étaient le même petit objet bleu ; bois = simple cylindre ; argile, truffe, laine, pousse de bambou très sommaires.
+- Nouveau fichier `game/src/world/objets3d.ts` (même méthode que `produits3d.ts` : objet réel stylisé cosy, pièces fusionnées par matériau) :
+  citron grenu, régime de 3 bananes à pans, pot de pop-corn rayé, 2 cookies aux pépites, brochette (viande grillée, poivrons, oignon),
+  galet moucheté, minerai de fer (éclats métalliques), minerai d'or (pépites dorées), grosse pépite brillante, 3 bûches avec écorce et cernes,
+  coque rose à côtes, Saint-Jacques à oreilles, huître nacrée avec perle, motte d'argile tranchée, truffe et sa tranche, pelote de laine, pousse de bambou à gaines.
+- Branchement : 1re ligne de `itemMesh()` (props.ts) → `objetMesh(id)` ; si l'id n'est pas géré, ancien modèle.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après. Pas vérifié en jouant à la main.
 ## 21/12 (~5 h 30) — bugs de l'aéroport et des voyages (branche claude/project-thread-rfcj1j)
 Testé dans le jeu (Playwright, HTML TEST reconstruit) avant et après : entrée par la porte, carte des collisions du ponton, sièges, voyage aller-retour sur les 5 îles.
 - `game/src/game/game.ts`
