@@ -520,6 +520,7 @@ export class Game {
         ) {
           if (this.ui.escape()) return;
           if (this.placing) return this.cancelPlacing();
+          if (this.carry) return this.cancelCarry36();
           if (this.deco) return this.toggleDeco();
           this.ui.togglePause();
         }
@@ -549,13 +550,7 @@ export class Game {
           k === 'h' && !this.interior && (this.placing || this.deco) && this.toggleGrid(),
           k === 'x' && !e.repeat && (this.carry ? this.decoStow() : this.stow22()),
           k === 'r' && (this.placing as any)?.kind === 'plan35' && !e.repeat && this.rotPlan35(e.shiftKey),
-          k === 'r' &&
-            this.carry &&
-            (e.preventDefault(),
-            this.carry.type === 'bld'
-              ? ((this.carry.r = 0), this.ui.toast('Les bâtiments restent toujours bien droits.'))
-              : (this.carry.r = (Math.round(this.carry.r) + 1) % 4),
-            (this.ghostKey = '')));
+          k === 'r' && this.carry && !e.repeat && (e.preventDefault(), this.rotCarry36(e.shiftKey)));
       }
     }),
       addEventListener('keyup', (e) => {
@@ -2479,6 +2474,12 @@ export class Game {
       }
       const b = this.interiorBld;
       if (!b || b.kind !== 'house' || b.villager) return this.ui.toast('Les meubles se posent dans ta maison.');
+      if (this.where === 'home') {   // 21/12 nuit : aperçu avant de poser, comme dehors (avant : posé d'un coup devant soi)
+        this.ui.closeAll(); this.deco = true;
+        this.carry = { type: 'new', id: 'f' + Date.now().toString(36), k: s.id, r: (((Math.round(this.facing / (Math.PI / 2)) + 2) % 4) + 4) % 4, item: s.id };
+        this.ghostKey = ''; this.sfx.play('lift'); this.ui.refresh();
+        return;
+      }
       const f = this.front(1.1).sub(INT_ORIGIN),
         x = this.cellSnap(f.x, this.interior.w),
         z = this.cellSnap(f.z, this.interior.d),
@@ -3055,15 +3056,25 @@ export class Game {
     this.cancelPlacing(); this.deco = true; this.ui.refresh();
     this.ui.toast('Mode aménagement : l\'objet entouré en jaune peut être pris avec Espace. Tu peux continuer à jouer normalement.');
   }
-  decoRing: THREE.Mesh | null = null;
+  decoRing: THREE.Object3D | null = null;
   /** anneau jaune sous l'objet qu'on peut prendre (mode aménagement, mains vides) */
   updateDecoRing() {
+    const dt = Math.min(0.05, Math.max(0, this.t - (this.ringT36 ?? this.t))); this.ringT36 = this.t;
+    if (this.fx36.length) this.tickFx36(dt);
+    if (!this.carry && this.hint36) { this.hint36 = ''; this.ui.setHint(''); }
     const show = this.deco && !this.carry; const t = show ? this.decoTarget() : null;
-    if (!t) { if (this.decoRing) this.decoRing.visible = false; return; }
-    if (!this.decoRing) { this.decoRing = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40), new THREE.MeshBasicMaterial({ color: 0xffd34a, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })); this.decoRing.rotation.x = -Math.PI / 2; this.scene.add(this.decoRing); }
-    const b = new THREE.Box3().setFromObject(t.mesh); const c = b.getCenter(new THREE.Vector3()); const s = Math.max(0.5, Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.6);
-    this.decoRing.visible = true; this.decoRing.position.set(c.x, b.min.y + 0.06, c.z); this.decoRing.scale.setScalar(s * (1 + Math.sin(this.t * 5) * 0.04));
+    if (!t) { if (this.decoRing) this.decoRing.visible = false; if (this.ringKey36) { this.ringKey36 = ''; if (!this.carry) this.ui.setHint(''); } return; }
+    if (!this.decoRing) {
+      // anneau doré plus épais, avec un liseré blanc, dessiné par-dessus le sol (21/12 nuit : l'ancien se perdait dans l'herbe)
+      const g = new THREE.Group(), mk = (r0: number, r1: number, c: number, o: number) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); m.renderOrder = 30; return m; };
+      g.add(mk(0.8, 1, 0xffc93a, 0.9), mk(1, 1.06, 0xffffff, 0.9)); g.rotation.x = -Math.PI / 2; this.decoRing = g as any; this.scene.add(g);
+    }
+    const b = new THREE.Box3().setFromObject(t.mesh); const c = b.getCenter(new THREE.Vector3()); const s = Math.max(0.55, Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.6);
+    this.decoRing!.visible = true; this.decoRing!.position.set(c.x, b.min.y + 0.06, c.z); this.decoRing!.scale.setScalar(s * (1 + Math.sin(this.t * 5) * 0.05)); this.decoRing!.rotation.z = this.t * 0.6;
+    const key = t.type + ':' + t.id;
+    if (key !== this.ringKey36) { this.ringKey36 = key; this.ui.setHint('✋ Espace : prendre ' + this.decoName36(t.k) + (t.type === 'bld' ? ' (déménager)' : '')); }
   }
+  ringT36?: number; ringKey36 = '';
   hidden: THREE.Object3D | null = null;
   restoreCarried() { if (this.hidden) { this.hidden.visible = true; this.hidden = null; } }
   decoTarget() {
@@ -3104,18 +3115,18 @@ export class Game {
     return b ? { type: 'bld', id: b.id, k: b.kind, r: 0, mesh: b.group } : null;
   }
   decoAction() {
-    if (!this.carry) { const t = this.decoTarget(); if (!t) return this.ui.toast('Rien à déplacer ici.'); const own = t.type === 'obj' ? this.edits['obj:' + t.id]?.by : t.type === 'bld' ? this.island.buildings.find((x) => x.id === t.id)?.owner : undefined; if (!this.allowed(own)) { this.sfx.play('clink'); return this.ui.toast('🔒 Cet objet appartient à un autre joueur : il doit te donner l\'accès.'); } this.carry = { type: t.type, id: t.id, k: t.k, r: t.r, by: t.type === 'obj' ? this.edits['obj:' + t.id]?.by : undefined } as any; this.hidden = t.mesh; t.mesh.visible = false; this.ghostKey = ''; this.ui.setHint('Espace : poser · R : tourner · X : ranger dans le sac · H : quadrillage · Échap : annuler'); this.sfx.play('pop'); return; }
+    if (!this.carry) { const t = this.decoTarget(); if (!t) return this.ui.toast('Rien à déplacer ici.'); const own = t.type === 'obj' ? this.edits['obj:' + t.id]?.by : t.type === 'bld' ? this.island.buildings.find((x) => x.id === t.id)?.owner : undefined; if (!this.allowed(own)) return this.refuse('Cet objet appartient à un autre joueur : il doit te donner l\'accès.'); this.carry = { type: t.type, id: t.id, k: t.k, r: t.r, by: t.type === 'obj' ? this.edits['obj:' + t.id]?.by : undefined, orig: (t as any).orig } as any; this.hidden = t.mesh; t.mesh.visible = false; this.ghostKey = ''; this.from36 = new THREE.Box3().setFromObject(t.mesh).getCenter(new THREE.Vector3()).setY(t.mesh.getWorldPosition(new THREE.Vector3()).y); this.player.act('pickup'); this.sfx.play('lift'); return; }
     const C = this.carry;
     if (this.interior) {
-      const b = this.interiorBld!; const I = this.interior; const f = this.front(1.1).sub(INT_ORIGIN); const x = this.cellSnap(f.x, I.w), z = this.cellSnap(f.z, I.d);
-      if (Math.abs(x) > I.w / 2 - 0.5 || z < -I.d / 2 + 0.4 || z > I.d / 2 - 1.0) return this.ui.toast('Pas de place ici.');
+      const b = this.interiorBld!; const d36 = this.decoCells36(); const x = d36.lx, z = d36.lz;
+      if (d36.why) return this.refuse(d36.why);
       const list: any[] = [...(this.edits['int:' + b.id] ?? [])]; const it = { id: C.k, x, z, r: C.r * Math.PI / 2 };
       if (C.type === 'furn') { const at = this.furnIndex(list, C); if (at >= 0) list[at] = it; else list.push(it); } else { list.push(it); if (C.item) this.take(C.item, 1); }
-      this.net.edit('int:' + b.id, list); this.carry = null; this.hidden = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; } this.sfx.play('pop'); this.ui.setHint(''); return;
+      this.net.edit('int:' + b.id, list); this.carry = null; this.hidden = null; this.placedFx36(); if (C.type === 'new') this.deco = false; return;
     }
-    if (C.type === 'bld') { const [w, h] = BSIZE[C.k]; const c = this.frontCell(h / 2 + 1.8); const i0 = c.i - Math.floor(w / 2), j0 = c.j - Math.floor(h / 2); const why = this.island.canBuild(i0, j0, w, h, C.id); if (why) { this.ui.toast(why); this.sfx.play('clink'); return; } const old = this.edits['bld:' + C.id] ?? { kind: C.k }; this.hidden = null; this.net.edit('bld:' + C.id, { ...old, kind: C.k, i: i0, j: j0 }); }
-    else { const c = this.frontCell(1.3); const why = this.island.canPlaceObj(C.k, c.i, c.j, C.r, C.type === 'obj' ? C.id : undefined); if (why) { this.ui.toast(why); this.sfx.play('clink'); return; } this.hidden = null; if (C.item) this.take(C.item, 1); this.net.edit('obj:' + C.id, { k: C.k, i: c.i, j: c.j, r: C.r, by: (C as any).by ?? this.net.me }); }
-    this.carry = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.sfx.play('pop'); this.ui.setHint(C.type === 'new' ? '' : 'Mode aménagement · Espace : prendre un objet · M : terminer');
+    if (C.type === 'bld') { const [w, h] = BSIZE[C.k]; const c = this.frontCell(h / 2 + 1.8); const i0 = c.i - Math.floor(w / 2), j0 = c.j - Math.floor(h / 2); const why = this.island.canBuild(i0, j0, w, h, C.id); if (why) return this.refuse(why); const old = this.edits['bld:' + C.id] ?? { kind: C.k }; this.hidden = null; this.net.edit('bld:' + C.id, { ...old, kind: C.k, i: i0, j: j0 }); }
+    else { const c = this.frontCell(1.3); const why = this.island.canPlaceObj(C.k, c.i, c.j, C.r, C.type === 'obj' ? C.id : undefined); if (why) return this.refuse(why); this.hidden = null; if (C.item) this.take(C.item, 1); this.net.edit('obj:' + C.id, { k: C.k, i: c.i, j: c.j, r: C.r, by: (C as any).by ?? this.net.me }); }
+    this.carry = null; this.placedFx36();
     if (C.type === 'new') this.deco = false;
   }
   /** position actuelle du meuble porté dans la liste : retrouvé par son contenu, car à deux la liste a pu changer entre-temps */
@@ -3127,19 +3138,115 @@ export class Game {
     else { if (!this.give(C.k)) return; this.net.edit('obj:' + C.id, null); }
     this.hidden = null; this.carry = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.ui.toast('Rangé dans le sac 🎒'); this.sfx.play('pop');
   }
+  // ---------- aménagement (21/12 nuit) : aperçu bleu calé sur les cases, glisse, quart de tour animé, refus clairs ----------
+  from36: THREE.Vector3 | null = null; hint36 = ''; fx36: { o: THREE.Object3D; t: number; dur: number; kind: string }[] = []; lastT36 = 0;
+  /** nom lisible d'un objet, d'un meuble ou d'un bâtiment */
+  decoName36(k: string) { return D.objDef(k)?.name ?? ({ house: 'Maison', mairie: 'Mairie', musee: 'Musée', boutique: 'Boutique', tente: 'Tente', parcel: 'Maison' } as any)[k] ?? itemDef(k)?.name ?? 'Objet'; }
+  /** taille d'un meuble d'intérieur en cases, selon son quart de tour */
+  furnSize36(k: string, quarter: number) { const d = D.objDef(k); let w = d?.w ?? 1, h = d?.h ?? 1; if (Math.round(quarter) % 2) [w, h] = [h, w]; return { w, h }; }
+  /** centre calé sur la grille de la pièce : sur une case (taille impaire) ou sur une ligne (taille paire) */
+  snap36(v: number, size: number, n: number) { return n % 2 ? this.cellSnap(v, size) : Math.round(v + size / 2) - size / 2; }
+  /** intérieur : pourquoi on ne peut pas poser ici (vide = possible) */
+  intWhy36(x: number, z: number) {
+    const I = this.interior, C = this.carry; if (!I || !C) return '';
+    const { w, h } = this.furnSize36(C.k, C.r), e = 0.01;
+    if (Math.abs(x) + w / 2 > I.w / 2 + e || z - h / 2 < -I.d / 2 - e) return 'Trop près du mur.';
+    if (z + h / 2 > I.d / 2 - 1 + e) return 'Laisse le passage devant la porte libre.';
+    const list: any[] = this.edits['int:' + this.interiorBld.id] ?? [], me = C.type === 'furn' ? this.furnIndex(list, C) : -1, rug = (k: string) => /rug|tapis/i.test(k);
+    if (rug(C.k)) return '';   // un tapis se glisse sous les meubles
+    for (let n = 0; n < list.length; n++) {
+      const m = list[n]; if (n === me || rug(m.id)) continue;
+      const s = this.furnSize36(m.id, Math.round((m.r ?? 0) / (Math.PI / 2)));
+      if (Math.abs(m.x - x) < (w + s.w) / 2 - 0.05 && Math.abs(m.z - z) < (h + s.h) / 2 - 0.05) return 'Il y a déjà un meuble ici (' + this.decoName36(m.id) + ').';
+    }
+    return '';
+  }
+  /** où irait l'objet porté : position, cases couvertes, raison d'un refus */
+  decoCells36() {
+    const C = this.carry!; const cells: { x: number; z: number; y: number }[] = [];
+    if (this.interior) {
+      const I = this.interior, f = this.front(1.1).sub(INT_ORIGIN), { w, h } = this.furnSize36(C.k, C.r);
+      const lx = this.snap36(f.x, I.w, w), lz = this.snap36(f.z, I.d, h);
+      for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) cells.push({ x: INT_ORIGIN.x + lx - w / 2 + 0.5 + a, z: INT_ORIGIN.z + lz - h / 2 + 0.5 + b, y: INT_ORIGIN.y + 0.03 });
+      return { pos: new THREE.Vector3(INT_ORIGIN.x + lx, INT_ORIGIN.y, INT_ORIGIN.z + lz), cells, why: this.intWhy36(lx, lz), lx, lz, key: 'i' + lx + ',' + lz + ',' + C.r };
+    }
+    let i0: number, j0: number, w: number, h: number, why: string;
+    if (C.type === 'bld') { [w, h] = BSIZE[C.k]; const c = this.frontCell(h / 2 + 1.8); i0 = c.i - Math.floor(w / 2); j0 = c.j - Math.floor(h / 2); why = this.island.canBuild(i0, j0, w, h, C.id) || ''; }
+    else { const c = this.frontCell(1.3); i0 = c.i; j0 = c.j; ({ w, h } = this.island.objCells(C.k, c.i, c.j, C.r)); why = this.island.canPlaceObj(C.k, c.i, c.j, C.r, C.type === 'obj' ? C.id : undefined) || ''; }
+    for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) { const p = toWorld(i0 + a, j0 + b); cells.push({ x: p.x, z: p.z, y: heightAt(p.x, p.z) + 0.05 }); }
+    return { pos: this.island.at(i0, j0, w, h), cells, why, lx: 0, lz: 0, key: i0 + ',' + j0 + ',' + C.r };
+  }
+  /** dalles lumineuses sous l'objet porté (même dessin que l'aperçu des plans) */
+  decoTiles36(cells: { x: number; z: number; y: number }[], ok: boolean) {
+    if (!this.tileTex35) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; g.fillStyle = 'rgba(255,255,255,.28)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.beginPath(); (g as any).roundRect(5, 5, 54, 54, 12); g.fill(); g.stroke(); this.tileTex35 = new THREE.CanvasTexture(c); }
+    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: this.tileTex35, color: ok ? 0x8fd8ff : 0xff8a80, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false }), geo = new THREE.PlaneGeometry(0.92, 0.92);
+    for (const c of cells) { const t = new THREE.Mesh(geo, mat); t.rotation.x = -Math.PI / 2; t.position.set(c.x, c.y, c.z); t.renderOrder = 30; grp.add(t); }
+    grp.userData.tiles36 = true; return grp;
+  }
+  /** teinte de l'aperçu : bleu (ou rouge) translucide mais éclairé, pour qu'on lise la forme de l'objet */
+  tint36(obj: THREE.Object3D, ok: boolean) {
+    const col = ok ? 0x8fd8ff : 0xff8a80, mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.7, transparent: true, opacity: 0.62, depthWrite: false });
+    obj.traverse((o: any) => { if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 25; } }); return obj;
+  }
+  clearGhost36() { if (this.ghost) { this.scene.remove(this.ghost); this.ghost.traverse((o: any) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: any) => m?.dispose?.()); }); this.ghost = null; this.ghostKey = ''; } }
+  /** tourner l'objet porté d'un quart de tour (R, Maj+R, bouton Tourner) */
+  rotCarry36(back = false) {
+    const C = this.carry; if (!C) return;
+    if (C.type === 'bld') return this.refuse('Les bâtiments restent toujours bien droits.');
+    C.r = (((Math.round(C.r) + (back ? 3 : 1)) % 4) + 4) % 4; this.ghostKey = ''; this.sfx.play('tick');
+    const hold = this.ghost?.userData.hold36; if (hold) hold.userData.spin36 = (hold.userData.spin36 ?? 0) + (back ? -1 : 1) * Math.PI / 2;
+  }
+  /** Échap en portant un objet : il retourne à sa place (avant : quittait tout le mode aménagement) */
+  cancelCarry36() {
+    const C = this.carry; if (!C) return; this.carry = null; this.restoreCarried(); this.clearGhost36(); this.from36 = null;
+    if (C.type === 'new') this.deco = false; this.sfx.play('whoosh'); this.ui.toast(C.type === 'new' ? 'Rangé dans le sac.' : 'Remis à sa place.'); this.ui.refresh();
+  }
+  /** objet posé : petit anneau qui s'élargit + étincelles + son « toc » */
+  placedFx36() {
+    const at = this.ghost?.userData.hold36?.getWorldPosition(new THREE.Vector3()) ?? this.front(1.2);
+    this.clearGhost36(); this.from36 = null; this.sfx.play('place');
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.75, 40), new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(at.x, at.y + 0.06, at.z); this.scene.add(ring); this.fx36.push({ o: ring, t: 0, dur: 0.5, kind: 'ring' });
+    for (let k = 0; k < 7; k++) { const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.06), new THREE.MeshBasicMaterial({ color: k % 2 ? 0xffe27a : 0xffffff, transparent: true, depthWrite: false })); const a = k / 7 * Math.PI * 2; sp.position.set(at.x + Math.cos(a) * 0.4, at.y + 0.3, at.z + Math.sin(a) * 0.4); sp.userData.v = new THREE.Vector3(Math.cos(a) * 1.3, 2.2 + (k % 3) * 0.5, Math.sin(a) * 1.3); this.scene.add(sp); this.fx36.push({ o: sp, t: 0, dur: 0.6, kind: 'spark' }); }
+    this.ui.refresh();
+  }
+  tickFx36(dt: number) {
+    this.fx36 = this.fx36.filter((f) => {
+      f.t += dt; const k = f.t / f.dur; const m: any = (f.o as any).material;
+      if (f.kind === 'ring') { f.o.scale.setScalar(1 + k * 1.6); m.opacity = 0.9 * (1 - k); }
+      else { const v = f.o.userData.v; v.y -= 9 * dt; f.o.position.addScaledVector(v, dt); f.o.rotation.y += dt * 8; m.opacity = 1 - k * k; }
+      if (k >= 1) { this.scene.remove(f.o); (f.o as any).geometry.dispose(); m.dispose(); return false; }
+      return true;
+    });
+  }
   updateDecoGhost() {
-    const C = this.carry; if (!C) { if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } return; }
-    let pos: THREE.Vector3, ok = true, key: string;
-    if (this.interior) { const f = this.front(1.1); pos = new THREE.Vector3(this.cellSnap(f.x - INT_ORIGIN.x, this.interior.w) + INT_ORIGIN.x, INT_ORIGIN.y, this.cellSnap(f.z - INT_ORIGIN.z, this.interior.d) + INT_ORIGIN.z); key = 'i' + pos.x + ',' + pos.z + ',' + C.r; }
-    else if (C.type === 'bld') { const [w, h] = BSIZE[C.k]; const c = this.frontCell(h / 2 + 1.8); const i0 = c.i - Math.floor(w / 2), j0 = c.j - Math.floor(h / 2); ok = !this.island.canBuild(i0, j0, w, h, C.id); pos = this.island.at(i0, j0, w, h); key = 'b' + i0 + ',' + j0 + ok; }
-    else { const c = this.frontCell(1.3); const { w, h } = this.island.objCells(C.k, c.i, c.j, C.r); ok = !this.island.canPlaceObj(C.k, c.i, c.j, C.r, C.type === 'obj' ? C.id : undefined); pos = this.island.at(c.i, c.j, w, h); key = 'o' + c.i + ',' + c.j + ',' + C.r + ok; }
-    if (key === this.ghostKey && this.ghost) return;
-    // même objet, même couleur : on déplace simplement l'aperçu au lieu de reconstruire tout le modèle à chaque case (saccades + mémoire)
+    const C = this.carry; if (!C) { if (this.ghost) this.clearGhost36(); return; }
+    const dt = Math.min(0.05, Math.max(0, this.t - this.lastT36)); this.lastT36 = this.t;
+    const d = this.decoCells36(), ok = !d.why, name = this.decoName36(C.k);
+    const hint = ok ? '✋ ' + name + ' · Espace : poser · R : tourner' + (C.type === 'new' ? '' : ' · X : ranger dans le sac') + ' · Échap : annuler' : '✋ Pas ici : ' + d.why.replace(/^[^\p{L}]+/u, '');
+    if (hint !== this.hint36) { this.hint36 = hint; this.ui.setHint(hint); }
     const mk = C.type + ':' + C.k + ':' + ok;
-    if (this.ghost && (this.ghost as any).userData.mk === mk) { this.ghost.position.copy(pos); this.ghost.rotation.y = -C.r * Math.PI / 2; this.ghostKey = key; return; }
-    if (this.ghost) { this.scene.remove(this.ghost); this.ghost.traverse((o: any) => { if (o.isMesh && o.material?.isMeshBasicMaterial) o.material.dispose(); }); }
-    const base = C.type === 'bld' ? (C.k === 'house' ? D.playerHouse(0xffffff) : C.k === 'mairie' ? D.townHall2() : C.k === 'musee' ? P.museumBuilding() : C.k === 'boutique' ? P.shopBuilding() : P.tent(0xffffff)) : (D.objDef(C.k)?.make() ?? P.furniture(C.k));
-    const g = new THREE.Group(); g.add(P.ghost(base, ok)); g.position.copy(pos); g.rotation.y = -C.r * Math.PI / 2; g.userData.mk = mk; this.scene.add(g); this.ghost = g; this.ghostKey = key;
+    if (!this.ghost || this.ghost.userData.mk !== mk) {
+      const prev: THREE.Object3D | undefined = this.ghost?.userData.hold36, from = prev ? prev.position.clone() : this.from36 ?? null, spin = prev?.userData.spin36 ?? 0;
+      this.clearGhost36();
+      const base = C.type === 'bld' ? (C.k === 'house' ? D.playerHouse(0xffffff) : C.k === 'mairie' ? D.townHall2() : C.k === 'musee' ? P.museumBuilding() : C.k === 'boutique' ? P.shopBuilding() : P.tent(0xffffff)) : (D.objDef(C.k)?.make() ?? P.furniture(C.k));
+      const root = new THREE.Group(), hold = new THREE.Group(), turn = new THREE.Group();
+      turn.add(this.tint36(base, ok)); hold.add(turn); root.add(hold); root.userData.mk = mk; root.userData.hold36 = hold; root.userData.turn36 = turn;
+      hold.position.copy(from ?? d.pos); hold.userData.spin36 = spin; hold.userData.born36 = from && !prev ? 0 : 1;   // on part de l'endroit où l'objet était posé
+      this.scene.add(root); this.ghost = root;
+    }
+    const root = this.ghost!, hold: THREE.Object3D = root.userData.hold36, turn: THREE.Object3D = root.userData.turn36;
+    if (this.ghostKey !== d.key + ok) {   // dalles refaites seulement quand on change de case
+      root.children.filter((c) => c.userData.tiles36).forEach((c) => { root.remove(c); c.traverse((o: any) => o.isMesh && o.material.dispose()); });
+      root.add(this.decoTiles36(d.cells, ok)); this.ghostKey = d.key + ok;
+    }
+    // glisse en douceur vers la case visée, flotte un peu, finit son quart de tour
+    const lift = C.type === 'bld' ? 0.12 : 0.18 + Math.sin(this.t * 3) * 0.04, tgt = d.pos.clone(); tgt.y += lift;
+    hold.position.lerp(tgt, 1 - Math.exp(-dt * 16));
+    hold.userData.spin36 *= Math.exp(-dt * 14); if (Math.abs(hold.userData.spin36) < 0.002) hold.userData.spin36 = 0;
+    turn.rotation.y = -C.r * Math.PI / 2 + hold.userData.spin36;
+    if (hold.userData.born36 < 1) { hold.userData.born36 = Math.min(1, hold.userData.born36 + dt * 5); }
+    const s = 0.9 + 0.1 * Math.min(1, hold.userData.born36); hold.scale.setScalar(s);
   }
   // ---------- multijoueur ----------
   whereKey() { return this.interior ? (this.where === 'home' ? 'home' : 'myst:' + this.theme?.id + ':' + today()) + ':int:' + this.interior.id : this.where === 'home' ? 'home' : 'myst:' + this.theme?.id + ':' + today(); }
