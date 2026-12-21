@@ -684,6 +684,33 @@ B.sac_poufs = function () {
   return g;
 };
 
+/** Petite tente canadienne d'exposition (accueil du camping) : toile tendue sur faîtière, entrée ouverte, piquets et haubans. Taille ~0.9 m. */
+export function miniTent(color: number): THREE.Group {
+  const g = new T.Group(), L = 0.8, Wd = 0.7, H = 0.6;
+  const canvas = mat(color, 0.85, { side: 2 }), dark = mat(new THREE.Color(color).multiplyScalar(0.7).getHex(), 0.9, { side: 2 }), wood = mat(0x8a5a36, 0.7), rope = mat(0xe8dcc0, 0.9), peg = mat(0x9aa0a8, 0.4, { metalness: 0.6 });
+  g.add(mesh(new T.Box(Wd + 0.16, 0.01, L + 0.2), mat(0x6a7a4a, 0.95), 0, 0.005, 0)); // tapis de sol
+  const slope = Math.hypot(Wd / 2, H), ang = Math.atan2(H, Wd / 2);
+  for (const s of [-1, 1]) { // deux pans, légèrement creusés
+    const geo = new T.Box(slope, 0.012, L, 8, 1, 6);
+    deform(geo, (v) => { const u = 1 - Math.pow(v.x / (slope / 2), 2), w = 1 - Math.pow(v.z / (L / 2), 2); v.y -= 0.025 * u * w; });
+    const pan = mesh(geo, canvas, s * Wd / 4, H / 2, 0); pan.rotation.z = -s * ang; g.add(pan);
+  }
+  const back = new THREE.Shape(); back.moveTo(-Wd / 2, 0); back.lineTo(Wd / 2, 0); back.lineTo(0, H); back.lineTo(-Wd / 2, 0);
+  const bk = mesh(new THREE.ShapeGeometry(back), dark, 0, 0.005, -L / 2); g.add(bk);
+  for (const s of [-1, 1]) { // rabats de l'entrée roulés le long des bords, attachés en bas
+    const roll = mesh(new T.Cyl(0.026, 0.03, slope * 0.55, 10), canvas, s * Wd * 0.36, H * 0.26, L / 2 + 0.01); roll.rotation.z = s * (Math.PI / 2 - ang); g.add(roll);
+    const tie = mesh(new T.Torus(0.03, 0.005, 6, 12), rope, s * Wd * 0.33, H * 0.3, L / 2 + 0.01); tie.rotation.z = s * (Math.PI / 2 - ang); tie.rotation.x = Math.PI / 2; g.add(tie);
+  }
+  for (const z of [-1, 1]) { g.add(mesh(new T.Cyl(0.012, 0.012, H + 0.06, 8), wood, 0, (H + 0.06) / 2, z * (L / 2 + 0.005))); }
+  { const ridge = mesh(new T.Cyl(0.008, 0.008, L + 0.04, 6), wood, 0, H + 0.002, 0); ridge.rotation.x = Math.PI / 2; g.add(ridge); }
+  for (const z of [-1, 1]) { // haubans avant/arrière + piquets
+    stem(g, [[0, H + 0.05, z * (L / 2 + 0.01)], [0, H * 0.5, z * (L / 2 + 0.17)], [0, 0.02, z * (L / 2 + 0.32)]], 0.003, 0xe8dcc0, 0.9);
+    g.add(mesh(new T.Cyl(0.006, 0.003, 0.05, 6), peg, 0, 0.02, z * (L / 2 + 0.32)));
+    for (const s of [-1, 1]) { g.add(mesh(new T.Cyl(0.005, 0.003, 0.04, 6), peg, s * (Wd / 2 + 0.06), 0.02, z * L * 0.38)); stem(g, [[s * Wd * 0.42, H * 0.15, z * L * 0.38], [s * (Wd / 2 + 0.06), 0.03, z * L * 0.38]], 0.0025, 0xe8dcc0, 0.9); }
+  }
+  return g;
+}
+
 export const OBJETS3D = Object.keys(B);
 /** Modèle de déco posable refait ici (deco.ts), ou null. */
 export function decoMesh(id: string): THREE.Group | null { return objetMesh('deco_' + id); }
