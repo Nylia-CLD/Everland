@@ -84,3 +84,7 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 ## Message du 21/12 (plans de construction)
 - [x] Plans de construction (rampe, pont, maison, bâtiments) : aperçu bleu transparent qui suit le joueur et se cale au bon endroit ; Espace = aperçu réaliste de ce que ça donnera, puis « Oui, construire ici / Non, je cherche ailleurs / Annuler le plan ». Testé en capture sur l'île TEST (rampe, pont, parcelle) — attendre son avis.
 - [ ] Pêche avec jauge et zone verte (tâche séparée).
+
+## Message du 21/12 5h04 (retour sur l'aperçu)
+- [x] Aperçu « pas très beau » et rampe qui rentre dans le mur : l'aperçu réaliste creuse maintenant vraiment la falaise (comme la vraie rampe), le fantôme bleu se dessine par-dessus la falaise.
+- [x] Refuser les mauvais endroits : fantôme rouge + message ✋, et avec Espace le personnage fait non de la tête avec le bruit « impossible » (falaise pas droite, rampe déjà à côté, arbre/objet/bâtiment qui gêne, sable ou eau).

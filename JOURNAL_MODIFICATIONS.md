@@ -12,3 +12,10 @@
 - Testé (Chromium sans écran, île TEST) : rampe (aperçu, « Non », « Oui » → rampe construite, kit retiré), pont (aperçu, construit), parcelle (aperçu bleu, maison réelle, puis choix de l'habitant). Aucune erreur console. Captures : planches/plans35-*.jpg.
 - Pas testé : vue de dessus (G) pendant un plan, jeu à deux, téléphone tactile. Échap ne ferme pas la question (comme les autres dialogues du jeu) : il faut choisir un bouton.
 - À reporter dans le source TypeScript (game.ts) quand le source sera synchronisé avec les HTML.
+
+### Retour du 21/12 5h04 sur l'aperçu
+- Cause : l'aperçu « en vrai » de la rampe était une boîte posée contre la falaise, la falaise n'était pas creusée, donc la rampe semblait plantée dans le mur. Et le jeu acceptait une rampe collée à une autre (il restait un bout de mur fin entre les deux) ou à un coin de falaise.
+- Aperçu réaliste de la rampe : `carve35` creuse pour de vrai le relief autour de la rampe (même formule que la génération de l'île, Y1/K1), reconstruit le sol (g6) et pose les marches ; `uncarve35` remet le relief d'origine si on répond « Non » ou « Annuler ». Le rendu est identique à la rampe construite.
+- Fantôme bleu : forme de rampe (coin) avec marches plus claires, dessinée par-dessus la falaise (hologramme), qui pulse doucement. Rouge s'il est calé à un endroit refusé.
+- Nouveaux refus (rampTarget35) : falaise pas droite sur toute la largeur, rampe à moins de 5,5 m d'une autre, case occupée (arbre, rocher, objet, bâtiment), sable ou eau. Espace sur un endroit refusé : `this.refuse()` (non de la tête + bruit + message). Pareil pour les plans de bâtiments.
+- Testé sur l'île TEST : refus à 3–5 m de la rampe existante, accepté à 6–8 m ; aperçu creusé, « Non » remet la falaise, « Oui » construit. Pas d'erreur console.

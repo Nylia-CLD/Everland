@@ -7,9 +7,9 @@ SUBS=[
  ('if(t.id==="plan_pont")return this.placeBridge(e);if(t.id==="plan_rampe")return this.placeRamp(e);',
   'if(t.id==="plan_pont"||t.id==="plan_rampe")return this.startPlan35(t.id);'),
  ('place(){const e=this.placing;if(e.kind==="build"){const s=this.buildTarget();if(s.why){this.ui.toast(s.why),this.sfx.play("clink");return}',
-  'place(){const e=this.placing;if(e.kind==="plan35")return this.planPlace35();if(e.wait35)return;if(e.kind==="build"){const s=this.buildTarget();if(s.why){this.ui.toast(s.why),this.sfx.play("clink");return}if(e.item&&!e.ok35)return this.planConfirm35({build:s});'),
+  'place(){const e=this.placing;if(e.kind==="plan35")return this.planPlace35();if(e.wait35)return;if(e.kind==="build"){const s=this.buildTarget();if(s.why){if(e.item)return this.refuse(s.why);this.ui.toast(s.why),this.sfx.play("clink");return}if(e.item&&!e.ok35)return this.planConfirm35({build:s});'),
  ('updateGhost(){if(this.placing.kind==="build")','updateGhost(){if(this.planStep35())return;if(this.placing.kind==="build")'),
- ('cancelPlacing(){','cancelPlacing(){this.real35&&(this.scene.remove(this.real35),this.real35=null),'),
+ ('cancelPlacing(){','cancelPlacing(){this.real35&&(this.scene.remove(this.real35),this.real35=null),this.uncarve35?.(),'),
  ('c.position.copy(this.island.at(s.i0,s.j0,s.w,s.h)),this.scene.add(c),this.ghost=c,this.ghostKey=o,this.ui.setHint(s.why?"✋ "+s.why:"✅ Emplacement possible — Espace pour construire · Échap pour annuler")',
   'c.position.copy(this.island.at(s.i0,s.j0,s.w,s.h)),this.scene.add(c),this.ghost=c,this.ghostKey=o,this.ui.setHint(s.why?"✋ "+s.why:"✅ Emplacement possible — Espace pour construire · Échap pour annuler"),this.planLook35(c,s)'),
 ]
