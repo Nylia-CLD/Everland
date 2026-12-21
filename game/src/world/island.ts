@@ -1707,3 +1707,27 @@ export function rampDeco35(n) {
   }
   return grp;
 }
+
+/** échelle en bois (lot 35) : deux montants, un barreau tous les ~28 cm selon la hauteur, chevilles et patins en fer. rbox : y = bas de la pièce. */
+export function ladder35(height: number) {
+  const grp = new THREE.Group(),
+    rail = M(9067051, 0.82),
+    rung = M(11039818, 0.75),
+    iron = M(4868682, 0.5),
+    count = Math.max(5, Math.round(height / 0.28));
+  for (const side of [-1, 1]) {
+    const r = rbox(rail, side * 0.23, 0, 0, 0.075, height, 0.06, 0.02);
+    r.castShadow = true;
+    grp.add(r);
+    grp.add(rbox(iron, side * 0.23, 0, 0, 0.1, 0.06, 0.08, 0.015));
+  }
+  for (let k = 0; k < count; k++) {
+    const y = ((k + 0.7) * height) / (count + 0.4),
+      b = rbox(rung, 0, y - 0.022, 0, 0.52, 0.045, 0.05, 0.018);
+    b.rotation.y = (((k * 37) % 5) - 2) * 0.012;
+    b.castShadow = true;
+    grp.add(b);
+    for (const side of [-1, 1]) grp.add(rbox(iron, side * 0.23, y - 0.015, 0.032, 0.03, 0.03, 0.012, 0.006));
+  }
+  return grp;
+}
