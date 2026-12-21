@@ -102,8 +102,9 @@ export const FLOORINGS = [
   ['Moquette indigo', 0x394975, 0x2d375d, 900, 'moquette'],
 ];
 export function houseInterior(id, big, furn, villager, style) {
-  const w = big ? 10 : 7,
-    d = big ? 9 : 7,
+  // maisons des joueurs bien plus grandes dedans que dehors (demandé le 21/12) : 10×10 cases, 15×15 une fois agrandie ; les habitants gardent leur pièce
+  const w = villager ? (big ? 10 : 7) : big ? 15 : 10,
+    d = villager ? (big ? 9 : 7) : big ? 15 : 10,
     vi = villager ? VILLAGERS.findIndex((v) => v.id === villager) : -1,
     palettes = [
       [16774886, 16771276, 'stripes', 14198904, 12094044],
