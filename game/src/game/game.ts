@@ -247,10 +247,28 @@ export class Game {
   setSharedState(v: any) { this.shared = { ...v, museum: v.museum ?? {}, upgrades: v.upgrades ?? [], quest: { musee: [], bois: 0, pierre: 0, ...(v.quest ?? {}) }, perms: v.perms ?? {}, couple: v.couple ?? null, chests: v.chests ?? {} } as any; }
   /** a-t-on le droit d'utiliser ce qui appartient à `owner` ? (soi-même, accès donné, ou maison commune) */
   allowed(owner?: string) { if (!owner || owner === this.net.me) return true; const P = (this.shared as any).perms ?? {}; if ((P[owner] ?? []).includes(this.net.me)) return true; const c = (this.shared as any).couple; return !!c && c.includes(owner) && c.includes(this.net.me); }
+  /** fusion de l'état partagé reçu avec le nôtre : ce qui ne fait que s'ajouter (musée, améliorations, quêtes, noms, animaux) est gardé des deux côtés */
+  mergeShared(mine: any, theirs: any) {
+    if (!theirs || typeof theirs !== 'object') return theirs; if (!mine || typeof mine !== 'object') return theirs;
+    const out: any = { ...theirs };
+    const uni = (a: any, b: any) => [...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])])];
+    out.museum = { ...(mine.museum ?? {}), ...(theirs.museum ?? {}) };
+    out.upgrades = uni(mine.upgrades, theirs.upgrades);
+    out.animals = uni(mine.animals, theirs.animals); if (!out.animals.length && !theirs.animals) delete out.animals;
+    out.names = { ...(mine.names ?? {}), ...(theirs.names ?? {}) };
+    const lv: any = { ...(mine.love ?? {}) }; for (const [a, n] of Object.entries(theirs.love ?? {})) lv[a] = Math.max(lv[a] ?? 0, n as number); out.love = lv;
+    const qm = mine.quest ?? {}, qt = theirs.quest ?? {}; const q: any = { ...qm, ...qt };
+    for (const f of ['mairieGiven', 'decoGiven', 'museeGiven', 'boutiqueGiven', 'parcelsGiven', 'campingGiven']) q[f] = !!(qm[f] || qt[f]);
+    q.musee = uni(qm.musee, qt.musee); q.bois = Math.max(qm.bois ?? 0, qt.bois ?? 0); q.pierre = Math.max(qm.pierre ?? 0, qt.pierre ?? 0); out.quest = q;
+    return out;
+  }
   pushShared() { this.net.setShared('shared_' + this.seed, this.shared); }
   onEdit(k, v) {
     if (k === 'shared:shared_' + this.seed) {
-      this.setSharedState(v);
+      // à deux : on fusionne au lieu d'écraser (un don au musée, une quête, un animal apprivoisé ne se perdent plus si on agit en même temps)
+      const merged = this.mergeShared(this.shared, v);
+      this.setSharedState(merged);
+      if (this.started && JSON.stringify(merged) !== JSON.stringify(v)) this.pushShared();
       return;
     }
     if (!k.startsWith('shared:') && ((this.edits[k] = v), this.where === 'home')) {

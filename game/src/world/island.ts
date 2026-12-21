@@ -1029,6 +1029,7 @@ export class Island {
   }
   setObj(id, v) {
     const old = this.objs.get(id);
+    if (old && v && old.k === v.k && old.i === v.i && old.j === v.j && old.r === v.r && old.mesh.parent && old.mesh.visible) return;   // rien n'a changé : on ne recrée pas l'objet (ni sa lumière)
     if (old) {
       this.anims = this.anims.filter((a) => {
         let b = a.o;
