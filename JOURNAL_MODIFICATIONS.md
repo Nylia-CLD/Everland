@@ -10,6 +10,26 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (5 h) — animations des personnages, nage et plongée (tâche « Animer les personnages et la plongée »)
+Fichier principal : `game/src/actors/animPersos.ts` (module séparé, importé par `main.ts` juste après `anim_outils.js`). Il ne remplace rien : il enveloppe
+`Toy.update` / `Toy.setWetsuit` et quelques méthodes du jeu (`dive`, `useSeat`, `standUp`, `toggleSuit`, `setSwim`, `enter`, `exitInterior`, `talkTo`, `frame`, `fadeOccluders`, `ui.next`).
+1. **Fluidité générale (tous les personnages)** : « inertialisation » des poses. Quand une pose change d'un coup (s'asseoir, se lever, entrer dans l'eau,
+   début/fin d'un geste, saut d'angle), l'écart est rattrapé en 0,15–0,5 s sans ralentir les gestes. La vitesse du cycle de marche monte/descend en douceur.
+   Les demi-tours instantanés (habitant qui se tourne vers nous, joueur qui se tourne pour parler) deviennent une rotation lisse (décalage visuel posé juste avant le rendu, retiré à l'image suivante : la logique du jeu ne voit rien).
+2. **Nage** : surplace (bras qui godillent, jambes en pédalage, léger roulis) ↔ crawl quand on avance (bras en moulin, battements, roulis, tête qui respire) ; écume, ronds dans l'eau.
+3. **Plongée** (`dive` réécrit, même résultat : bulles → crevette/oursin/…) : inspiration, canard tête la première, éclaboussure, bulles, remontée, on s'ébroue (1,7 s).
+   Le résultat tombe au rythme de l'animation. L'action `dive` est aussi envoyée à l'autre joueur (ajoutée à la liste des actions relayées dans game.ts, avec `no`).
+4. **Tenue de plongée** : palmes jaunes (visibles seulement dans l'eau) + tuba orange ; pirouette + étincelles quand on la met/enlève ; en sortant de la mer, on s'ébroue (gouttes).
+5. **Dialogues** : la personne qui parle fait des gestes selon son humeur (explique, ravie, amoureuse + cœurs 3D, surprise, triste, fâchée, endormie) ; le joueur écoute, mains dans le dos, et hoche la tête à chaque réplique.
+6. **S'asseoir / s'allonger** : on glisse jusqu'au siège avec un petit saut ; assis : jambes qui se balancent, mains sur les genoux, regard qui se promène ; allongé : respiration puis on s'endort (« Z » 3D).
+7. **Portes** : on avance vers la porte pendant le fondu ; à l'intérieur on regarde autour ; dehors on s'étire.
+8. **Attente** (après 4,5 s immobile) : regarder autour, s'étirer, taper du pied, se balancer, fredonner, bâiller la nuit. Le personnel des bâtiments : regarder, hocher la tête.
+9. **Gestes refaits** : saluer (rebond, 3 coucous), dire non (épaules), sauter (préparation, envol, réception écrasée).
+Autre correction (game.ts) : la combinaison de l'autre joueur était reconstruite à chaque message réseau → seulement quand elle change.
+Vérifié (Chromium sans écran, île TEST, horloge pas à pas à 25 images/s) : GIF nage, plongée, s'asseoir, dialogues, portes, gestes ; build et tsc OK, aucune erreur JS.
+Pas vérifié : à vitesse réelle sur son PC, partie à deux (l'autre joueur), lits (aucun lit dehors sur l'île TEST).
+Interaction avec `anim_outils.js` : mon enveloppe de `Toy.update` passe après la sienne ; un appel technique à dt≈0 (prévision du bout de l'outil) est laissé tel quel.
+
 ## 21/12 (5 h) — report complet HTML → code source
 - Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
   a été reprise depuis le HTML, avec les noms d'origine retrouvés grâce à la carte des sources (sourcemap), puis remise dans le bon fichier .ts.

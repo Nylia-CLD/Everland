@@ -100,3 +100,15 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
+
+## Message du 21/12 (4 h 22 et 4 h 26) — animations des personnages (tâche « Animer les personnages et la plongée »)
+- [x] Animations bien plus belles, très fluides (« smooth »), qui passent parfaitement dans le jeu, sans être longues. (21/12 : module `game/src/actors/animPersos.ts` ; plus aucun saut de pose, voir JOURNAL)
+- [x] Montrer les animations en GIF (pas 4 images fixes). (21/12 : GIF filmés image par image dans le jeu)
+- [x] Parler aux habitants : gestes, réactions selon l'humeur, se tourner l'un vers l'autre en douceur.
+- [x] Plongée et nage : vraie nage (crawl / surplace), plongée tête la première, bulles, éclaboussures, on s'ébroue.
+- [x] Tenue de plongée : palmes et tuba, petite pirouette quand on la met / l'enlève.
+- [x] S'asseoir / s'allonger : on se pose en douceur ; assis on balance les jambes ; allongé on s'endort (Z).
+- [x] Entrer / sortir des bâtiments : on avance vers la porte, on regarde autour en arrivant, on s'étire dehors.
+- [x] Petits gestes quand on attend (regarder autour, s'étirer, taper du pied, bâiller la nuit…), saluer / sauter / dire non refaits.
+- [ ] À confirmer en jouant sur son PC (vitesse réelle, partie à deux : l'autre joueur voit la plongée).
+- [ ] Pistes suivantes : animations des habitants entre eux (ils se parlent, s'assoient sur les bancs), manger un fruit, ouvrir les portes pour de vrai (modèles 3D à porte mobile).
