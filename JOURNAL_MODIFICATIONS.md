@@ -30,6 +30,23 @@ Vérifié (Chromium sans écran, île TEST, horloge pas à pas à 25 images/s) :
 Pas vérifié : à vitesse réelle sur son PC, partie à deux (l'autre joueur), lits (aucun lit dehors sur l'île TEST).
 Interaction avec `anim_outils.js` : mon enveloppe de `Toy.update` passe après la sienne ; un appel technique à dt≈0 (prévision du bout de l'outil) est laissé tel quel.
 
+## 21/12 (6 h) — jeu à deux sur deux ordinateurs (branche claude/project-thread-ye4wx6)
+Pour la créatrice : voir `JOUER_A_DEUX.md`. Fichiers touchés : game/src/core/net.ts (presque réécrit), game/src/game/game.ts, game/src/ui/ui.ts, game/src/main.ts, game/package.json (dépendance `peerjs`).
+- Réseau : `Net.mode` = 'claude' (inchangé, window.claude), 'host', 'guest' ou 'solo'. Hors de Claude : WebRTC via PeerJS, serveur de mise en relation gratuit de PeerJS (0.peerjs.com) ;
+  `?signal=hote:port` pour un autre serveur (tests). Id PeerJS de l'hôte = `petite-ile-a-deux-` + code (5 lettres, `ile-code` dans localStorage).
+- Hôte = autorité : garde l'île (localStorage comme en solo), envoie `welcome` (cfg, état partagé, toutes les modifs) à l'arrivée, relaie présence/emotes/modifs.
+  Messages : hello, welcome, pres, bye, edit {k,v,base}, shared {key,v}, emote, op/opres, warn, closed, reset (`PROTO` = 3).
+- Invitée : tout est rangé sous le préfixe `invite-<code>:` (sa propre île intacte) ; reconnexion auto (numéro de tentative `gen`) et file `outbox` des modifs faites hors ligne.
+  Arrive avec le nom/l'apparence de sa propre sauvegarde (`ownSave`). Choix mémorisés : `ile-heberge`, `ile-rejoindre`, `ile-dernier-code`. URL : `?heberger=1`, `?ami=CODE`.
+- Conflits : `mergeEdit` (net.ts) fusionne `int:*` (meubles) et `ramps` par ajouts/retraits (`listMerge`) au lieu d'écraser ; `furnIndex` retrouve un meuble par son contenu.
+  Coffres : `Game.chestOp` (tranché par l'hôte via `net.op`) ; `chestMove` est async ; chez l'hôte, les coffres reçus dans un état partagé en bloc sont ignorés.
+- `Net.me` gardé dans `ile-moi` (avant : aléatoire à chaque chargement hors de Claude) ; une maison « solo-… » orpheline est rendue à la joueuse au démarrage.
+- `Net.put(k, null)` efface aussi `TEST:k` (la version TEST ne préfixe que getItem/setItem).
+Vérifié (2 navigateurs Chromium, serveur PeerJS local, script `bots/duo/duo.mjs`) : 10/10 — même île, chacune voit l'autre, 2 meubles posés en même temps gardés,
+déplacer + ranger en même temps, retrait simultané d'un coffre (5 objets, 0 doublon), musée simultané, objet posé par l'invitée, reconnexion après rechargement de l'hôte ;
+boutons de l'appli Joueurs (ouvrir, rejoindre par le code, revenir chez soi).
+Pas vérifié : deux vrais PC sur internet (box / réseaux d'entreprise qui bloquent WebRTC : rare), jeu à la main.
+
 ## 21/12 (5 h 45) — corrections de la revue du code (branche claude/project-thread-jpuch8)
 Liste des problèmes : `/mnt/project-files/revue/revue-code-21-12.md` (projet). Fichiers touchés : game/src/game/game.ts, game/src/world/island.ts, game/src/world/interior.ts, game/src/core/net.ts, game/src/main.ts.
 - `Game.bagRoom(ids)` : vérifie la place dans le sac avant de donner (mayorTalk, questMusee, questBoutique, parcelles, filet, pêche). `give` ne dépasse plus 30 par pile.
@@ -194,3 +211,4 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
   Sac plein / plans de Mme Brindille : une seule version, celle de la PR 11 (déjà écrite par-dessus la PR 5 : `slotsNeeded` + `bagRoom`).
 - Après chaque fusion : tsc sans erreur, build, démarrage des 2 HTML sans erreur JS, 5 × Action sans erreur, mêmes bâtiments sur l'île TEST, les 345 objets ont un modèle 3D.
 - PR 1 et 3 fermées (déjà incluses par le report du 21/12).
+- PR 15 (jeu à deux sur deux PC, code de 5 lettres, dépendance peerjs) fusionnée : HTML reconstruits, build OK, test bots/duo/duo.mjs avec serveur de mise en relation local : île, présence, coffre, musée, objet posé, reconnexion après rechargement = OK.

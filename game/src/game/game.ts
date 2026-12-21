@@ -70,7 +70,7 @@ export class Game {
   where: 'home' | 'myst' = 'home'; theme: Theme | null = null; interior: Interior | null = null; interiorBld: Bld | null = null; intNpc: Toy | null = null; outPos = new THREE.Vector3();
   moveAnim: { from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; arc: number } | null = null;
   respawnT = 8; homeCheckT = 0; exiting = false; intNpc2: Toy | null = null;
-  deco = false; carry: { type: 'obj' | 'bld' | 'furn' | 'new'; id: string; k: string; r: number; item?: string } | null = null;
+  deco = false; carry: { type: 'obj' | 'bld' | 'furn' | 'new'; id: string; k: string; r: number; item?: string; orig?: string } | null = null;
 
   constructor(canvas) {
     ((this.canvas = canvas),
@@ -208,6 +208,8 @@ export class Game {
         ((this.peers = peers), this.updatePeers());
       }),
       (this.net.onEmote = (from, d) => this.remoteEmote(from, d)),
+      (this.net.onOp = (op, a) => (op === 'chest' ? this.chestOp(a) : null)),
+      (this.net.onStatus = (t, big) => this.ui?.toast(t, !!big)),
       await this.net.init(),
       window.addEventListener('resize', () => this.resize()),
       this.resize(),
@@ -270,7 +272,11 @@ export class Game {
       // à deux : on fusionne au lieu d'écraser (un don au musée, une quête, un animal apprivoisé ne se perdent plus si on agit en même temps)
       const before = Object.keys(this.shared.museum ?? {}).length;
       const merged = this.mergeShared(this.shared, v);
+      const mode = this.net.mode;
+      // deux ordinateurs : l'île de celle qui héberge fait foi. Les coffres ne changent que par ses soins (chestOp), jamais par un envoi en bloc.
+      if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; this.setSharedState(merged); this.pushShared(); return; }
       this.setSharedState(merged);
+      if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); return; }
       if (this.started && JSON.stringify(merged) !== JSON.stringify(v)) this.pushShared();
       if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); // musée : dons visibles tout de suite
       return;
@@ -398,6 +404,15 @@ export class Game {
     p = this.island.standNear(p.x, p.z); this.pos.copy(p); this.player.root.position.copy(p); this.facing = Math.PI;
     this.player.setTool(this.toolKey()); this.started = true; this.persist(); this.ui.refresh();
     this.player.setMood('happy', 1.5); this.player.act('wave');
+    this.net.myName = save.name;
+    // hors de Claude, l'identifiant du joueur changeait à chaque chargement : on rend sa maison à la joueuse (une seule maison « solo » sans propriétaire actuel)
+    if (this.net.mode === 'solo' || this.net.mode === 'host') {
+      const mine = this.island.buildings.some((b) => b.kind === 'house' && b.owner === this.net.me);
+      const olds = this.island.buildings.filter((b) => b.kind === 'house' && !b.villager && String(b.owner ?? '').startsWith('solo-'));
+      if (!mine && olds.length === 1 && this.edits['bld:' + olds[0].id]) this.net.edit('bld:' + olds[0].id, { ...this.edits['bld:' + olds[0].id], owner: this.net.me, ownerName: save.name });
+    }
+    if (this.net.joinError) { const t = this.net.joinError; this.net.joinError = ''; setTimeout(() => this.ui.toast(t, true), 2500); }
+    else if (this.net.mode === 'guest') setTimeout(() => this.ui.toast(`Tu es sur l'île de ${this.net.hostName || 'ton amie'} ! Pour rentrer chez toi : téléphone, appli Joueurs.`, true), 2500);
     const myHouse = this.island.buildings.find((b) => b.owner === this.net.me);
     { const sh: any = this.shared; sh.names = sh.names ?? {}; if (sh.names[this.net.me] !== save.name) { sh.names[this.net.me] = save.name; this.pushShared(); } }
     if (!(save as any).gotBench) { (save as any).gotBench = true; setTimeout(() => { if (this.give('o_etabli') && this.give('o_coffre')) { this.persist(); this.ui.toast('🎁 Cadeau de bienvenue : un établi et un coffre ! Pose-les depuis ton sac.', true); } }, 6000); }
@@ -1218,11 +1233,35 @@ export class Game {
     this.sfx.play('fanfare'); this.player.act('raise'); this.ui.toast(`Tu as fabriqué : ${itemDef(r.out).name}${(r.n ?? 1) > 1 ? ' ×' + r.n : ''} ✨`); this.persist(); this.ui.refresh(); return true;
   }
   chestItems(key: string): { id: string; n: number }[] { const sh: any = this.shared; sh.chests = sh.chests ?? {}; return sh.chests[key] ?? (sh.chests[key] = []); }
-  chestMove(key: string, fromBag: boolean, id: string, all: boolean) {
-    const items = this.chestItems(key);
-    if (fromBag) { const n = all ? this.count(id) : 1; if (!n) return; if (items.length >= 40 && !items.find((x) => x.id === id)) return this.ui.toast('Le coffre est plein.'); this.take(id, n); const e = items.find((x) => x.id === id); if (e) e.n += n; else items.push({ id, n }); }
-    else { const e = items.find((x) => x.id === id); if (!e) return; const n = all ? e.n : 1; if (!this.give(id, n)) return this.ui.toast('Ton sac est plein !'); e.n -= n; if (e.n <= 0) items.splice(items.indexOf(e), 1); }
-    this.sfx.play('pop'); this.persist(); this.pushShared(); this.ui.refresh();
+  /** coffre : dépôt (n > 0) ou retrait (n < 0). Tranché par l'île (chez celle qui héberge quand on joue à deux) :
+   *  renvoie combien d'objets ont vraiment été déposés ou retirés, pour qu'aucun objet ne soit perdu ni dupliqué. */
+  chestOp(a: any): number {
+    const key = String(a?.key ?? ''), id = String(a?.id ?? ''), n = Math.trunc(+a?.n || 0); if (!key || !id || !n) return 0;
+    const items = this.chestItems(key); const e = items.find((x) => x.id === id);
+    if (n > 0) { if (!e && items.length >= 40) return 0; if (e) e.n += n; else items.push({ id, n }); }
+    else { if (!e) return 0; const got = Math.min(e.n, -n); e.n -= got; if (e.n <= 0) items.splice(items.indexOf(e), 1); this.pushShared(); return got; }
+    this.pushShared(); return n;
+  }
+  chestBusy = false;
+  async chestMove(key: string, fromBag: boolean, id: string, all: boolean) {
+    if (this.chestBusy) return; this.chestBusy = true;
+    try {
+      const items = this.chestItems(key);
+      if (fromBag) {
+        const n = all ? this.count(id) : 1; if (!n) return; if (items.length >= 40 && !items.find((x) => x.id === id)) return this.ui.toast('Le coffre est plein.');
+        this.take(id, n); this.persist();
+        const ok = +(await this.net.op('chest', { key, id, n })) || 0;
+        if (ok < n) { this.give(id, n - ok); this.ui.toast(this.net.mode === 'guest' && !this.net.online ? 'Pas de connexion avec ton amie : l\'objet reste dans ton sac.' : 'Le coffre est plein.'); }
+      } else {
+        const e = items.find((x) => x.id === id); if (!e) return; const want = all ? e.n : 1;
+        const d = itemDef(id); const stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
+        if (this.save.inv.length >= this.save.bag && !(stack && this.save.inv.some((s) => s.id === id && s.n + want <= 30))) return this.ui.toast('Ton sac est plein !');
+        const got = +(await this.net.op('chest', { key, id, n: -want })) || 0;
+        if (!got) { if (this.net.mode === 'guest') this.ui.toast(this.net.online ? 'Cet objet vient d\'être pris par quelqu\'un d\'autre.' : 'Pas de connexion avec ton amie.'); return; }
+        if (!this.give(id, got)) await this.net.op('chest', { key, id, n: got });   // sac plein entre-temps : on le remet dans le coffre
+      }
+      this.sfx.play('pop'); this.persist(); this.ui.refresh();
+    } finally { this.chestBusy = false; if (this.ui.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); }
   }
   count(id: string) { return this.save.inv.filter((s) => s.id === id).reduce((a, s) => a + s.n, 0); }
   /** le personnage brandit sa trouvaille au-dessus de sa tête, puis la range dans sa poche */
@@ -1791,17 +1830,17 @@ export class Game {
           [
             'Tourner',
             () => {
-              const l = [...s];
-              ((l[best] = { ...m, r: (m.r + Math.PI / 2) % (Math.PI * 2) }), this.net.edit('int:' + b.id, l));
+              const l = [...(this.edits['int:' + b.id] ?? [])]; const at = this.furnIndex(l, { orig: JSON.stringify(m) });
+              if (at < 0) return this.ui.toast('Ce meuble a déjà été déplacé par quelqu\'un d\'autre.');
+              ((l[at] = { ...m, r: (m.r + Math.PI / 2) % (Math.PI * 2) }), this.net.edit('int:' + b.id, l));
             },
           ],
           [
             'Ranger dans le sac',
             () => {
-              if (this.give(m.id)) {
-                const l = s.filter((_, n) => n !== best);
-                this.net.edit('int:' + b.id, l);
-              }
+              const l = [...(this.edits['int:' + b.id] ?? [])]; const at = this.furnIndex(l, { orig: JSON.stringify(m) });
+              if (at < 0) return this.ui.toast('Ce meuble a déjà été déplacé par quelqu\'un d\'autre.');
+              if (this.give(m.id)) { l.splice(at, 1); this.net.edit('int:' + b.id, l); }
             },
           ],
           ['Laisser', () => {}],
@@ -3012,7 +3051,7 @@ export class Game {
       )
         return null;
       const mesh = this.interior.furnGroup.children.find((c) => c.userData.furn === list[best]) ?? this.interior.furnGroup.children[best];
-      return { type: 'furn', id: String(best), k: list[best].id, r: (Math.round(list[best].r / (Math.PI / 4)) / 2) % 4, mesh: mesh };
+      return { type: 'furn', id: String(best), orig: JSON.stringify(list[best]), k: list[best].id, r: (Math.round(list[best].r / (Math.PI / 4)) / 2) % 4, mesh: mesh };
     }
     const c = this.frontCell(1);
     if (inside(c.i, c.j)) {
@@ -3040,7 +3079,7 @@ export class Game {
       const b = this.interiorBld!; const I = this.interior; const f = this.front(1.1).sub(INT_ORIGIN); const x = this.cellSnap(f.x, I.w), z = this.cellSnap(f.z, I.d);
       if (Math.abs(x) > I.w / 2 - 0.5 || z < -I.d / 2 + 0.4 || z > I.d / 2 - 1.0) return this.ui.toast('Pas de place ici.');
       const list: any[] = [...(this.edits['int:' + b.id] ?? [])]; const it = { id: C.k, x, z, r: C.r * Math.PI / 2 };
-      if (C.type === 'furn') list[+C.id] = it; else { list.push(it); if (C.item) this.take(C.item, 1); }
+      if (C.type === 'furn') { const at = this.furnIndex(list, C); if (at >= 0) list[at] = it; else list.push(it); } else { list.push(it); if (C.item) this.take(C.item, 1); }
       this.net.edit('int:' + b.id, list); this.carry = null; this.hidden = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; } this.sfx.play('pop'); this.ui.setHint(''); return;
     }
     if (C.type === 'bld') { const [w, h] = BSIZE[C.k]; const c = this.frontCell(h / 2 + 1.8); const i0 = c.i - Math.floor(w / 2), j0 = c.j - Math.floor(h / 2); const why = this.island.canBuild(i0, j0, w, h, C.id); if (why) { this.ui.toast(why); this.sfx.play('clink'); return; } const old = this.edits['bld:' + C.id] ?? { kind: C.k }; this.hidden = null; this.net.edit('bld:' + C.id, { ...old, kind: C.k, i: i0, j: j0 }); }
@@ -3048,10 +3087,12 @@ export class Game {
     this.carry = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.sfx.play('pop'); this.ui.setHint(C.type === 'new' ? '' : 'Mode aménagement · Espace : prendre un objet · M : terminer');
     if (C.type === 'new') this.deco = false;
   }
+  /** position actuelle du meuble porté dans la liste : retrouvé par son contenu, car à deux la liste a pu changer entre-temps */
+  furnIndex(list: any[], C: any) { if (C.orig) { const i = list.findIndex((m) => JSON.stringify(m) === C.orig); if (i >= 0) return i; return -1; } return +C.id < list.length ? +C.id : -1; }
   decoStow() {
     const C = this.carry!; if (C.type === 'new') { this.carry = null; this.deco = false; this.ui.setHint(''); return; }
     if (C.type === 'bld') { const b = this.island.buildings.find((x) => x.id === C.id); if (b?.villager) return this.ui.toast('La maison d\'un habitant ne se range pas : déplace-la plutôt.'); const plan = C.k === 'house' ? 'plan_maison' : 'plan_' + C.k; if (!this.give(plan)) return; this.net.edit('bld:' + C.id, null); }
-    else if (C.type === 'furn') { const b = this.interiorBld!; const list: any[] = [...(this.edits['int:' + b.id] ?? [])]; if (!this.give(C.k)) return; list.splice(+C.id, 1); this.net.edit('int:' + b.id, list); }
+    else if (C.type === 'furn') { const b = this.interiorBld!; const list: any[] = [...(this.edits['int:' + b.id] ?? [])]; const at = this.furnIndex(list, C); if (at < 0) { this.carry = null; this.hidden = null; return this.ui.toast('Ce meuble a déjà été déplacé par quelqu\'un d\'autre.'); } if (!this.give(C.k)) return; list.splice(at, 1); this.net.edit('int:' + b.id, list); }
     else { if (!this.give(C.k)) return; this.net.edit('obj:' + C.id, null); }
     this.hidden = null; this.carry = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.ui.toast('Rangé dans le sac 🎒'); this.sfx.play('pop');
   }

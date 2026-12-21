@@ -53,7 +53,7 @@ Légende : [ ] à faire · [x] fait et vérifié en capture
 Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement planches), envoyer planches + 2 HTML.
 
 ## Priorité du 19/12 — vivre à deux sur la même île
-- [ ] Coop privée sur deux PC avec les mêmes droits. Chacun garde sa caméra, ses déplacements et ses activités. Entrer dans un bâtiment ou ouvrir un menu laisse l’autre jouer librement.
+- [x] (21/12, à essayer pour de vrai sur deux PC) Coop privée sur deux PC avec les mêmes droits. Chacun garde sa caméra, ses déplacements et ses activités. Entrer dans un bâtiment ou ouvrir un menu laisse l’autre jouer librement.
 - [ ] Vérifier à deux la construction simultanée, les récoltes concurrentes et la reconnexion. Le HTML actuel utilise window.claude pour le réseau. Tester hors de cet environnement avant de valider.
 - [ ] Visuels originaux inspirés des jeux de vie insulaire. Comparer la place actuelle à une vue plus proche et moins plongeante, de jour et de nuit. Garder les arbres validés, les matériaux médiévaux et les personnages du projet.
 
@@ -148,8 +148,8 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Plus de fausse pente bloquante quand aucune falaise n'est visible
 - [x] Caché derrière un bâtiment ou un arbre : silhouette crème du personnage visible à travers (le décor ne devient pas transparent) — attendre son avis
 - [ ] Ponts, rampes, échelles calés sur la grille → tâche construction (PR 1)
-- [ ] Jeu à deux hors de Claude (le réseau passe par window.claude) : choisir un vrai serveur
-- [ ] Coffres et meubles d'une maison modifiés en même temps à deux : encore « le dernier gagne »
+- [x] Jeu à deux hors de Claude : connexion directe entre les deux ordinateurs avec un code (téléphone, appli Joueurs) — branche claude/project-thread-ye4wx6, voir JOUER_A_DEUX.md
+- [x] Coffres et meubles d'une maison modifiés en même temps à deux : plus de perte ni de doublon (testé à deux navigateurs)
 - [ ] Échelles posées non gardées ; pont impossible à retirer ; ménage du code mort ; poids du dépôt (HTML de 36 Mo à chaque version)
 ## 21/12 (absence d'1 h) — modèles 3D ratés
 - [x] Récoltes du potager refaites en vraie 3D, d'après le vrai légume dans un style cosy : fraise, melon, pastèque, aubergine, poivron, radis, betterave, courgette, blé, myrtille, carotte, navet, chou, canne à sucre (chou et canne étaient un cube bleu). Planche planches/Recoltes-avant-apres.jpg — attendre son avis
@@ -188,3 +188,14 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Voyages : partir en étant assis·e / en nageant / en déco laissait l'état en cours → remis à zéro au départ
 - [x] Sortie d'un bâtiment : si devant la porte il n'y a pas de sol, on ressort à l'endroit sûr le plus proche (bot coincé dans l'eau sur l'île « bambou »)
 - [ ] Aéroport, plus tard : horloge murale = pendule de table collée au mur (pied visible), à remplacer par une vraie horloge murale
+
+## 21/12 (6 h) — jouer à deux sur deux ordinateurs (fil « Rendre le jeu jouable à deux »)
+- [x] Connexion directe entre les deux PC avec un code d'île, sans serveur à gérer (téléphone → Joueurs → « Ouvrir mon île » / « Rejoindre »)
+- [x] L'île vit chez celle qui l'ouvre ; l'invitée garde à part ce qu'elle gagne chez l'amie, sa propre île n'est pas touchée
+- [x] Coffres : dépôt et retrait tranchés par l'île de l'hôte (aucun objet perdu ni dupliqué)
+- [x] Meubles d'une maison et rampes : on envoie ce qui a changé, pas toute la liste (deux joueuses qui bougent un meuble en même temps ne s'effacent plus)
+- [x] Reconnexion automatique si la connexion coupe ; ce qui est fait pendant la coupure est renvoyé
+- [x] Hors de Claude, l'identifiant de la joueuse ne change plus à chaque chargement (avant, sa maison n'était plus « à elle » après rechargement)
+- [ ] À essayer pour de vrai sur deux PC avec internet (testé seulement avec deux navigateurs sur la même machine)
+- [ ] La partie jouée dans Claude ne se retrouve pas dans le fichier ouvert hors de Claude (stockage différent) : ajouter un export / import de sauvegarde si elle le veut
+- [ ] Plus tard (mis de côté) : proposition « île vivante / métiers » (conception/proposition_ile_vivante_multijoueur.md du projet)
