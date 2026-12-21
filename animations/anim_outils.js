@@ -30,7 +30,7 @@
    ===================================================================== */
 (function () {
   'use strict';
-  var VERSION = 'anim-outils 1';
+  var VERSION = 'anim-outils 2';
   if (window.__animOutils) return;
   window.__animOutils = VERSION;
 
@@ -158,6 +158,7 @@
     function splash(at, n) {
       burst(at, n, { geo: GEO.lump, mat: mat(0xbfe6ff, { roughness: 0.1, flatShading: false }), size: function () { return rnd(0.025, 0.05); }, up0: 2.2, up1: 3.8, sp0: 0.3, sp1: 1.2, life: 0.7, bounce: 0, floor: at.y - 0.4 });
     }
+    var SPARK = mat(0xfff1b0, { emissive: 0xffc040, emissiveIntensity: 1.2 });
     var DIRT = [mat(0x6b4a2e), mat(0x5a3d25), mat(0x8a6040)], STONE = [mat(0x9a9a96), mat(0x7d7c78), mat(0xb4b1a8)], WOOD = [mat(0xc89a62), mat(0xa87a46), mat(0xe0c08a)];
     var LEAF = [mat(0x5f9a3c, { side: 2 }), mat(0x77b04a, { side: 2 }), mat(0x4c8434, { side: 2 })], LEAF_AUT = [mat(0xd98a2b, { side: 2 }), mat(0xc0582a, { side: 2 }), mat(0xe6b640, { side: 2 })];
     function leaves(tree, n, toward) {
@@ -231,7 +232,7 @@
       if (t <= keys[0][0]) return keys[0][1];
       for (var i = 0; i < keys.length - 1; i++) {
         var A = keys[i], B = keys[i + 1]; if (t > B[0]) continue;
-        var e = ease((t - A[0]) / (B[0] - A[0])), o = {};
+        var x = clamp((t - A[0]) / (B[0] - A[0])), e = B[2] === 'in' ? x * x * x : B[2] === 'out' ? 1 - (1 - x) * (1 - x) * (1 - x) : ease(x), o = {};   // 'in' : le coup accélère jusqu'au choc ; 'out' : part vite et se pose
         for (var k in A[1]) o[k] = A[1][k] + ((B[1][k] != null ? B[1][k] : A[1][k]) - A[1][k]) * e;
         for (var k2 in B[1]) if (o[k2] == null) o[k2] = B[1][k2] * e;
         return o;
@@ -257,7 +258,7 @@
       dig: { dur: 1.1, grip: 0.4, keys: [
         [0, R({})],
         [0.22, R({ aR: -1.2, aL: -0.9, aLz: -0.2, tool: -0.2, bx: -0.1, by: 0.15, hx: -0.1 })],
-        [0.36, R({ aR: -0.35, aL: -0.3, tool: 0.5, bx: 0.35, bpy: -0.05, lR: -0.55, hx: 0.2 })],
+        [0.36, R({ aR: -0.35, aL: -0.3, tool: 0.5, bx: 0.35, bpy: -0.05, lR: -0.55, hx: 0.2 }), 'in'],
         [0.46, R({ aR: -0.3, aL: -0.28, tool: 0.56, bx: 0.38, bpy: -0.06, lR: -0.15, hx: 0.2 })],
         [0.64, R({ aR: -0.55, aL: -0.5, tool: 0.28, bx: 0.12, by: 0.1, hx: 0.05 })],
         [0.8, R({ aR: -0.85, aL: -0.7, tool: 0.5, bx: 0.08, by: 0.7, hx: 0 })],
@@ -265,8 +266,10 @@
       // HACHE : grand élan au-dessus de l'épaule, coup sec, petit rebond à l'impact
       chop: { dur: 0.95, grip: 0.18, keys: [
         [0, R({})],
-        [0.3, R({ aR: -2.75, aL: -2.2, aRz: 0.25, aLz: -0.1, tool: -1.45, bx: -0.18, by: 0.45, hx: -0.15 })],
-        [0.4, R({ aR: -1.25, aL: -1.0, aRz: 0.05, tool: 0.55, bx: 0.3, by: -0.1, bpy: -0.03, hx: 0.1 })],
+        [0.08, R({ aR: -0.5, aL: -0.35, tool: 0.1, bx: 0.06, by: -0.12, bpy: -0.02 })],   // anticipation : on se tasse un peu
+        [0.3, R({ aR: -2.85, aL: -2.3, aRz: 0.3, aLz: -0.1, tool: -0.6, bx: -0.22, by: 0.7, bpy: 0.02, hx: -0.18 }), 'out'],
+        [0.34, R({ aR: -2.8, aL: -2.25, aRz: 0.28, aLz: -0.1, tool: -0.55, bx: -0.2, by: 0.66, bpy: 0.02, hx: -0.15 })],   // suspendu en haut
+        [0.4, R({ aR: -1.25, aL: -1.0, aRz: 0.05, tool: 0.55, bx: 0.3, by: -0.12, bpy: -0.04, hx: 0.1 }), 'in'],
         [0.47, R({ aR: -1.4, aL: -1.1, tool: 0.35, bx: 0.2, by: -0.05, hx: 0.05 })],
         [0.62, R({ aR: -1.3, aL: -1.0, tool: 0.35, bx: 0.15, by: -0.03 })],
         [0.95, R({})]] },
@@ -279,22 +282,22 @@
       swing: { dur: 0.8, grip: 0.22, keys: [
         [0, R({})],
         [0.22, R({ aR: -1.9, aL: -1.4, aRz: 0.65, aLz: 0.1, tool: -0.35, bx: -0.08, by: 0.65, hx: -0.1 })],
-        [0.36, R({ aR: -1.35, aL: -1.1, aRz: 0.05, aLz: 0.2, tool: 0.25, bx: 0.18, by: -0.25 })],
+        [0.36, R({ aR: -1.35, aL: -1.1, aRz: 0.05, aLz: 0.2, tool: 0.25, bx: 0.18, by: -0.25 }), 'in'],
         [0.48, R({ aR: -1.15, aL: -0.9, aRz: -0.35, aLz: 0.3, tool: 0.55, bx: 0.3, by: -0.7, bpy: -0.03 })],
         [0.6, R({ aR: -1.05, aL: -0.8, aRz: -0.3, tool: 0.5, bx: 0.25, by: -0.6 })],
         [0.8, R({})]] },
       // ARROSOIR : bras tendu, on incline doucement, on balaie un peu les fleurs
-      water: { dur: 1.35, wave: 1, keys: [
+      water: { dur: 1.55, wave: 1, keys: [
         [0, R({})],
-        [0.25, R({ aR: -1.15, aL: -0.4, tool: 0.3, bx: 0.04 })],
-        [0.45, R({ aR: -1.05, aL: -0.4, tool: 1.45, bx: 0.1, hx: 0.2 })],
-        [1.05, R({ aR: -1.05, aL: -0.4, tool: 1.45, bx: 0.1, hx: 0.2 })],
-        [1.35, R({})]] },
+        [0.25, R({ aR: -1.45, aL: -0.4, tool: 0.35, bx: -0.02 }), 'out'],   // on soulève l'arrosoir devant soi
+        [0.45, R({ aR: -1.35, aL: -0.4, tool: 1.2, bx: 0.06, hx: 0.25 })],    // puis on le penche : le bec reste au-dessus du sol
+        [1.25, R({ aR: -1.3, aL: -0.4, tool: 1.25, bx: 0.06, hx: 0.25 })],
+        [1.55, R({})]] },
       // CANNE : on arme au-dessus de l'épaule, coup de fouet vers l'avant, on garde la canne tendue
       cast: { dur: 0.7, grip: 0.12, keys: [
         [0, R({})],
         [0.28, R({ aR: -2.8, aL: -2.4, aRz: 0.15, tool: -0.7, bx: -0.2, by: 0.25, hx: -0.15 })],
-        [0.4, R({ aR: -1.0, aL: -0.9, aRz: 0.05, tool: 0.25, bx: 0.18, by: -0.08 })],
+        [0.4, R({ aR: -1.0, aL: -0.9, aRz: 0.05, tool: 0.25, bx: 0.18, by: -0.08 }), 'in'],
         [0.52, R({ aR: -0.75, aL: -0.65, tool: 0.05, bx: 0.1 })],
         [0.7, R({ aR: -0.8, aL: -0.6, tool: 0, bx: 0.04 })]] },
       // ÉCHELLE : on la pousse vers le haut contre la falaise
@@ -357,7 +360,7 @@
     PROTO.update = function (dt) {
       origUpdate.call(this, dt);
       var S = this.__ao; if (!S) return;
-      S.t += dt;
+      if (S.hold > 0) S.hold -= dt; else S.t += dt;   // petit arrêt au moment du choc (hitStop)
       try {
         if (S.name === 'aim') { if (this !== g.player || !g.aim) { this.__ao = null; return; } aimPose(this, S.t, g.aim.pitch); return; }
         if (S.name === 'climbL') { climbPose(this, S.t, S.w == null ? 1 : S.w); return; }
@@ -368,7 +371,7 @@
         if (S.t >= P.dur) { this.__ao = null; this.toolSlot.rotation.x = this.toolRest; this.toolSlot.rotation.z = (this.tool || '').indexOf('can') === 0 ? 0 : -0.22; return; }
         var w = Math.min(seg(S.t, 0, 0.09), 1 - seg(S.t, P.dur - 0.16, P.dur));   // fondu d'entrée et de sortie : aucun à-coup
         var pose = kf(P.keys, S.t);
-        if (P.wave && S.t > 0.45 && S.t < 1.05) { pose = Object.assign({}, pose); pose.by = Math.sin((S.t - 0.45) * 7) * 0.22; pose.toolZ = Math.sin((S.t - 0.45) * 7) * 0.1; }
+        if (P.wave && S.t > 0.45 && S.t < 1.25) { var wk = Math.sin((S.t - 0.45) / 0.8 * Math.PI); pose = Object.assign({}, pose); pose.by = Math.sin((S.t - 0.45) * 7) * 0.22 * wk; pose.toolZ = Math.sin((S.t - 0.45) * 7) * 0.1 * wk; }
         applyPose(this, pose, w);
         if (P.grip) gripLeft(this, P.grip, w);
       } catch (e) { this.__ao = null; console.error('[anim-outils]', e); }
@@ -377,6 +380,65 @@
     var GP = Object.getPrototypeOf(g), IP = Object.getPrototypeOf(g.island);
     function setBusy(ms) { g.busy = true; clearTimeout(g.__aoBusy); g.__aoBusy = setTimeout(function () { g.busy = false; }, ms); }
     function sfx(n) { try { g.sfx.play(n); } catch (e) { } }
+
+    // ------------------------------------------------------------------
+    // « JUS » : petit arrêt au moment du choc, caméra qui tremble, sons riches
+    // ------------------------------------------------------------------
+    function hitStop(toy, s) { var S = toy && toy.__ao; if (S) S.hold = Math.max(S.hold || 0, s); }
+    var shakeA = 0, shakeT = 0, shakeOff = null;
+    function camShake(a) { if (a > shakeA * Math.exp(-shakeT * 9)) { shakeA = a; shakeT = 0; } }
+    var origCam = GP.updateCamera;
+    GP.updateCamera = function (dt) {
+      var c = this.camera;
+      if (shakeOff && c) { c.position.sub(shakeOff); shakeOff = null; }   // on enlève l'écart d'avant : la caméra ne dérive jamais
+      var r = origCam.apply(this, arguments);
+      if (shakeA > 0 && c && !this.aim) {
+        shakeT += dt || 0.016; var k = shakeA * Math.exp(-shakeT * 9);
+        if (shakeT > 0.6) shakeA = 0;
+        else { shakeOff = new V3(Math.sin(shakeT * 61) * k, Math.sin(shakeT * 47 + 1) * k * 0.7, Math.cos(shakeT * 53) * k); c.position.add(shakeOff); }
+      }
+      return r;
+    };
+    // les bruitages d'origine joués trop tôt (au début du geste) sont remplacés par des sons calés sur le choc
+    var muteUntil = {};
+    function muteSfx(names, ms) { var t = performance.now() + ms; names.forEach(function (n) { muteUntil[n] = t; }); }
+    try {
+      var SP = Object.getPrototypeOf(g.sfx), origPlay = SP.play;
+      SP.play = function (n) { if (muteUntil[n] && performance.now() < muteUntil[n]) return; return origPlay.apply(this, arguments); };
+    } catch (e) { }
+    var SND = (function () {
+      function C() { var s = g.sfx; if (!s || !s.on) return null; var c = s.ensure && s.ensure(); return c && s.master ? c : null; }
+      function env(gn, t, a, v, d) { gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(v, t + a); gn.gain.exponentialRampToValueAtTime(0.0005, t + d); }
+      function osc(type, f, f2, d, v, delay) {
+        var c = C(); if (!c) return; var t = c.currentTime + (delay || 0), o = c.createOscillator(), gn = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+        env(gn, t, 0.004, v, d); o.connect(gn).connect(g.sfx.master); o.start(t); o.stop(t + d + 0.05);
+      }
+      var nb = null;
+      function nz(type, f, f2, q, d, v, delay, a) {
+        var c = C(); if (!c) return; var t = c.currentTime + (delay || 0);
+        if (!nb) { nb = c.createBuffer(1, c.sampleRate * 1.5, c.sampleRate); var A = nb.getChannelData(0); for (var i = 0; i < A.length; i++) A[i] = Math.random() * 2 - 1; }
+        var s = c.createBufferSource(); s.buffer = nb; var fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q || 1;
+        fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d);
+        var gn = c.createGain(); env(gn, t, a || 0.003, v, d); s.connect(fl).connect(gn).connect(g.sfx.master); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.05);
+      }
+      return {
+        thock: function () { var p = rnd(0.92, 1.08); osc('sine', 190 * p, 95 * p, 0.18, 0.45); osc('triangle', 420 * p, 260 * p, 0.06, 0.18); nz('bandpass', 1800, 600, 1.2, 0.07, 0.35); nz('lowpass', 500, 200, 0.7, 0.12, 0.25, 0.01); },
+        crunch: function () { nz('lowpass', 900, 250, 0.8, 0.22, 0.5); for (var k = 0; k < 5; k++) nz('bandpass', rnd(1500, 3500), null, 3, 0.03, 0.12, 0.02 + k * rnd(0.015, 0.03)); osc('sine', 110, 60, 0.12, 0.25); },
+        clank: function () { var p = rnd(0.95, 1.05); osc('triangle', 1250 * p, 1150 * p, 0.25, 0.18); osc('sine', 1870 * p, null, 0.18, 0.12); osc('sine', 2760 * p, null, 0.1, 0.07); nz('highpass', 3000, null, 0.7, 0.05, 0.25); osc('sine', 160, 80, 0.1, 0.25); },
+        swish: function (v, d) { nz('bandpass', 500, 3000, 1.4, d || 0.22, v || 0.22, 0, 0.08); },
+        twang: function () { osc('sawtooth', 220, 110, 0.25, 0.07); osc('sine', 440, 200, 0.18, 0.12); nz('highpass', 2500, null, 1, 0.04, 0.2); },
+        stretch: function () { osc('sawtooth', 80, 130, 0.45, 0.03); nz('bandpass', 900, 1400, 4, 0.45, 0.04); },
+        pour: function (d) { nz('bandpass', 2600, 1800, 0.8, d, 0.12, 0, 0.15); for (var k = 0; k < 8; k++) osc('sine', rnd(700, 1300), rnd(1500, 2300), 0.05, 0.035, 0.15 + k * d / 9); },
+        plop: function (i) { var f = 520 * Math.pow(1.122, (i || 0) % 8); osc('sine', f, f * 1.8, 0.09, 0.2); osc('triangle', f * 2, null, 0.05, 0.05, 0.03); },
+        thud: function () { osc('sine', 90, 40, 0.45, 0.6); nz('lowpass', 400, 120, 0.7, 0.5, 0.4); },
+        creak: function () { osc('sawtooth', 72, 52, 0.8, 0.05); nz('bandpass', 700, 450, 6, 0.8, 0.07); },
+        splash: function () { nz('bandpass', 1200, 400, 0.8, 0.5, 0.4); for (var k = 0; k < 6; k++) osc('sine', rnd(500, 900), rnd(1200, 2000), 0.06, 0.05, 0.05 + k * 0.05); },
+        knock: function () { osc('triangle', 300, 180, 0.08, 0.25); nz('bandpass', 1200, null, 2, 0.04, 0.2); },
+        rustle: function () { nz('highpass', 2500, 4000, 0.6, 0.35, 0.1, 0, 0.05); }
+      };
+    })();
+    function snd(n, a, b) { try { SND[n](a, b); } catch (e) { } }
 
     // ------------------------------------------------------------------
     // PELLE — le trou se creuse en deux pelletées
@@ -388,6 +450,7 @@
       var fc = this.frontCell(1), rock = this.nearest(['rock'], 1.5), at = null;
       try { at = this.island.at(fc.i, fc.j).clone(); } catch (e) { }
       var key = 'hole:' + fc.i + ',' + fc.j; holeAnim[key] = performance.now();
+      if (!rock) muteSfx(['dig'], 900);
       var r = origDig.apply(this, arguments);
       if (rock) return r;   // le rocher a ses propres effets (hitRock)
       setBusy(1050);
@@ -403,13 +466,13 @@
         } catch (e) { }
         var me = this, blade = function () { return me.player ? toolWorld(me.player, (toolInfo(me.player) || {}).tip || new V3()) : at; };
         at.y = hAt(at.x, at.z) + 0.02;
-        setTimeout(function () { burst(at, 7, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.035, 0.06); }, up0: 1.2, up1: 2.4, sp0: 0.3, sp1: 1.0 }); puff(at, 3, 0xb89a74, 0.1); sfx('dig'); }, 360);
+        setTimeout(function () { burst(at, 7, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.035, 0.06); }, up0: 1.2, up1: 2.4, sp0: 0.3, sp1: 1.0 }); puff(at, 3, 0xb89a74, 0.1); snd('crunch'); hitStop(me.player, 0.05); camShake(0.025); }, 360);
         // motte sur la lame pendant le levier, puis lancée sur le tas
         var clod = null;
         setTimeout(function () { clod = mesh(GEO.lump, DIRT[0]); clod.scale.setScalar(0.07); g.scene.add(clod); }, 470);
         tween(0.85, function (e, t) { if (clod && clod.parent) { clod.position.copy(blade()); clod.position.y += 0.05; } }, null);
         setTimeout(function () {
-          if (!clod) return; g.scene.remove(clod);
+          if (!clod) return; g.scene.remove(clod); snd('swish', 0.12, 0.18);
           var f = me.dir(), side = new V3(f.z, 0, -f.x), v = side.multiplyScalar(1.4).add(f.clone().multiplyScalar(0.3)); v.y = 2.4;
           spawn({ geo: GEO.lump, mat: DIRT[1], pos: blade(), vel: v, size: 0.08, life: 0.9, bounce: 0.15 });
           for (var k = 0; k < 4; k++) spawn({ geo: GEO.lump, mat: DIRT[k % 3], pos: blade(), vel: v.clone().add(new V3(rnd(-0.4, 0.4), rnd(-0.3, 0.5), rnd(-0.4, 0.4))), size: rnd(0.03, 0.05), life: 0.9 });
@@ -475,9 +538,9 @@
       g.scene.add(c);
       var away = new V3(src.position.x - from.x, 0, src.position.z - from.z); if (away.lengthSq() < 1e-6) away.set(0, 0, 1); away.normalize();
       var axis = new V3(away.z, 0, -away.x), q0 = c.quaternion.clone(), q = new Quat(), s0 = c.scale.clone(), base = c.position.clone();
-      sfx('rustle');
+      snd('creak'); setTimeout(function () { snd('rustle'); }, 600);
       tween(1.25, function (e) { var a = 1.5 * e * e * (1 + 0.04 * Math.sin(e * 3)); q.setFromAxisAngle(axis, a); c.quaternion.copy(q).multiply(q0); }, function () {
-        sfx('chop');
+        snd('thud'); camShake(0.12);
         var land = base.clone().addScaledVector(away, 1.6); land.y = hAt(land.x, land.z) + 0.05;
         puff(land, 6, 0xc9b48e, 0.2); leaves(tree, 10, away);
         // petit rebond, puis l'arbre couché disparaît doucement dans un nuage
@@ -493,10 +556,10 @@
       var me = this;
       var rk = this.nearest(['rock'], 1.5); if (rk) { this.player.act('chop'); return this.hitRock(rk); }
       var tree = this.nearest(['tree'], 1.4); this.player.act('chop'); setBusy(700);
-      if (!tree) { setTimeout(function () { sfx('whoosh'); }, 280); return; }
-      setTimeout(function () { sfx('whoosh'); }, 250);
+      if (!tree) { setTimeout(function () { snd('swish', 0.25); }, 300); return; }
+      setTimeout(function () { snd('swish', 0.2, 0.12); }, 320);
       setTimeout(function () {
-        sfx('chop');
+        snd('thock'); hitStop(me.player, 0.07); camShake(0.045);
         var from = me.pos.clone(), hit = trunkHit(tree, from);
         shakeTree(tree, from);
         var sideA = Math.atan2(hit.out.x, hit.out.z);
@@ -528,6 +591,7 @@
     var rockPop = null;
     var origHit = GP.hitRock;
     GP.hitRock = function (rock) {
+      muteSfx(['clink'], 400);
       var r = origHit.apply(this, arguments), me = this;
       rockPop = { rock: rock, until: performance.now() + 900 };
       setTimeout(function () {
@@ -535,6 +599,8 @@
         var at = new V3(p.x + d.x * 0.35, p.y + 0.35, p.z + d.z * 0.35);
         burst(at, 8, { mats: STONE, size: function () { return rnd(0.03, 0.06); }, dir: Math.atan2(d.x, d.z), spread: 1.3, sp0: 1.0, sp1: 2.4, up0: 1.4, up1: 2.8, bounce: 0.35 });
         puff(at, 3, 0xcfcac0, 0.09);
+        snd('clank'); hitStop(me.player, 0.08); camShake(0.05);
+        for (var sk = 0; sk < 6; sk++) spawn({ geo: GEO.chip, mat: SPARK, pos: at.clone(), vel: new V3(d.x * rnd(1, 2.5) + rnd(-1, 1), rnd(0.8, 2.2), d.z * rnd(1, 2.5) + rnd(-1, 1)), size: 0.018, life: rnd(0.18, 0.3), grav: 4, bounce: 0 });   // étincelles
         // le rocher s'écrase un peu sous le coup puis reprend sa forme
         var m = rock.mesh, s0 = m.userData.__aoS || m.scale.clone(); m.userData.__aoS = s0;
         tween(0.35, function (e) { var k = Math.sin(e * Math.PI) * Math.exp(-e * 2); m.scale.set(s0.x * (1 + 0.06 * k), s0.y * (1 - 0.08 * k), s0.z * (1 + 0.06 * k)); }, function () { m.scale.copy(s0); delete m.userData.__aoS; });
@@ -604,7 +670,7 @@
             pole.scale.set(1, Math.max(1, L / (pole.userData.len || 1.5)), 1); pole.visible = true;
           } else pole.visible = false;
         }
-        if (!splashed && p >= 0.2) { splashed = true; splash(plant.clone().setY(plant.y + 0.3), 10); sfx('splash'); }
+        if (!splashed && p >= 0.2) { splashed = true; splash(plant.clone().setY(plant.y + 0.3), 10); snd('splash'); }
       };
       A.end = function () { if (pole) g.scene.remove(pole); me.player.toolSlot.visible = true; me.player.__ao = null; puff(to.clone().setY(to.y + 0.02), 3, 0xc8b894, 0.1); };
       return r;
@@ -630,7 +696,7 @@
           m.position.lerpVectors(start, fp, a);
           lad.rotation.x = -0.9 + (rx + 0.9) * Math.min(1, e / 0.85) + bounce;
           lad.scale.set(sx, sy * (0.45 + 0.55 * seg(e, 0.15, 0.8)), sz);
-        }, function () { m.position.copy(fp); lad.rotation.x = rx; lad.scale.set(sx, sy, sz); sfx('clink'); });
+        }, function () { m.position.copy(fp); lad.rotation.x = rx; lad.scale.set(sx, sy, sz); snd('knock'); camShake(0.02); });
       }
       try { this.ui.toast('Échelle posée ! Espace pour grimper : tu la reprendras en arrivant.'); } catch (e) { }
       return r;
@@ -739,7 +805,7 @@
         var f1 = toolWorld(P, info.forks[0]), f2 = toolWorld(P, info.forks[1]), mid = f1.clone().add(f2).multiplyScalar(0.5);
         var back = mid.clone().lerp(leftHand(P), seg(t, 0.1, 0.55));
         bandUpdate(back, true); releaseT = -1;
-        if (S && S.t < 0.6 && !S.__creak && S.t > 0.15) { S.__creak = true; sfx('rustle'); }
+        if (S && S.t < 0.6 && !S.__creak && S.t > 0.15) { S.__creak = true; snd('stretch'); }
         return;
       }
       if (releaseT >= 0) {   // l'élastique claque vers l'avant et vibre
@@ -758,8 +824,9 @@
     GP.shoot = function (dirv) {
       var P = this.player, kids = new Set(this.scene.children);
       releaseFrom = band ? band.pouch.position.clone() : null; var mid = band && band.forkMid ? band.forkMid.clone() : null;
+      muteSfx(['whoosh', 'pop'], 250);
       var r = origShoot.apply(this, arguments);
-      releaseT = 0; sfx('pop');
+      releaseT = 0; snd('twang'); snd('swish', 0.12, 0.15); hitStop(P, 0.04);
       var stone = this.scene.children.find(function (c) { return !kids.has(c); });
       if (stone) {
         if (releaseFrom) stone.position.copy(releaseFrom); else if (mid) stone.position.copy(mid);
@@ -775,6 +842,93 @@
       }
       return r;
     };
+
+    // ------------------------------------------------------------------
+    // RAMASSAGE — l'objet saute dans les bras au lieu de disparaître d'un coup
+    // ------------------------------------------------------------------
+    POSES.pickup = { dur: 0.55, keys: [
+      [0, R({})],
+      [0.17, R({ aR: -1.0, aL: -1.0, aRz: 0.22, aLz: -0.22, bx: 0.55, bpy: -0.08, hx: 0.3 }), 'out'],
+      [0.28, R({ aR: -1.05, aL: -1.05, aRz: 0.2, aLz: -0.2, bx: 0.5, bpy: -0.07, hx: 0.25 })],
+      [0.55, R({})]] };
+    var pickN = 0, pickT = 0, origCollect = GP.collectDrops;
+    if (origCollect) GP.collectDrops = function () {
+      var I = this.island, me = this; if (!I || !I.drops) return origCollect.apply(this, arguments);
+      var near = I.drops.some(function (d) { return d.t >= 1 && Math.hypot(d.mesh.position.x - me.pos.x, d.mesh.position.z - me.pos.z) <= 0.8; });
+      if (!near) return origCollect.apply(this, arguments);
+      var before = I.drops.slice(); muteSfx(['pop'], 40);
+      var r = origCollect.apply(this, arguments);
+      var now = performance.now(); if (now - pickT > 1500) pickN = 0;
+      before.forEach(function (d) {
+        if (I.drops.indexOf(d) >= 0) return;
+        pickT = now; var m = d.mesh, p0 = m.position.clone(), s0 = m.scale.clone(), i = pickN++, ry = m.rotation.y; I.scene.add(m);
+        tween(0.5, function (e, t) {
+          var u = seg(t, 0.1, 0.46), P = me.player ? me.player.root.position : p0, tgt = new V3(P.x, P.y + 0.72, P.z);
+          m.position.lerpVectors(p0, tgt, u); m.position.y += Math.sin(u * Math.PI) * 0.35;
+          var k = t < 0.1 ? 1 + 0.25 * Math.sin(t / 0.1 * Math.PI) : 1 - 0.85 * u;   // petit rebond sur place, puis il rapetisse en rentrant
+          m.scale.set(s0.x * k, s0.y * k, s0.z * k); m.rotation.y = ry + u * 5;
+        }, function () {
+          I.scene.remove(m); m.scale.copy(s0); snd('plop', i);
+          var at = me.player ? me.player.root.position.clone().add(new V3(0, 0.75, 0)) : p0;
+          for (var n = 0; n < 5; n++) spawn({ geo: GEO.chip, mat: SPARK, pos: at.clone(), vel: new V3(rnd(-0.8, 0.8), rnd(0.6, 1.4), rnd(-0.8, 0.8)), size: 0.016, life: 0.3, grav: 1.5, bounce: 0 });
+        });
+      });
+      return r;
+    };
+
+    // ------------------------------------------------------------------
+    // FILET — le coup siffle au bon moment, l'insecte est cueilli par le filet
+    // ------------------------------------------------------------------
+    var origNet = GP.swingNet;
+    if (origNet) GP.swingNet = function () {
+      if (this.interior) return origNet.apply(this, arguments);
+      var me = this, f = this.front(1.0), bugs = this.bugs || [];
+      var bug = bugs.find(function (b) { return !b.flee && Math.hypot(b.mesh.position.x - f.x, b.mesh.position.z - f.z) < 1.3; });
+      muteSfx(['net'], 60);
+      var r = origNet.apply(this, arguments);
+      setTimeout(function () { snd('swish', 0.24, 0.2); }, 230);
+      if (bug && bugs.indexOf(bug) < 0) {
+        var m = bug.mesh, p0 = null;
+        tween(0.36, function (e, t) {
+          if (!m.parent || t < 0.2 || !me.player) return; if (!p0) p0 = m.position.clone();
+          var tip = toolWorld(me.player, (toolInfo(me.player) || {}).tip || new V3()); m.position.lerpVectors(p0, tip, seg(t, 0.2, 0.32));
+        }, function () { snd('plop', 4); });
+      }
+      return r;
+    };
+
+    // ------------------------------------------------------------------
+    // ARROSOIR — l'eau sort quand l'arrosoir est penché, bruit d'eau, sol mouillé
+    // ------------------------------------------------------------------
+    var DISC = (function () { var P = [], n = 18; for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2; P.push(0, 0, 0, Math.sin(b), 0, Math.cos(b), Math.sin(a), 0, Math.cos(a)); } return geoFrom(P); })();
+    function wetSpot(at) {
+      var m = mesh(DISC, new Mat({ color: 0x3d2c1c, roughness: 0.35, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+      m.position.copy(at); m.scale.setScalar(0.05); g.scene.add(m);
+      tween(5.5, function (e, t) { var grow = seg(t, 0, 0.7); m.scale.set(0.05 + 0.4 * grow, 1, 0.05 + 0.32 * grow); m.material.opacity = 0.32 * grow * (1 - seg(t, 2.5, 5.5)); },
+        function () { g.scene.remove(m); m.material.dispose(); });
+    }
+    var origSprinkle = GP.sprinkle;
+    if (origSprinkle) GP.sprinkle = function () { var me = this, a = arguments; setTimeout(function () { origSprinkle.apply(me, a); }, 300); };   // le filet d'eau part quand le bec est baissé
+    var origWater = GP.waterFlowers;
+    if (origWater) GP.waterFlowers = function () {
+      if (this.interior) return origWater.apply(this, arguments);
+      var me = this; muteSfx(['water'], 60);
+      var r = origWater.apply(this, arguments);
+      setTimeout(function () { snd('pour', 0.8); }, 450);
+      setTimeout(function () { var f = me.dir ? me.dir() : new V3(Math.sin(me.facing), 0, Math.cos(me.facing)); var at = me.pos.clone().addScaledVector(f, 0.95); at.y = hAt(at.x, at.z) + 0.015; wetSpot(at); }, 650);
+      return r;
+    };
+
+    // la silhouette « vue à travers le décor » ne doit pas dessiner l'outil quand sa lame entre dans le sol
+    hooks.push(function () {
+      var P = g.player; if (!P || !P.toolSlot) return;
+      // pendant un geste (le corps se baisse, les pieds peuvent passer sous l'herbe) : pas de silhouette ; elle revient après
+      var busy = !!(P.__ao && POSES[P.__ao.name]);
+      if (busy === P.__aoSilOff && !busy) { P.toolSlot.traverse(function (o) { if (o.userData && o.userData.isSil && o.visible) o.visible = false; }); return; }
+      P.__aoSilOff = busy;
+      P.root.traverse(function (o) { if (o.userData && o.userData.isSil) o.visible = !busy; });
+      P.toolSlot.traverse(function (o) { if (o.userData && o.userData.isSil) o.visible = false; });
+    });
 
     console.log('[anim-outils] ' + VERSION + ' installé');
     window.__animOutilsReady = true;

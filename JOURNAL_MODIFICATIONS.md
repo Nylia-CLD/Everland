@@ -221,3 +221,11 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - PR 1 et 3 fermées (déjà incluses par le report du 21/12).
 - PR 15 (jeu à deux sur deux PC, code de 5 lettres, dépendance peerjs) fusionnée : HTML reconstruits, build OK, test bots/duo/duo.mjs avec serveur de mise en relation local : île, présence, coffre, musée, objet posé, reconnexion après rechargement = OK.
 - PR 16 (modèles, 3e lot) fusionnée : HTML reconstruits, contrôles OK.
+
+### 21/12 nuit — animations perfectionnées (anim-outils 2)
+- `animations/anim_outils.js` : clés avec accélération (`'in'`/`'out'`), `hitStop` (le geste se fige 0,04 à 0,08 s au choc), `camShake` (écart retiré avant chaque calcul de caméra : aucune dérive), sons synthétisés `SND` (thock, crunch, clank, swish, twang, stretch, pour, plop, thud, creak, splash, knock) ; les sons d'origine joués trop tôt sont coupés par `muteSfx` pendant quelques ms.
+- Hache : anticipation, élan au-dessus de l'épaule, frappe accélérée. Pelle : frappe accélérée, son de terre. Rocher : étincelles. Abattage : craquement puis choc lourd.
+- Ramassage (`collectDrops` enveloppé + pose `pickup`) : l'objet rebondit, vole dans les bras en tournant et rapetisse.
+- Filet (`swingNet`) : l'insecte suit le bout du filet. Arrosoir : `sprinkle` décalé de 0,3 s (l'eau sort quand le bec est baissé), arrosoir tenu plus haut, tache d'eau qui sèche en 5 s.
+- Silhouette « à travers le décor » : jamais sur l'outil, coupée pendant un geste.
+- Testé (Chromium sans GPU, GIF image par image) : hache, rocher, pelle, arrosoir, ramassage. Pas testé : sons (pas de haut-parleur ici), vrai PC, jeu à deux.
