@@ -215,4 +215,5 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Sons refaits et calés sur le choc (bois, terre, pierre, élastique, eau, filet, chute d'arbre)
 - [x] Ramassage : l'objet saute dans les bras avec un petit son qui monte quand on en ramasse plusieurs
 - [x] Filet : l'insecte est cueilli par le filet ; arrosoir : sol mouillé qui sèche
+- [x] Canne : le bouchon part du bout de la canne, vole en arc et plonge (éclaboussure, rond dans l'eau) ; la ligne part du bout de la canne
 - [ ] À juger en vrai sur PC : volume des sons, force du tremblement de caméra
