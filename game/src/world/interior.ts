@@ -935,7 +935,7 @@ export function museumInterior(museum) {
     ((br.rotation.z = Math.PI / 2 - 0.125), br.position.set(x, 1.01, z - 0.17), g.add(br), g.add(box(glassT, x, 1.275, z, w - 0.026, 1.15, d - 0.026)));
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(box(frameT, x + (sx * w) / 2, 1.26, z + (sz * d) / 2, 0.055, 1.19, 0.055));
     for (const yy of [0.692, 1.867])
-      (g.add(box(frameT, x, yy, z - d / 2, w - 0.06, 0.022, 0.022)),
+      (g.add(box(frameT, x, yy, z - d / 2, w - 0.06, 0.035, 0.035)), // même épaisseur que les autres barres : la vitre du fond n'est plus collée à la barre (scintillement)
         g.add(box(frameT, x, yy, z + d / 2, w - 0.06, 0.035, 0.035)),
         g.add(box(frameT, x - w / 2, yy, z, 0.035, 0.035, d - 0.06)),
         g.add(box(frameT, x + w / 2, yy, z, 0.035, 0.035, d - 0.06)));
@@ -946,7 +946,7 @@ export function museumInterior(museum) {
       .map((b, n) => ({ b: b, h: (n * 2654435761) % 997 }))
       .sort((p, q) => p.h - q.h)
       .map((x) => x.b)
-      .forEach((b, n) => {
+      .forEach((b, n, all) => {
         const [x, z, w, d] = tanks[n % tanks.length],
           k = Math.floor(n / tanks.length),
           a = x - w / 2 + 0.35 + ((k % 5) * (w - 0.7)) / 4,
@@ -958,7 +958,13 @@ export function museumInterior(museum) {
           (m.name = 'crawl'),
           (m.userData = { x0: x, z0: z, w: w - 0.6, d: d - 0.45, sp: 0.06 + Math.random() * 0.08, ph: Math.random() * 6 }),
           g.add(m),
-          I.spots.push({ x: a, z: z + d / 2 + 0.55, r: 0.35, kind: 'exhibit', label: `${b.name} — don de ${museum[b.id]}` }));
+          // Étiquette côté allée (z ≈ 0) et une place différente par insecte dans le terrarium :
+          // avant, les terrariums de devant avaient leurs étiquettes derrière la vitre, et deux insectes partageaient la même place.
+          (() => {
+            const per = Math.ceil(all.length / tanks.length),
+              sx = x - w / 2 + ((k + 0.5) * w) / per;
+            I.spots.push({ x: sx, z: z < 0 ? z + d / 2 + 0.55 : z - d / 2 - 0.55, r: Math.min(0.35, w / per / 2), kind: 'exhibit', label: `${b.name} — don de ${museum[b.id]}` });
+          })());
       }),
     g.add(box(M(0x507765), 27.94, 2.5, 0, 0.11, 5, 14), box(woodL, 27.85, 1.3, 0, 0.14, 2.6, 2.3)),
     g.add(box(M(13627135, 0.05, { transparent: true, opacity: 0.45 }), 27.78, 1.22, 0, 0.04, 2.3, 1.9)));
@@ -1143,7 +1149,7 @@ export function museumInterior(museum) {
             }),
             g.add(m));
         }
-        I.spots.push({ x: AV - 9 + (a % 9) * 2.2, z: 6.2, r: 0.4, kind: 'exhibit', label: `${k.name} — don de ${museum[k.id]}` });
+        I.spots.push({ x: AV - 9 + (a % 9) * 2.2 + (Math.floor(a / 9) % 2) * 1.1, z: 6.2, r: 0.4, kind: 'exhibit', label: `${k.name} — don de ${museum[k.id]}` });
       }));
     const n = new THREE.PointLight(16774360, 16, 30, 1.2);
     (n.position.set(AV, 6, 0), g.add(n));
@@ -1248,13 +1254,19 @@ export function museumInterior(museum) {
     block(38.85, 58.95, -5.15, -2.15);
     I.spots.push({ x: 49, z: -1.55, r: 2, kind: 'exhibit', label: 'Diplodocus · Sa longue queue équilibre son cou. Reconstitution stylisée.' });
   }
-  g.add(box(M(0x203b49), 60, 5.1, 7.14, 48, 10.2, 0.18));
+  // Mur sud de la galerie des fossiles : regroupé pour être masqué quand la caméra regarde depuis le sud
+  // (sinon l'étage s'affichait tout noir : la caméra se trouvait derrière ce mur).
+  const southUp = new THREE.Group();
+  southUp.name = 'southUp';
+  southUp.add(box(M(0x203b49), 60, 5.1, 7.14, 48, 10.2, 0.18));
   for (let i = 0; i < 14; i++) {
     let x = 37.6 + i * 3.48;
-    g.add(box(M(0x334d58), x, 4.85, 6.99, 0.1, 9.7, 0.1));
-    for (let y of [1.73, 2.1, 2.46, 7.17]) g.add(box(M(0x56787e), x + 1.74, y, 6.91, 3.48, 0.038, 0.045));
-    g.add(cyl(M(0xffdc92, 0.32, { emissive: 0xffae51, emissiveIntensity: 1.2 }), x, 7.1, 6.8, 0.062, 0.1, 0.041));
+    southUp.add(box(M(0x334d58), x, 4.85, 6.99, 0.1, 9.7, 0.1));
+    for (let y of [1.73, 2.1, 2.46, 7.17]) southUp.add(box(M(0x56787e), x + 1.74, y, 6.91, 3.48, 0.038, 0.045));
+    southUp.add(cyl(M(0xffdc92, 0.32, { emissive: 0xffae51, emissiveIntensity: 1.2 }), x, 7.1, 6.8, 0.062, 0.1, 0.041));
   }
+  g.add(southUp);
+  I.southUp = southUp;
   for (let [id, x, z, label] of [
     ['para', 59.3, 3.55, 'Parasaurolophus · Sa longue crête creuse prolonge le crâne.'],
     ['anky', 73.93, 3.55, 'Ankylosaurus · Des plaques osseuses et une queue en massue.'],
@@ -1418,7 +1430,9 @@ export function museumInterior(museum) {
     });
     (pic.position.set(x, y, z), (pic.rotation.y = ry));
     pic.add(box(M(0x71442b), 0, 0, -0.045, w, h, 0.071));
-    g.add(pic);
+    // Tableaux du côté sud : masqués avec le mur sud quand la caméra regarde depuis le sud (ils cachaient la salle).
+    const holder = z > 6 && I.southUp ? I.southUp : g;
+    holder.add(pic);
     const fr = M(13146682, 0.35, { metalness: 0.5 });
     for (const [dx, dy, H2, R] of [
       [0, h / 2 + 0.06, w + 0.24, 0.12],
@@ -1427,7 +1441,7 @@ export function museumInterior(museum) {
       [w / 2 + 0.06, 0, 0.12, h],
     ]) {
       const gx = box(fr, 0, 0, 0, H2, R, 0.08);
-      (gx.position.set(x + Math.cos(ry) * dx, y + dy, z - Math.sin(ry) * dx), (gx.rotation.y = ry), g.add(gx));
+      (gx.position.set(x + Math.cos(ry) * dx, y + dy, z - Math.sin(ry) * dx), (gx.rotation.y = ry), holder.add(gx));
     }
   };
   ([
