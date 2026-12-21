@@ -10,6 +10,15 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (5 h 40) — écran de chargement : pourcentage qui avance vraiment, astuces toujours visibles (branche claude/project-thread-ds3top)
+- Cause : la construction de l'île (`loadWorld`) tournait d'un seul bloc pendant 3 à 5 s. Le navigateur ne redessinait rien : la barre restait figée (~22 %, ~40 %) puis sautait à 100 %. Les astuces étaient masquées puis réaffichées 200 ms plus tard : un blocage entre les deux les laissait invisibles.
+- `game/src/game/game.ts` : `loadWorld` est découpé en étapes dans le générateur `worldSteps(theme)` (terrain, arbres, chemins et maisons, rivières, habitants). `loadWorld` fait tout d'un coup comme avant ; `loadWorldAsync(theme, onStep)` laisse le navigateur redessiner entre chaque étape. `setIsland(cfg, onStep?)` utilise la version asynchrone.
+- `game/src/main.ts` : l'écran « on rejoint ton île » suit les vraies étapes.
+- `game/src/ui/loading.ts` : lissage de la barre selon le temps (rattrape tout de suite après une étape longue), petite avance automatique entre deux étapes (max 97 %), astuces qui changent sans passer par invisible et jamais deux fois la même d'affilée.
+- Mesuré sur l'île TEST : 0 → 7 → 31 → 51 → 66 → 84 → 100 %, astuce visible tout le temps. Reste un dernier palier d'environ 2,5 s à la toute fin (démarrage de la partie). Aucune erreur JS.
+- Bots (banal, bâtiments, absurde) : le bot « banal » (île neuve) bloque aussi sur main (attente de `.creator2`), ce n'est pas lié. Le bot « absurde » a vu une erreur `tick22` (lance-pierre, `fire22`) en changeant d'outil en pleine action : bug existant, hors chargement.
+- Refonte de l'interface : maquettes dans /mnt/project-files/interface/ (v1 refusée, v2 « vivante » en attente d'avis). Retours de la créatrice dans TODO.md (section 21/12 refonte) et en mémoire de projet.
+
 ## 21/12 (5 h) — report complet HTML → code source
 - Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
   a été reprise depuis le HTML, avec les noms d'origine retrouvés grâce à la carte des sources (sourcemap), puis remise dans le bon fichier .ts.
