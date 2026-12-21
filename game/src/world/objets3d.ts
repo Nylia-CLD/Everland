@@ -583,7 +583,7 @@ B.deco_coffre = function () {
   }
   for (const s of [-1, 1]) for (const z of [-1, 1]) g.add(mesh(new T.Box(0.07, 0.07, 0.07), iron, s * (W / 2 - 0.03), 0.035, z * (D / 2 - 0.03)));
   g.add(mesh(new T.Box(0.12, 0.14, 0.03), mat(0xc9962e, 0.3, { metalness: 0.75 }), 0, H - 0.02, D / 2 + 0.01));
-  g.add(mesh(new T.Cyl(0.012, 0.012, 0.02, 8), mat(0x2a2624, 0.5), 0, H - 0.04, D / 2 + 0.03)).rotation.x = Math.PI / 2;
+  { const key = mesh(new T.Cyl(0.012, 0.012, 0.02, 8), mat(0x2a2624, 0.5), 0, H - 0.04, D / 2 + 0.03); key.rotation.x = Math.PI / 2; g.add(key); } // (avant : tournait tout le coffre)
   for (const s of [-1, 1]) { const h = mesh(new T.Torus(0.045, 0.01, 6, 14, Math.PI), iron, s * (W / 2 + 0.012), H * 0.7, 0); h.rotation.set(0, Math.PI / 2, Math.PI); g.add(h); }
   return g;
 };
