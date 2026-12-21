@@ -35,6 +35,9 @@ export class Sfx {
       case 'nope': this.tone(440, 0.09, 'triangle', 0.12); this.tone(330, 0.14, 'triangle', 0.12, 0, 0.11); break;
       case 'cast': this.noise(0.22, 1400, 0.12); for (let k = 0; k < 6; k++) this.tone(2400, 0.015, 'square', 0.03, 0, 0.05 + k * 0.035); break;   // fouet + moulinet
       case 'net': this.noise(0.14, 4200, 0.16); this.noise(0.1, 2600, 0.08, 0.05); break;   // filet : souffle aigu et léger
+      case 'lift': this.tone(520, 0.1, 'sine', 0.14, 360); this.noise(0.06, 2200, 0.05); break;   // on soulève un objet (aménagement)
+      case 'place': this.noise(0.1, 260, 0.3); this.tone(150, 0.1, 'sine', 0.22); this.tone(784, 0.12, 'triangle', 0.07, 0, 0.07); this.tone(1047, 0.16, 'triangle', 0.06, 0, 0.13); break;   // posé : petit « toc » + tintement
+      case 'tick': this.tone(1500, 0.03, 'square', 0.04); this.tone(1100, 0.03, 'square', 0.03, 0, 0.03); break;   // un cran de rotation
       case 'blip': this.tone(1200, 0.04, 'square', 0.05); break;
     }
   }

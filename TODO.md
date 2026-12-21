@@ -209,6 +209,13 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Pouvoir retirer un pont (X près du pont, le kit est rendu).
 - [x] Les échelles posées restent (sauvegardées, X pour les reprendre).
 - [ ] À vérifier par la créatrice sur téléphone.
+
+## 21/12 (matin) — mode aménagement (demande de la nuit : « perfectionner tout le mode aménagement »)
+- [x] Aperçu bleu sur les cases, glisse, quart de tour animé, refus rouge avec la raison.
+- [x] Refus : non de la tête + son. Sons pour prendre, poser, tourner.
+- [x] Échap remet l'objet à sa place ; bouton Tourner aussi pour les meubles (téléphone).
+- [x] Meubles d'intérieur : aperçu avant de poser, plus de chevauchement (sauf tapis).
+- [ ] À essayer par la créatrice (dehors, dans la maison, sur téléphone).
 ## Message du 21/12 6h36 — tout perfectionner pendant la nuit (animations)
 - [x] Critique sévère des GIF : hache peu lisible, arrosoir trop bas (le bec entrait dans le sol), eau qui coulait avant que l'arrosoir soit penché, lame et pieds dessinés en « fantôme crème » sous l'herbe, objets ramassés qui disparaissaient d'un coup, sons joués avant le choc
 - [x] Impacts : élan avec anticipation, coup qui accélère, petit arrêt au choc, caméra qui tremble un peu, étincelles sur la pierre

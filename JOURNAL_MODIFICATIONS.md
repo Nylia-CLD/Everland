@@ -10,6 +10,15 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (matin) — mode aménagement perfectionné (branche claude/nuit-amenagement)
+Fichiers : `game/src/game/game.ts` (méthodes *36 + decoAction, updateDecoGhost, updateDecoRing), `game/src/core/sfx.ts` (sons lift, place, tick), `game/src/ui/ui.ts` (bouton Tourner aussi pour l'objet porté).
+1. **Aperçu de l'objet porté** : bleu (rouge si refusé), translucide mais éclairé (on lit la forme), dalles lumineuses sur chaque case occupée, glisse d'une case à l'autre, flotte un peu, part de l'endroit où l'objet était posé, quart de tour animé.
+2. **Indice permanent** (✋, visible même indices coupés) : nom de l'objet et touches, ou « Pas ici : raison ». Anneau doré plus visible + « Espace : prendre <nom> ».
+3. **Refus clairs** : le personnage fait non de la tête + son (refuse) au lieu d'un simple message.
+4. **Sons** : soulever (lift), poser (toc + tintement, anneau et étincelles), cran de rotation (tick).
+5. **Échap en portant un objet** : il retourne à sa place (avant : quittait tout le mode). Bouton « Tourner » à l'écran aussi pour l'objet porté (téléphone). Maj+R tourne dans l'autre sens.
+6. **Intérieur** : un meuble pris dans le sac passe par l'aperçu (avant : posé d'un coup devant soi). Les meubles ne peuvent plus se chevaucher (les tapis si), taille réelle en cases (2×2 calé sur les lignes), passage devant la porte gardé libre.
+Testé (Playwright, île TEST) : prendre/tourner/poser un banc, refus sur la statue (non de la tête), Échap remet en place, tapis posé dans la maison avec aperçu, aucune erreur console. Pas testé : téléphone tactile, jeu à deux.
 ## 21/12 (nuit) — refonte de l'interface « île vivante » (branche claude/project-thread-ds3top)
 Validé par la créatrice sur maquette (/mnt/project-files/interface/v2) : ramassage, carte, dialogues, style général. Refusé : l'ancien écran de chargement en carte.
 - `game/src/ui/theme-ile.css` (nouveau, chargé après style.css) : fonds crème à petits pois, couture en pointillés, titres de fenêtre et noms en rubans, boutons ronds, police Fraunces variable (axes SOFT/WONK) + Nunito. Dialogue façon maquette (bulle, feuille, ruban coloré par personnage). Ramassage sans fond, icônes 42 px, remonte au-dessus du menu F et s'efface quand une fenêtre est ouverte. Jauge de pêche refaite (vagues animées, zone à pois), sans emoji.
