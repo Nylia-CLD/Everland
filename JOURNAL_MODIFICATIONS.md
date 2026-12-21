@@ -245,3 +245,5 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - PR 1 et 3 fermées (déjà incluses par le report du 21/12).
 - PR 15 (jeu à deux sur deux PC, code de 5 lettres, dépendance peerjs) fusionnée : HTML reconstruits, build OK, test bots/duo/duo.mjs avec serveur de mise en relation local : île, présence, coffre, musée, objet posé, reconnexion après rechargement = OK.
 - PR 16 (modèles, 3e lot) fusionnée : HTML reconstruits, contrôles OK.
+- PR 17 (décos refaites : haie, clôture, poubelle, coffre, pas japonais) fusionnée : HTML reconstruits, contrôles OK.
+- PR 18 (4e lot de modèles : lampe de chevet, tabouret, portillon, sac de Poufs) fusionnée : HTML reconstruits, contrôles OK.
