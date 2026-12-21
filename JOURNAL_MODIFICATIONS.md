@@ -81,6 +81,15 @@ Fichiers : `game/src/game/game.ts` (méthodes *35), `game/src/ui/ui.ts` + `style
 4. **Échelles gardées** : une échelle posée est sauvée dans les edits `ladder:<joueur>` (`ladderKey35`, `makeLadder35`, `syncLadders35`) : elle reste après la montée, après rechargement de l'île, et l'autre joueur la voit. Une seule échelle par joueur (en poser une autre déplace la première). Espace = grimper, X = la reprendre. anim_outils.js ne la reprend plus automatiquement en haut.
 Testé (Playwright, île TEST) : bouton Tourner (+30°), échelle sauvée et toujours là après montée et reconstruction, X la reprend, pont rangé (kit rendu), captures d'aperçu sans erreur console. Pas testé : vrai téléphone tactile, échelle vue par un 2e joueur en ligne.
 
+## 21/12 (nuit) — animations des personnages, 2e passe (game/src/actors/animPersos.ts)
+- Démarche : `locomotion()` ajoute rebond, écrasement au contact du pied, dandinement, penché en avant en courant, élan (accélération lissée), inclinaison dans les virages (vitesse de rotation lissée), tête qui compense, bras écartés, poussière en courant (dehors).
+- Regard : `lookAround()` choisit 4×/s le personnage le plus proche devant (≤ 3,6 m) ; la tête (et un peu le buste) le suit en douceur.
+- Salutations : `greetings()` (dans fadeOccluders) — un habitant qui croise le joueur ou un autre habitant fait coucou (attente 45 s par paire).
+- Bancs : enveloppe de `updateNPC` — de temps en temps un habitant va s'asseoir 9–21 s sur le banc le plus proche de chez lui (si le chemin en ligne droite est libre), puis se relève. `__animPersosAPI.goBench(n, distance)` pour tester.
+- Saisons (gestes d'attente dehors) : grelotter, souffler dans ses mains avec buée (hiver), s'éventer (été), humer l'air (printemps).
+- « Z » du sommeil plus gros et plus foncés. GIF : /mnt/project-files/animations/persos2/ (marche, saisons, lit).
+- Pas vérifié : banc filmé (pas d'endroit dégagé sur l'île TEST), à vitesse réelle, à deux.
+
 ## 21/12 (5 h) — animations des personnages, nage et plongée (tâche « Animer les personnages et la plongée »)
 Fichier principal : `game/src/actors/animPersos.ts` (module séparé, importé par `main.ts` juste après `anim_outils.js`). Il ne remplace rien : il enveloppe
 `Toy.update` / `Toy.setWetsuit` et quelques méthodes du jeu (`dive`, `useSeat`, `standUp`, `toggleSuit`, `setSwim`, `enter`, `exitInterior`, `talkTo`, `frame`, `fadeOccluders`, `ui.next`).

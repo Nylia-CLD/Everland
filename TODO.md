@@ -220,3 +220,12 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 
 - [x] (à valider) Icônes d'objets plus « dessin » : rendu en aplats + contour coloré (elle trouvait les icônes peintes encore trop réalistes).
 - [x] Bots : ramassage par-dessus le menu F, heure du téléphone différente, noms trop longs dans la roue, 3 plans avec la même icône.
+
+## Message du 21/12 (5 h 36) — perfectionner les animations, être critique comme un vrai joueur
+- [x] Marche et course : rebond, écrasement au pas, dandinement, penché en avant en courant, élan au départ et à l'arrêt, on se penche dans les virages, poussière en courant.
+- [x] Regard vivant : la tête suit les personnages proches (joueur ↔ habitants).
+- [x] Habitants : saluent le joueur et se saluent entre eux en se croisant ; vont parfois s'asseoir sur un banc proche de chez eux (chemin libre seulement). (banc : pas filmé, les bancs de l'île TEST sont entourés d'obstacles)
+- [x] Saisons : grelotter et souffler dans ses mains (buée) en hiver, s'éventer en été, humer l'air au printemps.
+- [x] Lit : on s'allonge en douceur, on s'endort, « Z » plus visibles (filmé chez Mochi).
+- [ ] Critique restante (à faire) : jambes peu visibles sous les robes ; pas de coudes (bras d'un bloc) ; habitants sans recherche de chemin (marchent tout droit).
+
