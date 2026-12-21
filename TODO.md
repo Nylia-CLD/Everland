@@ -100,3 +100,21 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
+
+## 21/12 (5 h) — revue du code + grille (fil « Repérer les problèmes dans le code »)
+Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/revue-code-21-12.md` du projet. Corrigé sur la branche `claude/project-thread-jpuch8` (à vérifier en jeu) :
+- [x] Plus d'objets perdus quand le sac est plein : plans de Mme Brindille (mairie, boutique, déco, musée, parcelles), insectes, poissons ; piles du sac limitées à 30
+- [x] Bâtiment déplacé qui devenait traversable ; clôture et arche du camping qui restaient après l'avoir rangé
+- [x] Jeu à deux : une modification n'est plus réappliquée si elle n'a pas changé (fin des grosses saccades) ; musée, quêtes, améliorations, animaux fusionnés au lieu d'être écrasés ; dernière sauvegarde en ligne toujours envoyée
+- [x] Performances : aperçu du mode aménagement déplacé au lieu d'être reconstruit ; 8 vraies lumières de lampes au plus ; chute d'objets et aide « Espace » sans parcourir toute l'île
+- [x] Grille : un arbre, un rocher, un buisson ne bloquent que leur case (le feuillage peut dépasser) ; touche H pour voir le quadrillage en construction / aménagement
+- [x] Maisons des joueurs : intérieur 10×10 cases (15×15 agrandie), meubles posés sur une case entière, quarts de tour seulement
+- [x] Objectif de départ juste (plus de « plan dans le sac » avant de l'avoir) ; Praline ne répète plus sa demande ; « Je m'en occupe » ne donne plus d'amitié à l'infini
+- [x] Rochers moins rentables (or plus rare, rocher à Poufs 15 500 par jour au lieu de 31 700) ; la pelle et la hache expliquent quand elles ne font rien
+- [x] Touches relâchées en quittant la fenêtre ; limites du jour remises à zéro à minuit ; bêtes de nuit qui partent au matin ; île TEST remise à zéro à chaque version ; sauvegarde à la fermeture
+- [x] Plus de fausse pente bloquante quand aucune falaise n'est visible
+- [x] Caché derrière un bâtiment ou un arbre : silhouette crème du personnage visible à travers (le décor ne devient pas transparent) — attendre son avis
+- [ ] Ponts, rampes, échelles calés sur la grille → tâche construction (PR 1)
+- [ ] Jeu à deux hors de Claude (le réseau passe par window.claude) : choisir un vrai serveur
+- [ ] Coffres et meubles d'une maison modifiés en même temps à deux : encore « le dernier gagne »
+- [ ] Échelles posées non gardées ; pont impossible à retirer ; ménage du code mort ; poids du dépôt (HTML de 36 Mo à chaque version)
