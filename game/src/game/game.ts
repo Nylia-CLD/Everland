@@ -3934,7 +3934,7 @@ fire22() {
       ]);
       return true;
     }
-    if ((o?.mesh as any).tick22) {
+    if ((o?.mesh as any)?.tick22) {
       let key = 'pause22:' + o.id;
       this.ui.say(itemDef(o.k).name, 'Que veux-tu faire ?', null, 'smile', [
         [this.edits[key] ? 'Relancer' : 'Arrêter', () => this.doEdit(key, this.edits[key] ? null : 1)],
