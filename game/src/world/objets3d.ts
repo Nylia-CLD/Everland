@@ -381,9 +381,196 @@ B.pousse = function () {
   return g;
 };
 
+
+// ---------- 3e lot ----------
+// texture dessinée sur canvas (mise en cache)
+const TEX: Record<string, THREE.Texture> = {};
+function canvasTex(key, w, h, draw) {
+  if (TEX[key]) return TEX[key];
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return (TEX[key] = t);
+}
+function hexCss(h) { return '#' + (h >>> 0).toString(16).padStart(6, '0'); }
+function texMat(tex, rough, opts) { const o = { map: tex, roughness: rough, metalness: 0 }; for (const k in opts) o[k] = opts[k]; return softLook(new T.Mat(o), 0.15); }
+
+// TICKET : billet en carton crème, talon détachable pointillé, bande colorée, coins découpés
+B.ticket = function () {
+  const tex = canvasTex('ticket', 512, 256, function (c, w, h) {
+    c.fillStyle = '#fbf1d6'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#e05a4a'; c.fillRect(0, 0, w, 46); c.fillRect(0, h - 46, w, 46);
+    c.fillStyle = '#2e6f8e'; c.fillRect(360, 46, 6, h - 92);
+    c.setLineDash([10, 10]); c.strokeStyle = '#8a6a4a'; c.lineWidth = 4; c.beginPath(); c.moveTo(372, 50); c.lineTo(372, h - 50); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#5a3a24'; c.font = 'bold 64px sans-serif'; c.textAlign = 'center'; c.fillText('BILLET', 180, 140);
+    c.font = '28px sans-serif'; c.fillText('Petite Île à Deux', 180, 184);
+    c.font = 'bold 40px sans-serif'; c.fillText('N°', 440, 120); c.fillText('07', 440, 170);
+    c.fillStyle = '#e8b84a'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(30 + i * 60, h - 23, 9, 0, 6.3); c.fill(); }
+  });
+  const sh = new THREE.Shape(), W = 0.2, H = 0.1, n = 0.012;
+  sh.moveTo(-W / 2 + n, -H / 2); sh.lineTo(W / 2 - n, -H / 2); sh.absarc(W / 2, -H / 2, n, Math.PI, Math.PI / 2, true);
+  sh.lineTo(W / 2, H / 2 - n); sh.absarc(W / 2, H / 2, n, -Math.PI / 2, -Math.PI, true); sh.lineTo(-W / 2 + n, H / 2);
+  sh.absarc(-W / 2, H / 2, n, 0, -Math.PI / 2, true); sh.lineTo(-W / 2, -H / 2 + n); sh.absarc(-W / 2, -H / 2, n, Math.PI / 2, 0, true);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.003, bevelEnabled: false, curveSegments: 6 });
+  const p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + W / 2) / W, (p.getY(i) + H / 2) / H);
+  const m = mesh(geo, texMat(tex, 0.85)); m.rotation.x = -Math.PI / 2 + 0.25; m.position.y = 0.03;
+  const g = new T.Group(); g.add(m); return g;
+};
+
+// CADEAU : boîte en papier à pois, ruban croisé, gros nœud à deux boucles et pans
+B.cadeau = function () {
+  const tex = canvasTex('cadeau', 256, 256, function (c, w, h) {
+    c.fillStyle = '#f08a8a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff3e6';
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { c.beginPath(); c.arc(16 + x * 32 + (y % 2) * 16, 16 + y * 32, 6, 0, 6.3); c.fill(); }
+  });
+  const g = new T.Group(), S = 0.16, rib = mat(0xf6d34a, 0.35), paper = texMat(tex, 0.7);
+  g.add(mesh(new T.Box(S, S * 0.8, S), paper, 0, S * 0.4, 0));
+  g.add(mesh(new T.Box(S * 1.06, S * 0.16, S * 1.06), paper, 0, S * 0.82, 0)); // couvercle
+  g.add(mesh(new T.Box(S * 1.075, S * 0.905, 0.022), rib, 0, S * 0.452, 0));
+  g.add(mesh(new T.Box(0.022, S * 0.905, S * 1.075), rib, 0, S * 0.452, 0));
+  for (const s of [-1, 1]) {
+    const loop = mesh(new T.Torus(0.035, 0.009, 8, 20), rib, s * 0.035, S * 0.92 + 0.022, 0); loop.scale.set(1.2, 0.8, 0.6); loop.rotation.set(0, 0, s * 0.5); g.add(loop);
+    const tail = mesh(new T.Box(0.018, 0.005, 0.06), rib, s * 0.02, S * 0.91, 0.04); tail.rotation.set(0.3, s * 0.5, 0); g.add(tail);
+  }
+  g.add(mesh(new T.Sphere(0.014, 12, 10), rib, 0, S * 0.92 + 0.012, 0));
+  return g;
+};
+
+// CRISTAL DE GLACE : amas de prismes hexagonaux pointus, bleu glacier translucide
+B.cristal = function () {
+  const g = new T.Group(), R = rnd(12), m1 = mat(0xbfe8ff, 0.08, { transparent: true, opacity: 0.82, emissive: 0x2a6a9a, emissiveIntensity: 0.15 }), m2 = mat(0xe4f6ff, 0.05, { transparent: true, opacity: 0.88 });
+  const base = lump(0.06, 2, 0.15, 12, 3); deform(base, function (v) { v.y *= 0.4; v.y += 0.015; });
+  paint(base, function (v) { return mix(col(0x9aa8b6), col(0xd8e2ea), 0.5 + 0.5 * noise3(v.x * 40, v.y * 40, v.z * 40)); });
+  g.add(mesh(base, vmat(0.8)));
+  for (let i = 0; i < 7; i++) {
+    const r = 0.012 + R() * 0.014, L = 0.08 + R() * 0.12 - (i ? 0 : -0.05);
+    const prism = lathe([[r, 0], [r, L], [0, L + r * 2.2]], 6); prism.computeVertexNormals();
+    const c = mesh(prism, i % 2 ? m1 : m2);
+    const a = i * 2.3, tilt = i ? 0.35 + R() * 0.35 : 0.05;
+    c.position.set(Math.cos(a) * 0.025 * (i ? 1 : 0), 0.02, Math.sin(a) * 0.025 * (i ? 1 : 0));
+    c.rotation.order = 'YXZ'; c.rotation.set(tilt, -a + Math.PI / 2, 0); g.add(c);
+  }
+  return g;
+};
+
+// FLOCON GÉANT : étoile à 6 branches avec ramifications, glace blanche nacrée, épaisse
+B.flocon = function () {
+  const g = new T.Group(), m = mat(0xf4fbff, 0.2, { emissive: 0x9fd4ff, emissiveIntensity: 0.12 });
+  const arm = new T.Group();
+  arm.add(mesh(new T.Box(0.012, 0.012, 0.13), m, 0, 0, 0.065));
+  for (const [z, l] of [[0.05, 0.04], [0.085, 0.03], [0.11, 0.018]]) for (const s of [-1, 1]) {
+    const b = mesh(new T.Box(0.008, 0.01, l), m, s * l * 0.35, 0, z + l * 0.35); b.rotation.y = s * 0.9; arm.add(b);
+  }
+  const tip = mesh(new T.Ico(0.012, 0), m, 0, 0, 0.135); arm.add(tip);
+  for (let i = 0; i < 6; i++) { const a = arm.clone(); a.rotation.y = i * Math.PI / 3; g.add(a); }
+  const hex = mesh(new T.Cyl(0.028, 0.028, 0.016, 6), m); g.add(hex);
+  g.rotation.x = Math.PI / 2 - 0.35; g.position.y = 0.14;
+  const w = new T.Group(); w.add(g); return w;
+};
+
+// CHAMPIGNONS
+function shroom(capHex, capHex2, stemHex, capR, capH, stemH, spots, seed) {
+  const g = new T.Group();
+  const st = lathe([[capR * 0.42, 0], [capR * 0.36, stemH * 0.3], [capR * 0.3, stemH * 0.85], [capR * 0.32, stemH]], 18);
+  deform(st, function (v) { const k = 1 + 0.04 * noise3(v.x * 50, v.y * 20, v.z * 50 + seed); v.x *= k; v.z *= k; });
+  paint(st, function (v, a, h) { return mix(col(stemHex), col(0xffffff), 0.2 + 0.3 * (h / stemH)); });
+  g.add(mesh(st, vmat(0.75)));
+  const cap = lathe([[0, capH * 0.05], [capR * 0.35, 0.0], [capR * 0.9, capH * 0.05], [capR, capH * 0.25], [capR * 0.9, capH * 0.65], [capR * 0.55, capH * 0.95], [0, capH]], 36);
+  paint(cap, function (v, a, h) { return h < capH * 0.08 ? col(0xf2e2c8) : mix(col(capHex2), col(capHex), smooth(0.1, 0.7, h / capH)); });
+  const c = mesh(cap, vmat(0.45)); c.position.y = stemH * 0.95; g.add(c);
+  if (spots) {
+    const R = rnd(seed), sm = mat(0xfffaf0, 0.6);
+    for (let i = 0; i < spots; i++) {
+      const a = R() * 6.28, f = 0.3 + R() * 0.55; const rr = capR * Math.sqrt(Math.max(0, 1 - Math.pow((f - 0.25) / 0.78, 2))) * 0.97, y = stemH * 0.95 + capH * f;
+      const s = mesh(new T.Sphere(capR * (0.08 + R() * 0.06), 8, 6), sm, Math.cos(a) * rr, y, Math.sin(a) * rr); s.scale.set(1, 0.45, 1);
+      s.lookAt(new THREE.Vector3(Math.cos(a) * rr * 3, y + capH, Math.sin(a) * rr * 3)); g.add(s);
+    }
+  }
+  return g;
+}
+B.champi_rouge = function () {
+  const g = shroom(0xd8281e, 0xff6a4a, 0xf3ead8, 0.085, 0.07, 0.09, 16, 3);
+  const ring = mesh(new T.Cyl(0.034, 0.028, 0.012, 18, 1, true), mat(0xf6efe0, 0.7, { side: 2 }), 0, 0.07, 0); g.add(ring);
+  const s = shroom(0xd8281e, 0xff6a4a, 0xf3ead8, 0.045, 0.04, 0.05, 7, 9); s.position.set(0.075, 0, 0.04); s.rotation.z = -0.2; g.add(s);
+  return g;
+};
+B.champi_brun = function () { // cèpe : chapeau brun bombé, pied ventru clair réticulé
+  const g = shroom(0x8a5228, 0xb87a44, 0xe8d6b0, 0.075, 0.075, 0.07, 0, 4);
+  const s = shroom(0x7a4824, 0xa86a38, 0xe8d6b0, 0.045, 0.045, 0.045, 0, 8); s.position.set(-0.07, 0, 0.035); s.rotation.z = 0.18; g.add(s);
+  return g;
+};
+B.champi_rare = function () { // champignon lumineux : petit bouquet bleu clair qui brille
+  const g = new T.Group();
+  [[0, 0, 0, 1], [0.05, 0, 0.03, 0.7], [-0.045, 0, 0.035, 0.6], [0.01, 0, -0.05, 0.55]].forEach(function (p, i) {
+    const s = shroom(0x6ad8ff, 0xc8f6ff, 0xe8fbff, 0.05 * p[3], 0.045 * p[3], 0.11 * p[3], 0, 20 + i);
+    s.position.set(p[0], 0, p[2]); s.rotation.z = (i % 2 ? 1 : -1) * 0.15 * i; g.add(s);
+  });
+  g.traverse(function (o) { if (o.isMesh) o.material = mat(0xffffff, 0.35, { vertexColors: true, emissive: 0x2ab8e8, emissiveIntensity: 0.55 }); });
+  return g;
+};
+
+// SACHETS DE GRAINES : enveloppe en papier, rabat plié, illustration de la plante (fleur, légume, arbre, tournesol)
+export function seedPacket(id: string, color: number, kind: string) {
+  const key = 'graine:' + kind + ':' + color;
+  const tex = canvasTex(key, 256, 340, function (c, w, h) {
+    c.fillStyle = '#f7ecd2'; c.fillRect(0, 0, w, h);
+    c.fillStyle = hexCss(color); c.fillRect(0, 0, w, 54); c.fillRect(0, h - 30, w, 30);
+    c.strokeStyle = '#8a6a4a'; c.lineWidth = 3; c.strokeRect(14, 70, w - 28, h - 116);
+    c.fillStyle = '#d9ecc6'; c.fillRect(16, 72, w - 32, h - 120);
+    const cx = w / 2, cy = 190;
+    // tige + feuilles
+    c.strokeStyle = '#4e8a32'; c.lineWidth = 8; c.beginPath(); c.moveTo(cx, 290); c.lineTo(cx, cy + 10); c.stroke();
+    c.fillStyle = '#5fa03c';
+    for (const s of [-1, 1]) { c.beginPath(); c.ellipse(cx + s * 28, 255, 30, 12, s * -0.5, 0, 6.3); c.fill(); }
+    if (kind === 'veg') {
+      c.fillStyle = hexCss(color); c.beginPath(); c.arc(cx, cy, 46, 0, 6.3); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(cx - 16, cy - 16, 13, 0, 6.3); c.fill();
+      c.fillStyle = '#3f7a2a'; c.beginPath(); c.ellipse(cx + 12, cy - 50, 22, 9, -0.5, 0, 6.3); c.fill();
+    } else if (kind === 'sun') {
+      c.fillStyle = '#ffc928'; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; c.beginPath(); c.ellipse(cx + Math.cos(a) * 40, cy + Math.sin(a) * 40, 22, 9, a, 0, 6.3); c.fill(); }
+      c.fillStyle = '#6a3a1a'; c.beginPath(); c.arc(cx, cy, 28, 0, 6.3); c.fill();
+    } else if (kind === 'tree') {
+      c.fillStyle = '#8a5a34'; c.fillRect(cx - 9, cy, 18, 90);
+      c.fillStyle = '#4e9a3a'; for (const [x, y, r] of [[0, -20, 44], [-34, 8, 32], [34, 8, 32]]) { c.beginPath(); c.arc(cx + x, cy + y, r, 0, 6.3); c.fill(); }
+    } else {
+      c.fillStyle = hexCss(color); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; c.beginPath(); c.arc(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30, 24, 0, 6.3); c.fill(); }
+      c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(cx, cy, 18, 0, 6.3); c.fill();
+    }
+    c.fillStyle = '#ffffff'; c.font = 'bold 30px sans-serif'; c.textAlign = 'center'; c.fillText('GRAINES', cx, 38);
+  });
+  const g = new T.Group(), W = 0.15, H = 0.2, D = 0.022;
+  const geo = new T.Box(W, H, D, 6, 8, 1); // UV de la face avant seulement : les autres faces prennent le papier
+  const front = mesh(geo, [mat(0xf2e4c4, 0.8), mat(0xf2e4c4, 0.8), mat(color, 0.7), mat(0xf2e4c4, 0.8), texMat(tex, 0.75), mat(0xeadbb8, 0.8)], 0, H / 2, 0);
+  // gonflement léger (sachet plein)
+  deform(geo, function (v) { const k = 1 - Math.pow(Math.abs(v.y) / (H / 2), 4); v.z *= 1 + 0.6 * k * (1 - Math.pow(Math.abs(v.x) / (W / 2), 2)); });
+  g.add(front);
+  const flap = mesh(new T.Box(W * 1.01, 0.03, 0.006), mat(color, 0.6), 0, H + 0.005, -0.006); flap.rotation.x = -0.5; g.add(flap);
+  g.rotation.x = -0.25; const w = new T.Group(); w.add(g); return w;
+}
+
+// POUSSE DORÉE : jeune arbre à Poufs, tige fine et feuilles d'or, motte de terre
+B.pousse_poufs = function () {
+  const g = new T.Group();
+  const soil = lump(0.05, 2, 0.15, 14, 2); deform(soil, function (v) { v.y *= 0.45; v.y += 0.015; });
+  paint(soil, function (v) { return mix(col(0x5a3a22), col(0x7a5232), 0.5 + 0.5 * noise3(v.x * 40, v.y * 40, v.z * 40)); });
+  g.add(mesh(soil, vmat(0.95)));
+  stem(g, [[0, 0.03, 0], [0.006, 0.09, 0], [-0.004, 0.15, 0.004], [0.002, 0.2, 0]], 0.0045, 0x8a6a2a, 0.6);
+  for (let i = 0; i < 5; i++) {
+    const y = 0.08 + i * 0.028, a = i * 2.4;
+    leaf(g, 0.06 - i * 0.004, 0.035, 0.5, 'ovale', 0xffcf3a, 0xe0a020, Math.cos(a) * 0.004, y, Math.sin(a) * 0.004, a, -0.5, 0, 40 + i);
+  }
+  g.traverse(function (o) { if (o.isMesh && o.material.vertexColors && o.material.side === 2) o.material = mat(0xffffff, 0.3, { vertexColors: true, side: 2, metalness: 0.4, emissive: 0x6a4a00, emissiveIntensity: 0.25 }); });
+  return g;
+};
+
 export const OBJETS3D = Object.keys(B);
 /** Modèle 3D d'un objet du sac (2e lot), ou null si l'id n'est pas géré ici. */
-export function objetMesh(id: string): THREE.Group | null {
+export function objetMesh(id: string, def?: any): THREE.Group | null {
+  if (id.startsWith('graine_') && def && !B[id]) {
+    const kind = id === 'graine_tournesol' ? 'sun' : def.plant === 'veg' ? 'veg' : def.plant === 'tree' ? 'tree' : 'flower';
+    try { const o = seedPacket(id, def.color ?? 0xf0c060, kind); o.userData.objet3d = id; return o; } catch (e) { console.error('[objets3d] ' + id, e); return null; }
+  }
   if (!B[id]) return null;
   try { const o = bake(B[id]()); o.userData.objet3d = id; return o; }
   catch (e) { console.error('[objets3d] ' + id, e); return null; }
@@ -396,13 +583,15 @@ function bake(root: THREE.Object3D): THREE.Group {
   root.traverse((o: any) => {
     if (!o.isMesh) return;
     const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
-    g.deleteAttribute('uv');
+    if (!o.material.map) g.deleteAttribute('uv');
     const ng = g.index ? g : g;
     (by.get(o.material) ?? by.set(o.material, []).get(o.material)).push(ng);
   });
   const out = new THREE.Group();
   for (const [m, list] of by) {
-    const merged = list.length > 1 ? mergeGeometries(list, false) : list[0];
+    const mixed = list.some((g) => !g.index) && list.some((g) => g.index);
+    const L2 = mixed ? list.map((g) => (g.index ? g.toNonIndexed() : g)) : list;
+    const merged = L2.length > 1 ? mergeGeometries(L2, false) : L2[0];
     if (!merged) continue;
     const me = new THREE.Mesh(merged, m); me.castShadow = true; me.receiveShadow = true; out.add(me);
   }
