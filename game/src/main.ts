@@ -18,7 +18,8 @@ import { Toy } from './actors/toy';
 import { thumb, fillThumbs } from './ui/thumbs';
 import { icon } from './ui/icons';
 import './game/pickups.js';
-import '../../animations/anim_outils.js'; // animations des outils (PR 3) : module autonome, utilisé tel quel // notifications de ramassage, chute des objets, carte de collisions (21/12)
+import '../../animations/anim_outils.js';
+import './actors/animPersos'; // animations des personnages : nage, plongée, dialogues, s'asseoir, portes, attente (21/12) // animations des outils (PR 3) : module autonome, utilisé tel quel // notifications de ramassage, chute des objets, carte de collisions (21/12)
 
 const app = document.getElementById('app')!;
 import f1 from '@fontsource/fredoka/files/fredoka-latin-600-normal.woff2?inline';
@@ -55,9 +56,10 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
     if (TEST && !cfg) { const sq = /[?&]seed=(\d+)/.exec(location.search); cfg = { seed: sq ? +sq[1] : 84555, name: 'Doudou (test)' }; game.net.setShared('island', cfg); }
     const go = async (save: any) => {
       if (!cfg || !cfg.seed) { cfg = await new Promise((res) => islandPicker(res)); game.net.setShared('island', cfg); }
-      const l2 = new Loader(String(cfg.name), 'on rejoint ton île…'); l2.set(0.2, 'Génération du terrain…');
+      const l2 = new Loader(String(cfg.name), 'on rejoint ton île…'); l2.set(0.04, 'Génération du terrain…');
       await new Promise((r) => setTimeout(r, 30));
-      try { l2.set(0.45, 'Plantation des arbres et des fleurs…'); await new Promise((r) => setTimeout(r, 60)); await game.setIsland(cfg); l2.set(0.9, 'Réveil des habitants…'); begin(save); } catch (e) { console.error(e); showErr(e); } finally { await l2.done(); }
+      // l'île se construit par étapes : la barre avance pour de vrai au lieu de rester bloquée puis de sauter à 100 %
+      try { await game.setIsland(cfg, (p, label) => l2.set(0.04 + p * 0.84, label)); l2.set(0.9, 'Réveil des habitants…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); begin(save); } catch (e) { console.error(e); showErr(e); } finally { await l2.done(); }
     };
     if (saved && saved.look) go(saved);
     else if (TEST) { await go(game.newSave('Testeuse', { species: 'bunny', outfit: ['dress', 0xf07f72, 0x5a8ae0], acc: [['bow', 0xf07f72]] } as any)); setTimeout(() => { for (let k = 0; k < 6; k++) game.ui.closeDialog(); if (!/[?&]vide=1/.test(location.search)) game.setupTestWorld(); }, 1500); }

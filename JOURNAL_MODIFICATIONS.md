@@ -10,6 +10,26 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (5 h) — animations des personnages, nage et plongée (tâche « Animer les personnages et la plongée »)
+Fichier principal : `game/src/actors/animPersos.ts` (module séparé, importé par `main.ts` juste après `anim_outils.js`). Il ne remplace rien : il enveloppe
+`Toy.update` / `Toy.setWetsuit` et quelques méthodes du jeu (`dive`, `useSeat`, `standUp`, `toggleSuit`, `setSwim`, `enter`, `exitInterior`, `talkTo`, `frame`, `fadeOccluders`, `ui.next`).
+1. **Fluidité générale (tous les personnages)** : « inertialisation » des poses. Quand une pose change d'un coup (s'asseoir, se lever, entrer dans l'eau,
+   début/fin d'un geste, saut d'angle), l'écart est rattrapé en 0,15–0,5 s sans ralentir les gestes. La vitesse du cycle de marche monte/descend en douceur.
+   Les demi-tours instantanés (habitant qui se tourne vers nous, joueur qui se tourne pour parler) deviennent une rotation lisse (décalage visuel posé juste avant le rendu, retiré à l'image suivante : la logique du jeu ne voit rien).
+2. **Nage** : surplace (bras qui godillent, jambes en pédalage, léger roulis) ↔ crawl quand on avance (bras en moulin, battements, roulis, tête qui respire) ; écume, ronds dans l'eau.
+3. **Plongée** (`dive` réécrit, même résultat : bulles → crevette/oursin/…) : inspiration, canard tête la première, éclaboussure, bulles, remontée, on s'ébroue (1,7 s).
+   Le résultat tombe au rythme de l'animation. L'action `dive` est aussi envoyée à l'autre joueur (ajoutée à la liste des actions relayées dans game.ts, avec `no`).
+4. **Tenue de plongée** : palmes jaunes (visibles seulement dans l'eau) + tuba orange ; pirouette + étincelles quand on la met/enlève ; en sortant de la mer, on s'ébroue (gouttes).
+5. **Dialogues** : la personne qui parle fait des gestes selon son humeur (explique, ravie, amoureuse + cœurs 3D, surprise, triste, fâchée, endormie) ; le joueur écoute, mains dans le dos, et hoche la tête à chaque réplique.
+6. **S'asseoir / s'allonger** : on glisse jusqu'au siège avec un petit saut ; assis : jambes qui se balancent, mains sur les genoux, regard qui se promène ; allongé : respiration puis on s'endort (« Z » 3D).
+7. **Portes** : on avance vers la porte pendant le fondu ; à l'intérieur on regarde autour ; dehors on s'étire.
+8. **Attente** (après 4,5 s immobile) : regarder autour, s'étirer, taper du pied, se balancer, fredonner, bâiller la nuit. Le personnel des bâtiments : regarder, hocher la tête.
+9. **Gestes refaits** : saluer (rebond, 3 coucous), dire non (épaules), sauter (préparation, envol, réception écrasée).
+Autre correction (game.ts) : la combinaison de l'autre joueur était reconstruite à chaque message réseau → seulement quand elle change.
+Vérifié (Chromium sans écran, île TEST, horloge pas à pas à 25 images/s) : GIF nage, plongée, s'asseoir, dialogues, portes, gestes ; build et tsc OK, aucune erreur JS.
+Pas vérifié : à vitesse réelle sur son PC, partie à deux (l'autre joueur), lits (aucun lit dehors sur l'île TEST).
+Interaction avec `anim_outils.js` : mon enveloppe de `Toy.update` passe après la sienne ; un appel technique à dt≈0 (prévision du bout de l'outil) est laissé tel quel.
+
 ## 21/12 (5 h 45) — corrections de la revue du code (branche claude/project-thread-jpuch8)
 Liste des problèmes : `/mnt/project-files/revue/revue-code-21-12.md` (projet). Fichiers touchés : game/src/game/game.ts, game/src/world/island.ts, game/src/world/interior.ts, game/src/core/net.ts, game/src/main.ts.
 - `Game.bagRoom(ids)` : vérifie la place dans le sac avant de donner (mayorTalk, questMusee, questBoutique, parcelles, filet, pêche). `give` ne dépasse plus 30 par pile.
@@ -26,6 +46,79 @@ Liste des problèmes : `/mnt/project-files/revue/revue-code-21-12.md` (projet). 
 - `updateSilhouette` : copie des maillages du personnage en MeshBasicMaterial GreaterDepth, renderOrder 999 (personnage 1000).
 Vérifié (Chromium sans écran, île TEST) : démarrage sans erreur JS, canBuild remet bien les cases, intérieur 15×15 (maison agrandie), silhouette visible derrière la mairie.
 Pas vérifié : partie à deux, jeu à la main, performances sur son PC, île normale (10×10).
+## 21/12 (5 h 30) — bugs du musée (branche claude/project-thread-5xw19h)
+Fichiers : `game/src/world/interior.ts` (museumInterior), `game/src/game/game.ts` (updateCamera, donate, onEdit, nouvelle méthode refreshMuseum).
+1. **Étage noir** : le mur sud de la galerie des fossiles (x 36 à 84) était entre la caméra et le joueur. Mur, piliers, barres et lampes de ce mur sont dans un groupe `I.southUp`, masqué quand la caméra regarde depuis le sud (même règle que `south33` en bas).
+2. **Tableaux flottants** de la salle des statues (côté sud, z = 6,8, sans mur derrière) : rangés dans `I.southUp`, donc masqués de la même façon.
+3. **Cloison x = 86** (fossiles / statues) : la caméra tournée la traversait. `updateCamera` limite la distance avant ce mur (comme les cloisons ±7 du bas).
+4. **Dons** : `refreshMuseum()` reconstruit le musée en gardant le joueur et le conservateur ; appelée après `donate()` et quand un don de l'autre joueur arrive (`onEdit`, si le nombre de dons change).
+5. **Étiquettes d'insectes** : côté allée pour les 2 rangées de terrariums, une place différente par insecte. **Papillons** : étiquettes décalées au-delà de 9.
+6. **Terrariums** : barre haute/basse du fond à 0,035 (au lieu de 0,022, collée à la vitre).
+Vérifié dans le HTML TEST (Playwright) : captures de l'étage, des statues, du jardin, des insectes ; don d'une sardine/bar → l'objet apparaît sans ressortir ; montée/descente de l'escalier au clavier ; aucune erreur JS.
+Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
+## 21/12 — Pêche : plus de temps pour réagir quand ça mord
+- `game/src/game/game.ts` (état `bite` de la pêche) : la fenêtre pour appuyer sur Espace passe de 0,85 s à 1,5 s. Les bots testeurs la jugeaient trop courte.
+- HTML reconstruits depuis `game/`. Pas testé à la main.
+## 21/12 (5 h 40) — écran de chargement : pourcentage qui avance vraiment, astuces toujours visibles (branche claude/project-thread-ds3top)
+- Cause : la construction de l'île (`loadWorld`) tournait d'un seul bloc pendant 3 à 5 s. Le navigateur ne redessinait rien : la barre restait figée (~22 %, ~40 %) puis sautait à 100 %. Les astuces étaient masquées puis réaffichées 200 ms plus tard : un blocage entre les deux les laissait invisibles.
+- `game/src/game/game.ts` : `loadWorld` est découpé en étapes dans le générateur `worldSteps(theme)` (terrain, arbres, chemins et maisons, rivières, habitants). `loadWorld` fait tout d'un coup comme avant ; `loadWorldAsync(theme, onStep)` laisse le navigateur redessiner entre chaque étape. `setIsland(cfg, onStep?)` utilise la version asynchrone.
+- `game/src/main.ts` : l'écran « on rejoint ton île » suit les vraies étapes.
+- `game/src/ui/loading.ts` : lissage de la barre selon le temps (rattrape tout de suite après une étape longue), petite avance automatique entre deux étapes (max 97 %), astuces qui changent sans passer par invisible et jamais deux fois la même d'affilée.
+- Mesuré sur l'île TEST : 0 → 7 → 31 → 51 → 66 → 84 → 100 %, astuce visible tout le temps. Reste un dernier palier d'environ 2,5 s à la toute fin (démarrage de la partie). Aucune erreur JS.
+- Bots (banal, bâtiments, absurde) : le bot « banal » (île neuve) bloque aussi sur main (attente de `.creator2`), ce n'est pas lié. Le bot « absurde » a vu une erreur `tick22` (lance-pierre, `fire22`) en changeant d'outil en pleine action : bug existant, hors chargement.
+- Refonte de l'interface : maquettes dans /mnt/project-files/interface/ (v1 refusée, v2 « vivante » en attente d'avis). Retours de la créatrice dans TODO.md (section 21/12 refonte) et en mémoire de projet.
+## 21/12 (6 h) — récoltes du potager refaites en vraie 3D
+- Problème vu : 10 récoltes (fraise, melon, pastèque, aubergine, poivron, radis, betterave, courgette, blé, myrtille) n'étaient qu'une boule de couleur
+  avec une pastille verte ; le **chou** et la **canne à sucre** n'avaient pas de modèle du tout (gros cube bleu par défaut) ; carotte et navet très simples.
+- Nouveau fichier `game/src/world/produits3d.ts` : 14 modèles faits d'après le vrai légume, stylisés « cosy » (formes rondes, couleurs franches) :
+  fraises (3, akènes, collerette), melon charentais (côtes, sillons vert foncé, broderie), pastèque (rayures irrégulières, tache claire), aubergine couchée
+  (violet brillant, calice), poivron jaune à 4 lobes, botte de 3 radis liée de raphia, betterave (fanes à nervures rouges), courgette mouchetée,
+  gerbe de blé liée, barquette en bois de myrtilles, 2 carottes à fanes plumeuses, navet blanc et violet, chou pommé à grandes feuilles, 3 tronçons de canne liés.
+  Les pièces sont fusionnées par matériau (`bake`) : peu d'appels de dessin.
+- Branchement : `itemMesh()` (props.ts) appelle `produceMesh(id)` en premier (sac, main, objet au sol, vignettes) ; si l'id n'est pas géré, l'ancien modèle reste.
+  Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
+- Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
+## 21/12 — objets du sac refaits en vraie 3D (2e lot de modèles)
+- Problèmes vus (planche `planches/Objets-sac-avant-apres.jpg`, en haut) : pop-corn, biscuit et brochette grillée n'avaient **pas de modèle** (cube bleu) ;
+  citron et banane s'affichaient comme une **boule rouge** ; fer et or étaient **la même pierre grise** que la pierre ; coquillage, nacre et Saint-Jacques
+  étaient le même petit objet bleu ; bois = simple cylindre ; argile, truffe, laine, pousse de bambou très sommaires.
+- Nouveau fichier `game/src/world/objets3d.ts` (même méthode que `produits3d.ts` : objet réel stylisé cosy, pièces fusionnées par matériau) :
+  citron grenu, régime de 3 bananes à pans, pot de pop-corn rayé, 2 cookies aux pépites, brochette (viande grillée, poivrons, oignon),
+  galet moucheté, minerai de fer (éclats métalliques), minerai d'or (pépites dorées), grosse pépite brillante, 3 bûches avec écorce et cernes,
+  coque rose à côtes, Saint-Jacques à oreilles, huître nacrée avec perle, motte d'argile tranchée, truffe et sa tranche, pelote de laine, pousse de bambou à gaines.
+- Branchement : 1re ligne de `itemMesh()` (props.ts) → `objetMesh(id)` ; si l'id n'est pas géré, ancien modèle.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après. Pas vérifié en jouant à la main.
+## 21/12 (~5 h 30) — bugs de l'aéroport et des voyages (branche claude/project-thread-rfcj1j)
+Testé dans le jeu (Playwright, HTML TEST reconstruit) avant et après : entrée par la porte, carte des collisions du ponton, sièges, voyage aller-retour sur les 5 îles.
+- `game/src/game/game.ts`
+  - Entrée par la porte (updateHint) : le temps passé à pousser se cumule image par image (≤ 0,1 s par image) au lieu d'être remis à zéro dès qu'une image dure > 0,3 s ;
+    chaque bâtiment peut donner `inDir` (sens vers l'intérieur) et `doorHalf` (demi-largeur de la porte). Avant, pour l'aéroport, le sens était calculé vers le centre du ponton,
+    décalé de 22° : en visant un peu à gauche on n'entrait jamais. Vérifié : entrée en poussant droit, 0,55 m à gauche et 0,6 m à droite.
+  - loadWorld : Capitaine Plume (île visitée) est placé sur la plage avec `standNear`, plus à côté de la rambarde au-dessus de l'eau.
+  - travel : au départ, on se lève (seat), on arrête de nager, on remet à zéro porte/sortie, et on ferme aussi intNpc2, carry, deco.
+  - exitInterior : si la case devant la porte n'est pas praticable, on ressort à l'endroit sûr le plus proche (`standNear`).
+  - useSeat : pour les tabourets (`tabouret|stool`), le dessus du siège peut être jusqu'à 0,95 m (avant 0,62 m → on s'asseyait dans le tabouret).
+- `game/src/world/interior.ts` (aéroport) : les 4 tabourets du bar ont l'id `tabouret`.
+- `game/src/world/airport.ts` : bancs déplacés (x 2,35 et 3,95), panneau « Embarquement » à côté du ponton (x 2,45), pointillés courbés de la porte vers le ponton.
+- `game/src/world/island.ts` (buildAirport) : solides ajoutés pour les 2 jardinières et le poteau du panneau, solides des bancs déplacés, `inDir`/`doorHalf` de l'aéroport.
+- Pas changé : la déco intérieure (déjà refaite le 18-19/12 : tapis à bagages plat, guirlande, bar avec tabourets, présentoir à cartes, bancs) ; voir TODO pour l'horloge murale.
+- Pas vérifié : partie à deux, sur son PC.
+
+## 21/12 (5 h 10) — mairie : bugs corrigés (branche claude/project-thread-2q29ox)
+Fichiers : `game/src/game/game.ts`, `game/src/world/island.ts`, `game/src/world/interior.ts`, puis HTML reconstruits.
+1. **Cadeaux de Mme Brindille** (`mayorTalk`) : nouveaux `slotsNeeded(ids)` / `bagRoom(ids)` dans game.ts (place nécessaire dans le sac, piles comprises).
+   Les plans de départ ne sont marqués « donnés » que s'ils sont entrés dans le sac ; pas de plan pour un bâtiment déjà construit ou déjà dans le sac.
+   Sac plein → « Libère N places et reviens me voir ». Même protection pour les 3 parcelles, le plan du musée (`questMusee`) et de la boutique (`questBoutique`).
+2. **Île TEST** (`setupTestWorld`) : `shared.quest` marqué terminé (mairieGiven, decoGiven, museeGiven, parcelsGiven, campingGiven…).
+3. **Kit de parcelle** : autorisé dès que musée et boutique sont construits. « Au revoir » toujours en dernier.
+4. **Intérieur** (`mairieInterior`) : le palmier en pot de (-2,4 ; 3,6) qui coinçait le joueur près de la porte va en (-4,9 ; 3,65).
+5. **Mur invisible dehors** (`island.canStand`, branche occ === 3) : pour une case de bâtiment (sauf camping), on ne bloque que dans `wallRect(b)` =
+   boîte de tout ce qui dépasse 30 cm du sol + 8 cm (en cache, recalculée si le groupe change ; ignorée si le modèle n'est pas encore chargé).
+   Mesuré sur TEST : arrêt à x 2,02 au lieu de 1,75 contre la mairie (mur à 2,43), pareil à droite et derrière.
+6. **Porte** : la poussée contre la porte n'était plus comptée si deux images avaient plus de 0,3 s d'écart → 0,6 s (jeu lent, bots).
+Testé (Playwright, île TEST) : dialogues (menu, kits, parcelle achetée, rénovation), sac plein simulé, sortie depuis le coin, entrée mairie/musée en marchant, mesures de collision, captures dans /mnt/project-files/mairie/.
+Pas testé : partie neuve complète à la main, jeu à deux, tente provisoire de la mairie (non modifiée).
 
 ## 21/12 (5 h) — report complet HTML → code source
 - Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
@@ -71,6 +164,36 @@ jeu à deux, performance sur son PC.
   - `world/island.ts` : `ladder35(hauteur)` (échelle en bois, barreaux tous les ~28 cm).
   - `game/game.ts` : `useLadder` utilise `ladder35` et n'en garde qu'une ; `grid35` gère l'angle `placing.rot35` ; `rotPlan35` (touche R / Maj+R, crans de 15°) ; bouts des rampes et ponts en biais arrondis aux coins de cases ; indice « R : tourner ».
 - Reconstruit : `cd game && npm run build && node scripts_single.mjs`. Testé sur l'HTML TEST reconstruit : rampe à -30° construite, pont à 30°, échelle (7 barreaux) ; aucune erreur console. Les fichiers conception/retours/plans35.* ne servent plus (historique).
+## 21/12 — Animations des outils et des récoltes (module « anim-outils »)
+- Fichier : `animations/anim_outils.js` (tout le code, lisible et commenté), importé tel quel par `game/src/main.ts` : il est donc dans les 2 HTML construits (`cd game && npm run build && node scripts_single.mjs`).
+- Principe : le module attend `window.__game` / `window.__Toy` puis enveloppe des méthodes (prototype du jeu, de l'île et de Toy). Il récupère les classes three.js sur les objets existants.
+- Gestes (Toy.act/update) : `dig` (lever, planter avec le pied, levier, jeter la terre de côté), `chop` (grand élan, coup sec, rebond), `recoil`, `shoot`, `ladderPush`, `ladderPull`, grimper (boucle), saut à la perche (selon l'avancement), visée au lance-pierre. Ils bougent bras/corps/`toolSlot`, jamais le modèle de l'outil → les futurs modèles d'outils marcheront sans rien changer. Un modèle peut préciser `userData.tip`, `userData.forks`, `userData.band` (sinon déduits de sa boîte englobante).
+- Pelle (`dig`) : le joueur se décale pour que la lame tombe dans le trou (bout de l'outil calculé), mottes et poussière, motte sur la lame jetée sur le tas. `island.applyEdit('hole:…')` : le trou grandit en 2 pelletées, et se rebouche en 2 temps (aussi quand c'est l'autre joueur qui creuse).
+- Hache (`chop`, réécrite à l'identique des règles du jeu) : impact à 0,4 s, tronc qui oscille (quaternion autour du pied), copeaux, feuilles (couleurs d'automne, rien en hiver). Le bois et le bambou sont maintenant des objets qui TOMBENT au sol (`island.drop`, `fall=1`) au lieu d'aller directement dans le sac. Arbre abattu : une copie bascule, rebondit, disparaît dans la poussière, 2 bûches tombent.
+- Rocher (`hitRock`) : éclats de pierre, poussière, le rocher s'écrase un peu ; l'objet part du cœur du rocher et grossit en sortant (`island.drop` enveloppé pendant 0,9 s).
+- Perche (`usePole`) : élan, la perche (copie du modèle tenu) se plante dans l'eau avec éclaboussures, les mains tournent autour du point d'appui, atterrissage avec poussière. Déplacement piloté par `moveAnim.step` (`movePlayer` enveloppé).
+- Échelle : pose animée (sort des mains, se déplie, se cale contre la falaise). Espace près de l'échelle (avec ou sans l'échelle en main) = grimper : on va au pied, on monte barreau par barreau face à l'échelle, on enjambe le bord ; arrivé, on se retourne et on REPREND l'échelle automatiquement (dans les deux sens). L'échelle posée n'est plus affichée en double dans la main. Texte d'aide adapté.
+- Lance-pierre : pendant la visée, fourche droite, élastique tendu de la fourche à la main gauche avec la pierre dans la pochette ; au tir l'élastique claque et vibre, la pierre part de la pochette avec une traînée.
+- Testé (Chromium sans GPU, île TEST, captures) : pelle, hache (coups + abattage), rocher, perche, échelle (pose, montée, reprise), lance-pierre. Aussi testé avec la version de la tâche collisions (chute des fruits) : compatible. Aucune erreur console.
+- Pas testé : vrai PC avec carte graphique (fluidité), jeu à deux sur deux PC, écran tactile, toutes les hauteurs de falaise.
+
+### 21/12 (suite) — reprise après son retour « pas assez beau, pas adapté à l'outil, je veux des GIF »
+- Gestes recalculés sur la vraie forme des outils : un petit solveur (dans les tests) cherche l'angle du bras et de l'outil pour que la lame de la pelle entre dans le sol devant, et que le fer de la hache touche le tronc à hauteur de taille. Clés `dig` et `chop` refaites avec ces valeurs.
+- Prise à deux mains : `gripLeft` / `reachLeft` orientent le bras gauche vers un point du manche (`grip` = fraction de la longueur, par geste : pelle 0,4, hache 0,18, filet 0,22, canne 0,12). Lance-pierre : la main gauche tient vraiment la pochette et tire vers la poitrine.
+- Fondu d'entrée et de sortie de chaque geste (0,09 s / 0,16 s) : plus d'à-coup entre la marche et le geste.
+- Nouveaux gestes : filet (`swing` : armé sur le côté, balayage, suivi), arrosoir (`water` : bras tendu, inclinaison, petit balayage), canne (`cast` : armé au-dessus de l'épaule, coup de fouet, finit dans la pose de pêche d'origine).
+- GIF de contrôle : temps du jeu piloté image par image (performance.now, requestAnimationFrame et setTimeout remplacés pendant l'enregistrement), 30 images/s, interface masquée. Scripts de test non versionnés (dans /tmp) ; les GIF sont dans /mnt/project-files/animations/gif/.
+- `animations/injecter.py` supprimé : le module est maintenant dans le source, il ne faut plus l'injecter dans les HTML.
+
+## 21/12 (≈ 6 h) — intégration des propositions dans main
+Fusionnées une par une dans main, en gardant le code de game/src des deux côtés ; les 2 HTML ont été **reconstruits depuis le source** après chaque fusion (jamais choisis d'un côté).
+- Correctif urgent : la touche Action plantait quand rien n'était devant le joueur (`(o?.mesh as any).tick22` → `?.tick22`, erreur venue du report HTML → source ; aucun autre cas trouvé).
+- PR 4 échelle et rampes/ponts en biais · PR 5 corrections de la revue · PR 6 musée · PR 7 pêche (morsure) · PR 8 chargement · PR 9 récoltes 3D · PR 10 objets du sac 3D ·
+  PR 11 mairie · PR 12 animations des personnages · PR 13 animations des outils · PR 14 aéroport.
+- Conflits de code résolus : `onEdit` (PR 5 fusion de l'état partagé + PR 6 rafraîchissement du musée : les deux gardés) ; imports de `props.ts` (PR 9 produceMesh + PR 10 objetMesh : les deux gardés, aucun objet en double).
+  Sac plein / plans de Mme Brindille : une seule version, celle de la PR 11 (déjà écrite par-dessus la PR 5 : `slotsNeeded` + `bagRoom`).
+- Après chaque fusion : tsc sans erreur, build, démarrage des 2 HTML sans erreur JS, 5 × Action sans erreur, mêmes bâtiments sur l'île TEST, les 345 objets ont un modèle 3D.
+- PR 1 et 3 fermées (déjà incluses par le report du 21/12).
 
 ## 21/12 — bots testeurs automatiques (dossier `bots/`, branche `claude/project-thread-o6copi`)
 Aucun fichier du jeu n'est modifié : les bots ouvrent les 2 HTML de la racine et jouent dessus.

@@ -81,6 +81,20 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Contrôler les fenêtres de la mairie selon la distance et les clôtures après agrandissement du camping. Développer davantage les choix de drapeaux et la décoration libre du chalet.
 - [ ] Affiner l’emploi du temps des marchands, la nouveauté du stock selon la collection, les visiteurs sur plusieurs jours et les îles rares. Mesurer les performances sur GPU et valider sur plusieurs résolutions.
 
+## 21/12 — Refonte de toute l'interface (branche claude/project-thread-ds3top)
+- [ ] Tout le visuel de l'interface est à refaire, plus moderne : polices, emojis (aucun), panneaux, barres, textes. Les fonctions restent les mêmes.
+- [ ] Les 3 premiers styles (parchemin, noyer et laiton, lin clair) sont refusés : « même chose, juste les couleurs qui changent ». Proposer des formes vraiment différentes (sans cadre / vrais objets / aquarelle).
+- [ ] Notifications de ramassage en bas à droite : garder le fond TRANSPARENT (elle préférait l'ancien). Elle aime le principe, disparition après ~3,5 s OK.
+- [ ] Argent (Poufs) : affiché seulement quand c'est utile (boutique, achat, gain), pas en permanence.
+- [ ] Heure : apparaît seulement quand on ne bouge plus un moment (AFK).
+- [ ] Petite carte de l'île en bas à gauche, qui apparaît aussi quand on ne bouge plus un moment. Le rendu doit être beau (jamais réussi avant).
+- [ ] Dialogues : le style parchemin était « un peu mieux » mais pas assez.
+- [ ] Icônes d'objets (inventaire + ramassage) : orange, bois (« cylindre marron »), pierre (« juste un caillou ») sont moches. Pistes : rendu depuis vrais modèles 3D ou illustration.
+- [ ] Jauge de pêche : moins de texte, pas d'emoji, autre police (visuel dans conception/retours/peche_jauge.py, branche tqco7s).
+- [ ] Dialogues de construction à refaire dans le nouveau style.
+- [ ] Écran de chargement beaucoup plus beau (attend le style choisi).
+- [x] Bug chargement : pourcentage bloqué (~22 %, ~40 %) puis saut à 100 ; astuces pas toujours affichées (corrigé, mesuré sur l'île TEST).
+- [ ] Bug trouvé par les bots : erreur `tick22` (lance-pierre, fire22) quand on change d'outil en pleine action.
 ## Message du 21/12 (4 h 24) — corrections de base
 ### Collisions
 - [x] On rentre dans les murs (bâtiments, murs intérieurs) : le corps du personnage ne doit jamais entrer dans un mur. (21/12 : carte de collisions 10 cm, testé en marchant sur l'île TEST — à confirmer en jouant)
@@ -97,6 +111,25 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Capture d'écran du nouveau ramassage envoyée (21/12).
 ### Code source
 - [x] Code source remis à jour dans game/ : tous les ajouts faits dans le HTML y sont reportés, plus les corrections du 21/12, l'aperçu des plans (PR 1), la pêche à jauge (PR 2) et les animations d'outils (PR 3). Les 2 HTML sont maintenant reconstruits depuis ce source.
+### Musée (21/12, 5 h 30 — tâche « bugs du musée »)
+- [x] Étage (galerie des fossiles) tout noir avec la caméra normale : la caméra était derrière le mur sud. Le mur se masque maintenant comme celui du rez-de-chaussée. (vérifié en capture)
+- [x] Salle des statues : 3 tableaux du côté sud flottaient dans le vide et cachaient la salle. Ils se masquent avec le mur. (vérifié en capture)
+- [x] Caméra tournée près de la cloison fossiles/statues : elle passait derrière le mur. Elle s'arrête maintenant avant. (vérifié en capture)
+- [x] Un don n'apparaissait qu'après être ressortie du musée. Le musée se met à jour tout de suite (aussi quand l'autre joueur donne). (vérifié par test)
+- [x] Terrariums de devant : les étiquettes des insectes étaient derrière les vitres (illisibles depuis l'allée), et 2 insectes partageaient la même étiquette. (vérifié par test)
+- [x] Jardin aux papillons : à partir du 10e papillon, deux papillons avaient la même étiquette. (vérifié par test)
+- [x] Terrariums : la barre du fond était collée à la vitre (scintillement possible). Épaissie comme les autres. (pas visible en capture sans vraie carte graphique)
+- [ ] Restent à voir : dans la galerie, le squelette du brachiosaure cache parfois le personnage ; au jardin, les arbres peuvent cacher le personnage quand on tourne la caméra.
+## Message du 21/12 (4 h 26) — mairie (bugs)
+- [x] Mme Brindille redonnait le plan de la mairie et de la boutique alors qu'elles étaient déjà construites (île TEST) → plus de plan pour un bâtiment déjà construit ou déjà dans le sac ; l'île TEST a toute l'histoire marquée faite.
+- [x] Plans perdus pour toujours si le sac était plein (plans de départ, déco de départ, plan du musée, plan de la boutique, 3 parcelles) → elle vérifie la place avant et dit combien de places libérer.
+- [x] « Parcelle d'habitant » refusée avec « il faut le musée et la boutique » alors qu'ils existent → corrigé.
+- [x] « Au revoir » n'était pas le dernier choix (« Rénover ma maison » venait après) → remis à la fin.
+- [x] Intérieur : un pot de fleurs à côté de la porte coinçait le joueur (impossible de ressortir en marchant vers la porte, trouvé par les bots) → pot déplacé dans le coin.
+- [x] Dehors : mur invisible de 30 à 40 cm autour de la mairie (et du musée, de la boutique, des maisons) car tout le carré de cases bloquait → on bloque maintenant sur les vrais murs.
+- [x] Entrer par la porte ratait quand le jeu rame (moins de 4 images/s) → délai de tolérance allongé.
+- [ ] À voir plus tard : le joueur est souvent caché derrière la mairie par la caméra (154 fois chez les bots) ; la transparence a été refusée, il faudrait une autre idée (caméra qui se décale).
+
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
@@ -118,6 +151,43 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [ ] Jeu à deux hors de Claude (le réseau passe par window.claude) : choisir un vrai serveur
 - [ ] Coffres et meubles d'une maison modifiés en même temps à deux : encore « le dernier gagne »
 - [ ] Échelles posées non gardées ; pont impossible à retirer ; ménage du code mort ; poids du dépôt (HTML de 36 Mo à chaque version)
+## 21/12 (absence d'1 h) — modèles 3D ratés
+- [x] Récoltes du potager refaites en vraie 3D, d'après le vrai légume dans un style cosy : fraise, melon, pastèque, aubergine, poivron, radis, betterave, courgette, blé, myrtille, carotte, navet, chou, canne à sucre (chou et canne étaient un cube bleu). Planche planches/Recoltes-avant-apres.jpg — attendre son avis
+- [x] Potager mûr : les nouveaux modèles apparaissent dans la parcelle (fraise, melon, pastèque, courgette, radis, betterave, chou)
+- [ ] À vérifier en jouant : récolte réelle au potager et objets dans la main
+- [ ] Piste suivante : d'autres objets encore simples (graines en sachet, minerais, argile, sac de Poufs) à refaire de la même façon
+## 21/12 — modèles 3D ratés, 2e lot (objets du sac)
+- [x] Pop-corn, biscuit, brochette grillée : avaient un cube bleu → vrais modèles
+- [x] Citron et banane (boule rouge), fer et or (même pierre grise que la pierre), coquillages (même objet bleu), bois, argile, truffe, laine, pousse de bambou, pépite, pierre refaits. Planche planches/Objets-sac-avant-apres.jpg — attendre son avis
+- [ ] À vérifier en jouant : objets dans le sac et dans la main
+- [ ] Encore simples, à refaire plus tard : ticket, cadeau, cristal de glace, flocon, champignons, sac de Poufs, sachets de graines
+
+## Message du 21/12 (4 h 22 et 4 h 26) — animations des personnages (tâche « Animer les personnages et la plongée »)
+- [x] Animations bien plus belles, très fluides (« smooth »), qui passent parfaitement dans le jeu, sans être longues. (21/12 : module `game/src/actors/animPersos.ts` ; plus aucun saut de pose, voir JOURNAL)
+- [x] Montrer les animations en GIF (pas 4 images fixes). (21/12 : GIF filmés image par image dans le jeu)
+- [x] Parler aux habitants : gestes, réactions selon l'humeur, se tourner l'un vers l'autre en douceur.
+- [x] Plongée et nage : vraie nage (crawl / surplace), plongée tête la première, bulles, éclaboussures, on s'ébroue.
+- [x] Tenue de plongée : palmes et tuba, petite pirouette quand on la met / l'enlève.
+- [x] S'asseoir / s'allonger : on se pose en douceur ; assis on balance les jambes ; allongé on s'endort (Z).
+- [x] Entrer / sortir des bâtiments : on avance vers la porte, on regarde autour en arrivant, on s'étire dehors.
+- [x] Petits gestes quand on attend (regarder autour, s'étirer, taper du pied, bâiller la nuit…), saluer / sauter / dire non refaits.
+- [ ] À confirmer en jouant sur son PC (vitesse réelle, partie à deux : l'autre joueur voit la plongée).
+- [ ] Pistes suivantes : animations des habitants entre eux (ils se parlent, s'assoient sur les bancs), manger un fruit, ouvrir les portes pour de vrai (modèles 3D à porte mobile).
+## Message du 21/12 5h22 — animations à refaire en beaucoup mieux
+- [x] Montrer des GIF fluides de chaque animation (pas 4 images fixes)
+- [x] Animer TOUS les outils (filet, arrosoir, canne à pêche en plus)
+- [x] Gestes adaptés à l'outil tenu en main (prise à deux mains, bonne position de la lame, du fer, de la fourche)
+- [x] Animations très belles, lisses (smooth), qui s'enchaînent parfaitement dans le jeu, sans être longues
+## Message du 21/12 (5 h 26) — « améliore tout » : partie aéroport
+- [x] Aéroport : on n'arrivait parfois pas à entrer en poussant contre la porte (porte décalée par rapport au centre du ponton + compteur remis à zéro par une image lente)
+- [x] Aéroport : jardinières de la façade traversables → solides
+- [x] Aéroport : banc de droite qui rentrait dans la jardinière → bancs décalés
+- [x] Aéroport : panneau « Embarquement » au milieu du passage et traversable → déplacé à côté du ponton, solide ; pointillés qui mènent maintenant au ponton
+- [x] Aéroport : tabourets du bar : on s'asseyait DANS le tabouret → assis dessus
+- [x] Voyages : Capitaine Plume flottait au-dessus de l'eau à côté du ponton de l'île visitée → sur la plage
+- [x] Voyages : partir en étant assis·e / en nageant / en déco laissait l'état en cours → remis à zéro au départ
+- [x] Sortie d'un bâtiment : si devant la porte il n'y a pas de sol, on ressort à l'endroit sûr le plus proche (bot coincé dans l'eau sur l'île « bambou »)
+- [ ] Aéroport, plus tard : horloge murale = pendule de table collée au mur (pied visible), à remplacer par une vraie horloge murale
 
 ## 21/12 — bots testeurs automatiques (dossier `bots/`)
 - [x] Système de bots qui jouent tout seuls dans un navigateur sans fenêtre et écrivent un rapport (bots/LISEZMOI.md)

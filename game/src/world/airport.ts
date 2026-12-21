@@ -77,7 +77,13 @@ export function airport3() {
         g.add(rib);
       }
     }
-    for (let k = 0; k < 5; k++) g.add(box(ivory, -0.6, 0.094, 2.03 + k * 0.79, 0.085, 0.006, 0.41));
+    // pointillés : de la porte jusqu'au ponton d'embarquement (avant : ils menaient tout droit dans la rambarde)
+    for (let k = 0; k < 6; k++) {
+      const t = k / 5, x = -0.6 + 1.7 * t * t, z = 2.1 + 3.55 * t, dx = 3.4 * t, dz = 3.55;
+      const d = box(ivory, x, 0.094, z, 0.085, 0.006, 0.36);
+      d.rotation.y = Math.atan2(dx, dz);
+      g.add(d);
+    }
   }
   const sb = new THREE.Group();
   sb.add(rbox(M(WOOD, 0.8), 0, -0.3, 0, 2.3, 0.6, 0.1, 0.05));
@@ -130,7 +136,8 @@ export function airport3() {
     ((bl.rotation.z = Math.PI / 2), (bl.position.x = 0.1 + k * 0.16), sock.add(bl));
   }
   (sock.position.set(0.55, 4.5, 0.55), tw.add(sock));
-  for (const k of [2.7, 5]) {
+  // bancs décalés : celui de droite rentrait dans la jardinière
+  for (const k of [2.35, 3.95]) {
     const z = hasModel('G_banc_fer_blanc') ? rawModel('G_banc_fer_blanc') : model('bench_A', { width: 1.3 });
     (z.position.set(k, 0.09, 2.7), g.add(z));
   }
@@ -212,7 +219,7 @@ export function airport3() {
     const x_ = cyl(M(15259824, 0.9), 0, 0, 0, 0.03, 1.2, 0.03, 5);
     (x_.rotation.set(0.3, 0, 1.2), x_.position.set(2.2, 0.3, 9), k.add(x_));
     const em = sign('Embarquement', 1.6);
-    (em.position.set(-0.68, 1.34, 5.78), k.add(em), k.add(cyl(M(WOOD_D, 0.8), -0.68, 0.06, 5.73, 0.055, 1.29, 0.055, 8)), g.add(k));
+    (em.position.set(2.45, 1.34, 5.84), k.add(em), k.add(cyl(M(WOOD_D, 0.8), 2.45, 0.06, 5.79, 0.055, 1.29, 0.055, 8)), g.add(k)); // panneau à côté du ponton, plus au milieu du passage
   }
   const pl = seaplane();
   return (

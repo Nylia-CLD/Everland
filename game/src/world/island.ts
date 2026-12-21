@@ -591,8 +591,11 @@ export class Island {
     const box_ = (x, z, hw, hd) => this.solids.push({ x0: cx + x - hw, x1: cx + x + hw, z0: zc + z - hd, z1: zc + z + hd, y: 0 });
     (box_(-0.6, -1, 2.8, 1.9),
       box_(3.2, -2.3, 0.6, 0.6),
-      box_(2.7, 2.7, 0.7, 0.35),
-      box_(5, 2.7, 0.7, 0.35),
+      box_(2.35, 2.7, 0.7, 0.35),
+      box_(3.95, 2.7, 0.7, 0.35),
+      box_(-5.6, 2.5, 0.42, 1.05), // jardinières de façade (on passait au travers)
+      box_(5.6, 2.5, 0.42, 1.05),
+      box_(2.45, 5.79, 0.12, 0.12), // poteau du panneau « Embarquement »
       box_(6.05, 4, 0.45, 0.5),
       box_(4.75, -3.5, 0.65, 0.35),
       box_(5.75, -2.2, 0.55, 0.12),
@@ -610,7 +613,7 @@ export class Island {
       box_(-5.95, -4.15, 0.55, 0.25),
       box_(1.75, -4.15, 4.75, 0.25));
     const door = new THREE.Vector3(cx - 0.6, 0.24, zc + 0.8 + 0.7);
-    this.buildings.push({ id: 'aeroport', name: 'Aéroport', kind: 'aeroport', i: i, j: j, w: 1, h: 1, door: door, group: ap });
+    this.buildings.push({ id: 'aeroport', name: 'Aéroport', kind: 'aeroport', i: i, j: j, w: 1, h: 1, door: door, group: ap, inDir: { x: 0, z: -1 }, doorHalf: 0.7 } as any);
     const pl = ap.getObjectByName('plane');
     pl && this.planes.push(pl);
     const sk = ap.getObjectByName('sock');
@@ -1308,6 +1311,26 @@ export class Island {
   // ---------- déplacements ----------
   /** le joueur peut-il se tenir en (x,z) ? (rivières interdites, mer seulement avec combinaison, falaises bloquées) */
   cellAt(x: number, z: number) { const { i, j } = toCell(x, z); return inside(i, j) ? cell[idx(i, j)] : null; }
+  /** rectangle réellement occupé par les murs d'un bâtiment (tout ce qui dépasse 30 cm du sol), un peu élargi ; gardé en cache */
+  wallRect(b: any): { x0: number; x1: number; z0: number; z1: number } | null {
+    if (b._wall && b._wall.g === b.group) return b._wall.r;
+    const g = b.group; if (!g) return null;
+    g.updateMatrixWorld(true);
+    const box = new THREE.Box3(), v = new THREE.Vector3(), y0 = g.position.y + 0.3;
+    g.traverse((o: any) => {
+      if (!o.isMesh || !o.visible || !o.geometry) return;
+      const gb = o.geometry.boundingBox || (o.geometry.computeBoundingBox(), o.geometry.boundingBox);
+      for (const xx of [gb.min.x, gb.max.x]) for (const yy of [gb.min.y, gb.max.y]) for (const zz of [gb.min.z, gb.max.z]) {
+        v.set(xx, yy, zz).applyMatrix4(o.matrixWorld); if (v.y > y0) box.expandByPoint(v);
+      }
+    });
+    if (box.isEmpty()) return null;
+    const r = { x0: box.min.x - 0.08, x1: box.max.x + 0.08, z0: box.min.z - 0.08, z1: box.max.z + 0.08 };
+    // modèle pas encore complet (chargement) : on garde toutes les cases, sans mémoriser
+    if ((r.x1 - r.x0) * (r.z1 - r.z0) < 0.6 * b.w * b.h) return null;
+    b._wall = { g, r };
+    return r;
+  }
   canStand(x, z, fromY, swimOk, probe27 = false) {
     if (!probe27 && this.blocked22(x, z)) return { ok: false, y: 0, swim: false };
     for (const r of this.solids) if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return { ok: false, swim: false, y: 0 };
@@ -1334,7 +1357,12 @@ export class Island {
     if (this.occ[k] === 2 && waterAt(x, z)) return { ok: false, swim: false, y: 0 };
     if (this.occ[k] === 3) {
       let camp = this.buildings.find((t) => t.kind === 'camping' && i >= t.i && i < t.i + t.w && j >= t.j && j < t.j + t.h);
-      if (!camp || (this.edits['camping:lvl'] ?? 0) >= 2 || (Math.abs(camp.group.position.x - x) < 1.63 && Math.abs(camp.group.position.z - z) < 1.59))
+      if (!camp) {
+        // Bâtiment : on bloque sur ses vrais murs et non sur toutes ses cases (avant : « mur invisible » de 40 à 70 cm autour de la mairie, du musée, de la boutique…)
+        const bd = this.buildings.find((t) => i >= t.i && i < t.i + t.w && j >= t.j && j < t.j + t.h),
+          r = bd && this.wallRect(bd);
+        if (!r || (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1)) return { ok: false, swim: false, y: 0 };
+      } else if ((this.edits['camping:lvl'] ?? 0) >= 2 || (Math.abs(camp.group.position.x - x) < 1.63 && Math.abs(camp.group.position.z - z) < 1.59))
         return { ok: false, swim: false, y: 0 };
     }
     if (this.occ[k] === 1) return { ok: false, swim: false, y: 0 };
