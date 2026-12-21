@@ -97,9 +97,36 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Capture d'écran du nouveau ramassage envoyée (21/12).
 ### Code source
 - [x] Code source remis à jour dans game/ : tous les ajouts faits dans le HTML y sont reportés, plus les corrections du 21/12, l'aperçu des plans (PR 1), la pêche à jauge (PR 2) et les animations d'outils (PR 3). Les 2 HTML sont maintenant reconstruits depuis ce source.
+### Musée (21/12, 5 h 30 — tâche « bugs du musée »)
+- [x] Étage (galerie des fossiles) tout noir avec la caméra normale : la caméra était derrière le mur sud. Le mur se masque maintenant comme celui du rez-de-chaussée. (vérifié en capture)
+- [x] Salle des statues : 3 tableaux du côté sud flottaient dans le vide et cachaient la salle. Ils se masquent avec le mur. (vérifié en capture)
+- [x] Caméra tournée près de la cloison fossiles/statues : elle passait derrière le mur. Elle s'arrête maintenant avant. (vérifié en capture)
+- [x] Un don n'apparaissait qu'après être ressortie du musée. Le musée se met à jour tout de suite (aussi quand l'autre joueur donne). (vérifié par test)
+- [x] Terrariums de devant : les étiquettes des insectes étaient derrière les vitres (illisibles depuis l'allée), et 2 insectes partageaient la même étiquette. (vérifié par test)
+- [x] Jardin aux papillons : à partir du 10e papillon, deux papillons avaient la même étiquette. (vérifié par test)
+- [x] Terrariums : la barre du fond était collée à la vitre (scintillement possible). Épaissie comme les autres. (pas visible en capture sans vraie carte graphique)
+- [ ] Restent à voir : dans la galerie, le squelette du brachiosaure cache parfois le personnage ; au jardin, les arbres peuvent cacher le personnage quand on tourne la caméra.
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
+
+## 21/12 (5 h) — revue du code + grille (fil « Repérer les problèmes dans le code »)
+Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/revue-code-21-12.md` du projet. Corrigé sur la branche `claude/project-thread-jpuch8` (à vérifier en jeu) :
+- [x] Plus d'objets perdus quand le sac est plein : plans de Mme Brindille (mairie, boutique, déco, musée, parcelles), insectes, poissons ; piles du sac limitées à 30
+- [x] Bâtiment déplacé qui devenait traversable ; clôture et arche du camping qui restaient après l'avoir rangé
+- [x] Jeu à deux : une modification n'est plus réappliquée si elle n'a pas changé (fin des grosses saccades) ; musée, quêtes, améliorations, animaux fusionnés au lieu d'être écrasés ; dernière sauvegarde en ligne toujours envoyée
+- [x] Performances : aperçu du mode aménagement déplacé au lieu d'être reconstruit ; 8 vraies lumières de lampes au plus ; chute d'objets et aide « Espace » sans parcourir toute l'île
+- [x] Grille : un arbre, un rocher, un buisson ne bloquent que leur case (le feuillage peut dépasser) ; touche H pour voir le quadrillage en construction / aménagement
+- [x] Maisons des joueurs : intérieur 10×10 cases (15×15 agrandie), meubles posés sur une case entière, quarts de tour seulement
+- [x] Objectif de départ juste (plus de « plan dans le sac » avant de l'avoir) ; Praline ne répète plus sa demande ; « Je m'en occupe » ne donne plus d'amitié à l'infini
+- [x] Rochers moins rentables (or plus rare, rocher à Poufs 15 500 par jour au lieu de 31 700) ; la pelle et la hache expliquent quand elles ne font rien
+- [x] Touches relâchées en quittant la fenêtre ; limites du jour remises à zéro à minuit ; bêtes de nuit qui partent au matin ; île TEST remise à zéro à chaque version ; sauvegarde à la fermeture
+- [x] Plus de fausse pente bloquante quand aucune falaise n'est visible
+- [x] Caché derrière un bâtiment ou un arbre : silhouette crème du personnage visible à travers (le décor ne devient pas transparent) — attendre son avis
+- [ ] Ponts, rampes, échelles calés sur la grille → tâche construction (PR 1)
+- [ ] Jeu à deux hors de Claude (le réseau passe par window.claude) : choisir un vrai serveur
+- [ ] Coffres et meubles d'une maison modifiés en même temps à deux : encore « le dernier gagne »
+- [ ] Échelles posées non gardées ; pont impossible à retirer ; ménage du code mort ; poids du dépôt (HTML de 36 Mo à chaque version)
 
 ## Message du 21/12 (4 h 22 et 4 h 26) — animations des personnages (tâche « Animer les personnages et la plongée »)
 - [x] Animations bien plus belles, très fluides (« smooth »), qui passent parfaitement dans le jeu, sans être longues. (21/12 : module `game/src/actors/animPersos.ts` ; plus aucun saut de pose, voir JOURNAL)

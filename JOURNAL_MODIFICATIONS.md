@@ -30,6 +30,33 @@ Vérifié (Chromium sans écran, île TEST, horloge pas à pas à 25 images/s) :
 Pas vérifié : à vitesse réelle sur son PC, partie à deux (l'autre joueur), lits (aucun lit dehors sur l'île TEST).
 Interaction avec `anim_outils.js` : mon enveloppe de `Toy.update` passe après la sienne ; un appel technique à dt≈0 (prévision du bout de l'outil) est laissé tel quel.
 
+## 21/12 (5 h 45) — corrections de la revue du code (branche claude/project-thread-jpuch8)
+Liste des problèmes : `/mnt/project-files/revue/revue-code-21-12.md` (projet). Fichiers touchés : game/src/game/game.ts, game/src/world/island.ts, game/src/world/interior.ts, game/src/core/net.ts, game/src/main.ts.
+- `Game.bagRoom(ids)` : vérifie la place dans le sac avant de donner (mayorTalk, questMusee, questBoutique, parcelles, filet, pêche). `give` ne dépasse plus 30 par pile.
+- `Island.canBuild` : les cases du bâtiment ignoré ne sont libérées qu'autour de canBuild0 (try/finally) ; `removeBuilding` retire campArea et nettoie `flags`.
+- `Net` : cache `known` (JSON de la dernière valeur appliquée) → onEdit seulement si la valeur change ; `save` envoie toujours la dernière sauvegarde (minuterie).
+- `Game.mergeShared` : fusion de l'état partagé reçu (musée, upgrades, animals, names, love, quêtes) ; si la fusion diffère, on renvoie.
+- `Island.setObj` : rien n'est recréé si l'objet n'a pas changé (et reste visible).
+- Perf : `updateDecoGhost` déplace l'aperçu tant que le modèle est le même ; `updateLamps` garde 8 PointLight visibles (les plus proches) ; `drop` et `nearest` utilisent des index.
+- Grille : rayons de collision arbre/rocher/buisson = 0,5 ; touche H → `toggleGrid` (quadrillage du terrain, s'éteint en quittant construction/aménagement).
+- Maisons des joueurs 10×10 / 15×15 (`houseInterior`), `cellSnap` pour poser les meubles au centre d'une case, rotation par quarts de tour.
+- `questSummary`, rappels courts des petits boulots (`jobask`), « Je m'en occupe » une fois par jour, rochers rééquilibrés, messages de la pelle/hache.
+- `checkNewDay`, `critterTimeCheck`, blur/visibilitychange/pagehide, TEST_V = __ILE_V__.
+- `canStand` : pente ≤ 0,9 autorisée si aucune falaise ni changement de niveau autour (fin des fausses pentes).
+- `updateSilhouette` : copie des maillages du personnage en MeshBasicMaterial GreaterDepth, renderOrder 999 (personnage 1000).
+Vérifié (Chromium sans écran, île TEST) : démarrage sans erreur JS, canBuild remet bien les cases, intérieur 15×15 (maison agrandie), silhouette visible derrière la mairie.
+Pas vérifié : partie à deux, jeu à la main, performances sur son PC, île normale (10×10).
+## 21/12 (5 h 30) — bugs du musée (branche claude/project-thread-5xw19h)
+Fichiers : `game/src/world/interior.ts` (museumInterior), `game/src/game/game.ts` (updateCamera, donate, onEdit, nouvelle méthode refreshMuseum).
+1. **Étage noir** : le mur sud de la galerie des fossiles (x 36 à 84) était entre la caméra et le joueur. Mur, piliers, barres et lampes de ce mur sont dans un groupe `I.southUp`, masqué quand la caméra regarde depuis le sud (même règle que `south33` en bas).
+2. **Tableaux flottants** de la salle des statues (côté sud, z = 6,8, sans mur derrière) : rangés dans `I.southUp`, donc masqués de la même façon.
+3. **Cloison x = 86** (fossiles / statues) : la caméra tournée la traversait. `updateCamera` limite la distance avant ce mur (comme les cloisons ±7 du bas).
+4. **Dons** : `refreshMuseum()` reconstruit le musée en gardant le joueur et le conservateur ; appelée après `donate()` et quand un don de l'autre joueur arrive (`onEdit`, si le nombre de dons change).
+5. **Étiquettes d'insectes** : côté allée pour les 2 rangées de terrariums, une place différente par insecte. **Papillons** : étiquettes décalées au-delà de 9.
+6. **Terrariums** : barre haute/basse du fond à 0,035 (au lieu de 0,022, collée à la vitre).
+Vérifié dans le HTML TEST (Playwright) : captures de l'étage, des statues, du jardin, des insectes ; don d'une sardine/bar → l'objet apparaît sans ressortir ; montée/descente de l'escalier au clavier ; aucune erreur JS.
+Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
+
 ## 21/12 (5 h) — report complet HTML → code source
 - Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
   a été reprise depuis le HTML, avec les noms d'origine retrouvés grâce à la carte des sources (sourcemap), puis remise dans le bon fichier .ts.
@@ -68,3 +95,9 @@ jeu à deux, performance sur son PC.
 
 ## Où en est le projet
 - Voir `TODO.md` (section « Message du 21/12 »). Reste : alertes à réécrire une par une, amélioration générale du jeu, bots testeurs (autre tâche).
+
+### 21/12 — Échelle refaite et rotation R reportées dans game/src
+- Désormais on modifie game/src (plus les HTML à la main). Report du lot 35 (3e partie) :
+  - `world/island.ts` : `ladder35(hauteur)` (échelle en bois, barreaux tous les ~28 cm).
+  - `game/game.ts` : `useLadder` utilise `ladder35` et n'en garde qu'une ; `grid35` gère l'angle `placing.rot35` ; `rotPlan35` (touche R / Maj+R, crans de 15°) ; bouts des rampes et ponts en biais arrondis aux coins de cases ; indice « R : tourner ».
+- Reconstruit : `cd game && npm run build && node scripts_single.mjs`. Testé sur l'HTML TEST reconstruit : rampe à -30° construite, pont à 30°, échelle (7 barreaux) ; aucune erreur console. Les fichiers conception/retours/plans35.* ne servent plus (historique).
