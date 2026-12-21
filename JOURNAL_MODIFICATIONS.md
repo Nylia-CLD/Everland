@@ -10,6 +10,17 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 — objets du sac refaits en vraie 3D (2e lot de modèles)
+- Problèmes vus (planche `planches/Objets-sac-avant-apres.jpg`, en haut) : pop-corn, biscuit et brochette grillée n'avaient **pas de modèle** (cube bleu) ;
+  citron et banane s'affichaient comme une **boule rouge** ; fer et or étaient **la même pierre grise** que la pierre ; coquillage, nacre et Saint-Jacques
+  étaient le même petit objet bleu ; bois = simple cylindre ; argile, truffe, laine, pousse de bambou très sommaires.
+- Nouveau fichier `game/src/world/objets3d.ts` (même méthode que `produits3d.ts` : objet réel stylisé cosy, pièces fusionnées par matériau) :
+  citron grenu, régime de 3 bananes à pans, pot de pop-corn rayé, 2 cookies aux pépites, brochette (viande grillée, poivrons, oignon),
+  galet moucheté, minerai de fer (éclats métalliques), minerai d'or (pépites dorées), grosse pépite brillante, 3 bûches avec écorce et cernes,
+  coque rose à côtes, Saint-Jacques à oreilles, huître nacrée avec perle, motte d'argile tranchée, truffe et sa tranche, pelote de laine, pousse de bambou à gaines.
+- Branchement : 1re ligne de `itemMesh()` (props.ts) → `objetMesh(id)` ; si l'id n'est pas géré, ancien modèle.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après. Pas vérifié en jouant à la main.
+
 ## 21/12 (5 h) — report complet HTML → code source
 - Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
   a été reprise depuis le HTML, avec les noms d'origine retrouvés grâce à la carte des sources (sourcemap), puis remise dans le bon fichier .ts.

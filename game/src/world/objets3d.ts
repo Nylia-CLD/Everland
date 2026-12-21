@@ -1,0 +1,410 @@
+// @ts-nocheck — code géométrique écrit en JS simple (pas de types utiles ici)
+/* =====================================================================
+   Petite Île à Deux — OBJETS DU SAC EN VRAIE 3D  (objets3d), 2e lot
+   ---------------------------------------------------------------------
+   Appelé au tout début de itemMesh() (props.ts). Si l'id n'est pas géré ici,
+   on renvoie null et le jeu garde son ancien modèle.
+   Refaits : citron, banane, pop-corn, biscuit, brochette (ces 3 derniers
+   n'avaient pas de modèle : cube bleu), pierre, fer, or, pépite, bois,
+   coquillage, Saint-Jacques, nacre, argile, truffe, pelote de laine, pousse de bambou.
+   Même méthode que produits3d.ts : objet réel, stylisé cosy, pièces fusionnées.
+   ===================================================================== */
+import * as THREE from 'three';
+import { softLook } from './props';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const T: any = { Group: THREE.Group, Mesh: THREE.Mesh, Mat: THREE.MeshStandardMaterial, Lathe: THREE.LatheGeometry, Sphere: THREE.SphereGeometry, Cyl: THREE.CylinderGeometry, Cone: THREE.ConeGeometry, Torus: THREE.TorusGeometry, Box: THREE.BoxGeometry, V2: THREE.Vector2, V3: THREE.Vector3, Color: THREE.Color, BufGeo: THREE.BufferGeometry, BufAttr: THREE.BufferAttribute, Tube: THREE.TubeGeometry, Curve: THREE.CatmullRomCurve3 };
+const MATS: any = {};
+
+// ---------- petits outils ----------
+function col(hex) { return new T.Color(hex); }
+function mat(hex, rough, opts) {
+  var k = hex + ':' + rough + ':' + JSON.stringify(opts || {});
+  if (!MATS[k]) {
+    var o = { color: hex, roughness: rough == null ? 0.6 : rough, metalness: 0 };
+    for (var p in opts) o[p] = opts[p];
+    MATS[k] = softLook(new T.Mat(o), 0.18);
+  }
+  return MATS[k];
+}
+function vmat(rough, opts) { // matériau à couleurs par sommet
+  var o = { vertexColors: true }; for (var p in opts) o[p] = opts[p];
+  return mat(0xffffff, rough, o);
+}
+function mesh(geo, m, x, y, z) {
+  var me = new T.Mesh(geo, m);
+  me.position.set(x || 0, y || 0, z || 0);
+  me.castShadow = true; me.receiveShadow = true;
+  return me;
+}
+function rnd(seed) { var s = seed >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function noise3(x, y, z) { // bruit doux sans dépendance
+  return Math.sin(x * 12.9 + y * 4.1) * 0.5 + Math.sin(y * 9.7 + z * 7.3) * 0.3 + Math.sin(z * 15.1 + x * 3.3) * 0.2;
+}
+// Tour (lathe) : profil [[rayon, hauteur], ...] du bas vers le haut
+function lathe(prof, seg) {
+  var pts = prof.map(function (p) { return new T.V2(Math.max(p[0], 0.0001), p[1]); });
+  return new T.Lathe(pts, seg || 32);
+}
+// Déforme chaque sommet : f(v, angle, hauteur) modifie v (Vector3)
+function deform(geo, f) {
+  var p = geo.attributes.position, v = new T.V3();
+  for (var i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    f(v, Math.atan2(v.z, v.x), v.y, i);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  p.needsUpdate = true; geo.computeVertexNormals(); return geo;
+}
+// Couleurs par sommet : f(v, angle, hauteur) renvoie un T.Color
+function paint(geo, f) {
+  var p = geo.attributes.position, n = p.count, a = new Float32Array(n * 3), v = new T.V3();
+  for (var i = 0; i < n; i++) {
+    v.fromBufferAttribute(p, i);
+    var c = f(v, Math.atan2(v.z, v.x), v.y, i);
+    a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute('color', new T.BufAttr(a, 3)); return geo;
+}
+function mix(c1, c2, t) { return c1.clone().lerp(c2, Math.max(0, Math.min(1, t))); }
+function smooth(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+
+// Feuille : bande pliée le long de la nervure, courbée vers le bas.
+// len, wid, courbure, couleur, forme ('ovale' | 'lance' | 'ronde' | 'dentelee')
+function leafGeo(len, wid, curl, shape, c1, c2, seed) {
+  var N = 10, pos = [], colr = [], idx = [], R = rnd(seed || 7);
+  var cA = col(c1), cB = col(c2 || c1), cV = col(c2 || c1).lerp(col(0xf2f5c0), 0.35);
+  for (var i = 0; i <= N; i++) {
+    var t = i / N, w;
+    if (shape === 'lance') w = Math.sin(Math.PI * Math.pow(t, 0.7)) * (1 - t * 0.5);
+    else if (shape === 'ronde') w = Math.sin(Math.PI * Math.pow(t, 0.55));
+    else w = Math.sin(Math.PI * Math.pow(t, 0.8));
+    if (shape === 'dentelee') w *= 0.82 + 0.18 * Math.abs(Math.sin(t * 22));
+    w *= wid * 0.5;
+    var y = Math.sin(t * curl) * len * 0.35 - t * t * curl * len * 0.25;
+    var z = t * len;
+    var fold = w * 0.35;
+    // gauche, milieu, droite
+    pos.push(-w, y + fold, z, 0, y, z, w, y + fold, z);
+    var shade = mix(cA, cB, t * 0.8 + R() * 0.1);
+    colr.push(shade.r, shade.g, shade.b, cV.r, cV.g, cV.b, shade.r, shade.g, shade.b);
+    if (i < N) {
+      var a = i * 3, b = a + 3;
+      idx.push(a, b, a + 1, a + 1, b, b + 1, a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
+    }
+  }
+  var g = new T.BufGeo();
+  g.setAttribute('position', new T.BufAttr(new Float32Array(pos), 3));
+  g.setAttribute('color', new T.BufAttr(new Float32Array(colr), 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+function leaf(grp, len, wid, curl, shape, c1, c2, x, y, z, yaw, pitch, roll, seed) {
+  var m = mesh(leafGeo(len, wid, curl, shape, c1, c2, seed), vmat(0.65, { side: 2 }), x, y, z);
+  m.rotation.order = 'YXZ'; m.rotation.set(pitch || 0, yaw || 0, roll || 0);
+  grp.add(m); return m;
+}
+// Tige courbe (tube) le long de points
+function stem(grp, pts, r, hex, rough) {
+  var curve = new T.Curve(pts.map(function (p) { return new T.V3(p[0], p[1], p[2]); }));
+  var m = mesh(new T.Tube(curve, 12, r, 6, false), mat(hex, rough == null ? 0.7 : rough));
+  grp.add(m); return m;
+}
+function sphere(grp, r, hex, rough, x, y, z, sx, sy, sz, seg) {
+  var m = mesh(new T.Sphere(r, seg || 16, seg ? Math.round(seg * 0.75) : 12), mat(hex, rough), x, y, z);
+  m.scale.set(sx || 1, sy || 1, sz || 1); grp.add(m); return m;
+}
+// Calice en étoile (sépales) : fraise, tomate, aubergine, poivron
+function calyx(grp, n, len, wid, hex, y, droop, seed, r0) {
+  var R = rnd(seed || 3);
+  for (var i = 0; i < n; i++) {
+    var a = i / n * Math.PI * 2 + R() * 0.3;
+    leaf(grp, len * (0.85 + R() * 0.3), wid, 0.6, 'lance', hex, 0x3f7a2a,
+      Math.sin(a) * (r0 || 0), y, Math.cos(a) * (r0 || 0), a, droop + R() * 0.25, 0, i + (seed || 0));
+  }
+}
+
+// ---------- les objets du sac ----------
+const B: Record<string, () => any> = {};
+T.Ico = THREE.IcosahedronGeometry;
+
+// Surface paramétrique (u,v ∈ [0,1]) → BufferGeometry indexée
+function param(nu, nv, f) {
+  var pos = [], idx = [], v3 = new T.V3();
+  for (var j = 0; j <= nv; j++) for (var i = 0; i <= nu; i++) { f(i / nu, j / nv, v3); pos.push(v3.x, v3.y, v3.z); }
+  for (var j2 = 0; j2 < nv; j2++) for (var i2 = 0; i2 < nu; i2++) {
+    var a = j2 * (nu + 1) + i2, b = a + 1, c = a + nu + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  var g = new T.BufGeo(); g.setAttribute('position', new T.BufAttr(new Float32Array(pos), 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function lump(r, detail, amp, freq, seed) { // caillou bosselé
+  var g = new T.Ico(r, detail || 3); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g);
+  deform(g, function (v) { var n = noise3(v.x * freq + seed, v.y * freq, v.z * freq - seed); v.multiplyScalar(1 + amp * n); });
+  return g;
+}
+
+// CITRON : ovale à bouts pointus, peau grenue, petite feuille
+B.citron = function () {
+  var g = new T.Group();
+  var geo = lathe([[0, -0.085], [0.012, -0.078], [0.03, -0.065], [0.052, -0.035], [0.062, 0], [0.052, 0.035], [0.03, 0.065], [0.012, 0.078], [0, 0.088]], 36);
+  deform(geo, function (v) { var n = 1 + 0.012 * noise3(v.x * 90, v.y * 90, v.z * 90); v.x *= n; v.z *= n; });
+  paint(geo, function (v, a, h) { var c = mix(col(0xf2c714), col(0xffe14a), 0.4 + 0.4 * Math.cos(a - 0.5)); return mix(c, col(0x9aa52a), smooth(0.07, 0.088, Math.abs(h)) * 0.6); });
+  var m = mesh(geo, vmat(0.45)); m.rotation.z = Math.PI / 2; m.position.y = 0.062; g.add(m);
+  leaf(g, 0.07, 0.035, 0.4, 'ovale', 0x3f8a32, 0x2c6a26, -0.086, 0.075, 0, Math.PI / 2 + 0.4, -0.35, 0, 3);
+  return g;
+};
+
+// BANANE : régime de 3 bananes courbes à 5 pans, bouts bruns, queue commune verte
+function oneBanana(seed) {
+  var L = 0.2, R0 = 0.019, g;
+  var geo = new T.Cyl(1, 1, 1, 5, 24, false);
+  deform(geo, function (v) {
+    var t = v.y + 0.5, taper = Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.02)), 0.45) * (t > 0.93 ? 0.55 : 1);
+    var r = R0 * Math.max(taper, t < 0.05 ? 0.35 : 0.2), ang = (t - 0.5) * 1.5;
+    var x = v.x * r, z = v.z * r, R = 0.16; // courbe dans le plan xy
+    var cx = Math.sin(ang) * (R + x), cy = R - Math.cos(ang) * (R + x);
+    v.set(cx, cy, z);
+  });
+  paint(geo, function (v, a, h) {
+    var c = mix(col(0xf6cf2e), col(0xffe36a), 0.5 + 0.3 * Math.cos(a));
+    var tip = Math.abs(v.x) > 0.105 ? 1 : 0;
+    return tip ? (v.x > 0 ? col(0x5a3a1e) : col(0x8fa83a)) : c;
+  });
+  g = mesh(geo, vmat(0.5));
+  return g;
+}
+B.banane = function () {
+  var g = new T.Group();
+  for (var i = 0; i < 3; i++) { var b = oneBanana(i); b.position.set(0.0, 0.02 + i * 0.002, (i - 1) * 0.034); b.rotation.set((i - 1) * 0.22, (i - 1) * 0.12, 0); g.add(b); }
+  stem(g, [[-0.115, 0.04, 0], [-0.13, 0.055, 0], [-0.14, 0.075, 0]], 0.012, 0x7f8c3a, 0.7);
+  g.position.y = 0.0;
+  return g;
+};
+
+// POP-CORN : pot en carton rayé rouge et blanc, débordant de grains soufflés
+B.popcorn25 = function () {
+  var g = new T.Group();
+  var cup = lathe([[0, 0], [0.045, 0], [0.047, 0.004], [0.062, 0.14], [0.058, 0.14], [0.043, 0.006], [0, 0.006]], 40);
+  paint(cup, function (v, a) { return Math.cos(a * 6) > 0 ? col(0xe0332e) : col(0xfaf3e6); });
+  g.add(mesh(cup, vmat(0.7, { side: 2 })));
+  var R = rnd(8), pm = [mat(0xfff3cf, 0.8), mat(0xffe9a8, 0.8), mat(0xf7d985, 0.8)];
+  var pg = new T.Ico(0.012, 1);
+  for (var i = 0; i < 55; i++) {
+    var a = R() * 6.28, rr = Math.sqrt(R()) * 0.056, y = 0.125 + R() * 0.035 + (0.056 - rr) * 0.5;
+    var p = new T.Group(); p.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr);
+    for (var k = 0; k < 3; k++) { var m = mesh(pg, pm[(i + k) % 3], (R() - 0.5) * 0.012, (R() - 0.5) * 0.01, (R() - 0.5) * 0.012); m.scale.setScalar(0.7 + R() * 0.5); p.add(m); }
+    g.add(p);
+  }
+  return g;
+};
+
+// BISCUIT : 2 cookies dorés aux pépites de chocolat, bord craquelé
+function cookie(seed) {
+  var g = new T.Group(), R = rnd(seed);
+  var geo = lathe([[0, 0], [0.052, 0.0], [0.06, 0.006], [0.062, 0.012], [0.058, 0.018], [0.03, 0.021], [0, 0.022]], 40);
+  deform(geo, function (v) { var n = noise3(v.x * 45 + seed, v.y * 30, v.z * 45); v.y += n * 0.0025 * (v.y > 0.01 ? 1 : 0); var k = 1 + 0.04 * noise3(v.x * 20, 0, v.z * 20 + seed); v.x *= k; v.z *= k; });
+  paint(geo, function (v, a, h) { var r = Math.hypot(v.x, v.z); return mix(mix(col(0xd99a4a), col(0xb06a2a), smooth(0.04, 0.062, r)), col(0xe8b46a), 0.4 + 0.4 * noise3(v.x * 60, v.y * 60, v.z * 60)); });
+  g.add(mesh(geo, vmat(0.85)));
+  var ch = mat(0x4a2614, 0.45), cg = lump(0.0075, 1, 0.25, 200, seed);
+  for (var i = 0; i < 9; i++) { var a = i * 2.4 + R(), r = 0.01 + R() * 0.04; var m = mesh(cg, ch, Math.cos(a) * r, 0.02, Math.sin(a) * r); m.scale.set(1, 0.7, 1); g.add(m); }
+  return g;
+}
+B.biscuit25 = function () {
+  var g = new T.Group();
+  var a = cookie(3); g.add(a);
+  var b = cookie(9); b.position.set(0.025, 0.04, 0.01); b.rotation.set(0.5, 0.6, 0.15); g.add(b);
+  return g;
+};
+
+// BROCHETTE GRILLÉE : pique en bois, morceaux grillés (viande, poivrons, oignon), traces de grill
+B.grillade22 = function () {
+  var g = new T.Group();
+  var sk = mesh(new T.Cyl(0.0035, 0.0035, 0.34, 6), mat(0xd9b27a, 0.8), 0, 0, 0); sk.rotation.z = Math.PI / 2; g.add(sk);
+  var tip = mesh(new T.Cone(0.0035, 0.02, 6), mat(0xd9b27a, 0.8), 0.18, 0, 0); tip.rotation.z = -Math.PI / 2; g.add(tip);
+  var kinds = ['viande', 'poivron_r', 'viande', 'oignon', 'viande', 'poivron_v', 'viande'];
+  kinds.forEach(function (k, i) {
+    var x = -0.105 + i * 0.035, piece;
+    if (k === 'viande') {
+      var geo = lump(0.024, 2, 0.12, 60, i);
+      deform(geo, function (v) { v.x *= 0.8; v.y *= 0.9; });
+      paint(geo, function (v) { var mark = smooth(0.8, 1, Math.abs(Math.sin((v.x + v.z) * 160))) * (Math.abs(v.y) < 0.02 ? 1 : 0.3); return mix(mix(col(0x8a4a24), col(0xb2662f), 0.5 + 0.5 * noise3(v.x * 80, v.y * 80, v.z * 80)), col(0x3a1a0c), mark * 0.85); });
+      piece = mesh(geo, vmat(0.55));
+    } else if (k === 'oignon') {
+      piece = mesh(new T.Cyl(0.024, 0.024, 0.014, 18), mat(0xf1dfe8, 0.5)); piece.rotation.z = Math.PI / 2;
+      var r2 = mesh(new T.Torus(0.017, 0.0025, 6, 18), mat(0xd9a8c8, 0.5)); r2.rotation.y = Math.PI / 2; piece.add(r2);
+    } else {
+      piece = mesh(new T.Box(0.012, 0.042, 0.042), mat(k === 'poivron_r' ? 0xd8281e : 0x3f8a2a, 0.3)); piece.rotation.x = 0.3;
+    }
+    piece.position.set(x, 0, 0); g.add(piece);
+  });
+  g.rotation.y = 0.4; g.position.y = 0.03;
+  var w = new T.Group(); w.add(g); return w;
+};
+
+// PIERRE : galet gris bosselé, grain moucheté
+B.pierre = function () {
+  var g = new T.Group();
+  var geo = lump(0.1, 3, 0.18, 9, 1.3); deform(geo, function (v) { v.y *= 0.72; v.y += 0.07; });
+  paint(geo, function (v) { var n = noise3(v.x * 70, v.y * 70, v.z * 70); var c = mix(col(0x8d8d94), col(0xb4b2ac), 0.5 + 0.5 * noise3(v.x * 12, v.y * 12, v.z * 12)); return mix(c, n > 0.6 ? col(0x5d5c60) : col(0xd8d6cc), Math.abs(n) > 0.6 ? 0.5 : 0); });
+  g.add(mesh(geo, vmat(0.9)));
+  return g;
+};
+// minerai : roche sombre + éclats (fer : gris bleuté métallique ; or : pépites dorées)
+function ore(metalHex, rockHex, n, seed) {
+  var g = new T.Group();
+  var geo = lump(0.095, 2, 0.22, 8, seed); deform(geo, function (v) { v.y *= 0.78; v.y += 0.07; });
+  paint(geo, function (v) { return mix(col(rockHex), col(0x3c3a3a), 0.5 + 0.5 * noise3(v.x * 25, v.y * 25, v.z * 25)); });
+  g.add(mesh(geo, vmat(0.92)));
+  var R = rnd(seed * 7 + 1), mm = mat(metalHex, 0.28, { metalness: 0.85 });
+  for (var i = 0; i < n; i++) {
+    var a = R() * 6.28, e = R() * 1.2 - 0.2, d = new T.V3(Math.cos(a) * Math.cos(e), Math.sin(e) * 0.78, Math.sin(a) * Math.cos(e)).normalize();
+    var c = mesh(new T.Ico(0.018 + R() * 0.016, 0), mm, d.x * 0.088, 0.07 + d.y * 0.075, d.z * 0.088);
+    c.rotation.set(R() * 3, R() * 3, R() * 3); c.scale.set(1, 1.3, 1); g.add(c);
+  }
+  return g;
+}
+B.fer = function () { return ore(0x9aa6b8, 0x5a5652, 9, 2); };
+B.or = function () { return ore(0xffc22e, 0x6a5a48, 8, 5); };
+// PÉPITE D'OR : grosse pépite arrondie, bosselée, très brillante
+B.pepite = function () {
+  var g = new T.Group();
+  var geo = lump(0.07, 3, 0.28, 14, 4.2); deform(geo, function (v) { v.x *= 1.25; v.y *= 0.75; v.y += 0.05; });
+  g.add(mesh(geo, mat(0xffbf1f, 0.22, { metalness: 0.9 })));
+  return g;
+};
+
+// BOIS : 2 bûches fendues, écorce à sillons, cernes sur les faces coupées
+function log(L, r, seed) {
+  var geo = new T.Cyl(r, r, L, 24, 6, false);
+  deform(geo, function (v) { var a = Math.atan2(v.z, v.x); var side = Math.hypot(v.x, v.z) > r * 0.99 && Math.abs(v.y) < L / 2 - 1e-4; if (side) { var k = 1 + 0.06 * Math.abs(Math.sin(a * 9 + v.y * 20 + seed)) + 0.03 * noise3(v.x * 40, v.y * 10, v.z * 40); v.x *= k; v.z *= k; } });
+  paint(geo, function (v) {
+    var rr = Math.hypot(v.x, v.z);
+    if (Math.abs(v.y) > L / 2 - 1e-4) { // face coupée
+      var ring = 0.5 + 0.5 * Math.sin(rr / r * 34 + noise3(v.x * 30, 0, v.z * 30));
+      var c = mix(col(0xe7c48a), col(0xc99a5c), ring * 0.6);
+      return rr > r * 0.9 ? col(0x5e3e26) : c;
+    }
+    return mix(col(0x5e3e26), col(0x8a6440), 0.5 + 0.5 * noise3(v.x * 60, v.y * 14, v.z * 60));
+  });
+  var m = mesh(geo, vmat(0.9)); m.rotation.z = Math.PI / 2; return m;
+}
+B.bois = function () {
+  var g = new T.Group();
+  var a = log(0.24, 0.045, 1); a.position.set(0, 0.045, -0.04); g.add(a);
+  var b = log(0.22, 0.042, 4); b.position.set(0.01, 0.045, 0.045); b.rotation.y = 0.12; g.add(b);
+  var c = log(0.23, 0.04, 7); c.position.set(-0.005, 0.12, 0.003); c.rotation.y = -0.06; g.add(c);
+  return g;
+};
+
+// COQUILLAGES : coque à côtes (coquillage), Saint-Jacques en éventail à oreilles, huître nacrée avec perle (nacre)
+function fanShell(R, ribs, bulge, c1, c2, ears, seed) {
+  // calotte de sphère dont le pôle = charnière : les côtes rayonnent depuis la charnière
+  var geo = new T.Sphere(R, 72, 18, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  deform(geo, function (v) {
+    var phi = Math.atan2(v.z, v.x), th = Math.acos(Math.max(-1, Math.min(1, v.y / R)));
+    var k = 1 + 0.045 * Math.pow(Math.abs(Math.cos(phi * ribs * 0.5)), 0.7) * (th / (Math.PI * 0.5));
+    v.x *= k; v.z *= k; v.y = v.y * bulge / R;
+    var t = Math.max(0, Math.min(1, (v.z / R + 1) / 2)); v.x *= 0.25 + 0.9 * Math.pow(t, 0.8); v.z = -R + (v.z + R) * 0.9;
+  });
+  paint(geo, function (v) {
+    var phi = Math.atan2(v.z, v.x), rr = Math.hypot(v.x, v.z) / R;
+    var c = mix(col(c1), col(c2), 0.5 + 0.5 * Math.sin(rr * 12));
+    return mix(c, col(0xfff4ec), Math.pow(Math.abs(Math.cos(phi * ribs * 0.5)), 6) * 0.35 * rr);
+  });
+  var cap = mesh(geo, vmat(0.45, { side: 2 }));
+  // la charnière va derrière : on étire vers l'avant
+  cap.scale.set(1, 1, 1);
+  var g = new T.Group(); g.add(cap);
+  if (ears) for (var s = -1; s <= 1; s += 2) { var e = mesh(new T.Box(0.024, 0.006, 0.018), mat(c1, 0.5), s * 0.016, 0.0, -R * 0.98); e.rotation.y = s * 0.3; g.add(e); }
+  return g;
+}
+B.coquillage = function () { var g = fanShell(0.07, 18, 0.045, 0xffc4b8, 0xe9806e, false, 1); g.position.set(0, 0.0, 0); var w = new T.Group(); w.add(g); return w; };
+B.saint_jacques = function () { var g = fanShell(0.085, 22, 0.032, 0xffc08a, 0xd9643a, true, 2); g.position.set(0, 0.0, 0); var w = new T.Group(); w.add(g); return w; };
+B.nacre = function () {
+  var g = new T.Group();
+  var bot = lump(0.07, 3, 0.1, 20, 3); deform(bot, function (v) { v.y = -Math.abs(v.y) * 0.4 + 0.025; v.z *= 1.25; });
+  paint(bot, function (v) { return v.y > 0.02 ? mix(col(0xeae6f4), col(0xc8e2f0), 0.5 + 0.5 * Math.sin(v.x * 80 + v.z * 60)) : mix(col(0x7a7068), col(0xa89c8c), 0.5 + 0.5 * noise3(v.x * 40, v.y * 40, v.z * 40)); });
+  g.add(mesh(bot, vmat(0.25)));
+  var top = lump(0.068, 3, 0.1, 18, 7); deform(top, function (v) { v.y = Math.abs(v.y) * 0.35; v.z *= 1.25; });
+  paint(top, function (v) { return mix(col(0x847a70), col(0xb2a898), 0.5 + 0.5 * noise3(v.x * 50, v.y * 50, v.z * 50)); });
+  var t = mesh(top, vmat(0.85)); t.position.set(0, 0.03, -0.06); t.rotation.x = -1.05; g.add(t);
+  g.add(mesh(new T.Sphere(0.016, 20, 14), mat(0xfbf6f0, 0.15, { metalness: 0.1 }), 0, 0.038, 0.01));
+  return g;
+};
+
+// ARGILE : motte d'argile humide avec une tranche nette
+B.argile = function () {
+  var g = new T.Group();
+  var geo = lump(0.085, 3, 0.12, 10, 2); deform(geo, function (v) { v.y *= 0.65; if (v.x > 0.05) v.x = 0.05 + (v.x - 0.05) * 0.15; v.y += 0.055; });
+  paint(geo, function (v) { return v.x > 0.048 ? col(0xc87a52) : mix(col(0xa9603c), col(0xc07850), 0.5 + 0.5 * noise3(v.x * 30, v.y * 30, v.z * 30)); });
+  g.add(mesh(geo, vmat(0.35)));
+  return g;
+};
+
+// TRUFFE : boule noire à verrues + une tranche marbrée
+B.truffe = function () {
+  var g = new T.Group();
+  var geo = new T.Ico(0.055, 4); geo.deleteAttribute('normal'); geo.deleteAttribute('uv'); geo = mergeVertices(geo);
+  deform(geo, function (v) { var n = Math.abs(Math.sin(v.x * 230) * Math.sin(v.y * 230) * Math.sin(v.z * 230)); v.multiplyScalar(1 + 0.05 * n + 0.08 * noise3(v.x * 18, v.y * 18, v.z * 18)); v.y += 0.05; });
+  paint(geo, function (v) { return mix(col(0x241a16), col(0x3e2e26), 0.5 + 0.5 * noise3(v.x * 90, v.y * 90, v.z * 90)); });
+  g.add(mesh(geo, vmat(0.8)));
+  var sl = mesh(new T.Cyl(0.038, 0.038, 0.008, 18), null, 0.07, 0.006, 0.04);
+  var sg = new T.Cyl(0.038, 0.038, 0.008, 24); paint(sg, function (v) { return mix(col(0x4a362c), col(0xd8c6b0), smooth(0.7, 1, Math.abs(Math.sin(v.x * 140 + Math.sin(v.z * 90) * 2)))); });
+  sl = mesh(sg, vmat(0.7), 0.075, 0.006, 0.035); g.add(sl);
+  return g;
+};
+
+// PELOTE DE LAINE : boule enroulée de fils + bout de fil qui pend
+B.laine = function () {
+  var g = new T.Group(), c = mat(0xf6e6ee, 0.95), c2 = mat(0xeed6e2, 0.95), R = rnd(4);
+  g.add(mesh(new T.Sphere(0.068, 24, 18), c2, 0, 0.07, 0));
+  for (var i = 0; i < 26; i++) {
+    var t = mesh(new T.Torus(0.069, 0.0045, 5, 40), i % 2 ? c : c2, 0, 0.07, 0);
+    t.rotation.set(R() * Math.PI, R() * Math.PI, R() * Math.PI); g.add(t);
+  }
+  stem(g, [[0.05, 0.03, 0.05], [0.08, 0.008, 0.07], [0.12, 0.004, 0.06], [0.15, 0.004, 0.09]], 0.004, 0xf6e6ee, 0.95);
+  return g;
+};
+
+// POUSSE DE BAMBOU : pousse conique à gaines superposées, brun doré et vert
+B.pousse = function () {
+  var g = new T.Group();
+  for (var k = 0; k < 6; k++) {
+    var h0 = k * 0.03, r0 = 0.05 * (1 - k / 7), h = 0.11 - k * 0.008;
+    var geo = lathe([[r0, 0], [r0 * 0.7, h * 0.6], [0.002, h]], 20);
+    deform(geo, function (v, a) { v.x += Math.cos(a) * 0.002; v.y += Math.max(0, Math.cos(a + k * 2.4)) * 0.02 * (v.y / h); });
+    paint(geo, function (v, a, hh) { return mix(col(k < 3 ? 0x9a6a3a : 0xb08a4a), col(k < 3 ? 0xc8a060 : 0x8fb04a), hh / h); });
+    var m = mesh(geo, vmat(0.7, { side: 2 }), 0, h0, 0); m.rotation.y = k * 2.4; g.add(m);
+  }
+  return g;
+};
+
+export const OBJETS3D = Object.keys(B);
+/** Modèle 3D d'un objet du sac (2e lot), ou null si l'id n'est pas géré ici. */
+export function objetMesh(id: string): THREE.Group | null {
+  if (!B[id]) return null;
+  try { const o = bake(B[id]()); o.userData.objet3d = id; return o; }
+  catch (e) { console.error('[objets3d] ' + id, e); return null; }
+}
+
+/** Fusionne toutes les pièces d'un même matériau en un seul mesh (peu d'appels de dessin, utile au potager). */
+function bake(root: THREE.Object3D): THREE.Group {
+  root.updateMatrixWorld(true);
+  const by = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  root.traverse((o: any) => {
+    if (!o.isMesh) return;
+    const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
+    g.deleteAttribute('uv');
+    const ng = g.index ? g : g;
+    (by.get(o.material) ?? by.set(o.material, []).get(o.material)).push(ng);
+  });
+  const out = new THREE.Group();
+  for (const [m, list] of by) {
+    const merged = list.length > 1 ? mergeGeometries(list, false) : list[0];
+    if (!merged) continue;
+    const me = new THREE.Mesh(merged, m); me.castShadow = true; me.receiveShadow = true; out.add(me);
+  }
+  return out;
+}

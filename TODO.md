@@ -100,3 +100,9 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
+
+## 21/12 — modèles 3D ratés, 2e lot (objets du sac)
+- [x] Pop-corn, biscuit, brochette grillée : avaient un cube bleu → vrais modèles
+- [x] Citron et banane (boule rouge), fer et or (même pierre grise que la pierre), coquillages (même objet bleu), bois, argile, truffe, laine, pousse de bambou, pépite, pierre refaits. Planche planches/Objets-sac-avant-apres.jpg — attendre son avis
+- [ ] À vérifier en jouant : objets dans le sac et dans la main
+- [ ] Encore simples, à refaire plus tard : ticket, cadeau, cristal de glace, flocon, champignons, sac de Poufs, sachets de graines
