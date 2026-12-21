@@ -18,7 +18,8 @@ import { Toy } from './actors/toy';
 import { thumb, fillThumbs } from './ui/thumbs';
 import { icon } from './ui/icons';
 import './game/pickups.js';
-import '../../animations/anim_outils.js'; // animations des outils (PR 3) : module autonome, utilisé tel quel // notifications de ramassage, chute des objets, carte de collisions (21/12)
+import '../../animations/anim_outils.js';
+import './actors/animPersos'; // animations des personnages : nage, plongée, dialogues, s'asseoir, portes, attente (21/12) // animations des outils (PR 3) : module autonome, utilisé tel quel // notifications de ramassage, chute des objets, carte de collisions (21/12)
 
 const app = document.getElementById('app')!;
 import f1 from '@fontsource/fredoka/files/fredoka-latin-600-normal.woff2?inline';

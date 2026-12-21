@@ -3082,9 +3082,9 @@ export class Game {
       if (!r) { const toy = new Toy(p.look); this.scene.add(toy.root); r = { toy, target: new THREE.Vector3(p.x, p.y, p.z), ry: p.ry, name: String(p.name ?? 'Ami·e').slice(0, 20), label: this.ui.makeLabel(String(p.name ?? 'Ami·e').slice(0, 20)), lookKey: lk }; toy.root.position.copy(r.target); this.remotes.set(p.id, r); this.ui.toast(`${r.name} est là !`); }
       r.target.set(p.x, p.y, p.z); r.ry = p.ry; r.toy.anim.speed = p.speed; r.toy.anim.swim = !!p.swim;
       if (p.tool !== r.toy.tool) r.toy.setTool(p.tool);
-      if (p.action && p.action !== r.toy.anim.action && ['raise', 'dig', 'chop', 'swing', 'cast', 'shake', 'wave', 'water', 'pickup', 'jump', 'showoff', 'pocket', 'climb', 'vault'].includes(p.action)) r.toy.act(p.action);
+      if (p.action && p.action !== r.toy.anim.action && ['raise', 'dig', 'chop', 'swing', 'cast', 'shake', 'wave', 'water', 'pickup', 'jump', 'showoff', 'pocket', 'climb', 'vault', 'dive', 'no'].includes(p.action)) r.toy.act(p.action);
       if (p.mood && p.mood !== r.toy.mood) r.toy.setMood(p.mood as Mood, 2);
-      r.toy.setWetsuit(!!p.swim);
+      if ((r as any).wetOn !== !!p.swim) { (r as any).wetOn = !!p.swim; r.toy.setWetsuit(!!p.swim); }   // avant : combinaison reconstruite à chaque message de l'autre joueur
     }
     for (const [id, r] of this.remotes) if (!seen.has(id)) { this.scene.remove(r.toy.root); r.label.remove(); r.chat?.remove(); this.remotes.delete(id); }
     this.ui.refresh();
