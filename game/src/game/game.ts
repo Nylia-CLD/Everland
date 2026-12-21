@@ -509,7 +509,7 @@ export class Game {
             (e.preventDefault(),
             this.carry.type === 'bld'
               ? ((this.carry.r = 0), this.ui.toast('Les bâtiments restent toujours bien droits.'))
-              : (this.carry.r = this.interior ? (this.carry.r + 0.5) % 4 : (Math.round(this.carry.r) + 1) % 4),
+              : (this.carry.r = (Math.round(this.carry.r) + 1) % 4),
             (this.ghostKey = '')));
       }
     }),
@@ -589,6 +589,8 @@ export class Game {
   /** quadrillage visible en mode construction / aménagement (touche H), sans passer en vue de dessus */
   gridOn = false;
   toggleGrid(on = !this.gridOn) { this.gridOn = on; this.island?.setGrid(on || this.topView); this.ui.toast(on ? 'Quadrillage affiché (H pour le cacher). 1 case = 1 mètre.' : 'Quadrillage caché.'); }
+  /** dans une maison : centre de la case (1 m) la plus proche, comme dehors (plus de demi-cases) */
+  cellSnap(v: number, size: number) { return Math.floor(v + size / 2) - size / 2 + 0.5; }
   toggleTopView(on = !this.topView) { this.topView = on; this.cursor = on ? this.pos.clone() : null; this.island?.setGrid(on || this.gridOn); this.ghostKey = ''; this.ui.setTopView?.(on); if (on) this.ui.toast('Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.'); }
   nearest(types: string[], r = 1.6) {
     let best: any = null, bd = r; const f = this.front(0.7);
@@ -1256,7 +1258,7 @@ export class Game {
     const tree = this.nearest(['tree'], 1.4);
     if ((this.player.act('chop'), !tree)) return this.sfx.play('whoosh');
     setTimeout(() => {
-      if ((this.sfx.play('chop'), (tree.mesh.rotation.z = 0.1), setTimeout(() => (tree.mesh.rotation.z = 0), 200), tree.data.kind === 'stump')) return;
+      if ((this.sfx.play('chop'), (tree.mesh.rotation.z = 0.1), setTimeout(() => (tree.mesh.rotation.z = 0), 200), tree.data.kind === 'stump')) return void this.ui.toast('C\'est une souche : prends la pelle pour l\'enlever.');
       if ((this.dropFruits(tree), this.wildHive(tree, 0.03), tree.data.kind === 'bamboo')) {
         this.dailyCount('bam' + tree.i + ',' + tree.j, 2) && this.give('bambou');
         return;
@@ -1283,6 +1285,9 @@ export class Game {
     const rock = this.nearest(['rock'], 1.5);
     if (rock) return this.hitRock(rock);
     if (cell[k] === 'ramp' && this.removeRampHere()) return;
+    // la pelle explique toujours pourquoi elle ne fait rien (signalé par les bots)
+    { const tr = this.island.things.get('tree:' + i + ',' + j); if (tr && tr.data.kind !== 'stump') return void this.ui.toast('La pelle ne sert à rien sur un arbre : secoue-le les mains vides, ou prends la hache.'); }
+    if (isWater(k) || cell[k] === 'sea' || cell[k] === 'river' || cell[k] === 'pond') return void this.ui.toast('On ne creuse pas dans l\'eau !');
     const dig = this.island.things.get('dig:' + i + ',' + j);
     setTimeout(() => this.sfx.play('dig'), 250);
     if (dig) { const it = dig.data.item; if (this.give(it)) { this.doEdit('picked:' + i + ',' + j, today()); setTimeout(() => this.showOff(it, `J'ai déterré : ${itemDef(it).name} !`), 600); } return; }
@@ -1293,6 +1298,7 @@ export class Game {
     const plant = this.island.things.get('plant:' + i + ',' + j); if (plant) { if (plant.data?.kind === 'bush' && !this.give('buisson')) return; this.doEdit('plant:' + i + ',' + j, null); this.ui.toast(plant.data?.kind === 'bush' ? 'Buisson déterré.' : 'Plante déterrée.'); return; }
     if (this.island.things.get('hole:' + i + ',' + j)) { this.doEdit('hole:' + i + ',' + j, null); return; }
     if ((cell[k] === 'grass' || cell[k] === 'sand') && this.island.occ[k] === 0 && !this.island.things.get('path:' + i + ',' + j)) this.doEdit('hole:' + i + ',' + j, 1);
+    else this.ui.toast(this.island.things.get('path:' + i + ',' + j) ? 'On ne creuse pas dans un sol posé.' : 'Impossible de creuser ici.');
   }
   /** taper un rocher : il tremble, le personnage recule, un minerai saute au sol */
   hitRock(rock: any) {
@@ -1302,9 +1308,10 @@ export class Game {
       this.sfx.play('clink'); this.player.act('recoil'); const m = rock.mesh; const p0 = m.position.clone(); let n = 0; const shake = () => { if (n++ > 6) { m.position.copy(p0); return; } m.position.x = p0.x + (n % 2 ? 0.07 : -0.07); requestAnimationFrame(shake); }; shake();
       const max = rock.data.money ? 8 : 6; if (!this.dailyCount('rock' + rock.i + ',' + rock.j, max)) { this.ui.toast('Ce rocher n\'a plus rien à donner aujourd\'hui.'); return; }
       const r = Math.random(); const n2 = this.save.daily['rock' + rock.i + ',' + rock.j];
-      const it = rock.data.money ? 'POUF' : r < 0.42 ? 'pierre' : r < 0.66 ? 'argile' : r < 0.86 ? 'fer' : r < 0.96 ? 'or' : 'pepite';
+      const it = rock.data.money ? 'POUF' : r < 0.46 ? 'pierre' : r < 0.72 ? 'argile' : r < 0.92 ? 'fer' : r < 0.97 ? 'or' : 'pepite';   // équilibre 21/12 : l'or (2 500 Poufs) moins fréquent
       const a = this.facing + Math.PI + (Math.random() - 0.5) * 2.2; const from = m.position.clone().add(new THREE.Vector3(0, 0.6, 0)); const to = new THREE.Vector3(m.position.x + Math.sin(a) * 1.1, 0, m.position.z + Math.cos(a) * 1.1); to.y = heightAt(to.x, to.z) + 0.1;
-      { const amt = [100, 200, 400, 1000, 2000, 4000, 8000, 16000][Math.min(7, n2 - 1)]; this.island.drop(it === 'POUF' ? poufId(amt) : it, from, to, it === 'POUF' ? amt : 1); }
+      // rocher à Poufs : 15 500 par jour au lieu de 31 700 (les bots gagnaient 15 000 Poufs/min)
+      { const amt = [100, 200, 400, 800, 1500, 2500, 4000, 6000][Math.min(7, n2 - 1)]; this.island.drop(it === 'POUF' ? poufId(amt) : it, from, to, it === 'POUF' ? amt : 1); }
     }, 250);
   }
   /** filet d'eau visible qui sort du bec de l'arrosoir pendant l'arrosage */
@@ -1469,9 +1476,10 @@ export class Game {
     const say = (t: string, ch?: [string, () => void][], mood: Mood = 'smile') => this.ui.say(n.name, t, n.toy, mood, ch);
     const job = VILLAGERS.some((x) => x.id === n.id) ? this.jobOf(n.id) : null;
     const topics: [string, () => void][] = [
-      ...(job && !job.done ? [[`Petit boulot : ${itemDef(job.id).name} ×${job.n}`, () => { if (this.count(job.id) >= job.n) say(`Oh, tu as ${job.n} ${itemDef(job.id).name.toLowerCase()} pour moi ? Je te donne ${job.pay} Poufs, d'accord ?`, [['Marché conclu !', () => { this.take(job.id, job.n); this.save.money += job.pay; this.doEdit('job:' + n.id + ':' + today(), true); this.save.friends[n.id] = (this.save.friends[n.id] ?? 0) + 1; this.sfx.play('coin'); this.persist(); this.ui.refresh(); say(`Merci mille fois ! Voici tes ${job.pay} Poufs. 💛`, undefined, 'love'); }], ['Finalement non', () => say('Pas de souci !')]]); else say(`Aujourd'hui, j'aurais besoin de ${job.n} × ${itemDef(job.id).name.toLowerCase()}. Je paie ${job.pay} Poufs ! Tu en as ${this.count(job.id)} pour l'instant.`); }] as [string, () => void]] : []),
+      ...(job && !job.done ? [[`Petit boulot : ${itemDef(job.id).name} ×${job.n}`, () => { if (this.count(job.id) >= job.n) say(`Oh, tu as ${job.n} ${itemDef(job.id).name.toLowerCase()} pour moi ? Je te donne ${job.pay} Poufs, d'accord ?`, [['Marché conclu !', () => { this.take(job.id, job.n); this.save.money += job.pay; this.doEdit('job:' + n.id + ':' + today(), true); this.save.friends[n.id] = (this.save.friends[n.id] ?? 0) + 1; this.sfx.play('coin'); this.persist(); this.ui.refresh(); say(`Merci mille fois ! Voici tes ${job.pay} Poufs. 💛`, undefined, 'love'); }], ['Finalement non', () => say('Pas de souci !')]]); else { const nm = itemDef(job.id).name.toLowerCase(), have = this.count(job.id), k = 'jobask' + n.id; const asked = this.save.daily[k] ?? 0; this.save.daily[k] = asked + 1;   // la demande complète une seule fois par jour, ensuite des rappels courts et variés
+          say(!asked ? `Aujourd'hui, j'aurais besoin de ${job.n} × ${nm}. Je paie ${job.pay} Poufs ! Tu en as ${have} pour l'instant.` : [`Toujours partant·e pour mes ${nm} ? Tu en as ${have} sur ${job.n}.`, `Plus que ${Math.max(0, job.n - have)} ${nm} et c'est bon !`, `Je t'attends avec mes ${job.pay} Poufs, pas de presse 😊`][asked % 3]); } }] as [string, () => void]] : []),
       ['Comment ça va ?', () => say([`Super bien ! Le temps est parfait pour se promener.`, `Un peu fatigué·e… j'ai couru après un papillon toute la matinée !`, `Très bien, surtout depuis que tu es là, ${this.save.name} !`][Math.floor(Math.random() * 3)], undefined, 'happy')],
-      ['Tu as besoin d\'aide ?', () => { const wish = ['un fruit', 'un coquillage', 'du bois', 'une fleur'][(n.name.length + new Date().getDate()) % 4]; say(`Oh, c'est gentil ! J'aurais bien aimé ${wish}… Si tu en trouves un, pense à moi !`, [['Je m\'en occupe !', () => { this.save.friends[n.id] = (this.save.friends[n.id] ?? 0) + 1; this.persist(); say('Merci, tu es un amour ! 💛', undefined, 'love'); }], ['Peut-être plus tard', () => say('Pas de souci, rien ne presse !')]]); }],
+      ['Tu as besoin d\'aide ?', () => { const wish = ['un fruit', 'un coquillage', 'du bois', 'une fleur'][(n.name.length + new Date().getDate()) % 4]; say(`Oh, c'est gentil ! J'aurais bien aimé ${wish}… Si tu en trouves un, pense à moi !`, [['Je m\'en occupe !', () => { if (this.dailyCount('aide' + n.id, 1)) this.save.friends[n.id] = (this.save.friends[n.id] ?? 0) + 1; this.persist(); say('Merci, tu es un amour ! 💛', undefined, 'love'); }], ['Peut-être plus tard', () => say('Pas de souci, rien ne presse !')]]); }],
       ['Raconte-moi un secret', () => say([`Chut… je crois qu'il y a des Poufs cachées là où le sol brille !`, `Il paraît que des ballons cadeaux passent au-dessus de l'île de temps en temps…`, `Mme Brindille fredonne quand elle croit que personne ne l'écoute.`][Math.floor(Math.random() * 3)], undefined, 'happy')],
       ['À plus tard !', () => say('À bientôt ! 👋')],
     ];
@@ -1725,7 +1733,7 @@ export class Game {
             'Tourner',
             () => {
               const l = [...s];
-              ((l[best] = { ...m, r: (m.r + Math.PI / 4) % (Math.PI * 2) }), this.net.edit('int:' + b.id, l));
+              ((l[best] = { ...m, r: (m.r + Math.PI / 2) % (Math.PI * 2) }), this.net.edit('int:' + b.id, l));
             },
           ],
           [
@@ -1917,8 +1925,8 @@ export class Game {
   // ---------- la mairie : demandes du maire, plans de construction ----------
   questSummary() {
     const q = this.shared.quest; const lines: string[] = [];
-    if (!this.built('mairie')) lines.push(q.mairieGiven ? '🏛️ Poser la mairie (plan dans le sac).' : '🏛️ Récupérer les plans auprès de Mme Brindille.');
-    if (!this.built('boutique')) lines.push('🛒 Poser la boutique (plan dans le sac).');
+    if (!this.built('mairie')) lines.push(q.mairieGiven ? (this.count('plan_mairie') ? '🏛️ Poser la mairie (plan dans le sac).' : '🏛️ Poser la mairie.') : '🏛️ Récupérer les plans auprès de Mme Brindille.');
+    if (!this.built('boutique')) { if (q.boutiqueGiven) lines.push(this.count('plan_boutique') ? '🛒 Poser la boutique (plan dans le sac).' : '🛒 Poser la boutique.'); }   // avant : « plan dans le sac » alors qu'il n'était pas encore donné
     else if (this.built('mairie') && !this.built('musee')) lines.push(q.museeGiven ? '🦕 Poser le musée.' : `🦕 Musée : apporter 4 trouvailles différentes (poissons, insectes, fossiles) — ${q.musee.length}/4.`);
     else if (this.built('musee') && !q.parcelsGiven) lines.push('🏡 Nouveaux habitants : parler à Mme Brindille.');
     else if (q.parcelsGiven && this.villagersIn().length < 3) lines.push(`🏡 Poser les parcelles (${this.villagersIn().length}/3 habitants installés).`);
@@ -2309,8 +2317,8 @@ export class Game {
       const b = this.interiorBld;
       if (!b || b.kind !== 'house' || b.villager) return this.ui.toast('Les meubles se posent dans ta maison.');
       const f = this.front(1.1).sub(INT_ORIGIN),
-        x = Math.round(f.x * 2) / 2,
-        z = Math.round(f.z * 2) / 2,
+        x = this.cellSnap(f.x, this.interior.w),
+        z = this.cellSnap(f.z, this.interior.d),
         I = this.interior;
       if (Math.abs(x) > I.w / 2 - 0.5 || z < -I.d / 2 + 0.4 || z > I.d / 2 - 1) return this.ui.toast('Pas de place ici : approche-toi du centre de la pièce.');
       const r = Math.round(this.facing / (Math.PI / 2)) * (Math.PI / 2) + Math.PI,
@@ -2934,7 +2942,7 @@ export class Game {
     if (!this.carry) { const t = this.decoTarget(); if (!t) return this.ui.toast('Rien à déplacer ici.'); const own = t.type === 'obj' ? this.edits['obj:' + t.id]?.by : t.type === 'bld' ? this.island.buildings.find((x) => x.id === t.id)?.owner : undefined; if (!this.allowed(own)) { this.sfx.play('clink'); return this.ui.toast('🔒 Cet objet appartient à un autre joueur : il doit te donner l\'accès.'); } this.carry = { type: t.type, id: t.id, k: t.k, r: t.r, by: t.type === 'obj' ? this.edits['obj:' + t.id]?.by : undefined } as any; this.hidden = t.mesh; t.mesh.visible = false; this.ghostKey = ''; this.ui.setHint('Espace : poser · R : tourner · X : ranger dans le sac · H : quadrillage · Échap : annuler'); this.sfx.play('pop'); return; }
     const C = this.carry;
     if (this.interior) {
-      const b = this.interiorBld!; const I = this.interior; const f = this.front(1.1).sub(INT_ORIGIN); const x = Math.round(f.x * 2) / 2, z = Math.round(f.z * 2) / 2;
+      const b = this.interiorBld!; const I = this.interior; const f = this.front(1.1).sub(INT_ORIGIN); const x = this.cellSnap(f.x, I.w), z = this.cellSnap(f.z, I.d);
       if (Math.abs(x) > I.w / 2 - 0.5 || z < -I.d / 2 + 0.4 || z > I.d / 2 - 1.0) return this.ui.toast('Pas de place ici.');
       const list: any[] = [...(this.edits['int:' + b.id] ?? [])]; const it = { id: C.k, x, z, r: C.r * Math.PI / 2 };
       if (C.type === 'furn') list[+C.id] = it; else { list.push(it); if (C.item) this.take(C.item, 1); }
@@ -2955,7 +2963,7 @@ export class Game {
   updateDecoGhost() {
     const C = this.carry; if (!C) { if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } return; }
     let pos: THREE.Vector3, ok = true, key: string;
-    if (this.interior) { const f = this.front(1.1); pos = new THREE.Vector3(Math.round((f.x - INT_ORIGIN.x) * 2) / 2 + INT_ORIGIN.x, INT_ORIGIN.y, Math.round((f.z - INT_ORIGIN.z) * 2) / 2 + INT_ORIGIN.z); key = 'i' + pos.x + ',' + pos.z + ',' + C.r; }
+    if (this.interior) { const f = this.front(1.1); pos = new THREE.Vector3(this.cellSnap(f.x - INT_ORIGIN.x, this.interior.w) + INT_ORIGIN.x, INT_ORIGIN.y, this.cellSnap(f.z - INT_ORIGIN.z, this.interior.d) + INT_ORIGIN.z); key = 'i' + pos.x + ',' + pos.z + ',' + C.r; }
     else if (C.type === 'bld') { const [w, h] = BSIZE[C.k]; const c = this.frontCell(h / 2 + 1.8); const i0 = c.i - Math.floor(w / 2), j0 = c.j - Math.floor(h / 2); ok = !this.island.canBuild(i0, j0, w, h, C.id); pos = this.island.at(i0, j0, w, h); key = 'b' + i0 + ',' + j0 + ok; }
     else { const c = this.frontCell(1.3); const { w, h } = this.island.objCells(C.k, c.i, c.j, C.r); ok = !this.island.canPlaceObj(C.k, c.i, c.j, C.r, C.type === 'obj' ? C.id : undefined); pos = this.island.at(c.i, c.j, w, h); key = 'o' + c.i + ',' + c.j + ',' + C.r + ok; }
     if (key === this.ghostKey && this.ghost) return;
