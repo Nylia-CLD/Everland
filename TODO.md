@@ -80,3 +80,16 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Vérifier toutes les espèces d’insectes, les cartels et l’exactitude des fossiles, nouvelles sculptures et peintures. Améliorer les interactions du mobilier, la brouette, les tables et les variantes de pont et rampe.
 - [ ] Contrôler les fenêtres de la mairie selon la distance et les clôtures après agrandissement du camping. Développer davantage les choix de drapeaux et la décoration libre du chalet.
 - [ ] Affiner l’emploi du temps des marchands, la nouveauté du stock selon la collection, les visiteurs sur plusieurs jours et les îles rares. Mesurer les performances sur GPU et valider sur plusieurs résolutions.
+
+## Message du 21/12 3h51 — animations des outils (tout doit bouger, plus rien ne se téléporte)
+- [x] Prévoir que les modèles d'outils en main vont changer : gestes et effets indépendants du modèle (module `animations/anim_outils.js`)
+- [x] Pelle : on voit la pelle se planter dans le sol et le trou se creuser petit à petit (plus de trou qui apparaît d'un coup) ; reboucher aussi progressif
+- [x] Hache : on voit le coup sur l'arbre, le tronc qui bouge, des copeaux et des feuilles ; le bois TOMBE de l'arbre (à ramasser) ; l'arbre abattu bascule au sol
+- [x] Fruits qui tombent des arbres (fait par la tâche collisions/chutes ; compatible)
+- [x] Caillou : on voit les éclats et l'objet qui sort du caillou
+- [x] Pêche : le poisson qui sort de l'eau (fait par la tâche pêche)
+- [x] Perche : vraie animation, la perche se plante dans l'eau et on passe au-dessus
+- [x] Échelle : on pose l'échelle, on monte dessus, et arrivé en haut on la reprend
+- [x] Lance-pierre : on voit tendre l'élastique et la pierre partir vite
+- [ ] À vérifier en jouant sur un vrai PC : fluidité, rythme des gestes, ressenti à deux joueurs
+- [ ] Plus tard : nouveaux modèles d'outils en main (elle les trouve améliorables) ; animations des autres actions (filet, arrosoir, objets posés/ramassés, portes…) pour que plus rien ne se téléporte
