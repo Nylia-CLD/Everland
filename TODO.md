@@ -173,6 +173,11 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Petits gestes quand on attend (regarder autour, s'étirer, taper du pied, bâiller la nuit…), saluer / sauter / dire non refaits.
 - [ ] À confirmer en jouant sur son PC (vitesse réelle, partie à deux : l'autre joueur voit la plongée).
 - [ ] Pistes suivantes : animations des habitants entre eux (ils se parlent, s'assoient sur les bancs), manger un fruit, ouvrir les portes pour de vrai (modèles 3D à porte mobile).
+## Message du 21/12 5h22 — animations à refaire en beaucoup mieux
+- [x] Montrer des GIF fluides de chaque animation (pas 4 images fixes)
+- [x] Animer TOUS les outils (filet, arrosoir, canne à pêche en plus)
+- [x] Gestes adaptés à l'outil tenu en main (prise à deux mains, bonne position de la lame, du fer, de la fourche)
+- [x] Animations très belles, lisses (smooth), qui s'enchaînent parfaitement dans le jeu, sans être longues
 ## Message du 21/12 (5 h 26) — « améliore tout » : partie aéroport
 - [x] Aéroport : on n'arrivait parfois pas à entrer en poussant contre la porte (porte décalée par rapport au centre du ponton + compteur remis à zéro par une image lente)
 - [x] Aéroport : jardinières de la façade traversables → solides
