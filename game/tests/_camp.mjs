@@ -1,0 +1,10 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', '--port', '4196', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 4000));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1100, height: 700 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://localhost:4196/?test=1&k=' + (process.env.K ?? 0)); await p.waitForFunction(() => window.__game?.island?.objs?.size > 5, null, { timeout: 300000 }); await p.waitForTimeout(4000);
+const info = await p.evaluate(() => { const g = window.__game; window.__forceHour = 11; for (let k = 0; k < 8; k++) g.ui.closeDialog(); g.syncCampers(); const cs = g.npcs.filter((n) => n.id.startsWith('campeur_'));
+  const t = [...g.island.objs.values()].filter((o) => /^g_tent/.test(o.k)); if (!cs.length) return { tents: t.length, campers: 0 };
+  const c = cs[0].toy.root.position; const cc = cs[+(new URL(location.href).searchParams.get("k") ?? 0)]?.toy.root.position ?? c; g.pos.set(cc.x + 1.2, g.pos.y, cc.z + 4.5); g.player.root.position.copy(g.pos); g.camDist = 12; g.camH = 8; return { tents: t.length, campers: cs.map((n) => n.name) }; });
+await p.waitForTimeout(3000); await p.screenshot({ path: '/tmp/camp.png' }); console.log(JSON.stringify(info), 'ERR', errs.join(' | '));
+await b.close(); srv.kill();

@@ -1,0 +1,36 @@
+import { chromium } from 'playwright';
+import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', 'preview', '--port', '4176', '--strictPort'], { stdio: 'ignore' });
+await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const W = +(process.argv[2] || 1280), H = +(process.argv[3] || 720);
+const p = await b.newPage({ viewport: { width: W, height: H }, hasTouch: W < 700 });
+const errs = []; p.on('pageerror', (e) => errs.push('PAGE ' + e.message + ' ' + (e.stack||'').split('\n')[1]));
+await p.goto('http://localhost:4176/'); await p.waitForSelector('.creator2', { timeout: 90000 });
+if (W < 700) await p.screenshot({ path: '/tmp/m0.png' });
+await p.fill('#nm', 'Lucas'); await p.click('.c2-go'); await p.click('.c2-confirm .yes'); await p.waitForTimeout(2500);
+const ev = async (f, a) => p.evaluate(f, a);
+await ev(() => { const g = window.__game; g.alwaysDay = true; g.ui.closeDialog(); g.save.money = 99999;
+  for (const id of ['plan_musee', 'plan_boutique', 'plan_parcelle', 'plan_parcelle', 'plan_camping']) g.give(id);
+  const tryPlace = (item) => { const i = g.save.inv.findIndex((s) => s.id === item); g.useItem(i); for (let x = -40; x < 40; x += 2) for (let z = -30; z < 30; z += 2) { const pt = g.island.at(56 + x, 44 + z); g.pos.copy(pt); g.facing = 0; g.updateGhost(); if (!g.buildTarget().why) { g.place(); return true; } } g.cancelPlacing(); return false; };
+  return ['plan_musee', 'plan_boutique', 'plan_parcelle', 'plan_parcelle', 'plan_camping'].map(tryPlace); });
+await p.waitForTimeout(1500);
+const blds = await ev(() => window.__game.island.buildings.map((b) => b.id + ':' + b.villager));
+// musée avec dons
+await ev(() => { const g = window.__game; for (const id of ['sardine', 'koi', 'brochet', 'poulpe', 'machaon', 'coccinelle', 'lucane', 'crane', 'ammonite', 'monarque']) g.shared.museum[id] = 'Lucas'; const m = g.island.buildings.find((b) => b.kind === 'musee'); g.pos.copy(m.door); g.save.tool = 'none'; g.action(); });
+await p.waitForTimeout(1500); await p.screenshot({ path: '/tmp/g1.png' });
+await ev(() => window.__game.exitInterior()); await p.waitForTimeout(1300);
+await ev(() => { const g = window.__game; const m = g.island.buildings.find((b) => b.kind === 'boutique'); g.pos.copy(m.door); g.action(); });
+await p.waitForTimeout(1500); await p.screenshot({ path: '/tmp/g2.png' });
+await ev(() => window.__game.exitInterior()); await p.waitForTimeout(1300);
+// habitant chez lui ?
+const vh = await ev(() => { const g = window.__game; g.isHome = () => true; const h = g.island.buildings.find((b) => b.villager); g.pos.copy(h.door); g.action(); return h.villager; });
+await p.waitForTimeout(1500); await p.screenshot({ path: '/tmp/g3.png' });
+await ev(() => window.__game.exitInterior()); await p.waitForTimeout(1300);
+await ev(() => { const g = window.__game; g.camDist = 26; g.camH = 18; const m = g.island.buildings.find((b) => b.kind === 'boutique'); g.pos.copy(m.door); g.pos.z += 3; });
+await p.waitForTimeout(1800); await p.screenshot({ path: '/tmp/g4.png' });
+await ev(() => { const g = window.__game; g.camDist = 14; g.camH = 7.2; g.give('coquillage'); g.showOff('brochet', "J'ai attrapé : Brochet !"); });
+await p.waitForTimeout(900); await p.screenshot({ path: '/tmp/g5.png' });
+await p.waitForTimeout(2000);
+console.log(JSON.stringify({ blds, vh })); console.log('ERR', errs.slice(0, 8).join('\n'));
+await b.close(); srv.kill();

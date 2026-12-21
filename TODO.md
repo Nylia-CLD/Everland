@@ -81,6 +81,26 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Contrôler les fenêtres de la mairie selon la distance et les clôtures après agrandissement du camping. Développer davantage les choix de drapeaux et la décoration libre du chalet.
 - [ ] Affiner l’emploi du temps des marchands, la nouveauté du stock selon la collection, les visiteurs sur plusieurs jours et les îles rares. Mesurer les performances sur GPU et valider sur plusieurs résolutions.
 
+## Message du 21/12 (4 h 24) — corrections de base
+### Collisions
+- [x] On rentre dans les murs (bâtiments, murs intérieurs) : le corps du personnage ne doit jamais entrer dans un mur. (21/12 : carte de collisions 10 cm, testé en marchant sur l'île TEST — à confirmer en jouant)
+- [x] On passe à travers les objets (objets posés, meubles, déco) : tout objet solide doit bloquer. (21/12 : murets, étals, clôtures, rochers décoratifs, buissons à baies, marge du corps autour des meubles — à confirmer en jouant)
+### Gravité et objets flottants
+- [x] Fruits des arbres : ils doivent tomber avec une vraie animation de chute (pas de téléportation). (21/12 : les fruits de l'arbre tombent, rebondissent, roulent ; vérifié en images)
+- [ ] Plus aucun élément qui flotte : tout objet posé, tombé ou décoratif doit toucher le sol. (21/12 : scan auto de l'île TEST = 0 objet dehors qui flotte, intérieurs regardés en capture ; attendre ses captures si elle en voit encore)
+### Notifications
+- [x] Ramassage : plus de grosse alerte en haut au milieu (« Bois ! »). À la place, en bas à droite : petite ligne sans fond, icône de l'objet, « x1 », nom (ex. Bois, Bois de chêne). (21/12, vérifié en capture)
+- [x] Si on ramasse le même objet juste après, la même ligne passe de x1 à x2 (pas de nouvelle ligne). Pareil pour tous les objets. (21/12, vérifié)
+- [ ] Les autres alertes ne doivent plus « faire IA » : messages courts et discrets. (21/12 : plus petites, sans émoji au début, plus de « grosse » alerte ; reste à réécrire les textes un par un)
+### Grille (message de 5 h 06)
+- [ ] Le monde doit être découpé en cases carrées (pas hexagonales) : un arbre = une case, un fruit posé au sol = une case. Vérifier que c'est bien respecté partout et que la taille des cases est bonne (aujourd'hui : cases de 1 m, voir game/src/world/map.ts).
+- [x] Capture d'écran du nouveau ramassage envoyée (21/12).
+### Code source
+- [x] Code source remis à jour dans game/ : tous les ajouts faits dans le HTML y sont reportés, plus les corrections du 21/12, l'aperçu des plans (PR 1), la pêche à jauge (PR 2) et les animations d'outils (PR 3). Les 2 HTML sont maintenant reconstruits depuis ce source.
+### Plus tard
+- [ ] Améliorer énormément le jeu dans son ensemble.
+- [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
+
 ## 21/12 — bots testeurs automatiques (dossier `bots/`)
 - [x] Système de bots qui jouent tout seuls dans un navigateur sans fenêtre et écrivent un rapport (bots/LISEZMOI.md)
 - [x] Partie banale **depuis zéro** qui suit l'histoire, avec des goûts différents à chaque bot

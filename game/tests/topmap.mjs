@@ -1,0 +1,10 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', 'preview', '--port', '4178', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const [seed, gen, out] = process.argv.slice(2);
+const p = await b.newPage({ viewport: { width: 1120, height: 1000 } });
+await p.goto(`http://localhost:4178/?test=1&vide=1&seed=${seed}&gen=${gen}`); await p.waitForFunction(() => window.__game?.started, null, { timeout: 200000 }); await p.waitForTimeout(5000);
+await p.evaluate(() => { const g = window.__game; g.setSetting('alwaysDay', true); for (let k = 0; k < 8; k++) g.ui.closeDialog(); g.player.root.scale.setScalar(0.0001); g.npcs.forEach((n) => (n.toy.root.visible = false)); document.querySelectorAll('body *').forEach((e) => { if (e.tagName !== 'CANVAS' && !e.querySelector('canvas')) e.style.visibility = 'hidden'; });
+  const M = window.__map; const c = M.toWorld(M.W / 2, M.H / 2 - 2); const cam = g.camera; g.updateCamera = () => { cam.position.set(c.x, 420, c.z + 0.01); cam.up.set(0, 0, -1); cam.lookAt(c.x, 0, c.z); cam.fov = 15.5; cam.far = 1000; cam.updateProjectionMatrix(); }; g.sun.shadow.camera.left = -70; g.sun.shadow.camera.right = 70; g.sun.shadow.camera.top = 70; g.sun.shadow.camera.bottom = -70; g.sun.shadow.camera.updateProjectionMatrix(); g.sun.shadow.mapSize.set(4096, 4096); g.sun.shadow.map?.dispose(); g.sun.shadow.map = null; const sp = g.sun.position.clone; g.trimShadows = () => {}; });
+await p.waitForTimeout(4000); await p.screenshot({ path: out });
+await b.close(); srv.kill();

@@ -1,0 +1,7 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', 'preview', '--port', '4191', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1000, height: 600 } }); p.on('console', (m) => console.log(m.text().slice(0, 400)));
+await p.goto('http://localhost:4191/?vide=1&test=1&saison=ete'); await p.waitForFunction(() => window.__game?.island, null, { timeout: 200000 }); await p.waitForTimeout(3000);
+console.log(await p.evaluate(() => { const g = window.__game; const by = {}; const cnt = (o) => { let t = 0; o.traverse((m) => { if (m.isMesh && m.geometry) t += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return t; }; for (const t of g.island.things.values()) by[t.type] = Math.round((by[t.type] ?? 0) + cnt(t.mesh)); console.log(JSON.stringify(by)); let tri = 0, n = 0, trees = 0; g.scene.traverse((o) => { if (o.isMesh && o.geometry) { n++; const c = o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; tri += c / 3; } }); for (const t of g.island.things.values()) if (t.type === 'tree') trees++; const r = g.renderer?.info?.render; return JSON.stringify({ meshes: n, triScene: Math.round(tri), trees, drawTri: r?.triangles, calls: r?.calls }); }));
+await b.close(); srv.kill();

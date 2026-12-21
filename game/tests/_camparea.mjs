@@ -1,0 +1,12 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', '--port', '4202', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 4000));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1100, height: 700 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://localhost:4202/?test=1&s=' + (process.env.S ?? 1) + '&k=' + (process.env.K ?? 0)); await p.waitForFunction(() => window.__game?.island?.objs?.size > 5, null, { timeout: 300000 }); await p.waitForTimeout(4000);
+const info = await p.evaluate(() => { const g = window.__game; window.__forceHour = 11; for (let k = 0; k < 8; k++) g.ui.closeDialog(); g.net.edit('camping:size', +(new URL(location.href).searchParams.get('s') ?? 1)); const cb = g.island.buildings.find((b) => b.kind === 'camping'); const d = cb.door; g.pos.set(d.x, g.pos.y, d.z + 4); g.player.root.position.copy(g.pos); g.camDist = 22; g.camH = 16; return { area: g.island.campArea?.children.length }; });
+await p.waitForTimeout(4000); await p.screenshot({ path: '/tmp/camparea.png' }); console.log(JSON.stringify(info)); await b.close(); srv.kill(); process.exit(0);
+await p.evaluate(() => { const g = window.__game; const cs = g.npcs.filter((n) => n.id.startsWith('campeur_'));
+  const t = [...g.island.objs.values()].filter((o) => /^g_tent/.test(o.k)); if (!cs.length) return { tents: t.length, campers: 0 };
+  const c = cs[0].toy.root.position; const cc = cs[+(new URL(location.href).searchParams.get("k") ?? 0)]?.toy.root.position ?? c; g.pos.set(cc.x + 1.2, g.pos.y, cc.z + 4.5); g.player.root.position.copy(g.pos); g.camDist = 12; g.camH = 8; return { tents: t.length, campers: cs.map((n) => n.name) }; });
+await p.waitForTimeout(3000); await p.screenshot({ path: '/tmp/camp.png' }); console.log(JSON.stringify(info), 'ERR', errs.join(' | '));
+await b.close(); srv.kill();
