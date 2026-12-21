@@ -266,9 +266,11 @@ export class Game {
   onEdit(k, v) {
     if (k === 'shared:shared_' + this.seed) {
       // à deux : on fusionne au lieu d'écraser (un don au musée, une quête, un animal apprivoisé ne se perdent plus si on agit en même temps)
+      const before = Object.keys(this.shared.museum ?? {}).length;
       const merged = this.mergeShared(this.shared, v);
       this.setSharedState(merged);
       if (this.started && JSON.stringify(merged) !== JSON.stringify(v)) this.pushShared();
+      if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); // musée : dons visibles tout de suite
       return;
     }
     if (!k.startsWith('shared:') && ((this.edits[k] = v), this.where === 'home')) {
@@ -2256,12 +2258,26 @@ export class Game {
   buyItem(id: string) { const p = itemDef(id).price; if (this.save.money < p) return this.ui.toast(`Il te manque ${p - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= p; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} est dans ton sac ! Pose-le chez toi.`, true); }
   buyOutfit(id: string, price: number) { if (this.save.money < price) return this.ui.toast(`Il te manque ${price - this.save.money} Poufs.`); this.save.money -= price; (this.save.outfits ??= []).push(id); this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast('Nouvelle tenue ! Enfile-la avec l\'appli Garde-robe 👗', true); }
   setLook(look: Look) { this.save.look = look; const p = this.player.root.position.clone(); this.player.root.removeFromParent(); this.player = new Toy({ ...look, wetsuit: !!(this.save as any).suitOn }); this.player.root.position.copy(p); this.scene.add(this.player.root); this.player.setTool(this.interior ? "none" : this.toolKey()); this.player.act('wave'); this.player.setMood('happy', 1.5); this.persist(); }
+  // Reconstruit le musée autour du joueur pour que le don apparaisse tout de suite
+  // (avant, il fallait ressortir et revenir pour voir le nouvel objet exposé).
+  refreshMuseum() {
+    const old = this.interior;
+    if (!old || old.kind !== 'musee' || this.where !== 'home') return;
+    const I = museumInterior(this.shared.museum);
+    woodify(I.group);
+    I.group.position.copy(INT_ORIGIN);
+    this.scene.remove(old.group);
+    this.scene.add(I.group);
+    freeGpu(old.group);
+    this.interior = I;
+  }
   donate(i: number): string {
     const s = this.save.inv[i]; if (!s) return ''; const def = itemDef(s.id);
     if (!def.museum) return 'Ça, ça ne va pas au musée.';
     if (this.shared.museum[s.id]) return `Nous avons déjà ${def.name}, merci !`;
     this.shared.museum[s.id] = this.save.name; this.pushShared();
     s.n -= 1; if (s.n <= 0) this.save.inv.splice(i, 1); this.ui.refresh(); this.persist(); this.sfx.play('fanfare');
+    this.refreshMuseum();
     return `Oh ! ${def.name} ! Merveilleux, je l'expose tout de suite.`;
   }
   buy(id) {
@@ -3716,6 +3732,7 @@ export class Game {
         let active = x < -42 ? 1 : up ? 2 : 0;
         room.zones33.forEach((v, i) => (v.visible = i === active));
         room.south33.visible = Math.cos(yaw) < -0.05;
+        if (room.southUp) room.southUp.visible = Math.cos(yaw) < -0.05;
         this.scene.fog.color.set(0x16333f);
       }
       let cam = this.camera;
@@ -3743,6 +3760,10 @@ export class Game {
           limit(fz + 6.6, -sz);
           if (!up) {
             for (let plane of [-7, 7]) if ((plane - fx) * sx > 0 && Math.abs(z) > 1.24) limit(Math.abs(plane - fx) - 0.22, Math.abs(sx));
+          } else if ((86 - fx) * sx > 0) {
+            // Cloison entre la galerie des fossiles et la salle des statues (x = 86) :
+            // la caméra tournée ne doit pas passer derrière ce mur.
+            limit(Math.abs(86 - fx) - 0.4, Math.abs(sx));
           }
         }
         let lift = Math.sqrt(Math.max(0, dist * dist - travel * travel));
