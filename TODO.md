@@ -222,7 +222,17 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Sons refaits et calés sur le choc (bois, terre, pierre, élastique, eau, filet, chute d'arbre)
 - [x] Ramassage : l'objet saute dans les bras avec un petit son qui monte quand on en ramasse plusieurs
 - [x] Filet : l'insecte est cueilli par le filet ; arrosoir : sol mouillé qui sèche
+- [x] Canne : le bouchon part du bout de la canne, vole en arc et plonge (éclaboussure, rond dans l'eau) ; la ligne part du bout de la canne
 - [ ] À juger en vrai sur PC : volume des sons, force du tremblement de caméra
 
 - [x] (à valider) Icônes d'objets plus « dessin » : rendu en aplats + contour coloré (elle trouvait les icônes peintes encore trop réalistes).
 - [x] Bots : ramassage par-dessus le menu F, heure du téléphone différente, noms trop longs dans la roue, 3 plans avec la même icône.
+
+## Message du 21/12 (5 h 36) — perfectionner les animations, être critique comme un vrai joueur
+- [x] Marche et course : rebond, écrasement au pas, dandinement, penché en avant en courant, élan au départ et à l'arrêt, on se penche dans les virages, poussière en courant.
+- [x] Regard vivant : la tête suit les personnages proches (joueur ↔ habitants).
+- [x] Habitants : saluent le joueur et se saluent entre eux en se croisant ; vont parfois s'asseoir sur un banc proche de chez eux (chemin libre seulement). (banc : pas filmé, les bancs de l'île TEST sont entourés d'obstacles)
+- [x] Saisons : grelotter et souffler dans ses mains (buée) en hiver, s'éventer en été, humer l'air au printemps.
+- [x] Lit : on s'allonge en douceur, on s'endort, « Z » plus visibles (filmé chez Mochi).
+- [ ] Critique restante (à faire) : jambes peu visibles sous les robes ; pas de coudes (bras d'un bloc) ; habitants sans recherche de chemin (marchent tout droit).
+
