@@ -3,7 +3,12 @@
 # Sans effet si le HTML contient déjà planStep35. S'arrête si un morceau de code attendu a changé.
 import sys,os
 NEW=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'plans35.js'),encoding='utf-8').read()
+DECO=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rampe35.js'),encoding='utf-8').read()
 SUBS=[
+ ('function g6(a,e="normal"){', DECO+'function g6(a,e="normal"){'),
+ ('for(const n of wl()){const i=n.u1-n.u0,s=n.v1-n.v0,o=Math.hypot(i,s),r=Math.max(3,Math.round(o/.55)),c=Math.atan2(i,-s);for(let l=0;l<r;l++){const h=(l+.5)/r,u=n.u0+i*h,d=n.v0+s*h,f=bn(u-.5,d-.5),g=_e(f.x,f.z),A=_(t[l%3],f.x,g-.06,f.z,n.w*.92,.1,o/r*.82,.05);A.rotation.y=c,A.receiveShadow=!0,e.add(A)}}',
+  'for(const n of wl())e.add(rampDeco35(n));'),
+ ('useLadder(){const e=this.dir(),t=this.pos;for(const n of[1.2,1.5,1.8]){','useLadder(){const g35=this.grid35(),e=g35.dir,t=g35.at;for(const n of[1,2,3]){'),
  ('if(t.id==="plan_pont")return this.placeBridge(e);if(t.id==="plan_rampe")return this.placeRamp(e);',
   'if(t.id==="plan_pont"||t.id==="plan_rampe")return this.startPlan35(t.id);'),
  ('place(){const e=this.placing;if(e.kind==="build"){const s=this.buildTarget();if(s.why){this.ui.toast(s.why),this.sfx.play("clink");return}',

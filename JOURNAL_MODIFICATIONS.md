@@ -19,3 +19,12 @@
 - Fantôme bleu : forme de rampe (coin) avec marches plus claires, dessinée par-dessus la falaise (hologramme), qui pulse doucement. Rouge s'il est calé à un endroit refusé.
 - Nouveaux refus (rampTarget35) : falaise pas droite sur toute la largeur, rampe à moins de 5,5 m d'une autre, case occupée (arbre, rocher, objet, bâtiment), sable ou eau. Espace sur un endroit refusé : `this.refuse()` (non de la tête + bruit + message). Pareil pour les plans de bâtiments.
 - Testé sur l'île TEST : refus à 3–5 m de la rampe existante, accepté à 6–8 m ; aperçu creusé, « Non » remet la falaise, « Oui » construit. Pas d'erreur console.
+
+### Retour du 21/12 5h15 : grille et rampe plus jolie
+- Grille (décision du 21/12, 1 case = 1 m) : `grid35()` donne la direction du joueur arrondie à l'un des 4 axes, sa case et la ligne de grille la plus proche.
+  - Rampes : axe sur une ligne de grille (la rampe couvre 2 cases), bouts au centre des cases (`rampTarget35`).
+  - Ponts : même principe, départ et arrivée au centre des cases, sur la terre ferme des deux côtés (`bridgeTarget35`).
+  - Échelles : `useLadder` part du centre de la case du joueur et teste les cases à 1, 2 et 3 m devant (au lieu de 1,2 / 1,5 / 1,8 m), échelle toujours droite.
+- Rampe plus jolie : `rampDeco35` (fichier `conception/retours/rampe35.js`, inséré avant `g6`) remplace le contenu de `buildSteps` : une marche tous les ~42 cm, pierres arrondies de 4 teintes un peu de travers, bordures de pierre des deux côtés. Sert aussi pour l'aperçu réaliste. Touche toutes les rampes, anciennes comprises.
+- Testé sur l'île TEST : rampes à différents angles et positions (toujours calées), pont calé, 6 échelles posées toutes droites (capture plans35-8-echelles-grille.jpg). Pas d'erreur console.
+- Pas testé : échelles et ponts à deux joueurs ; pas d'aperçu pour l'échelle (elle reste posée tout de suite, comme avant).

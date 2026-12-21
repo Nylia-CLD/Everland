@@ -9,15 +9,22 @@
   if(pl.kind==="build")return{build:this.buildTarget()}
   return pl.plan==="pont"?this.bridgeTarget35():this.rampTarget35()
  }
+ grid35(){
+  const sx=Math.sin(this.facing),sz=Math.cos(this.facing),ax=Math.abs(sx)>=Math.abs(sz),dir=ax?new R(Math.sign(sx),0,0):new R(0,0,Math.sign(sz))
+  const cell=qn(this.pos.x,this.pos.z),mid=bn(cell.i,cell.j),uv=Dh(this.pos.x,this.pos.z)
+  /* rampes et ponts : axe sur une ligne de la grille (2 cases de large) ; échelles : centre de la case */
+  const line=ax?{u:cell.i+.5,v:Math.round(uv.v)}:{u:Math.round(uv.u),v:cell.j+.5}
+  return{dir,ax,cell,at:new R(mid.x,this.pos.y,mid.z),line}
+ }
  rampTarget35(){
-  const dir=this.dir(),here=Dh(this.pos.x,this.pos.z),du=dir.x,dv=-dir.z,base=Js(here.u,here.v),hAt=k=>Js(here.u+du*k,here.v+dv*k)
+  const grid=this.grid35(),here=grid.line,du=grid.dir.x,dv=-grid.dir.z,base=Js(here.u,here.v),hAt=k=>Js(here.u+du*k,here.v+dv*k)
   let edge=-1,sign=0
   for(let k=.3;k<=5;k+=.1){const cur=hAt(k);if(Math.abs(cur-base)>.7){edge=k;sign=Math.sign(cur-base);break}}
   if(edge<0)return{why:"Mets-toi face à une falaise (en bas ou en haut), assez près"}
   let far=edge,near=edge
   {let prev=hAt(edge);for(let k=edge+.1;k<=edge+5;k+=.1){const cur=hAt(k);if(Math.abs(cur-prev)<.004){far=k;break}prev=cur;far=k}}
   {let prev=hAt(edge);for(let k=edge-.1;k>=edge-5;k-=.1){const cur=hAt(k);if(Math.abs(cur-prev)<.004){near=k;break}prev=cur;near=k}}
-  const a0=sign>0?near-.8:far+.8,a1=sign>0?far+.55:near-.55
+  const a0=sign>0?Math.floor(near-.8):Math.ceil(far+.8),a1=sign>0?Math.ceil(far+.55):Math.floor(near-.55)
   const low={u:here.u+du*a0,v:here.v+dv*a0},high={u:here.u+du*a1,v:here.v+dv*a1},hl=Js(low.u,low.v),hh=Js(high.u,high.v),rise=hh-hl
   const ramp={u0:+low.u.toFixed(2),v0:+low.v.toFixed(2),u1:+high.u.toFixed(2),v1:+high.v.toFixed(2),w:1.8,h0:0,h1:0}
   if(rise<1.1||rise>1.95)return{why:"Une rampe relie deux niveaux qui se touchent : choisis une falaise d'un seul étage"}
@@ -33,12 +40,15 @@
   return{ramp}
  }
  bridgeTarget35(){
-  const dir=this.dir(),from=this.pos;let start=null
+  const grid=this.grid35(),dir=grid.dir,from=bn(grid.line.u-.5,grid.line.v-.5);let wet=-1
   for(let k=.4;k<=9;k+=.2){
    const x=from.x+dir.x*k,z=from.z+dir.z*k,wat=yn(x,z);if(wat&&wat.kind==="mer")break
-   if(wat&&!start)start=new R(from.x+dir.x*Math.max(0,k-.7),0,from.z+dir.z*Math.max(0,k-.7))
-   if(!wat&&start){const end=new R(x+dir.x*.7,0,z+dir.z*.7);if(Math.abs(_e(end.x,end.z)-_e(start.x,start.z))>.5)break
-    return{bridge:{x0:+start.x.toFixed(2),z0:+start.z.toFixed(2),x1:+end.x.toFixed(2),z1:+end.z.toFixed(2)}}}
+   if(wat&&wet<0)wet=k
+   if(!wat&&wet>=0){
+    const t0=Math.max(0,Math.floor(wet-.5)),t1=Math.ceil(k+.5),start=new R(from.x+dir.x*t0,0,from.z+dir.z*t0),end=new R(from.x+dir.x*t1,0,from.z+dir.z*t1)
+    if(Math.abs(_e(end.x,end.z)-_e(start.x,start.z))>.5||yn(end.x,end.z)||yn(start.x,start.z))break
+    return{bridge:{x0:+start.x.toFixed(2),z0:+start.z.toFixed(2),x1:+end.x.toFixed(2),z1:+end.z.toFixed(2)}}
+   }
   }
   return{why:"Mets-toi au bord d'une rivière, face à l'autre rive"}
  }
@@ -53,8 +63,8 @@
   const grp=new W,geo=new zt(width,rise+.12,len),pos=geo.attributes.position
   for(let k=0;k<pos.count;k++){const z=pos.getZ(k),y=pos.getY(k);if(y>0)pos.setY(k,z<0?-(rise+.12)/2+.12:y)}
   geo.computeVertexNormals();const body=new O(geo,new Qe({color:11107406,roughness:1}));body.position.set(0,(rise+.12)/2-.12,len/2);grp.add(body)
-  const stones=[S(13221806,.85),S(12432032,.85),S(13945528,.85)],count=Math.max(3,Math.round(len/.55))
-  for(let k=0;k<count;k++){const frac=(k+.5)/count,slab=new O(new zt(width*.92,.08,len/count*.7),stones[k%3]);slab.position.set(0,rise*frac+.02,len*frac);grp.add(slab)}
+  const count=Math.max(4,Math.round(len/.42))
+  for(let k=0;k<count;k++){const frac=(k+.5)/count,slab=new O(new zt(width*.86,.08,len/count*.8),S(13221806,.85));slab.position.set(0,rise*frac+.02,len*frac);grp.add(slab)}
   return real?grp:this.tint35(grp,5944575,.5)
  }
  terrain35(){
@@ -76,8 +86,7 @@
    Ot[idx]+=delta;vi[idx]+=delta;Ur[idx]=Math.max(Ur[idx],mix)
   }
   this.carved35=save;this.terrain35()
-  const grp=new W,stones=[S(13221806,.85),S(12432032,.85),S(13945528,.85)],count=Math.max(3,Math.round(len/.55)),yaw=Math.atan2(au,-av)
-  for(let k=0;k<count;k++){const frac=(k+.5)/count,pt=bn(r.u0+(r.u1-r.u0)*frac-.5,r.v0+(r.v1-r.v0)*frac-.5),slab=new O(new zt(r.w*.92,.1,len/count*.82),stones[k%3]);slab.position.set(pt.x,_e(pt.x,pt.z)-.06,pt.z);slab.rotation.y=yaw;slab.receiveShadow=!0;grp.add(slab)}
+  const grp=rampDeco35(r)
   return grp
  }
  uncarve35(){

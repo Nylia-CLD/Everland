@@ -88,3 +88,7 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 ## Message du 21/12 5h04 (retour sur l'aperçu)
 - [x] Aperçu « pas très beau » et rampe qui rentre dans le mur : l'aperçu réaliste creuse maintenant vraiment la falaise (comme la vraie rampe), le fantôme bleu se dessine par-dessus la falaise.
 - [x] Refuser les mauvais endroits : fantôme rouge + message ✋, et avec Espace le personnage fait non de la tête avec le bruit « impossible » (falaise pas droite, rampe déjà à côté, arbre/objet/bâtiment qui gêne, sable ou eau).
+
+## Message du 21/12 5h15
+- [x] Rampe « pas très belle » : marches de pierre plus nombreuses et arrondies, légèrement irrégulières, bordures de pierre des deux côtés (toutes les rampes, anciennes comprises).
+- [x] Rampes, ponts et échelles calés sur la grille (1 case = 1 m) : toujours droits (nord/sud/est/ouest), rampes et ponts sur 2 cases de large, échelles au centre d'une case.
