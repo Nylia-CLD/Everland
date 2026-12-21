@@ -92,3 +92,9 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 ## Message du 21/12 5h15
 - [x] Rampe « pas très belle » : marches de pierre plus nombreuses et arrondies, légèrement irrégulières, bordures de pierre des deux côtés (toutes les rampes, anciennes comprises).
 - [x] Rampes, ponts et échelles calés sur la grille (1 case = 1 m) : toujours droits (nord/sud/est/ouest), rampes et ponts sur 2 cases de large, échelles au centre d'une case.
+
+## Message du 21/12 5h23
+- [x] Échelles « pas très bien faites » (5 barreaux étirés) : nouvelle échelle en bois, un barreau tous les ~28 cm selon la hauteur, chevilles et patins en fer.
+- [x] On pouvait poser autant d'échelles qu'on voulait : une seule échelle à la fois (la reposer ailleurs la déplace).
+- [x] Rampes et ponts en biais : touche R pendant l'aperçu, crans de 15° (15, 30, 45… dans tous les sens), toujours calés sur la grille (bouts sur des coins de cases). Maj+R tourne dans l'autre sens.
+- [ ] Plus tard : continuer à améliorer l'aperçu et la rampe (elle trouve ça « pas mal », améliorable). Bouton pour tourner sur téléphone (pas de touche R).

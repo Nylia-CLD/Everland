@@ -9,3 +9,10 @@ function rampDeco35(n){
  }
  return grp
 }
+function ladder35(height){
+ /* échelle en bois (lot 35) : deux montants, un barreau tous les ~28 cm selon la hauteur, chevilles et patins */
+ const grp=new W,rail=S(9067051,.82),rung=S(11039818,.75),iron=S(4868682,.5),count=Math.max(5,Math.round(height/.28))
+ for(const side of[-1,1]){const r=_(rail,side*.23,0,0,.075,height,.06,.02);r.castShadow=!0;grp.add(r);grp.add(_(iron,side*.23,0,0,.1,.06,.08,.015))}
+ for(let k=0;k<count;k++){const y=(k+.7)*height/(count+.4),b=_(rung,0,y-.022,0,.52,.045,.05,.018);b.rotation.y=((k*37)%5-2)*.012;b.castShadow=!0;grp.add(b);for(const side of[-1,1])grp.add(_(iron,side*.23,y-.015,.032,.03,.03,.012,.006))}
+ return grp
+}

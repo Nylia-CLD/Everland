@@ -10,11 +10,18 @@
   return pl.plan==="pont"?this.bridgeTarget35():this.rampTarget35()
  }
  grid35(){
-  const sx=Math.sin(this.facing),sz=Math.cos(this.facing),ax=Math.abs(sx)>=Math.abs(sz),dir=ax?new R(Math.sign(sx),0,0):new R(0,0,Math.sign(sz))
+  const sx=Math.sin(this.facing),sz=Math.cos(this.facing),ax=Math.abs(sx)>=Math.abs(sz),rot=this.placing?.rot35||0
+  const base=ax?(sx>0?Math.PI/2:-Math.PI/2):(sz>0?0:Math.PI),ang=base+rot*Math.PI/180
+  const dir=rot?new R(Math.sin(ang),0,Math.cos(ang)):ax?new R(Math.sign(sx),0,0):new R(0,0,Math.sign(sz))
   const cell=qn(this.pos.x,this.pos.z),mid=bn(cell.i,cell.j),uv=Dh(this.pos.x,this.pos.z)
-  /* rampes et ponts : axe sur une ligne de la grille (2 cases de large) ; échelles : centre de la case */
-  const line=ax?{u:cell.i+.5,v:Math.round(uv.v)}:{u:Math.round(uv.u),v:cell.j+.5}
-  return{dir,ax,cell,at:new R(mid.x,this.pos.y,mid.z),line}
+  /* droit : axe sur une ligne de la grille (2 cases de large) ; en biais : départ et arrivée sur des coins de cases ; échelles : centre de la case */
+  const line=rot?{u:Math.round(uv.u),v:Math.round(uv.v)}:ax?{u:cell.i+.5,v:Math.round(uv.v)}:{u:Math.round(uv.u),v:cell.j+.5}
+  return{dir,ax,rot,cell,at:new R(mid.x,this.pos.y,mid.z),line}
+ }
+ rotPlan35(back){
+  const pl=this.placing;if(!pl||pl.kind!=="plan35"||pl.wait35)return
+  let rot=(pl.rot35||0)+(back?-15:15);if(rot>45)rot-=90;if(rot<=-45)rot+=90
+  pl.rot35=rot;this.ghostKey="";this.sfx.play("pop");this.ui.toast(rot?"Angle : "+(rot>0?"+":"")+rot+"°":"Bien droit")
  }
  rampTarget35(){
   const grid=this.grid35(),here=grid.line,du=grid.dir.x,dv=-grid.dir.z,base=Js(here.u,here.v),hAt=k=>Js(here.u+du*k,here.v+dv*k)
@@ -24,8 +31,8 @@
   let far=edge,near=edge
   {let prev=hAt(edge);for(let k=edge+.1;k<=edge+5;k+=.1){const cur=hAt(k);if(Math.abs(cur-prev)<.004){far=k;break}prev=cur;far=k}}
   {let prev=hAt(edge);for(let k=edge-.1;k>=edge-5;k-=.1){const cur=hAt(k);if(Math.abs(cur-prev)<.004){near=k;break}prev=cur;near=k}}
-  const a0=sign>0?Math.floor(near-.8):Math.ceil(far+.8),a1=sign>0?Math.ceil(far+.55):Math.floor(near-.55)
-  const low={u:here.u+du*a0,v:here.v+dv*a0},high={u:here.u+du*a1,v:here.v+dv*a1},hl=Js(low.u,low.v),hh=Js(high.u,high.v),rise=hh-hl
+  const a0=sign>0?Math.floor(near-.8):Math.ceil(far+.8),a1=sign>0?Math.ceil(far+.55):Math.floor(near-.55),snap=pt=>grid.rot?{u:Math.round(pt.u),v:Math.round(pt.v)}:pt
+  const low=snap({u:here.u+du*(a0-sign*.3*!!grid.rot),v:here.v+dv*(a0-sign*.3*!!grid.rot)}),high=snap({u:here.u+du*(a1+sign*.3*!!grid.rot),v:here.v+dv*(a1+sign*.3*!!grid.rot)}),hl=Js(low.u,low.v),hh=Js(high.u,high.v),rise=hh-hl
   const ramp={u0:+low.u.toFixed(2),v0:+low.v.toFixed(2),u1:+high.u.toFixed(2),v1:+high.v.toFixed(2),w:1.8,h0:0,h1:0}
   if(rise<1.1||rise>1.95)return{why:"Une rampe relie deux niveaux qui se touchent : choisis une falaise d'un seul étage"}
   const grassy=(u,v)=>{const ci=Math.floor(u),cj=Math.floor(v);return ht(ci,cj)&&!Oo(Le(ci,cj))&&We[Le(ci,cj)]!=="sand"}
@@ -45,7 +52,8 @@
    const x=from.x+dir.x*k,z=from.z+dir.z*k,wat=yn(x,z);if(wat&&wat.kind==="mer")break
    if(wat&&wet<0)wet=k
    if(!wat&&wet>=0){
-    const t0=Math.max(0,Math.floor(wet-.5)),t1=Math.ceil(k+.5),start=new R(from.x+dir.x*t0,0,from.z+dir.z*t0),end=new R(from.x+dir.x*t1,0,from.z+dir.z*t1)
+    const t0=Math.max(0,Math.floor(wet-.5)),t1=Math.ceil(k+.5),snap=v=>grid.rot?new R(Math.round(v.x-oi)+oi,0,Math.round(v.z+ai)-ai):v
+    const start=snap(new R(from.x+dir.x*t0,0,from.z+dir.z*t0)),end=snap(new R(from.x+dir.x*t1,0,from.z+dir.z*t1))
     if(Math.abs(_e(end.x,end.z)-_e(start.x,start.z))>.5||yn(end.x,end.z)||yn(start.x,start.z))break
     return{bridge:{x0:+start.x.toFixed(2),z0:+start.z.toFixed(2),x1:+end.x.toFixed(2),z1:+end.z.toFixed(2)}}
    }
@@ -125,7 +133,7 @@
   const t=this.planTarget35(),key=(t.why||"")+(t.ramp||t.bridge?JSON.stringify(t.ramp||t.bridge):"x")
   if(key!==this.ghostKey){
    this.ghost&&this.scene.remove(this.ghost);this.ghost=this.planMesh35(t,!1);this.scene.add(this.ghost);this.ghostKey=key
-   this.ui.setHint(t.why?"✋ "+t.why+" · Échap pour annuler":"✅ Bon emplacement ! Espace : voir le résultat en vrai · Échap : annuler")
+   this.ui.setHint(t.why?"✋ "+t.why+" · R : tourner · Échap pour annuler":"✅ Bon emplacement ! Espace : voir le résultat en vrai · R : tourner · Échap : annuler")
   }
   if(this.ghost?.userData.base35){const glow=this.ghost.userData.base35*(.8+.25*Math.sin(performance.now()/260));this.ghost.traverse(part=>{if(part.isMesh)part.material.opacity=glow})}
   if(t.why&&!t.ramp){const f=this.front(pl.plan==="pont"?2.4:1.6);this.ghost.position.set(f.x,_e(f.x,f.z)+.02,f.z);this.ghost.rotation.y=this.facing}
@@ -164,3 +172,4 @@
   if(t.ramp){const all=this.edits.ramps??{add:[],off:[]};this.net.edit("ramps",{add:[...all.add??[],{...t.ramp,id:"u"+Date.now().toString(36)}],off:all.off??[]});this.ui.toast("Nouvelle rampe construite ! 🪜",!0)}
   else{this.net.edit("bridge:"+Date.now().toString(36),t.bridge);this.ui.toast("Le pont est construit ! 🌉",!0)}
  }
+

@@ -28,3 +28,10 @@
 - Rampe plus jolie : `rampDeco35` (fichier `conception/retours/rampe35.js`, inséré avant `g6`) remplace le contenu de `buildSteps` : une marche tous les ~42 cm, pierres arrondies de 4 teintes un peu de travers, bordures de pierre des deux côtés. Sert aussi pour l'aperçu réaliste. Touche toutes les rampes, anciennes comprises.
 - Testé sur l'île TEST : rampes à différents angles et positions (toujours calées), pont calé, 6 échelles posées toutes droites (capture plans35-8-echelles-grille.jpg). Pas d'erreur console.
 - Pas testé : échelles et ponts à deux joueurs ; pas d'aperçu pour l'échelle (elle reste posée tout de suite, comme avant).
+
+### Retour du 21/12 5h23 : échelles et angles
+- Échelle : `ladder35(hauteur)` (dans `rampe35.js`) remplace le modèle « ladder » étiré (5 barreaux) dans `useLadder` : deux montants, barreaux tous les ~28 cm, chevilles et patins en fer. Le groupe reste `mesh.children[0]`, donc l'animation de pose/montée de la tâche animations (PR 3, anim_outils.js) continue de marcher.
+- Une seule échelle posée à la fois : en poser une autre enlève la précédente (avant, on pouvait en poser à l'infini, ce qu'on voyait sur la capture).
+- Rotation : `rotPlan35` sur la touche R (Maj+R à l'envers), crans de 15° autour de la direction du joueur (-30 à +45). En biais, `grid35` part du coin de case le plus proche et `rampTarget35` / `bridgeTarget35` arrondissent les deux bouts aux coins de cases (l'angle exact peut donc varier de quelques degrés pour rester sur la grille). Tout droit (0°), rien ne change.
+- Attention `_()` (pavé arrondi) : son y est le BAS de la pièce, pas le centre.
+- Testé sur l'île TEST : rampe à -30° construite, pont à 30°, échelle (7 barreaux). Pas d'erreur console. Pas testé : téléphone (pas de touche R), jeu à deux.
