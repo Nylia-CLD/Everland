@@ -235,8 +235,10 @@ export class Game {
   }
   seed = 0; islandName = '';
   /** l'île choisie (graine + nom) : même île pour tous les joueurs de la partie */
-  async setIsland(cfg) {
-    ((this.seed = cfg.seed), (this.islandName = cfg.name), this.loadWorld(null), this.net.startIsland(cfg.seed));
+  async setIsland(cfg, onStep?: (p: number, label?: string) => void) {
+    ((this.seed = cfg.seed), (this.islandName = cfg.name));
+    await this.loadWorldAsync(null, onStep);
+    this.net.startIsland(cfg.seed);
     const sh = await this.net.shared('shared_' + cfg.seed, null);
     if (sh) this.setSharedState(sh);
     if (this.shared.flag22 == null && cfg.flag22 != null) {
@@ -291,6 +293,18 @@ export class Game {
   }
   /** construit l'île principale (theme = null) ou une île à thème */
   loadWorld(theme) {
+    for (const _ of this.worldSteps(theme)) { /* tout d'un coup */ }
+  }
+  /** même chose que loadWorld, mais en laissant le navigateur redessiner entre les étapes (écran de chargement fluide) */
+  async loadWorldAsync(theme, onStep?: (p: number, label?: string) => void) {
+    for (const [p, label] of this.worldSteps(theme)) {
+      try { onStep?.(p, label); } catch { /* */ }
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    }
+  }
+  /** construction de l'île découpée en étapes : chaque `yield` donne [avancement 0..1, texte] */
+  private *worldSteps(theme): Generator<[number, string?]> {
+    yield [0.03, 'Génération du terrain…'];
     (this.world.clear(),
       this.npcs.forEach((n) => n.toy.root.removeFromParent()),
       (this.npcs = []),
@@ -318,21 +332,25 @@ export class Game {
                 return { i: v.i, j: v.j, w: sz[0], h: sz[1] };
               })));
     }
+    yield [0.06, 'Génération du terrain…'];
     (generate(
       theme
         ? { kind: 'mystery', theme: theme.id, seed: hashStr(theme.id + today()) % 97, hill: theme.hill, pond: theme.pond, river: theme.river }
         : { kind: 'home', seed: this.seed },
     ),
       (this.island = new Island()));
+    yield [0.3, 'Plantation des arbres et des fleurs…'];
     const season = this.island.season,
       ground = theme?.ground ?? 'normal';
+    this.island.onBuilt = (b) => this.onBuilt(b);
+    this.island.align27 = () => this.align27();
+    this.island.build(theme);
+    yield [0.55, 'Pose des chemins et des maisons…'];
+    !theme && grow26(this.edits.coast26);
+    this.world.add(buildTerrain(theme ? (theme.ground === 'snow' ? 'hiver' : 'ete') : season, ground));
+    yield [0.72, 'Remplissage des rivières…'];
     if (
-      ((this.island.onBuilt = (b) => this.onBuilt(b)),
-      (this.island.align27 = () => this.align27()),
-      this.island.build(theme),
-      !theme && grow26(this.edits.coast26),
-      this.world.add(buildTerrain(theme ? (theme.ground === 'snow' ? 'hiver' : 'ete') : season, ground)),
-      (this.water = buildWater(theme ? 'ete' : season, ground)),
+      ((this.water = buildWater(theme ? 'ete' : season, ground)),
       this.world.add(this.water.group),
       this.world.add(this.island.scene),
       this.island.decor && (this.island.decor.group.visible = this.settings.quality !== 'basse'),
@@ -350,7 +368,10 @@ export class Game {
       const n = new NPC('pilote', 'Capitaine Plume', { species: 'duckling', outfit: ['coat', 4876976, 16777215], acc: [['cap', 4876976]] }, p, [], true);
       (this.npcs.push(n), this.scene.add(n.toy.root));
     }
-    (this.spawnCritters(), this.spawnDaily(), this.spawnAnimals(), (this.scene.background as any)?.set?.(11460854));
+    yield [0.86, 'Réveil des habitants…'];
+    this.spawnCritters();
+    yield [0.93, 'Réveil des habitants…'];
+    (this.spawnDaily(), this.spawnAnimals(), (this.scene.background as any)?.set?.(11460854));
   }
   onBuilt(b: Bld) {
     if (this.started) this.syncMayorOutside();
