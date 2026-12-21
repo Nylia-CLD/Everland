@@ -588,7 +588,9 @@ export class Game {
   toggleTopView(on = !this.topView) { this.topView = on; this.cursor = on ? this.pos.clone() : null; this.island?.setGrid(on); this.ghostKey = ''; this.ui.setTopView?.(on); if (on) this.ui.toast('Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.'); }
   nearest(types: string[], r = 1.6) {
     let best: any = null, bd = r; const f = this.front(0.7);
-    for (const t of this.island.things.values()) { if (!types.includes(t.type)) continue; const d = Math.hypot(t.mesh.position.x - f.x, t.mesh.position.z - f.z); if (d < bd) { bd = d; best = t; } }
+    // index par type, refait une fois par image (avant : toute l'île parcourue à chaque appel, plusieurs fois par image)
+    const T: any = this; if (T._nearFc !== this.fc || T._nearIsl !== this.island) { const m = new Map<string, any[]>(); for (const t of this.island.things.values()) { let l = m.get(t.type); if (!l) m.set(t.type, (l = [])); l.push(t); } T._nearIdx = m; T._nearFc = this.fc; T._nearIsl = this.island; }
+    for (const ty of types) for (const t of T._nearIdx.get(ty) ?? []) { if (this.island.things.get(t.key) !== t) continue; const d = Math.hypot(t.mesh.position.x - f.x, t.mesh.position.z - f.z); if (d < bd) { bd = d; best = t; } }
     return best;
   }
   nearestNPC(r = 1.8) { let best: NPC | null = null, bd = r; for (const n of this.npcs) { if (!n.toy.root.visible) continue; const d = n.toy.root.position.distanceTo(this.pos); if (d < bd) { bd = d; best = n; } } return best; }
@@ -2953,9 +2955,12 @@ export class Game {
     else if (C.type === 'bld') { const [w, h] = BSIZE[C.k]; const c = this.frontCell(h / 2 + 1.8); const i0 = c.i - Math.floor(w / 2), j0 = c.j - Math.floor(h / 2); ok = !this.island.canBuild(i0, j0, w, h, C.id); pos = this.island.at(i0, j0, w, h); key = 'b' + i0 + ',' + j0 + ok; }
     else { const c = this.frontCell(1.3); const { w, h } = this.island.objCells(C.k, c.i, c.j, C.r); ok = !this.island.canPlaceObj(C.k, c.i, c.j, C.r, C.type === 'obj' ? C.id : undefined); pos = this.island.at(c.i, c.j, w, h); key = 'o' + c.i + ',' + c.j + ',' + C.r + ok; }
     if (key === this.ghostKey && this.ghost) return;
-    if (this.ghost) this.scene.remove(this.ghost);
+    // même objet, même couleur : on déplace simplement l'aperçu au lieu de reconstruire tout le modèle à chaque case (saccades + mémoire)
+    const mk = C.type + ':' + C.k + ':' + ok;
+    if (this.ghost && (this.ghost as any).userData.mk === mk) { this.ghost.position.copy(pos); this.ghost.rotation.y = -C.r * Math.PI / 2; this.ghostKey = key; return; }
+    if (this.ghost) { this.scene.remove(this.ghost); this.ghost.traverse((o: any) => { if (o.isMesh && o.material?.isMeshBasicMaterial) o.material.dispose(); }); }
     const base = C.type === 'bld' ? (C.k === 'house' ? D.playerHouse(0xffffff) : C.k === 'mairie' ? D.townHall2() : C.k === 'musee' ? P.museumBuilding() : C.k === 'boutique' ? P.shopBuilding() : P.tent(0xffffff)) : (D.objDef(C.k)?.make() ?? P.furniture(C.k));
-    const g = new THREE.Group(); g.add(P.ghost(base, ok)); g.position.copy(pos); g.rotation.y = -C.r * Math.PI / 2; this.scene.add(g); this.ghost = g; this.ghostKey = key;
+    const g = new THREE.Group(); g.add(P.ghost(base, ok)); g.position.copy(pos); g.rotation.y = -C.r * Math.PI / 2; g.userData.mk = mk; this.scene.add(g); this.ghost = g; this.ghostKey = key;
   }
   // ---------- multijoueur ----------
   whereKey() { return this.interior ? (this.where === 'home' ? 'home' : 'myst:' + this.theme?.id + ':' + today()) + ':int:' + this.interior.id : this.where === 'home' ? 'home' : 'myst:' + this.theme?.id + ':' + today(); }
@@ -3278,6 +3283,12 @@ export class Game {
         (mt as any).emissive && ((mt as any).emissive.setHex(16760944), ((mt as any).emissiveIntensity = off ? 0 : on ? 2.4 : 0.15));
       }
     }
+    // performances : seules les 8 lampes allumées les plus proches éclairent vraiment (les autres gardent leur lueur).
+    // Chaque vraie lumière coûte sur chaque pixel, et en changer le nombre fait recalculer tous les matériaux.
+    const P0 = this.pos, lit = this.island.lamps.filter((l) => l.light.intensity > 0);
+    lit.sort((a, b) => a.light.position.distanceToSquared(P0) - b.light.position.distanceToSquared(P0));
+    const keep = new Set(lit.slice(0, 8));
+    for (const l of this.island.lamps) l.light.visible = keep.has(l);
   }
   updateLight() {
     const h = (window as any).__forceHour ?? (this.alwaysDay || this.interior ? 13 : gameTime().h),

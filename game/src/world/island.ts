@@ -1119,6 +1119,9 @@ export class Island {
   drop(id, from, to, n = 1) {
     {
       const c0 = toCell(to.x, to.z),
+        // cases occupées autour du point d'arrivée, calculées une seule fois (avant : tout l'inventaire de l'île parcouru pour chaque case testée)
+        near = new Set<number>(),
+        _n = (() => { for (const t of this.things.values()) if (t.type !== 'flower' && t.type !== 'weed' && Math.abs(t.i - c0.i) <= 4 && Math.abs(t.j - c0.j) <= 4) near.add(t.i * 100000 + t.j); })(),
         busy = (i, j) =>
           !inside(i, j) ||
           this.occ[idx(i, j)] ||
@@ -1126,7 +1129,7 @@ export class Island {
           cell[idx(i, j)] === 'sea' ||
           cell[idx(i, j)] === 'cliff' ||
           this.drops.some((d) => (d as any).ci === i && (d as any).cj === j && d.t < 9) ||
-          [...this.things.values()].some((t) => t.i === i && t.j === j && t.type !== 'flower' && t.type !== 'weed');
+          near.has(i * 100000 + j);
       let best = null,
         bd = 1e9;
       for (let r = 0; r <= 3 && !best; r++)
