@@ -100,3 +100,14 @@ node comparer.mjs rapports/<série d'avant> rapports/<série d'après>
 Écrit `COMPARAISON.md` dans le dossier de la nouvelle série : problèmes nouveaux, problèmes disparus, problèmes
 devenus plus fréquents, mesures qui ont beaucoup changé. C'est le test à faire après chaque correction.
 Attention : si les bots eux-mêmes ont changé entre les deux séries, certaines différences viennent des bots.
+
+## Tournée photo et critique visuelle
+
+```bash
+node photos.mjs --sortie rapports/<série>/visuel
+```
+
+Prend toujours les mêmes ~40 captures : création du personnage, choix de l'île, arrivée, place de jour/crépuscule/nuit,
+façade et intérieur de chaque bâtiment, personnage de près, sac, téléphone, roue des outils, menu, notifications de ramassage,
+dialogue, pêche, coup de hache. Claude regarde ensuite chaque photo et écrit `CRITIQUE_VISUELLE.md` dans le même dossier,
+classée 🔴 / 🟠 / 🟡 / 💚, avec l'œil d'un·e joueur·se exigeant·e. À refaire à chaque série pour suivre les progrès.
