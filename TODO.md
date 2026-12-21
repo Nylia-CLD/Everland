@@ -80,3 +80,7 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Vérifier toutes les espèces d’insectes, les cartels et l’exactitude des fossiles, nouvelles sculptures et peintures. Améliorer les interactions du mobilier, la brouette, les tables et les variantes de pont et rampe.
 - [ ] Contrôler les fenêtres de la mairie selon la distance et les clôtures après agrandissement du camping. Développer davantage les choix de drapeaux et la décoration libre du chalet.
 - [ ] Affiner l’emploi du temps des marchands, la nouveauté du stock selon la collection, les visiteurs sur plusieurs jours et les îles rares. Mesurer les performances sur GPU et valider sur plusieurs résolutions.
+
+## Message du 21/12 (pêche)
+- [x] Pêche refaite avec une jauge : quand ça mord et qu'on appuie sur Espace, une barre apparaît en bas au centre de l'écran. Une zone verte bouge (le poisson) ; on garde l'hameçon dedans en maintenant Espace (ou le doigt / la souris), sinon le poisson s'échappe. Plus dur pour les gros et les rares. (Testé dans le navigateur, on gagne et on perd.) Attendre son avis sur la difficulté.
+- [x] Animation de capture : le poisson jaillit de l'eau avec une gerbe de gouttes, fait un saut en arc en frétillant jusqu'à la main, puis la pose « montrer le poisson ». (Vu en capture ; fluidité à vérifier sur un vrai PC.)
