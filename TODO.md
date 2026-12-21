@@ -170,6 +170,7 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] BUG : attraper le papillon « Citron » donnait un citron (fruit) dans le sac, car les deux avaient le même identifiant. Corrigé (papillon_citron), anciennes sauvegardes converties — à vérifier en jouant : attraper un Citron et le donner au musée
 - [x] Bernard-l'ermite (normal et rose) : coquille en cornet → vraie coquille en spirale (planches/Bernard-avant-apres.jpg). Autres insectes revus : corrects, gardés
 - [x] Fleurs rares : rose bleue, tulipe noire et lys doré étaient la même marguerite → vraie rose, vraie tulipe, vrai lys (planches/Fleurs-rares-avant-apres.jpg). Fleurs simples (rose, jaune, blanche) gardées
+- [x] Trous à fossiles : « croix marron » plate → petit tas de terre retournée avec fissure irrégulière, mottes et caillou (planches/Trou-fossile-avant-apres.jpg) — à vérifier en jouant : bien visible sur l'herbe
 - [ ] Nuit du 21/12 : revue exigeante de tous les autres modèles (bâtiments, habitants, poissons, insectes, outils en main, végétation hors arbres) et refonte de ce qui peut être mieux
 
 ## Message du 21/12 (4 h 22 et 4 h 26) — animations des personnages (tâche « Animer les personnages et la plongée »)
