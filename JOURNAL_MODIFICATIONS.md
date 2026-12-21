@@ -89,6 +89,21 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   coque rose à côtes, Saint-Jacques à oreilles, huître nacrée avec perle, motte d'argile tranchée, truffe et sa tranche, pelote de laine, pousse de bambou à gaines.
 - Branchement : 1re ligne de `itemMesh()` (props.ts) → `objetMesh(id)` ; si l'id n'est pas géré, ancien modèle.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après. Pas vérifié en jouant à la main.
+## 21/12 (~5 h 30) — bugs de l'aéroport et des voyages (branche claude/project-thread-rfcj1j)
+Testé dans le jeu (Playwright, HTML TEST reconstruit) avant et après : entrée par la porte, carte des collisions du ponton, sièges, voyage aller-retour sur les 5 îles.
+- `game/src/game/game.ts`
+  - Entrée par la porte (updateHint) : le temps passé à pousser se cumule image par image (≤ 0,1 s par image) au lieu d'être remis à zéro dès qu'une image dure > 0,3 s ;
+    chaque bâtiment peut donner `inDir` (sens vers l'intérieur) et `doorHalf` (demi-largeur de la porte). Avant, pour l'aéroport, le sens était calculé vers le centre du ponton,
+    décalé de 22° : en visant un peu à gauche on n'entrait jamais. Vérifié : entrée en poussant droit, 0,55 m à gauche et 0,6 m à droite.
+  - loadWorld : Capitaine Plume (île visitée) est placé sur la plage avec `standNear`, plus à côté de la rambarde au-dessus de l'eau.
+  - travel : au départ, on se lève (seat), on arrête de nager, on remet à zéro porte/sortie, et on ferme aussi intNpc2, carry, deco.
+  - exitInterior : si la case devant la porte n'est pas praticable, on ressort à l'endroit sûr le plus proche (`standNear`).
+  - useSeat : pour les tabourets (`tabouret|stool`), le dessus du siège peut être jusqu'à 0,95 m (avant 0,62 m → on s'asseyait dans le tabouret).
+- `game/src/world/interior.ts` (aéroport) : les 4 tabourets du bar ont l'id `tabouret`.
+- `game/src/world/airport.ts` : bancs déplacés (x 2,35 et 3,95), panneau « Embarquement » à côté du ponton (x 2,45), pointillés courbés de la porte vers le ponton.
+- `game/src/world/island.ts` (buildAirport) : solides ajoutés pour les 2 jardinières et le poteau du panneau, solides des bancs déplacés, `inDir`/`doorHalf` de l'aéroport.
+- Pas changé : la déco intérieure (déjà refaite le 18-19/12 : tapis à bagages plat, guirlande, bar avec tabourets, présentoir à cartes, bancs) ; voir TODO pour l'horloge murale.
+- Pas vérifié : partie à deux, sur son PC.
 
 ## 21/12 (5 h 10) — mairie : bugs corrigés (branche claude/project-thread-2q29ox)
 Fichiers : `game/src/game/game.ts`, `game/src/world/island.ts`, `game/src/world/interior.ts`, puis HTML reconstruits.
