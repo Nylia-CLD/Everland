@@ -516,7 +516,11 @@ export class Game {
       addEventListener('keyup', (e) => {
         const k = e.key.toLowerCase();
         (this.keys.delete(k), k === ' ' && this.aim && this.releaseAim());
-      }));
+      }),
+      // fenêtre quittée (Alt+Tab…) : on relâche toutes les touches, sinon le personnage continue de marcher tout seul
+      addEventListener('blur', () => { this.keys.clear(); this.joy.on = false; }),
+      document.addEventListener('visibilitychange', () => { if (document.hidden) { this.keys.clear(); this.joy.on = false; this.persist?.(); } }),
+      addEventListener('pagehide', () => { try { this.persist(); } catch { /* */ } }));
     {
       let drag = false,
         lx = 0,
@@ -591,6 +595,15 @@ export class Game {
   toggleGrid(on = !this.gridOn) { this.gridOn = on; this.island?.setGrid(on || this.topView); this.ui.toast(on ? 'Quadrillage affiché (H pour le cacher). 1 case = 1 mètre.' : 'Quadrillage caché.'); }
   /** dans une maison : centre de la case (1 m) la plus proche, comme dehors (plus de demi-cases) */
   cellSnap(v: number, size: number) { return Math.floor(v + size / 2) - size / 2 + 0.5; }
+  /** minuit passé pendant qu'on joue : les limites « une fois par jour » repartent à zéro, nouvelles surprises du jour */
+  checkNewDay() { if (!this.save || !this.started) return; const d = today(); if (this.save.day === d) return; this.save.day = d; this.save.daily = {}; this.persist(); if (this.where === 'home' && !this.interior) this.spawnDaily(); }
+  /** les insectes et poissons qui ne sont plus de leur heure (nuit / jour) ou de leur saison s'en vont tout seuls */
+  critterTimeCheck() {
+    const se = seasonOf(), night = this.isNight(), th = this.theme?.id;
+    const ok = (c: Critter) => (th ? c.only === th || (!c.only && c.seasons.includes(se)) : !c.only && c.seasons.includes(se)) && (!c.night || night) && !((c as any).day && night);
+    for (const b of this.bugs) if (!b.flee && !ok(b.c) && Math.random() < 0.5) b.flee = 0.01;
+    for (let n = this.fishSh.length - 1; n >= 0; n--) { const f = this.fishSh[n]; if (ok(f.c) || f === this.fishing?.sh) continue; this.scene.remove(f.mesh); this.fishSh.splice(n, 1); }
+  }
   toggleTopView(on = !this.topView) { this.topView = on; this.cursor = on ? this.pos.clone() : null; this.island?.setGrid(on || this.gridOn); this.ghostKey = ''; this.ui.setTopView?.(on); if (on) this.ui.toast('Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.'); }
   nearest(types: string[], r = 1.6) {
     let best: any = null, bd = r; const f = this.front(0.7);
@@ -3191,6 +3204,8 @@ export class Game {
       if ((this.safe('bestioles', () => this.updateCritters(dt)), (this.homeCheckT -= dt), this.homeCheckT <= 0)) {
         this.homeCheckT = 20;
         for (const n of this.npcs) n.staff || (n.toy.root.visible = !this.isHome(n.id));
+        this.safe('nouveau jour', () => this.checkNewDay());
+        this.safe('bêtes hors saison', () => this.critterTimeCheck());
       }
       ((this.campCheckT -= dt), this.campCheckT <= 0 && ((this.campCheckT = 2), this.safe('campeurs', () => this.syncCampers())));
     }
