@@ -84,15 +84,15 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 ## 21/12 — Refonte de toute l'interface (branche claude/project-thread-ds3top)
 - [ ] Tout le visuel de l'interface est à refaire, plus moderne : polices, emojis (aucun), panneaux, barres, textes. Les fonctions restent les mêmes.
 - [ ] Les 3 premiers styles (parchemin, noyer et laiton, lin clair) sont refusés : « même chose, juste les couleurs qui changent ». Proposer des formes vraiment différentes (sans cadre / vrais objets / aquarelle).
-- [ ] Notifications de ramassage en bas à droite : garder le fond TRANSPARENT (elle préférait l'ancien). Elle aime le principe, disparition après ~3,5 s OK.
+- [x] Notifications de ramassage en bas à droite : garder le fond TRANSPARENT (elle préférait l'ancien). Elle aime le principe, disparition après ~3,5 s OK.
 - [ ] Argent (Poufs) : affiché seulement quand c'est utile (boutique, achat, gain), pas en permanence.
-- [ ] Heure : apparaît seulement quand on ne bouge plus un moment (AFK).
-- [ ] Petite carte de l'île en bas à gauche, qui apparaît aussi quand on ne bouge plus un moment. Le rendu doit être beau (jamais réussi avant).
+- [x] Heure : apparaît seulement quand on ne bouge plus un moment (AFK).
+- [x] (à valider) Petite carte de l'île en bas à gauche, qui apparaît aussi quand on ne bouge plus un moment. Le rendu doit être beau (jamais réussi avant).
 - [ ] Dialogues : le style parchemin était « un peu mieux » mais pas assez.
 - [ ] Icônes d'objets (inventaire + ramassage) : orange, bois (« cylindre marron »), pierre (« juste un caillou ») sont moches. Pistes : rendu depuis vrais modèles 3D ou illustration.
-- [ ] Jauge de pêche : moins de texte, pas d'emoji, autre police (visuel dans conception/retours/peche_jauge.py, branche tqco7s).
+- [x] (à valider) Jauge de pêche : moins de texte, pas d'emoji, autre police (visuel dans conception/retours/peche_jauge.py, branche tqco7s).
 - [ ] Dialogues de construction à refaire dans le nouveau style.
-- [ ] Écran de chargement beaucoup plus beau (attend le style choisi).
+- [x] (à valider) Écran de chargement beaucoup plus beau : scène illustrée animée (la version « carte » a été refusée).
 - [x] Bug chargement : pourcentage bloqué (~22 %, ~40 %) puis saut à 100 ; astuces pas toujours affichées (corrigé, mesuré sur l'île TEST).
 - [ ] Bug trouvé par les bots : erreur `tick22` (lance-pierre, fire22) quand on change d'outil en pleine action.
 ## Message du 21/12 (4 h 24) — corrections de base
@@ -217,11 +217,14 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Filet : l'insecte est cueilli par le filet ; arrosoir : sol mouillé qui sèche
 - [ ] À juger en vrai sur PC : volume des sons, force du tremblement de caméra
 
+- [x] (à valider) Icônes d'objets plus « dessin » : rendu en aplats + contour coloré (elle trouvait les icônes peintes encore trop réalistes).
+- [x] Bots : ramassage par-dessus le menu F, heure du téléphone différente, noms trop longs dans la roue, 3 plans avec la même icône.
+
 ## 21/12 (midi) — critique visuelle des bots, série 3 (bots/rapports/2026-12-21-serie3/visuel/CRITIQUE_VISUELLE.md)
 - [x] On ne voit pas son personnage à l'arrivée sur l'île TEST : un toit énorme le cache. Plus généralement, bâtiments et arbres le cachent. (21/12 : la caméra monte et se rapproche quand un toit ou un feuillage est entre elle et le personnage, sans transparence ; vérifié en capture devant le musée et derrière la mairie)
 - [x] Caméra derrière l'épaule (V) dans les murs. (21/12 : elle se rapproche devant le mur, ou passe au-dessus de la tête si on est collé au mur ; vérifié en capture)
-- [x] Notifications de ramassage écrites par-dessus le menu F. (21/12 : elles remontent au-dessus du menu quand il est ouvert ; vérifié en capture)
-- [x] Heure du téléphone différente de l'horloge du jeu. (21/12 : une seule heure, celle du jeu ; vérifié en capture)
+- [x] Notifications de ramassage écrites par-dessus le menu F. (21/12 : corrigé en parallèle sur main, theme-ile.css)
+- [x] Heure du téléphone différente de l'horloge du jeu. (21/12 : corrigé en parallèle sur main)
 - [x] Grande bande noire en bas de l'écran à l'entrée des intérieurs. (21/12 : muret coupé, herbe et chemin de dalles devant la porte ; vérifié maison, mairie, boutique. Musée et aéroport non vérifiés)
 - [ ] Maison du joueur vide (fenêtres, rideaux, lampe, tapis, lit de départ…)
 - [ ] Tentes du camping en pyramides plates
@@ -229,4 +232,5 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [ ] Trous à fossiles en croix marron
 - [ ] Entrée du musée = rectangle noir
 - [ ] Toits vus de près = grands aplats
-- [ ] Roue des outils : noms longs qui débordent ; 3 plans avec la même icône ; herbe à rayures ; accueil du musée caché ; boutique (socles, étiquettes) ; tapis de la mairie plat ; lumière jour/crépuscule/nuit à revérifier
+- [x] Roue des outils (noms longs) et 3 plans avec la même icône : faits sur main.
+- [ ] Herbe à rayures ; accueil du musée caché ; boutique (socles, étiquettes) ; tapis de la mairie plat ; lumière jour/crépuscule/nuit à revérifier

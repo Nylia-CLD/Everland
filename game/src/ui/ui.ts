@@ -15,6 +15,8 @@ import { gameTime, fmtHour, PHASE_LABEL } from '../core/clock';
 import { thumb, fillThumbs } from './thumbs';
 import { RECIPES } from '../world/craft';
 import './style.css';
+import './theme-ile.css';
+import { MiniMap } from './minimap';
 
 const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const h = (tag: string, cls = '', html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -27,6 +29,7 @@ const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
 export interface Card { html: string; on?: () => void; cls?: string }
 
 export class UI {
+  minimap = new MiniMap();
   root = h('div', 'ui'); hud = h('div', 'hud'); clock = h('div', 'clock'); hintEl = h('div', 'hint hidden'); toasts = h('div', 'toasts');
   dock = h('div', 'dock'); panel = h('div', 'win hidden'); veil = h('div', 'veil hidden'); dialog = h('div', 'dialog hidden'); labels = h('div', 'labels');
   wheel = h('div', 'wheel hidden');
@@ -37,7 +40,7 @@ export class UI {
 
   constructor(public g: Game) {
     document.getElementById('app')!.append(this.root);
-    this.root.append(this.labels, this.hud, this.clock, this.toasts, this.hintEl, this.dock, this.veil, this.panel, this.dialog, this.wheel);
+    this.root.append(this.labels, this.hud, this.minimap.el, this.clock, this.toasts, this.hintEl, this.dock, this.veil, this.panel, this.dialog, this.wheel);
     this.dialog.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button')) this.advance(); });
     this.veil.onclick = () => this.closeAll();
     setInterval(() => this.updateClock(), 2000); this.updateClock();
@@ -66,7 +69,12 @@ export class UI {
   tickHud(dt: number, moving: boolean) {
     { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.rotBtn.classList.toggle('hidden', !(g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior && !this.blocking())); }
     this.idleT = moving || this.blocking() ? 0 : this.idleT + dt;
-    this.clock.classList.toggle('show', this.idleT > 1.4 || (!!(this.g.settings as any).clockAlways && !this.blocking()));
+    const showClock = this.idleT > 1.4 || (!!(this.g.settings as any).clockAlways && !this.blocking());
+    this.clock.classList.toggle('show', showClock);
+    // petite carte : même règle que l'heure (seulement dehors, sur l'île)
+    this.minimap.el.classList.toggle('show', showClock);
+    if (showClock) this.minimap.draw(this.g, performance.now());
+    this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off'));
     const s = this.g.save; if (!s) return;
     if (this.lastMoney >= 0 && s.money !== this.lastMoney) { this.moneyT = 3.2; const b = this.hud.querySelector('.moneybadge'); b?.classList.remove('bump'); void (b as HTMLElement)?.offsetWidth; b?.classList.add('bump'); }
     this.lastMoney = s.money; this.moneyT = Math.max(0, this.moneyT - dt);
@@ -213,8 +221,8 @@ export class UI {
     if (!this.wheel.classList.contains('hidden')) { this.wheel.classList.add('hidden'); return; }
     this.closeAll(); const tools = TOOLS.filter((t) => t.id !== 'none'); const R0 = Math.min(170, innerWidth * 0.3, innerHeight * 0.32);
     const cur = this.g.save.tool;
-    this.wheel.innerHTML = `<div class="ring" style="width:${R0 * 2 + 110}px;height:${R0 * 2 + 110}px"></div><div class="wcenter">${icon(TOOL_ICON[cur] ?? 'hand', 46)}<b>${esc(TOOLS.find((t) => t.id === cur)?.name ?? 'Mains')}</b><small>Reclique pour ranger</small></div>` + tools.map((t, n) => { const a = (n / tools.length) * Math.PI * 2 - Math.PI / 2; return `<button class="wt ${cur === t.id ? 'on' : ''}" data-t="${t.id}" style="left:calc(50% + ${Math.cos(a) * R0}px);top:calc(50% + ${Math.sin(a) * R0}px)">${icon(TOOL_ICON[t.id], 40)}<small>${esc(t.name)}</small><kbd>${TOOLS.indexOf(t) + 1}</kbd></button>`; }).join('');
-    if (this.g.has('combi')) { const on = !!(this.g.save as any).suitOn; this.wheel.insertAdjacentHTML('beforeend', `<button class="wt ${on ? 'on' : ''}" data-suit="1" style="left:50%;top:calc(50% + ${R0 + 78}px)"><span style="font-size:30px">🤿</span><small>${on ? 'Retirer la combinaison' : 'Mettre la combinaison'}</small></button>`); }
+    this.wheel.innerHTML = `<div class="ring" style="width:${R0 * 2 + 110}px;height:${R0 * 2 + 110}px"></div><div class="wcenter">${icon(TOOL_ICON[cur] ?? 'hand', 46)}<b>${esc(TOOLS.find((t) => t.id === cur)?.name ?? 'Mains')}</b><small>Reclique pour ranger</small></div>` + tools.map((t, n) => { const a = (n / tools.length) * Math.PI * 2 - Math.PI / 2; return `<button class="wt ${cur === t.id ? 'on' : ''}" data-t="${t.id}" style="left:calc(50% + ${Math.cos(a) * R0}px);top:calc(50% + ${Math.sin(a) * R0}px)">${icon(TOOL_ICON[t.id], 40)}<small>${esc(t.name.replace(/ \(.*\)/, ''))}</small><kbd>${TOOLS.indexOf(t) + 1}</kbd></button>`; }).join('');
+    if (this.g.has('combi')) { const on = !!(this.g.save as any).suitOn; this.wheel.insertAdjacentHTML('beforeend', `<button class="wt ${on ? 'on' : ''}" data-suit="1" style="left:50%;top:calc(50% + ${R0 + 78}px)"><svg class="ico" viewBox="0 0 48 48" width="34" height="34"><rect x="6" y="14" width="36" height="20" rx="10" fill="#6fb9cc" stroke="#2f6e80" stroke-width="3"/><rect x="11" y="18" width="11" height="12" rx="5" fill="#dff3f8"/><rect x="26" y="18" width="11" height="12" rx="5" fill="#dff3f8"/><path d="M40 20c6 0 6 10 0 14v8" fill="none" stroke="#ef8a6b" stroke-width="4" stroke-linecap="round"/></svg><small>${on ? 'Retirer la combinaison' : 'Mettre la combinaison'}</small></button>`); }
     this.wheel.querySelector<HTMLElement>('[data-suit]')?.addEventListener('click', () => { (this.g as any).toggleSuit(); this.wheel.classList.add('hidden'); });
     this.wheel.querySelectorAll<HTMLElement>('[data-t]').forEach((b) => (b.onclick = () => { this.g.setTool(b.dataset.t!); this.wheel.classList.add('hidden'); }));
     this.wheel.onclick = (e) => { if (e.target === this.wheel) this.wheel.classList.add('hidden'); };
@@ -374,7 +382,7 @@ export class UI {
     if (!sub) this.page = 0;
     const frame = (title: string, body: string) => {
       this.panelKind = 'phone'; this.panel.className = 'win phone'; this.veil.classList.remove('hidden'); this.root.classList.add('modal');
-      // même heure que l'horloge du jeu (avant : l'heure réelle de l'ordinateur, différente de celle de l'île)
+      // même heure que l'horloge du jeu (avant : l'heure du PC, différente)
       this.panel.innerHTML = `<div class="ph-top"><span>${fmtHour(gameTime().h)}</span><span class="ph-title">${esc(title)}</span><span>●●●</span></div><div class="ph-body">${body}</div><div class="ph-bot">${app ? `<button class="ph-back">${icon('left', 22)} Retour</button>` : ''}<button class="ph-home" aria-label="Fermer"></button></div>`;
       this.panel.querySelector<HTMLElement>('.ph-back')?.addEventListener('click', () => this.openPhoneApp(''));
       this.panel.querySelector<HTMLElement>('.ph-home')!.onclick = () => this.closeAll();
