@@ -10,6 +10,12 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (midi) — caméra et critique visuelle des bots (branche claude/project-thread-jpuch8)
+- `game/src/game/game.ts` : `camClear` (caméra normale) teste toutes les 1,5 s les boîtes des bâtiments et des couronnes d'arbres (`camObsUpdate`) ; si la tête ou le bas du corps est caché, la caméra monte et se rapproche (`camPull`, 0 à 0,8), puis revient doucement. `camWall` (caméra V) : se rapproche devant l'obstacle, essaie plus haut, et passe au-dessus de la tête si on est collé à un mur. Pas de transparence.
+- `game/src/ui/ui.ts` : l'heure du téléphone = `gameTime()` (avant : heure de l'ordinateur).
+- `game/src/game/pickups.js` : `place()` remonte les notifications au-dessus de la barre du menu F quand il est ouvert.
+- `game/src/world/interior.ts` (`room`) : muret coupé devant, herbe et dalles devant la porte (plus de bande noire en bas de l'écran).
+
 ## RÉSUMÉ DE LA NUIT DU 20 AU 21/12 (à lire en premier pour reprendre)
 État au 21/12 vers 13 h (heure de Paris) : **main = b696bb2, aucune PR ouverte**. Toutes les PR de la nuit (1 à 20) sont dans main.
 

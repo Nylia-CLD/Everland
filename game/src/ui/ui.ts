@@ -374,8 +374,8 @@ export class UI {
     if (!sub) this.page = 0;
     const frame = (title: string, body: string) => {
       this.panelKind = 'phone'; this.panel.className = 'win phone'; this.veil.classList.remove('hidden'); this.root.classList.add('modal');
-      const t = new Date();
-      this.panel.innerHTML = `<div class="ph-top"><span>${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}</span><span class="ph-title">${esc(title)}</span><span>●●●</span></div><div class="ph-body">${body}</div><div class="ph-bot">${app ? `<button class="ph-back">${icon('left', 22)} Retour</button>` : ''}<button class="ph-home" aria-label="Fermer"></button></div>`;
+      // même heure que l'horloge du jeu (avant : l'heure réelle de l'ordinateur, différente de celle de l'île)
+      this.panel.innerHTML = `<div class="ph-top"><span>${fmtHour(gameTime().h)}</span><span class="ph-title">${esc(title)}</span><span>●●●</span></div><div class="ph-body">${body}</div><div class="ph-bot">${app ? `<button class="ph-back">${icon('left', 22)} Retour</button>` : ''}<button class="ph-home" aria-label="Fermer"></button></div>`;
       this.panel.querySelector<HTMLElement>('.ph-back')?.addEventListener('click', () => this.openPhoneApp(''));
       this.panel.querySelector<HTMLElement>('.ph-home')!.onclick = () => this.closeAll();
       fillThumbs(this.panel);

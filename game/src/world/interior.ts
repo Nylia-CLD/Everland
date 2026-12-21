@@ -59,6 +59,14 @@ function room(w, d, wall, floor, hgt = 2.8, exitMat = true) {
   (mat.position.set(0, 0.015, d / 2 - 0.3), exitMat && g.add(mat));
   const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.25, 3), M(16777215, 0.5));
   ((arrow.rotation.x = Math.PI / 2), arrow.position.set(0, 0.05, d / 2 - 0.3), exitMat && g.add(arrow));
+  // Devant la porte : un muret coupé (avec l'ouverture de la porte) puis l'herbe du jardin et un chemin de dalles.
+  // Avant, la caméra voyait le vide noir sous la pièce : une grande bande noire en bas de l'écran à l'entrée.
+  const lowM = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.9 }), gap = 1.3, seg = (w + 0.4 - gap) / 2;
+  for (const s of [-1, 1]) g.add(box(lowM, s * (gap / 2 + seg / 2), 0.17, d / 2 + 0.1, seg, 0.34, 0.2));
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(w + 12, 9), new THREE.MeshStandardMaterial({ color: 0x86b85a, roughness: 1 }));
+  (grass.rotation.x = -Math.PI / 2), grass.position.set(0, -0.06, d / 2 + 0.2 + 4.5), (grass.receiveShadow = true), g.add(grass);
+  const slabM = M(0xd8cdb6, 0.9);
+  for (let k = 0; k < 5; k++) g.add(box(slabM, (k % 2 ? 0.08 : -0.08), -0.03, d / 2 + 0.75 + k * 0.9, 0.95, 0.05, 0.6));
   const l = new THREE.PointLight(16773336, 14, 14, 1.6);
   return (l.position.set(0, hgt - 0.3, 0), g.add(l), g);
 }

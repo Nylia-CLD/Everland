@@ -6,7 +6,16 @@
   const fmt = (n) => Math.round(n).toLocaleString('fr-FR');
   function ensureBox() {
     if (box && box.isConnected) return box;
-    box = document.createElement('div'); box.className = 'pickups'; document.body.append(box); return box;
+    box = document.createElement('div'); box.className = 'pickups'; document.body.append(box);
+    setInterval(place, 250); return box;
+  }
+  // menu F ouvert : les notifications remontent au-dessus de la barre du menu au lieu de s'écrire dessus
+  function place() {
+    if (!box || !box.children.length) return;
+    const ui = document.querySelector('.ui'), dock = ui && ui.classList.contains('menu-open') && ui.querySelector('.dock');
+    let bottom = 86;
+    if (dock) { const r = dock.getBoundingClientRect(); if (r.height) bottom = Math.max(bottom, Math.round(innerHeight - r.top + 10)); }
+    const v = bottom + 'px'; if (box.style.bottom !== v) box.style.bottom = v;
   }
   function makeIcon(id) {
     const P = window.__ilePick; const w = document.createElement('span'); w.className = 'pk-ic';
@@ -36,7 +45,7 @@
         r = { el, num, n, timer: 0 }; rows.set(id, r);
         while (box.children.length > 5) { const f = box.firstElementChild; for (const [k, v] of rows) if (v.el === f) rows.delete(k); f.remove(); }
       }
-      clearTimeout(r.timer); const rr = r;
+      place(); clearTimeout(r.timer); const rr = r;
       rr.timer = setTimeout(() => { rr.el.classList.add('out'); setTimeout(() => { rr.el.remove(); if (rows.get(id) === rr) rows.delete(id); }, 450); }, LIFE);
     } catch (e) { console.warn('pickup', e); }
   };
