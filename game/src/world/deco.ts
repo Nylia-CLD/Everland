@@ -54,11 +54,20 @@ export function bush(color?: number) { return natureBush(Math.floor(Math.random(
 /** fissure en étoile (4 petits traits) : un fossile ou un objet enterré */
 export function digStar() { const g = digStar0(); const sp = digSpot(); for (const c of [...sp.children]) if (c.name === 'spark') g.add(c); return g; }
 function digStar0() {
-  // fissure en étoile à 4 branches (comme une étoile de Pouf), bord clair + creux sombre
-  const g = new THREE.Group();
-  const star = (R: number, r: number) => { const sh = new THREE.Shape(); for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2, rr = k % 2 ? r : R; const x = Math.sin(a) * rr, y = Math.cos(a) * rr; if (k === 0) sh.moveTo(x, y); else sh.lineTo(x, y); } sh.closePath(); const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2); return geo; };
-  const rim = new THREE.Mesh(star(0.4, 0.1), new THREE.MeshStandardMaterial({ color: 0xc8a070, roughness: 1 })); rim.position.y = 0.025; g.add(rim);
-  const hole = new THREE.Mesh(star(0.32, 0.07), new THREE.MeshBasicMaterial({ color: 0x4a2e1a })); hole.position.y = 0.03; g.add(hole);
+  // 21/12 : avant, étoile plate à 4 branches (vue comme une « croix marron »). Maintenant : petit tas de terre retournée,
+  // fissure irrégulière à 6 branches de longueurs différentes, mottes et caillou. Même taille au sol (~0,8 m).
+  const g = new THREE.Group(); let sd = 11; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const soil = new THREE.MeshStandardMaterial({ color: 0x8c6440, roughness: 1 }), dark = new THREE.MeshStandardMaterial({ color: 0x4a2e1a, roughness: 1 });
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), soil);
+  { const p = mound.geometry.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x); const k = 1 + 0.12 * Math.sin(a * 3 + 1) + 0.06 * Math.sin(a * 7); p.setXYZ(i, x * k, p.getY(i) * 0.16, z * k); } mound.geometry.computeVertexNormals(); }
+  mound.receiveShadow = true; g.add(mound);
+  const sh = new THREE.Shape(), n = 6;
+  for (let k = 0; k < n * 2; k++) { const a = (k / (n * 2)) * Math.PI * 2 + (R() - 0.5) * 0.25, r = k % 2 ? 0.035 + R() * 0.03 : 0.17 + R() * 0.15; const x = Math.cos(a) * r, y = Math.sin(a) * r; if (!k) sh.moveTo(x, y); else sh.lineTo(x, y); }
+  sh.closePath(); const cg = new THREE.ShapeGeometry(sh); cg.rotateX(-Math.PI / 2);
+  const crack = new THREE.Mesh(cg, dark); crack.position.y = 0.05; g.add(crack);
+  const clodG = new THREE.DodecahedronGeometry(0.035, 0);
+  for (let k = 0; k < 7; k++) { const a = R() * Math.PI * 2, r = 0.22 + R() * 0.14, c = new THREE.Mesh(clodG, soil); c.position.set(Math.cos(a) * r, 0.012, Math.sin(a) * r); c.scale.set(0.7 + R() * 0.7, 0.45 + R() * 0.3, 0.7 + R() * 0.6); c.rotation.set(R() * 3, R() * 3, R() * 3); c.castShadow = true; g.add(c); }
+  const peb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.03, 1), new THREE.MeshStandardMaterial({ color: 0x9a968e, roughness: 0.8 })); peb.position.set(0.16, 0.035, 0.12); peb.scale.set(1, 0.6, 0.8); g.add(peb);
   return g;
 }
 /** le trou qui brille (argent caché) : étoile dorée, pièces qui dépassent, halo, rayon et étincelles */
