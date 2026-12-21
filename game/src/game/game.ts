@@ -502,6 +502,7 @@ export class Game {
           k >= '1' && k <= '9' && this.setTool(TOOLS[+k - 1]?.id ?? 'none'),
           k === 'm' && this.toggleDeco(),
           k === 'g' && !this.interior && (this.placing || this.deco) && this.toggleTopView(),
+          k === 'h' && !this.interior && (this.placing || this.deco) && this.toggleGrid(),
           k === 'x' && !e.repeat && (this.carry ? this.decoStow() : this.stow22()),
           k === 'r' &&
             this.carry &&
@@ -585,7 +586,10 @@ export class Game {
   frontCell(d = 1.0) { if (this.topView && this.cursor && (this.placing || this.deco)) return toCell(this.cursor.x, this.cursor.z); const f = this.front(d); return toCell(f.x, f.z); }
   topView = false; cursor: THREE.Vector3 | null = null;
   /** vue de dessus avec quadrillage, pour aménager l'île : on vise à la souris, clic = poser */
-  toggleTopView(on = !this.topView) { this.topView = on; this.cursor = on ? this.pos.clone() : null; this.island?.setGrid(on); this.ghostKey = ''; this.ui.setTopView?.(on); if (on) this.ui.toast('Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.'); }
+  /** quadrillage visible en mode construction / aménagement (touche H), sans passer en vue de dessus */
+  gridOn = false;
+  toggleGrid(on = !this.gridOn) { this.gridOn = on; this.island?.setGrid(on || this.topView); this.ui.toast(on ? 'Quadrillage affiché (H pour le cacher). 1 case = 1 mètre.' : 'Quadrillage caché.'); }
+  toggleTopView(on = !this.topView) { this.topView = on; this.cursor = on ? this.pos.clone() : null; this.island?.setGrid(on || this.gridOn); this.ghostKey = ''; this.ui.setTopView?.(on); if (on) this.ui.toast('Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.'); }
   nearest(types: string[], r = 1.6) {
     let best: any = null, bd = r; const f = this.front(0.7);
     // index par type, refait une fois par image (avant : toute l'île parcourue à chaque appel, plusieurs fois par image)
@@ -2299,7 +2303,7 @@ export class Game {
         (this.ui.closeAll(),
           (this.deco = true),
           (this.carry = { type: 'new', id: 'o' + Date.now().toString(36), k: s.id, r: 0, item: s.id }),
-          this.ui.setHint('Espace : poser · R : tourner · Échap : annuler'));
+          this.ui.setHint('Espace : poser · R : tourner · H : quadrillage · Échap : annuler'));
         return;
       }
       const b = this.interiorBld;
@@ -2927,7 +2931,7 @@ export class Game {
     return b ? { type: 'bld', id: b.id, k: b.kind, r: 0, mesh: b.group } : null;
   }
   decoAction() {
-    if (!this.carry) { const t = this.decoTarget(); if (!t) return this.ui.toast('Rien à déplacer ici.'); const own = t.type === 'obj' ? this.edits['obj:' + t.id]?.by : t.type === 'bld' ? this.island.buildings.find((x) => x.id === t.id)?.owner : undefined; if (!this.allowed(own)) { this.sfx.play('clink'); return this.ui.toast('🔒 Cet objet appartient à un autre joueur : il doit te donner l\'accès.'); } this.carry = { type: t.type, id: t.id, k: t.k, r: t.r, by: t.type === 'obj' ? this.edits['obj:' + t.id]?.by : undefined } as any; this.hidden = t.mesh; t.mesh.visible = false; this.ghostKey = ''; this.ui.setHint('Espace : poser · R : tourner · X : ranger dans le sac · Échap : annuler'); this.sfx.play('pop'); return; }
+    if (!this.carry) { const t = this.decoTarget(); if (!t) return this.ui.toast('Rien à déplacer ici.'); const own = t.type === 'obj' ? this.edits['obj:' + t.id]?.by : t.type === 'bld' ? this.island.buildings.find((x) => x.id === t.id)?.owner : undefined; if (!this.allowed(own)) { this.sfx.play('clink'); return this.ui.toast('🔒 Cet objet appartient à un autre joueur : il doit te donner l\'accès.'); } this.carry = { type: t.type, id: t.id, k: t.k, r: t.r, by: t.type === 'obj' ? this.edits['obj:' + t.id]?.by : undefined } as any; this.hidden = t.mesh; t.mesh.visible = false; this.ghostKey = ''; this.ui.setHint('Espace : poser · R : tourner · X : ranger dans le sac · H : quadrillage · Échap : annuler'); this.sfx.play('pop'); return; }
     const C = this.carry;
     if (this.interior) {
       const b = this.interiorBld!; const I = this.interior; const f = this.front(1.1).sub(INT_ORIGIN); const x = Math.round(f.x * 2) / 2, z = Math.round(f.z * 2) / 2;
@@ -3786,6 +3790,7 @@ export class Game {
       ));
   }
   updateHint() {
+    if (this.gridOn && !this.placing && !this.deco) { this.gridOn = false; this.island?.setGrid(this.topView); }   // le quadrillage s'éteint en quittant la construction
     if (this.fishing || this.placing || this.ui.blocking()) return;
     let h = '';
     if (this.interior) {

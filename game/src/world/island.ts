@@ -1341,9 +1341,10 @@ export class Island {
     for (let a = -1; a <= 1; a++)
       for (let b = -1; b <= 1; b++)
         for (const [ty, R] of [
-          ['tree', 0.75],
-          ['rock', 0.62],
-          ['bush', 0.55],
+          // un arbre, un rocher ou un buisson ne bloque que SA case (demandé le 21/12) : cercle de 0,5 m = demi-case, le feuillage peut dépasser
+          ['tree', 0.5],
+          ['rock', 0.5],
+          ['bush', 0.5],
           ['berry', 0.5], // buissons à baies : on ne passe plus au travers
         ]) {
           const t = this.things.get(this.key((ty as any), i + a, j + b));
