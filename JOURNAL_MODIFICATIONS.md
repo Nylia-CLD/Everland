@@ -346,3 +346,7 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 ## 21/12 après-midi — fleurs rares
 - game/src/world/objets3d.ts : nouveaux B.rose_bleue, B.tulipe_noire, B.lys_dore (bouquet de 3 tiges comme avant). Pétales en vraie surface courbée (petalGeo : creux, pointe recourbée, dégradé de la base à la pointe). Rose : 4 couronnes de pétales serrés + sépales ; tulipe : coupe fermée de 6 pétales satinés ; lys : 6 pétales pointus recourbés, étamines orange et pistil.
 - Planche : planches/Fleurs-rares-avant-apres.jpg. Contrôles : build, tsc, tests/scen.mjs OK. Non vu en jouant : la fleur posée au sol et dans la main.
+
+## 21/12 après-midi — trous à fossiles
+- Signalé par la critique visuelle des bots : les endroits à creuser ressemblaient à des croix marron. game/src/world/deco.ts, digStar0() : l'étoile plate à 4 branches devient un petit tas de terre retournée (demi-sphère aplatie, bord ondulé), fissure sombre à 6 branches inégales, 7 mottes et un caillou. Les étincelles dorées sont gardées. Même place, même fonction (digStar).
+- Planche : planches/Trou-fossile-avant-apres.jpg. Contrôles : build, tsc, tests/scen.mjs OK.
