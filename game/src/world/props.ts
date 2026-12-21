@@ -5,6 +5,7 @@ import type { Season } from '../core/data';
 import { natureShell, fruitMesh, branchMesh, pineCone } from './nature';
 import { hasModel, rawModel } from './models';
 import { produceMesh } from './produits3d';
+import { objetMesh } from './objets3d';
 
 // Décor procédural doux (formes arrondies, couleurs pastel). Tout est construit à l'origine, posé ensuite.
 const cache = new Map<string, THREE.Material>();
@@ -476,6 +477,7 @@ export function bugMeshOld(look: { shape?: string; c: number; c2?: number; c3?: 
 }
 export function lureBowl(col: number) { const g = new THREE.Group(); g.add(cyl(M(0xf07f72, 0.6), 0, 0, 0, 0.26, 0.12, 0.2, 18)); g.add(cyl(M(0xfff4e0, 0.7), 0, 0.1, 0, 0.23, 0.03, 0.23, 18)); for (let k = 0; k < 10; k++) g.add(sph(M(col, 0.4), Math.cos(k * 2.3) * 0.12, 0.13, Math.sin(k * 2.3) * 0.12, 0.05)); const sp = sph(M(0xffe060, 0.3, { emissive: 0xffc030, emissiveIntensity: 1 }), 0, 0.35, 0, 0.04); sp.name = 'spark'; g.add(sp); return g; }
 export function itemMesh(id, def, look, size) {
+  { const o3 = objetMesh(id); if (o3) return o3; } // objets du sac refaits en vraie 3D (objets3d.ts)
   if (def.kind === 'fish') {
     let item = FISH.find((f) => f.id === id);
     if (look || item?.look) return fishMesh({ ...(look ?? item.look), id: id }, size ?? item.size ?? 1);
