@@ -163,6 +163,13 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Ticket, cadeau, cristal de glace, flocon, champignons, sachets de graines, pousse dorée refaits (3e lot, planche planches/Lot3-avant-apres.jpg) — attendre son avis
 - [x] Décos les plus faibles refaites : haie, haie d'angle, clôture, poubelle, coffre, pas japonais (planche planches/Decos-avant-apres.jpg) — attendre son avis
 - [x] Lampe de chevet, tabouret, portillon, sac de Poufs refaits (4e lot, planches/Lot4-apres.jpg) — à vérifier : s'asseoir sur le tabouret
+- [x] Créatures refaites : poulpe, méduse, écrevisse, anguille, axolotl, espadon, poisson-globe, poisson-lune (planches/Creatures-avant-apres.jpg) — à vérifier : nage dans l'aquarium
+- [x] Outils en main revus : déjà détaillés, gardés
+- [ ] Signalé par la critique visuelle des bots : tentes du camping (simples pyramides), neige en taches blanches « autocollant »
+- [x] Tentes du camping (accueil) : pyramides → vraies petites tentes canadiennes (toile, faîtière, rabats roulés, haubans, piquets). Neige : plus de taches blanches « autocollant », neige poudrée aux bords fondus (planches/Tentes-neige-avant-apres.jpg) — à vérifier en jouant : la neige en hiver sur une vraie partie
+- [x] BUG : attraper le papillon « Citron » donnait un citron (fruit) dans le sac, car les deux avaient le même identifiant. Corrigé (papillon_citron), anciennes sauvegardes converties — à vérifier en jouant : attraper un Citron et le donner au musée
+- [x] Bernard-l'ermite (normal et rose) : coquille en cornet → vraie coquille en spirale (planches/Bernard-avant-apres.jpg). Autres insectes revus : corrects, gardés
+- [x] Fleurs rares : rose bleue, tulipe noire et lys doré étaient la même marguerite → vraie rose, vraie tulipe, vrai lys (planches/Fleurs-rares-avant-apres.jpg). Fleurs simples (rose, jaune, blanche) gardées
 - [ ] Nuit du 21/12 : revue exigeante de tous les autres modèles (bâtiments, habitants, poissons, insectes, outils en main, végétation hors arbres) et refonte de ce qui peut être mieux
 
 ## Message du 21/12 (4 h 22 et 4 h 26) — animations des personnages (tâche « Animer les personnages et la plongée »)
@@ -209,6 +216,13 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Pouvoir retirer un pont (X près du pont, le kit est rendu).
 - [x] Les échelles posées restent (sauvegardées, X pour les reprendre).
 - [ ] À vérifier par la créatrice sur téléphone.
+
+## 21/12 (matin) — mode aménagement (demande de la nuit : « perfectionner tout le mode aménagement »)
+- [x] Aperçu bleu sur les cases, glisse, quart de tour animé, refus rouge avec la raison.
+- [x] Refus : non de la tête + son. Sons pour prendre, poser, tourner.
+- [x] Échap remet l'objet à sa place ; bouton Tourner aussi pour les meubles (téléphone).
+- [x] Meubles d'intérieur : aperçu avant de poser, plus de chevauchement (sauf tapis).
+- [ ] À essayer par la créatrice (dehors, dans la maison, sur téléphone).
 ## Message du 21/12 6h36 — tout perfectionner pendant la nuit (animations)
 - [x] Critique sévère des GIF : hache peu lisible, arrosoir trop bas (le bec entrait dans le sol), eau qui coulait avant que l'arrosoir soit penché, lame et pieds dessinés en « fantôme crème » sous l'herbe, objets ramassés qui disparaissaient d'un coup, sons joués avant le choc
 - [x] Impacts : élan avec anticipation, coup qui accélère, petit arrêt au choc, caméra qui tremble un peu, étincelles sur la pierre

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { miniTent } from './objets3d';
 import * as P from './props';
 import * as D from './deco';
 import { model, hasModel, rawModel } from './models';
@@ -2062,8 +2063,8 @@ export function campReceptionInterior(island) {
       [1, 15253568],
       [2.2, 4881104],
     ]) {
-      const t = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.7, 4), M(k, 0.8));
-      ((t.rotation.y = Math.PI / 4), t.position.set(r, 0.35, 2.9), g.add(t), I.solids.push({ x0: r - 0.4, x1: r + 0.4, z0: 2.5, z1: 3.3 }));
+      const t = miniTent(k); // petite tente canadienne d'exposition (avant : pyramide)
+      ((t.rotation.y = 0), t.position.set(r, 0, 2.9), g.add(t), I.solids.push({ x0: r - 0.4, x1: r + 0.4, z0: 2.5, z1: 3.3 }));
     }
     const col = canvasPlane(1.6, 1, 256, (x, c, H) => {
       ((x.fillStyle = '#b8875a'), x.fillRect(0, 0, c, H));
