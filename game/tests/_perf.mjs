@@ -1,0 +1,8 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', '--port', '4193', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 4000));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://localhost:4193/?test=1'); await p.waitForFunction(() => window.__game?.island?.buildings?.length > 3, null, { timeout: 300000 }); await p.waitForTimeout(2000);
+console.log(await p.evaluate(() => { const g = window.__game; return { blds: g.island.buildings.length, fish: g.fishSh.reduce((a, f) => (a[f.kind] = (a[f.kind] || 0) + 1, a), {}), water: g.waterCells && Object.fromEntries(Object.entries(g.waterCells).map(([k, v]) => [k, v.length])) }; }));
+await p.evaluate(() => { const g = window.__game; for (let k = 0; k < 8; k++) g.ui.closeDialog(); });
+await p.waitForTimeout(3000); console.log('rendu', await p.evaluate(async () => { const R = window.__game.renderer; R.info.autoReset = false; R.info.reset(); const f0 = R.info.render.frame; while (R.info.render.frame - f0 < 2) await new Promise((r) => requestAnimationFrame(r)); const n = R.info.render.frame - f0; const r = R.info.render; const o = { appelsParImage: Math.round(r.calls / n), trianglesParImage: Math.round(r.triangles / n), geo: R.info.memory.geometries, tex: R.info.memory.textures }; R.info.autoReset = true; return o; })); console.log('errs', errs); await b.close(); srv.kill();

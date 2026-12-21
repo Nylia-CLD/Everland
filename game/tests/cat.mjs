@@ -1,0 +1,17 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', 'preview', '--port', '4183', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 700, height: 500 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://localhost:4183/?test=1'); await p.waitForFunction(() => window.__game?.island?.buildings?.some((b) => b.kind === 'musee'), null, { timeout: 200000 }); await p.waitForTimeout(2000);
+await p.evaluate(() => { const g = window.__game; g.setSetting('alwaysDay', true); for (let k = 0; k < 8; k++) g.ui.closeDialog(); g.world.visible = false; g.npcs.forEach((n) => (n.toy.root.visible = false)); g.player.root.scale.setScalar(0.0001);
+  const c = window.__animalModel('cat'); c.position.set(g.pos.x, g.pos.y + 0.42, g.pos.z); g.scene.add(c); window.__cat = c; g.camDist = 2.6; g.camH = 0.45; document.querySelectorAll('.hud, .toolbtn, .clock').forEach((e) => (e.style.display = 'none')); });
+const pose = async (name, st, steps, moving, ry) => { await p.evaluate(([st, steps, moving, ry]) => { const c = window.__cat; c.rotation.y = ry; if (st) c.userData.cmd(st, 30); for (let k = 0; k < steps; k++) c.userData.update(1 / 60, moving, moving ? 0.01 : 0, st === 'sleep'); }, [st, steps, moving, ry]); await p.waitForTimeout(700); await p.screenshot({ path: `/tmp/CAT_${name}.png` }); };
+await pose('1face', null, 30, false, 0.35);
+await pose('2profil', null, 10, false, Math.PI / 2);
+await pose('3marche', null, 37, true, Math.PI / 2 + 0.3);
+await pose('4assis', 'sit', 120, false, 0.6);
+await pose('5toilette', 'groom', 90, false, 0.9);
+await pose('6caresse', 'pet', 70, false, 0.3);
+await pose('7mange', 'eat', 70, false, 1.1);
+await pose('8dort', 'sleep', 200, false, 0.5);
+console.log('ERR', errs.join('\n')); await b.close(); srv.kill();

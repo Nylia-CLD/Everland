@@ -1,0 +1,13 @@
+/* Corrections du 21/12 : notifications de ramassage (bas droite, sans fond) */
+.pickups{position:fixed;right:22px;bottom:86px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none}
+.pk{display:flex;align-items:center;gap:7px;padding:1px 2px;color:#fffaf0;font-family:var(--title,'Baloo 2',sans-serif);font-weight:700;font-size:17px;line-height:1;text-shadow:0 1px 2px rgba(40,25,10,.85),0 0 6px rgba(40,25,10,.45);animation:pkIn .28s ease-out;transition:opacity .45s,transform .45s}
+.pk.out{opacity:0;transform:translateX(14px)}
+.pk.bump .pk-n{animation:pkBump .3s ease-out}
+.pk-ic{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 2px rgba(40,25,10,.6))}
+.pk-ic canvas,.pk-ic svg{width:32px!important;height:32px!important}
+.pk-n{font-weight:800}
+.pk-nm{font-weight:600;opacity:.95}
+@keyframes pkIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes pkBump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+/* les autres alertes : plus petites et plus discrètes */
+.toast,.toast.big{font-size:15px!important;padding:7px 16px!important;font-family:var(--title,'Baloo 2',sans-serif)!important;font-weight:700!important;max-width:min(460px,80vw)!important}

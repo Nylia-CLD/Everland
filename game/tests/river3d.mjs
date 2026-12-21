@@ -1,0 +1,15 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', 'preview', '--port', '4186', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1000, height: 600 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://localhost:4186/?test=1&seed=' + (process.env.SEED ?? '12345')); await p.waitForFunction(() => window.__game?.island?.buildings?.some((b) => b.kind === 'musee'), null, { timeout: 200000 }); await p.waitForTimeout(2000);
+await p.evaluate(() => { const g = window.__game; g.setSetting('alwaysDay', true); for (let k = 0; k < 8; k++) g.ui.closeDialog(); });
+const info = await p.evaluate(() => { const g = window.__game, M = window.__map; const s = M.SPOTS.source; const r = M.getRamps().map((x) => [x.u0.toFixed(0), x.v0.toFixed(0)]); const br = [...g.island.things.values()].filter((t) => t.type === 'bridge').map((t) => [t.mesh.position.x.toFixed(0), t.mesh.position.z.toFixed(0)]); return { s, r, br }; });
+console.log(JSON.stringify(info));
+const shot = async (name, x, z, dist, h) => { await p.evaluate(([x, z, dist, h]) => { const g = window.__game; const q = g.island.standNear(x, z); g.pos.copy(q); g.player.root.position.copy(q); g.camDist = dist; g.camH = h; }, [x, z, dist, h]); await p.waitForTimeout(2200); await p.screenshot({ path: `/tmp/R_${name}.png` }); };
+const sw = await p.evaluate(() => { const M = window.__map; const w = M.toWorld(M.SPOTS.source.i, M.SPOTS.source.j); return [w.x, w.z]; });
+await shot('source', sw[0] + 1.5, sw[1] + 3, 11, 7);
+const brs = await p.evaluate(() => [...window.__game.island.things.values()].filter((t) => t.type === 'bridge').map((t) => [t.mesh.position.x, t.mesh.position.z]));
+for (const [k, [x, z]] of brs.slice(0, 2).entries()) await shot('pont' + k, x + 1, z + 3.5, 11, 7);
+await p.evaluate(() => { const g = window.__game; g.toggleTopView(true); g.topH = 75; }); await p.waitForTimeout(2500); await p.screenshot({ path: '/tmp/R_top.png' });
+console.log('ERR', errs.join('\n')); await b.close(); srv.kill();

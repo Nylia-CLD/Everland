@@ -1,0 +1,16 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', 'preview', '--port', '4189', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 900, height: 560 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://localhost:4189/?test=1'); await p.waitForFunction(() => window.__game?.island?.buildings?.some((b) => b.kind === 'musee'), null, { timeout: 200000 }); await p.waitForTimeout(2000);
+await p.evaluate(() => { const g = window.__game; for (let k = 0; k < 8; k++) g.ui.closeDialog(); g.save.tool = 'slingshot'; g.player.setTool('slingshot'); g.balloonT = 0; });
+await p.waitForTimeout(800);
+await p.evaluate(() => { const g = window.__game; const b = g.balloon; b.x = g.pos.x - 3; b.z = g.pos.z - 2; });
+await p.waitForTimeout(300); await p.keyboard.down(' '); await p.waitForTimeout(1200);
+const aim = await p.evaluate(() => !!window.__game.aim && !!document.querySelector('.viseur')); await p.keyboard.up(' '); await p.waitForTimeout(6000);
+const r1 = await p.evaluate(() => { const g = window.__game; return { balloon: !!g.balloon, drops: g.island.drops.map((d) => d.id), viseur: !!document.querySelector('.viseur') }; });
+await p.waitForTimeout(6000);
+const r2 = await p.evaluate(() => { const g = window.__game; const d = g.island.drops.find((x) => x.id === 'cadeau'); if (d) { g.pos.copy(d.mesh.position); g.player.root.position.copy(g.pos); } return !!d; });
+await p.waitForTimeout(2000); await p.keyboard.press(' '); await p.waitForTimeout(1500);
+const r3 = await p.evaluate(() => { const g = window.__game; const n0 = g.count('cadeau'); const inv0 = g.save.inv.map((x) => x?.id).join(','); if (n0) { g.useItem(g.save.inv.findIndex((x) => x && x.id === 'cadeau')); } for (let k = 0; k < 5; k++) g.ui.closeDialog(); return { n0, after: g.count('cadeau'), inv: g.save.inv.length, inv0: inv0.length }; });
+console.log(JSON.stringify({ aim, r1, r2, r3 }), 'ERR', errs.join('\n')); await b.close(); srv.kill();

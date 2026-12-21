@@ -1,0 +1,7 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', '--port', '4193', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 4000));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 900, height: 600 } }); await p.goto('http://localhost:4193/?test=1'); await p.waitForFunction(() => window.__game?.island?.objs?.size > 5, null, { timeout: 300000 }); await p.waitForTimeout(2000);
+const mult = +(process.env.M || 1);
+const r = await p.evaluate((mult) => { const g = window.__game; window.__forceHour = 22; window.__lampMult = mult; for (let k = 0; k < 8; k++) g.ui.closeDialog(); const c = g.island.objs.get('test_cerf').mesh.position; g.pos.set(c.x, g.pos.y, c.z + 3); g.player.root.position.copy(g.pos); g.camDist = 11; g.camH = 7; const L = g.island.lamps[0].light;  g.scene.updateMatrixWorld(); const w = L.getWorldPosition(L.position.clone().set(0,0,0)); return [w.toArray().map((x)=>+x.toFixed(1)), g.island.lamps[0].light.parent.position.toArray().map((x)=>+x.toFixed(1)), g.scene.children.filter((o) => o.isLight).map((l) => l.type + l.intensity.toFixed(2)).join(',')]; }, mult);
+await p.waitForTimeout(3000); await p.screenshot({ path: process.env.OUT || '/tmp/lamp.png' }); console.log(JSON.stringify(r)); await b.close(); srv.kill();

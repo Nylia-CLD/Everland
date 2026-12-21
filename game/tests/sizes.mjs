@@ -1,0 +1,9 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', 'preview', '--port', '4188', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 900, height: 560 } });
+await p.goto('http://localhost:4188/?test=1&vide=1'); await p.waitForFunction(() => window.__game?.island, null, { timeout: 200000 }); await p.waitForTimeout(2000);
+console.log(await p.evaluate(() => { const g = window.__game; const T = g.player.root.parent.constructor; const B = (o) => { o.updateMatrixWorld(true); const bb = new (Object.getPrototypeOf(g.scene).constructor === Object ? Object : window.__THREE?.Box3 ?? null)(); return bb; };
+  const box = (o) => { let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; o.updateMatrixWorld(true); o.traverse((m) => { if (!m.geometry) return; m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { const v = m.localToWorld(bb.min.clone().set(x, y, z)); mn = mn.map((a, k) => Math.min(a, [v.x, v.y, v.z][k])); mx = mx.map((a, k) => Math.max(a, [v.x, v.y, v.z][k])); } }); return [(mx[0] - mn[0]).toFixed(2), (mx[1] - mn[1]).toFixed(2), (mx[2] - mn[2]).toFixed(2)].join('x'); };
+  const out = { player: box(g.player.root) }; const seen = {}; for (const t of g.island.things.values()) { const k = t.type + (t.data?.kind ? ':' + t.data.kind : ''); if (seen[k]) continue; seen[k] = 1; out[k] = box(t.mesh); } const M = window.__map; const a = M.toWorld(10, 10), c = M.toWorld(11, 10); out.cell = (c.x - a.x).toFixed(2); return JSON.stringify(out); }));
+await b.close(); srv.kill();

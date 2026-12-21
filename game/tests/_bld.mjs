@@ -1,0 +1,13 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', '--port', '4189', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 4000));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 800, height: 500 } });
+await p.goto('http://localhost:4189/' + (process.env.Q ?? '?test=1')); await p.waitForFunction(() => window.__game?.island?.buildings?.length > 3, null, { timeout: 300000 }); await p.waitForTimeout(2000);
+const r = await p.evaluate(() => { const g = window.__game, I = g.island, T = window.THREE ?? null; const out = { overlaps: [], trees: [], walk: [] };
+  const box = (o) => { const bb = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 }; o.updateMatrixWorld(true); o.traverse((m) => { if (m.isMesh && m.geometry) { m.geometry.computeBoundingBox(); const bx = m.geometry.boundingBox; for (const x of [bx.min.x, bx.max.x]) for (const z of [bx.min.z, bx.max.z]) for (const y of [bx.min.y, bx.max.y]) { const v = { x, y, z }; const e = m.matrixWorld.elements; const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wz = e[2] * x + e[6] * y + e[10] * z + e[14]; bb.x0 = Math.min(bb.x0, wx); bb.x1 = Math.max(bb.x1, wx); bb.z0 = Math.min(bb.z0, wz); bb.z1 = Math.max(bb.z1, wz); } } }); return bb; };
+  const B = I.buildings.map((b) => ({ id: b.id, kind: b.kind, bb: box(b.group) }));
+  for (let a = 0; a < B.length; a++) for (let c = a + 1; c < B.length; c++) { const p = B[a].bb, q = B[c].bb; const ox = Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0), oz = Math.min(p.z1, q.z1) - Math.max(p.z0, q.z0); if (ox > 0.05 && oz > 0.05) out.overlaps.push([B[a].kind, B[c].kind, +ox.toFixed(2), +oz.toFixed(2)]); }
+  for (const t of I.things.values()) if (t.type === 'tree' || t.type === 'rock') { const x = t.mesh.position.x, z = t.mesh.position.z; for (const b2 of B) { const q = b2.bb; if (x > q.x0 - 0.6 && x < q.x1 + 0.6 && z > q.z0 - 0.6 && z < q.z1 + 0.6) out.trees.push([b2.kind, t.type, +x.toFixed(1), +z.toFixed(1)]); } }
+  for (const b2 of B) { const q = b2.bb; let pass = 0, n = 0; for (let x = q.x0 + 0.3; x < q.x1 - 0.3; x += 0.4) for (let z = q.z0 + 0.3; z < q.z1 - 0.6; z += 0.4) { n++; if (I.canStand(x, z, 0.5, false).ok) pass++; } const bd = I.buildings.find((x) => x.id === b2.id); const c0 = I.at(bd.i, bd.j, bd.w, bd.h); out.walk.push([b2.kind, pass + '/' + n, +(q.x1 - q.x0).toFixed(1), +(q.z1 - q.z0).toFixed(1), bd.w, bd.h, +((q.x0 + q.x1) / 2 - c0.x).toFixed(1), +((q.z0 + q.z1) / 2 - c0.z).toFixed(1)]); }
+  return out; });
+console.log(JSON.stringify(r)); await b.close(); srv.kill();

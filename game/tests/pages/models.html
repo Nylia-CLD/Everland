@@ -1,0 +1,15 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search); const set = q.get('s') || 'nature';
+const c = document.getElementById('c'); const r = new THREE.WebGLRenderer({ canvas: c, antialias: true }); r.setSize(innerWidth, innerHeight, false); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+const s = new THREE.Scene(); s.background = new THREE.Color(0xdff0e0);
+s.add(new THREE.HemisphereLight(0xffffff, 0x88aa88, 1.2)); const d = new THREE.DirectionalLight(0xffffff, 1.8); d.position.set(3, 6, 5); s.add(d);
+const g = await new GLTFLoader().loadAsync('/' + set + '.glb');
+const kids = [...g.scene.children]; const N = Math.ceil(Math.sqrt(kids.length)); const sp = +(q.get('sp') || 4);
+const info = [];
+kids.forEach((k, n) => { const b = new THREE.Box3().setFromObject(k); const sz = b.getSize(new THREE.Vector3()); info.push(k.name + ' ' + sz.toArray().map((v) => v.toFixed(2)).join('x')); k.position.set((n % N) * sp, 0, Math.floor(n / N) * sp); s.add(k);
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 40; const x = cv.getContext('2d'); x.font = '24px sans-serif'; x.fillText(k.name, 4, 28); const t = new THREE.Mesh(new THREE.PlaneGeometry(sp * 0.9, sp * 0.14), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true })); t.rotation.x = -Math.PI / 2; t.position.set((n % N) * sp, 0.01, Math.floor(n / N) * sp + sp * 0.4); s.add(t); });
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 500); const ext = N * sp; cam.position.set(ext / 2 - sp / 2, ext * 0.9, ext * 1.25); cam.lookAt(ext / 2 - sp / 2, 0, ext / 2 - sp / 2);
+r.render(s, cam); window.info = info; window.done = true;
+</script></body></html>
