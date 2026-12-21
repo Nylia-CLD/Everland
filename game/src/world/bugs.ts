@@ -163,8 +163,22 @@ export function bugMesh3(look: { shape?: string; c: number; c2?: number; c3?: nu
     g.add(ball(K, 0, 0.015, 0, 0.008, 0.008, 0.04)); eyes(g, 0.006, 0.02, 0.04, 0.004);
     for (let k = 0; k < 3; k++) for (const s of [-1, 1]) { const z = 0.02 - k * 0.02; const a = new THREE.Vector3(s * 0.005, 0.015, z), kk = new THREE.Vector3(s * 0.04, 0.035, z + (k - 1) * 0.02), f = new THREE.Vector3(s * 0.085, 0.0, z + (k - 1) * 0.06); g.add(stick(K, a, kk, 0.0018)); g.add(stick(K, kk, f, 0.0014)); }
   } else if (sh === 'hermit') {
-    const shl = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.1, 14), gloss(c1, 0.1)); shl.rotation.x = -1.3; shl.position.set(0, 0.045, -0.015); g.add(shl);
-    for (let k = 0; k < 3; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.044 - k * 0.012, 0.006, 6, 18), gloss(new THREE.Color(c1).multiplyScalar(0.85).getHex())); r.position.set(0, 0.045 + k * 0.004, -0.0 - k * 0.025); r.rotation.x = 0.27; g.add(r); }
+    // Coquille en vraie spirale (type buccin) : un tube qui s'enroule autour d'un axe en cône et s'affine jusqu'à la pointe. Ouverture vers l'avant.
+    const ax = new THREE.Vector3(0, 0.55, -1).normalize(), u = new THREE.Vector3(1, 0, 0), v = new THREE.Vector3().crossVectors(ax, u).normalize();
+    const N = 140, turns = 3.2, pts: THREE.Vector3[] = [], rad: number[] = [];
+    for (let i = 0; i <= N; i++) { const t = i / N, th = t * turns * Math.PI * 2, R = 0.024 * Math.pow(1 - t, 1.15); pts.push(new THREE.Vector3(0, 0.05, 0.005).addScaledVector(ax, 0.085 * Math.pow(t, 0.85)).addScaledVector(u, Math.cos(th) * R).addScaledVector(v, Math.sin(th) * R)); rad.push(0.0055 + 0.0275 * Math.pow(1 - t, 1.25)); }
+    const crv = new THREE.CatmullRomCurve3(pts), RS = 14, tg = new THREE.TubeGeometry(crv, N, 1, RS, false), pa = tg.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i <= N; i++) { const cc = crv.getPointAt(i / N); for (let j = 0; j <= RS; j++) { const k = i * (RS + 1) + j; const pv = new THREE.Vector3().fromBufferAttribute(pa, k).sub(cc).multiplyScalar(rad[i]).add(cc); pa.setXYZ(k, pv.x, pv.y, pv.z); } }
+    tg.computeVertexNormals();
+    const cs = new Float32Array(pa.count * 3), ca = new THREE.Color(c1), cb = new THREE.Color(c1).multiplyScalar(0.72);
+    for (let k = 0; k < pa.count; k++) { const i = Math.floor(k / (RS + 1)), band = (Math.sin(i * 0.9) > 0.55) ? cb : ca; cs[k * 3] = band.r; cs[k * 3 + 1] = band.g; cs[k * 3 + 2] = band.b; }
+    tg.setAttribute('color', new THREE.BufferAttribute(cs, 3));
+    const sm = gloss(0xffffff, 0.12).clone(); (sm as any).vertexColors = true; const shellG = new THREE.Group(); shellG.add(new THREE.Mesh(tg, sm));
+    { const t0 = crv.getTangentAt(0), o0 = pts[0].clone(), look0 = o0.clone().sub(t0);
+      const inner = new THREE.Mesh(new THREE.CircleGeometry(rad[0] * 0.95, 18), mat(0x5a3020, 0.9)); inner.position.copy(o0).addScaledVector(t0, 0.002); inner.lookAt(look0); shellG.add(inner);
+      const lip = new THREE.Mesh(new THREE.TorusGeometry(rad[0], 0.004, 8, 22), gloss(new THREE.Color(c1).lerp(new THREE.Color(0xffffff), 0.35).getHex(), 0.1)); lip.position.copy(o0); lip.lookAt(look0); shellG.add(lip);
+      // pivot sur l'ouverture : on tourne la coquille pour que l'ouverture regarde vers l'avant, là où sort le crabe
+      const piv = new THREE.Group(); piv.position.copy(o0); shellG.position.copy(o0).multiplyScalar(-1); piv.add(shellG); piv.rotation.y = -0.75; piv.position.z += 0.012; g.add(piv); }
     const bm = gloss(c2 ?? 0xe86a4a, 0.1); g.add(ball(bm, 0, 0.022, 0.04, 0.026, 0.02, 0.024)); for (const s of [-1, 1]) g.add(ball(bm, s * 0.03, 0.02, 0.062, 0.018, 0.013, 0.022));
     for (const s of [-1, 1]) { const b = new THREE.Vector3(s * 0.012, 0.06, 0.06); g.add(stick(bm, new THREE.Vector3(s * 0.008, 0.03, 0.05), b, 0.0025)); g.add(ball(mat(0x101010, 0.2), b.x, b.y, b.z, 0.006)); }
   } else if (sh === 'crab') {

@@ -177,7 +177,7 @@ export const FISH: Critter[] = [
 ];
 export const BUGS: Critter[] = [
   { id: 'pieride', name: 'Piéride blanche', price: 160, where: 'air', seasons: ['printemps', 'ete'], icon: '🦋', look: { shape: 'butterfly', c: 0xffffff, c2: 0x2a2a2a } },
-  { id: 'citron', name: 'Citron', price: 200, where: 'air', seasons: ['printemps', 'ete', 'automne'], icon: '🦋', look: { shape: 'butterfly', c: 0xfff060, c2: 0xffa040 } },
+  { id: 'papillon_citron', name: 'Citron', price: 200, where: 'air', seasons: ['printemps', 'ete', 'automne'], icon: '🦋', look: { shape: 'butterfly', c: 0xfff060, c2: 0xffa040 } },
   { id: 'paon', name: 'Paon du jour', price: 400, where: 'air', seasons: ['ete', 'automne'], icon: '🦋', look: { shape: 'butterfly', c: 0xc8402a, c2: 0x3a5aa0, c3: 0xffe060 } },
   { rare: 0.4, id: 'machaon', name: 'Machaon', price: 600, where: 'air', seasons: ['printemps', 'ete'], icon: '🦋', look: { shape: 'swallowtail', c: 0xffe070, c2: 0x2a2a2a, c3: 0x4a8af0 } },
   { id: 'monarque', name: 'Monarque', price: 300, where: 'air', seasons: ['ete', 'automne'], icon: '🦋', look: { shape: 'butterfly', c: 0xff8a2a, c2: 0x2a1a10 } },

@@ -130,6 +130,13 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Entrer par la porte ratait quand le jeu rame (moins de 4 images/s) → délai de tolérance allongé.
 - [ ] À voir plus tard : le joueur est souvent caché derrière la mairie par la caméra (154 fois chez les bots) ; la transparence a été refusée, il faudrait une autre idée (caméra qui se décale).
 
+### Maisons de l'intérieur (21/12, critique visuelle des bots : « la maison est une boîte vide »)
+- [x] Murs habillés : lambris bas, cimaise, plinthes, poteaux d'angle et poutres en haut des murs (rien au plafond, rien de solide). (vérifié en capture)
+- [x] Vraies fenêtres (4 ou 6) avec vue peinte sur le jardin (ciel étoilé et lune la nuit), rideaux à plis, embrasses, tringle, pot de fleurs sur l'appui. (vérifié en capture, jour et nuit)
+- [x] Lumière : appliques en laiton sur le mur du fond, lumière chaude plus forte la nuit, taches de soleil douces au sol le jour. (vérifié en capture)
+- [x] Tableau au mur du fond (les habitants gardent le leur), paillasson tissé à franges à l'entrée. (vérifié en capture)
+- [x] Maison neuve du joueur : 9 meubles de départ posés sur des cases entières (lit, chevet, lampadaire, fauteuil, étagère, tapis, table, chaise, plante), déplaçables et rangeables. (vérifié en capture)
+- [ ] À voir avec elle : couleur des rideaux (tirée au hasard par maison), choix des rideaux dans le catalogue plus tard.
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
@@ -163,6 +170,13 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Ticket, cadeau, cristal de glace, flocon, champignons, sachets de graines, pousse dorée refaits (3e lot, planche planches/Lot3-avant-apres.jpg) — attendre son avis
 - [x] Décos les plus faibles refaites : haie, haie d'angle, clôture, poubelle, coffre, pas japonais (planche planches/Decos-avant-apres.jpg) — attendre son avis
 - [x] Lampe de chevet, tabouret, portillon, sac de Poufs refaits (4e lot, planches/Lot4-apres.jpg) — à vérifier : s'asseoir sur le tabouret
+- [x] Créatures refaites : poulpe, méduse, écrevisse, anguille, axolotl, espadon, poisson-globe, poisson-lune (planches/Creatures-avant-apres.jpg) — à vérifier : nage dans l'aquarium
+- [x] Outils en main revus : déjà détaillés, gardés
+- [ ] Signalé par la critique visuelle des bots : tentes du camping (simples pyramides), neige en taches blanches « autocollant »
+- [x] Tentes du camping (accueil) : pyramides → vraies petites tentes canadiennes (toile, faîtière, rabats roulés, haubans, piquets). Neige : plus de taches blanches « autocollant », neige poudrée aux bords fondus (planches/Tentes-neige-avant-apres.jpg) — à vérifier en jouant : la neige en hiver sur une vraie partie
+- [x] BUG : attraper le papillon « Citron » donnait un citron (fruit) dans le sac, car les deux avaient le même identifiant. Corrigé (papillon_citron), anciennes sauvegardes converties — à vérifier en jouant : attraper un Citron et le donner au musée
+- [x] Bernard-l'ermite (normal et rose) : coquille en cornet → vraie coquille en spirale (planches/Bernard-avant-apres.jpg). Autres insectes revus : corrects, gardés
+- [x] Fleurs rares : rose bleue, tulipe noire et lys doré étaient la même marguerite → vraie rose, vraie tulipe, vrai lys (planches/Fleurs-rares-avant-apres.jpg). Fleurs simples (rose, jaune, blanche) gardées
 - [ ] Nuit du 21/12 : revue exigeante de tous les autres modèles (bâtiments, habitants, poissons, insectes, outils en main, végétation hors arbres) et refonte de ce qui peut être mieux
 
 ## Message du 21/12 (4 h 22 et 4 h 26) — animations des personnages (tâche « Animer les personnages et la plongée »)
@@ -209,12 +223,20 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Pouvoir retirer un pont (X près du pont, le kit est rendu).
 - [x] Les échelles posées restent (sauvegardées, X pour les reprendre).
 - [ ] À vérifier par la créatrice sur téléphone.
+
+## 21/12 (matin) — mode aménagement (demande de la nuit : « perfectionner tout le mode aménagement »)
+- [x] Aperçu bleu sur les cases, glisse, quart de tour animé, refus rouge avec la raison.
+- [x] Refus : non de la tête + son. Sons pour prendre, poser, tourner.
+- [x] Échap remet l'objet à sa place ; bouton Tourner aussi pour les meubles (téléphone).
+- [x] Meubles d'intérieur : aperçu avant de poser, plus de chevauchement (sauf tapis).
+- [ ] À essayer par la créatrice (dehors, dans la maison, sur téléphone).
 ## Message du 21/12 6h36 — tout perfectionner pendant la nuit (animations)
 - [x] Critique sévère des GIF : hache peu lisible, arrosoir trop bas (le bec entrait dans le sol), eau qui coulait avant que l'arrosoir soit penché, lame et pieds dessinés en « fantôme crème » sous l'herbe, objets ramassés qui disparaissaient d'un coup, sons joués avant le choc
 - [x] Impacts : élan avec anticipation, coup qui accélère, petit arrêt au choc, caméra qui tremble un peu, étincelles sur la pierre
 - [x] Sons refaits et calés sur le choc (bois, terre, pierre, élastique, eau, filet, chute d'arbre)
 - [x] Ramassage : l'objet saute dans les bras avec un petit son qui monte quand on en ramasse plusieurs
 - [x] Filet : l'insecte est cueilli par le filet ; arrosoir : sol mouillé qui sèche
+- [x] Canne : le bouchon part du bout de la canne, vole en arc et plonge (éclaboussure, rond dans l'eau) ; la ligne part du bout de la canne
 - [ ] À juger en vrai sur PC : volume des sons, force du tremblement de caméra
 
 - [x] (à valider) Icônes d'objets plus « dessin » : rendu en aplats + contour coloré (elle trouvait les icônes peintes encore trop réalistes).
@@ -222,3 +244,26 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] (à valider) Même style pour la roue des outils, le téléphone, les gestes, la création du personnage et le choix de l'île.
 - [x] Plus aucun emoji affiché (gestes, Paysage, alertes, dialogues, drapeaux).
 - [x] Choix de l'île : 4 îles sur 6 écrasées en petits carrés (corrigé, grille 3 × 2).
+
+## 21/12 (midi) — critique visuelle des bots, série 3 (bots/rapports/2026-12-21-serie3/visuel/CRITIQUE_VISUELLE.md)
+- [x] On ne voit pas son personnage à l'arrivée sur l'île TEST : un toit énorme le cache. Plus généralement, bâtiments et arbres le cachent. (21/12 : la caméra monte et se rapproche quand un toit ou un feuillage est entre elle et le personnage, sans transparence ; vérifié en capture devant le musée et derrière la mairie)
+- [x] Caméra derrière l'épaule (V) dans les murs. (21/12 : elle se rapproche devant le mur, ou passe au-dessus de la tête si on est collé au mur ; vérifié en capture)
+- [x] Notifications de ramassage écrites par-dessus le menu F. (21/12 : corrigé en parallèle sur main, theme-ile.css)
+- [x] Heure du téléphone différente de l'horloge du jeu. (21/12 : corrigé en parallèle sur main)
+- [x] Grande bande noire en bas de l'écran à l'entrée des intérieurs. (21/12 : muret coupé, herbe et chemin de dalles devant la porte ; vérifié maison, mairie, boutique. Musée et aéroport non vérifiés)
+- [ ] Maison du joueur vide (fenêtres, rideaux, lampe, tapis, lit de départ…)
+- [ ] Tentes du camping en pyramides plates
+- [ ] Neige en taches blanches « autocollant »
+- [ ] Trous à fossiles en croix marron
+- [ ] Entrée du musée = rectangle noir
+- [ ] Toits vus de près = grands aplats
+- [x] Roue des outils (noms longs) et 3 plans avec la même icône : faits sur main.
+- [ ] Herbe à rayures ; accueil du musée caché ; boutique (socles, étiquettes) ; tapis de la mairie plat ; lumière jour/crépuscule/nuit à revérifier
+## Message du 21/12 (5 h 36) — perfectionner les animations, être critique comme un vrai joueur
+- [x] Marche et course : rebond, écrasement au pas, dandinement, penché en avant en courant, élan au départ et à l'arrêt, on se penche dans les virages, poussière en courant.
+- [x] Regard vivant : la tête suit les personnages proches (joueur ↔ habitants).
+- [x] Habitants : saluent le joueur et se saluent entre eux en se croisant ; vont parfois s'asseoir sur un banc proche de chez eux (chemin libre seulement). (banc : pas filmé, les bancs de l'île TEST sont entourés d'obstacles)
+- [x] Saisons : grelotter et souffler dans ses mains (buée) en hiver, s'éventer en été, humer l'air au printemps.
+- [x] Lit : on s'allonge en douceur, on s'endort, « Z » plus visibles (filmé chez Mochi).
+- [ ] Critique restante (à faire) : jambes peu visibles sous les robes ; pas de coudes (bras d'un bloc) ; habitants sans recherche de chemin (marchent tout droit).
+
