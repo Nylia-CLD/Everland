@@ -3940,12 +3940,8 @@ export class Game {
             // temps passé à pousser contre la porte, cumulé image par image (au plus 0,1 s par image) :
             // avant, une image lente (> 0,3 s, PC chargé) remettait le compteur à zéro et on ne pouvait plus entrer
             let now = performance.now();
-<<<<<<< HEAD
             if (this.doorId29 !== bd.id || !this.pushDoor29) (this.pushDoor29 = 1), (this.lastDoor29 = now);
             this.pushDoor29 += Math.min(100, now - (this.lastDoor29 || now));
-=======
-            if (this.doorId29 !== bd.id || now - (this.lastDoor29 || 0) > 600 || !this.pushDoor29) this.pushDoor29 = now;
->>>>>>> origin/main
             this.doorId29 = bd.id;
             this.lastDoor29 = now;
             if (this.pushDoor29 > 1250) {
