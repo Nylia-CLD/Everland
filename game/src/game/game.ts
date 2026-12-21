@@ -3793,7 +3793,7 @@ export class Game {
             this.ui.say(
               'Astuce',
               this.has('combi')
-                ? "Pour aller dans la mer, mets d'abord ta combinaison : ouvre la roue des outils et choisis 🤿."
+                ? "Pour aller dans la mer, mets d'abord ta combinaison : ouvre la roue des outils et choisis « Mettre la combinaison »."
                 : "La mer est profonde ! Pour nager et plonger, il te faut la combinaison avec son masque. Tu la trouveras dans les articles spéciaux de la boutique, puis tu l'enfiles depuis la roue des outils.",
               null,
             ));

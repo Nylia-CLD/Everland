@@ -16,6 +16,13 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (matin) — interface « île vivante », 2e partie : roue, téléphone, création du perso, choix de l'île (branche claude/project-thread-ds3top)
+- `game/src/ui/theme-ile.css` (suite) : roue des outils en disque crème à pois avec couture, outils en pastilles blanches qui « poppent », numéros en pastilles corail, outil en main entouré de vert ; téléphone corail à pois, écran crème à pois avec couture, titres de rubriques verts avec pointillés, applis en tuiles colorées à pois, Catalogue/Touches côte à côte ; fenêtre Gestes ; création du personnage (titre en ruban corail, onglets verts, cases sélectionnées en jaune à pois cerclées de corail, grand bouton jaune rayé, carte de confirmation) ; choix de l'île (fond mer à pois, ruban « Agence Brindille », cartes blanches).
+- Bug corrigé (choix de l'île) : 6 îles sont proposées mais seules 2 s'affichaient en grand, les 4 autres étaient écrasées en petits carrés de 20 px en haut (cause : grille à 2 colonnes « auto » + cartes à proportion fixe). Maintenant grille 3 × 2, les 6 îles sont visibles.
+- `game/src/ui/iconsIle.ts` (nouveau) : petits dessins pour les 8 gestes, les 6 outils du mode Paysage et les applis Paysage/Aménager (remplacent les derniers emojis).
+- `game/src/ui/ui.ts` : plus AUCUN emoji affiché : ils sont retirés de toutes les alertes, indices, dialogues et choix (fonction noEmoji), et des drapeaux de l'île. `game.ts` : l'astuce de la combinaison dit « Mettre la combinaison » au lieu d'un emoji.
+- Vérifié : tsc et build OK, captures (roue, téléphone, Paysage, gestes, création 2 onglets + confirmation, choix de l'île), bots.
+- Pas vérifié : sur son PC, sur téléphone (petit écran), à deux.
 ## 21/12 (matin) — mode aménagement perfectionné (branche claude/nuit-amenagement)
 Fichiers : `game/src/game/game.ts` (méthodes *36 + decoAction, updateDecoGhost, updateDecoRing), `game/src/core/sfx.ts` (sons lift, place, tick), `game/src/ui/ui.ts` (bouton Tourner aussi pour l'objet porté).
 1. **Aperçu de l'objet porté** : bleu (rouge si refusé), translucide mais éclairé (on lit la forme), dalles lumineuses sur chaque case occupée, glisse d'une case à l'autre, flotte un peu, part de l'endroit où l'objet était posé, quart de tour animé.
@@ -39,7 +46,7 @@ Validé par la créatrice sur maquette (/mnt/project-files/interface/v2) : ramas
 - `game/src/ui/ui.ts` : heure du téléphone = heure du jeu ; noms courts dans la roue des outils ; emoji de la combinaison remplacé par un dessin.
 - `game/src/main.ts` : charge Fraunces variable et Nunito 900. `game/src/game/game.ts` : texte de la jauge de pêche raccourci, carte marquée à refaire à chaque modification.
 - Vérifié : tsc et build OK, captures sur l'île TEST (dialogue, sac, réglages, téléphone, roue, pêche, carte, ramassage, chargement), bots (bâtiments, dialogues, pêcheur, aléatoire) : 0 erreur JS.
-- Pas vérifié : sur son PC, à deux, sur téléphone. La roue des outils et le téléphone gardent leur forme d'avant (seulement police et couleurs).
+- Pas vérifié : sur son PC, à deux, sur téléphone. (Roue, téléphone, création : faits ensuite, voir l'entrée du matin.)
 ## RÉSUMÉ DE LA NUIT DU 20 AU 21/12 (à lire en premier pour reprendre)
 État au 21/12 vers 13 h (heure de Paris) : **main = b696bb2, aucune PR ouverte**. Toutes les PR de la nuit (1 à 20) sont dans main.
 

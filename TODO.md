@@ -242,6 +242,9 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 
 - [x] (à valider) Icônes d'objets plus « dessin » : rendu en aplats + contour coloré (elle trouvait les icônes peintes encore trop réalistes).
 - [x] Bots : ramassage par-dessus le menu F, heure du téléphone différente, noms trop longs dans la roue, 3 plans avec la même icône.
+- [x] (à valider) Même style pour la roue des outils, le téléphone, les gestes, la création du personnage et le choix de l'île.
+- [x] Plus aucun emoji affiché (gestes, Paysage, alertes, dialogues, drapeaux).
+- [x] Choix de l'île : 4 îles sur 6 écrasées en petits carrés (corrigé, grille 3 × 2).
 
 ## 21/12 (midi) — critique visuelle des bots, série 3 (bots/rapports/2026-12-21-serie3/visuel/CRITIQUE_VISUELLE.md)
 - [x] On ne voit pas son personnage à l'arrivée sur l'île TEST : un toit énorme le cache. Plus généralement, bâtiments et arbres le cachent. (21/12 : la caméra monte et se rapproche quand un toit ou un feuillage est entre elle et le personnage, sans transparence ; vérifié en capture devant le musée et derrière la mairie)
