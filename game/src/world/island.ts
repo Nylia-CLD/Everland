@@ -591,8 +591,11 @@ export class Island {
     const box_ = (x, z, hw, hd) => this.solids.push({ x0: cx + x - hw, x1: cx + x + hw, z0: zc + z - hd, z1: zc + z + hd, y: 0 });
     (box_(-0.6, -1, 2.8, 1.9),
       box_(3.2, -2.3, 0.6, 0.6),
-      box_(2.7, 2.7, 0.7, 0.35),
-      box_(5, 2.7, 0.7, 0.35),
+      box_(2.35, 2.7, 0.7, 0.35),
+      box_(3.95, 2.7, 0.7, 0.35),
+      box_(-5.6, 2.5, 0.42, 1.05), // jardinières de façade (on passait au travers)
+      box_(5.6, 2.5, 0.42, 1.05),
+      box_(2.45, 5.79, 0.12, 0.12), // poteau du panneau « Embarquement »
       box_(6.05, 4, 0.45, 0.5),
       box_(4.75, -3.5, 0.65, 0.35),
       box_(5.75, -2.2, 0.55, 0.12),
@@ -610,7 +613,7 @@ export class Island {
       box_(-5.95, -4.15, 0.55, 0.25),
       box_(1.75, -4.15, 4.75, 0.25));
     const door = new THREE.Vector3(cx - 0.6, 0.24, zc + 0.8 + 0.7);
-    this.buildings.push({ id: 'aeroport', name: 'Aéroport', kind: 'aeroport', i: i, j: j, w: 1, h: 1, door: door, group: ap });
+    this.buildings.push({ id: 'aeroport', name: 'Aéroport', kind: 'aeroport', i: i, j: j, w: 1, h: 1, door: door, group: ap, inDir: { x: 0, z: -1 }, doorHalf: 0.7 } as any);
     const pl = ap.getObjectByName('plane');
     pl && this.planes.push(pl);
     const sk = ap.getObjectByName('sock');

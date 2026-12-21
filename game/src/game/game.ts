@@ -362,8 +362,9 @@ export class Game {
       const p = this.island.buildings
         .find((b) => b.kind === 'hydravion')
         .door.clone()
-        .add(new THREE.Vector3(1.4, 0, -1.2));
-      p.y = 0.15;
+        .add(new THREE.Vector3(1.6, 0, -4.2));
+      // le pilote attend sur la plage, à côté du ponton (avant : à côté de la rambarde, en l'air au-dessus de l'eau)
+      p.copy(this.island.standNear(p.x, p.z));
       const n = new NPC('pilote', 'Capitaine Plume', { species: 'duckling', outfit: ['coat', 4876976, 16777215], acc: [['cap', 4876976]] }, p, [], true);
       (this.npcs.push(n), this.scene.add(n.toy.root));
     }
@@ -1146,7 +1147,7 @@ export class Game {
         const p = new THREE.Vector3(ctr.x + fx * o_, bb.max.y + 0.5, ctr.z + fz * o_);
         dd.set(p, new THREE.Vector3(0, -1, 0));
         const hit = dd.intersectObject(obj, true)[0];
-        if (hit && hit.point.y < bb.min.y + (lie ? 0.9 : 0.62) && hit.point.y > bb.min.y + 0.15) {
+        if (hit && hit.point.y < bb.min.y + (lie ? 0.9 : /tabouret|stool/.test(k) ? 0.95 : 0.62) && hit.point.y > bb.min.y + 0.15) {
           ((off = o_), (y = hit.point.y + 0.02));
           break;
         }
@@ -1690,7 +1691,9 @@ export class Game {
         const p = b.door.clone();
         p.z += 0.4;
         const ok = this.island.canStand(p.x, p.z, p.y, false);
-        ((p.y = ok.ok ? ok.y : heightAt(p.x, p.z)),
+        // devant la porte il n'y a pas de sol (eau, falaise…) : on ressort à l'endroit sûr le plus proche
+        if (!ok.ok) p.copy(this.island.standNear(p.x, p.z));
+        ((p.y = ok.ok ? ok.y : p.y),
           this.pos.copy(p),
           (this.facing = 0),
           this.player.root.position.copy(p),
@@ -2258,7 +2261,11 @@ export class Game {
               (this.scene.remove(this.interior.group),
               freeGpu(this.interior.group),
               this.intNpc && this.scene.remove(this.intNpc.root),
+              this.intNpc2 && this.scene.remove(this.intNpc2.root),
               (this.intNpc = null),
+              (this.intNpc2 = null),
+              (this.carry = null),
+              (this.deco = false),
               (this.interior = null),
               (this.interiorBld = null),
               (this.world.visible = true),
@@ -2266,6 +2273,12 @@ export class Game {
               ((this.scene.fog as any).far = 120)),
             this.cancelPlacing(),
             this.fishing && this.reel(),
+            // on ne part pas assis·e ni en train de nager ou de passer une porte
+            this.seat && this.standUp(),
+            (this.exitHold = 0),
+            (this.pushDoor29 = 0),
+            (this.doorLock = null),
+            this.swimming && this.setSwim(false),
             this.loadWorld(t));
           let p;
           if (t) {
@@ -3905,28 +3918,37 @@ export class Game {
           const b0 = this.island.buildings.find((b) => b.id === this.doorLock);
           (!b0 || Math.hypot(b0.door.x - this.pos.x, b0.door.z - this.pos.z) > 1.3) && (this.doorLock = null);
         }
+        // sens « vers l'intérieur » de la porte : b.inDir s'il est donné (aéroport : le centre du ponton n'est pas derrière la porte)
+        const inward = (b) => (b.inDir ? b.inDir : { x: b.group.position.x - b.door.x, z: b.group.position.z - b.door.z });
         const bd = this.island.buildings.find((b) => {
-          const ix = b.group.position.x - b.door.x,
-            iz = b.group.position.z - b.door.z,
+          const ix = inward(b).x,
+            iz = inward(b).z,
             L = Math.hypot(ix, iz) || 1,
             rx = this.pos.x - b.door.x,
             rz = this.pos.z - b.door.z,
             along = (rx * ix + rz * iz) / L,
             lat = Math.abs((rx * iz - rz * ix) / L);
-          return along > -0.32 && along < 1.15 && lat < 0.49;
+          return along > -0.32 && along < 1.15 && lat < (b.doorHalf ?? 0.49); // aéroport : porte double plus large
         });
         if (bd && bd.id !== this.doorLock && this.player.anim.speed > 0.05) {
-          const ix = bd.group.position.x - bd.door.x,
-            iz = bd.group.position.z - bd.door.z,
+          const ix = inward(bd).x,
+            iz = inward(bd).z,
             L = Math.hypot(ix, iz) || 1,
             fx = Math.sin(this.facing),
             fz = Math.cos(this.facing);
           if ((fx * ix + fz * iz) / L > 0.88) {
+            // temps passé à pousser contre la porte, cumulé image par image (au plus 0,1 s par image) :
+            // avant, une image lente (> 0,3 s, PC chargé) remettait le compteur à zéro et on ne pouvait plus entrer
             let now = performance.now();
+<<<<<<< HEAD
+            if (this.doorId29 !== bd.id || !this.pushDoor29) (this.pushDoor29 = 1), (this.lastDoor29 = now);
+            this.pushDoor29 += Math.min(100, now - (this.lastDoor29 || now));
+=======
             if (this.doorId29 !== bd.id || now - (this.lastDoor29 || 0) > 600 || !this.pushDoor29) this.pushDoor29 = now;
+>>>>>>> origin/main
             this.doorId29 = bd.id;
             this.lastDoor29 = now;
-            if (now - this.pushDoor29 > 1250) {
+            if (this.pushDoor29 > 1250) {
               this.pushDoor29 = 0;
               this.doorLock = bd.id;
               this.enter(bd);
