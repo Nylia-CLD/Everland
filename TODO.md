@@ -163,6 +163,9 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Ticket, cadeau, cristal de glace, flocon, champignons, sachets de graines, pousse dorée refaits (3e lot, planche planches/Lot3-avant-apres.jpg) — attendre son avis
 - [x] Décos les plus faibles refaites : haie, haie d'angle, clôture, poubelle, coffre, pas japonais (planche planches/Decos-avant-apres.jpg) — attendre son avis
 - [x] Lampe de chevet, tabouret, portillon, sac de Poufs refaits (4e lot, planches/Lot4-apres.jpg) — à vérifier : s'asseoir sur le tabouret
+- [x] Créatures refaites : poulpe, méduse, écrevisse, anguille, axolotl, espadon, poisson-globe, poisson-lune (planches/Creatures-avant-apres.jpg) — à vérifier : nage dans l'aquarium
+- [x] Outils en main revus : déjà détaillés, gardés
+- [ ] Signalé par la critique visuelle des bots : tentes du camping (simples pyramides), neige en taches blanches « autocollant »
 - [ ] Nuit du 21/12 : revue exigeante de tous les autres modèles (bâtiments, habitants, poissons, insectes, outils en main, végétation hors arbres) et refonte de ce qui peut être mieux
 
 ## Message du 21/12 (4 h 22 et 4 h 26) — animations des personnages (tâche « Animer les personnages et la plongée »)
