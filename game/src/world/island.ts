@@ -154,10 +154,11 @@ export class Island {
   // ---------- règles de construction ----------
   /** peut-on construire ici ? footprint w×h, cases (i..i+w-1, j..j+h-1). Raison sinon. */
   canBuild(i: number, j: number, w: number, h: number, ignore?: string): string {
-    const saved: [number, number][] = []; if (ignore) { const b = this.buildings.find((x) => x.id === ignore); if (b) for (let a = 0; a < b.w; a++) for (let c = 0; c < b.h; c++) { const k = idx(b.i + a, b.j + c); saved.push([k, this.occ[k]]); this.occ[k] = 0; } }
     // jamais devant la porte d'un autre bâtiment, et sa propre porte doit rester dégagée
     const hit = (ai: number, aj: number, aw: number, ah: number, bi: number, bj: number, bw: number, bh: number) => ai < bi + bw && bi < ai + aw && aj < bj + bh && bj < aj + ah;
     for (const b of this.buildings) { if (b.id === ignore || b.kind === 'aeroport' || b.kind === 'hydravion') continue; if (hit(i, j, w, h, b.i, b.j - 2, b.w, 2)) return 'Ça bloquerait l\'entrée d\'un bâtiment.'; if (hit(i, j - 2, w, 2, b.i, b.j, b.w, b.h)) return 'La porte serait bloquée par un autre bâtiment.'; }
+    // on libère les cases du bâtiment qu'on déplace seulement ici, et on les remet toujours ensuite (avant, un « return » plus haut les laissait libres : bâtiment traversable)
+    const saved: [number, number][] = []; if (ignore) { const b = this.buildings.find((x) => x.id === ignore); if (b) for (let a = 0; a < b.w; a++) for (let c = 0; c < b.h; c++) { const k = idx(b.i + a, b.j + c); saved.push([k, this.occ[k]]); this.occ[k] = 0; } }
     try { return this.canBuild0(i, j, w, h); } finally { for (const [k, v] of saved) this.occ[k] = v; }
   }
   canBuild0(i: number, j: number, w: number, h: number): string {
@@ -511,7 +512,9 @@ export class Island {
     }
     this.align27?.();
   }
-  removeBuilding(id: string) { const n = this.buildings.findIndex((b) => b.id === id); if (n < 0) return; const b = this.buildings[n]; const ex = (b as any).extra as THREE.Object3D | undefined; if (ex) this.scene.remove(ex); this.solids = this.solids.filter((r: any) => r.tag !== id); this.scene.remove(b.group); this.block(b.i, b.j, b.w, b.h, 0); this.buildings.splice(n, 1); }
+  removeBuilding(id: string) { const n = this.buildings.findIndex((b) => b.id === id); if (n < 0) return; const b = this.buildings[n]; const ex = (b as any).extra as THREE.Object3D | undefined; if (ex) this.scene.remove(ex); this.solids = this.solids.filter((r: any) => r.tag !== id); this.scene.remove(b.group); this.block(b.i, b.j, b.w, b.h, 0); this.buildings.splice(n, 1);
+    if (b.kind === 'camping' && this.campArea) { this.scene.remove(this.campArea); this.campArea = undefined; }   // la clôture et l'arche partent avec le camping
+    this.flags = this.flags.filter((f) => f && !(b.group as any).getObjectById?.(f.id)); }
 
   // ---------- construction de l'île ----------
   build(theme: Theme | null) {
