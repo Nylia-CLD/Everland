@@ -24,17 +24,18 @@ import './actors/animPersos'; // animations des personnages : nage, plongée, di
 const app = document.getElementById('app')!;
 import f1 from '@fontsource/fredoka/files/fredoka-latin-600-normal.woff2?inline';
 import f2 from '@fontsource/fredoka/files/fredoka-latin-500-normal.woff2?inline';
-import fr6 from '@fontsource/fraunces/files/fraunces-latin-600-normal.woff2?inline';
-import fr7 from '@fontsource/fraunces/files/fraunces-latin-700-normal.woff2?inline';
 import b1 from '@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2?inline';
 import b2 from '@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2?inline';
 import { makeGrain } from './ui/backdrop';
 import { Loader } from './ui/loading';
 import n1 from '@fontsource/nunito/files/nunito-latin-700-normal.woff2?inline';
 import n2 from '@fontsource/nunito/files/nunito-latin-800-normal.woff2?inline';
+import n3 from '@fontsource/nunito/files/nunito-latin-900-normal.woff2?inline';
+// Fraunces « variable » : axes SOFT (arrondi) et WONK (plus vivant) utilisés par la refonte de l'interface (21/12)
+import frv from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?inline';
 // polices chargées depuis le code (pas de réseau) : même rendu partout
 const toBuf = (d: string) => { const b = atob(d.slice(d.indexOf(',') + 1)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
-for (const [fam, data, w] of [['Fraunces', fr6, '600'], ['Fraunces', fr7, '700'], ['Baloo 2', b1, '800'], ['Baloo 2', b2, '700'], ['Fredoka', f1, '600'], ['Fredoka', f2, '500'], ['Nunito', n1, '700'], ['Nunito', n2, '800']] as [string, string, string][]) { try { const ff = new FontFace(fam, toBuf(data), { weight: w }); ff.load().then((x) => (document as any).fonts.add(x)).catch(() => {}); } catch { /* */ } }
+for (const [fam, data, w] of [['Fraunces', frv, '100 900'], ['Nunito', n3, '900'], ['Baloo 2', b1, '800'], ['Baloo 2', b2, '700'], ['Fredoka', f1, '600'], ['Fredoka', f2, '500'], ['Nunito', n1, '700'], ['Nunito', n2, '800']] as [string, string, string][]) { try { const ff = new FontFace(fam, toBuf(data), { weight: w }); ff.load().then((x) => (document as any).fonts.add(x)).catch(() => {}); } catch { /* */ } }
 const loader = new Loader(); makeGrain(); loader.set(0.05, 'Chargement des polices…');
 const canvas = document.createElement('canvas'); canvas.className = 'game'; app.append(canvas);
 

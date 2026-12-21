@@ -61,6 +61,16 @@ Testé (Playwright, île TEST) : prendre/tourner/poser un banc, refus sur la sta
 - Amélioration générale.
 - Idée « île vivante multijoueur » mise de côté (`/mnt/project-files/conception/`).
 - Revue du code : il reste le réseau via window.claude pour la version en ligne, et la réapplication de toutes les modifications à chaque changement reçu.
+## 21/12 (nuit) — refonte de l'interface « île vivante » (branche claude/project-thread-ds3top)
+Validé par la créatrice sur maquette (/mnt/project-files/interface/v2) : ramassage, carte, dialogues, style général. Refusé : l'ancien écran de chargement en carte.
+- `game/src/ui/theme-ile.css` (nouveau, chargé après style.css) : fonds crème à petits pois, couture en pointillés, titres de fenêtre et noms en rubans, boutons ronds, police Fraunces variable (axes SOFT/WONK) + Nunito. Dialogue façon maquette (bulle, feuille, ruban coloré par personnage). Ramassage sans fond, icônes 42 px, remonte au-dessus du menu F et s'efface quand une fenêtre est ouverte. Jauge de pêche refaite (vagues animées, zone à pois), sans emoji.
+- `game/src/ui/minimap.ts` (nouveau) : petite carte ronde en bas à gauche, avec l'heure, quand on ne bouge plus. L'île est photographiée vue du dessus avec le vrai rendu (caméra orthographique, sans joueurs ni brouillard), une seule fois puis après un changement (au plus toutes les 15 s, et toutes les 2 min). Image adoucie pour que les zones très boisées restent lisibles. Rayon affiché : 22 m.
+- `game/src/ui/thumbs.ts` : icônes « dessin » pour tous les objets (matériaux en aplats doux le temps du rendu, puis contour coloré et petit reflet peint). Les vrais matériaux sont remis juste après. Icônes de plans différentes (maison, mairie, musée, boutique, parcelle, camping, pont, rampe).
+- `game/src/ui/loading.ts` : nouvel écran de chargement en scène illustrée (ciel, nuages, mer animée, petite île avec maison qui fume et palmier, mouette qui donne l'astuce). La progression par étapes de la PR 8 est gardée.
+- `game/src/ui/ui.ts` : heure du téléphone = heure du jeu ; noms courts dans la roue des outils ; emoji de la combinaison remplacé par un dessin.
+- `game/src/main.ts` : charge Fraunces variable et Nunito 900. `game/src/game/game.ts` : texte de la jauge de pêche raccourci, carte marquée à refaire à chaque modification.
+- Vérifié : tsc et build OK, captures sur l'île TEST (dialogue, sac, réglages, téléphone, roue, pêche, carte, ramassage, chargement), bots (bâtiments, dialogues, pêcheur, aléatoire) : 0 erreur JS.
+- Pas vérifié : sur son PC, à deux, sur téléphone. La roue des outils et le téléphone gardent leur forme d'avant (seulement police et couleurs).
 
 ## 21/12 (nuit) — aperçu de construction plus beau, rotation téléphone, ponts et échelles (branche claude/nuit-construction)
 Fichiers : `game/src/game/game.ts` (méthodes *35), `game/src/ui/ui.ts` + `style.css` (bouton Tourner), `animations/anim_outils.js`.
