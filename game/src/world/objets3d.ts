@@ -146,6 +146,70 @@ function lump(r, detail, amp, freq, seed) { // caillou bosselé
 }
 
 // CITRON : ovale à bouts pointus, peau grenue, petite feuille
+// ---------- Fleurs rares (21/12) : vraie rose, vraie tulipe, vrai lys (avant : la même marguerite pour les trois) ----------
+// Pétale : surface le long de +y (0 → len), creusée en x (cup), tête recourbée vers +z (curl). Dégradé base → pointe.
+function petalGeo(len, wid, cup, curl, c0, c1, shape) {
+  var NX = 6, NY = 10, pos = [], colr = [], idx = [], a = col(c0), b = col(c1);
+  for (var j = 0; j <= NY; j++) {
+    var t = j / NY, w;
+    if (shape === 'pointe') w = Math.sin(Math.PI * Math.pow(t, 0.6)) * (1 - 0.6 * t * t);
+    else if (shape === 'lance') w = Math.sin(Math.PI * Math.pow(t, 0.75));
+    else w = Math.pow(Math.sin(Math.PI * Math.min(1, Math.pow(t, 0.5) * 0.92)), 0.6); // rond (rose, tulipe)
+    w *= wid * 0.5;
+    var bend = curl * t * t, y = len * t * Math.cos(bend * 0.5), z0 = len * t * Math.sin(bend * 0.5);
+    for (var i = 0; i <= NX; i++) {
+      var u = i / NX * 2 - 1, x = u * w;
+      pos.push(x, y, z0 - cup * (1 - u * u) * w * 0.9 + cup * w * 0.45);
+      var c = a.clone().lerp(b, Math.pow(t, 0.8)).multiplyScalar(0.9 + 0.1 * (1 - Math.abs(u)));
+      colr.push(c.r, c.g, c.b);
+    }
+  }
+  for (j = 0; j < NY; j++) for (i = 0; i < NX; i++) { var q = j * (NX + 1) + i; idx.push(q, q + 1, q + NX + 1, q + 1, q + NX + 2, q + NX + 1); }
+  var g = new T.BufGeo(); g.setAttribute('position', new T.BufAttr(new Float32Array(pos), 3)); g.setAttribute('color', new T.BufAttr(new Float32Array(colr), 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function petal(grp, geo, yaw, tilt, y, r0, m) {
+  var p = mesh(geo, m || vmat(0.5, { side: 2 }), Math.sin(yaw) * r0, y, Math.cos(yaw) * r0);
+  p.rotation.order = 'YXZ'; p.rotation.set(tilt, yaw, 0); grp.add(p); return p;
+}
+function flowerTrio(head, leafCol) {
+  var g = new T.Group(), H = [[0, 0.3, 0.0, 0], [-0.07, 0.22, -0.03, 1.9], [0.07, 0.2, 0.035, 4.1]];
+  H.forEach(function (h, k) {
+    stem(g, [[h[0] * 0.3, 0, h[2] * 0.3], [h[0] * 0.7, h[1] * 0.5, h[2] * 0.7], [h[0], h[1], h[2]]], 0.0045, leafCol, 0.7);
+    var hd = head(k); hd.scale.setScalar(1.3); hd.position.set(h[0], h[1], h[2]); hd.rotation.y = h[3]; g.add(hd);
+    var lg = petalGeo(0.09, 0.022, 0.35, 0.9, new THREE.Color(leafCol).multiplyScalar(0.8).getHex(), leafCol, 'lance');
+    petal(g, lg, h[3] + 0.6, 0.75, h[1] * 0.25, 0.004).position.x += h[0] * 0.4;
+  });
+  return g;
+}
+function roseHead(hex) {
+  var g = new T.Group(), base = new THREE.Color(hex).multiplyScalar(0.55).getHex(), tip = new THREE.Color(hex).lerp(new THREE.Color(0xffffff), 0.2).getHex();
+  var rings = [[4, 0.024, 0.03, 1.4, 0.05, 0.0, 0.003], [5, 0.032, 0.038, 1.1, 0.3, 0.2, 0.005], [5, 0.038, 0.044, 0.8, 0.6, 0.5, 0.007], [6, 0.042, 0.048, 0.5, 1.0, 0.9, 0.009]];
+  rings.forEach(function (r, ri) {
+    var geo = petalGeo(r[1], r[2], r[3], -r[5], base, tip, 'rond');
+    for (var i = 0; i < r[0]; i++) petal(g, geo, i / r[0] * Math.PI * 2 + ri * 0.6, r[4], 0.0, r[6]);
+  });
+  sphere(g, 0.014, new THREE.Color(hex).multiplyScalar(0.7).getHex(), 0.5, 0, 0.016, 0, 1, 1.2, 1);
+  var sep = petalGeo(0.025, 0.008, 0.2, 0.8, 0x3d7a34, 0x5a9a48, 'pointe'); for (var i = 0; i < 5; i++) petal(g, sep, i / 5 * Math.PI * 2 + 0.3, 2.1, 0.004, 0.004);
+  return g;
+}
+function tulipHead(hex) {
+  var g = new T.Group(), base = new THREE.Color(hex).multiplyScalar(0.6).getHex(), tip = new THREE.Color(hex).lerp(new THREE.Color(0x8a5a9a), 0.25).getHex();
+  var geo = petalGeo(0.058, 0.04, 1.1, -0.35, base, tip, 'rond');
+  for (var i = 0; i < 6; i++) petal(g, geo, i / 6 * Math.PI * 2 + (i % 2) * 0.0, i % 2 ? 0.2 : 0.12, 0, i % 2 ? 0.012 : 0.008, mat(0xffffff, 0.25, { vertexColors: true, side: 2, metalness: 0.05 }));
+  return g;
+}
+function lilyHead(hex) {
+  var g = new T.Group(), base = new THREE.Color(hex).lerp(new THREE.Color(0xb8d070), 0.3).getHex(), tip = new THREE.Color(hex).getHex();
+  var geo = petalGeo(0.07, 0.036, 0.6, 1.6, base, tip, 'pointe');
+  for (var i = 0; i < 6; i++) petal(g, geo, i / 6 * Math.PI * 2 + (i % 2) * 0.5, 0.42, 0, 0.004);
+  for (i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2 + 0.25, e = [Math.sin(a) * 0.018, 0.042, Math.cos(a) * 0.018]; stem(g, [[0, 0.004, 0], [e[0] * 0.5, 0.03, e[2] * 0.5], e], 0.0012, 0xd8e8a0, 0.6); sphere(g, 0.0045, 0xc0602a, 0.7, e[0], e[1], e[2], 1, 0.6, 1.6, 8); }
+  stem(g, [[0, 0.004, 0], [0, 0.03, 0.002], [0, 0.056, 0.004]], 0.0016, 0xc8e090, 0.6); sphere(g, 0.004, 0x8aa050, 0.6, 0, 0.057, 0.004, 1, 1, 1, 8);
+  return g;
+}
+B.rose_bleue = function () { return flowerTrio(function () { var h = roseHead(0x4a7af0); h.rotation.x = 0.15; return h; }, 0x4f8c3a); };
+B.tulipe_noire = function () { return flowerTrio(function () { return tulipHead(0x2a1a38); }, 0x5a9a4a); };
+B.lys_dore = function () { return flowerTrio(function () { var h = lilyHead(0xf2c230); h.rotation.x = 0.35; return h; }, 0x4f8c3a); };
+
 B.citron = function () {
   var g = new T.Group();
   var geo = lathe([[0, -0.085], [0.012, -0.078], [0.03, -0.065], [0.052, -0.035], [0.062, 0], [0.052, 0.035], [0.03, 0.065], [0.012, 0.078], [0, 0.088]], 36);

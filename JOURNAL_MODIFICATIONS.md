@@ -342,3 +342,7 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - Bernard-l'ermite (game/src/world/bugs.ts, forme 'hermit') : le cône + anneaux est remplacé par une coquille en spirale (tube qui s'enroule en s'affinant, bandes de couleur, ouverture sombre avec lèvre claire, tournée vers l'avant pour que le crabe en sorte).
 - Revue des autres insectes (planche des 28 principaux) : corrects, gardés.
 - Contrôles : build, tsc, tests/scen.mjs OK. Non testé en jouant : capture réelle du Citron et don au musée.
+
+## 21/12 après-midi — fleurs rares
+- game/src/world/objets3d.ts : nouveaux B.rose_bleue, B.tulipe_noire, B.lys_dore (bouquet de 3 tiges comme avant). Pétales en vraie surface courbée (petalGeo : creux, pointe recourbée, dégradé de la base à la pointe). Rose : 4 couronnes de pétales serrés + sépales ; tulipe : coupe fermée de 6 pétales satinés ; lys : 6 pétales pointus recourbés, étamines orange et pistil.
+- Planche : planches/Fleurs-rares-avant-apres.jpg. Contrôles : build, tsc, tests/scen.mjs OK. Non vu en jouant : la fleur posée au sol et dans la main.
