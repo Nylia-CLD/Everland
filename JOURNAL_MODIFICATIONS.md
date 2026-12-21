@@ -96,6 +96,14 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
 - Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
+## 21/12 — 3e lot de modèles (objets encore simples)
+- Dans `game/src/world/objets3d.ts` : ticket (billet imprimé avec talon pointillé), cadeau (papier à pois, ruban, nœud), cristal de glace (prismes hexagonaux),
+  flocon géant (6 branches ramifiées), amanite rouge à points blancs, cèpe, champignons lumineux (bouquet bleu qui brille),
+  pousse dorée (jeune arbre à feuilles d'or ; c'était un cube bleu), et TOUS les sachets de graines (`seedPacket` : sachet en papier gonflé,
+  rabat, illustration dessinée selon le type : fleur de la bonne couleur, légume, arbre, tournesol).
+- `objetMesh(id, def)` reçoit maintenant la fiche de l'objet (couleur, type de plante) ; `bake()` garde les UV des pièces texturées et accepte les géométries mélangées.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche `planches/Lot3-avant-apres.jpg`. Pas vérifié en jouant.
+
 ## 21/12 — objets du sac refaits en vraie 3D (2e lot de modèles)
 - Problèmes vus (planche `planches/Objets-sac-avant-apres.jpg`, en haut) : pop-corn, biscuit et brochette grillée n'avaient **pas de modèle** (cube bleu) ;
   citron et banane s'affichaient comme une **boule rouge** ; fer et or étaient **la même pierre grise** que la pierre ; coquillage, nacre et Saint-Jacques
@@ -212,3 +220,4 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - Après chaque fusion : tsc sans erreur, build, démarrage des 2 HTML sans erreur JS, 5 × Action sans erreur, mêmes bâtiments sur l'île TEST, les 345 objets ont un modèle 3D.
 - PR 1 et 3 fermées (déjà incluses par le report du 21/12).
 - PR 15 (jeu à deux sur deux PC, code de 5 lettres, dépendance peerjs) fusionnée : HTML reconstruits, build OK, test bots/duo/duo.mjs avec serveur de mise en relation local : île, présence, coffre, musée, objet posé, reconnexion après rechargement = OK.
+- PR 16 (modèles, 3e lot) fusionnée : HTML reconstruits, contrôles OK.
