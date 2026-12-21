@@ -12,7 +12,7 @@
  *   --paralleles K   parties en même temps (≈ nombre de cœurs du processeur)     [3]
  *   --profils a,b    profils à lancer (voir PROFILS plus bas)                     [tous]
  *   --ile test|neuve|mix  île TEST décorée, île neuve créée de zéro, ou mélange  [mix]
- *   --html chemin    HTML du jeu (par défaut les 2 HTML à la racine du dépôt)
+ *   --dossier-html d dossier des 2 HTML (par défaut la racine du dépôt) ; ou --html-test f / --html-neuve f
  *   --graine N       graine de départ (même graine = mêmes choix des bots)        [1]
  *   --captures 0|1   prendre des captures d'écran des bugs                        [1]
  *   --sortie dossier dossier du rapport                                           [rapports/<date>]
@@ -42,8 +42,9 @@ const captures = opt('captures', '1') !== '0';
 const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
 const sortie = path.resolve(ICI, opt('sortie', path.join('rapports', stamp)));
 const HTML = {
-  test: path.resolve(RACINE, opt('html-test', opt('html', 'Petite Ile a Deux - TEST.html'))),
-  neuve: path.resolve(RACINE, opt('html-neuve', opt('html', 'Petite Ile a Deux - jeu.html'))),
+  // --dossier-html : dossier qui contient les 2 HTML (ex. une version construite ailleurs) ; sinon --html-test / --html-neuve un par un
+  test: path.resolve(RACINE, opt('html-test', path.join(opt('dossier-html', '.'), 'Petite Ile a Deux - TEST.html'))),
+  neuve: path.resolve(RACINE, opt('html-neuve', path.join(opt('dossier-html', '.'), 'Petite Ile a Deux - jeu.html'))),
 };
 for (const f of Object.values(HTML)) if (!fs.existsSync(f)) { console.error('HTML introuvable : ' + f); process.exit(1); }
 fs.mkdirSync(path.join(sortie, 'parties'), { recursive: true });

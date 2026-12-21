@@ -103,7 +103,30 @@
     if (g.fishing.state !== 'bite') { stat('attentes de touche trop longues (45 s)'); find('peche', 'idee', 'Le poisson ne mord pas en 45 s : attente très longue pour un joueur', {}, B.P()); await B.act(); return false; }
     statList('attente avant touche (s)', now() - tc); state = 'bite';
     await sleep(reaction); const before = snap();
-    await B.act(); await sleep(1.2); if (g.ui.dialogOpen) await B.talkThrough();
+    await B.act(); await sleep(0.15);
+    // mini-jeu à jauge (si présent) : on garde l'hameçon dans la zone verte en tenant Espace
+    if (g.fishing?.state === 'fight' && g.fishing.fg) {
+      stat('combats à la jauge'); const tf = now(); const fg = g.fishing.fg; const diff = fg.d ?? 0;
+      const skill = B.skill ??= 0.3 + rnd() * 0.7;   // 1 = joueur très habile, 0.3 = débutant
+      const pas = 0.05 + (1 - skill) * 0.2, avance = 0.15 + skill * 0.35;
+      let dans = 0, total = 0;
+      while (g.fishing && g.fishing.state === 'fight' && now() - tf < 60) {
+        const f = g.fishing.fg; if (!f) break;
+        const prevu = f.hook + f.hv * avance + (rnd() - 0.5) * (1 - skill) * 0.25;
+        if (prevu < f.zone) g.keys.add(' '); else g.keys.delete(' ');
+        total++; if (Math.abs(f.hook - f.zone) <= f.w / 2) dans++;
+        await sleep(pas);
+      }
+      g.keys.delete(' ');
+      const dur = now() - tf; statList('durée du combat à la jauge (s)', dur); statList('temps passé dans la zone verte (%)', (100 * dans) / Math.max(1, total));
+      (B.log.stats['combats (difficulté, habileté, réussi)'] ??= []).push([Math.round(diff * 100) / 100, Math.round(skill * 100) / 100, null]);
+      if (dur >= 60) find('peche', 'bug', 'Combat à la jauge qui ne se termine jamais (plus d\'une minute)', { difficulte: diff });
+      await sleep(1.5);
+      const ok = Object.keys(gained(before)).length > 0; B.log.stats['combats (difficulté, habileté, réussi)'].at(-1)[2] = ok;
+      if (ok) { stat('poissons attrapés'); for (const id of Object.keys(gained(before))) stat('poisson : ' + B.itemName(id)); statList('durée du combat gagné (s)', dur); T('pêcher un poisson', t0); return true; }
+      stat('poissons échappés pendant la jauge'); return false;
+    }
+    await sleep(1.0); if (g.ui.dialogOpen) await B.talkThrough();
     const got = gained(before);
     statList('temps de réaction du bot (s)', reaction);
     if (Object.keys(got).length) { stat('poissons attrapés'); for (const id of Object.keys(got)) stat('poisson : ' + B.itemName(id)); T('pêcher un poisson', t0); return true; }

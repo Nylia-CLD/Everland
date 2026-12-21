@@ -72,6 +72,11 @@ export function regardJoueur(A) {
     const ok = Lst['temps de réaction du bot (s)'] ?? [], ko = Lst['réactions ratées (s)'] ?? [];
     if (ko.length >= 3) add('cosy', 'Le temps pour ferrer le poisson', `réussi jusqu'à ${f1(Math.max(...ok.filter((x) => !ko.includes(x)), 0))} s ; raté dès ${f1(Math.min(...ko))} s (un humain réagit en 0,3 à 0,8 s, plus sur téléphone)`, 'Si la fenêtre est plus courte que 0,8 s, beaucoup de joueurs rateront sans comprendre pourquoi.');
   }
+  const comb = (A.listes['combats (difficulté, habileté, réussi)'] ?? []).filter((c) => Array.isArray(c));
+  if (comb.length >= 3) {
+    const deb = comb.filter((c) => c[1] < 0.6), hab = comb.filter((c) => c[1] >= 0.6); const taux = (a) => (a.length ? Math.round((100 * a.filter((c) => c[2]).length) / a.length) : null);
+    add('cosy', 'Le mini-jeu de pêche à jauge', `${comb.length} combats ; réussite des bots débutants ${taux(deb) ?? '—'} %, des bots habiles ${taux(hab) ?? '—'} % ; durée médiane ${f1(med(Lst['durée du combat à la jauge (s)']))} s ; temps dans la zone verte ${f1(med(Lst['temps passé dans la zone verte (%)']))} %`, (taux(deb) ?? 100) < 50 ? 'Trop dur pour un débutant : élargir la zone verte des poissons communs, ou faire baisser la jauge moins vite.' : (med(Lst['durée du combat à la jauge (s)']) ?? 0) > 12 ? 'Combats longs : sur un poisson commun, viser 4 à 8 s pour ne pas lasser.' : 'Difficulté raisonnable.');
+  }
   const envoles = S['insectes envolés'] ?? 0, ins = S['insectes attrapés'] ?? 0, filets = S['coups de filet ratés'] ?? 0;
   if (envoles + ins + filets >= 4) {
     if ((envoles + filets) / (envoles + ins + filets) > 0.5) add('cosy', 'Les insectes sont frustrants à attraper', `${ins} attrapés, ${envoles} envolés, ${filets} coups de filet ratés`, 'Un joueur s\'approche en marchant : n\'effrayer l\'insecte que si l\'on court ; zone de filet un peu plus grande.');

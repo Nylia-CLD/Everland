@@ -81,6 +81,25 @@
     return oSay(name, text, toy, mood, choices);
   };
 
+  // ---------- notifications de ramassage (en bas à droite, x1 → x2) ----------
+  if (window.__ilePickup) {
+    const oPick = window.__ilePickup;
+    window.__ilePickup = (id, n) => {
+      const r = oPick(id, n); stat('ramassages notifiés');
+      const t0 = now(); const toastAvant = B.lastToastT ?? 0;
+      setTimeout(() => {
+        const box = document.querySelector('.pickups'); if (!box) { if (now() - B.t0 > 8) find('notification', 'bug', 'Ramassage sans notification en bas à droite', { objet: id }, null); return; }
+        const rowsTxt = [...box.querySelectorAll('.pk')].filter((e) => !e.classList.contains('out')).map((e) => e.querySelector('.pk-nm')?.textContent ?? '');
+        const nom = id === '__poufs' ? 'Poufs' : itemName(id);
+        if (rowsTxt.filter((t) => t === nom).length > 1) find('notification', 'bug', `Deux lignes pour « ${nom} » au lieu d'un compteur x2`, {}, null);
+        const rc = box.getBoundingClientRect(); if (rc.width && (rc.left < innerWidth * 0.45 || rc.top < innerHeight * 0.35)) find('notification', 'gene', 'Les notifications de ramassage ne sont pas en bas à droite', { rect: [Math.round(rc.left), Math.round(rc.top)] }, null);
+        const bg = getComputedStyle(box).backgroundColor; if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) find('notification', 'gene', 'Les notifications de ramassage ont un fond (elle veut sans fond)', { fond: bg }, null);
+        if ((B.lastToastT ?? 0) > toastAvant && (B.lastToastT ?? 0) - t0 < 0.4 && new RegExp(nom.slice(0, 5), 'i').test(B.lastToast ?? '')) find('notification', /attrap/i.test(B.lastToast ?? '') ? 'idee' : 'gene', `Une grande alerte s'affiche en plus de la notification pour « ${nom} »`, { alerte: B.lastToast }, null);
+      }, 120);
+      return r;
+    };
+  }
+
   // ---------- entrées « comme un joueur » ----------
   /** pousse le joystick dans une direction du MONDE (le jeu tourne selon la caméra, on compense) */
   B.stick = (wx, wz, run = false) => {
@@ -168,6 +187,7 @@
     if (Math.abs(y - g.pos.y) > 0.5) return 'marche trop haute (' + r1(y - g.pos.y) + ' m)';
     if (pente > 0.42) return 'pente trop raide sans falaise visible';
     for (const n of g.npcs) if (n.toy.root.visible && dist2(n.toy.root.position, { x, z }) < 0.8) return 'personnage';
+    if (window.__ileBlk?.(x, z)) return 'décor solide (mur, muret, étal, clôture…)';
     if (I.canStand(x, z, g.pos.y, suitOn()).ok) return 'rien (le jeu dit que la place est libre : objet posé, clôture ou carte de collisions ?)';
     return 'rien de visible';
   };
@@ -291,14 +311,14 @@
     if (g.ui.dialogOpen) { dlgT += dt; if (dlgT > 60) { find('dialogue', 'bloquant', 'Dialogue resté ouvert plus d\'une minute'); dlgT = 0; } } else dlgT = 0;
     // fruits / objets qui tombent : chute animée ou téléportation ?
     for (const d of g.island?.drops ?? []) {
-      if (!watchedDrops.has(d)) watchedDrops.set(d, { first: d.mesh.position.clone(), from: d.from?.clone?.(), to: d.to?.clone?.(), ys: [d.mesh.position.y], t0: t, id: d.id, done: false });
+      if (!watchedDrops.has(d)) watchedDrops.set(d, { first: d.mesh.position.clone(), last: d.mesh.position.clone(), chemin: 0, from: d.from?.clone?.(), to: d.to?.clone?.(), ys: [d.mesh.position.y], t0: t, id: d.id, done: false });
       const w = watchedDrops.get(d); if (w.done) continue;
-      w.ys.push(d.mesh.position.y);
+      w.ys.push(d.mesh.position.y); w.chemin += d.mesh.position.distanceTo(w.last); w.last.copy(d.mesh.position);
       if (d.t >= 1 || t - w.t0 > 3) {
         w.done = true; stat('objets tombés observés');
         const ground = hAt(d.mesh.position.x, d.mesh.position.z);
         const top = Math.max(...w.ys), startH = w.first.y - hAt(w.first.x, w.first.z);
-        if (w.ys.length < 4 || top - ground < 0.4) find('chute', 'gene', `« ${itemName(d.id)} » apparaît par terre sans animation de chute`, { hauteurDepart: r1(startH), images: w.ys.length }, { x: r1(d.mesh.position.x), y: r1(ground), z: r1(d.mesh.position.z), lieu });
+        if (w.chemin < 0.15 || w.ys.length < 3) find('chute', 'gene', `« ${itemName(d.id)} » apparaît par terre sans aucune animation (téléporté)`, { hauteurDepart: r1(startH), images: w.ys.length, chemin: r1(w.chemin) }, { x: r1(d.mesh.position.x), y: r1(ground), z: r1(d.mesh.position.z), lieu });
         else if (w.from && w.to && dist2(w.from, w.to) > 0.3 && w.from.y - ground > 1.2) stat('chutes animées depuis un arbre');
         const gap = d.mesh.position.y - ground;
         if (gap > 0.45) find('flottant', 'bug', `« ${itemName(d.id)} » reste en l'air après sa chute (${r1(gap)} m)`, {}, { x: r1(d.mesh.position.x), y: r1(d.mesh.position.y), z: r1(d.mesh.position.z), lieu });
