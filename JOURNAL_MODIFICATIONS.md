@@ -96,6 +96,13 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
 - Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
+## 21/12 — 4e lot de modèles
+- `objets3d.ts` : lampe de chevet (pied balustre en céramique vert d'eau, col en laiton, abat-jour plissé qui luit), tabouret (assise ronde, 3 pieds écartés, barreau),
+  portillon (poteaux à chapeau, barreaux arrondis, écharpe, gonds et loquet), sac de Poufs (toile de jute, étoile à 16 branches brodée devant, corde, pièces qui débordent).
+  Branchés dans `deco.ts` (f_lamp_table, f_chair_stool_wood, o_portillon) via `decoMesh`, et dans `itemMesh` pour sac_poufs. Ancien modèle en secours.
+- Correctif : dans le coffre, une pièce de la serrure faisait pivoter tout le coffre (`g.add(...).rotation` tourne le groupe, pas la pièce) ; même piège évité dans le portillon.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche `planches/Lot4-apres.jpg`. Pas vérifié en jouant (s'asseoir sur le nouveau tabouret à tester).
+
 ## 21/12 — 3e lot de modèles (objets encore simples)
 - Dans `game/src/world/objets3d.ts` : ticket (billet imprimé avec talon pointillé), cadeau (papier à pois, ruban, nœud), cristal de glace (prismes hexagonaux),
   flocon géant (6 branches ramifiées), amanite rouge à points blancs, cèpe, champignons lumineux (bouquet bleu qui brille),
@@ -227,3 +234,4 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - PR 15 (jeu à deux sur deux PC, code de 5 lettres, dépendance peerjs) fusionnée : HTML reconstruits, build OK, test bots/duo/duo.mjs avec serveur de mise en relation local : île, présence, coffre, musée, objet posé, reconnexion après rechargement = OK.
 - PR 16 (modèles, 3e lot) fusionnée : HTML reconstruits, contrôles OK.
 - PR 17 (décos refaites : haie, clôture, poubelle, coffre, pas japonais) fusionnée : HTML reconstruits, contrôles OK.
+- PR 18 (4e lot de modèles : lampe de chevet, tabouret, portillon, sac de Poufs) fusionnée : HTML reconstruits, contrôles OK.
