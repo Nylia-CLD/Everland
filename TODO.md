@@ -80,3 +80,18 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Vérifier toutes les espèces d’insectes, les cartels et l’exactitude des fossiles, nouvelles sculptures et peintures. Améliorer les interactions du mobilier, la brouette, les tables et les variantes de pont et rampe.
 - [ ] Contrôler les fenêtres de la mairie selon la distance et les clôtures après agrandissement du camping. Développer davantage les choix de drapeaux et la décoration libre du chalet.
 - [ ] Affiner l’emploi du temps des marchands, la nouveauté du stock selon la collection, les visiteurs sur plusieurs jours et les îles rares. Mesurer les performances sur GPU et valider sur plusieurs résolutions.
+
+## Message du 21/12 (4 h 24) — corrections de base
+### Collisions
+- [ ] On rentre dans les murs (bâtiments, murs intérieurs) : le corps du personnage ne doit jamais entrer dans un mur.
+- [ ] On passe à travers les objets (objets posés, meubles, déco) : tout objet solide doit bloquer.
+### Gravité et objets flottants
+- [ ] Fruits des arbres : ils doivent tomber avec une vraie animation de chute (pas de téléportation).
+- [ ] Plus aucun élément qui flotte : tout objet posé, tombé ou décoratif doit toucher le sol.
+### Notifications
+- [ ] Ramassage : plus de grosse alerte en haut au milieu (« Bois ! »). À la place, en bas à droite : petite ligne sans fond, icône de l'objet, « x1 », nom (ex. Bois, Bois de chêne).
+- [ ] Si on ramasse le même objet juste après, la même ligne passe de x1 à x2 (pas de nouvelle ligne). Pareil pour tous les objets.
+- [ ] Les autres alertes ne doivent plus « faire IA » : messages courts et discrets.
+### Plus tard
+- [ ] Améliorer énormément le jeu dans son ensemble.
+- [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
