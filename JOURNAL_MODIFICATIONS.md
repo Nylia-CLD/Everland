@@ -20,6 +20,55 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
   coque rose à côtes, Saint-Jacques à oreilles, huître nacrée avec perle, motte d'argile tranchée, truffe et sa tranche, pelote de laine, pousse de bambou à gaines.
 - Branchement : 1re ligne de `itemMesh()` (props.ts) → `objetMesh(id)` ; si l'id n'est pas géré, ancien modèle.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après. Pas vérifié en jouant à la main.
+## 21/12 (5 h 45) — corrections de la revue du code (branche claude/project-thread-jpuch8)
+Liste des problèmes : `/mnt/project-files/revue/revue-code-21-12.md` (projet). Fichiers touchés : game/src/game/game.ts, game/src/world/island.ts, game/src/world/interior.ts, game/src/core/net.ts, game/src/main.ts.
+- `Game.bagRoom(ids)` : vérifie la place dans le sac avant de donner (mayorTalk, questMusee, questBoutique, parcelles, filet, pêche). `give` ne dépasse plus 30 par pile.
+- `Island.canBuild` : les cases du bâtiment ignoré ne sont libérées qu'autour de canBuild0 (try/finally) ; `removeBuilding` retire campArea et nettoie `flags`.
+- `Net` : cache `known` (JSON de la dernière valeur appliquée) → onEdit seulement si la valeur change ; `save` envoie toujours la dernière sauvegarde (minuterie).
+- `Game.mergeShared` : fusion de l'état partagé reçu (musée, upgrades, animals, names, love, quêtes) ; si la fusion diffère, on renvoie.
+- `Island.setObj` : rien n'est recréé si l'objet n'a pas changé (et reste visible).
+- Perf : `updateDecoGhost` déplace l'aperçu tant que le modèle est le même ; `updateLamps` garde 8 PointLight visibles (les plus proches) ; `drop` et `nearest` utilisent des index.
+- Grille : rayons de collision arbre/rocher/buisson = 0,5 ; touche H → `toggleGrid` (quadrillage du terrain, s'éteint en quittant construction/aménagement).
+- Maisons des joueurs 10×10 / 15×15 (`houseInterior`), `cellSnap` pour poser les meubles au centre d'une case, rotation par quarts de tour.
+- `questSummary`, rappels courts des petits boulots (`jobask`), « Je m'en occupe » une fois par jour, rochers rééquilibrés, messages de la pelle/hache.
+- `checkNewDay`, `critterTimeCheck`, blur/visibilitychange/pagehide, TEST_V = __ILE_V__.
+- `canStand` : pente ≤ 0,9 autorisée si aucune falaise ni changement de niveau autour (fin des fausses pentes).
+- `updateSilhouette` : copie des maillages du personnage en MeshBasicMaterial GreaterDepth, renderOrder 999 (personnage 1000).
+Vérifié (Chromium sans écran, île TEST) : démarrage sans erreur JS, canBuild remet bien les cases, intérieur 15×15 (maison agrandie), silhouette visible derrière la mairie.
+Pas vérifié : partie à deux, jeu à la main, performances sur son PC, île normale (10×10).
+## 21/12 (5 h 30) — bugs du musée (branche claude/project-thread-5xw19h)
+Fichiers : `game/src/world/interior.ts` (museumInterior), `game/src/game/game.ts` (updateCamera, donate, onEdit, nouvelle méthode refreshMuseum).
+1. **Étage noir** : le mur sud de la galerie des fossiles (x 36 à 84) était entre la caméra et le joueur. Mur, piliers, barres et lampes de ce mur sont dans un groupe `I.southUp`, masqué quand la caméra regarde depuis le sud (même règle que `south33` en bas).
+2. **Tableaux flottants** de la salle des statues (côté sud, z = 6,8, sans mur derrière) : rangés dans `I.southUp`, donc masqués de la même façon.
+3. **Cloison x = 86** (fossiles / statues) : la caméra tournée la traversait. `updateCamera` limite la distance avant ce mur (comme les cloisons ±7 du bas).
+4. **Dons** : `refreshMuseum()` reconstruit le musée en gardant le joueur et le conservateur ; appelée après `donate()` et quand un don de l'autre joueur arrive (`onEdit`, si le nombre de dons change).
+5. **Étiquettes d'insectes** : côté allée pour les 2 rangées de terrariums, une place différente par insecte. **Papillons** : étiquettes décalées au-delà de 9.
+6. **Terrariums** : barre haute/basse du fond à 0,035 (au lieu de 0,022, collée à la vitre).
+Vérifié dans le HTML TEST (Playwright) : captures de l'étage, des statues, du jardin, des insectes ; don d'une sardine/bar → l'objet apparaît sans ressortir ; montée/descente de l'escalier au clavier ; aucune erreur JS.
+Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
+## 21/12 — Pêche : plus de temps pour réagir quand ça mord
+- `game/src/game/game.ts` (état `bite` de la pêche) : la fenêtre pour appuyer sur Espace passe de 0,85 s à 1,5 s. Les bots testeurs la jugeaient trop courte.
+- HTML reconstruits depuis `game/`. Pas testé à la main.
+## 21/12 (5 h 40) — écran de chargement : pourcentage qui avance vraiment, astuces toujours visibles (branche claude/project-thread-ds3top)
+- Cause : la construction de l'île (`loadWorld`) tournait d'un seul bloc pendant 3 à 5 s. Le navigateur ne redessinait rien : la barre restait figée (~22 %, ~40 %) puis sautait à 100 %. Les astuces étaient masquées puis réaffichées 200 ms plus tard : un blocage entre les deux les laissait invisibles.
+- `game/src/game/game.ts` : `loadWorld` est découpé en étapes dans le générateur `worldSteps(theme)` (terrain, arbres, chemins et maisons, rivières, habitants). `loadWorld` fait tout d'un coup comme avant ; `loadWorldAsync(theme, onStep)` laisse le navigateur redessiner entre chaque étape. `setIsland(cfg, onStep?)` utilise la version asynchrone.
+- `game/src/main.ts` : l'écran « on rejoint ton île » suit les vraies étapes.
+- `game/src/ui/loading.ts` : lissage de la barre selon le temps (rattrape tout de suite après une étape longue), petite avance automatique entre deux étapes (max 97 %), astuces qui changent sans passer par invisible et jamais deux fois la même d'affilée.
+- Mesuré sur l'île TEST : 0 → 7 → 31 → 51 → 66 → 84 → 100 %, astuce visible tout le temps. Reste un dernier palier d'environ 2,5 s à la toute fin (démarrage de la partie). Aucune erreur JS.
+- Bots (banal, bâtiments, absurde) : le bot « banal » (île neuve) bloque aussi sur main (attente de `.creator2`), ce n'est pas lié. Le bot « absurde » a vu une erreur `tick22` (lance-pierre, `fire22`) en changeant d'outil en pleine action : bug existant, hors chargement.
+- Refonte de l'interface : maquettes dans /mnt/project-files/interface/ (v1 refusée, v2 « vivante » en attente d'avis). Retours de la créatrice dans TODO.md (section 21/12 refonte) et en mémoire de projet.
+## 21/12 (6 h) — récoltes du potager refaites en vraie 3D
+- Problème vu : 10 récoltes (fraise, melon, pastèque, aubergine, poivron, radis, betterave, courgette, blé, myrtille) n'étaient qu'une boule de couleur
+  avec une pastille verte ; le **chou** et la **canne à sucre** n'avaient pas de modèle du tout (gros cube bleu par défaut) ; carotte et navet très simples.
+- Nouveau fichier `game/src/world/produits3d.ts` : 14 modèles faits d'après le vrai légume, stylisés « cosy » (formes rondes, couleurs franches) :
+  fraises (3, akènes, collerette), melon charentais (côtes, sillons vert foncé, broderie), pastèque (rayures irrégulières, tache claire), aubergine couchée
+  (violet brillant, calice), poivron jaune à 4 lobes, botte de 3 radis liée de raphia, betterave (fanes à nervures rouges), courgette mouchetée,
+  gerbe de blé liée, barquette en bois de myrtilles, 2 carottes à fanes plumeuses, navet blanc et violet, chou pommé à grandes feuilles, 3 tronçons de canne liés.
+  Les pièces sont fusionnées par matériau (`bake`) : peu d'appels de dessin.
+- Branchement : `itemMesh()` (props.ts) appelle `produceMesh(id)` en premier (sac, main, objet au sol, vignettes) ; si l'id n'est pas géré, l'ancien modèle reste.
+  Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
+- Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
 
 ## 21/12 (5 h) — report complet HTML → code source
 - Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
@@ -59,3 +108,9 @@ jeu à deux, performance sur son PC.
 
 ## Où en est le projet
 - Voir `TODO.md` (section « Message du 21/12 »). Reste : alertes à réécrire une par une, amélioration générale du jeu, bots testeurs (autre tâche).
+
+### 21/12 — Échelle refaite et rotation R reportées dans game/src
+- Désormais on modifie game/src (plus les HTML à la main). Report du lot 35 (3e partie) :
+  - `world/island.ts` : `ladder35(hauteur)` (échelle en bois, barreaux tous les ~28 cm).
+  - `game/game.ts` : `useLadder` utilise `ladder35` et n'en garde qu'une ; `grid35` gère l'angle `placing.rot35` ; `rotPlan35` (touche R / Maj+R, crans de 15°) ; bouts des rampes et ponts en biais arrondis aux coins de cases ; indice « R : tourner ».
+- Reconstruit : `cd game && npm run build && node scripts_single.mjs`. Testé sur l'HTML TEST reconstruit : rampe à -30° construite, pont à 30°, échelle (7 barreaux) ; aucune erreur console. Les fichiers conception/retours/plans35.* ne servent plus (historique).

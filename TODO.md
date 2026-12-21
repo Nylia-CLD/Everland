@@ -81,6 +81,20 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Contrôler les fenêtres de la mairie selon la distance et les clôtures après agrandissement du camping. Développer davantage les choix de drapeaux et la décoration libre du chalet.
 - [ ] Affiner l’emploi du temps des marchands, la nouveauté du stock selon la collection, les visiteurs sur plusieurs jours et les îles rares. Mesurer les performances sur GPU et valider sur plusieurs résolutions.
 
+## 21/12 — Refonte de toute l'interface (branche claude/project-thread-ds3top)
+- [ ] Tout le visuel de l'interface est à refaire, plus moderne : polices, emojis (aucun), panneaux, barres, textes. Les fonctions restent les mêmes.
+- [ ] Les 3 premiers styles (parchemin, noyer et laiton, lin clair) sont refusés : « même chose, juste les couleurs qui changent ». Proposer des formes vraiment différentes (sans cadre / vrais objets / aquarelle).
+- [ ] Notifications de ramassage en bas à droite : garder le fond TRANSPARENT (elle préférait l'ancien). Elle aime le principe, disparition après ~3,5 s OK.
+- [ ] Argent (Poufs) : affiché seulement quand c'est utile (boutique, achat, gain), pas en permanence.
+- [ ] Heure : apparaît seulement quand on ne bouge plus un moment (AFK).
+- [ ] Petite carte de l'île en bas à gauche, qui apparaît aussi quand on ne bouge plus un moment. Le rendu doit être beau (jamais réussi avant).
+- [ ] Dialogues : le style parchemin était « un peu mieux » mais pas assez.
+- [ ] Icônes d'objets (inventaire + ramassage) : orange, bois (« cylindre marron »), pierre (« juste un caillou ») sont moches. Pistes : rendu depuis vrais modèles 3D ou illustration.
+- [ ] Jauge de pêche : moins de texte, pas d'emoji, autre police (visuel dans conception/retours/peche_jauge.py, branche tqco7s).
+- [ ] Dialogues de construction à refaire dans le nouveau style.
+- [ ] Écran de chargement beaucoup plus beau (attend le style choisi).
+- [x] Bug chargement : pourcentage bloqué (~22 %, ~40 %) puis saut à 100 ; astuces pas toujours affichées (corrigé, mesuré sur l'île TEST).
+- [ ] Bug trouvé par les bots : erreur `tick22` (lance-pierre, fire22) quand on change d'outil en pleine action.
 ## Message du 21/12 (4 h 24) — corrections de base
 ### Collisions
 - [x] On rentre dans les murs (bâtiments, murs intérieurs) : le corps du personnage ne doit jamais entrer dans un mur. (21/12 : carte de collisions 10 cm, testé en marchant sur l'île TEST — à confirmer en jouant)
@@ -97,6 +111,15 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Capture d'écran du nouveau ramassage envoyée (21/12).
 ### Code source
 - [x] Code source remis à jour dans game/ : tous les ajouts faits dans le HTML y sont reportés, plus les corrections du 21/12, l'aperçu des plans (PR 1), la pêche à jauge (PR 2) et les animations d'outils (PR 3). Les 2 HTML sont maintenant reconstruits depuis ce source.
+### Musée (21/12, 5 h 30 — tâche « bugs du musée »)
+- [x] Étage (galerie des fossiles) tout noir avec la caméra normale : la caméra était derrière le mur sud. Le mur se masque maintenant comme celui du rez-de-chaussée. (vérifié en capture)
+- [x] Salle des statues : 3 tableaux du côté sud flottaient dans le vide et cachaient la salle. Ils se masquent avec le mur. (vérifié en capture)
+- [x] Caméra tournée près de la cloison fossiles/statues : elle passait derrière le mur. Elle s'arrête maintenant avant. (vérifié en capture)
+- [x] Un don n'apparaissait qu'après être ressortie du musée. Le musée se met à jour tout de suite (aussi quand l'autre joueur donne). (vérifié par test)
+- [x] Terrariums de devant : les étiquettes des insectes étaient derrière les vitres (illisibles depuis l'allée), et 2 insectes partageaient la même étiquette. (vérifié par test)
+- [x] Jardin aux papillons : à partir du 10e papillon, deux papillons avaient la même étiquette. (vérifié par test)
+- [x] Terrariums : la barre du fond était collée à la vitre (scintillement possible). Épaissie comme les autres. (pas visible en capture sans vraie carte graphique)
+- [ ] Restent à voir : dans la galerie, le squelette du brachiosaure cache parfois le personnage ; au jardin, les arbres peuvent cacher le personnage quand on tourne la caméra.
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
@@ -106,3 +129,25 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Citron et banane (boule rouge), fer et or (même pierre grise que la pierre), coquillages (même objet bleu), bois, argile, truffe, laine, pousse de bambou, pépite, pierre refaits. Planche planches/Objets-sac-avant-apres.jpg — attendre son avis
 - [ ] À vérifier en jouant : objets dans le sac et dans la main
 - [ ] Encore simples, à refaire plus tard : ticket, cadeau, cristal de glace, flocon, champignons, sac de Poufs, sachets de graines
+## 21/12 (5 h) — revue du code + grille (fil « Repérer les problèmes dans le code »)
+Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/revue-code-21-12.md` du projet. Corrigé sur la branche `claude/project-thread-jpuch8` (à vérifier en jeu) :
+- [x] Plus d'objets perdus quand le sac est plein : plans de Mme Brindille (mairie, boutique, déco, musée, parcelles), insectes, poissons ; piles du sac limitées à 30
+- [x] Bâtiment déplacé qui devenait traversable ; clôture et arche du camping qui restaient après l'avoir rangé
+- [x] Jeu à deux : une modification n'est plus réappliquée si elle n'a pas changé (fin des grosses saccades) ; musée, quêtes, améliorations, animaux fusionnés au lieu d'être écrasés ; dernière sauvegarde en ligne toujours envoyée
+- [x] Performances : aperçu du mode aménagement déplacé au lieu d'être reconstruit ; 8 vraies lumières de lampes au plus ; chute d'objets et aide « Espace » sans parcourir toute l'île
+- [x] Grille : un arbre, un rocher, un buisson ne bloquent que leur case (le feuillage peut dépasser) ; touche H pour voir le quadrillage en construction / aménagement
+- [x] Maisons des joueurs : intérieur 10×10 cases (15×15 agrandie), meubles posés sur une case entière, quarts de tour seulement
+- [x] Objectif de départ juste (plus de « plan dans le sac » avant de l'avoir) ; Praline ne répète plus sa demande ; « Je m'en occupe » ne donne plus d'amitié à l'infini
+- [x] Rochers moins rentables (or plus rare, rocher à Poufs 15 500 par jour au lieu de 31 700) ; la pelle et la hache expliquent quand elles ne font rien
+- [x] Touches relâchées en quittant la fenêtre ; limites du jour remises à zéro à minuit ; bêtes de nuit qui partent au matin ; île TEST remise à zéro à chaque version ; sauvegarde à la fermeture
+- [x] Plus de fausse pente bloquante quand aucune falaise n'est visible
+- [x] Caché derrière un bâtiment ou un arbre : silhouette crème du personnage visible à travers (le décor ne devient pas transparent) — attendre son avis
+- [ ] Ponts, rampes, échelles calés sur la grille → tâche construction (PR 1)
+- [ ] Jeu à deux hors de Claude (le réseau passe par window.claude) : choisir un vrai serveur
+- [ ] Coffres et meubles d'une maison modifiés en même temps à deux : encore « le dernier gagne »
+- [ ] Échelles posées non gardées ; pont impossible à retirer ; ménage du code mort ; poids du dépôt (HTML de 36 Mo à chaque version)
+## 21/12 (absence d'1 h) — modèles 3D ratés
+- [x] Récoltes du potager refaites en vraie 3D, d'après le vrai légume dans un style cosy : fraise, melon, pastèque, aubergine, poivron, radis, betterave, courgette, blé, myrtille, carotte, navet, chou, canne à sucre (chou et canne étaient un cube bleu). Planche planches/Recoltes-avant-apres.jpg — attendre son avis
+- [x] Potager mûr : les nouveaux modèles apparaissent dans la parcelle (fraise, melon, pastèque, courgette, radis, betterave, chou)
+- [ ] À vérifier en jouant : récolte réelle au potager et objets dans la main
+- [ ] Piste suivante : d'autres objets encore simples (graines en sachet, minerais, argile, sac de Poufs) à refaire de la même façon

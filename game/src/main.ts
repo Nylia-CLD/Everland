@@ -5,7 +5,7 @@ const TEST = (window as any).__ILE_TEST__ || /[?&]test=1/.test(location.search);
 if (TEST) GEN.ramps = true;
 { const gm = /[?&]gen=([a-z,0-9.]+)/.exec(location.search); if (gm) { const G = (window as any).__GENOPT = gm[1].split(','); GEN.natural = G.includes('nat'); const c = G.find((x: string) => x.startsWith('c')); if (c) GEN.coast = +c.slice(1); } }
 // la version TEST repart d'une île neuve à chaque nouvelle version du jeu (une vieille sauvegarde TEST ne doit jamais bloquer le lancement)
-const TEST_V = '2026-12-04e';
+const TEST_V = String((window as any).__ILE_V__ ?? '2026-12-21a');   // change à chaque construction du jeu : l'île TEST repart bien de zéro à chaque nouvelle version
 if (TEST) { try { if (localStorage.getItem('TEST:__version') !== TEST_V) { const ks: string[] = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (key && key.startsWith('TEST:')) ks.push(key); } ks.forEach((k) => localStorage.removeItem(k)); localStorage.setItem('TEST:__version', TEST_V); } } catch { /* */ } }
 if (TEST) { const gi = Storage.prototype.getItem, si = Storage.prototype.setItem; Storage.prototype.getItem = function (k: string) { return gi.call(this, 'TEST:' + k); }; Storage.prototype.setItem = function (k: string, v: string) { return si.call(this, 'TEST:' + k, v); }; (window as any).claude = undefined; document.title = '[TEST] ' + document.title; }
 for (const k of Object.keys(ART)) if (k.startsWith('ui_')) document.documentElement.style.setProperty('--' + k.split('_').join('-'), `url(${ART[k]})`);
@@ -55,9 +55,10 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
     if (TEST && !cfg) { const sq = /[?&]seed=(\d+)/.exec(location.search); cfg = { seed: sq ? +sq[1] : 84555, name: 'Doudou (test)' }; game.net.setShared('island', cfg); }
     const go = async (save: any) => {
       if (!cfg || !cfg.seed) { cfg = await new Promise((res) => islandPicker(res)); game.net.setShared('island', cfg); }
-      const l2 = new Loader(String(cfg.name), 'on rejoint ton île…'); l2.set(0.2, 'Génération du terrain…');
+      const l2 = new Loader(String(cfg.name), 'on rejoint ton île…'); l2.set(0.04, 'Génération du terrain…');
       await new Promise((r) => setTimeout(r, 30));
-      try { l2.set(0.45, 'Plantation des arbres et des fleurs…'); await new Promise((r) => setTimeout(r, 60)); await game.setIsland(cfg); l2.set(0.9, 'Réveil des habitants…'); begin(save); } catch (e) { console.error(e); showErr(e); } finally { await l2.done(); }
+      // l'île se construit par étapes : la barre avance pour de vrai au lieu de rester bloquée puis de sauter à 100 %
+      try { await game.setIsland(cfg, (p, label) => l2.set(0.04 + p * 0.84, label)); l2.set(0.9, 'Réveil des habitants…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); begin(save); } catch (e) { console.error(e); showErr(e); } finally { await l2.done(); }
     };
     if (saved && saved.look) go(saved);
     else if (TEST) { await go(game.newSave('Testeuse', { species: 'bunny', outfit: ['dress', 0xf07f72, 0x5a8ae0], acc: [['bow', 0xf07f72]] } as any)); setTimeout(() => { for (let k = 0; k < 6; k++) game.ui.closeDialog(); if (!/[?&]vide=1/.test(location.search)) game.setupTestWorld(); }, 1500); }

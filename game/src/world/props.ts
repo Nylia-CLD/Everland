@@ -5,6 +5,7 @@ import type { Season } from '../core/data';
 import { natureShell, fruitMesh, branchMesh, pineCone } from './nature';
 import { hasModel, rawModel } from './models';
 import { objetMesh } from './objets3d';
+import { produceMesh } from './produits3d';
 
 // Décor procédural doux (formes arrondies, couleurs pastel). Tout est construit à l'origine, posé ensuite.
 const cache = new Map<string, THREE.Material>();
@@ -481,6 +482,7 @@ export function itemMesh(id, def, look, size) {
     let item = FISH.find((f) => f.id === id);
     if (look || item?.look) return fishMesh({ ...(look ?? item.look), id: id }, size ?? item.size ?? 1);
   }
+  { const p3 = produceMesh(id); if (p3) return p3; } // récoltes refaites en vraie 3D (produits3d.ts)
   if (cultures25[id]) {
     let m = new THREE.Group(),
       a = cultures25[id][1];
