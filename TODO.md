@@ -209,3 +209,10 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Pouvoir retirer un pont (X près du pont, le kit est rendu).
 - [x] Les échelles posées restent (sauvegardées, X pour les reprendre).
 - [ ] À vérifier par la créatrice sur téléphone.
+## Message du 21/12 6h36 — tout perfectionner pendant la nuit (animations)
+- [x] Critique sévère des GIF : hache peu lisible, arrosoir trop bas (le bec entrait dans le sol), eau qui coulait avant que l'arrosoir soit penché, lame et pieds dessinés en « fantôme crème » sous l'herbe, objets ramassés qui disparaissaient d'un coup, sons joués avant le choc
+- [x] Impacts : élan avec anticipation, coup qui accélère, petit arrêt au choc, caméra qui tremble un peu, étincelles sur la pierre
+- [x] Sons refaits et calés sur le choc (bois, terre, pierre, élastique, eau, filet, chute d'arbre)
+- [x] Ramassage : l'objet saute dans les bras avec un petit son qui monte quand on en ramasse plusieurs
+- [x] Filet : l'insecte est cueilli par le filet ; arrosoir : sol mouillé qui sèche
+- [ ] À juger en vrai sur PC : volume des sons, force du tremblement de caméra
