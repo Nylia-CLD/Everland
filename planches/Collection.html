@@ -1,0 +1,10 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Petite Île à Deux · Collection</title>
+<style>body{background:#faf5e8;color:#22594f;font:17px system-ui;text-align:center;margin:0}nav{background:#22594f;padding:12px;position:sticky;top:0}button,select{cursor:pointer;background:#fff9ee;color:#22594f;font:bold 16px system-ui;border:none;border-radius:20px;margin:3px;padding:8px 14px}img{width:min(100%,1200px);cursor:zoom-in}img.big{width:1600px;cursor:zoom-out}p{margin:12px}</style>
+<nav><button onclick="go(n-1)">←</button><select id="sel" onchange="go(+this.value)"></select><button onclick="go(n+1)">→</button></nav>
+<p><a href="Terminal31.png">Aéroport</a> · <a href="Galerie31.png">Galerie</a> · <a href="Fontaine31.png">Fontaine</a> · <a href="Cerf31.png">Cerf</a> · <a href="Maisons31.png">Maisons</a> · <a href="Verger27.png">Potager et verger</a> · <a href="Musee33.png">Musée et jardin</a> · <a href="Chalet31.png">Camping</a> · <a href="Boutique31.png">Boutique</a> · <a href="Rayons31.png">Rayons</a> · <a href="Four27.png">Cuisine</a></p><p>Clique sur la planche pour l’agrandir. Utilise les flèches du clavier pour feuilleter.</p><img id="photo" onclick="this.classList.toggle('big')" alt="Planche de modèles du jeu">
+<script>let n=1;for(let i=1;i<=15;i++)sel.add(new Option(i+' / 15  ·  '+(i<8?'Mobilier et décor':i===8?'Fête et potager':i===9?'Squelettes et poissons':i<13?'Faune':'Collections')+'  ·  '+(20*i-19)+'–'+Math.min(281,i*20),i))
+function go(i){n=(i+14)%15+1;sel.value=n;photo.src='Catalogue31-'+String(n).padStart(2,'0')+'.png';location.hash=n;scrollTo(0,0)}go(Number(location.hash.slice(1))||1);onkeydown=e=>{if(e.target===sel)return;if(e.key==='ArrowRight')go(n+1);if(e.key==='ArrowLeft')go(n-1)}</script></html>
+
+
+
+

@@ -1,0 +1,110 @@
+[
+  [
+    "g.position.set(0,2.42,1.56),a.add(g)",
+    "r(n,0,1.83,1.65,1.58,.44,.12),g.position.set(0,1.83,1.72),a.add(g)"
+  ],
+  [
+    "-1.42,1.25,6.3",
+    "-.68,1.34,5.78"
+  ],
+  [
+    "-1.42,.06,6.25,.04,1.05,.04,6",
+    "-.68,.06,5.73,.055,1.29,.055,8"
+  ],
+  [
+    "i=S(12576500,.15,{emissive:16773832,emissiveIntensity:.25}),s=2.52",
+    "i=S(0x346071,.32,{emissive:0xffae57,emissiveIntensity:.13}),s=2.52"
+  ],
+  [
+    "h,1.26,s+.25,1.9,.07,.4",
+    "h,1.26,s+.25,1.9,.09,.43"
+  ],
+  [
+    "h-.6+u*.4,1.45,s-.25,.28,.3+u%2*.15,.25,.04));for(let u=0;u<6;u++)",
+    "h-.6+u*.4,1.33,s+.24,.28,.3+u%2*.15,.23,.04));for(let u=0;u<4;u++){let X=h-.6+u*.4,Y=1.33+.3+u%2*.15;a.add(j(S(0xffdf98),X,Y,s+.24,.31,.06,.26),j(S(0xffedc4),X,Y-.16,s+.362,.115,.08,.012))}a.add(j(n,h,2.22,s+.115,1.74,.048,.045));for(const q of [-1,1])a.add(j(n,h+q*.5,2.36,s+.115,.045,.27,.045));for(let u=0;u<6;u++)"
+  ],
+  [
+    "c.position.set(2.4,.85,s+.98)",
+    "c.position.set(2.4,.85,s+1.013)"
+  ],
+  [
+    "this.hemi.intensity=.94-.12*n",
+    "this.hemi.intensity=1.16-.34*n"
+  ],
+  [
+    "o(8162512).lerp",
+    "o(0x9bafe0).lerp"
+  ],
+  [
+    "this.post.grade.uniforms.night.value=.48*s",
+    "this.post.grade.uniforms.night.value=.39*s"
+  ],
+  [
+    "this.ui.closeAll();this.decorating=false",
+    "pw(room.group);this.ui.closeAll();this.decorating=false"
+  ],
+  [
+    "this.falls.push(t);const n=new Qe({map:t,roughness:.82",
+    "const n=new Qe({map:t,roughness:.82"
+  ],
+  [
+    ",t.repeat.set(1.5,Math.max(1,y/1.2));const w=new O(x,n);",
+    ";const tex=t.clone(),mat=n.clone();tex.repeat.set(1.5,Math.max(1,y/1.2));mat.map=tex;this.falls.push(tex);const w=new O(x,mat);"
+  ],
+  [
+    "t.fall20=w",
+    "tex.fall20=w"
+  ],
+  [
+    "for(let T=0;T<0;T++){const C=new O(new nt(.16+Math.random()*.14,10,8),i),z=(T/6-.5)*2;C.position.set(u+E.z*z+E.x*(.45+Math.random()*.3),v+.02,d-E.x*z+E.z*(.45+Math.random()*.3)),C.scale.y=.6",
+    "for(let T=0;T<7;T++){const C=new O(new nt(.085+.045*Math.sin(T*2)**2,10,8),i),z=(T/6-.5)*m*.75,X=u+E.z*z+E.x*.54,Z=d-E.x*z+E.z*.54,water=yn(X,Z);if(!water||Math.abs(water.y-v)>.18)continue;C.position.set(X,water.y+.028,Z),C.scale.y=.6"
+  ],
+  [
+    "if(o.name===\"cascade\"||o.name===\"foam\")island.scene.remove(o)",
+    "if(o.name===\"cascade\"||o.name===\"foam\"){island.scene.remove(o);o.traverse(k=>k.geometry?.dispose());o.material?.map?.dispose();o.material?.dispose()}"
+  ],
+  [
+    "island.addFalls();this.waterCells=null",
+    "island.addFalls();this.waterCells=null;this.fishSh=this.fishSh.filter(f=>{let p=f.base,w=yn(p.x,p.z);if(this.fishing?.sh===f)return true;if(!w||w.kind!==f.kind){f.mesh.removeFromParent();return false}f.mesh.position.y=p.y=w.y+.01;return true})"
+  ],
+  [
+    "if(island.occ[id]===2||[\"sea\",\"sand\",\"ramp\"].includes(raw.cells[id]))",
+    "if([\"sea\",\"sand\",\"ramp\"].includes(raw.cells[id]))"
+  ],
+  [
+    "||island.occ[id]||island.things.has(\"path:\"+i+\",\"+jj)",
+    "||island.occ[id]||island.bridgeList.some(b=>{let dx=center.x-b.x0,dz=center.z-b.z0,t=dx*b.dx+dz*b.dz;return t>=-1&&t<=b.len+1&&Math.abs(dx*b.dz-dz*b.dx)<1.45})||island.solids.some(b=>b.tag===\"campPerimeter\"&&center.x>b.x0-.55&&center.x<b.x1+.55&&center.z>b.z0-.55&&center.z<b.z1+.55)||island.things.has(\"path:\"+i+\",\"+jj)"
+  ],
+  [
+    "h=new R(c,t.y+o*i,l);this.interior&&!this.interior.camFull",
+    "h=new R(c,t.y+o*i,l),lead21=this.interior&&!this.interior.camFull?Math.max(0,t.z-dt.z-this.interior.d/2+2.42):0;h.z-=lead21;this.interior&&!this.interior.camFull"
+  ],
+  [
+    "t.z-(this.interior?.8:0))}updateHint",
+    "t.z-(this.interior?.8:0)-lead21)}updateHint"
+  ],
+  [
+    "@media(max-width:720px){.repere20",
+    "@media(max-width:1050px){.repere20{font-size:12px;line-height:1.55;border-radius:12px;padding:5px 10px}.repere20 span{display:block}}@media(max-width:720px){.repere20"
+  ],
+  [
+    "I · Sac　 Tab · Outils　 M · Aménager</div>",
+    "I · Sac　 <span>Tab · Outils　 M · Aménager</span></div>"
+  ],
+  [
+    "this.world.visible=!1,this.npcs.forEach",
+    "this.world.visible=!1,document.body.classList.add(\"inside21\"),this.npcs.forEach"
+  ],
+  [
+    "this.world.visible=!0,this.bugs.forEach",
+    "this.world.visible=!0,document.body.classList.remove(\"inside21\"),this.bugs.forEach"
+  ],
+  [
+    "this.world.visible=!0,this.scene.fog.far=120",
+    "this.world.visible=!0,document.body.classList.remove(\"inside21\"),this.scene.fog.far=120"
+  ],
+  [
+    "@media(max-width:1050px){.repere20",
+    "body.inside21 .repere20{top:auto;bottom:15px;left:112px;font-size:12px;line-height:1.55;border-radius:12px;padding:5px 10px}body.inside21 .repere20 span{display:block}@media(max-width:1050px){.repere20"
+  ]
+]
