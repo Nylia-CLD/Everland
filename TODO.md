@@ -161,7 +161,8 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Citron et banane (boule rouge), fer et or (même pierre grise que la pierre), coquillages (même objet bleu), bois, argile, truffe, laine, pousse de bambou, pépite, pierre refaits. Planche planches/Objets-sac-avant-apres.jpg — attendre son avis
 - [ ] À vérifier en jouant : objets dans le sac et dans la main
 - [x] Ticket, cadeau, cristal de glace, flocon, champignons, sachets de graines, pousse dorée refaits (3e lot, planche planches/Lot3-avant-apres.jpg) — attendre son avis
-- [ ] Ensuite : meubles et décos les plus faibles
+- [x] Décos les plus faibles refaites : haie, haie d'angle, clôture, poubelle, coffre, pas japonais (planche planches/Decos-avant-apres.jpg) — attendre son avis
+- [ ] Encore à revoir : lampe de chevet (f_lamp_table, abat-jour sans pied visible), tabouret en bois, portillon, sac de Poufs
 
 ## Message du 21/12 (4 h 22 et 4 h 26) — animations des personnages (tâche « Animer les personnages et la plongée »)
 - [x] Animations bien plus belles, très fluides (« smooth »), qui passent parfaitement dans le jeu, sans être longues. (21/12 : module `game/src/actors/animPersos.ts` ; plus aucun saut de pose, voir JOURNAL)

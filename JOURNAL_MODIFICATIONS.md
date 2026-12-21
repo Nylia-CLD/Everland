@@ -103,6 +103,11 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   rabat, illustration dessinée selon le type : fleur de la bonne couleur, légume, arbre, tournesol).
 - `objetMesh(id, def)` reçoit maintenant la fiche de l'objet (couleur, type de plante) ; `bake()` garde les UV des pièces texturées et accepte les géométries mélangées.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche `planches/Lot3-avant-apres.jpg`. Pas vérifié en jouant.
+- Décos posables (même lot, `deco.ts`) : haie et haie d'angle → modèle Blender G_haie (feuillage en tuiles, comme les buissons aimés) ;
+  clôture en bois → G_cloture_campagne ; poubelle du parc → corbeille ronde en lattes de bois cerclée de fer, couvercle pointu ;
+  coffre → planches de chêne, ferrures rivetées, serrure en laiton, poignées ; pas japonais → 3 pierres plates naturelles à fleur du sol.
+  Nouveaux modèles dans `objets3d.ts` (`decoMesh('coffre'|'poubelle'|'paves')`), ancien modèle gardé en secours. Planche `planches/Decos-avant-apres.jpg`.
+  Les meubles Kenney (lits, canapés, chaises, commodes…) sont cohérents entre eux : pas touchés.
 
 ## 21/12 — objets du sac refaits en vraie 3D (2e lot de modèles)
 - Problèmes vus (planche `planches/Objets-sac-avant-apres.jpg`, en haut) : pop-corn, biscuit et brochette grillée n'avaient **pas de modèle** (cube bleu) ;
