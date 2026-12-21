@@ -1,0 +1,22 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', '--port', '4190', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 4000));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const errs = []; const sa = process.env.SA ?? 'ete';
+const p = await b.newPage({ viewport: { width: 1200, height: 700 } }); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+await p.goto('http://localhost:4190/?test=1&vide=1&saison=' + sa); await p.waitForFunction(() => window.__game?.island, null, { timeout: 300000 }); await p.waitForTimeout(2500);
+await p.evaluate(async (sa) => { const g = window.__game; g.setSetting('alwaysDay', true); for (let k = 0; k < 8; k++) g.ui.closeDialog(); document.querySelectorAll('.toast,.dialog').forEach((e) => e.remove());
+  const N = await import('/src/world/nature.ts'); const D = await import('/src/world/deco.ts'); const P = await import('/src/world/props.ts');
+  const M = window.__map; const s = M.SPOTS.start; const w0 = M.toWorld(s.i, s.j);
+  // on vide une zone et on y pose les modèles en rangées
+  for (const t of [...g.island.things.values()]) if (Math.abs(t.mesh.position.x - w0.x) < 14 && t.mesh.position.z < w0.z + 2 && t.mesh.position.z > w0.z - 14) t.mesh.visible = false;
+  const put = (o, dx, dz) => { o.position.set(w0.x + dx, window.__hAt(w0.x + dx, w0.z - dz), w0.z - dz); g.scene.add(o); };
+  const trees = [['fruit', 'pomme'], ['fruit', 'peche'], ['pine'], ['round'], ['cherry'], ['birch'], ['fruit', 'orange'], ['palm', 'coco']];
+  trees.forEach(([k, f], n) => put(N.natureTree(k, sa, n * 7 + 3, f), -10.5 + n * 3, 8));
+  const small = [N.natureRock(1, 'boulder'), N.natureRock(2, 'moss'), N.natureRock(3, 'shore'), N.pebbles(4), N.berryBush('fraise', 5), N.natureBush(6), N.flowerClump(0xff9ac0, 7), N.flowerClump(0xfff07a, 8), N.natureShell('etoile'), N.natureShell('conque'), N.natureShell('coquillage'), D.digStar(), N.branchMesh(), N.fruitMesh('peche', 2), N.fruitMesh('pomme', 2), N.fruitMesh('cerise', 2), N.weedTuft(3)];
+  small.forEach((o, n) => { if (n >= 8 && n <= 10) o.scale.setScalar(1.5); put(o, -8 + n * 1.0, 5 + (n % 2) * 0.6); });
+  const q = g.island.standNear(w0.x, w0.z); g.pos.copy(q); g.player.root.position.copy(q); g.camDist = 16; g.camH = 11; }, sa);
+await p.waitForTimeout(3000); await p.screenshot({ path: `/tmp/V_${sa}.png` });
+await p.evaluate(() => { const g = window.__game; g.pos.z += 1; g.player.root.position.copy(g.pos); g.camDist = 15; g.camH = 4.5; }); await p.waitForTimeout(2500); await p.screenshot({ path: `/tmp/V3_${sa}.png` });
+await p.evaluate(() => { const g = window.__game; g.pos.z -= 6; g.player.root.position.copy(g.pos); g.camDist = 6; g.camH = 3.5; }); await p.waitForTimeout(2500); await p.screenshot({ path: `/tmp/V2_${sa}.png` });
+await p.evaluate(() => { window.__forceHour = 22.5; }); await p.waitForTimeout(3000); await p.screenshot({ path: `/tmp/V4_${sa}.png` });
+console.log('errs', errs.slice(0, 4)); await b.close(); srv.kill();

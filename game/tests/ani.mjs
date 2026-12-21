@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', 'preview', '--port', '4194', '--strictPort'], { stdio: 'ignore' });
+await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1100, height: 640 } });
+const errs = []; p.on('pageerror', (e) => errs.push('PAGE ' + e.message));
+const ev = (f, a) => p.evaluate(f, a);
+await p.goto('http://localhost:4194/'); await p.waitForSelector('.creator2', { timeout: 120000 });
+await p.fill('#nm', 'Lynda'); await p.click('.c2-go'); await p.click('.c2-confirm .yes');
+await p.waitForSelector('.isle', { timeout: 30000 }); await p.waitForTimeout(400);
+await p.click('.isle[data-n="1"]'); await p.click('.go'); await p.waitForTimeout(3500);
+await ev(() => { const g = window.__game; for (let k = 0; k < 8; k++) g.ui.closeDialog(); g.setSetting('alwaysDay', 1); const q = g.pos.clone(); g.__testAnimals(q.x, q.z - 4); for (const x of g.animals) x.npc.target = null; g.pos.z += 2; g.player.root.position.copy(g.pos); g.camDist = 11; g.camH = 5; });
+await p.waitForTimeout(2500); await p.screenshot({ path: '/tmp/ani.png' });
+console.log('ERR', errs.join('\n')); await b.close(); srv.kill();

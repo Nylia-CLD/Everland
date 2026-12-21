@@ -1,0 +1,5 @@
+<!doctype html><html><body style="margin:0;background:#333;display:flex;flex-wrap:wrap;gap:6px"><script type="module">
+import { preview, W, H } from '/src/world/map.ts';
+for (const seed of [11, 222, 3333, 4444, 5555, 666, 77, 8888]) { const c = document.createElement('canvas'); c.width = W; c.height = H; c.style.width = '300px'; c.style.imageRendering = 'pixelated'; c.getContext('2d').putImageData(new ImageData(preview({ kind: 'home', seed }), W, H), 0, 0); document.body.append(c); }
+window.done = true;
+</script></body></html>

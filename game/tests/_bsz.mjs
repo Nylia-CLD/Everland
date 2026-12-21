@@ -1,0 +1,7 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', '--port', '4194', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 4000));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1000, height: 650 } }); await p.goto('http://localhost:4194/?test=1'); await p.waitForFunction(() => window.__game?.island?.objs?.size > 5, null, { timeout: 300000 }); await p.waitForTimeout(1500);
+console.log(await p.evaluate(() => { const g = window.__game; const B = g.island.buildings; return B.filter((b) => ['mairie', 'boutique', 'musee', 'camping'].includes(b.kind)).map((b) => { const o = b.mesh ?? b.group ?? b.obj; if (!o) return b.kind + ' ?' + Object.keys(b).join('|'); const bb = new o.position.constructor(); const box = new (Object.getPrototypeOf(window.__M?.THREE?.Box3?.prototype ?? {}).constructor)(); return b.kind; }).join(' '); }));
+if (process.env.SHOT) { await p.evaluate(() => { const g = window.__game; window.__forceHour = 11; for (let k = 0; k < 8; k++) g.ui.closeDialog(); const m = g.island.buildings.find((b) => b.kind === 'mairie').door; g.pos.set(m.x, g.pos.y, m.z + 9); g.player.root.position.copy(g.pos); g.camDist = 30; g.camH = 18; }); await p.waitForTimeout(3500); await p.screenshot({ path: process.env.SHOT }); }
+await b.close(); srv.kill();

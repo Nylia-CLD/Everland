@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', 'preview', '--port', '4177', '--strictPort'], { stdio: 'ignore' });
+await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+const errs = []; p.on('pageerror', (e) => errs.push('PAGE ' + e.message + ' ' + (e.stack||'').split('\n').slice(1,3).join(' '))); p.on('console', (m) => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
+await p.addInitScript(() => { localStorage.setItem('ile-save', JSON.stringify({ name: 'Lynda', look: { species: 'fox', outfit: ['tshirt', 0x78bef0, 0x5a82c8], acc: [] }, money: 1500, inv: [{ id: 'sardine', n: 1 }, { id: 'peche', n: 3 }], tools: ['none','shovel','rod','net','axe','can'], tool: 'rod', bag: 20, upgrades: [], caught: ['sardine'], friends: { mochi: 1 }, day: '2026-11-27', daily: {}, x: 3, z: 5, created: 1 })); localStorage.setItem('ile-edits', JSON.stringify({ 'tree:40,40': 'stump', 'hole:50,30': 1, 'picked:20,20': '2026-11-27', 'path:45,45': 'terre' })); });
+await p.goto('http://localhost:4177/'); await p.waitForTimeout(8000);
+await p.screenshot({ path: '/tmp/os.png' });
+console.log('ERR', errs.join('\n')); await b.close(); srv.kill();

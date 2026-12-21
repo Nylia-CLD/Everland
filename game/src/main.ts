@@ -1,0 +1,65 @@
+import { animalModel } from './world/animals';
+import { ART } from './ui/art';
+// VERSION TEST (fichier « TEST » ou ?test=1) : sauvegarde à part, pas de multijoueur, île terminée
+const TEST = (window as any).__ILE_TEST__ || /[?&]test=1/.test(location.search);
+if (TEST) GEN.ramps = true;
+{ const gm = /[?&]gen=([a-z,0-9.]+)/.exec(location.search); if (gm) { const G = (window as any).__GENOPT = gm[1].split(','); GEN.natural = G.includes('nat'); const c = G.find((x: string) => x.startsWith('c')); if (c) GEN.coast = +c.slice(1); } }
+// la version TEST repart d'une île neuve à chaque nouvelle version du jeu (une vieille sauvegarde TEST ne doit jamais bloquer le lancement)
+const TEST_V = '2026-12-04e';
+if (TEST) { try { if (localStorage.getItem('TEST:__version') !== TEST_V) { const ks: string[] = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (key && key.startsWith('TEST:')) ks.push(key); } ks.forEach((k) => localStorage.removeItem(k)); localStorage.setItem('TEST:__version', TEST_V); } } catch { /* */ } }
+if (TEST) { const gi = Storage.prototype.getItem, si = Storage.prototype.setItem; Storage.prototype.getItem = function (k: string) { return gi.call(this, 'TEST:' + k); }; Storage.prototype.setItem = function (k: string, v: string) { return si.call(this, 'TEST:' + k, v); }; (window as any).claude = undefined; document.title = '[TEST] ' + document.title; }
+for (const k of Object.keys(ART)) if (k.startsWith('ui_')) document.documentElement.style.setProperty('--' + k.split('_').join('-'), `url(${ART[k]})`);
+import { getRamps, heightAt, level, cell, idx, W, H, toWorld, SPOTS, GEN } from './world/map';
+import { THEMES, ITEMS, itemDef, ALL_CRITTERS } from './core/data';
+import { itemMesh } from './world/props';
+import { Game } from './game/game';
+import { UI, creator, islandPicker } from './ui/ui';
+import { Toy } from './actors/toy';
+
+const app = document.getElementById('app')!;
+import f1 from '@fontsource/fredoka/files/fredoka-latin-600-normal.woff2?inline';
+import f2 from '@fontsource/fredoka/files/fredoka-latin-500-normal.woff2?inline';
+import fr6 from '@fontsource/fraunces/files/fraunces-latin-600-normal.woff2?inline';
+import fr7 from '@fontsource/fraunces/files/fraunces-latin-700-normal.woff2?inline';
+import b1 from '@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2?inline';
+import b2 from '@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2?inline';
+import { makeGrain } from './ui/backdrop';
+import { Loader } from './ui/loading';
+import n1 from '@fontsource/nunito/files/nunito-latin-700-normal.woff2?inline';
+import n2 from '@fontsource/nunito/files/nunito-latin-800-normal.woff2?inline';
+// polices chargées depuis le code (pas de réseau) : même rendu partout
+const toBuf = (d: string) => { const b = atob(d.slice(d.indexOf(',') + 1)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+for (const [fam, data, w] of [['Fraunces', fr6, '600'], ['Fraunces', fr7, '700'], ['Baloo 2', b1, '800'], ['Baloo 2', b2, '700'], ['Fredoka', f1, '600'], ['Fredoka', f2, '500'], ['Nunito', n1, '700'], ['Nunito', n2, '800']] as [string, string, string][]) { try { const ff = new FontFace(fam, toBuf(data), { weight: w }); ff.load().then((x) => (document as any).fonts.add(x)).catch(() => {}); } catch { /* */ } }
+const loader = new Loader(); makeGrain(); loader.set(0.05, 'Chargement des polices…');
+const canvas = document.createElement('canvas'); canvas.className = 'game'; app.append(canvas);
+
+function showErr(e: any) { const d = document.createElement('div'); d.className = 'errbox'; d.textContent = 'Oups, un souci : ' + String(e?.message ?? e) + ' — ' + String(e?.stack ?? '').split('\n').slice(1, 3).join(' '); document.body.append(d); setTimeout(() => d.remove(), 20000); }
+addEventListener('error', (ev) => showErr(ev.error ?? ev.message));
+addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
+(async () => {
+  try {
+    const game = new Game(canvas); (window as any).__game = game; (window as any).__hAt = heightAt; (window as any).__animalModel = animalModel; (window as any).__THEMES = THEMES; (window as any).__dbg = { ITEMS, itemDef, itemMesh, ALL_CRITTERS }; (window as any).__Toy = Toy; (window as any).__map = { getRamps, level, cell, idx, W, H, toWorld, SPOTS };
+    game.net.onReset = () => { game.ui.toast?.('L\'île vient d\'être recommencée à zéro : retour au début…', true); game.net.wiped = true; setTimeout(() => location.reload(), 3500); };
+    const ui = new UI(game); ui.loadingProgress = (f: number) => loader.set(0.08 + f * 0.62, 'Chargement des modèles 3D…');
+    await game.init(ui);
+    loader.set(0.75, 'Chargement de ta partie…');
+    const saved = await Promise.race([game.net.loadSave().catch(() => null), new Promise((r) => setTimeout(() => r('timeout'), 6000))]).then((v) => v === 'timeout' ? (() => { try { return JSON.parse(localStorage.getItem('ile-save') || 'null'); } catch { return null; } })() : v) as any;
+    await loader.done();
+    const begin = (save: any) => { game.start(save); const unlock = () => { game.sfx.ensure(); game.sfx.startMusic(game.island.season); removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); }; addEventListener('pointerdown', unlock); addEventListener('keydown', unlock); };
+    (window as any).__openCreator = () => creator((name, look) => { game.save.name = name; game.setLook(look); }, { name: game.save.name, look: game.save.look });
+    let cfg: any = await game.net.shared('island', null);
+    if (TEST && !cfg) { const sq = /[?&]seed=(\d+)/.exec(location.search); cfg = { seed: sq ? +sq[1] : 84555, name: 'Doudou (test)' }; game.net.setShared('island', cfg); }
+    const go = async (save: any) => {
+      if (!cfg || !cfg.seed) { cfg = await new Promise((res) => islandPicker(res)); game.net.setShared('island', cfg); }
+      const l2 = new Loader(String(cfg.name), 'on rejoint ton île…'); l2.set(0.2, 'Génération du terrain…');
+      await new Promise((r) => setTimeout(r, 30));
+      try { l2.set(0.45, 'Plantation des arbres et des fleurs…'); await new Promise((r) => setTimeout(r, 60)); await game.setIsland(cfg); l2.set(0.9, 'Réveil des habitants…'); begin(save); } catch (e) { console.error(e); showErr(e); } finally { await l2.done(); }
+    };
+    if (saved && saved.look) go(saved);
+    else if (TEST) { await go(game.newSave('Testeuse', { species: 'bunny', outfit: ['dress', 0xf07f72, 0x5a8ae0], acc: [['bow', 0xf07f72]] } as any)); setTimeout(() => { for (let k = 0; k < 6; k++) game.ui.closeDialog(); if (!/[?&]vide=1/.test(location.search)) game.setupTestWorld(); }, 1500); }
+    else creator((name, look) => go(game.newSave(name, look)));
+  } catch (e) {
+    console.error(e);
+    showErr(e);
+  }
+})();

@@ -1,0 +1,11 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', '--port', '4186', '--strictPort'], { stdio: 'ignore', cwd: '/home/claude/game' }); await new Promise((r) => setTimeout(r, 4000));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://localhost:4186/?test=1'); await p.waitForFunction(() => window.__game?.island?.buildings?.some((b) => b.kind === 'musee'), null, { timeout: 240000 }); await p.waitForTimeout(3000);
+await p.evaluate(() => { const g = window.__game; for (let k = 0; k < 8; k++) g.ui.closeDialog(); g.setLook({ species: 'fox', outfit: ['hoodie', 0x6aa8e8, 0xffffff], acc: [['cap', 0xf0705f]] });
+  const v = g.npcs.filter((n) => !n.staff)[0]; const q = v.toy.root.position; g.pos.set(q.x + 1.2, q.y, q.z + 0.6); g.player.root.position.copy(g.pos); g.facing = -1.2;
+  for (const n of g.npcs.filter((n) => !n.staff).slice(1, 4)) { n.toy.root.position.set(q.x + (Math.random() - 0.5) * 3, q.y, q.z + 1.5 + Math.random()); } });
+await p.waitForTimeout(2500); await p.screenshot({ path: '/tmp/ig1.png' });
+await p.evaluate(() => { const g = window.__game; g.camera.zoom = 2.2; g.camera.updateProjectionMatrix(); }); await p.waitForTimeout(800); await p.screenshot({ path: '/tmp/ig2.png' });
+console.log('errs', errs); await b.close(); srv.kill();

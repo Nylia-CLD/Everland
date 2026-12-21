@@ -1,0 +1,12 @@
+import { chromium } from 'playwright'; import { spawn } from 'child_process';
+const srv = spawn('npx', ['vite', 'preview', '--port', '4195', '--strictPort'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 900, height: 560 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.addInitScript(() => { window.__DK = 0; });
+await p.goto('http://localhost:4195/?test=1'); await p.waitForFunction(() => window.__game?.island?.buildings?.some((b) => b.kind === 'musee'), null, { timeout: 200000 }); await p.waitForTimeout(2500);
+const d0 = await p.evaluate(() => { const g = window.__game; for (let k = 0; k < 8; k++) g.ui.closeDialog(); const dk = g.island.decks[window.__DK ?? 0]; const x = (dk.x0 + dk.x1) / 2; const q = g.island.standNear(x, dk.z0 - 1.2); g.pos.copy(q); g.player.root.position.copy(q); g.camYaw = 0; return { dk, start: [q.x.toFixed(1), q.z.toFixed(1)] }; });
+console.log(JSON.stringify(d0));
+await p.keyboard.down('KeyS'); for (let k = 0; k < 10; k++) { await p.waitForTimeout(800); console.log(await p.evaluate(() => { const g = window.__game; return [g.pos.x.toFixed(2), g.pos.z.toFixed(2), g.swimming, g.ui.dialogOpen, g.facing.toFixed(2), document.activeElement?.tagName].join(' '); })); } await p.keyboard.up('KeyS');
+const r = await p.evaluate(() => { const g = window.__game; return { pos: [g.pos.x.toFixed(1), g.pos.y.toFixed(2), g.pos.z.toFixed(1)], toast: document.querySelector('.toast')?.textContent ?? '', dlg: g.ui.dialogOpen ? document.querySelector('.dialog p')?.textContent : '', decks: g.island.decks.length, interior: !!g.interior }; });
+console.log(JSON.stringify(r)); console.log(await p.evaluate(() => { const g = window.__game; const out = []; for (let z = 37.0; z < 41; z += 0.3) { const c = g.island.canStand(6.5, z, 0.24, false); out.push(z.toFixed(1) + ':' + (c.ok ? 'ok' : 'NO') + (c.swim ? 's' : '') + c.y.toFixed(2)); } return out.join(' ') + ' | solids ' + JSON.stringify(g.island.solids.filter((r) => r.x0 < 7 && r.x1 > 6 && r.z1 > 36 && r.z0 < 41)); })); await p.screenshot({ path: '/tmp/pont.png' });
+console.log('ERR', errs.join('\n')); await b.close(); srv.kill();

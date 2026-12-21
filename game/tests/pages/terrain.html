@@ -1,0 +1,15 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas><script type="module">
+import * as THREE from 'three';
+import { buildTerrain, buildWater, Decor } from '/src/world/terrain.ts';
+import { generate } from '/src/world/map.ts';
+const q = new URLSearchParams(location.search);
+if (q.get('theme')) generate({ kind: 'mystery', theme: q.get('theme'), seed: 3, hill: true, pond: true, river: true });
+const c = document.getElementById('c'); const r = new THREE.WebGLRenderer({ canvas: c, antialias: true }); r.setSize(innerWidth, innerHeight, false); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+const s = new THREE.Scene(); s.background = new THREE.Color(0xaee0f6);
+s.add(new THREE.HemisphereLight(0xffffff, 0x9ac088, 0.8)); const d = new THREE.DirectionalLight(0xfff0d8, 2); d.position.set(30, 50, 20); s.add(d); r.shadowMap.enabled = true; d.castShadow = true; d.shadow.mapSize.set(4096,4096); Object.assign(d.shadow.camera, {left:-70,right:70,top:70,bottom:-70,far:200}); d.shadow.camera.updateProjectionMatrix();
+const season = q.get('s') || 'ete';
+s.add(buildTerrain(season, q.get('g')||'normal')); const w = buildWater(season); s.add(w.group); s.add(new Decor(season).group);
+const cam = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 500);
+const [x, y, z, tx, tz] = (q.get('cam') || '0,95,70,0,0').split(',').map(Number); cam.position.set(x, y, z); cam.lookAt(tx, 0, tz);
+w.animate(1); r.render(s, cam); window.done = true;
+</script></body></html>

@@ -1,0 +1,22 @@
+<!doctype html><html><body style="margin:0;background:#fff8ea"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas><script type="module">
+import * as THREE from 'three';
+import { Toy } from '/src/actors/toy.ts';
+import * as P from '/src/world/props.ts';
+import { FISH, BUGS } from '/src/core/data.ts';
+const q = new URLSearchParams(location.search);
+const c = document.getElementById('c'); const r = new THREE.WebGLRenderer({ canvas: c, antialias: true }); r.setSize(innerWidth, innerHeight, false); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+const s = new THREE.Scene(); s.background = new THREE.Color(0xfff8ea);
+s.add(new THREE.HemisphereLight(0xffffff, 0xd0c0a0, 1.2)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(2, 4, 5); s.add(d);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 100);
+if (q.get('m') === 'critters') {
+  const all = [...FISH.map((f) => P.fishMesh(f.look, f.size)), ...BUGS.map((b) => { const m = P.bugMesh(b.look); m.scale.multiplyScalar(2.2); return m; })];
+  all.forEach((m, n) => { m.position.set((n % 10) * 0.7 - 3.2, 2.4 - Math.floor(n / 10) * 0.8, 0); m.rotation.set(0.6, n < FISH.length ? Math.PI / 2 : 0.4, 0); s.add(m); });
+  cam.position.set(0, 0.6, 9); cam.lookAt(0, 0.6, 0);
+} else {
+  const outs = [['tshirt', 0x78bef0, 0xffffff, 'uni'], ['dress', 0xff9ab8, 0xffffff, 'pois'], ['overalls', 0x4a5a8a, 0xf0705f, 'uni'], ['sweater', 0x8ad08a, 0xffffff, 'uni'], ['hoodie', 0xc8a0f0, 0xffffff, 'uni'], ['hawaii', 0x4ab4d8, 0xffffff, 'fleurs'], ['kimono', 0xf0f0ff, 0xf0705f, 'vichy'], ['coat', 0xb4583a, 0xf0e0c8, 'uni'], ['raincoat', 0xffd040, 0xffffff, 'uni'], ['tshirt', 0xf0705f, 0xffffff, 'rayures']];
+  const sp = ['fox', 'bunny', 'panda', 'kitten', 'hamster', 'penguin', 'piglet', 'puppy', 'duckling', 'koala'];
+  outs.forEach((o, n) => { const t = new Toy({ species: sp[n], outfit: o }); t.root.position.set((n % 5) * 1.1 - 2.2, n < 5 ? 0.9 : -0.6, 0); t.root.rotation.y = 0.35; t.update(0.01); s.add(t.root); });
+  cam.position.set(0, 0.6, 7.2); cam.lookAt(0, 0.45, 0);
+}
+r.render(s, cam); window.done = true;
+</script></body></html>
