@@ -10,6 +10,14 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (nuit) — aperçu de construction plus beau, rotation téléphone, ponts et échelles (branche claude/nuit-construction)
+Fichiers : `game/src/game/game.ts` (méthodes *35), `game/src/ui/ui.ts` + `style.css` (bouton Tourner), `animations/anim_outils.js`.
+1. **Aperçu** : `planGhost35` = forme bleue + tuiles lumineuses sur chaque case de 1 m occupée (`footprint35`, bleu si bon, rouge si refusé), qui suivent la pente de la future rampe. Apparition en fondu (0,18 s), glisse en douceur d'une case à l'autre (0,16 s), angle affiché dans l'indice. La rampe a des bordures sur les deux côtés.
+2. **Bouton « Tourner »** (rotbtn, ui.ts) visible pendant qu'on place un plan : clic = +15°, clic droit = −15° (comme R / Maj+R). Pour le téléphone.
+3. **Ranger un pont** : X près d'un bout de pont (stow22 + `bridgeEnd35`) le retire et rend le kit. Indice affiché près du pont.
+4. **Échelles gardées** : une échelle posée est sauvée dans les edits `ladder:<joueur>` (`ladderKey35`, `makeLadder35`, `syncLadders35`) : elle reste après la montée, après rechargement de l'île, et l'autre joueur la voit. Une seule échelle par joueur (en poser une autre déplace la première). Espace = grimper, X = la reprendre. anim_outils.js ne la reprend plus automatiquement en haut.
+Testé (Playwright, île TEST) : bouton Tourner (+30°), échelle sauvée et toujours là après montée et reconstruction, X la reprend, pont rangé (kit rendu), captures d'aperçu sans erreur console. Pas testé : vrai téléphone tactile, échelle vue par un 2e joueur en ligne.
+
 ## 21/12 (5 h) — animations des personnages, nage et plongée (tâche « Animer les personnages et la plongée »)
 Fichier principal : `game/src/actors/animPersos.ts` (module séparé, importé par `main.ts` juste après `anim_outils.js`). Il ne remplace rien : il enveloppe
 `Toy.update` / `Toy.setWetsuit` et quelques méthodes du jeu (`dive`, `useSeat`, `standUp`, `toggleSuit`, `setSwim`, `enter`, `exitInterior`, `talkTo`, `frame`, `fadeOccluders`, `ui.next`).
@@ -235,3 +243,4 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - PR 16 (modèles, 3e lot) fusionnée : HTML reconstruits, contrôles OK.
 - PR 17 (décos refaites : haie, clôture, poubelle, coffre, pas japonais) fusionnée : HTML reconstruits, contrôles OK.
 - PR 18 (4e lot de modèles : lampe de chevet, tabouret, portillon, sac de Poufs) fusionnée : HTML reconstruits, contrôles OK.
+- PR 19 (construction de nuit) fusionnée : HTML reconstruits, contrôles OK.
