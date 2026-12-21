@@ -12,6 +12,7 @@ import { merchantStall, VEG } from '../world/garden';
 import { Post, skyDome } from './post';
 import { gameTime } from '../core/clock';
 import { loadModels } from '../world/models';
+import { starterFurniture } from '../world/cosy';
 import { INT_ORIGIN, Interior, houseInterior, mairieInterior, shopInterior, museumInterior, airportInterior, tentInterior, campReceptionInterior, woodify, addFurn } from '../world/interior';
 import { Net, Peer } from '../core/net';
 import { animalModel, animateAnimal } from '../world/animals';
@@ -1647,6 +1648,11 @@ export class Game {
           .filter(() => r() < 0.7)
           .slice(0, 4);
       };
+    // maison neuve du joueur : quelques meubles de départ (lit, table, fauteuil, lampe…) pour qu'elle ne soit pas vide ; ils se déplacent et se rangent comme les autres
+    if (b.kind === 'house' && !b.villager && b.owner === this.net.me && this.where === 'home' && this.edits['int:' + b.id] === undefined) {
+      const big = this.has('agrandir');
+      this.net.edit('int:' + b.id, starterFurniture(big ? 15 : 10, big ? 15 : 10));
+    }
     (b.kind === 'mairie'
       ? (I = mairieInterior(false, this.shared.flag22 ?? 0))
       : b.kind === 'tente'

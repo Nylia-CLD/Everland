@@ -12,6 +12,7 @@ import { FISH, BUGS, itemDef, FURNITURE, OUTFITS, VILLAGERS, ACCS } from '../cor
 import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, sph } from './props';
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
+import { cosyRoom } from './cosy';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
 export const INT_ORIGIN = new THREE.Vector3(3000, 0, 3000);
@@ -137,10 +138,8 @@ export function houseInterior(id, big, furn, villager, style) {
   (g.add(fg), (I.furnGroup = fg));
   const list = villager ? villagerFurniture(vi) : furn;
   for (const f of list) addFurn(I, f);
-  for (const x of [-w / 4, w / 4]) {
-    const win = box(M(12577023, 0.2, { emissive: 9095408, emissiveIntensity: 0.4 }), x, 1.6, -d / 2 + 0.01, 1, 0.8, 0.04);
-    (g.add(win), g.add(box(M(16777215), x, 1.6, -d / 2 + 0.03, 0.06, 0.8, 0.04)));
-  }
+  // pièce chaleureuse : lambris, colombages, vraies fenêtres à rideaux, appliques, tableau, paillasson (rien de solide, rien au plafond)
+  cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager });
   if (villager) {
     let seed = [...String(villager)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 73);
     let palette = ['#5b9290', '#986056', '#7a7296', '#497561', '#c88949'],

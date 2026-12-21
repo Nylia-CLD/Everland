@@ -130,6 +130,13 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Entrer par la porte ratait quand le jeu rame (moins de 4 images/s) → délai de tolérance allongé.
 - [ ] À voir plus tard : le joueur est souvent caché derrière la mairie par la caméra (154 fois chez les bots) ; la transparence a été refusée, il faudrait une autre idée (caméra qui se décale).
 
+### Maisons de l'intérieur (21/12, critique visuelle des bots : « la maison est une boîte vide »)
+- [x] Murs habillés : lambris bas, cimaise, plinthes, poteaux d'angle et poutres en haut des murs (rien au plafond, rien de solide). (vérifié en capture)
+- [x] Vraies fenêtres (4 ou 6) avec vue peinte sur le jardin (ciel étoilé et lune la nuit), rideaux à plis, embrasses, tringle, pot de fleurs sur l'appui. (vérifié en capture, jour et nuit)
+- [x] Lumière : appliques en laiton sur le mur du fond, lumière chaude plus forte la nuit, taches de soleil douces au sol le jour. (vérifié en capture)
+- [x] Tableau au mur du fond (les habitants gardent le leur), paillasson tissé à franges à l'entrée. (vérifié en capture)
+- [x] Maison neuve du joueur : 9 meubles de départ posés sur des cases entières (lit, chevet, lampadaire, fauteuil, étagère, tapis, table, chaise, plante), déplaçables et rangeables. (vérifié en capture)
+- [ ] À voir avec elle : couleur des rideaux (tirée au hasard par maison), choix des rideaux dans le catalogue plus tard.
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
