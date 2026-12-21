@@ -352,7 +352,7 @@ export function mairieInterior(tent = false, flag22 = 0) {
   for (const [k, W] of [
     [-5, -3.4],
     [5, 3.6],
-    [-2.4, 3.6],
+    [-4.9, 3.65],
   ]) {
     const pl = pottedPalm();
     (pl.position.set(k, 0, W), pl.scale.setScalar(0.8), g.add(pl), solid(k - 0.3, k + 0.3, W - 0.3, W + 0.3));

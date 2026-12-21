@@ -70,6 +70,21 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
 - Branchement : 1re ligne de `itemMesh()` (props.ts) → `objetMesh(id)` ; si l'id n'est pas géré, ancien modèle.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après. Pas vérifié en jouant à la main.
 
+## 21/12 (5 h 10) — mairie : bugs corrigés (branche claude/project-thread-2q29ox)
+Fichiers : `game/src/game/game.ts`, `game/src/world/island.ts`, `game/src/world/interior.ts`, puis HTML reconstruits.
+1. **Cadeaux de Mme Brindille** (`mayorTalk`) : nouveaux `slotsNeeded(ids)` / `bagRoom(ids)` dans game.ts (place nécessaire dans le sac, piles comprises).
+   Les plans de départ ne sont marqués « donnés » que s'ils sont entrés dans le sac ; pas de plan pour un bâtiment déjà construit ou déjà dans le sac.
+   Sac plein → « Libère N places et reviens me voir ». Même protection pour les 3 parcelles, le plan du musée (`questMusee`) et de la boutique (`questBoutique`).
+2. **Île TEST** (`setupTestWorld`) : `shared.quest` marqué terminé (mairieGiven, decoGiven, museeGiven, parcelsGiven, campingGiven…).
+3. **Kit de parcelle** : autorisé dès que musée et boutique sont construits. « Au revoir » toujours en dernier.
+4. **Intérieur** (`mairieInterior`) : le palmier en pot de (-2,4 ; 3,6) qui coinçait le joueur près de la porte va en (-4,9 ; 3,65).
+5. **Mur invisible dehors** (`island.canStand`, branche occ === 3) : pour une case de bâtiment (sauf camping), on ne bloque que dans `wallRect(b)` =
+   boîte de tout ce qui dépasse 30 cm du sol + 8 cm (en cache, recalculée si le groupe change ; ignorée si le modèle n'est pas encore chargé).
+   Mesuré sur TEST : arrêt à x 2,02 au lieu de 1,75 contre la mairie (mur à 2,43), pareil à droite et derrière.
+6. **Porte** : la poussée contre la porte n'était plus comptée si deux images avaient plus de 0,3 s d'écart → 0,6 s (jeu lent, bots).
+Testé (Playwright, île TEST) : dialogues (menu, kits, parcelle achetée, rénovation), sac plein simulé, sortie depuis le coin, entrée mairie/musée en marchant, mesures de collision, captures dans /mnt/project-files/mairie/.
+Pas testé : partie neuve complète à la main, jeu à deux, tente provisoire de la mairie (non modifiée).
+
 ## 21/12 (5 h) — report complet HTML → code source
 - Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
   a été reprise depuis le HTML, avec les noms d'origine retrouvés grâce à la carte des sources (sourcemap), puis remise dans le bon fichier .ts.

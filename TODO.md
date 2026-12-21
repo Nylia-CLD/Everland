@@ -120,6 +120,16 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Jardin aux papillons : à partir du 10e papillon, deux papillons avaient la même étiquette. (vérifié par test)
 - [x] Terrariums : la barre du fond était collée à la vitre (scintillement possible). Épaissie comme les autres. (pas visible en capture sans vraie carte graphique)
 - [ ] Restent à voir : dans la galerie, le squelette du brachiosaure cache parfois le personnage ; au jardin, les arbres peuvent cacher le personnage quand on tourne la caméra.
+## Message du 21/12 (4 h 26) — mairie (bugs)
+- [x] Mme Brindille redonnait le plan de la mairie et de la boutique alors qu'elles étaient déjà construites (île TEST) → plus de plan pour un bâtiment déjà construit ou déjà dans le sac ; l'île TEST a toute l'histoire marquée faite.
+- [x] Plans perdus pour toujours si le sac était plein (plans de départ, déco de départ, plan du musée, plan de la boutique, 3 parcelles) → elle vérifie la place avant et dit combien de places libérer.
+- [x] « Parcelle d'habitant » refusée avec « il faut le musée et la boutique » alors qu'ils existent → corrigé.
+- [x] « Au revoir » n'était pas le dernier choix (« Rénover ma maison » venait après) → remis à la fin.
+- [x] Intérieur : un pot de fleurs à côté de la porte coinçait le joueur (impossible de ressortir en marchant vers la porte, trouvé par les bots) → pot déplacé dans le coin.
+- [x] Dehors : mur invisible de 30 à 40 cm autour de la mairie (et du musée, de la boutique, des maisons) car tout le carré de cases bloquait → on bloque maintenant sur les vrais murs.
+- [x] Entrer par la porte ratait quand le jeu rame (moins de 4 images/s) → délai de tolérance allongé.
+- [ ] À voir plus tard : le joueur est souvent caché derrière la mairie par la caméra (154 fois chez les bots) ; la transparence a été refusée, il faudrait une autre idée (caméra qui se décale).
+
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
