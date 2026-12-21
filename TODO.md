@@ -118,3 +118,8 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [ ] Jeu à deux hors de Claude (le réseau passe par window.claude) : choisir un vrai serveur
 - [ ] Coffres et meubles d'une maison modifiés en même temps à deux : encore « le dernier gagne »
 - [ ] Échelles posées non gardées ; pont impossible à retirer ; ménage du code mort ; poids du dépôt (HTML de 36 Mo à chaque version)
+## Message du 21/12 5h22 — animations à refaire en beaucoup mieux
+- [x] Montrer des GIF fluides de chaque animation (pas 4 images fixes)
+- [x] Animer TOUS les outils (filet, arrosoir, canne à pêche en plus)
+- [x] Gestes adaptés à l'outil tenu en main (prise à deux mains, bonne position de la lame, du fer, de la fourche)
+- [x] Animations très belles, lisses (smooth), qui s'enchaînent parfaitement dans le jeu, sans être longues
