@@ -83,15 +83,15 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 
 ## Message du 21/12 (4 h 24) — corrections de base
 ### Collisions
-- [ ] On rentre dans les murs (bâtiments, murs intérieurs) : le corps du personnage ne doit jamais entrer dans un mur.
-- [ ] On passe à travers les objets (objets posés, meubles, déco) : tout objet solide doit bloquer.
+- [x] On rentre dans les murs (bâtiments, murs intérieurs) : le corps du personnage ne doit jamais entrer dans un mur. (21/12 : carte de collisions 10 cm, testé en marchant sur l'île TEST — à confirmer en jouant)
+- [x] On passe à travers les objets (objets posés, meubles, déco) : tout objet solide doit bloquer. (21/12 : murets, étals, clôtures, rochers décoratifs, buissons à baies, marge du corps autour des meubles — à confirmer en jouant)
 ### Gravité et objets flottants
-- [ ] Fruits des arbres : ils doivent tomber avec une vraie animation de chute (pas de téléportation).
-- [ ] Plus aucun élément qui flotte : tout objet posé, tombé ou décoratif doit toucher le sol.
+- [x] Fruits des arbres : ils doivent tomber avec une vraie animation de chute (pas de téléportation). (21/12 : les fruits de l'arbre tombent, rebondissent, roulent ; vérifié en images)
+- [ ] Plus aucun élément qui flotte : tout objet posé, tombé ou décoratif doit toucher le sol. (21/12 : scan auto de l'île TEST = 0 objet dehors qui flotte, intérieurs regardés en capture ; attendre ses captures si elle en voit encore)
 ### Notifications
-- [ ] Ramassage : plus de grosse alerte en haut au milieu (« Bois ! »). À la place, en bas à droite : petite ligne sans fond, icône de l'objet, « x1 », nom (ex. Bois, Bois de chêne).
-- [ ] Si on ramasse le même objet juste après, la même ligne passe de x1 à x2 (pas de nouvelle ligne). Pareil pour tous les objets.
-- [ ] Les autres alertes ne doivent plus « faire IA » : messages courts et discrets.
+- [x] Ramassage : plus de grosse alerte en haut au milieu (« Bois ! »). À la place, en bas à droite : petite ligne sans fond, icône de l'objet, « x1 », nom (ex. Bois, Bois de chêne). (21/12, vérifié en capture)
+- [x] Si on ramasse le même objet juste après, la même ligne passe de x1 à x2 (pas de nouvelle ligne). Pareil pour tous les objets. (21/12, vérifié)
+- [ ] Les autres alertes ne doivent plus « faire IA » : messages courts et discrets. (21/12 : plus petites, sans émoji au début, plus de « grosse » alerte ; reste à réécrire les textes un par un)
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
