@@ -104,6 +104,18 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
 - Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
+## 21/12 — créatures aquatiques refaites (5e lot)
+- Nouveau `game/src/world/creatures3d.ts`, appelé au début de `fishMesh()` (props.ts) : sac, main, vignettes, aquarium et musée.
+  Poulpe (manteau en goutte, yeux à pupille horizontale, 8 bras enroulés à ventouses), méduse (cloche translucide festonnée, gonades en trèfle,
+  bras buccaux roses, filaments), écrevisse (carapace, abdomen segmenté, éventail caudal, pinces, antennes, pattes), anguille (corps ondulé,
+  nageoire continue), axolotl (branchies plumeuses, pattes, sourire), espadon (rostre en épée + haute dorsale), poisson-globe (boule hérissée
+  d'épines, taches), poisson-lune (disque plat à grandes nageoires, queue tronquée).
+- Avant : poulpe = boule à 2 yeux sur le côté, méduse = dôme + 6 bâtons, écrevisse = crabe, anguille et axolotl = bâton, espadon sans épée,
+  poisson-globe et poisson-lune = poisson ordinaire.
+- Identification : `look.id`, sinon couleur + forme dans FISH, sinon forme (octo → poulpe, jelly → méduse).
+- `objets3d.ts` exporte ses petits outils de modélisation (col, mat, lathe, deform, paint, stem, bake…) pour les autres fichiers.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche `planches/Creatures-avant-apres.jpg`. Pas vérifié : nage dans l'aquarium.
+
 ## 21/12 — 4e lot de modèles
 - `objets3d.ts` : lampe de chevet (pied balustre en céramique vert d'eau, col en laiton, abat-jour plissé qui luit), tabouret (assise ronde, 3 pieds écartés, barreau),
   portillon (poteaux à chapeau, barreaux arrondis, écharpe, gonds et loquet), sac de Poufs (toile de jute, étoile à 16 branches brodée devant, corde, pièces qui débordent).
@@ -253,3 +265,9 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - PR 18 (4e lot de modèles : lampe de chevet, tabouret, portillon, sac de Poufs) fusionnée : HTML reconstruits, contrôles OK.
 - PR 19 (construction de nuit) fusionnée : HTML reconstruits, contrôles OK.
 - PR 20 (animations perfectionnées : chocs, sons, ramassage) fusionnée : HTML reconstruits, contrôles OK.
+
+## 21/12 après-midi — tentes du camping et neige (PR modèles lot 6)
+- Cause des « taches autocollant » : le shader du sol (game/src/world/terrain.ts) passait d'herbe à blanc pur avec un seuil net sur un bruit grossier. Correctif : champ de bruit à 3 échelles, transition douce (smoothstep large), voile léger partout sur le plat, blanc bleuté plutôt que blanc pur, rien dans les pentes.
+- Tentes de l'accueil du camping (game/src/world/interior.ts) : les 2 pyramides ConeGeometry sont remplacées par miniTent(couleur) (nouvelle fonction exportée de game/src/world/objets3d.ts) : 2 pans de toile légèrement creusés, fond, rabats roulés et attachés, mâts et faîtière en bois, haubans et piquets, tapis de sol. Mêmes positions et mêmes collisions.
+- Rattrapage : les créatures aquatiques (creatures3d.ts, poussées après la fusion de la PR 18) sont incluses dans cette PR.
+- Planche : planches/Tentes-neige-avant-apres.jpg. Test scénario OK (tests/scen.mjs). Non testé en jouant : la neige d'une vraie partie en hiver, l'accueil du camping vu de l'intérieur.

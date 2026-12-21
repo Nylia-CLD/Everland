@@ -746,3 +746,5 @@ function bake(root: THREE.Object3D): THREE.Group {
   }
   return out;
 }
+
+export { T as T3, col, mat, vmat, mesh, rnd, noise3, lathe, deform, paint, mix, smooth, stem, lump, bake };
