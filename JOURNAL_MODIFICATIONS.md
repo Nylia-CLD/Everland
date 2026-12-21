@@ -3,6 +3,12 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 21/12 (13 h) — intérieurs des maisons chaleureux (branche claude/project-thread-5xw19h)
+- Nouveau fichier `game/src/world/cosy.ts` : `cosyRoom(g, w, d, graine, {art})` habille toutes les pièces de maison (joueur 10×10 / 15×15 et habitants) : lambris, cimaise, plinthes, colombages (poteaux d'angle + sablières, rien au plafond), fenêtres (vue jardin, nuit étoilée si 19 h 30 → 5 h 30 ; `window.__forceHour` respecté), rideaux à plis + embrasses, appliques, lumière chaude, taches de soleil, tableau, paillasson. Aucun solide ajouté : `refreshInterior` vide `I.solids`, donc tout ce décor est volontairement non bloquant.
+- `starterFurniture(w, d)` : 9 meubles de départ sur des centres de cases. `game.ts` `enter()` les pose via `net.edit('int:'+id)` seulement pour sa propre maison, chez soi, quand `int:` n'existe pas encore (une maison déjà meublée ou vidée n'est pas touchée).
+- `interior.ts` `houseInterior` : les 2 petits carrés bleus sont remplacés par `cosyRoom`.
+- Vérifié sur l'île TEST : captures maison 10×10 jour/nuit, caméra tournée, maison d'habitant 7×7 ; aucune erreur JS. Pas vérifié : à deux joueurs (les meubles de départ passent par le même chemin que les meubles posés).
+
 ## Où est la version à jour (important) — CHANGÉ le 21/12 à 5 h
 - **Le code source à jour est maintenant dans `game/`** (Vite + TypeScript + three.js). Les 2 HTML à la racine sont **construits depuis ce source** :
   `cd game && npm install && npm run build && node scripts_single.mjs` (écrit les 2 HTML à la racine ; `OUT=/autre/dossier` pour écrire ailleurs).
