@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { W, H, toWorld } from '../world/map';
 
 const SHOT = 1024;          // taille de la photo de l'île
-const VIEW = 30;            // rayon affiché autour du joueur, en mètres
+const VIEW = 22;            // rayon affiché autour du joueur, en mètres
 const OUT = 400;            // taille du dessin (affiché à 190 px : net sur les écrans fins)
 
 export class MiniMap {

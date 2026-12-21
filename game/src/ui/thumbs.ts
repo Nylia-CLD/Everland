@@ -77,4 +77,19 @@ export function fillThumbs(root: HTMLElement) {
     cv.width = cv.height = SIZE; cv.getContext('2d')!.drawImage(src, 0, 0);
   });
 }
-export const thumb = (id: string, cls = '') => id.startsWith('plan_') ? `<svg viewBox="0 0 64 64" class="thumb ${cls}" aria-label="Plan"><rect x="7" y="9" width="50" height="46" rx="5" fill="#32699d"/><path d="M12 30L32 14L52 30M17 27V45H47V27M26 45V33H37V45M12 49H52" fill="none" stroke="#fff4cc" stroke-width="2.6"/><rect x="5" y="7" width="7" height="50" rx="3" fill="#b9e5ed"/></svg>` : `<canvas class="thumb ${cls}" data-id="${id}" width="${SIZE}" height="${SIZE}"></canvas>`;
+// plans : un papier bleu roulé, avec un dessin différent par plan (avant : 3 maisons identiques dans le sac)
+const PLAN_ART: Record<string, string> = {
+  maison: 'M14 32L32 16L50 32M19 29V47H45V29M28 47V36H36V47',
+  mairie: 'M14 30L32 18L50 30M18 30V47H46V30M24 47V37M40 47V37M32 47V37M14 47H50M32 26a3 3 0 1 0 0.01 0',
+  musee: 'M12 26L32 15L52 26ZM16 29H48M19 31V45M27 31V45M37 31V45M45 31V45M13 47H51',
+  boutique: 'M14 26H50L47 20H17ZM14 26q4.5 6 9 0 4.5 6 9 0 4.5 6 9 0 4.5 6 9 0M18 31V47H46V31M27 47V37H37V47',
+  parcelle: 'M14 22H50V46H14ZM14 34H50M32 22V46M20 28h0M44 40h0',
+  camping: 'M12 46L32 17L52 46ZM32 17V46M26 46L32 34L38 46M8 46H56',
+  pont: 'M8 36H56M8 36q24-22 48 0M14 36V46M50 36V46M8 46H56',
+  rampe: 'M12 46H52V24H44V30H36V36H28V42H20V46',
+};
+function planIcon(id: string, cls: string) {
+  const k = id.slice(5); const d = PLAN_ART[k] ?? PLAN_ART.maison;
+  return `<svg viewBox="0 0 64 64" class="thumb ${cls}" aria-label="Plan"><rect x="7" y="9" width="50" height="46" rx="5" fill="#32699d"/><path d="M11 13h42M11 51h42" stroke="#5b8fc0" stroke-width="1" stroke-dasharray="2 3"/><path d="${d}" fill="none" stroke="#fff4cc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="7" width="7" height="50" rx="3" fill="#b9e5ed"/></svg>`;
+}
+export const thumb = (id: string, cls = '') => id.startsWith('plan_') ? planIcon(id, cls) : `<canvas class="thumb ${cls}" data-id="${id}" width="${SIZE}" height="${SIZE}"></canvas>`;
