@@ -1,7 +1,8 @@
 /* =====================================================================
    Petite Île à Deux — ANIMATIONS DES OUTILS ET DES RÉCOLTES  (anim-outils)
    ---------------------------------------------------------------------
-   Module autonome, injecté en tête des 2 HTML par animations/injecter.py.
+   Module autonome, importé par game/src/main.ts (il est donc dans les 2 HTML
+   produits par « npm run build » puis « node scripts_single.mjs »).
    Il ne remplace aucun fichier du jeu : il attend que le jeu soit lancé
    (window.__game, window.__Toy) puis enveloppe quelques méthodes :
 
@@ -199,6 +200,21 @@
       ud.__ao = info; return info;
     }
     function toolWorld(toy, local) { var t = toolModel(toy); return t ? t.localToWorld(local.clone()) : toy.hand.getWorldPosition(new V3()); }
+    // main gauche posée sur le manche (à frac de la longueur, depuis la main droite) : prise à deux mains
+    var _q = null;
+    function reachLeft(toy, target, w) {
+      toy.root.updateMatrixWorld(true);
+      var par = toy.armL.parent, sh = par.localToWorld(toy.armL.position.clone()), d = target.clone().sub(sh);
+      if (d.lengthSq() < 1e-6) return;
+      var pq = par.getWorldQuaternion(new Quat()).invert(); d.normalize().applyQuaternion(pq);
+      _q = _q || new Quat(); _q.setFromUnitVectors(new V3(0, -1, 0), d);
+      toy.armL.quaternion.slerp(_q, clamp(w));
+    }
+    function gripLeft(toy, frac, w) {
+      var info = toolInfo(toy); if (!info || !toolModel(toy) || !toy.toolSlot.visible) return;
+      toy.root.updateMatrixWorld(true);
+      reachLeft(toy, toolWorld(toy, info.tip.clone().multiplyScalar(frac)), w);
+    }
     function predictTip(toy, name, t) {   // où sera le bout de l'outil à l'instant t du geste
       var keep = toy.__ao, act = toy.anim.action; toy.__ao = { name: name, t: t - 1e-4 }; toy.anim.action = '';
       PROTO.update.call(toy, 1e-4); toy.root.updateMatrixWorld(true);
@@ -227,7 +243,7 @@
       toy.armR.rotation.x = L(toy.armR.rotation.x, o.aR); toy.armL.rotation.x = L(toy.armL.rotation.x, o.aL);
       toy.armR.rotation.z = L(toy.armR.rotation.z, o.aRz); toy.armL.rotation.z = L(toy.armL.rotation.z, o.aLz);
       if (o.tool != null) toy.toolSlot.rotation.x = L(toy.toolSlot.rotation.x, toy.toolRest + o.tool);
-      if (o.toolZ != null) toy.toolSlot.rotation.z = L(toy.toolSlot.rotation.z, o.toolZ);
+      if (o.toolZ != null) toy.toolSlot.rotation.z = L(toy.toolSlot.rotation.z, String(toy.tool || '').indexOf('can') === 0 ? 0 : o.toolZ);
       toy.body.rotation.x = L(toy.body.rotation.x, o.bx); toy.body.rotation.y = L(toy.body.rotation.y, o.by);
       if (o.bpy != null) toy.body.position.y += o.bpy * w;
       toy.legL.rotation.x = L(toy.legL.rotation.x, o.lL); toy.legR.rotation.x = L(toy.legR.rotation.x, o.lR);
@@ -238,27 +254,49 @@
 
     var POSES = {
       // PELLE : on lève, on plante (pied sur la lame), on fait levier, on jette la terre de côté
-      dig: { dur: 1.05, keys: [
+      dig: { dur: 1.1, grip: 0.4, keys: [
         [0, R({})],
-        [0.24, R({ aR: -1.55, aL: -1.25, aLz: -0.3, tool: -0.35, bx: -0.12, hx: -0.1 })],
-        [0.34, R({ aR: -0.55, aL: -0.5, aLz: -0.3, tool: 0.8, bx: 0.42, bpy: -0.05, lR: -0.55, hx: 0.15 })],
-        [0.44, R({ aR: -0.5, aL: -0.45, aLz: -0.3, tool: 0.88, bx: 0.46, bpy: -0.06, lR: -0.2, hx: 0.15 })],
-        [0.6, R({ aR: -1.05, aL: -0.85, aLz: -0.3, tool: 0.35, bx: 0.12, hx: 0 })],
-        [0.78, R({ aR: -1.55, aL: -1.0, aLz: -0.2, tool: -0.15, bx: -0.05, by: 0.6, hx: -0.05 })],
-        [1.05, R({})]] },
+        [0.22, R({ aR: -1.2, aL: -0.9, aLz: -0.2, tool: -0.2, bx: -0.1, by: 0.15, hx: -0.1 })],
+        [0.36, R({ aR: -0.35, aL: -0.3, tool: 0.5, bx: 0.35, bpy: -0.05, lR: -0.55, hx: 0.2 })],
+        [0.46, R({ aR: -0.3, aL: -0.28, tool: 0.56, bx: 0.38, bpy: -0.06, lR: -0.15, hx: 0.2 })],
+        [0.64, R({ aR: -0.55, aL: -0.5, tool: 0.28, bx: 0.12, by: 0.1, hx: 0.05 })],
+        [0.8, R({ aR: -0.85, aL: -0.7, tool: 0.5, bx: 0.08, by: 0.7, hx: 0 })],
+        [1.1, R({})]] },
       // HACHE : grand élan au-dessus de l'épaule, coup sec, petit rebond à l'impact
-      chop: { dur: 0.95, keys: [
+      chop: { dur: 0.95, grip: 0.18, keys: [
         [0, R({})],
         [0.3, R({ aR: -2.75, aL: -2.2, aRz: 0.25, aLz: -0.1, tool: -1.45, bx: -0.18, by: 0.45, hx: -0.15 })],
-        [0.4, R({ aR: -0.7, aL: -0.55, aRz: 0.05, tool: 0.3, bx: 0.33, by: -0.15, bpy: -0.03, hx: 0.1 })],
-        [0.48, R({ aR: -0.95, aL: -0.7, tool: 0.1, bx: 0.22, by: -0.1, hx: 0.05 })],
-        [0.6, R({ aR: -0.9, aL: -0.65, tool: 0.1, bx: 0.2, by: -0.08 })],
+        [0.4, R({ aR: -1.25, aL: -1.0, aRz: 0.05, tool: 0.55, bx: 0.3, by: -0.1, bpy: -0.03, hx: 0.1 })],
+        [0.47, R({ aR: -1.4, aL: -1.1, tool: 0.35, bx: 0.2, by: -0.05, hx: 0.05 })],
+        [0.62, R({ aR: -1.3, aL: -1.0, tool: 0.35, bx: 0.15, by: -0.03 })],
         [0.95, R({})]] },
       // ROCHER (pelle ou hache) : coup puis recul, mains qui vibrent
-      recoil: { dur: 0.5, keys: [
+      recoil: { dur: 0.5, grip: 0.3, keys: [
         [0, R({ aR: -0.7, aL: -0.55, tool: 0.3, bx: 0.3 })],
         [0.12, R({ aR: -1.1, aL: -0.8, tool: -0.1, bx: -0.25, bpy: 0.02, hx: -0.2 })],
         [0.5, R({})]] },
+      // FILET : armé sur le côté, grand balayage, le filet suit et se retourne
+      swing: { dur: 0.8, grip: 0.22, keys: [
+        [0, R({})],
+        [0.22, R({ aR: -1.9, aL: -1.4, aRz: 0.65, aLz: 0.1, tool: -0.35, bx: -0.08, by: 0.65, hx: -0.1 })],
+        [0.36, R({ aR: -1.35, aL: -1.1, aRz: 0.05, aLz: 0.2, tool: 0.25, bx: 0.18, by: -0.25 })],
+        [0.48, R({ aR: -1.15, aL: -0.9, aRz: -0.35, aLz: 0.3, tool: 0.55, bx: 0.3, by: -0.7, bpy: -0.03 })],
+        [0.6, R({ aR: -1.05, aL: -0.8, aRz: -0.3, tool: 0.5, bx: 0.25, by: -0.6 })],
+        [0.8, R({})]] },
+      // ARROSOIR : bras tendu, on incline doucement, on balaie un peu les fleurs
+      water: { dur: 1.35, wave: 1, keys: [
+        [0, R({})],
+        [0.25, R({ aR: -1.15, aL: -0.4, tool: 0.3, bx: 0.04 })],
+        [0.45, R({ aR: -1.05, aL: -0.4, tool: 1.45, bx: 0.1, hx: 0.2 })],
+        [1.05, R({ aR: -1.05, aL: -0.4, tool: 1.45, bx: 0.1, hx: 0.2 })],
+        [1.35, R({})]] },
+      // CANNE : on arme au-dessus de l'épaule, coup de fouet vers l'avant, on garde la canne tendue
+      cast: { dur: 0.7, grip: 0.12, keys: [
+        [0, R({})],
+        [0.28, R({ aR: -2.8, aL: -2.4, aRz: 0.15, tool: -0.7, bx: -0.2, by: 0.25, hx: -0.15 })],
+        [0.4, R({ aR: -1.0, aL: -0.9, aRz: 0.05, tool: 0.25, bx: 0.18, by: -0.08 })],
+        [0.52, R({ aR: -0.75, aL: -0.65, tool: 0.05, bx: 0.1 })],
+        [0.7, R({ aR: -0.8, aL: -0.6, tool: 0, bx: 0.04 })]] },
       // ÉCHELLE : on la pousse vers le haut contre la falaise
       ladderPush: { dur: 0.85, keys: [
         [0, R({})],
@@ -298,6 +336,11 @@
       var pull = seg(t, 0.1, 0.55), lift = (pitch - 0.4) * 0.7, aR = -1.5 - lift;
       applyPose(toy, { aR: aR, aL: aR + 0.35 + 0.3 * pull, aRz: 0.05, aLz: -0.15 - 0.2 * pull, bx: -0.05 - 0.1 * pull - lift * 0.15, by: -0.15 * pull, hx: -lift * 0.5 }, seg(t, 0, 0.15));
       toy.toolSlot.rotation.x = -aR; toy.toolSlot.rotation.z = 0;   // fourche droite vers le ciel quel que soit l'angle du bras
+      var info = toolInfo(toy); if (!info) return;   // la main gauche tient la pochette et tire vers la poitrine
+      toy.root.updateMatrixWorld(true);
+      var f1 = toolWorld(toy, info.forks[0]), f2 = toolWorld(toy, info.forks[1]), mid = f1.add(f2).multiplyScalar(0.5);
+      var back = new V3(0, 0, -1).applyQuaternion(toy.root.getWorldQuaternion(new Quat()));
+      reachLeft(toy, mid.addScaledVector(back, 0.06 + 0.2 * pull).add(new V3(0, -0.02 * pull, 0)), seg(t, 0, 0.2));
     }
 
     // états par personnage : toy.__ao = { name, t, dur, loop }
@@ -323,7 +366,11 @@
         if (S.name === 'vaultR') { vaultPose(this, clamp(S.t / 1.5)); if (S.t > 1.5) this.__ao = null; return; }
         var P = POSES[S.name]; if (!P) { this.__ao = null; return; }
         if (S.t >= P.dur) { this.__ao = null; this.toolSlot.rotation.x = this.toolRest; this.toolSlot.rotation.z = (this.tool || '').indexOf('can') === 0 ? 0 : -0.22; return; }
-        applyPose(this, kf(P.keys, S.t));
+        var w = Math.min(seg(S.t, 0, 0.09), 1 - seg(S.t, P.dur - 0.16, P.dur));   // fondu d'entrée et de sortie : aucun à-coup
+        var pose = kf(P.keys, S.t);
+        if (P.wave && S.t > 0.45 && S.t < 1.05) { pose = Object.assign({}, pose); pose.by = Math.sin((S.t - 0.45) * 7) * 0.22; pose.toolZ = Math.sin((S.t - 0.45) * 7) * 0.1; }
+        applyPose(this, pose, w);
+        if (P.grip) gripLeft(this, P.grip, w);
       } catch (e) { this.__ao = null; console.error('[anim-outils]', e); }
     };
 
@@ -343,11 +390,11 @@
       var key = 'hole:' + fc.i + ',' + fc.j; holeAnim[key] = performance.now();
       var r = origDig.apply(this, arguments);
       if (rock) return r;   // le rocher a ses propres effets (hitRock)
-      setBusy(980);
+      setBusy(1050);
       if (at) {
         // on se place à côté du trou pour que la lame tombe pile dedans (mesuré sur l'outil tenu, quel que soit son modèle)
         try {
-          var tip = predictTip(this.player, 'dig', 0.4), off = new V3(at.x - tip.x, 0, at.z - tip.z), L = off.length();
+          var tip = predictTip(this.player, 'dig', 0.42), off = new V3(at.x - tip.x, 0, at.z - tip.z), L = off.length();
           if (L > 0.05 && L < 1.2) {
             var me0 = this, p0 = this.pos.clone(), p1 = p0.clone().add(off); p1.y = hAt(p1.x, p1.z);
             if (Math.abs(p1.y - p0.y) < 0.3 && this.island.canStand(p1.x, p1.z, p1.y, false).ok)
@@ -356,17 +403,17 @@
         } catch (e) { }
         var me = this, blade = function () { return me.player ? toolWorld(me.player, (toolInfo(me.player) || {}).tip || new V3()) : at; };
         at.y = hAt(at.x, at.z) + 0.02;
-        setTimeout(function () { burst(at, 7, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.035, 0.06); }, up0: 1.2, up1: 2.4, sp0: 0.3, sp1: 1.0 }); puff(at, 3, 0xb89a74, 0.1); sfx('dig'); }, 340);
+        setTimeout(function () { burst(at, 7, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.035, 0.06); }, up0: 1.2, up1: 2.4, sp0: 0.3, sp1: 1.0 }); puff(at, 3, 0xb89a74, 0.1); sfx('dig'); }, 360);
         // motte sur la lame pendant le levier, puis lancée sur le tas
         var clod = null;
-        setTimeout(function () { clod = mesh(GEO.lump, DIRT[0]); clod.scale.setScalar(0.07); g.scene.add(clod); }, 440);
-        tween(0.6, function (e, t) { if (clod && t < 0.33) clod.position.copy(blade()); }, null);
+        setTimeout(function () { clod = mesh(GEO.lump, DIRT[0]); clod.scale.setScalar(0.07); g.scene.add(clod); }, 470);
+        tween(0.85, function (e, t) { if (clod && clod.parent) { clod.position.copy(blade()); clod.position.y += 0.05; } }, null);
         setTimeout(function () {
           if (!clod) return; g.scene.remove(clod);
           var f = me.dir(), side = new V3(f.z, 0, -f.x), v = side.multiplyScalar(1.4).add(f.clone().multiplyScalar(0.3)); v.y = 2.4;
           spawn({ geo: GEO.lump, mat: DIRT[1], pos: blade(), vel: v, size: 0.08, life: 0.9, bounce: 0.15 });
           for (var k = 0; k < 4; k++) spawn({ geo: GEO.lump, mat: DIRT[k % 3], pos: blade(), vel: v.clone().add(new V3(rnd(-0.4, 0.4), rnd(-0.3, 0.5), rnd(-0.4, 0.4))), size: rnd(0.03, 0.05), life: 0.9 });
-        }, 640);
+        }, 800);
       }
       return r;
     };
@@ -386,10 +433,10 @@
         var th = this.things.get(key); if (!th || !th.mesh) return res;
         var m = th.mesh, kids = m.children.slice(), s0 = kids.map(function (c) { return c.scale.clone(); });
         var f = function (e, t) {
-          var T = el0 + t, a = 0.05 + 0.5 * seg(T, 0.32, 0.42) + 0.45 * seg(T, 0.6, 0.74), b = 0.02 + 0.98 * seg(T, 0.42, 0.9);
+          var T = el0 + t, a = 0.05 + 0.5 * seg(T, 0.36, 0.46) + 0.45 * seg(T, 0.6, 0.74), b = 0.02 + 0.4 * seg(T, 0.46, 0.6) + 0.58 * seg(T, 0.85, 1.0);
           kids.forEach(function (c, i) { var k = i === 0 || kids.length === 1 ? a : b; c.scale.set(s0[i].x * k, s0[i].y * Math.max(0.2, k), s0[i].z * k); });
         };
-        f(0, 0); tween(Math.max(0.05, 1.0 - el0), f, function () { kids.forEach(function (c, i) { c.scale.copy(s0[i]); }); });
+        f(0, 0); tween(Math.max(0.05, 1.05 - el0), f, function () { kids.forEach(function (c, i) { c.scale.copy(s0[i]); }); });
       } else if (!val && before && before.mesh) {   // reboucher : le tas retourne dans le trou
         var gm = before.mesh; g.scene.add(gm);
         var k2 = gm.children.slice(), z0 = k2.map(function (c) { return c.scale.clone(); }), pos = gm.position.clone();
