@@ -122,7 +122,9 @@ export class UI {
     this.hintEl.innerHTML = m ? `<kbd>Espace</kbd>${esc(m[1])}` : esc(t); this.hintEl.classList.toggle('hidden', !t);
   }
   toast(t: string, big = false) {
-    const e = h('div', 'toast' + (big ? ' big' : '')); e.textContent = t; this.toasts.append(e);
+    // alertes discrètes : sans émoji décoratif au début, jamais en « grosse » alerte (21/12)
+    t = String(t).replace(/^(?:[\u2600-\u27BF\u{1F000}-\u{1FAFF}\uFE0F\u200D]+\s*)+/u, '');
+    const e = h('div', 'toast'); e.textContent = t; this.toasts.append(e);
     setTimeout(() => e.classList.add('out'), big ? 2800 : 2100); setTimeout(() => e.remove(), big ? 3200 : 2500);
     while (this.toasts.children.length > 3) this.toasts.firstChild!.remove();
   }

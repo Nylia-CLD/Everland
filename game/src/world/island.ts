@@ -854,10 +854,8 @@ export class Island {
     if (
       (type === 'shook' &&
         (v === 'fini' || daysSince(v) < 3) &&
-        this.things
-          .get(this.key('tree', si, sj))
-          ?.mesh.getObjectByName('fruits')
-          ?.removeFromParent(),
+        // les fruits restants tombent (au lieu de disparaître), aussi chez l'autre joueur
+        (window as any).__ileFruitFall?.(this, this.things.get(this.key('tree', si, sj))?.mesh.getObjectByName('fruits')),
       type === 'picked' && v === today())
     )
       for (const ty of ['shell', 'dig', 'money', 'special']) {
@@ -1345,6 +1343,7 @@ export class Island {
           ['tree', 0.75],
           ['rock', 0.62],
           ['bush', 0.55],
+          ['berry', 0.5], // buissons à baies : on ne passe plus au travers
         ]) {
           const t = this.things.get(this.key((ty as any), i + a, j + b));
           if (t && (((((((Math.hypot(t.mesh.position.x - x, t.mesh.position.z - z) as any) < R) as any)) as any)) as any)) return { ok: false, swim: false, y: 0 };
@@ -1634,6 +1633,8 @@ export class Island {
   updateDrops(dt) {
     for (const d of this.drops) {
       if (d.t >= 1) continue;
+      // vraie gravité : chute, rebonds amortis, petit roulé (pickups.js)
+      if (!(d as any).slow && (window as any).__ileDropStep) { (window as any).__ileDropStep(d, dt, heightAt); continue; }
       d.t = Math.min(1, d.t + dt * ((d as any).slow ? 0.61 : 1.6));
       const e = d.t;
       d.mesh.position.lerpVectors((d as any).from, (d as any).to, Math.min(1, e / 0.7));
@@ -1663,7 +1664,7 @@ blocked22(x, z) {
         if (Math.hypot(x - p.x, z - p.z) < 1.94) return true;
         continue;
       }
-      if (Math.hypot(Math.max(0, b.min.x - x, x - b.max.x), Math.max(0, b.min.z - z, z - b.max.z)) > 0.23) continue;
+      if (Math.hypot(Math.max(0, b.min.x - x, x - b.max.x), Math.max(0, b.min.z - z, z - b.max.z)) > 0.28) continue;
       if (/arche|guirlande/.test(ob.k) && Math.abs(ob.r % 2 ? z - p.z : x - p.x) < (ob.r % 2 ? b.max.z - b.min.z : b.max.x - b.min.x) * 0.222) continue;
       return true;
     }

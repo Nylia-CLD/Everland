@@ -659,7 +659,6 @@ export class Game {
         (this.doEdit('plant:' + c.i + ',' + c.j, null),
           this.player.act('pick'),
           this.sfx.play('pop'),
-          this.ui.toast(`Récolte : ${itemDef(pl.data.veg).name} ×${n} 🧺`),
           this.persist());
         return;
       }
@@ -696,8 +695,7 @@ export class Game {
         (this.player.act('pickup'),
           this.sfx.play('rustle'),
           this.doEdit('picked:' + berry.i + ',' + berry.j, today()),
-          berry.mesh.getObjectByName('fruits')?.removeFromParent(),
-          this.ui.toast(berry.data.fruit === 'fraise' ? '🍓 3 fraises !' : '🫐 3 framboises !'));
+          berry.mesh.getObjectByName('fruits')?.removeFromParent());
         return;
       }
       const bush = this.nearest(['bush'], 1.3);
@@ -705,8 +703,7 @@ export class Game {
         if (!this.give('buisson')) return;
         (this.player.act('pickup'),
           this.sfx.play('rustle'),
-          this.doEdit('gone:' + bush.i + ',' + bush.j, 1),
-          this.ui.toast('Buisson arraché : il est dans ton sac, tu peux le replanter ailleurs.'));
+          this.doEdit('gone:' + bush.i + ',' + bush.j, 1));
         return;
       }
       {
@@ -714,7 +711,7 @@ export class Game {
           pl = this.island.things.get('plant:' + c.i + ',' + c.j);
         if (pl && pl.data?.kind === 'bush') {
           if (!this.give('buisson')) return;
-          (this.doEdit('plant:' + c.i + ',' + c.j, null), this.ui.toast('Buisson arraché.'));
+          this.doEdit('plant:' + c.i + ',' + c.j, null);
           return;
         }
       }
@@ -731,10 +728,11 @@ export class Game {
   }
   facingDoor(b: Bld) { const dx = b.door.x - this.pos.x, dz = b.door.z - this.pos.z; return Math.hypot(dx, dz) < 0.7 || Math.cos(Math.atan2(dx, dz) - this.facing) > 0.2; }
   give(id: string, n = 1): boolean {
-    if (id === 'sac_poufs') { this.save.money += 10000 * n; this.sfx.play('coin' as any); this.ui.toast('💰 +10 000 Poufs !'); this.ui.refresh(); return true; }
+    if (id === 'sac_poufs') { this.save.money += 10000 * n; this.sfx.play('coin' as any); (window as any).__ilePickup?.('__poufs', 10000 * n); this.ui.refresh(); return true; }
     const d = itemDef(id); const stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
     const slot = stack ? this.save.inv.find((s) => s.id === id && s.n < 30) : null;
     if (slot) slot.n += n; else { if (this.save.inv.length >= this.save.bag) { this.ui.toast('Ton sac est plein !'); return false; } this.save.inv.push({ id, n }); }
+    (window as any).__ilePickup?.(id, n); // notification de ramassage en bas à droite
     this.ui.refresh(); this.persist(); return true;
   }
   take(id: string, n = 1) { let left = n; for (let i = this.save.inv.length - 1; i >= 0 && left > 0; i--) { const s = this.save.inv[i]; if (s.id !== id) continue; const k = Math.min(left, s.n); s.n -= k; left -= k; if (s.n <= 0) this.save.inv.splice(i, 1); } this.ui.refresh(); this.persist(); return left === 0; }
@@ -1150,8 +1148,8 @@ export class Game {
   pickUp(t: any) {
     if (t.type === 'shell') { const id = t.data.kind; if (!this.give(id)) return; this.player.act('pickup'); this.doEdit('picked:' + t.i + ',' + t.j, today()); setTimeout(() => this.showOff(id, `J'ai trouvé : ${itemDef(id).name} !`), 350); return; }
     if (t.type === 'special') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.doEdit('picked:' + t.i + ',' + t.j, today()); setTimeout(() => this.showOff(id, `J'ai trouvé : ${itemDef(id).name} !`), 350); return; }
-    if (t.type === 'flower') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.sfx.play('pop'); this.doEdit('gone:' + t.i + ',' + t.j, 1); this.ui.toast(`${itemDef(id).icon} ${itemDef(id).name} cueillie`); return; }
-    if (t.type === 'weed') { if (!this.give('herbe')) return; this.player.act('pickup'); this.sfx.play('rustle'); this.doEdit('gone:' + t.i + ',' + t.j, 1); this.ui.toast('🌱 Mauvaise herbe arrachée'); return; }
+    if (t.type === 'flower') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.sfx.play('pop'); this.doEdit('gone:' + t.i + ',' + t.j, 1); return; }
+    if (t.type === 'weed') { if (!this.give('herbe')) return; this.player.act('pickup'); this.sfx.play('rustle'); this.doEdit('gone:' + t.i + ',' + t.j, 1); return; }
   }
   dailyCount(k: string, max: number) { const n = this.save.daily[k] ?? 0; if (n >= max) return false; this.save.daily[k] = n + 1; return true; }
   /** arbres, rochers, bâtiments, objets posés entre la caméra et le perso : ils deviennent transparents pour qu'on voie derrière */
@@ -1192,15 +1190,25 @@ export class Game {
     if (sv && (sv === 'fini' || daysSince(sv) < 3)) return false;
     const fid0 = tree.data.fruit,
       money = fid0 === 'pousse_poufs',
-      fid = money ? 'sac_poufs' : fid0,
-      n = 3;
+      fid = money ? 'sac_poufs' : fid0;
+    // les fruits qui pendent dans l'arbre tombent eux-mêmes, depuis leur vraie place (21/12)
+    const FG = tree.mesh.getObjectByName('fruits'), FL: { m: THREE.Object3D; p: THREE.Vector3 }[] = [];
+    if (FG) { tree.mesh.updateMatrixWorld(true); for (const q of [...FG.children]) FL.push({ m: q, p: q.getWorldPosition(new THREE.Vector3()) }); FG.name = 'fruits_tombent'; }
+    const n = money ? 3 : Math.max(3, Math.min(8, FL.length));
     this.doEdit(key, money ? 'fini' : today());
     for (let k = 0; k < n; k++) {
-      const a = this.facing + Math.PI + (k - 1) * 0.8,
-        from = tree.mesh.position.clone().add(new THREE.Vector3(0, 2.2, 0)),
-        to = new THREE.Vector3(tree.mesh.position.x + Math.sin(a) * 1, 0, tree.mesh.position.z + Math.cos(a) * 1);
-      ((to.y = heightAt(to.x, to.z) + 0.1), setTimeout(() => this.island.drop(fid, from, to), 250 + k * 120));
+      const F = FL[k % Math.max(1, FL.length)], real = F && k < FL.length, a = this.facing + Math.PI + (k - 1) * 0.8,
+        from = real ? F.p.clone() : tree.mesh.position.clone().add(new THREE.Vector3(Math.sin(a) * 0.7, 2.2, Math.cos(a) * 0.7)),
+        to = new THREE.Vector3(from.x + (from.x - tree.mesh.position.x) * 0.35, 0, from.z + (from.z - tree.mesh.position.z) * 0.35);
+      to.y = heightAt(to.x, to.z) + 0.1;
+      setTimeout(() => {
+        if (real) F.m.removeFromParent();
+        this.island.drop(fid, from, to);
+        const D: any = this.island.drops[this.island.drops.length - 1];
+        if (D) { D.fall = 1; if (real) D.mesh.scale.copy(F.m.getWorldScale(new THREE.Vector3())); }
+      }, 180 + k * 170 + Math.random() * 90);
     }
+    if (FG) setTimeout(() => { for (const q of FL.slice(n)) q.m.removeFromParent(); FG.children.length || FG.removeFromParent(); }, 180 + n * 170 + 200);
     return (money && this.ui.toast("✨ Des sacs de Poufs tombent de l'arbre doré !"), true);
   }
   /** très rarement, une ruche sauvage tombe d'un arbre feuillu */
@@ -1218,12 +1226,12 @@ export class Game {
     setTimeout(() => {
       if ((this.sfx.play('chop'), (tree.mesh.rotation.z = 0.1), setTimeout(() => (tree.mesh.rotation.z = 0), 200), tree.data.kind === 'stump')) return;
       if ((this.dropFruits(tree), this.wildHive(tree, 0.03), tree.data.kind === 'bamboo')) {
-        this.dailyCount('bam' + tree.i + ',' + tree.j, 2) && (this.give('bambou'), this.ui.toast('🎋 Bambou !'));
+        this.dailyCount('bam' + tree.i + ',' + tree.j, 2) && this.give('bambou');
         return;
       }
       const k = 'wood' + tree.i + ',' + tree.j;
       this.dailyCount(k, 3)
-        ? (this.give('bois'), this.ui.toast('🪵 Bois !'))
+        ? this.give('bois')
         : soft
           ? this.ui.toast('La hache de pierre ne fait que récolter du bois : cet arbre reste debout. (Reviens demain pour plus de bois.)')
           : this.dailyCount('fell' + tree.i + ',' + tree.j, 1)
@@ -1239,7 +1247,7 @@ export class Game {
     const { i, j } = this.frontCell(1.0); if (!inside(i, j)) return;
     const k = idx(i, j);
     const stump = this.island.things.get('tree:' + i + ',' + j);
-    if (stump && stump.data.kind === 'stump') { this.doEdit('tree:' + i + ',' + j, 'none'); this.give('bois'); this.ui.toast('Souche retirée !'); return; }
+    if (stump && stump.data.kind === 'stump') { this.doEdit('tree:' + i + ',' + j, 'none'); this.give('bois'); return; }
     const rock = this.nearest(['rock'], 1.5);
     if (rock) return this.hitRock(rock);
     if (cell[k] === 'ramp' && this.removeRampHere()) return;
@@ -3381,7 +3389,7 @@ export class Game {
               : Math.abs(nx) > swimOk.w / 2 - 0.48 ||
                   nz < -swimOk.d / 2 + 0.48 ||
                   (nz > swimOk.d / 2 - 0.46 && Math.abs(nx) >= 1.5) ||
-                  swimOk.solids.some((r) => nx > r.x0 - 0.22 && nx < r.x1 + 0.22 && nz > r.z0 - 0.22 && nz < r.z1 + 0.22) ||
+                  swimOk.solids.some((r) => nx > r.x0 - 0.27 && nx < r.x1 + 0.27 && nz > r.z0 - 0.27 && nz < r.z1 + 0.27) ||
                   (this.intNpc && Math.hypot(nx + INT_ORIGIN.x - this.intNpc.root.position.x, nz + INT_ORIGIN.z - this.intNpc.root.position.z) < 0.5)
                 ? false
                 : ((this.pos.x += mx), (this.pos.z += mz), true);
@@ -3410,7 +3418,9 @@ export class Game {
               const d1 = Math.hypot(q.x - nx, q.z - nz);
               if (d1 < 0.62 && d1 < Math.hypot(q.x - this.pos.x, q.z - this.pos.z)) return false;
             }
-            return at.ok && probe.ok
+            // dehors : la carte de collisions empêche d'entrer dans les murs (on peut toujours sortir d'une zone pleine)
+            const blk = (window as any).__ileBlk;
+            return at.ok && probe.ok && !(blk && blk(nx, nz) && !blk(this.pos.x, this.pos.z))
               ? ((this.pos.x = nx),
                 (this.pos.z = nz),
                 (this.pos.y += (at.y - this.pos.y) * Math.min(1, dt * 18)),
@@ -3486,8 +3496,8 @@ export class Game {
   setSwim(on: boolean) { this.swimming = on; this.player.setWetsuit(on || !!(this.save as any).suitOn); if (on) { this.player.setTool('none'); this.sfx.play('splash'); } else this.player.setTool(this.toolKey()); }
   collectDrops() {
     for (let n = this.island.drops.length - 1; n >= 0; n--) { const d: any = this.island.drops[n]; if (d.t < 1) continue; if (Math.hypot(d.mesh.position.x - this.pos.x, d.mesh.position.z - this.pos.z) > 0.8) continue;
-      if (isPouf(d.id)) { this.save.money += d.n; this.sfx.play('coin'); this.ui.toast(`+${d.n} Poufs`); this.ui.refresh(); }
-      else { if (!this.give(d.id, d.n)) continue; this.sfx.play('pop'); this.ui.toast(`${itemDef(d.id).icon} ${itemDef(d.id).name}${d.n > 1 ? ' × ' + d.n : ''}`); }
+      if (isPouf(d.id)) { this.save.money += d.n; this.sfx.play('coin'); (window as any).__ilePickup?.('__poufs', d.n); this.ui.refresh(); }
+      else { if (!this.give(d.id, d.n)) continue; this.sfx.play('pop'); }
       this.island.scene.remove(d.mesh); this.island.drops.splice(n, 1); this.player.act('pickup'); }
   }
   aim: { yaw: number; pitch: number; el: HTMLElement } | null = null;
