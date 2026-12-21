@@ -564,7 +564,55 @@ B.pousse_poufs = function () {
   return g;
 };
 
+// ---------- décos posables (taille réelle, en mètres) ----------
+// COFFRE : planches de chêne, ferrures forgées rivetées, couvercle bombé, serrure
+B.deco_coffre = function () {
+  const g = new T.Group(), W = 0.86, D = 0.56, H = 0.42;
+  const oak = [mat(0x9a6236, 0.75), mat(0x8a5630, 0.78), mat(0xa86c3c, 0.72)], iron = mat(0x3a3836, 0.45, { metalness: 0.7 }), rivet = mat(0x6a6660, 0.3, { metalness: 0.8 });
+  for (let i = 0; i < 4; i++) { // planches horizontales de la caisse
+    const h = H / 4, y = h * (i + 0.5);
+    g.add(mesh(new T.Box(W, h - 0.008, D), oak[i % 3], 0, y, 0));
+  }
+  const lid = new T.Cyl(D / 2, D / 2, W, 20, 1, false, 0, Math.PI);
+  paint(lid, function (v) { return mix(col(0x9a6236), col(0x7e4e2a), 0.5 + 0.5 * Math.sin(Math.atan2(v.x, v.z) * 10)); });
+  const L = mesh(lid, vmat(0.75)); L.rotation.z = Math.PI / 2; L.scale.set(0.55, 1, 1); L.position.y = H; g.add(L);
+  for (const x of [-0.3, 0, 0.3]) {
+    g.add(mesh(new T.Box(0.06, H + 0.004, D + 0.012), iron, x, H / 2, 0));
+    const arc = mesh(new T.Torus(D / 2 + 0.004, 0.012, 6, 20, Math.PI), iron, x, H, 0); arc.rotation.y = Math.PI / 2; arc.scale.set(1, 0.55, 1); g.add(arc);
+    for (const y of [0.06, H - 0.06]) for (const z of [-1, 1]) g.add(mesh(new T.Sphere(0.011, 8, 6), rivet, x, y, z * (D / 2 + 0.008)));
+  }
+  for (const s of [-1, 1]) for (const z of [-1, 1]) g.add(mesh(new T.Box(0.07, 0.07, 0.07), iron, s * (W / 2 - 0.03), 0.035, z * (D / 2 - 0.03)));
+  g.add(mesh(new T.Box(0.12, 0.14, 0.03), mat(0xc9962e, 0.3, { metalness: 0.75 }), 0, H - 0.02, D / 2 + 0.01));
+  g.add(mesh(new T.Cyl(0.012, 0.012, 0.02, 8), mat(0x2a2624, 0.5), 0, H - 0.04, D / 2 + 0.03)).rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) { const h = mesh(new T.Torus(0.045, 0.01, 6, 14, Math.PI), iron, s * (W / 2 + 0.012), H * 0.7, 0); h.rotation.set(0, Math.PI / 2, Math.PI); g.add(h); }
+  return g;
+};
+// POUBELLE DU PARC : corbeille ronde en lattes de bois, cerclages de fer, couvercle à toit pointu
+B.deco_poubelle = function () {
+  const g = new T.Group(), R = 0.22, H = 0.62, n = 14, wood = [mat(0x8f6a3e, 0.8), mat(0xa47a48, 0.78)], iron = mat(0x2f3a33, 0.4, { metalness: 0.65 });
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; const sl = mesh(new T.Box(0.085, H, 0.022), wood[i % 2], Math.cos(a) * R, H / 2 + 0.04, Math.sin(a) * R); sl.rotation.y = -a + Math.PI / 2; g.add(sl); }
+  for (const y of [0.12, H * 0.55, H - 0.01]) { const t = mesh(new T.Torus(R + 0.014, 0.012, 6, 32), iron, 0, y, 0); t.rotation.x = Math.PI / 2; g.add(t); }
+  g.add(mesh(new T.Cyl(R - 0.01, R - 0.01, 0.02, 24), mat(0x3a2a1c, 0.9), 0, 0.05, 0));
+  for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; g.add(mesh(new T.Box(0.04, 0.05, 0.04), iron, Math.cos(a) * R * 0.9, 0.025, Math.sin(a) * R * 0.9)); }
+  const roof = mesh(new T.Cone(R + 0.05, 0.16, 8), mat(0x36463a, 0.5, { metalness: 0.5 }), 0, H + 0.12 + 0.08, 0); g.add(roof);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + 0.4; g.add(mesh(new T.Cyl(0.008, 0.008, 0.12, 6), iron, Math.cos(a) * (R + 0.01), H + 0.06, Math.sin(a) * (R + 0.01))); }
+  g.add(mesh(new T.Sphere(0.025, 10, 8), mat(0xc9962e, 0.3, { metalness: 0.75 }), 0, H + 0.29, 0));
+  return g;
+};
+// PAS JAPONAIS : 3 pierres plates naturelles, à fleur du sol (on marche dessus)
+B.deco_paves = function () {
+  const g = new T.Group();
+  [[-0.2, -0.2, 0.2, 1], [0.18, -0.05, 0.17, 2], [-0.05, 0.24, 0.16, 3]].forEach(function (p) {
+    const geo = lump(p[2], 2, 0.16, 9, p[3]); deform(geo, function (v) { v.y = Math.max(-0.01, v.y) * 0.22; });
+    paint(geo, function (v) { const n = noise3(v.x * 40, v.y * 40, v.z * 40); return mix(mix(col(0x8e8a82), col(0xb8b2a6), 0.5 + 0.5 * noise3(v.x * 9, 0, v.z * 9)), n > 0.55 ? col(0x6a8a4a) : col(0xcfc8b8), Math.abs(n) > 0.55 ? 0.35 : 0); });
+    const m = mesh(geo, vmat(0.9), p[0], 0.0, p[1]); m.rotation.y = p[3] * 1.3; g.add(m);
+  });
+  return g;
+};
+
 export const OBJETS3D = Object.keys(B);
+/** Modèle de déco posable refait ici (deco.ts), ou null. */
+export function decoMesh(id: string): THREE.Group | null { return objetMesh('deco_' + id); }
 /** Modèle 3D d'un objet du sac (2e lot), ou null si l'id n'est pas géré ici. */
 export function objetMesh(id: string, def?: any): THREE.Group | null {
   if (id.startsWith('graine_') && def && !B[id]) {
