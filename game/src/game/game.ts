@@ -731,10 +731,17 @@ export class Game {
   give(id: string, n = 1): boolean {
     if (id === 'sac_poufs') { this.save.money += 10000 * n; this.sfx.play('coin' as any); (window as any).__ilePickup?.('__poufs', 10000 * n); this.ui.refresh(); return true; }
     const d = itemDef(id); const stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
-    const slot = stack ? this.save.inv.find((s) => s.id === id && s.n < 30) : null;
+    const slot = stack ? this.save.inv.find((s) => s.id === id && s.n + n <= 30) : null;   // une pile ne dépasse jamais 30
     if (slot) slot.n += n; else { if (this.save.inv.length >= this.save.bag) { this.ui.toast('Ton sac est plein !'); return false; } this.save.inv.push({ id, n }); }
     (window as any).__ilePickup?.(id, n); // notification de ramassage en bas à droite
     this.ui.refresh(); this.persist(); return true;
+  }
+  /** reste-t-il assez de place dans le sac pour tous ces objets ? (sans rien donner) */
+  bagRoom(ids: string[]): boolean {
+    const inv = this.save.inv.map((s) => ({ id: s.id, n: s.n }));
+    for (const id of ids) { if (id === 'sac_poufs') continue; const d = itemDef(id); const stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
+      const slot = stack ? inv.find((s) => s.id === id && s.n + 1 <= 30) : null; if (slot) slot.n++; else { if (inv.length >= this.save.bag) return false; inv.push({ id, n: 1 }); } }
+    return true;
   }
   take(id: string, n = 1) { let left = n; for (let i = this.save.inv.length - 1; i >= 0 && left > 0; i--) { const s = this.save.inv[i]; if (s.id !== id) continue; const k = Math.min(left, s.n); s.n -= k; left -= k; if (s.n <= 0) this.save.inv.splice(i, 1); } this.ui.refresh(); this.persist(); return left === 0; }
 
@@ -1305,6 +1312,7 @@ export class Game {
     const f = this.front(1.0);
     const bug = this.bugs.find((b) => !b.flee && Math.hypot(b.mesh.position.x - f.x, b.mesh.position.z - f.z) < 1.3);
     if (!bug) return;
+    if (!this.bagRoom([bug.c.id])) { this.ui.toast('Ton sac est plein ! L\'insecte s\'envole.'); bug.flee = 0.01; return; }   // pas d'insecte perdu
     this.bugs.splice(this.bugs.indexOf(bug), 1);   // retiré tout de suite : un 2e coup de filet ne peut plus le reprendre
     setTimeout(() => { this.scene.remove(bug.mesh); this.catchCritter(bug.c); }, 350);
   }
@@ -1329,7 +1337,8 @@ export class Game {
   }
   reel() {
     const F = this.fishing!; F.fg?.off?.(); F.fg = null; this.scene.remove(F.bob, F.line); this.fishing = null; this.player.anim.action = ''; this.ui.setHint('');
-    if (F.state === 'bite' && F.sh) { this.scene.remove(F.sh.mesh); this.fishSh.splice(this.fishSh.indexOf(F.sh), 1); this.pecheSaut(F, F.sh.c); }
+    if (F.state === 'bite' && F.sh && !this.bagRoom([F.sh.c.id])) { this.ui.toast('Ton sac est plein ! Le poisson repart dans l\'eau.'); F.sh.target = undefined; }
+    else if (F.state === 'bite' && F.sh) { this.scene.remove(F.sh.mesh); this.fishSh.splice(this.fishSh.indexOf(F.sh), 1); this.pecheSaut(F, F.sh.c); }
     else if (F.state === 'empty') { /* rien */ }
     else { if (F.sh && F.state !== 'approach') { F.sh.target = undefined; F.sh.base.add(new THREE.Vector3((Math.random() - 0.5) * 3, 0, (Math.random() - 0.5) * 3)); } this.ui.toast(F.state === 'gone' ? 'Trop tard, il s\'est enfui !' : F.state === 'escaped' ? 'Oh non… le poisson s\'est décroché !' : 'Trop tôt… le poisson a eu peur.'); this.player.setMood('sad', 1.2); }
   }
@@ -1955,6 +1964,8 @@ export class Game {
       myHouse = this.island?.buildings.some((b) => b.owner === me),
       say = (t, choices, mood = 'smile') => this.ui.say(name, t, toy, (mood as any), choices),
       gifts = [];
+    if (!q.mairieGiven && !this.bagRoom(['plan_mairie', 'plan_boutique'])) return say('J\'ai les plans de la mairie et de la boutique pour toi, mais ton sac est plein ! Libère 2 places et reviens me voir.', undefined);
+    if (!q.decoGiven && !this.bagRoom(['o_fontaine', 'o_banc', 'o_banc', 'o_lampadaire', 'o_lampadaire'])) return say('J\'ai de la décoration pour la place, mais ton sac est trop plein ! Libère quelques places et reviens me voir.', undefined);
     if (!q.mairieGiven) {
       for (const id of ['plan_mairie', 'plan_boutique']) this.give(id) && gifts.push(itemDef(id).name);
       ((q.mairieGiven = true), (q.boutiqueGiven = true));
@@ -1989,7 +2000,7 @@ export class Game {
         ? choices.push([
             'Nouveaux habitants',
             () => {
-              this.give('plan_parcelle') && this.give('plan_parcelle') && this.give('plan_parcelle')
+              this.bagRoom(['plan_parcelle', 'plan_parcelle', 'plan_parcelle']) && this.give('plan_parcelle') && this.give('plan_parcelle') && this.give('plan_parcelle')
                 ? ((q.parcelsGiven = true),
                   this.pushShared(),
                   say("Trois familles veulent s'installer ! Voici trois kits de parcelle : pose-les où tu veux.", undefined, 'happy'))
@@ -2113,12 +2124,15 @@ export class Game {
   questMusee(toy: Toy) {
     const q = this.shared.quest; const want = this.save.inv.filter((s) => itemDef(s.id).museum && !q.musee.includes(s.id));
     if (!want.length) return this.ui.say(STAFF.mairie.name, `Pour convaincre le Prof. Mottie de venir, il me faut 4 trouvailles différentes : poissons, insectes ou fossiles. On en a ${q.musee.length}/4. Prends le filet, la canne et la pelle !`, toy, 'smile');
-    const s = want[0]; q.musee.push(s.id); this.take(s.id, 1);
+    const s = want[0];
+    if (q.musee.length + 1 >= 4 && !this.bagRoom(['plan_musee'])) return this.ui.say(STAFF.mairie.name, `Avec ${itemDef(s.id).name}, on aura les 4 trouvailles ! Mais ton sac est plein : libère une place pour le plan du musée et reviens.`, toy, 'smile');
+    q.musee.push(s.id); this.take(s.id, 1);
     if (q.musee.length >= 4) { q.museeGiven = true; this.pushShared(); this.give('plan_musee'); return this.ui.say(STAFF.mairie.name, `${itemDef(s.id).name} ! Ça fait 4 ! Le Prof. Mottie arrive : voici le plan du musée. Pose-le où tu veux sur l'île !`, toy, 'happy'); }
     this.pushShared(); this.ui.say(STAFF.mairie.name, `Oh, ${itemDef(s.id).name} ! Merci ! Encore ${4 - q.musee.length} et on pourra construire le musée.`, toy, 'happy');
   }
   questBoutique(toy: Toy) {
     const q = this.shared.quest; const b = Math.min(15 - q.bois, this.count('bois')), p = Math.min(10 - q.pierre, this.count('pierre'));
+    if (q.bois + b >= 15 && q.pierre + p >= 10 && !this.bagRoom(['plan_boutique'])) return this.ui.say(STAFF.mairie.name, 'Tu as tout ce qu\'il faut ! Mais ton sac est plein : libère une place pour le plan de la boutique et reviens.', toy, 'smile');
     if (b > 0) { this.take('bois', b); q.bois += b; } if (p > 0) { this.take('pierre', p); q.pierre += p; }
     if (q.bois >= 15 && q.pierre >= 10) { q.boutiqueGiven = true; this.pushShared(); this.give('plan_boutique'); return this.ui.say(STAFF.mairie.name, 'Tout y est ! Bastien le castor ouvre sa boutique chez nous. Voici le plan : à toi de choisir l\'endroit !', toy, 'happy'); }
     this.pushShared(); this.ui.say(STAFF.mairie.name, `Pour la boutique, il faut 15 bois (${q.bois}/15) et 10 pierres (${q.pierre}/10). Coupe du bois avec la hache et tape les rochers avec la pelle !`, toy, b || p ? 'happy' : 'smile');
