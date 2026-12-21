@@ -185,6 +185,18 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
 - Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
+## 21/12 — créatures aquatiques refaites (5e lot)
+- Nouveau `game/src/world/creatures3d.ts`, appelé au début de `fishMesh()` (props.ts) : sac, main, vignettes, aquarium et musée.
+  Poulpe (manteau en goutte, yeux à pupille horizontale, 8 bras enroulés à ventouses), méduse (cloche translucide festonnée, gonades en trèfle,
+  bras buccaux roses, filaments), écrevisse (carapace, abdomen segmenté, éventail caudal, pinces, antennes, pattes), anguille (corps ondulé,
+  nageoire continue), axolotl (branchies plumeuses, pattes, sourire), espadon (rostre en épée + haute dorsale), poisson-globe (boule hérissée
+  d'épines, taches), poisson-lune (disque plat à grandes nageoires, queue tronquée).
+- Avant : poulpe = boule à 2 yeux sur le côté, méduse = dôme + 6 bâtons, écrevisse = crabe, anguille et axolotl = bâton, espadon sans épée,
+  poisson-globe et poisson-lune = poisson ordinaire.
+- Identification : `look.id`, sinon couleur + forme dans FISH, sinon forme (octo → poulpe, jelly → méduse).
+- `objets3d.ts` exporte ses petits outils de modélisation (col, mat, lathe, deform, paint, stem, bake…) pour les autres fichiers.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche `planches/Creatures-avant-apres.jpg`. Pas vérifié : nage dans l'aquarium.
+
 ## 21/12 — 4e lot de modèles
 - `objets3d.ts` : lampe de chevet (pied balustre en céramique vert d'eau, col en laiton, abat-jour plissé qui luit), tabouret (assise ronde, 3 pieds écartés, barreau),
   portillon (poteaux à chapeau, barreaux arrondis, écharpe, gonds et loquet), sac de Poufs (toile de jute, étoile à 16 branches brodée devant, corde, pièces qui débordent).
@@ -336,3 +348,20 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - PR 20 (animations perfectionnées : chocs, sons, ramassage) fusionnée : HTML reconstruits, contrôles OK.
 - Canne (`cast` + `updateFishing` enveloppés) : le bouchon reste au bout de la canne pendant l'élan, vole en arc 0,5 s, éclaboussure + rond dans l'eau ; la ligne est tracée depuis le bout de la canne (avant : main + 0,7 m).
 - PR 18 à 20 fusionnées (4e et 5e lots de modèles, construction de nuit, animations perfectionnées) ; plus aucune PR ouverte au 21/12 13 h.
+
+## 21/12 après-midi — tentes du camping et neige (PR modèles lot 6)
+- Cause des « taches autocollant » : le shader du sol (game/src/world/terrain.ts) passait d'herbe à blanc pur avec un seuil net sur un bruit grossier. Correctif : champ de bruit à 3 échelles, transition douce (smoothstep large), voile léger partout sur le plat, blanc bleuté plutôt que blanc pur, rien dans les pentes.
+- Tentes de l'accueil du camping (game/src/world/interior.ts) : les 2 pyramides ConeGeometry sont remplacées par miniTent(couleur) (nouvelle fonction exportée de game/src/world/objets3d.ts) : 2 pans de toile légèrement creusés, fond, rabats roulés et attachés, mâts et faîtière en bois, haubans et piquets, tapis de sol. Mêmes positions et mêmes collisions.
+- Rattrapage : les créatures aquatiques (creatures3d.ts, poussées après la fusion de la PR 18) sont incluses dans cette PR.
+- Planche : planches/Tentes-neige-avant-apres.jpg. Test scénario OK (tests/scen.mjs). Non testé en jouant : la neige d'une vraie partie en hiver, l'accueil du camping vu de l'intérieur.
+
+## 21/12 après-midi — insectes : bug du papillon Citron, bernard-l'ermite
+- Cause du bug : le papillon « Citron » (game/src/core/data.ts, liste des bestioles) avait l'id 'citron', comme le fruit. itemDef() cherche d'abord dans les objets : une prise devenait donc un citron (fruit) dans le sac, impossible à donner au musée.
+- Correctif : id du papillon → 'papillon_citron' (nom affiché inchangé). Conversion des anciennes sauvegardes dans game.ts : encyclopédie (save.caught) au démarrage, musée (shared.museum) dans setSharedState. Les citrons déjà dans le sac restent des fruits.
+- Bernard-l'ermite (game/src/world/bugs.ts, forme 'hermit') : le cône + anneaux est remplacé par une coquille en spirale (tube qui s'enroule en s'affinant, bandes de couleur, ouverture sombre avec lèvre claire, tournée vers l'avant pour que le crabe en sorte).
+- Revue des autres insectes (planche des 28 principaux) : corrects, gardés.
+- Contrôles : build, tsc, tests/scen.mjs OK. Non testé en jouant : capture réelle du Citron et don au musée.
+
+## 21/12 après-midi — fleurs rares
+- game/src/world/objets3d.ts : nouveaux B.rose_bleue, B.tulipe_noire, B.lys_dore (bouquet de 3 tiges comme avant). Pétales en vraie surface courbée (petalGeo : creux, pointe recourbée, dégradé de la base à la pointe). Rose : 4 couronnes de pétales serrés + sépales ; tulipe : coupe fermée de 6 pétales satinés ; lys : 6 pétales pointus recourbés, étamines orange et pistil.
+- Planche : planches/Fleurs-rares-avant-apres.jpg. Contrôles : build, tsc, tests/scen.mjs OK. Non vu en jouant : la fleur posée au sol et dans la main.
