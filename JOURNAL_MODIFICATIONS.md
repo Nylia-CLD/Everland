@@ -10,6 +10,19 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 (6 h) — récoltes du potager refaites en vraie 3D
+- Problème vu : 10 récoltes (fraise, melon, pastèque, aubergine, poivron, radis, betterave, courgette, blé, myrtille) n'étaient qu'une boule de couleur
+  avec une pastille verte ; le **chou** et la **canne à sucre** n'avaient pas de modèle du tout (gros cube bleu par défaut) ; carotte et navet très simples.
+- Nouveau fichier `game/src/world/produits3d.ts` : 14 modèles faits d'après le vrai légume, stylisés « cosy » (formes rondes, couleurs franches) :
+  fraises (3, akènes, collerette), melon charentais (côtes, sillons vert foncé, broderie), pastèque (rayures irrégulières, tache claire), aubergine couchée
+  (violet brillant, calice), poivron jaune à 4 lobes, botte de 3 radis liée de raphia, betterave (fanes à nervures rouges), courgette mouchetée,
+  gerbe de blé liée, barquette en bois de myrtilles, 2 carottes à fanes plumeuses, navet blanc et violet, chou pommé à grandes feuilles, 3 tronçons de canne liés.
+  Les pièces sont fusionnées par matériau (`bake`) : peu d'appels de dessin.
+- Branchement : `itemMesh()` (props.ts) appelle `produceMesh(id)` en premier (sac, main, objet au sol, vignettes) ; si l'id n'est pas géré, l'ancien modèle reste.
+  Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
+- Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
+
 ## 21/12 (5 h) — report complet HTML → code source
 - Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
   a été reprise depuis le HTML, avec les noms d'origine retrouvés grâce à la carte des sources (sourcemap), puis remise dans le bon fichier .ts.
