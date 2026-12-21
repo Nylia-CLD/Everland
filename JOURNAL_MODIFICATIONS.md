@@ -48,3 +48,9 @@ jeu à deux, performance sur son PC.
 
 ## Où en est le projet
 - Voir `TODO.md` (section « Message du 21/12 »). Reste : alertes à réécrire une par une, amélioration générale du jeu, bots testeurs (autre tâche).
+
+### 21/12 — Échelle refaite et rotation R reportées dans game/src
+- Désormais on modifie game/src (plus les HTML à la main). Report du lot 35 (3e partie) :
+  - `world/island.ts` : `ladder35(hauteur)` (échelle en bois, barreaux tous les ~28 cm).
+  - `game/game.ts` : `useLadder` utilise `ladder35` et n'en garde qu'une ; `grid35` gère l'angle `placing.rot35` ; `rotPlan35` (touche R / Maj+R, crans de 15°) ; bouts des rampes et ponts en biais arrondis aux coins de cases ; indice « R : tourner ».
+- Reconstruit : `cd game && npm run build && node scripts_single.mjs`. Testé sur l'HTML TEST reconstruit : rampe à -30° construite, pont à 30°, échelle (7 barreaux) ; aucune erreur console. Les fichiers conception/retours/plans35.* ne servent plus (historique).

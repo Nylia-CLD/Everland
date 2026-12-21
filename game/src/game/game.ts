@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35 } from '../world/island';
+import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
@@ -485,6 +485,7 @@ export class Game {
           k === 'm' && this.toggleDeco(),
           k === 'g' && !this.interior && (this.placing || this.deco) && this.toggleTopView(),
           k === 'x' && !e.repeat && (this.carry ? this.decoStow() : this.stow22()),
+          k === 'r' && (this.placing as any)?.kind === 'plan35' && !e.repeat && this.rotPlan35(e.shiftKey),
           k === 'r' &&
             this.carry &&
             (e.preventDefault(),
@@ -1365,11 +1366,12 @@ export class Game {
         const ok = this.island.canStand(tx, tz, th, false);
         if (ok.ok) {   // on pose l'échelle contre la paroi, côté bas, et elle reste là
           const up = diff > 0; const a = up ? p.clone() : new THREE.Vector3(tx, th, tz), b = up ? new THREE.Vector3(tx, th, tz) : p.clone();
-          const H = b.y - a.y; const m = new THREE.Group(); const lad = toolMesh('ladder'); lad.scale.set(1.3, (H + 0.45) / 0.85, 1.3); lad.position.y = 0.02 * lad.scale.y; m.add(lad);
+          const H = b.y - a.y; const m = new THREE.Group(); const lad = ladder35(H + 0.45); m.add(lad);   // lot 35 : vraie échelle, barreaux selon la hauteur
           const dirAB = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize(); let face = 0.2; while (face < 1.6 && heightAt(a.x + dirAB.x * face, a.z + dirAB.z * face) < a.y + 0.12) face += 0.05;   // où commence la paroi
           const foot = a.clone().addScaledVector(dirAB, Math.max(0.1, face - 0.18));
           m.position.copy(foot); m.rotation.y = Math.atan2(dirAB.x, dirAB.z); lad.rotation.x = 0.1;   // légèrement penchée contre la falaise
-          m.traverse((o: any) => { if (o.isMesh) o.castShadow = true; }); this.scene.add(m); this.ladders.push({ mesh: m, a, b });
+          m.traverse((o: any) => { if (o.isMesh) o.castShadow = true; }); for (const L of this.ladders) this.scene.remove(L.mesh); this.ladders.length = 0;   // une seule échelle : la reposer la déplace
+          this.scene.add(m); this.ladders.push({ mesh: m, a, b });
           this.player.act('raise'); this.sfx.play('rustle'); this.ui.toast('Échelle posée ! Espace pour grimper.'); return;
         }
       }
@@ -4255,13 +4257,28 @@ stow22() {
     const sx = Math.sin(this.facing),
       sz = Math.cos(this.facing),
       ax = Math.abs(sx) >= Math.abs(sz),
-      dir = ax ? new THREE.Vector3(Math.sign(sx), 0, 0) : new THREE.Vector3(0, 0, Math.sign(sz));
+      rot = (this.placing as any)?.rot35 || 0;
+    const base = ax ? (sx > 0 ? Math.PI / 2 : -Math.PI / 2) : sz > 0 ? 0 : Math.PI,
+      ang = base + (rot * Math.PI) / 180;
+    const dir = rot ? new THREE.Vector3(Math.sin(ang), 0, Math.cos(ang)) : ax ? new THREE.Vector3(Math.sign(sx), 0, 0) : new THREE.Vector3(0, 0, Math.sign(sz));
     const cell = toCell(this.pos.x, this.pos.z),
       mid = toWorld(cell.i, cell.j),
       uv = worldToUV(this.pos.x, this.pos.z);
-    /* rampes et ponts : axe sur une ligne de la grille (2 cases de large) ; échelles : centre de la case */
-    const line = ax ? { u: cell.i + 0.5, v: Math.round(uv.v) } : { u: Math.round(uv.u), v: cell.j + 0.5 };
-    return { dir, ax, cell, at: new THREE.Vector3(mid.x, this.pos.y, mid.z), line };
+    /* droit : axe sur une ligne de la grille (2 cases de large) ; en biais : départ sur un coin de case ; échelles : centre de la case */
+    const line = rot ? { u: Math.round(uv.u), v: Math.round(uv.v) } : ax ? { u: cell.i + 0.5, v: Math.round(uv.v) } : { u: Math.round(uv.u), v: cell.j + 0.5 };
+    return { dir, ax, rot, cell, at: new THREE.Vector3(mid.x, this.pos.y, mid.z), line };
+  }
+  /** R pendant l'aperçu d'une rampe ou d'un pont : crans de 15° (Maj+R dans l'autre sens) */
+  rotPlan35(back?: boolean) {
+    const pl = this.placing as any;
+    if (!pl || pl.kind !== 'plan35' || pl.wait35) return;
+    let rot = (pl.rot35 || 0) + (back ? -15 : 15);
+    if (rot > 45) rot -= 90;
+    if (rot <= -45) rot += 90;
+    pl.rot35 = rot;
+    this.ghostKey = '';
+    this.sfx.play('pop');
+    this.ui.toast(rot ? 'Angle : ' + (rot > 0 ? '+' : '') + rot + '°' : 'Bien droit');
   }
   rampTarget35() {
     const grid = this.grid35(),
@@ -4309,8 +4326,10 @@ stow22() {
     }
     const a0 = sign > 0 ? Math.floor(near - 0.8) : Math.ceil(far + 0.8),
       a1 = sign > 0 ? Math.ceil(far + 0.55) : Math.floor(near - 0.55);
-    const low = { u: here.u + du * a0, v: here.v + dv * a0 },
-      high = { u: here.u + du * a1, v: here.v + dv * a1 },
+    const snap = (pt) => (grid.rot ? { u: Math.round(pt.u), v: Math.round(pt.v) } : pt),
+      out = grid.rot ? sign * 0.3 : 0;   // en biais : les deux bouts sur des coins de cases
+    const low = snap({ u: here.u + du * (a0 - out), v: here.v + dv * (a0 - out) }),
+      high = snap({ u: here.u + du * (a1 + out), v: here.v + dv * (a1 + out) }),
       hl = naturalH(low.u, low.v),
       hh = naturalH(high.u, high.v),
       rise = hh - hl;
@@ -4360,8 +4379,9 @@ stow22() {
       if (!wat && wet >= 0) {
         const t0 = Math.max(0, Math.floor(wet - 0.5)),
           t1 = Math.ceil(k + 0.5),
-          start = new THREE.Vector3(from.x + dir.x * t0, 0, from.z + dir.z * t0),
-          end = new THREE.Vector3(from.x + dir.x * t1, 0, from.z + dir.z * t1);
+          snap = (w) => (grid.rot ? (() => { const uv = worldToUV(w.x, w.z), q = toWorld(Math.round(uv.u) - 0.5, Math.round(uv.v) - 0.5); return new THREE.Vector3(q.x, 0, q.z); })() : w),
+          start = snap(new THREE.Vector3(from.x + dir.x * t0, 0, from.z + dir.z * t0)),
+          end = snap(new THREE.Vector3(from.x + dir.x * t1, 0, from.z + dir.z * t1));
         if (Math.abs(heightAt(end.x, end.z) - heightAt(start.x, start.z)) > 0.5 || waterAt(end.x, end.z) || waterAt(start.x, start.z)) break;
         return { bridge: { x0: +start.x.toFixed(2), z0: +start.z.toFixed(2), x1: +end.x.toFixed(2), z1: +end.z.toFixed(2) } };
       }
@@ -4539,7 +4559,7 @@ stow22() {
       this.ghost = this.planMesh35(t, false);
       this.scene.add(this.ghost);
       this.ghostKey = key;
-      this.ui.setHint((t as any).why ? '✋ ' + (t as any).why + ' · Échap pour annuler' : '✅ Bon emplacement ! Espace : voir le résultat en vrai · Échap : annuler');
+      this.ui.setHint((t as any).why ? '✋ ' + (t as any).why + ' · R : tourner · Échap pour annuler' : '✅ Bon emplacement ! Espace : voir le résultat en vrai · R : tourner · Échap : annuler');
     }
     if (this.ghost?.userData.base35) {
       const glow = this.ghost.userData.base35 * (0.8 + 0.25 * Math.sin(performance.now() / 260));
