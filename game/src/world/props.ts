@@ -6,6 +6,7 @@ import { natureShell, fruitMesh, branchMesh, pineCone } from './nature';
 import { hasModel, rawModel } from './models';
 import { produceMesh } from './produits3d';
 import { objetMesh } from './objets3d';
+import { creatureMesh } from './creatures3d';
 
 // Décor procédural doux (formes arrondies, couleurs pastel). Tout est construit à l'origine, posé ensuite.
 const cache = new Map<string, THREE.Material>();
@@ -370,6 +371,7 @@ export function dock() { const g = new THREE.Group(); const p = pier(4); g.add(p
 
 // ---------- poissons, insectes, objets (pour montrer la prise, le musée, l'inventaire 3D) ----------
 export function fishMesh(look, size = 1) {
+  { const c3 = creatureMesh(look, size, realFish); if (c3) return c3; } // créatures refaites (creatures3d.ts)
   const g = new THREE.Group(),
     C = M(look.c, 0.35),
     C2 = M(look.c2 ?? 16777215, 0.4);

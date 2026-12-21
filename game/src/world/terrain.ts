@@ -150,8 +150,12 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
         stone = mix(stone, stone * 0.75, smoothstep(0.0, 0.12, 0.12 - lev) );
         diffuseColor.rgb = mix(diffuseColor.rgb, stone, cl);
       }
-      float sn = snow * smoothstep(0.56, 0.66, d1 + (d2 - 0.5) * 0.12 - (1.0 - flatk) * 0.5) * smoothstep(-0.02, 0.12, vWP.y);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.97, 0.985, 1.0) * mix(0.95, 1.03, d3), sn);`);
+      // neige douce : givre léger partout + plaques aux bords irréguliers et fondus (plus d'effet « autocollant »)
+      float snField = d1 + (d2 - 0.5) * 0.35 + (d3 - 0.5) * 0.18 - (1.0 - flatk) * 0.5;
+      float snPatch = smoothstep(0.46, 0.74, snField);
+      float sn = snow * clamp(0.16 * flatk + 0.8 * snPatch, 0.0, 0.92) * smoothstep(-0.02, 0.12, vWP.y);
+      vec3 snowCol = mix(vec3(0.80, 0.86, 0.95), vec3(0.97, 0.985, 1.0), smoothstep(0.46, 0.8, snField)) * mix(0.96, 1.03, d3);
+      diffuseColor.rgb = mix(diffuseColor.rgb, snowCol, sn);`);
   };
   const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; mesh.name = 'terrain';
   return mesh;
