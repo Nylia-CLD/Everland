@@ -154,10 +154,11 @@ export class Island {
   // ---------- règles de construction ----------
   /** peut-on construire ici ? footprint w×h, cases (i..i+w-1, j..j+h-1). Raison sinon. */
   canBuild(i: number, j: number, w: number, h: number, ignore?: string): string {
-    const saved: [number, number][] = []; if (ignore) { const b = this.buildings.find((x) => x.id === ignore); if (b) for (let a = 0; a < b.w; a++) for (let c = 0; c < b.h; c++) { const k = idx(b.i + a, b.j + c); saved.push([k, this.occ[k]]); this.occ[k] = 0; } }
     // jamais devant la porte d'un autre bâtiment, et sa propre porte doit rester dégagée
     const hit = (ai: number, aj: number, aw: number, ah: number, bi: number, bj: number, bw: number, bh: number) => ai < bi + bw && bi < ai + aw && aj < bj + bh && bj < aj + ah;
     for (const b of this.buildings) { if (b.id === ignore || b.kind === 'aeroport' || b.kind === 'hydravion') continue; if (hit(i, j, w, h, b.i, b.j - 2, b.w, 2)) return 'Ça bloquerait l\'entrée d\'un bâtiment.'; if (hit(i, j - 2, w, 2, b.i, b.j, b.w, b.h)) return 'La porte serait bloquée par un autre bâtiment.'; }
+    // on libère les cases du bâtiment qu'on déplace seulement ici, et on les remet toujours ensuite (avant, un « return » plus haut les laissait libres : bâtiment traversable)
+    const saved: [number, number][] = []; if (ignore) { const b = this.buildings.find((x) => x.id === ignore); if (b) for (let a = 0; a < b.w; a++) for (let c = 0; c < b.h; c++) { const k = idx(b.i + a, b.j + c); saved.push([k, this.occ[k]]); this.occ[k] = 0; } }
     try { return this.canBuild0(i, j, w, h); } finally { for (const [k, v] of saved) this.occ[k] = v; }
   }
   canBuild0(i: number, j: number, w: number, h: number): string {
@@ -511,7 +512,9 @@ export class Island {
     }
     this.align27?.();
   }
-  removeBuilding(id: string) { const n = this.buildings.findIndex((b) => b.id === id); if (n < 0) return; const b = this.buildings[n]; const ex = (b as any).extra as THREE.Object3D | undefined; if (ex) this.scene.remove(ex); this.solids = this.solids.filter((r: any) => r.tag !== id); this.scene.remove(b.group); this.block(b.i, b.j, b.w, b.h, 0); this.buildings.splice(n, 1); }
+  removeBuilding(id: string) { const n = this.buildings.findIndex((b) => b.id === id); if (n < 0) return; const b = this.buildings[n]; const ex = (b as any).extra as THREE.Object3D | undefined; if (ex) this.scene.remove(ex); this.solids = this.solids.filter((r: any) => r.tag !== id); this.scene.remove(b.group); this.block(b.i, b.j, b.w, b.h, 0); this.buildings.splice(n, 1);
+    if (b.kind === 'camping' && this.campArea) { this.scene.remove(this.campArea); this.campArea = undefined; }   // la clôture et l'arche partent avec le camping
+    this.flags = this.flags.filter((f) => f && !(b.group as any).getObjectById?.(f.id)); }
 
   // ---------- construction de l'île ----------
   build(theme: Theme | null) {
@@ -1026,6 +1029,7 @@ export class Island {
   }
   setObj(id, v) {
     const old = this.objs.get(id);
+    if (old && v && old.k === v.k && old.i === v.i && old.j === v.j && old.r === v.r && old.mesh.parent && old.mesh.visible) return;   // rien n'a changé : on ne recrée pas l'objet (ni sa lumière)
     if (old) {
       this.anims = this.anims.filter((a) => {
         let b = a.o;
@@ -1115,6 +1119,9 @@ export class Island {
   drop(id, from, to, n = 1) {
     {
       const c0 = toCell(to.x, to.z),
+        // cases occupées autour du point d'arrivée, calculées une seule fois (avant : tout l'inventaire de l'île parcouru pour chaque case testée)
+        near = new Set<number>(),
+        _n = (() => { for (const t of this.things.values()) if (t.type !== 'flower' && t.type !== 'weed' && Math.abs(t.i - c0.i) <= 4 && Math.abs(t.j - c0.j) <= 4) near.add(t.i * 100000 + t.j); })(),
         busy = (i, j) =>
           !inside(i, j) ||
           this.occ[idx(i, j)] ||
@@ -1122,7 +1129,7 @@ export class Island {
           cell[idx(i, j)] === 'sea' ||
           cell[idx(i, j)] === 'cliff' ||
           this.drops.some((d) => (d as any).ci === i && (d as any).cj === j && d.t < 9) ||
-          [...this.things.values()].some((t) => t.i === i && t.j === j && t.type !== 'flower' && t.type !== 'weed');
+          near.has(i * 100000 + j);
       let best = null,
         bd = 1e9;
       for (let r = 0; r <= 3 && !best; r++)
@@ -1334,9 +1341,10 @@ export class Island {
     for (let a = -1; a <= 1; a++)
       for (let b = -1; b <= 1; b++)
         for (const [ty, R] of [
-          ['tree', 0.75],
-          ['rock', 0.62],
-          ['bush', 0.55],
+          // un arbre, un rocher ou un buisson ne bloque que SA case (demandé le 21/12) : cercle de 0,5 m = demi-case, le feuillage peut dépasser
+          ['tree', 0.5],
+          ['rock', 0.5],
+          ['bush', 0.5],
           ['berry', 0.5], // buissons à baies : on ne passe plus au travers
         ]) {
           const t = this.things.get(this.key((ty as any), i + a, j + b));
@@ -1365,7 +1373,10 @@ export class Island {
       cell[k] === 'sand' ||
       (cell[k] === 'grass' &&
         (this.cellAt(x + 0.6, z) === 'sand' || this.cellAt(x - 0.6, z) === 'sand' || this.cellAt(x, z + 0.6) === 'sand' || this.cellAt(x, z - 0.6) === 'sand'));
-    return g > (onRamp ? 1.1 : beach ? 0.8 : 0.42) || Math.abs(y - fromY) > 0.5 ? { ok: false, swim: false, y: y } : { ok: true, swim: false, y: y };
+    // pas de « fausse pente » : si aucune falaise n'est visible autour (même niveau, pas de case falaise), une pente douce se marche (bots : 207 blocages sans contour)
+    let noCliff = false;
+    if (g > 0.42 && g <= 0.9 && !onRamp && !beach) { noCliff = true; for (let a = -1; a <= 1 && noCliff; a++) for (let b = -1; b <= 1; b++) { if (!inside(i + a, j + b)) { noCliff = false; break; } const q = idx(i + a, j + b); if (cell[q] === 'cliff' || cell[q] === 'ramp' || level[q] !== level[k]) { noCliff = false; break; } } }
+    return g > (onRamp ? 1.1 : beach || noCliff ? 0.9 : 0.42) || Math.abs(y - fromY) > 0.5 ? { ok: false, swim: false, y: y } : { ok: true, swim: false, y: y };
   }
   nearWater(x: number, z: number, dir: THREE.Vector3): { kind: 'mer' | 'riviere' | 'etang'; p: THREE.Vector3 } | null {
     for (let d = 1.4; d <= 3.4; d += 0.4) {
