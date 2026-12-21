@@ -10,6 +10,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 21/12 — Pêche : plus de temps pour réagir quand ça mord
+- `game/src/game/game.ts` (état `bite` de la pêche) : la fenêtre pour appuyer sur Espace passe de 0,85 s à 1,5 s. Les bots testeurs la jugeaient trop courte.
+- HTML reconstruits depuis `game/`. Pas testé à la main.
+
 ## 21/12 (5 h) — report complet HTML → code source
 - Méthode : le source du zip reconstruit donne un code compilé aligné à ~97 % avec celui du HTML. Chaque fonction qui différait (99 modifiées, 37 ajoutées)
   a été reprise depuis le HTML, avec les noms d'origine retrouvés grâce à la carte des sources (sourcemap), puis remise dans le bon fichier .ts.
