@@ -97,6 +97,15 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Capture d'écran du nouveau ramassage envoyée (21/12).
 ### Code source
 - [x] Code source remis à jour dans game/ : tous les ajouts faits dans le HTML y sont reportés, plus les corrections du 21/12, l'aperçu des plans (PR 1), la pêche à jauge (PR 2) et les animations d'outils (PR 3). Les 2 HTML sont maintenant reconstruits depuis ce source.
+### Musée (21/12, 5 h 30 — tâche « bugs du musée »)
+- [x] Étage (galerie des fossiles) tout noir avec la caméra normale : la caméra était derrière le mur sud. Le mur se masque maintenant comme celui du rez-de-chaussée. (vérifié en capture)
+- [x] Salle des statues : 3 tableaux du côté sud flottaient dans le vide et cachaient la salle. Ils se masquent avec le mur. (vérifié en capture)
+- [x] Caméra tournée près de la cloison fossiles/statues : elle passait derrière le mur. Elle s'arrête maintenant avant. (vérifié en capture)
+- [x] Un don n'apparaissait qu'après être ressortie du musée. Le musée se met à jour tout de suite (aussi quand l'autre joueur donne). (vérifié par test)
+- [x] Terrariums de devant : les étiquettes des insectes étaient derrière les vitres (illisibles depuis l'allée), et 2 insectes partageaient la même étiquette. (vérifié par test)
+- [x] Jardin aux papillons : à partir du 10e papillon, deux papillons avaient la même étiquette. (vérifié par test)
+- [x] Terrariums : la barre du fond était collée à la vitre (scintillement possible). Épaissie comme les autres. (pas visible en capture sans vraie carte graphique)
+- [ ] Restent à voir : dans la galerie, le squelette du brachiosaure cache parfois le personnage ; au jardin, les arbres peuvent cacher le personnage quand on tourne la caméra.
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
