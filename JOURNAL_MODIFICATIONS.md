@@ -184,3 +184,13 @@ jeu à deux, performance sur son PC.
 - Nouveaux gestes : filet (`swing` : armé sur le côté, balayage, suivi), arrosoir (`water` : bras tendu, inclinaison, petit balayage), canne (`cast` : armé au-dessus de l'épaule, coup de fouet, finit dans la pose de pêche d'origine).
 - GIF de contrôle : temps du jeu piloté image par image (performance.now, requestAnimationFrame et setTimeout remplacés pendant l'enregistrement), 30 images/s, interface masquée. Scripts de test non versionnés (dans /tmp) ; les GIF sont dans /mnt/project-files/animations/gif/.
 - `animations/injecter.py` supprimé : le module est maintenant dans le source, il ne faut plus l'injecter dans les HTML.
+
+## 21/12 (≈ 6 h) — intégration des propositions dans main
+Fusionnées une par une dans main, en gardant le code de game/src des deux côtés ; les 2 HTML ont été **reconstruits depuis le source** après chaque fusion (jamais choisis d'un côté).
+- Correctif urgent : la touche Action plantait quand rien n'était devant le joueur (`(o?.mesh as any).tick22` → `?.tick22`, erreur venue du report HTML → source ; aucun autre cas trouvé).
+- PR 4 échelle et rampes/ponts en biais · PR 5 corrections de la revue · PR 6 musée · PR 7 pêche (morsure) · PR 8 chargement · PR 9 récoltes 3D · PR 10 objets du sac 3D ·
+  PR 11 mairie · PR 12 animations des personnages · PR 13 animations des outils · PR 14 aéroport.
+- Conflits de code résolus : `onEdit` (PR 5 fusion de l'état partagé + PR 6 rafraîchissement du musée : les deux gardés) ; imports de `props.ts` (PR 9 produceMesh + PR 10 objetMesh : les deux gardés, aucun objet en double).
+  Sac plein / plans de Mme Brindille : une seule version, celle de la PR 11 (déjà écrite par-dessus la PR 5 : `slotsNeeded` + `bagRoom`).
+- Après chaque fusion : tsc sans erreur, build, démarrage des 2 HTML sans erreur JS, 5 × Action sans erreur, mêmes bâtiments sur l'île TEST, les 345 objets ont un modèle 3D.
+- PR 1 et 3 fermées (déjà incluses par le report du 21/12).
