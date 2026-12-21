@@ -278,3 +278,6 @@ Points à savoir :
 
 Où en est le projet : le système marche (3 séries d'essai + 1 série de 26 parties, 0 plantage du lanceur). Le rapport de la série 1 est dans
 `bots/rapports/2026-12-21-serie1/RAPPORT.md`. Les problèmes trouvés n'ont pas encore été corrigés (ce lot ne touche pas au jeu).
+- 21/12 après-midi : ajout de `bots/comparer.mjs` (avant/après) et `bots/photos.mjs` (37 vues fixes) + critique visuelle écrite par Claude
+  dans `rapports/<série>/visuel/CRITIQUE_VISUELLE.md`. Séries 3 (PR 4 à 14) et 4 (jusqu'à la PR 20) faites. Le bot pêcheur gère la jauge.
+  Bug trouvé par les bots et corrigé sur main : `tick22` qui faisait planter la touche Action.
