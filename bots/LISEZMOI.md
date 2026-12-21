@@ -90,3 +90,13 @@ de parties, on ne trouve presque plus rien de nouveau. La bonne méthode : une g
   note dans « raccourcis » : le rapport le dit.
 - Si le code du jeu change (noms de fonctions), les bots restent prudents (`?.`) mais certains profils
   peuvent ne plus rien faire : regarder les « Mesures brutes » du rapport pour le voir.
+
+## Comparer avant / après une modification
+
+```bash
+node comparer.mjs rapports/<série d'avant> rapports/<série d'après>
+```
+
+Écrit `COMPARAISON.md` dans le dossier de la nouvelle série : problèmes nouveaux, problèmes disparus, problèmes
+devenus plus fréquents, mesures qui ont beaucoup changé. C'est le test à faire après chaque correction.
+Attention : si les bots eux-mêmes ont changé entre les deux séries, certaines différences viennent des bots.

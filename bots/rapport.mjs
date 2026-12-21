@@ -28,8 +28,12 @@ export function agreger(resultats) {
     for (const e of r.etat?.erreursJeu ?? []) { const k = 'Erreur attrapée par le jeu : ' + e; A.erreursJS[k] = (A.erreursJS[k] ?? 0) + 1; }
     for (const f of Object.values(r.findings ?? {})) {
       P.problemes++;
-      const k = f.type + '|' + f.titre;
-      const F = (A.findings[k] ??= { ...f, n: 0, parties: new Set(), profils: new Set(), positions: [], captures: [] });
+      // regrouper les variantes d'un même problème (un objet ou une durée différente dans le titre)
+      const m = /^(Une grande alerte s'affiche en plus de la notification) pour « (.+) »$/.exec(f.titre);
+      const titre = m ? (f.gravite === 'idee' ? m[1] + ' (prise d\'un poisson ou d\'un insecte)' : m[1] + ' de ramassage') : f.titre;
+      const k = f.type + '|' + titre;
+      const F = (A.findings[k] ??= { ...f, titre, n: 0, parties: new Set(), profils: new Set(), positions: [], captures: [], objets: new Set() });
+      if (m) F.objets.add(m[2]);
       F.n += f.n; F.parties.add(r.n); F.profils.add(r.profil);
       if (f.pos && F.positions.length < 6) F.positions.push(f.pos);
       if (f.capture) F.captures.push(f.capture);
@@ -138,6 +142,7 @@ function md(A, R, cfg) {
     k++; L.push(`### ${k}. ${GRAV_TXT[f.gravite]} — ${f.titre}`);
     L.push(`- Vu **${f.n} fois** dans **${f.parties.size} partie(s)** (profils : ${[...f.profils].join(', ')}) · catégorie : ${f.type}`);
     if (f.positions.length) L.push(`- Où : ${f.positions.slice(0, 4).map((p) => `${p.lieu} (x ${p.x}, z ${p.z})`).join(' ; ')}`);
+    if (f.objets?.size) L.push(`- Objets concernés : ${[...f.objets].slice(0, 15).join(', ')}${f.objets.size > 15 ? '…' : ''}`);
     if (f.details && Object.keys(f.details).length) L.push(`- Détails : \`${JSON.stringify(f.details).slice(0, 240)}\``);
     for (const c of f.captures.slice(0, 2)) L.push(`- Capture : ![](captures/${c})`);
     L.push('');

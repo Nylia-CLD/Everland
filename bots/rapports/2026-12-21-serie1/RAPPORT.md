@@ -1,22 +1,22 @@
-# Rapport des bots testeurs — 21/12/2026 04:28:22
+# Rapport des bots testeurs — 21/12/2026 05:23:22
 
-**26 parties** (26 terminées normalement, issues : fini ×26), **89.8 minutes** de jeu au total, 180 s par partie.
+**26 parties** (26 terminées normalement, issues : fini ×26), **89.8 minutes** de jeu au total, ? s par partie.
 
 Résumé : **1 bloquants**, **7 bugs**, **16 gênes**, **4 idées**, **0 erreurs JavaScript différentes**.
 
 | Profil | Parties | Minutes | Problèmes notés |
 |---|---|---|---|
+| banal — Partie banale depuis zéro : suit l'histoire et vit sa vie, avec des goûts différents à chaque partie | 2 | 12.2 | 19 |
+| bucheron — Coupe du bois en boucle, vend, recommence | 2 | 6.1 | 28 |
 | fossiles — Creuse les trous à fossiles et les apporte au musée | 2 | 6.1 | 23 |
 | pecheur — Pêche en boucle avec des réflexes plus ou moins rapides | 2 | 6.3 | 11 |
-| bucheron — Coupe du bois en boucle, vend, recommence | 2 | 6.1 | 28 |
-| banal — Partie banale depuis zéro : suit l'histoire et vit sa vie, avec des goûts différents à chaque partie | 2 | 12.2 | 19 |
 | insectes — Chasse les insectes au filet | 2 | 7 | 32 |
 | perche — Saute les rivières à la perche, grimpe à l'échelle | 2 | 6.4 | 29 |
 | outils — Essaie chaque outil sur chaque chose et note ce qui ne réagit pas | 2 | 6.5 | 47 |
 | batiments — Entre dans chaque bâtiment, longe les murs, touche tout, ressort | 2 | 6.5 | 27 |
 | dialogues — Parle à tous les personnages et essaie tous les choix | 2 | 6.6 | 61 |
-| economie — Mesure ce que rapporte chaque activité et analyse les prix | 2 | 6.2 | 24 |
 | apparence — Change de tenue et d'apparence, ouvre toutes les applis du téléphone | 2 | 7.4 | 20 |
+| economie — Mesure ce que rapporte chaque activité et analyse les prix | 2 | 6.2 | 24 |
 | aleatoire — Appuie sur n'importe quelle touche, clique n'importe où | 2 | 6.1 | 26 |
 | absurde — Fait exprès des choses bizarres (foncer dans les murs, spammer, entrer/sortir…) | 2 | 6.4 | 39 |
 
@@ -65,8 +65,8 @@ Résumé : **1 bloquants**, **7 bugs**, **16 gênes**, **4 idées**, **0 erreurs
 - Détails : `{"de":{"x":3000,"z":2993.7},"message":"1er étage — Galerie des fossiles"}`
 
 ### 9. 🟡 Gêne — Le joueur est caché derrière : arbre
-- Vu **262 fois** dans **22 partie(s)** (profils : fossiles, bucheron, insectes, perche, outils, batiments, dialogues, economie, apparence, aleatoire, absurde, pecheur, banal) · catégorie : camera
-- Où : île (x 13.6, z 4.1) ; île (x 14.1, z 4.5) ; île (x 12.3, z 2.4) ; île (x -13.5, z 17.9)
+- Vu **262 fois** dans **22 partie(s)** (profils : bucheron, fossiles, insectes, perche, outils, batiments, dialogues, apparence, economie, aleatoire, absurde, banal, pecheur) · catégorie : camera
+- Où : île (x -13.5, z 17.9) ; île (x -14.2, z 15.5) ; île (x -17.6, z 14.6) ; île (x -20.5, z 14.6)
 
 ### 10. 🟡 Gêne — Arbre dans l'emprise d'un bâtiment (ou de sa clôture)
 - Vu **76 fois** dans **20 partie(s)** (profils : fossiles, pecheur, perche, outils, batiments, dialogues, apparence, aleatoire, absurde, bucheron, insectes, economie) · catégorie : placement
@@ -77,7 +77,7 @@ Résumé : **1 bloquants**, **7 bugs**, **16 gênes**, **4 idées**, **0 erreurs
 - Où : île (x 7.7, z 24.3) ; île (x 7.5, z 24.5) ; île (x 7.5, z 24.5) ; île (x 7.5, z 24.5)
 
 ### 12. 🟡 Gêne — Fausse pente : une pente bloque le joueur sans contour de falaise
-- Vu **207 fois** dans **19 partie(s)** (profils : fossiles, pecheur, insectes, perche, outils, batiments, dialogues, economie, apparence, absurde) · catégorie : collision
+- Vu **207 fois** dans **19 partie(s)** (profils : fossiles, pecheur, insectes, perche, outils, batiments, dialogues, apparence, economie, absurde) · catégorie : collision
 - Où : île (x 23.5, z 11.3) ; île (x 19.6, z 8.4) ; île (x 14.6, z 4.5) ; île (x 14.2, z 4.2)
 - Détails : `{"cause":"pente trop raide sans falaise visible"}`
 
@@ -86,8 +86,8 @@ Résumé : **1 bloquants**, **7 bugs**, **16 gênes**, **4 idées**, **0 erreurs
 - Où : île (x 20.4, z 11.2) ; île (x 21.7, z 10.1) ; île (x 0.7, z 4.2) ; île (x -3.2, z 11.7)
 
 ### 14. 🟡 Gêne — Le joueur est caché derrière : bâtiment mairie
-- Vu **154 fois** dans **7 partie(s)** (profils : pecheur, banal, perche, dialogues, outils, aleatoire) · catégorie : camera
-- Où : île (x 8.2, z 14.8) ; île (x 11, z 21.8) ; île (x 6.3, z 17.7) ; île (x 4.7, z 12.9)
+- Vu **154 fois** dans **7 partie(s)** (profils : banal, pecheur, perche, dialogues, outils, aleatoire) · catégorie : camera
+- Où : île (x 11, z 21.8) ; île (x 8.2, z 14.8) ; île (x 6.3, z 17.7) ; île (x 4.7, z 12.9)
 
 ### 15. 🟡 Gêne — Le joueur est caché derrière : bâtiment boutique
 - Vu **10 fois** dans **5 partie(s)** (profils : fossiles, perche, dialogues) · catégorie : camera
@@ -150,8 +150,8 @@ _Règles tirées de ce que remarquent les joueurs de ces genres, appliquées aux
 
 - **Beaucoup de poissons ratés** — 14 ratés pour 6 attrapés ; réactions ratées : médiane 0.7 s  
   → Élargir la fenêtre de ferrage (environ 0,8 s) ou faire vibrer/sonner plus fort à la touche.
-- **Le lancer refuse souvent de partir** — 134 lancers sans ligne  
-  → Accepter un angle plus large face à l'eau, ou montrer pourquoi ça ne lance pas.
+- **Le temps pour ferrer le poisson** — réussi jusqu'à 0.9 s ; raté dès 0.5 s (un humain réagit en 0,3 à 0,8 s, plus sur téléphone)  
+  → Si la fenêtre est plus courte que 0,8 s, beaucoup de joueurs rateront sans comprendre pourquoi.
 - **Les personnages répètent les mêmes phrases** — « Praline : Aujourd'hui, j'aurais besoin de #× mauvaise herbe. Je paie #Poufs ! Tu » ×19 dans une même partie ; « Mme Brindille : Bonjour Inès ! 🦕 Musée : apporter #trouvailles différentes (poi » ×11 dans une même partie ; « Mme Brindille : Pour convaincre le Prof. Mottie de venir, il me faut #trouvaille » ×10 dans une même partie  
   → Plus de répliques par personnage, varier selon l'heure, la saison, l'amitié ; ne pas redire la même phrase deux fois de suite.
 - **Trop de messages à l'écran** — 10.7 messages par minute de jeu en moyenne  

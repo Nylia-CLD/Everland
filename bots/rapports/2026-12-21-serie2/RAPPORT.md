@@ -1,18 +1,18 @@
-# Rapport des bots testeurs — 21/12/2026 05:21:24
+# Rapport des bots testeurs — 21/12/2026 05:23:22
 
-**26 parties** (26 terminées normalement, issues : fini ×26), **90.5 minutes** de jeu au total, 180 s par partie.
+**26 parties** (26 terminées normalement, issues : fini ×26), **90.5 minutes** de jeu au total, ? s par partie.
 
-Résumé : **1 bloquants**, **6 bugs**, **23 gênes**, **14 idées**, **0 erreurs JavaScript différentes**.
+Résumé : **1 bloquants**, **6 bugs**, **16 gênes**, **3 idées**, **0 erreurs JavaScript différentes**.
 
 | Profil | Parties | Minutes | Problèmes notés |
 |---|---|---|---|
-| pecheur — Pêche en boucle avec des réflexes plus ou moins rapides | 2 | 6.1 | 17 |
+| banal — Partie banale depuis zéro : suit l'histoire et vit sa vie, avec des goûts différents à chaque partie | 2 | 12.9 | 28 |
 | bucheron — Coupe du bois en boucle, vend, recommence | 2 | 6.1 | 35 |
 | fossiles — Creuse les trous à fossiles et les apporte au musée | 2 | 6.1 | 26 |
-| banal — Partie banale depuis zéro : suit l'histoire et vit sa vie, avec des goûts différents à chaque partie | 2 | 12.9 | 28 |
-| outils — Essaie chaque outil sur chaque chose et note ce qui ne réagit pas | 2 | 6.2 | 40 |
+| pecheur — Pêche en boucle avec des réflexes plus ou moins rapides | 2 | 6.1 | 17 |
 | insectes — Chasse les insectes au filet | 2 | 6.4 | 45 |
 | perche — Saute les rivières à la perche, grimpe à l'échelle | 2 | 7.1 | 33 |
+| outils — Essaie chaque outil sur chaque chose et note ce qui ne réagit pas | 2 | 6.2 | 40 |
 | batiments — Entre dans chaque bâtiment, longe les murs, touche tout, ressort | 2 | 6.8 | 33 |
 | dialogues — Parle à tous les personnages et essaie tous les choix | 2 | 6.5 | 39 |
 | apparence — Change de tenue et d'apparence, ouvre toutes les applis du téléphone | 2 | 6.7 | 22 |
@@ -28,8 +28,8 @@ Résumé : **1 bloquants**, **6 bugs**, **23 gênes**, **14 idées**, **0 erreur
 - Détails : `{"cause":"eau"}`
 
 ### 2. 🟠 Bug — Le jeu se fige plus d'une seconde
-- Vu **3 fois** dans **3 partie(s)** (profils : outils, insectes, economie) · catégorie : lenteur
-- Détails : `{"ms":[1999],"pendant":["Action (outil rod)"]}`
+- Vu **3 fois** dans **3 partie(s)** (profils : insectes, outils, economie) · catégorie : lenteur
+- Détails : `{"ms":[2010],"pendant":["Action (outil net)"]}`
 
 ### 3. 🟠 Bug — Impossible de ressortir de « mairie » en marchant vers la porte
 - Vu **2 fois** dans **2 partie(s)** (profils : batiments) · catégorie : batiment
@@ -56,164 +56,94 @@ Résumé : **1 bloquants**, **6 bugs**, **23 gênes**, **14 idées**, **0 erreur
 - Où : intérieur:musee (x 2987.6, z 3004.8)
 
 ### 8. 🟡 Gêne — Le joueur est caché derrière : arbre
-- Vu **171 fois** dans **23 partie(s)** (profils : bucheron, fossiles, banal, outils, insectes, perche, batiments, dialogues, economie, aleatoire, absurde, pecheur, apparence) · catégorie : camera
-- Où : île (x 0.4, z 24.7) ; île (x -1.7, z 21.4) ; île (x 1.2, z 16.5) ; île (x 4.9, z 6.4)
+- Vu **171 fois** dans **23 partie(s)** (profils : banal, bucheron, fossiles, insectes, perche, outils, batiments, dialogues, economie, aleatoire, absurde, pecheur, apparence) · catégorie : camera
+- Où : île (x -14.8, z 30.1) ; île (x -3.1, z 19.7) ; île (x 7.6, z 22.5) ; île (x 0.4, z 24.7)
 - Capture : ![](captures/p3-fossiles-1.jpg)
 - Capture : ![](captures/p3-fossiles-2.jpg)
 
 ### 9. 🟡 Gêne — Fausse pente : une pente bloque le joueur sans contour de falaise
-- Vu **225 fois** dans **20 partie(s)** (profils : pecheur, bucheron, fossiles, banal, outils, insectes, perche, batiments, dialogues, economie, absurde, apparence) · catégorie : collision
-- Où : île (x 11, z 10.4) ; île (x 13.7, z 8.5) ; île (x 14.6, z 4.4) ; île (x 8.4, z -2.6)
+- Vu **225 fois** dans **20 partie(s)** (profils : banal, bucheron, fossiles, pecheur, insectes, perche, outils, batiments, dialogues, economie, absurde, apparence) · catégorie : collision
+- Où : île (x -23.6, z 29) ; île (x -24.4, z 11.5) ; île (x 14.6, z 4.4) ; île (x 8.4, z -2.6)
 - Détails : `{"cause":"pente trop raide sans falaise visible"}`
 - Capture : ![](captures/p1-banal-2.jpg)
 - Capture : ![](captures/p6-perche-2.jpg)
 
 ### 10. 🟡 Gêne — Arbre dans l'emprise d'un bâtiment (ou de sa clôture)
-- Vu **70 fois** dans **19 partie(s)** (profils : pecheur, bucheron, outils, insectes, perche, batiments, dialogues, apparence, economie, absurde, fossiles, aleatoire) · catégorie : placement
+- Vu **70 fois** dans **19 partie(s)** (profils : bucheron, pecheur, insectes, perche, outils, batiments, dialogues, apparence, economie, absurde, fossiles, aleatoire) · catégorie : placement
 - Où : île (x 29.5, z 4.5) ; île (x 37.5, z 4.5) ; île (x 29.5, z 4.5) ; île (x 37.5, z 4.5)
-- Capture : ![](captures/p4-pecheur-2.jpg)
 - Capture : ![](captures/p2-bucheron-2.jpg)
+- Capture : ![](captures/p4-pecheur-2.jpg)
 
 ### 11. 🟡 Gêne — Le joueur est caché derrière : bâtiment musee
-- Vu **67 fois** dans **18 partie(s)** (profils : pecheur, bucheron, outils, insectes, batiments, dialogues, apparence, economie, absurde, fossiles, perche, aleatoire) · catégorie : camera
+- Vu **67 fois** dans **18 partie(s)** (profils : bucheron, pecheur, insectes, outils, batiments, dialogues, apparence, economie, absurde, fossiles, perche, aleatoire) · catégorie : camera
 - Où : île (x 7.5, z 24.5) ; île (x 7.5, z 24.5) ; île (x 7.5, z 24.5) ; île (x 7.5, z 24.5)
-- Capture : ![](captures/p4-pecheur-1.jpg)
 - Capture : ![](captures/p2-bucheron-1.jpg)
+- Capture : ![](captures/p4-pecheur-1.jpg)
 
 ### 12. 🟡 Gêne — Le joueur est caché derrière : bâtiment house
-- Vu **24 fois** dans **12 partie(s)** (profils : bucheron, outils, insectes, batiments, economie, absurde, fossiles, banal, dialogues, aleatoire) · catégorie : camera
-- Où : île (x 0.7, z 3.5) ; île (x -2.2, z 11.7) ; île (x 19.8, z 12.3) ; île (x 2.7, z 29.7)
+- Vu **24 fois** dans **12 partie(s)** (profils : bucheron, insectes, outils, batiments, economie, absurde, banal, fossiles, dialogues, aleatoire) · catégorie : camera
+- Où : île (x 0.7, z 3.5) ; île (x 19.8, z 12.3) ; île (x -2.2, z 11.7) ; île (x 2.7, z 29.7)
 
-### 13. 🟡 Gêne — Bloqué alors que le jeu dit la place libre (à vérifier sur la capture)
-- Vu **12 fois** dans **9 partie(s)** (profils : bucheron, banal, insectes, economie, fossiles, apparence, absurde) · catégorie : collision
-- Où : île (x 9.2, z -2.6) ; île (x -15.3, z 33.9) ; île (x 16, z 17.4) ; île (x 10.3, z -2.6)
+### 13. 🟡 Gêne — Une grande alerte s'affiche en plus de la notification de ramassage
+- Vu **36 fois** dans **11 partie(s)** (profils : perche, outils, dialogues, apparence, banal, bucheron, insectes, batiments) · catégorie : notification
+- Objets concernés : Établi, Coffre, Buisson, Billet d'avion, Carrousel des marées, Fauteuil, Fauteuil à coussins, Grand lit bleu
+- Détails : `{"alerte":"🎁 Cadeau de bienvenue : un établi et un coffre ! Pose-les depuis ton sac."}`
+
+### 14. 🟡 Gêne — Bloqué alors que le jeu dit la place libre (à vérifier sur la capture)
+- Vu **12 fois** dans **9 partie(s)** (profils : banal, bucheron, insectes, economie, fossiles, apparence, absurde) · catégorie : collision
+- Où : île (x -15.3, z 33.9) ; île (x 9.2, z -2.6) ; île (x 16, z 17.4) ; île (x 10.3, z -2.6)
 - Capture : ![](captures/p1-banal-3.jpg)
 - Capture : ![](captures/p18-insectes-1.jpg)
 
-### 14. 🟡 Gêne — Le joueur est caché derrière : bâtiment mairie
-- Vu **19 fois** dans **6 partie(s)** (profils : banal, absurde, outils, perche) · catégorie : camera
+### 15. 🟡 Gêne — Le joueur est caché derrière : bâtiment mairie
+- Vu **19 fois** dans **6 partie(s)** (profils : banal, absurde, perche, outils) · catégorie : camera
 - Où : île (x -7.1, z 29.3) ; île (x -2.7, z 30.5) ; île (x 7.8, z 17.7) ; île (x 10.3, z 25.7)
 - Capture : ![](captures/p14-banal-2.jpg)
 
-### 15. 🟡 Gêne — Difficile d'entrer dans « mairie » en marchant vers la porte
+### 16. 🟡 Gêne — Difficile d'entrer dans « mairie » en marchant vers la porte
 - Vu **15 fois** dans **6 partie(s)** (profils : banal, batiments, dialogues) · catégorie : batiment
 - Où : île (x -5.5, z 36.5) ; île (x 5.5, z 23.5) ; île (x 5.5, z 23.5) ; île (x 10.5, z 31.5)
 
-### 16. 🟡 Gêne — Le joueur est caché derrière : bâtiment boutique
+### 17. 🟡 Gêne — Le joueur est caché derrière : bâtiment boutique
 - Vu **9 fois** dans **6 partie(s)** (profils : insectes, absurde, banal, pecheur, perche) · catégorie : camera
 - Où : île (x 16, z 17.3) ; île (x 20.1, z 16.9) ; île (x 6.3, z 16.8) ; île (x 2.3, z 17.7)
 
-### 17. 🟡 Gêne — Le joueur est caché derrière : bâtiment aeroport
+### 18. 🟡 Gêne — Le joueur est caché derrière : bâtiment aeroport
 - Vu **57 fois** dans **4 partie(s)** (profils : batiments, dialogues) · catégorie : camera
 - Où : île (x -3.4, z 39.2) ; île (x -4.6, z 38.9) ; île (x -8.7, z 38.2) ; île (x -3, z 39.3)
 
-### 18. 🟡 Gêne — Une grande alerte s'affiche en plus de la notification pour « Établi »
-- Vu **4 fois** dans **4 partie(s)** (profils : perche, bucheron, banal, insectes) · catégorie : notification
-- Détails : `{"alerte":"🎁 Cadeau de bienvenue : un établi et un coffre ! Pose-les depuis ton sac."}`
-
-### 19. 🟡 Gêne — Une grande alerte s'affiche en plus de la notification pour « Coffre »
-- Vu **4 fois** dans **4 partie(s)** (profils : perche, bucheron, banal, insectes) · catégorie : notification
-- Détails : `{"alerte":"🎁 Cadeau de bienvenue : un établi et un coffre ! Pose-les depuis ton sac."}`
-
-### 20. 🟡 Gêne — Difficile d'entrer dans « aeroport » en marchant vers la porte
+### 19. 🟡 Gêne — Difficile d'entrer dans « aeroport » en marchant vers la porte
 - Vu **4 fois** dans **4 partie(s)** (profils : batiments, dialogues) · catégorie : batiment
 - Où : île (x -9.1, z 49.4) ; île (x -9.1, z 49.4) ; île (x -9.1, z 49.4) ; île (x -9.1, z 49.4)
 
-### 21. 🟡 Gêne — Une grande alerte s'affiche en plus de la notification pour « Billet d'avion »
-- Vu **3 fois** dans **3 partie(s)** (profils : dialogues, batiments) · catégorie : notification
-- Détails : `{"alerte":"Billet dans le sac."}`
-
-### 22. 🟡 Gêne — Une grande alerte s'affiche en plus de la notification pour « Fauteuil »
-- Vu **7 fois** dans **2 partie(s)** (profils : apparence) · catégorie : notification
-- Détails : `{"alerte":"📦 Fauteuil commandé : livré dans ton sac !"}`
-
-### 23. 🟡 Gêne — Une grande alerte s'affiche en plus de la notification pour « Fauteuil à coussins »
-- Vu **7 fois** dans **2 partie(s)** (profils : apparence) · catégorie : notification
-- Détails : `{"alerte":"📦 Fauteuil à coussins commandé : livré dans ton sac !"}`
-
-### 24. 🟡 Gêne — Une grande alerte s'affiche en plus de la notification pour « Grand lit bleu »
-- Vu **7 fois** dans **2 partie(s)** (profils : apparence) · catégorie : notification
-- Détails : `{"alerte":"📦 Grand lit bleu commandé : livré dans ton sac !"}`
-
-### 25. 🟡 Gêne — Le lancer refuse de partir alors que l'eau est juste devant
+### 20. 🟡 Gêne — Le lancer refuse de partir alors que l'eau est juste devant
 - Vu **2 fois** dans **2 partie(s)** (profils : pecheur, absurde) · catégorie : peche
 - Où : île (x 16.7, z 11) ; île (x -3.8, z 8.7)
 - Détails : `{"message":"J'ai attrapé : Axolotl ! (Collector 🌟✨✨)"}`
 
-### 26. 🟡 Gêne — Une grande alerte s'affiche en plus de la notification pour « Buisson »
-- Vu **2 fois** dans **2 partie(s)** (profils : outils) · catégorie : notification
-- Détails : `{"alerte":"Buisson déterré : tu peux le replanter ailleurs."}`
-
-### 27. 🟡 Gêne — Difficile d'entrer dans « musee » en marchant vers la porte
+### 21. 🟡 Gêne — Difficile d'entrer dans « musee » en marchant vers la porte
 - Vu **2 fois** dans **2 partie(s)** (profils : batiments, dialogues) · catégorie : batiment
 - Où : île (x 9.5, z 31.7) ; île (x 9.5, z 31.7)
 
-### 28. 🟡 Gêne — Une grande alerte s'affiche en plus de la notification pour « Carrousel des marées »
-- Vu **2 fois** dans **2 partie(s)** (profils : dialogues) · catégorie : notification
-- Détails : `{"alerte":"Carrousel des marées est dans ton sac ! Pose-le chez toi."}`
+### 22. 🟡 Gêne — Le jeu saccade (une image prend plus de 0,3 s)
+- Vu **2 fois** dans **2 partie(s)** (profils : batiments, dialogues) · catégorie : lenteur
+- Détails : `{"ms":[637],"pendant":["entrer dans musee"]}`
 
-### 29. 🟡 Gêne — Le jeu saccade (une image prend plus de 0,3 s)
-- Vu **2 fois** dans **2 partie(s)** (profils : dialogues, batiments) · catégorie : lenteur
-- Détails : `{"ms":[466],"pendant":["entrer dans musee"]}`
-
-### 30. 🟡 Gêne — Difficile d'entrer dans « camping » en marchant vers la porte
+### 23. 🟡 Gêne — Difficile d'entrer dans « camping » en marchant vers la porte
 - Vu **1 fois** dans **1 partie(s)** (profils : dialogues) · catégorie : batiment
 - Où : île (x 32.5, z 14.6)
 
-### 31. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Poisson rouge »
-- Vu **3 fois** dans **3 partie(s)** (profils : pecheur, economie) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Poisson rouge ! (Commun) (nouveau !)"}`
-
-### 32. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Axolotl »
-- Vu **4 fois** dans **2 partie(s)** (profils : pecheur) · catégorie : notification
+### 24. 💡 Idée — Une grande alerte s'affiche en plus de la notification (prise d'un poisson ou d'un insecte)
+- Vu **19 fois** dans **6 partie(s)** (profils : pecheur, insectes, economie) · catégorie : notification
+- Objets concernés : Axolotl, Carpe, Poisson rouge, Carabe doré, Bernard-l'ermite, Bernard-l'ermite rose, Crabe vert, Tourteau, Gardon, Vulcain, Cloporte, Truite
 - Détails : `{"alerte":"J'ai attrapé : Axolotl ! (Collector 🌟✨✨) (nouveau !)"}`
 
-### 33. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Carpe »
-- Vu **3 fois** dans **2 partie(s)** (profils : pecheur) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Carpe ! (Commun) (nouveau !)"}`
-
-### 34. 💡 Idée — La perche ne fait rien face à la rivière, sans aucun message pour expliquer pourquoi
+### 25. 💡 Idée — La perche ne fait rien face à la rivière, sans aucun message pour expliquer pourquoi
 - Vu **3 fois** dans **2 partie(s)** (profils : perche) · catégorie : perche
 - Où : île (x -5.8, z 27.2) ; île (x -7.7, z 31.9) ; île (x -7.3, z 7.1)
 
-### 35. 💡 Idée — Utiliser « net » sur « tree » ne fait rien et n'affiche rien (le joueur ne sait pas pourquoi)
+### 26. 💡 Idée — Utiliser « net » sur « tree » ne fait rien et n'affiche rien (le joueur ne sait pas pourquoi)
 - Vu **1 fois** dans **1 partie(s)** (profils : outils) · catégorie : retour
-
-### 36. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Carabe doré »
-- Vu **1 fois** dans **1 partie(s)** (profils : insectes) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Carabe doré ! (Rare ✨) (nouveau !)"}`
-
-### 37. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Bernard-l'ermite »
-- Vu **1 fois** dans **1 partie(s)** (profils : insectes) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Bernard-l'ermite ! (Rare ✨) (nouveau !)"}`
-
-### 38. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Bernard-l'ermite rose »
-- Vu **1 fois** dans **1 partie(s)** (profils : insectes) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Bernard-l'ermite rose ! (Commun) (nouveau !)"}`
-
-### 39. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Crabe vert »
-- Vu **1 fois** dans **1 partie(s)** (profils : insectes) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Crabe vert ! (Commun) (nouveau !)"}`
-
-### 40. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Tourteau »
-- Vu **1 fois** dans **1 partie(s)** (profils : insectes) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Tourteau ! (Rare ✨) (nouveau !)"}`
-
-### 41. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Gardon »
-- Vu **1 fois** dans **1 partie(s)** (profils : economie) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Gardon ! (Commun) (nouveau !)"}`
-
-### 42. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Vulcain »
-- Vu **1 fois** dans **1 partie(s)** (profils : insectes) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Vulcain ! (Commun) (nouveau !)"}`
-
-### 43. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Cloporte »
-- Vu **1 fois** dans **1 partie(s)** (profils : insectes) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Cloporte ! (Commun) (nouveau !)"}`
-
-### 44. 💡 Idée — Une grande alerte s'affiche en plus de la notification pour « Truite »
-- Vu **1 fois** dans **1 partie(s)** (profils : economie) · catégorie : notification
-- Détails : `{"alerte":"J'ai attrapé : Truite ! (Commun) (nouveau !)"}`
 
 ## 3. Le regard des joueurs
 
@@ -512,13 +442,13 @@ Images calculées : 306254 · temps moyen de calcul d'une image (sans le dessin)
 
 **Étapes atteintes (médiane, en secondes après le début)**
 
-- plus de trous à fossiles : 103 s (1 partie(s))
 - posé : plan_maison : 7 s (2 partie(s))
 - quête : 🏛️ Poser la mairie (plan dans le sac). 🛒 Poser la boutique (plan dans le sac). : 37 s (2 partie(s))
 - posé : plan_mairie : 40 s (2 partie(s))
 - quête : 🛒 Poser la boutique (plan dans le sac). : 40 s (2 partie(s))
 - posé : plan_boutique : 43 s (2 partie(s))
 - quête : 🦕 Musée : apporter 4 trouvailles différentes (poissons, insectes, fossiles) — 0 : 43 s (2 partie(s))
+- plus de trous à fossiles : 103 s (1 partie(s))
 - entré : aeroport : 38 s (2 partie(s))
 - entré : mairie : 92 s (2 partie(s))
 - coincé : 142 s (1 partie(s))
