@@ -604,6 +604,18 @@ export class Game {
     for (const b of this.bugs) if (!b.flee && !ok(b.c) && Math.random() < 0.5) b.flee = 0.01;
     for (let n = this.fishSh.length - 1; n >= 0; n--) { const f = this.fishSh[n]; if (ok(f.c) || f === this.fishing?.sh) continue; this.scene.remove(f.mesh); this.fishSh.splice(n, 1); }
   }
+  /** caché derrière un arbre ou une maison : on voit la silhouette du personnage à travers (pas de transparence du décor, refusée).
+   *  La silhouette est dessinée juste avant le personnage, seulement là où le décor le cache. */
+  private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0;
+  updateSilhouette() {
+    if ((this.silT = (this.silT + 1) % 30) !== 1 && (this.player.root as any).userData.silOk) return;
+    this.silMat ??= new THREE.MeshBasicMaterial({ color: 0xffe7b0, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false });
+    this.player.root.traverse((o: any) => {
+      if (!o.isMesh || o.userData.isSil || o.userData.sil || o.isSkinnedMesh) return;
+      o.renderOrder = 1000; const m = new THREE.Mesh(o.geometry, this.silMat!); m.userData.isSil = true; m.renderOrder = 999; m.castShadow = m.receiveShadow = false; m.raycast = () => {}; o.add(m); o.userData.sil = m;
+    });
+    (this.player.root as any).userData.silOk = true;
+  }
   toggleTopView(on = !this.topView) { this.topView = on; this.cursor = on ? this.pos.clone() : null; this.island?.setGrid(on || this.gridOn); this.ghostKey = ''; this.ui.setTopView?.(on); if (on) this.ui.toast('Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.'); }
   nearest(types: string[], r = 1.6) {
     let best: any = null, bd = r; const f = this.front(0.7);
@@ -3221,6 +3233,7 @@ export class Game {
     (this.player &&
       this.safe('perso', () => {
         (this.player.update(dt),
+          this.updateSilhouette(),
           this.ui.tickSelf(this.player.root.position, this.camera, dt),
           this.ui.tickHud(dt, this.player.anim.speed > 0.05 || !!this.fishing));
       }),

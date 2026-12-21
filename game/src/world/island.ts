@@ -1373,7 +1373,10 @@ export class Island {
       cell[k] === 'sand' ||
       (cell[k] === 'grass' &&
         (this.cellAt(x + 0.6, z) === 'sand' || this.cellAt(x - 0.6, z) === 'sand' || this.cellAt(x, z + 0.6) === 'sand' || this.cellAt(x, z - 0.6) === 'sand'));
-    return g > (onRamp ? 1.1 : beach ? 0.8 : 0.42) || Math.abs(y - fromY) > 0.5 ? { ok: false, swim: false, y: y } : { ok: true, swim: false, y: y };
+    // pas de « fausse pente » : si aucune falaise n'est visible autour (même niveau, pas de case falaise), une pente douce se marche (bots : 207 blocages sans contour)
+    let noCliff = false;
+    if (g > 0.42 && g <= 0.9 && !onRamp && !beach) { noCliff = true; for (let a = -1; a <= 1 && noCliff; a++) for (let b = -1; b <= 1; b++) { if (!inside(i + a, j + b)) { noCliff = false; break; } const q = idx(i + a, j + b); if (cell[q] === 'cliff' || cell[q] === 'ramp' || level[q] !== level[k]) { noCliff = false; break; } } }
+    return g > (onRamp ? 1.1 : beach || noCliff ? 0.9 : 0.42) || Math.abs(y - fromY) > 0.5 ? { ok: false, swim: false, y: y } : { ok: true, swim: false, y: y };
   }
   nearWater(x: number, z: number, dir: THREE.Vector3): { kind: 'mer' | 'riviere' | 'etang'; p: THREE.Vector3 } | null {
     for (let d = 1.4; d <= 3.4; d += 0.4) {
