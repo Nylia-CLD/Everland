@@ -19,6 +19,48 @@ Fichiers : `game/src/game/game.ts` (méthodes *36 + decoAction, updateDecoGhost,
 5. **Échap en portant un objet** : il retourne à sa place (avant : quittait tout le mode). Bouton « Tourner » à l'écran aussi pour l'objet porté (téléphone). Maj+R tourne dans l'autre sens.
 6. **Intérieur** : un meuble pris dans le sac passe par l'aperçu (avant : posé d'un coup devant soi). Les meubles ne peuvent plus se chevaucher (les tapis si), taille réelle en cases (2×2 calé sur les lignes), passage devant la porte gardé libre.
 Testé (Playwright, île TEST) : prendre/tourner/poser un banc, refus sur la statue (non de la tête), Échap remet en place, tapis posé dans la maison avec aperçu, aucune erreur console. Pas testé : téléphone tactile, jeu à deux.
+## RÉSUMÉ DE LA NUIT DU 20 AU 21/12 (à lire en premier pour reprendre)
+État au 21/12 vers 13 h (heure de Paris) : **main = b696bb2, aucune PR ouverte**. Toutes les PR de la nuit (1 à 20) sont dans main.
+
+**1. Le code source redevient la référence.**
+- Avant : le source du .zip datait du 19/12 et ~300 Ko d'ajouts n'existaient que dans les HTML construits.
+- Report complet dans `game/` (99 fonctions modifiées, 37 ajoutées, noms d'origine retrouvés par sourcemap). Le HTML reconstruit a été comparé à l'ancien : même image, mêmes bâtiments, intérieurs et objets.
+- Depuis : on modifie `game/src`, puis on reconstruit les 2 HTML avec `cd game && npm install && npm run build && node scripts_single.mjs`.
+
+**2. Ce qui a été ajouté ou corrigé cette nuit (une PR par sujet, détails dans les sections plus bas) :**
+- Collisions (carte de collisions au 10 cm), fruits qui tombent vraiment de l'arbre, notifications de ramassage « x1 / x2 » en bas à droite, alertes plus discrètes (`game/src/game/pickups.js` + game.ts).
+- Construction : aperçu bleu puis réaliste des plans (rampe, pont, bâtiments), rotation R par crans de 15°, rampes et ponts en biais, nouvelle échelle (une seule à la fois), construction de nuit plus lisible, bouton Tourner.
+- Pêche : jauge avec zone verte, poisson qui saute, plus de temps pour réagir à la touche.
+- Musée (étage visible, dons tout de suite, étiquettes), mairie (plans perdus ou redonnés, sortie bloquée, mur invisible), aéroport et voyages (porte, collisions, panneau, pilote).
+- Corrections de la revue du code : sac plein (plus de plans ni d'objets perdus, `slotsNeeded`/`bagRoom`), état partagé fusionné au lieu d'écrasé à deux, performances.
+- Jeu à deux sur deux ordinateurs avec un code de 5 lettres (peerjs ; voir `JOUER_A_DEUX.md`, test `bots/duo/duo.mjs`).
+- Animations : outils (module `animations/anim_outils.js`, importé par main.ts, version 2 : chocs, sons, ramassage), personnages (nage, plongée, dialogues, s'asseoir, portes).
+- Modèles 3D refaits : récoltes du potager, objets du sac (lots 2 à 5), décos (haie, clôture, poubelle, coffre, pas japonais).
+- Écran de chargement : vrai pourcentage, astuces visibles.
+- Bug corrigé pendant l'intégration : la touche Action plantait quand rien n'était devant le joueur (erreur du report).
+
+**3. Comment les fusions ont été faites et vérifiées.**
+- Une PR à la fois dans main. Le code de game/src a été fusionné par git. Les conflits sur les HTML n'ont jamais été tranchés en prenant un côté : les HTML ont été reconstruits depuis le source fusionné.
+- Contrôles après chaque fusion :
+  - `tsc` sans erreur et build ;
+  - démarrage des 2 HTML sans erreur JS (Playwright + Chromium) ;
+  - 5 × Action sans erreur ;
+  - mêmes bâtiments sur l'île TEST ;
+  - les 345 objets ont un modèle 3D.
+- Scripts de l'intégrateur (hors dépôt, à refaire si besoin) : fusion, puis `git checkout --ours` des HTML, puis reconstruction et tests.
+
+**4. Ce qui n'a pas été vérifié.**
+- Jeu à la main sur le PC de la créatrice.
+- Jeu à deux sur deux vrais ordinateurs : testé seulement avec deux navigateurs et un serveur de mise en relation local.
+- Entrée dans les bâtiments en vrai : le test sans écran est trop lent pour la poussée de porte.
+
+**5. Reste à faire (voir TODO.md).**
+- Grille en cases carrées à vérifier partout (un arbre = une case, un fruit = une case).
+- Alertes à réécrire une par une.
+- Objets flottants : rien trouvé ; attendre ses captures.
+- Amélioration générale.
+- Idée « île vivante multijoueur » mise de côté (`/mnt/project-files/conception/`).
+- Revue du code : il reste le réseau via window.claude pour la version en ligne, et la réapplication de toutes les modifications à chaque changement reçu.
 
 ## 21/12 (nuit) — aperçu de construction plus beau, rotation téléphone, ponts et échelles (branche claude/nuit-construction)
 Fichiers : `game/src/game/game.ts` (méthodes *35), `game/src/ui/ui.ts` + `style.css` (bouton Tourner), `animations/anim_outils.js`.
@@ -114,6 +156,13 @@ Pas vérifié : à deux joueurs, sur vraie carte graphique (scintillement).
   Potager (`vegMesh`, garden.ts) : au stade mûr, fraise, melon, pastèque, courgette, radis, betterave et chou montrent les nouveaux modèles.
 - Pas touché : tomate, citrouille, maïs (corrects), fruits des arbres (modèles Blender), arbres.
 - Vérifié : build OK, `tests/scen.mjs` sans erreur, planche avant/après `planches/Recoltes-avant-apres.jpg`. Pas vérifié en jouant à la main (récolte réelle au potager).
+## 21/12 — 4e lot de modèles
+- `objets3d.ts` : lampe de chevet (pied balustre en céramique vert d'eau, col en laiton, abat-jour plissé qui luit), tabouret (assise ronde, 3 pieds écartés, barreau),
+  portillon (poteaux à chapeau, barreaux arrondis, écharpe, gonds et loquet), sac de Poufs (toile de jute, étoile à 16 branches brodée devant, corde, pièces qui débordent).
+  Branchés dans `deco.ts` (f_lamp_table, f_chair_stool_wood, o_portillon) via `decoMesh`, et dans `itemMesh` pour sac_poufs. Ancien modèle en secours.
+- Correctif : dans le coffre, une pièce de la serrure faisait pivoter tout le coffre (`g.add(...).rotation` tourne le groupe, pas la pièce) ; même piège évité dans le portillon.
+- Vérifié : build OK, `tests/scen.mjs` sans erreur, planche `planches/Lot4-apres.jpg`. Pas vérifié en jouant (s'asseoir sur le nouveau tabouret à tester).
+
 ## 21/12 — 3e lot de modèles (objets encore simples)
 - Dans `game/src/world/objets3d.ts` : ticket (billet imprimé avec talon pointillé), cadeau (papier à pois, ruban, nœud), cristal de glace (prismes hexagonaux),
   flocon géant (6 branches ramifiées), amanite rouge à points blancs, cèpe, champignons lumineux (bouquet bleu qui brille),
@@ -205,7 +254,7 @@ Pas vérifié : entrée dans les bâtiments en vrai (le test sans écran tourne 
 jeu à deux, performance sur son PC.
 
 ## Où en est le projet
-- Voir `TODO.md` (section « Message du 21/12 »). Reste : alertes à réécrire une par une, amélioration générale du jeu, bots testeurs (autre tâche).
+- Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
 ### 21/12 — Échelle refaite et rotation R reportées dans game/src
 - Désormais on modifie game/src (plus les HTML à la main). Report du lot 35 (3e partie) :
@@ -244,4 +293,16 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - PR 1 et 3 fermées (déjà incluses par le report du 21/12).
 - PR 15 (jeu à deux sur deux PC, code de 5 lettres, dépendance peerjs) fusionnée : HTML reconstruits, build OK, test bots/duo/duo.mjs avec serveur de mise en relation local : île, présence, coffre, musée, objet posé, reconnexion après rechargement = OK.
 - PR 16 (modèles, 3e lot) fusionnée : HTML reconstruits, contrôles OK.
+
+### 21/12 nuit — animations perfectionnées (anim-outils 2)
+- `animations/anim_outils.js` : clés avec accélération (`'in'`/`'out'`), `hitStop` (le geste se fige 0,04 à 0,08 s au choc), `camShake` (écart retiré avant chaque calcul de caméra : aucune dérive), sons synthétisés `SND` (thock, crunch, clank, swish, twang, stretch, pour, plop, thud, creak, splash, knock) ; les sons d'origine joués trop tôt sont coupés par `muteSfx` pendant quelques ms.
+- Hache : anticipation, élan au-dessus de l'épaule, frappe accélérée. Pelle : frappe accélérée, son de terre. Rocher : étincelles. Abattage : craquement puis choc lourd.
+- Ramassage (`collectDrops` enveloppé + pose `pickup`) : l'objet rebondit, vole dans les bras en tournant et rapetisse.
+- Filet (`swingNet`) : l'insecte suit le bout du filet. Arrosoir : `sprinkle` décalé de 0,3 s (l'eau sort quand le bec est baissé), arrosoir tenu plus haut, tache d'eau qui sèche en 5 s.
+- Silhouette « à travers le décor » : jamais sur l'outil, coupée pendant un geste.
+- Testé (Chromium sans GPU, GIF image par image) : hache, rocher, pelle, arrosoir, ramassage. Pas testé : sons (pas de haut-parleur ici), vrai PC, jeu à deux.
 - PR 17 (décos refaites : haie, clôture, poubelle, coffre, pas japonais) fusionnée : HTML reconstruits, contrôles OK.
+- PR 18 (4e lot de modèles : lampe de chevet, tabouret, portillon, sac de Poufs) fusionnée : HTML reconstruits, contrôles OK.
+- PR 19 (construction de nuit) fusionnée : HTML reconstruits, contrôles OK.
+- PR 20 (animations perfectionnées : chocs, sons, ramassage) fusionnée : HTML reconstruits, contrôles OK.
+- PR 18 à 20 fusionnées (4e et 5e lots de modèles, construction de nuit, animations perfectionnées) ; plus aucune PR ouverte au 21/12 13 h.
