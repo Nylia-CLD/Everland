@@ -225,6 +225,8 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Détecteurs : murs invisibles, coincé, dans un obstacle, fausses pentes, sous le sol / en l'air, objets flottants ou enterrés, fruits qui apparaissent sans tomber, objets dans l'eau, PNJ dans les murs, joueur caché par la caméra, dialogues cassés ou bloqués, erreurs JS, saccades
 - [x] « Regard de joueur » (cosy, bac à sable, gestion) + récit d'une partie vue par le bot
 - [ ] Réutiliser les bots après chaque correction (série ciblée) et une grosse série de temps en temps
-- [ ] Adapter le bot pêcheur au nouveau mini-jeu à jauge quand il sera fusionné
-- [ ] Traiter un par un les problèmes du rapport `bots/rapports/2026-12-21-serie1/RAPPORT.md` (voir la liste plus bas quand elle sera triée)
+- [x] Adapter le bot pêcheur au nouveau mini-jeu à jauge
+- [ ] Traiter un par un les problèmes des rapports de bots (dernier : `bots/rapports/2026-12-21-serie4/RAPPORT.md` + `COMPARAISON.md`)
+- [ ] Critique visuelle `bots/rapports/2026-12-21-serie4/visuel/CRITIQUE_VISUELLE.md` : toit qui cache le joueur à l'arrivée (TEST), notifications par-dessus le menu F, heure du téléphone ≠ heure du jeu, maison vide, tentes du camping en pyramides, neige en taches, trous à fossiles en croix, entrée du musée noire, bande noire sous les intérieurs, textes de la roue des outils qui débordent
+- [ ] Le jeu se fige plus d'une seconde de temps en temps (vu par les bots outils et bâtiments, série 4)
 - [ ] Plus tard : accélérer le temps du jeu pendant les tests (horloge truquée) pour faire plus de parties par heure

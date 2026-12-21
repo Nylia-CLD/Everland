@@ -1,0 +1,2428 @@
+{
+ "agregat": {
+  "parties": 13,
+  "ok": 13,
+  "minutes": 38.104499999999994,
+  "findings": {
+   "camera|Le joueur est caché derrière : bâtiment musee": {
+    "type": "camera",
+    "gravite": "gene",
+    "titre": "Le joueur est caché derrière : bâtiment musee",
+    "details": {},
+    "pos": {
+     "x": 7.5,
+     "y": 0.5,
+     "z": 24.5,
+     "lieu": "île"
+    },
+    "n": 23,
+    "t": 0,
+    "profil": "",
+    "capture": "p2-bucheron-1.jpg",
+    "parties": [
+     2,
+     4,
+     5,
+     7,
+     8,
+     9,
+     11,
+     10,
+     13
+    ],
+    "profils": [
+     "bucheron",
+     "pecheur",
+     "insectes",
+     "outils",
+     "batiments",
+     "dialogues",
+     "economie",
+     "apparence",
+     "absurde"
+    ],
+    "positions": [
+     {
+      "x": 7.5,
+      "y": 0.5,
+      "z": 24.5,
+      "lieu": "île"
+     },
+     {
+      "x": 7.5,
+      "y": 0.5,
+      "z": 24.5,
+      "lieu": "île"
+     },
+     {
+      "x": 7.5,
+      "y": 0.5,
+      "z": 24.5,
+      "lieu": "île"
+     },
+     {
+      "x": 7.5,
+      "y": 0.5,
+      "z": 24.5,
+      "lieu": "île"
+     },
+     {
+      "x": 7.5,
+      "y": 0.5,
+      "z": 24.5,
+      "lieu": "île"
+     },
+     {
+      "x": 7.5,
+      "y": 0.5,
+      "z": 24.5,
+      "lieu": "île"
+     }
+    ],
+    "captures": [
+     "p2-bucheron-1.jpg",
+     "p4-pecheur-1.jpg",
+     "p5-insectes-1.jpg",
+     "p7-outils-2.jpg",
+     "p8-batiments-2.jpg",
+     "p9-dialogues-1.jpg",
+     "p10-apparence-1.jpg",
+     "p13-absurde-1.jpg"
+    ],
+    "objets": []
+   },
+   "placement|Arbre dans l'emprise d'un bâtiment (ou de sa clôture)": {
+    "type": "placement",
+    "gravite": "gene",
+    "titre": "Arbre dans l'emprise d'un bâtiment (ou de sa clôture)",
+    "details": {},
+    "pos": {
+     "x": 29.5,
+     "y": 0,
+     "z": 4.5,
+     "lieu": "île"
+    },
+    "n": 32,
+    "t": 1,
+    "profil": "bucheron",
+    "capture": "p2-bucheron-2.jpg",
+    "parties": [
+     2,
+     4,
+     5,
+     7,
+     8,
+     9,
+     11,
+     10,
+     13
+    ],
+    "profils": [
+     "bucheron",
+     "pecheur",
+     "insectes",
+     "outils",
+     "batiments",
+     "dialogues",
+     "economie",
+     "apparence",
+     "absurde"
+    ],
+    "positions": [
+     {
+      "x": 29.5,
+      "y": 0,
+      "z": 4.5,
+      "lieu": "île"
+     },
+     {
+      "x": 37.5,
+      "y": 0,
+      "z": 4.5,
+      "lieu": "île"
+     },
+     {
+      "x": 29.5,
+      "y": 0,
+      "z": 4.5,
+      "lieu": "île"
+     },
+     {
+      "x": 37.5,
+      "y": 0,
+      "z": 4.5,
+      "lieu": "île"
+     },
+     {
+      "x": 29.5,
+      "y": 0,
+      "z": 4.5,
+      "lieu": "île"
+     },
+     {
+      "x": 37.5,
+      "y": 0,
+      "z": 4.5,
+      "lieu": "île"
+     }
+    ],
+    "captures": [
+     "p2-bucheron-2.jpg",
+     "p4-pecheur-2.jpg",
+     "p5-insectes-2.jpg",
+     "p7-outils-3.jpg",
+     "p8-batiments-3.jpg",
+     "p9-dialogues-2.jpg",
+     "p11-economie-1.jpg",
+     "p11-economie-2.jpg",
+     "p10-apparence-2.jpg",
+     "p13-absurde-2.jpg"
+    ],
+    "objets": []
+   },
+   "camera|Le joueur est caché derrière : arbre": {
+    "type": "camera",
+    "gravite": "gene",
+    "titre": "Le joueur est caché derrière : arbre",
+    "details": {},
+    "pos": {
+     "x": 0.5,
+     "y": 0.5,
+     "z": 24.7,
+     "lieu": "île"
+    },
+    "n": 99,
+    "t": 6,
+    "profil": "bucheron",
+    "parties": [
+     2,
+     3,
+     1,
+     5,
+     6,
+     7,
+     9,
+     11,
+     12,
+     13
+    ],
+    "profils": [
+     "bucheron",
+     "fossiles",
+     "banal",
+     "insectes",
+     "perche",
+     "outils",
+     "dialogues",
+     "economie",
+     "aleatoire",
+     "absurde"
+    ],
+    "positions": [
+     {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 24.7,
+      "lieu": "île"
+     },
+     {
+      "x": -1.3,
+      "y": 0.5,
+      "z": 21.4,
+      "lieu": "île"
+     },
+     {
+      "x": -5.5,
+      "y": 0.5,
+      "z": 23.1,
+      "lieu": "île"
+     },
+     {
+      "x": -10.5,
+      "y": 0.5,
+      "z": 25.5,
+      "lieu": "île"
+     },
+     {
+      "x": -7.8,
+      "y": 0.5,
+      "z": 29.6,
+      "lieu": "île"
+     },
+     {
+      "x": -3.4,
+      "y": 0.5,
+      "z": 30,
+      "lieu": "île"
+     }
+    ],
+    "captures": [
+     "p3-fossiles-1.jpg",
+     "p6-perche-2.jpg",
+     "p12-aleatoire-1.jpg",
+     "p12-aleatoire-2.jpg"
+    ],
+    "objets": []
+   },
+   "lenteur|Le jeu saccade (une image prend plus de 0,3 s)": {
+    "type": "lenteur",
+    "gravite": "gene",
+    "titre": "Le jeu saccade (une image prend plus de 0,3 s)",
+    "details": {
+     "ms": [
+      715
+     ],
+     "pendant": [
+      "Action (outil axe)"
+     ]
+    },
+    "pos": null,
+    "n": 1,
+    "t": 12,
+    "profil": "bucheron",
+    "parties": [
+     2
+    ],
+    "profils": [
+     "bucheron"
+    ],
+    "positions": [],
+    "captures": [],
+    "objets": []
+   },
+   "outil|La hache sur un arbre « round » ne donne rien et n'affiche aucun message": {
+    "type": "outil",
+    "gravite": "idee",
+    "titre": "La hache sur un arbre « round » ne donne rien et n'affiche aucun message",
+    "details": {},
+    "pos": null,
+    "n": 4,
+    "t": 129,
+    "profil": "bucheron",
+    "parties": [
+     2
+    ],
+    "profils": [
+     "bucheron"
+    ],
+    "positions": [],
+    "captures": [],
+    "objets": []
+   },
+   "collision|Fausse pente : une pente bloque le joueur sans contour de falaise": {
+    "type": "collision",
+    "gravite": "gene",
+    "titre": "Fausse pente : une pente bloque le joueur sans contour de falaise",
+    "details": {
+     "cause": "pente trop raide sans falaise visible"
+    },
+    "pos": {
+     "x": 9.7,
+     "y": 0.5,
+     "z": 10.7,
+     "lieu": "île"
+    },
+    "n": 97,
+    "t": 18,
+    "profil": "fossiles",
+    "capture": "p3-fossiles-2.jpg",
+    "parties": [
+     3,
+     1,
+     5,
+     6,
+     7,
+     9,
+     11,
+     13
+    ],
+    "profils": [
+     "fossiles",
+     "banal",
+     "insectes",
+     "perche",
+     "outils",
+     "dialogues",
+     "economie",
+     "absurde"
+    ],
+    "positions": [
+     {
+      "x": 9.7,
+      "y": 0.5,
+      "z": 10.7,
+      "lieu": "île"
+     },
+     {
+      "x": -15.3,
+      "y": 0.5,
+      "z": -4,
+      "lieu": "île"
+     },
+     {
+      "x": -20.6,
+      "y": 0.5,
+      "z": -5.9,
+      "lieu": "île"
+     },
+     {
+      "x": -18.1,
+      "y": 0.5,
+      "z": -4.9,
+      "lieu": "île"
+     },
+     {
+      "x": -16.6,
+      "y": 0.5,
+      "z": -4.5,
+      "lieu": "île"
+     },
+     {
+      "x": -23.7,
+      "y": 0.5,
+      "z": -6.6,
+      "lieu": "île"
+     }
+    ],
+    "captures": [
+     "p3-fossiles-2.jpg",
+     "p6-perche-1.jpg"
+    ],
+    "objets": []
+   },
+   "notification|Une grande alerte s'affiche en plus de la notification de ramassage": {
+    "type": "notification",
+    "gravite": "gene",
+    "titre": "Une grande alerte s'affiche en plus de la notification de ramassage",
+    "details": {
+     "alerte": "🎁 Cadeau de bienvenue : un établi et un coffre ! Pose-les depuis ton sac."
+    },
+    "pos": null,
+    "n": 18,
+    "t": 2,
+    "profil": "banal",
+    "parties": [
+     1,
+     7,
+     9,
+     10,
+     12
+    ],
+    "profils": [
+     "banal",
+     "outils",
+     "dialogues",
+     "apparence",
+     "aleatoire"
+    ],
+    "positions": [],
+    "captures": [],
+    "objets": [
+     "Établi",
+     "Coffre",
+     "Buisson",
+     "Billet d'avion",
+     "Fauteuil",
+     "Fauteuil à coussins",
+     "Grand lit bleu"
+    ]
+   },
+   "notification|Une grande alerte s'affiche en plus de la notification (prise d'un poisson ou d'un insecte)": {
+    "type": "notification",
+    "gravite": "idee",
+    "titre": "Une grande alerte s'affiche en plus de la notification (prise d'un poisson ou d'un insecte)",
+    "details": {
+     "alerte": "J'ai attrapé : Vulcain ! (Commun) (nouveau !)"
+    },
+    "pos": null,
+    "n": 14,
+    "t": 13,
+    "profil": "banal",
+    "parties": [
+     1,
+     4,
+     5,
+     11
+    ],
+    "profils": [
+     "banal",
+     "pecheur",
+     "insectes",
+     "economie"
+    ],
+    "positions": [],
+    "captures": [],
+    "objets": [
+     "Vulcain",
+     "Carpe",
+     "Poisson rouge",
+     "Cloporte",
+     "Gardon"
+    ]
+   },
+   "camera|Le joueur est caché derrière : bâtiment tente": {
+    "type": "camera",
+    "gravite": "gene",
+    "titre": "Le joueur est caché derrière : bâtiment tente",
+    "details": {},
+    "pos": {
+     "x": -0.6,
+     "y": 0.5,
+     "z": 19.3,
+     "lieu": "île"
+    },
+    "n": 1,
+    "t": 15,
+    "profil": "banal",
+    "capture": "p1-banal-1.jpg",
+    "parties": [
+     1
+    ],
+    "profils": [
+     "banal"
+    ],
+    "positions": [
+     {
+      "x": -0.6,
+      "y": 0.5,
+      "z": 19.3,
+      "lieu": "île"
+     }
+    ],
+    "captures": [
+     "p1-banal-1.jpg"
+    ],
+    "objets": []
+   },
+   "camera|Le joueur est caché derrière : bâtiment mairie": {
+    "type": "camera",
+    "gravite": "gene",
+    "titre": "Le joueur est caché derrière : bâtiment mairie",
+    "details": {},
+    "pos": {
+     "x": 2.7,
+     "y": 0.5,
+     "z": 24.9,
+     "lieu": "île"
+    },
+    "n": 20,
+    "t": 36,
+    "profil": "banal",
+    "capture": "p1-banal-2.jpg",
+    "parties": [
+     1,
+     7,
+     9,
+     11,
+     13
+    ],
+    "profils": [
+     "banal",
+     "outils",
+     "dialogues",
+     "economie",
+     "absurde"
+    ],
+    "positions": [
+     {
+      "x": 2.7,
+      "y": 0.5,
+      "z": 24.9,
+      "lieu": "île"
+     },
+     {
+      "x": 6.5,
+      "y": 0.5,
+      "z": 24.9,
+      "lieu": "île"
+     },
+     {
+      "x": 6.6,
+      "y": 0.5,
+      "z": 20.7,
+      "lieu": "île"
+     },
+     {
+      "x": 4.7,
+      "y": 0.5,
+      "z": 13.5,
+      "lieu": "île"
+     },
+     {
+      "x": 4.9,
+      "y": 0.5,
+      "z": 12.1,
+      "lieu": "île"
+     },
+     {
+      "x": 4.8,
+      "y": 0.5,
+      "z": 16.9,
+      "lieu": "île"
+     }
+    ],
+    "captures": [
+     "p1-banal-2.jpg"
+    ],
+    "objets": []
+   },
+   "batiment|Difficile d'entrer dans « mairie » en marchant vers la porte": {
+    "type": "batiment",
+    "gravite": "gene",
+    "titre": "Difficile d'entrer dans « mairie » en marchant vers la porte",
+    "details": {},
+    "pos": {
+     "x": 4.5,
+     "y": 0,
+     "z": 30.5,
+     "lieu": "île"
+    },
+    "n": 8,
+    "t": 68,
+    "profil": "banal",
+    "parties": [
+     1,
+     8,
+     9
+    ],
+    "profils": [
+     "banal",
+     "batiments",
+     "dialogues"
+    ],
+    "positions": [
+     {
+      "x": 4.5,
+      "y": 0,
+      "z": 30.5,
+      "lieu": "île"
+     },
+     {
+      "x": 5.5,
+      "y": 0,
+      "z": 23.5,
+      "lieu": "île"
+     },
+     {
+      "x": 5.5,
+      "y": 0,
+      "z": 23.5,
+      "lieu": "île"
+     }
+    ],
+    "captures": [],
+    "objets": []
+   },
+   "camera|Le joueur est caché derrière : bâtiment boutique": {
+    "type": "camera",
+    "gravite": "gene",
+    "titre": "Le joueur est caché derrière : bâtiment boutique",
+    "details": {},
+    "pos": {
+     "x": 16.2,
+     "y": 0.5,
+     "z": 15.9,
+     "lieu": "île"
+    },
+    "n": 4,
+    "t": 69,
+    "profil": "pecheur",
+    "parties": [
+     4,
+     9,
+     13
+    ],
+    "profils": [
+     "pecheur",
+     "dialogues",
+     "absurde"
+    ],
+    "positions": [
+     {
+      "x": 16.2,
+      "y": 0.5,
+      "z": 15.9,
+      "lieu": "île"
+     },
+     {
+      "x": 20.5,
+      "y": 0.5,
+      "z": 18.7,
+      "lieu": "île"
+     },
+     {
+      "x": 16.4,
+      "y": 0.5,
+      "z": 18.8,
+      "lieu": "île"
+     },
+     {
+      "x": 19.3,
+      "y": 0.5,
+      "z": 17.3,
+      "lieu": "île"
+     }
+    ],
+    "captures": [],
+    "objets": []
+   },
+   "peche|Le lancer refuse de partir alors que l'eau est juste devant": {
+    "type": "peche",
+    "gravite": "gene",
+    "titre": "Le lancer refuse de partir alors que l'eau est juste devant",
+    "details": {
+     "message": "J'ai attrapé : Poisson rouge ! (Commun)"
+    },
+    "pos": {
+     "x": 11,
+     "y": 0.4,
+     "z": 10.2,
+     "lieu": "île"
+    },
+    "n": 2,
+    "t": 151,
+    "profil": "pecheur",
+    "parties": [
+     4,
+     11
+    ],
+    "profils": [
+     "pecheur",
+     "economie"
+    ],
+    "positions": [
+     {
+      "x": 11,
+      "y": 0.4,
+      "z": 10.2,
+      "lieu": "île"
+     },
+     {
+      "x": 12.3,
+      "y": 0.5,
+      "z": 17.2,
+      "lieu": "île"
+     }
+    ],
+    "captures": [],
+    "objets": []
+   },
+   "collision|Bloqué alors que le jeu dit la place libre (à vérifier sur la capture)": {
+    "type": "collision",
+    "gravite": "gene",
+    "titre": "Bloqué alors que le jeu dit la place libre (à vérifier sur la capture)",
+    "details": {},
+    "pos": {
+     "x": -0.7,
+     "y": 0.5,
+     "z": 1.4,
+     "lieu": "île"
+    },
+    "n": 1,
+    "t": 52,
+    "profil": "perche",
+    "parties": [
+     6
+    ],
+    "profils": [
+     "perche"
+    ],
+    "positions": [
+     {
+      "x": -0.7,
+      "y": 0.5,
+      "z": 1.4,
+      "lieu": "île"
+     }
+    ],
+    "captures": [],
+    "objets": []
+   },
+   "lenteur|Le jeu se fige plus d'une seconde": {
+    "type": "lenteur",
+    "gravite": "bug",
+    "titre": "Le jeu se fige plus d'une seconde",
+    "details": {
+     "ms": [
+      2024
+     ],
+     "pendant": [
+      "Action (outil shovel)"
+     ]
+    },
+    "pos": null,
+    "n": 2,
+    "t": 30,
+    "profil": "outils",
+    "capture": null,
+    "parties": [
+     7,
+     8
+    ],
+    "profils": [
+     "outils",
+     "batiments"
+    ],
+    "positions": [],
+    "captures": [],
+    "objets": []
+   },
+   "camera|Le joueur est caché derrière : bâtiment house": {
+    "type": "camera",
+    "gravite": "gene",
+    "titre": "Le joueur est caché derrière : bâtiment house",
+    "details": {},
+    "pos": {
+     "x": -14.3,
+     "y": 0.5,
+     "z": 23.5,
+     "lieu": "île"
+    },
+    "n": 5,
+    "t": 87,
+    "profil": "outils",
+    "parties": [
+     7,
+     8,
+     9
+    ],
+    "profils": [
+     "outils",
+     "batiments",
+     "dialogues"
+    ],
+    "positions": [
+     {
+      "x": -14.3,
+      "y": 0.5,
+      "z": 23.5,
+      "lieu": "île"
+     },
+     {
+      "x": 0.8,
+      "y": 0.5,
+      "z": 30.3,
+      "lieu": "île"
+     },
+     {
+      "x": -14.3,
+      "y": 0.5,
+      "z": 21.8,
+      "lieu": "île"
+     },
+     {
+      "x": -16,
+      "y": 0.5,
+      "z": 24.3,
+      "lieu": "île"
+     },
+     {
+      "x": 2,
+      "y": 0.5,
+      "z": 29.7,
+      "lieu": "île"
+     }
+    ],
+    "captures": [],
+    "objets": []
+   },
+   "camera|Le joueur est caché derrière : bâtiment aeroport": {
+    "type": "camera",
+    "gravite": "gene",
+    "titre": "Le joueur est caché derrière : bâtiment aeroport",
+    "details": {},
+    "pos": {
+     "x": -3.9,
+     "y": -0.2,
+     "z": 39,
+     "lieu": "île"
+    },
+    "n": 19,
+    "t": 6,
+    "profil": "batiments",
+    "parties": [
+     8,
+     9
+    ],
+    "profils": [
+     "batiments",
+     "dialogues"
+    ],
+    "positions": [
+     {
+      "x": -3.9,
+      "y": -0.2,
+      "z": 39,
+      "lieu": "île"
+     },
+     {
+      "x": -5.2,
+      "y": -0.2,
+      "z": 38.7,
+      "lieu": "île"
+     },
+     {
+      "x": -4.5,
+      "y": -0.1,
+      "z": 38.5,
+      "lieu": "île"
+     },
+     {
+      "x": -6.4,
+      "y": -0.2,
+      "z": 38.8,
+      "lieu": "île"
+     },
+     {
+      "x": -9.1,
+      "y": 0.2,
+      "z": 49.9,
+      "lieu": "île"
+     },
+     {
+      "x": -7.2,
+      "y": 0.2,
+      "z": 49.1,
+      "lieu": "île"
+     }
+    ],
+    "captures": [],
+    "objets": []
+   },
+   "batiment|Difficile d'entrer dans « aeroport » en marchant vers la porte": {
+    "type": "batiment",
+    "gravite": "gene",
+    "titre": "Difficile d'entrer dans « aeroport » en marchant vers la porte",
+    "details": {},
+    "pos": {
+     "x": -9.1,
+     "y": 0,
+     "z": 49.4,
+     "lieu": "île"
+    },
+    "n": 2,
+    "t": 35,
+    "profil": "batiments",
+    "parties": [
+     8,
+     9
+    ],
+    "profils": [
+     "batiments",
+     "dialogues"
+    ],
+    "positions": [
+     {
+      "x": -9.1,
+      "y": 0,
+      "z": 49.4,
+      "lieu": "île"
+     },
+     {
+      "x": -9.1,
+      "y": 0,
+      "z": 49.4,
+      "lieu": "île"
+     }
+    ],
+    "captures": [],
+    "objets": []
+   },
+   "batiment|Difficile d'entrer dans « musee » en marchant vers la porte": {
+    "type": "batiment",
+    "gravite": "gene",
+    "titre": "Difficile d'entrer dans « musee » en marchant vers la porte",
+    "details": {},
+    "pos": {
+     "x": 9.5,
+     "y": 0,
+     "z": 31.7,
+     "lieu": "île"
+    },
+    "n": 1,
+    "t": 142,
+    "profil": "batiments",
+    "parties": [
+     8
+    ],
+    "profils": [
+     "batiments"
+    ],
+    "positions": [
+     {
+      "x": 9.5,
+      "y": 0,
+      "z": 31.7,
+      "lieu": "île"
+     }
+    ],
+    "captures": [],
+    "objets": []
+   }
+  },
+  "stats": {
+   "secondes joueur caché": 171,
+   "trajets réussis": 157,
+   "objets tombés observés": 79,
+   "chutes animées depuis un arbre": 46,
+   "ramassages notifiés": 135,
+   "bois récolté": 72,
+   "arbres frappés": 16,
+   "arbres frappés : round": 9,
+   "bois obtenu : round": 25,
+   "arbres frappés : cherry": 1,
+   "bois obtenu : cherry": 8,
+   "arbres frappés : birch": 2,
+   "bois obtenu : birch": 10,
+   "arbres frappés : fruit": 3,
+   "bois obtenu : fruit": 24,
+   "arbres frappés : palm": 1,
+   "bois obtenu : palm": 5,
+   "coups de hache sans rien obtenir": 4,
+   "trous creusés avec trouvaille": 3,
+   "trouvé : Dent de dino": 1,
+   "blocages contre un obstacle": 389,
+   "trouvé : Ammonite": 1,
+   "trajets abandonnés": 36,
+   "trouvé : Fossile mystère": 1,
+   "objets de musée mais pas de musée": 2,
+   "conversations": 1,
+   "poses réussies": 4,
+   "activité choisie : insecte": 2,
+   "insectes attrapés": 3,
+   "insecte : Vulcain": 2,
+   "changements de lieu": 16,
+   "entrées réussies": 15,
+   "visites à Mme Brindille pour l'histoire": 10,
+   "entrées ratées": 11,
+   "activité choisie : pecher": 2,
+   "lancers": 12,
+   "combats à la jauge": 12,
+   "poissons attrapés": 11,
+   "poisson : Carpe": 7,
+   "coups de filet ratés": 2,
+   "activité choisie : parler": 3,
+   "activité choisie : couper": 2,
+   "poisson : Poisson rouge": 3,
+   "lancers ratés (pas de ligne)": 2,
+   "insecte : Cloporte": 1,
+   "points d'intérêt testés": 3,
+   "choix sans effet visible": 1,
+   "parler sans réponse": 1,
+   "pierres et minerais récoltés": 10,
+   "rochers frappés": 3,
+   "poissons échappés pendant la jauge": 1,
+   "poisson : Gardon": 1,
+   "applis du téléphone vues": 56,
+   "apparences essayées": 4,
+   "tenues essayées": 20,
+   "entrées au hasard": 356,
+   "scénario absurde : vider tout le sac par terre": 2,
+   "scénario absurde : foncer dans un mur 15 s": 3,
+   "scénario absurde : pousser un personnage": 1,
+   "scénario absurde : changer d'outil en pleine action": 4,
+   "scénario absurde : vue de dessus en marchant": 1,
+   "scénario absurde : entrer et sortir 6 fois très vite": 1,
+   "scénario absurde : s'asseoir puis bouger tout de suite": 2,
+   "scénario absurde : sauter sur le bord d'un pont": 1,
+   "scénario absurde : ouvrir le sac pendant la pêche": 1
+  },
+  "listes": {
+   "durée ramasser un objet": [
+    1.4,
+    0.6,
+    1.1,
+    0.6,
+    1,
+    0.6,
+    1,
+    0.8,
+    0.7,
+    0.6,
+    0.8,
+    0.8,
+    0.9,
+    0.6,
+    0.5,
+    1.6,
+    2,
+    0.8,
+    0.8,
+    0.7,
+    0.6,
+    1.5,
+    0.8,
+    1.1,
+    0.6,
+    0.6,
+    0.7,
+    0.6,
+    0.6,
+    0.5,
+    0.8,
+    0.8,
+    0.6,
+    0.8,
+    1.4,
+    0.6,
+    0.6,
+    0.5,
+    0.8,
+    0.6,
+    0.7,
+    0.6,
+    0.7,
+    1.7,
+    0.6,
+    0.8,
+    0.8,
+    1.1,
+    0.6,
+    0.7,
+    0.9,
+    0.6,
+    0.7,
+    0.7,
+    0.8,
+    0.6,
+    0.6,
+    1.4,
+    0.6,
+    1.8,
+    0.9,
+    1.4,
+    0.6,
+    0.6,
+    0.7,
+    0.8,
+    0.6
+   ],
+   "coups de hache par arbre": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "durée couper un arbre": [
+    15.1,
+    11.1,
+    16.8,
+    11.8,
+    12.2,
+    14,
+    10.1,
+    12.5,
+    12.7,
+    12,
+    9.6,
+    9.6,
+    8.7,
+    15.6,
+    24,
+    11.2
+   ],
+   "durée creuser un trou": [
+    7.8,
+    16.4,
+    2.1
+   ],
+   "cases essayées avant de trouver une place": [
+    3,
+    6,
+    34,
+    1
+   ],
+   "durée poser plan_maison": [
+    1.4,
+    2.3
+   ],
+   "durée attraper un insecte": [
+    3.7,
+    14.4,
+    11.1
+   ],
+   "durée poser plan_mairie": [
+    2.4
+   ],
+   "durée poser plan_boutique": [
+    2.2
+   ],
+   "inaccessibles": [
+    "porte mairie",
+    "case 64,81",
+    "case 37,81",
+    "case 60,54",
+    "rive pour la perche",
+    "rive pour la perche",
+    "rive pour la perche",
+    "rive pour la perche",
+    "porte aeroport",
+    "porte mairie",
+    "porte musee",
+    "personnage Mochi",
+    "personnage Galet",
+    "porte aeroport",
+    "porte mairie",
+    "case 58,73",
+    "case 87,57",
+    "rive"
+   ],
+   "attente avant touche (s)": [
+    7.8,
+    9.1,
+    10.8,
+    11.6,
+    7.5,
+    11.1,
+    6.5,
+    7.6,
+    6.2,
+    7.9,
+    14.4,
+    8.7
+   ],
+   "durée du combat à la jauge (s)": [
+    3.3,
+    2.2,
+    2.2,
+    3.3,
+    2.1,
+    2.2,
+    2.5,
+    3.3,
+    2.1,
+    2.1,
+    1.9,
+    3.1
+   ],
+   "temps passé dans la zone verte (%)": [
+    77.3,
+    100,
+    100,
+    81,
+    100,
+    100,
+    93.8,
+    81,
+    100,
+    100,
+    13.3,
+    100
+   ],
+   "combats (difficulté, habileté, réussi)": [
+    [
+     0.25,
+     0.51,
+     true
+    ],
+    [
+     0.25,
+     0.51,
+     true
+    ],
+    [
+     0.25,
+     0.46,
+     true
+    ],
+    [
+     0.25,
+     0.46,
+     true
+    ],
+    [
+     0,
+     0.46,
+     true
+    ],
+    [
+     0.25,
+     0.46,
+     true
+    ],
+    [
+     0.25,
+     0.46,
+     true
+    ],
+    [
+     0.25,
+     0.46,
+     true
+    ],
+    [
+     0,
+     0.46,
+     true
+    ],
+    [
+     0,
+     0.46,
+     true
+    ],
+    [
+     0.83,
+     0.61,
+     false
+    ],
+    [
+     0,
+     0.61,
+     true
+    ]
+   ],
+   "durée du combat gagné (s)": [
+    3.3,
+    2.2,
+    2.2,
+    3.3,
+    2.1,
+    2.2,
+    2.5,
+    3.3,
+    2.1,
+    2.1,
+    3.1
+   ],
+   "durée pêcher un poisson": [
+    19.2,
+    25.7,
+    18.3,
+    22.4,
+    24.2,
+    21.6,
+    16.9,
+    30.9,
+    14,
+    13.8,
+    19.9
+   ],
+   "distance d'exploration (m)": [
+    30.4,
+    40.9,
+    9.2,
+    1.4,
+    4257.8,
+    4259,
+    4225
+   ],
+   "durée entrer dans aeroport": [
+    36.6
+   ],
+   "durée sortir de aeroport": [
+    0
+   ],
+   "durée entrer dans mairie": [
+    36.6
+   ],
+   "durée sortir de mairie": [
+    1.6
+   ],
+   "durée entrer dans musee": [
+    37.2
+   ],
+   "durée sortir de musee": [
+    2.4
+   ],
+   "durée frapper un rocher": [
+    10.8,
+    9.4,
+    6.2
+   ],
+   "Poufs/minute : rocher": [
+    3345.9,
+    1757,
+    25502.8
+   ],
+   "Poufs/minute : creuser": [
+    0
+   ],
+   "Poufs/minute : herbe": [
+    0
+   ],
+   "Poufs/minute : pecher": [
+    204.5,
+    0,
+    452.6
+   ],
+   "Poufs/minute : secouer": [
+    0
+   ],
+   "Poufs/minute : insecte": [
+    1899.6
+   ],
+   "Poufs/minute : couper": [
+    1613.7
+   ],
+   "durée traverser l'île": [
+    4.3
+   ]
+  },
+  "toasts": {
+   "Encore un coup pour abattre l'arbre…": 12,
+   "L'arbre est abattu ! (pelle sur la souche pour l'enlever)": 12,
+   "J'ai déterré : Dent de dino !": 1,
+   "J'ai déterré : Ammonite !": 1,
+   "J'ai déterré : Fossile mystère !": 1,
+   "🎁 Cadeau de bienvenue : un établi et un coffre ! Pose-les depuis ton sac.": 2,
+   "Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.": 8,
+   "La tente de Mme Brindille est installée ! ⛺": 1,
+   "Ta maison est construite ! 🏠": 1,
+   "J'ai attrapé : Vulcain ! (Commun) (nouveau !)": 2,
+   "Mairie (tente provisoire)": 1,
+   "La mairie est construite ! Va jeter un œil à l'intérieur.": 1,
+   "La boutique est construite ! Va jeter un œil à l'intérieur.": 1,
+   "Mairie": 12,
+   "J'ai attrapé : Carpe ! (Commun) (nouveau !)": 2,
+   "J'ai attrapé : Carpe ! (Commun)": 5,
+   "Mets-toi face à l'eau pour lancer.": 6,
+   "Avance contre la porte un instant.": 5,
+   "J'ai attrapé : Poisson rouge ! (Commun) (nouveau !)": 1,
+   "J'ai attrapé : Poisson rouge ! (Commun)": 2,
+   "J'ai attrapé : Cloporte ! (Commun) (nouveau !)": 1,
+   "La pelle ne sert à rien sur un arbre : secoue-le les mains vides, ou prends la hache.": 1,
+   "Buisson déterré : tu peux le replanter ailleurs.": 1,
+   "On ne creuse pas dans l'eau !": 1,
+   "Aéroport": 2,
+   "❄️ Bienvenue sur L'île givrée ! Neige toute l'année, cristaux de glace et ombles arctiques.": 1,
+   "Musée": 1,
+   "Billet dans le sac.": 1,
+   "Oh ! Quelque chose est sorti de sous le rocher…": 1,
+   "Oh non… le poisson s'est décroché !": 1,
+   "J'ai attrapé : Gardon ! (Commun) (nouveau !)": 1,
+   "📦 Fauteuil commandé : livré dans ton sac !": 4,
+   "📦 Fauteuil à coussins commandé : livré dans ton sac !": 4,
+   "📦 Grand lit bleu commandé : livré dans ton sac !": 4,
+   "Mode aménagement : l'objet entouré en jaune peut être pris avec Espace. Tu peux continuer à jouer normalement.": 9,
+   "Mode aménagement terminé": 8,
+   "Tu ne peux aménager que ta maison et l'île.": 2,
+   "🎥 Vue troisième personne": 2,
+   "🎥 Vue première personne (glisse la souris pour regarder)": 2,
+   "🎥 Vue de dessus": 1,
+   "Cet objet se vend à la boutique (ou se donne au musée).": 12,
+   "Mochi n'est pas chez lui pour l'instant… La porte est fermée.": 6
+  },
+  "dialogues": {
+   "Balun : Il fait bon aujourd'hui, non ?": {
+    "n": 3,
+    "parties": 1,
+    "maxParPartie": 3,
+    "len": 30
+   },
+   "Balun : Aujourd'hui, j'aurais besoin de #× mauvaise herbe. Je paie #Poufs ! Tu en as #pour l'instant.": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 98
+   },
+   "Balun : Caramel m'a parlé de toi, Testeuse !": {
+    "n": 2,
+    "parties": 1,
+    "maxParPartie": 2,
+    "len": 36
+   },
+   "Balun : Plus que #mauvaise herbe et c'est bon !": {
+    "n": 2,
+    "parties": 1,
+    "maxParPartie": 2,
+    "len": 40
+   },
+   "Balun : Je t'attends avec mes #Poufs, pas de presse 😊": {
+    "n": 2,
+    "parties": 1,
+    "maxParPartie": 2,
+    "len": 49
+   },
+   "Balun : Toujours partant·e pour mes mauvaise herbe ? Tu en as #sur #.": {
+    "n": 2,
+    "parties": 1,
+    "maxParPartie": 2,
+    "len": 62
+   },
+   "Balun : Bâââille… oh, bonjour !": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 23
+   },
+   "Balun : J'ai rêvé d'un gâteau en forme de nuage.": {
+    "n": 2,
+    "parties": 2,
+    "maxParPartie": 1,
+    "len": 40
+   },
+   "Balun : Passe chez moi un de ces jours ! Quand je suis à la maison, la porte est ouverte.": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 81
+   },
+   "Mme Brindille : Bonjour Tom ! Je suis Mme Brindille, je m'occupe de l'île et de ses habitants. Bienvenue chez toi !": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 99
+   },
+   "Mme Brindille : Voici le plan de ta maison 🏠 ! Installe-la où tu veux : ouvre ton sac, choisis le plan et « Utiliser ». Appuie sur G pour voir l'île du des": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 181
+   },
+   "Mme Brindille : Et il faut aussi une mairie ! Pour commencer, une simple tente ; on construira un vrai bâtiment plus tard. Où veux-tu qu'on l'installe ?": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 136
+   },
+   "Aperçu : Voilà à quoi ressemblera le bâtiment en vrai. On construit ici ?": {
+    "n": 3,
+    "parties": 1,
+    "maxParPartie": 3,
+    "len": 64
+   },
+   "Mme Brindille : Voici pour toi : Plan de la mairie, Plan de la boutique, Fontaine, Banc du parc, Lampadaire ! Tu choisis où tout installer : ouvre ton sac e": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 224
+   },
+   "Mme Brindille : Astuce : avec la touche M (ou l'appli Aménager du téléphone), tu peux ensuite déplacer, tourner ou ranger tout ce que tu as posé, même les b": {
+    "n": 2,
+    "parties": 2,
+    "maxParPartie": 1,
+    "len": 150
+   },
+   "Mme Brindille : Bonjour Tom ! 🦕 Musée : apporter #trouvailles différentes (poissons, insectes, fossiles) — #/#.": {
+    "n": 9,
+    "parties": 1,
+    "maxParPartie": 9,
+    "len": 97
+   },
+   "Mme Brindille : Oh, Vulcain ! Merci ! Encore #et on pourra construire le musée.": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 64
+   },
+   "Mme Brindille : Oh, Carpe ! Merci ! Encore #et on pourra construire le musée.": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 62
+   },
+   "Mme Brindille : Pour convaincre le Prof. Mottie de venir, il me faut #trouvailles différentes : poissons, insectes ou fossiles. On en a #/#. Prends le filet": {
+    "n": 7,
+    "parties": 1,
+    "maxParPartie": 7,
+    "len": 165
+   },
+   "Astuce : La mer est profonde ! Pour nager et plonger, il te faut la combinaison avec son masque. Tu la trouveras dans les articles spéciaux de la bou": {
+    "n": 2,
+    "parties": 2,
+    "maxParPartie": 1,
+    "len": 191
+   },
+   "Astuce : Pour aller dans la mer, mets d'abord ta combinaison : ouvre la roue des outils et choisis 🤿.": {
+    "n": 2,
+    "parties": 2,
+    "maxParPartie": 1,
+    "len": 93
+   },
+   "Capitaine Plume : Coin coin ! Mon hydravion t'emmène sur une petite île à thème, pleine de choses qu'on ne trouve pas ici. Le billet coûte #Poufs.": {
+    "n": 2,
+    "parties": 2,
+    "maxParPartie": 1,
+    "len": 131
+   },
+   "Mme Brindille : Bonjour Testeuse ! ✨ L'île grandit ! Ponts, chemins et parcelles à la mairie.": {
+    "n": 2,
+    "parties": 2,
+    "maxParPartie": 1,
+    "len": 77
+   },
+   "Mme Brindille : Voici pour toi : le plan de ta maison ! Tu choisis où tout installer : ouvre ton sac et appuie sur « Utiliser » ou « Poser ». Un aperçu vert": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 170
+   },
+   "Gazette de l’île : Que veux-tu consulter ?": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 23
+   },
+   "Balun : Super bien ! Le temps est parfait pour se promener.": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 51
+   },
+   "Praline : Passe chez moi un de ces jours ! Quand je suis à la maison, la porte est ouverte.": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 81
+   },
+   "Praline : Très bien, surtout depuis que tu es là, Testeuse !": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 50
+   },
+   "Noisette : Le musée a besoin de toi !": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 26
+   },
+   "Noisette : Super bien ! Le temps est parfait pour se promener.": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 51
+   }
+  },
+  "blocages": {
+   "eau": 99,
+   "pente trop raide sans falaise visible": 97,
+   "falaise": 87,
+   "décor solide (mur, muret, étal, clôture…)": 15,
+   "bâtiment mairie": 29,
+   "arbre": 5,
+   "personnage": 4,
+   "rien (le jeu dit que la place est libre : objet posé, clôture ou carte de collisions ?)": 1,
+   "bâtiment house": 6,
+   "bâtiment": 12,
+   "bâtiment boutique": 1,
+   "rocher": 3,
+   "bâtiment musee": 1,
+   "mur ou meuble (intérieur)": 27,
+   "pont (rambarde)": 2
+  },
+  "raccourcis": {
+   "entrer par la fonction du jeu": 11,
+   "changer d'apparence par la fonction du jeu": 4,
+   "entrer/sortir vite": 6
+  },
+  "erreursJS": {},
+  "etapes": {
+   "posé : plan_maison": [
+    7
+   ],
+   "quête : 🏛️ Poser la mairie (plan dans le sac). 🛒 Poser la boutique (plan dans le sac).": [
+    27
+   ],
+   "posé : plan_mairie": [
+    30
+   ],
+   "quête : 🛒 Poser la boutique (plan dans le sac).": [
+    30
+   ],
+   "posé : plan_boutique": [
+    33
+   ],
+   "quête : 🦕 Musée : apporter 4 trouvailles différentes (poissons, insectes, fossiles) — 0": [
+    33
+   ],
+   "quête : 🦕 Musée : apporter 4 trouvailles différentes (poissons, insectes, fossiles) — 1": [
+    78
+   ],
+   "quête : 🦕 Musée : apporter 4 trouvailles différentes (poissons, insectes, fossiles) — 2": [
+    149
+   ],
+   "entré : aeroport": [
+    37
+   ],
+   "entré : mairie": [
+    88
+   ],
+   "entré : musee": [
+    145
+   ]
+  },
+  "frames": {
+   "n": 129953,
+   "total": 147371.79999996308,
+   "lents": 10,
+   "pire": 2223.5
+  },
+  "parProfil": {
+   "bucheron": {
+    "parties": 1,
+    "minutes": 2.61915,
+    "problemes": 14
+   },
+   "fossiles": {
+    "parties": 1,
+    "minutes": 2.5539,
+    "problemes": 11
+   },
+   "banal": {
+    "parties": 1,
+    "minutes": 5.187383333333333,
+    "problemes": 12
+   },
+   "pecheur": {
+    "parties": 1,
+    "minutes": 2.7452833333333335,
+    "problemes": 7
+   },
+   "insectes": {
+    "parties": 1,
+    "minutes": 2.714383333333333,
+    "problemes": 17
+   },
+   "perche": {
+    "parties": 1,
+    "minutes": 2.709783333333333,
+    "problemes": 9
+   },
+   "outils": {
+    "parties": 1,
+    "minutes": 2.678166666666667,
+    "problemes": 21
+   },
+   "batiments": {
+    "parties": 1,
+    "minutes": 2.5904833333333332,
+    "problemes": 10
+   },
+   "dialogues": {
+    "parties": 1,
+    "minutes": 3.0172166666666667,
+    "problemes": 30
+   },
+   "economie": {
+    "parties": 1,
+    "minutes": 2.6134333333333335,
+    "problemes": 11
+   },
+   "apparence": {
+    "parties": 1,
+    "minutes": 3.1985,
+    "problemes": 6
+   },
+   "aleatoire": {
+    "parties": 1,
+    "minutes": 2.5197166666666666,
+    "problemes": 18
+   },
+   "absurde": {
+    "parties": 1,
+    "minutes": 2.9571,
+    "problemes": 15
+   }
+  },
+  "matrice": {
+   "shovel → tree": {
+    "message : La pelle ne sert à rien sur un arbre : secoue-le les mains v": 1
+   },
+   "shovel → rock": {
+    "effet": 1
+   },
+   "shovel → weed": {
+    "effet": 1
+   },
+   "shovel → bush": {
+    "effet": 1
+   },
+   "shovel → eau": {
+    "message : On ne creuse pas dans l'eau !": 1
+   },
+   "rod → tree": {
+    "message : Mets-toi face à l'eau pour lancer.": 1
+   },
+   "rod → rock": {
+    "message : Mets-toi face à l'eau pour lancer.": 1
+   },
+   "rod → weed": {
+    "effet": 1
+   },
+   "rod → bush": {
+    "message : Mets-toi face à l'eau pour lancer.": 1
+   }
+  },
+  "economie": {
+   "prixParType": {
+    "food": {
+     "n": 46,
+     "min": 50,
+     "max": 1650,
+     "somme": 30725
+    },
+    "fruit": {
+     "n": 10,
+     "min": 40,
+     "max": 250,
+     "somme": 1410
+    },
+    "misc": {
+     "n": 27,
+     "min": 0,
+     "max": 10000,
+     "somme": 13555
+    },
+    "shell": {
+     "n": 10,
+     "min": 60,
+     "max": 3200,
+     "somme": 11060
+    },
+    "material": {
+     "n": 26,
+     "min": 5,
+     "max": 6000,
+     "somme": 36705
+    },
+    "flower": {
+     "n": 63,
+     "min": 40,
+     "max": 900,
+     "somme": 11560
+    },
+    "fossil": {
+     "n": 7,
+     "min": 900,
+     "max": 4000,
+     "somme": 13300
+    },
+    "plan": {
+     "n": 8,
+     "min": 0,
+     "max": 0,
+     "somme": 0
+    },
+    "furniture": {
+     "n": 148,
+     "min": 200,
+     "max": 28000,
+     "somme": 356970
+    }
+   },
+   "plusChers": [
+    "Statue : squelette de mégacéros 28000",
+    "Grande roue du port 12500",
+    "Fontaine à étages 11000",
+    "Sac de Poufs 10000",
+    "Fontaine 9000",
+    "Grande fontaine 9000",
+    "Pont décoratif en pierre 9000",
+    "Pont en fer 8500"
+   ],
+   "gratuits": [
+    "pousse_poufs",
+    "sac_pieces",
+    "pouf_piece",
+    "pouf_pile",
+    "pouf_bourse",
+    "pouf_boite",
+    "pouf_coffret",
+    "plan_mairie",
+    "plan_maison",
+    "plan_musee",
+    "plan_boutique",
+    "plan_parcelle",
+    "plan_camping",
+    "plan_pont",
+    "plan_rampe"
+   ],
+   "critteres": [
+    [
+     "Cœlacanthe",
+     15000,
+     "mer"
+    ],
+    [
+     "Axolotl",
+     12000,
+     "etang"
+    ],
+    [
+     "Esturgeon",
+     10000,
+     "riviere"
+    ],
+    [
+     "Apollon",
+     9000,
+     "air"
+    ],
+    [
+     "Scarabée doré",
+     8000,
+     "arbre"
+    ],
+    [
+     "Thon",
+     7000,
+     "mer"
+    ],
+    [
+     "Rosalie des Alpes",
+     7000,
+     "souche"
+    ],
+    [
+     "Espadon",
+     6000,
+     "mer"
+    ],
+    [
+     "Scorpion doré",
+     6000,
+     "sol"
+    ],
+    [
+     "Mygale des rochers",
+     5000,
+     "rocher"
+    ],
+    [
+     "Scarabée rhinocéros",
+     5000,
+     "arbre"
+    ],
+    [
+     "Carpe koï",
+     4000,
+     "etang"
+    ],
+    [
+     "Mante orchidée",
+     4000,
+     "fleur"
+    ],
+    [
+     "Lucane géant",
+     4000,
+     "sol"
+    ],
+    [
+     "Morpho bleu",
+     4000,
+     "air"
+    ],
+    [
+     "Poisson-lune",
+     3800,
+     "mer"
+    ],
+    [
+     "Poisson-lune",
+     3500,
+     "mer"
+    ],
+    [
+     "Raie",
+     3000,
+     "mer"
+    ],
+    [
+     "Sphinx du laurier",
+     3000,
+     "air"
+    ],
+    [
+     "Phasme géant",
+     3000,
+     "sol"
+    ],
+    [
+     "Grande aeschne",
+     2500,
+     "eau"
+    ],
+    [
+     "Ornithoptère",
+     2500,
+     "air"
+    ],
+    [
+     "Omble arctique",
+     2400,
+     "riviere"
+    ],
+    [
+     "Tourteau",
+     2200,
+     "plage"
+    ],
+    [
+     "Anguille",
+     2000,
+     "riviere"
+    ],
+    [
+     "Grand capricorne",
+     2000,
+     "souche"
+    ],
+    [
+     "Brochet",
+     1800,
+     "riviere"
+    ],
+    [
+     "Truite arc-en-ciel",
+     1800,
+     "riviere"
+    ],
+    [
+     "Frelon",
+     1800,
+     "arbre"
+    ],
+    [
+     "Luciole bleue",
+     1800,
+     "air"
+    ],
+    [
+     "Papillon des neiges",
+     1600,
+     "air"
+    ],
+    [
+     "Tétra néon",
+     1500,
+     "etang"
+    ],
+    [
+     "Lucane cerf-volant",
+     1500,
+     "arbre"
+    ],
+    [
+     "Carabe doré",
+     1400,
+     "sol"
+    ],
+    [
+     "Poisson rouge",
+     1300,
+     "etang"
+    ],
+    [
+     "Flambé",
+     1300,
+     "air"
+    ],
+    [
+     "Poulpe",
+     1200,
+     "mer"
+    ],
+    [
+     "Poisson-globe",
+     1200,
+     "mer"
+    ],
+    [
+     "Hippocampe",
+     1100,
+     "mer"
+    ],
+    [
+     "Cétoine dorée",
+     1100,
+     "fleur"
+    ],
+    [
+     "Poisson-papillon",
+     1000,
+     "mer"
+    ],
+    [
+     "Scarabée rhinocéros",
+     1000,
+     "arbre"
+    ],
+    [
+     "Bernard-l'ermite",
+     1000,
+     "plage"
+    ],
+    [
+     "Abeille charpentière",
+     900,
+     "fleur"
+    ],
+    [
+     "Scutigère",
+     900,
+     "sol"
+    ],
+    [
+     "Poisson-chat",
+     800,
+     "etang"
+    ],
+    [
+     "Truite",
+     800,
+     "riviere"
+    ],
+    [
+     "Saumon",
+     700,
+     "riviere"
+    ],
+    [
+     "Moro-sphinx",
+     700,
+     "fleur"
+    ],
+    [
+     "Crabe violoniste",
+     700,
+     "plage"
+    ],
+    [
+     "Poisson-clown",
+     650,
+     "mer"
+    ],
+    [
+     "Cicindèle",
+     650,
+     "plage"
+    ],
+    [
+     "Médaka",
+     600,
+     "etang"
+    ],
+    [
+     "Machaon",
+     600,
+     "air"
+    ],
+    [
+     "Bernard-l'ermite rose",
+     600,
+     "plage"
+    ],
+    [
+     "Phasme",
+     600,
+     "arbre"
+    ],
+    [
+     "Mante religieuse",
+     430,
+     "fleur"
+    ],
+    [
+     "Bar",
+     400,
+     "mer"
+    ],
+    [
+     "Perche",
+     400,
+     "riviere"
+    ],
+    [
+     "Paon du jour",
+     400,
+     "air"
+    ],
+    [
+     "Anax bleu",
+     400,
+     "eau"
+    ],
+    [
+     "Crabe rouge",
+     400,
+     "plage"
+    ],
+    [
+     "Demoiselle bleue",
+     400,
+     "eau"
+    ],
+    [
+     "Dorade royale",
+     350,
+     "mer"
+    ],
+    [
+     "Vulcain",
+     350,
+     "air"
+    ],
+    [
+     "Guêpe",
+     350,
+     "fleur"
+    ],
+    [
+     "Méduse",
+     300,
+     "mer"
+    ],
+    [
+     "Carpe",
+     300,
+     "etang"
+    ],
+    [
+     "Monarque",
+     300,
+     "air"
+    ],
+    [
+     "Luciole",
+     300,
+     "eau"
+    ],
+    [
+     "Cigale",
+     300,
+     "arbre"
+    ],
+    [
+     "Coccinelle à 22 points",
+     300,
+     "fleur"
+    ],
+    [
+     "Aurore",
+     300,
+     "fleur"
+    ],
+    [
+     "Bousier",
+     300,
+     "sol"
+    ],
+    [
+     "Rouget",
+     280,
+     "mer"
+    ],
+    [
+     "Azuré commun",
+     260,
+     "fleur"
+    ],
+    [
+     "Abeille",
+     250,
+     "fleur"
+    ],
+    [
+     "Escargot",
+     250,
+     "rocher"
+    ],
+    [
+     "Cloporte",
+     250,
+     "rocher"
+    ],
+    [
+     "Épeire des jardins",
+     240,
+     "sol"
+    ],
+    [
+     "Phalène d'hiver",
+     220,
+     "air"
+    ],
+    [
+     "Bourdon",
+     220,
+     "fleur"
+    ],
+    [
+     "Grillon",
+     220,
+     "sol"
+    ],
+    [
+     "Maquereau",
+     200,
+     "mer"
+    ],
+    [
+     "Écrevisse",
+     200,
+     "riviere"
+    ],
+    [
+     "Citron",
+     200,
+     "air"
+    ],
+    [
+     "Coccinelle",
+     200,
+     "fleur"
+    ],
+    [
+     "Perce-oreille",
+     200,
+     "rocher"
+    ],
+    [
+     "Libellule rouge",
+     180,
+     "eau"
+    ],
+    [
+     "Gendarme",
+     180,
+     "sol"
+    ],
+    [
+     "Criquet",
+     180,
+     "sol"
+    ],
+    [
+     "Piéride blanche",
+     160,
+     "air"
+    ],
+    [
+     "Sauterelle",
+     160,
+     "sol"
+    ],
+    [
+     "Gardon",
+     150,
+     "riviere"
+    ],
+    [
+     "Crabe vert",
+     150,
+     "plage"
+    ],
+    [
+     "Chenille du chou",
+     150,
+     "arbre"
+    ],
+    [
+     "Papillon de nuit",
+     130,
+     "air"
+    ],
+    [
+     "Gerris",
+     130,
+     "eau"
+    ],
+    [
+     "Sardine",
+     120,
+     "mer"
+    ],
+    [
+     "Fourmi",
+     80,
+     "sol"
+    ]
+   ]
+  },
+  "personnages": {
+   "Mme Brindille": 1
+  },
+  "fins": {
+   "fini": 13
+  }
+ },
+ "regard": {
+  "cosy": [
+   {
+    "titre": "La pêche est confortable",
+    "preuve": "11 poissons pour 12 lancers",
+    "idee": ""
+   },
+   {
+    "titre": "Le mini-jeu de pêche à jauge",
+    "preuve": "12 combats ; réussite des bots débutants 100 %, des bots habiles 50 % ; durée médiane 2.2 s ; temps dans la zone verte 100 %",
+    "idee": "Difficulté raisonnable."
+   },
+   {
+    "titre": "Les personnages répètent les mêmes phrases",
+    "preuve": "« Mme Brindille : Bonjour Tom ! 🦕 Musée : apporter #trouvailles différentes (pois » ×9 dans une même partie ; « Mme Brindille : Pour convaincre le Prof. Mottie de venir, il me faut #trouvaille » ×7 dans une même partie",
+    "idee": "Plus de répliques par personnage, varier selon l'heure, la saison, l'amitié ; ne pas redire la même phrase deux fois de suite."
+   },
+   {
+    "titre": "Message vu très souvent",
+    "preuve": "« Encore un coup pour abattre l'arbre… » ×12",
+    "idee": "Si un message revient tout le temps, il doit devenir discret (icône, son) ou disparaître."
+   }
+  ],
+  "bac": [
+   {
+    "titre": "Le rendement du bois",
+    "preuve": "4.5 objets par arbre, 6 coups par arbre, 1.9 bois/minute (tous bots confondus)",
+    "idee": "Rendement correct : vérifier que les arbres repoussent pour ne pas raser l'île."
+   },
+   {
+    "titre": "Coups de hache sans résultat",
+    "preuve": "4 arbres frappés sans rien obtenir",
+    "idee": "Donner un retour (copeaux, son, petite branche) même quand l'arbre ne lâche rien."
+   },
+   {
+    "titre": "Les déplacements accrochent",
+    "preuve": "10.2 blocages par minute ; causes : eau 99, pente trop raide sans falaise visible 97, falaise 87, bâtiment mairie 29",
+    "idee": "Faire glisser le personnage le long des obstacles au lieu de l'arrêter net ; collisions plus rondes autour des arbres et des rochers."
+   },
+   {
+    "titre": "Des endroits difficiles à atteindre",
+    "preuve": "36 trajets abandonnés sur 193 (18.7 %)",
+    "idee": "Ajouter des rampes ou des ponts, ou vérifier que ces endroits ne sont pas fermés par erreur."
+   }
+  ],
+  "gestion": [
+   {
+    "titre": "Ce que rapporte chaque activité",
+    "preuve": "rocher 10201.9 Poufs/min · insecte 1899.6 Poufs/min · couper 1613.7 Poufs/min · pecher 219 Poufs/min · creuser 0 Poufs/min · herbe 0 Poufs/min · secouer 0 Poufs/min",
+    "idee": ""
+   },
+   {
+    "titre": "Fourchettes de prix par type",
+    "preuve": "food 50–1650 · fruit 40–250 · misc 0–10000 · shell 60–3200 · material 5–6000 · flower 40–900 · fossil 900–4000 · plan 0–0 · furniture 200–28000",
+    "idee": ""
+   },
+   {
+    "titre": "Objets à 0 Poufs",
+    "preuve": "pousse_poufs, sac_pieces, pouf_piece, pouf_pile, pouf_bourse, pouf_boite, pouf_coffret, plan_mairie, plan_maison, plan_musee, plan_boutique, plan_parcelle, plan_camping, plan_pont, plan_rampe",
+    "idee": "Vérifier si c'est voulu (sinon ils ne se vendent pas)."
+   },
+   {
+    "titre": "Bêtes les plus chères / les moins chères",
+    "preuve": "Cœlacanthe 15000, Axolotl 12000, Esturgeon 10000 … Gerris 130, Sardine 120, Fourmi 80",
+    "idee": ""
+   }
+  ],
+  "tous": [
+   {
+    "titre": "Actions que le bot n'a pas réussi à faire « à la main »",
+    "preuve": "entrer par la fonction du jeu ×11 · changer d'apparence par la fonction du jeu ×4 · entrer/sortir vite ×6",
+    "idee": "Ce sont des endroits où l'interface n'est pas évidente (ou pas encore comprise par le bot) : à regarder."
+   }
+  ]
+ }
+}
