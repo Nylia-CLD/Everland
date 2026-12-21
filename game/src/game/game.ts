@@ -736,6 +736,19 @@ export class Game {
     (window as any).__ilePickup?.(id, n); // notification de ramassage en bas à droite
     this.ui.refresh(); this.persist(); return true;
   }
+  /** nombre de cases de sac nécessaires pour recevoir ces objets (les objets empilables vont sur une pile existante) */
+  slotsNeeded(ids: string[]): number {
+    const piles = this.save.inv.map((s) => ({ id: s.id, n: s.n })); let need = 0;
+    for (const id of ids) {
+      if (id === 'sac_poufs') continue;
+      const d = itemDef(id), stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
+      const p = stack ? piles.find((s) => s.id === id && s.n < 30) : null;
+      if (p) p.n++; else { need++; piles.push({ id, n: 1 }); }
+    }
+    return need;
+  }
+  /** vrai si tous ces objets rentrent dans le sac */
+  bagRoom(ids: string[]): boolean { return this.save.inv.length + this.slotsNeeded(ids) <= this.save.bag; }
   take(id: string, n = 1) { let left = n; for (let i = this.save.inv.length - 1; i >= 0 && left > 0; i--) { const s = this.save.inv[i]; if (s.id !== id) continue; const k = Math.min(left, s.n); s.n -= k; left -= k; if (s.n <= 0) this.save.inv.splice(i, 1); } this.ui.refresh(); this.persist(); return left === 0; }
 
   // ---------- surprises du jour : bouteille à la mer, marchand ambulant ----------
@@ -1955,14 +1968,25 @@ export class Game {
       myHouse = this.island?.buildings.some((b) => b.owner === me),
       say = (t, choices, mood = 'smile') => this.ui.say(name, t, toy, (mood as any), choices),
       gifts = [];
+    // Plans de départ : on ne redonne pas le plan d'un bâtiment déjà construit ou déjà dans le sac,
+    // et on ne marque « donné » que si tout a pu rentrer dans le sac (sinon les plans étaient perdus pour toujours).
+    let bagFull = 0;
     if (!q.mairieGiven) {
-      for (const id of ['plan_mairie', 'plan_boutique']) this.give(id) && gifts.push(itemDef(id).name);
-      ((q.mairieGiven = true), (q.boutiqueGiven = true));
+      const ids = ['plan_mairie', 'plan_boutique'].filter((id) => !this.built(id.slice(5)) && !this.count(id));
+      if (this.bagRoom(ids)) {
+        for (const id of ids) this.give(id) && gifts.push(itemDef(id).name);
+        ((q.mairieGiven = true), (q.boutiqueGiven = true));
+      } else bagFull = Math.max(bagFull, this.slotsNeeded(ids));
     }
     if (!q.decoGiven) {
-      for (const id of ['o_fontaine', 'o_banc', 'o_banc', 'o_lampadaire', 'o_lampadaire']) this.give(id) && gifts.push(itemDef(id).name);
-      q.decoGiven = true;
+      const ids = ['o_fontaine', 'o_banc', 'o_banc', 'o_lampadaire', 'o_lampadaire'];
+      if (this.bagRoom(ids)) {
+        for (const id of ids) this.give(id) && gifts.push(itemDef(id).name);
+        q.decoGiven = true;
+      } else bagFull = Math.max(bagFull, this.slotsNeeded(ids));
     }
+    if (bagFull && !gifts.length)
+      return (say as any)(`J'ai des choses pour toi, mais ton sac est plein ! Libère ${bagFull} place${bagFull > 1 ? 's' : ''} dans ton sac et reviens me voir.`);
     if (
       (!myHouse &&
         !this.save.housePlan &&
@@ -1974,7 +1998,7 @@ export class Game {
       return (
         this.pushShared(),
         say(
-          `Voici pour toi : ${[...new Set(gifts)].join(', ')} ! Tu choisis où tout installer : ouvre ton sac et appuie sur « Utiliser » ou « Poser ». Un aperçu vert veut dire que c'est possible.`,
+          `Voici pour toi : ${[...new Set(gifts)].join(', ')} ! Tu choisis où tout installer : ouvre ton sac et appuie sur « Utiliser » ou « Poser ». Un aperçu vert veut dire que c'est possible.${bagFull ? ` J'ai encore de la décoration pour toi : libère ${bagFull} place${bagFull > 1 ? 's' : ''} et reviens me voir.` : ''}`,
           undefined,
           'happy',
         ),
@@ -1989,7 +2013,7 @@ export class Game {
         ? choices.push([
             'Nouveaux habitants',
             () => {
-              this.give('plan_parcelle') && this.give('plan_parcelle') && this.give('plan_parcelle')
+              this.bagRoom(['plan_parcelle', 'plan_parcelle', 'plan_parcelle']) && this.give('plan_parcelle') && this.give('plan_parcelle') && this.give('plan_parcelle')
                 ? ((q.parcelsGiven = true),
                   this.pushShared(),
                   say("Trois familles veulent s'installer ! Voici trois kits de parcelle : pose-les où tu veux.", undefined, 'happy'))
@@ -2095,7 +2119,7 @@ export class Game {
           [
             "Parcelle d'habitant (8 000 Poufs)",
             () => {
-              if (!this.shared.quest.parcelsGiven) return (say as any)("D'abord, il faut le musée et la boutique !");
+              if (!this.shared.quest.parcelsGiven && !(this.built('musee') && this.built('boutique'))) return (say as any)("D'abord, il faut le musée et la boutique !");
               if (this.villagersIn().length + this.count('plan_parcelle') >= VILLAGERS.length)
                 return (say as any)('Tous les habitants intéressés ont déjà une parcelle !');
               this.buyKit('plan_parcelle', 8e3);
@@ -2105,20 +2129,24 @@ export class Game {
         ]),
     ]),
       this.built('boutique') || choices.push(['Vendre (en attendant la boutique)', () => this.ui.openShop('sell', toy)]),
-      choices.push(['Au revoir', () => {}]));
+      0);
     const hb = this.island?.buildings.find((b) => b.kind === 'house' && b.owner === me);
-    (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
+    (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
   }
   buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} ajouté à ton sac 📜`, true); }
   questMusee(toy: Toy) {
     const q = this.shared.quest; const want = this.save.inv.filter((s) => itemDef(s.id).museum && !q.musee.includes(s.id));
     if (!want.length) return this.ui.say(STAFF.mairie.name, `Pour convaincre le Prof. Mottie de venir, il me faut 4 trouvailles différentes : poissons, insectes ou fossiles. On en a ${q.musee.length}/4. Prends le filet, la canne et la pelle !`, toy, 'smile');
-    const s = want[0]; q.musee.push(s.id); this.take(s.id, 1);
+    const s = want[0];
+    // 4e trouvaille : le plan doit pouvoir rentrer (si la trouvaille était seule dans sa case, sa case se libère)
+    if (q.musee.length >= 3 && s.n > 1 && !this.bagRoom(['plan_musee'])) return this.ui.say(STAFF.mairie.name, "Ton sac est plein ! Libère une place pour le plan du musée et reviens me voir.", toy, 'smile');
+    q.musee.push(s.id); this.take(s.id, 1);
     if (q.musee.length >= 4) { q.museeGiven = true; this.pushShared(); this.give('plan_musee'); return this.ui.say(STAFF.mairie.name, `${itemDef(s.id).name} ! Ça fait 4 ! Le Prof. Mottie arrive : voici le plan du musée. Pose-le où tu veux sur l'île !`, toy, 'happy'); }
     this.pushShared(); this.ui.say(STAFF.mairie.name, `Oh, ${itemDef(s.id).name} ! Merci ! Encore ${4 - q.musee.length} et on pourra construire le musée.`, toy, 'happy');
   }
   questBoutique(toy: Toy) {
     const q = this.shared.quest; const b = Math.min(15 - q.bois, this.count('bois')), p = Math.min(10 - q.pierre, this.count('pierre'));
+    if (q.bois + b >= 15 && q.pierre + p >= 10 && !this.bagRoom(['plan_boutique']) && !(this.count('bois') === b && b > 0) && !(this.count('pierre') === p && p > 0)) return this.ui.say(STAFF.mairie.name, 'Ton sac est plein ! Libère une place pour le plan de la boutique et reviens me voir.', toy, 'smile');
     if (b > 0) { this.take('bois', b); q.bois += b; } if (p > 0) { this.take('pierre', p); q.pierre += p; }
     if (q.bois >= 15 && q.pierre >= 10) { q.boutiqueGiven = true; this.pushShared(); this.give('plan_boutique'); return this.ui.say(STAFF.mairie.name, 'Tout y est ! Bastien le castor ouvre sa boutique chez nous. Voici le plan : à toi de choisir l\'endroit !', toy, 'happy'); }
     this.pushShared(); this.ui.say(STAFF.mairie.name, `Pour la boutique, il faut 15 bois (${q.bois}/15) et 10 pierres (${q.pierre}/10). Coupe du bois avec la hache et tape les rochers avec la pelle !`, toy, b || p ? 'happy' : 'smile');
@@ -2639,6 +2667,8 @@ export class Game {
     for (const it of ITEMS) it.museum && it.kind !== 'fish' && it.kind !== 'bug' && (this.shared.museum[it.id] = this.save.name);
     this.shared.animals = ANIMALS.filter((a) => !a.lure).map((a) => a.id);
     this.shared.animals = [];
+    // île TEST : toute l'histoire est déjà faite, Mme Brindille ne redonne plus les plans de départ ni les parcelles
+    Object.assign(this.shared.quest, { mairieGiven: true, boutiqueGiven: true, decoGiven: true, museeGiven: true, parcelsGiven: true, campingGiven: true });
     (this.pushShared(), (this.save.money = 999999), (this.save.housePlan = true), (this.save.upgrades = UPGRADES.map((ci) => ci.id)), (this.save.bag = 40));
     for (const a of [
       'sardine',
@@ -3777,7 +3807,7 @@ export class Game {
             fz = Math.cos(this.facing);
           if ((fx * ix + fz * iz) / L > 0.88) {
             let now = performance.now();
-            if (this.doorId29 !== bd.id || now - (this.lastDoor29 || 0) > 300 || !this.pushDoor29) this.pushDoor29 = now;
+            if (this.doorId29 !== bd.id || now - (this.lastDoor29 || 0) > 600 || !this.pushDoor29) this.pushDoor29 = now;
             this.doorId29 = bd.id;
             this.lastDoor29 = now;
             if (now - this.pushDoor29 > 1250) {
