@@ -988,3 +988,10 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - interior.ts : nouveau dressForm(kind) (Toy panda sans tête ni jambes, peau en lin, toy.addOutfit du vrai vêtement, couleurs FORM_COL) ; remplace mannequin20 pour les tenues à vendre et la vitrine (mannequin20 gardé, plus utilisé ici).
 ## 22/12 — mairie : note de l'île (7.2)
 - game.ts : noteIle() (critères sur island.things, objs, lamps, habitants ; meilleure note dans save.note72), ajoutée au menu du panneau. interior.ts : 4 étiquettes sur le panneau mural (Projets, Défi du jour, Note de l'île, Fêtes). Pas de caractère étoile : le filtre anti-emoji l'efface, on écrit « 4 étoiles sur 5 ».
+
+## 22/12 — Étape 6.12 : vêtements et chapeaux revérifiés (toy.ts, data.ts, interior.ts)
+- Planche de chaque chapeau, lunettes et tenue sur 6 espèces (lapin, chat, grenouille, caneton, ours polaire, hérisson), de face, de 3/4 et de dos. Chapeau de paille, casquette, bonnet, nœud, lunettes, couronne et écharpe : bien posés, gardés.
+- Capuche du sweat et du ciré : c'était une demi-boule creuse cachée dans la tête (de dos, on voyait un trou sombre). Maintenant une vraie capuche rabattue dans le dos, avec son ouverture.
+- Kimono : on aurait dit un pull à bande blanche. Il a maintenant un col croisé qui descend jusqu'à l'obi, et un nœud d'obi dans le dos.
+- Nouveau, d'après la planche 9 : chemise à col (pointes de col, patte boutonnée, poche), haut et jupe plissée, béret penché, bob surpiqué. Ils sont en vente avec les autres tenues et accessoires, et les mannequins de la boutique les portent.
+- Planche : planches/Vetements-avant-apres.jpg. Vérifié : tsc, tests/scen.mjs. Non vérifié : achat en boutique, menu « Mon look ».

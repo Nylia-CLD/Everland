@@ -612,3 +612,10 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] 7.3 Musée, tunnel du grand large : reflets d'eau qui ondulent sur le sol du tunnel, colonnes de bulles qui montent des récifs, bassin côté caméra moins haut (on voit enfin la joueuse et le tunnel à travers, au lieu d'un mur d'algues).
 - [x] 7.1 Boutique, vrais vêtements : les 5 mannequins à vendre et les 3 de la vitrine portaient tous la même veste recolorée. Ce sont maintenant des bustes de couturière (lin crème, pied en bois) qui portent le vrai vêtement du jeu, celui que la joueuse aura sur elle : sweat à capuche, chemise à fleurs, yukata avec obi, manteau à double boutonnage, ciré ; vitrine : robe à pois, yukata, manteau.
 - [x] 7.2 Mairie, nouvelle activité : « Note de l'île » au panneau d'affichage (1 à 5 étoiles selon fleurs, arbres, herbes folles, décor dehors, lampadaires, chemins, habitants ; un conseil sur le point le plus faible ; 1 000 Poufs par étoile gagnée la première fois). Le panneau mural affichait encore « Concours » : il montre maintenant les 4 rubriques du menu.
+
+## 22/12 — Étape 6.12 : vêtements
+- [x] Planche de tous les chapeaux, lunettes et tenues sur 6 espèces
+- [x] Capuches visibles dans le dos, kimono à col croisé
+- [x] Chemise, jupe plissée, béret, bob (planche 9)
+- [ ] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) ne propose pas encore les nouveaux
+- [ ] La grenouille : un bonnet lui cache les yeux

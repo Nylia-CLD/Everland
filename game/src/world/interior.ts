@@ -2186,6 +2186,7 @@ export function wrapM(name: string) {
  *  sans tête ni jambes, sur un pied en bois (7.1). Origine au sol. */
 const FORM_COL: Record<string, [number, number, string]> = {
   hoodie: [0x6aa3d2, 0xf2e4c8, 'uni'], hawaii: [0xf07f72, 0xfff3d6, 'fleurs'], kimono: [0x3c4f86, 0xf2c0c8, 'fleurs'], coat: [0xb0443a, 0x5a3a2a, 'uni'],
+  shirt: [0xa8c8e8, 0xffffff, 'vichy'], skirtset: [0xc85a6a, 0xfff3e0, 'vichy'],
   raincoat: [0xf2c43a, 0xffffff, 'uni'], dress: [0x86a874, 0xffffff, 'pois'], sweater: [0xeab345, 0xf2e4c8, 'uni'], tshirt: [0x9ccbe0, 0xffffff, 'rayures'], overalls: [0x5a7fb0, 0xf0705f, 'uni'],
 };
 export function dressForm(kind: string, scale = 1.25) {
