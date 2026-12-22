@@ -98,6 +98,13 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 : feuille de route 9.9, fêtes et surprises (branche claude/roadmap-9-9)
+- Une fête par saison, à date fixe (vraie date) : fleurs le 20 avril, port le 21 juillet, récoltes le 31 octobre, lumières le 24 décembre (game.ts FEST40).
+- Le jour de la fête : guirlande d'ampoules et fanions autour de la place de la mairie (festDecor40, jamais collée à un bâtiment), message d'accueil, et Mme Brindille offre un cadeau de fête une fois par an (« La fête ! »). Sac plein : elle garde le cadeau.
+- Trois jours avant : rappel « Plus que N jours avant… ». La gazette (panneau, onglet Fêtes) donne la prochaine fête et le compte à rebours.
+- Chaque samedi, un petit événement à tour de rôle : tournoi de pêche (5 poissons), chasse aux insectes (5), cueillette de fleurs (8). Compteur à chaque prise, récompense 2 cadeaux et 1 billet d'avion (weekEvent40, eventTick40, save.event40).
+- Testé (date forcée au 24/12 puis samedi) : décor posé, cadeau donné une seule fois, tournoi réussi après 5 prises, aucune erreur.
+
 ## 22/12 — 9.8 îles de voyage (branche claude/roadmap-9-8, par-dessus 9.7)
 `game/src/game/game.ts` : à chaque voyage, chaque bestiole exclusive de l'île se montre au moins une fois (avant : les plus rares pouvaient manquer, fossiles et champignons n'en montraient aucune) ; à l'arrivée, le message dit ce qu'on ne trouve que là et ce qui manque encore au musée (tripNews40) ; Capitaine Plume dit combien de bestioles lointaines manquent (tripMissing40).
 `game/src/core/data.ts` : les bestioles exclusives n'ont pas d'heure de sortie sur leur île.
