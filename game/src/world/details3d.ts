@@ -7,6 +7,8 @@ const quadGeo = (n: number, fill: (i: number) => number[]) => {
   for (let i = 0; i < n; i++) { const f = fill(i); for (let q = 0; q < 4; q++) { a.set(f, (i * 4 + q) * 4); c.set([Q[q * 2], Q[q * 2 + 1]], (i * 4 + q) * 2); } idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('d', new THREE.BufferAttribute(a, 4)); g.setAttribute('cor', new THREE.BufferAttribute(c, 2)); g.setIndex(idx); return g;
 };
+/** lumière du jour partagée (0 nuit, 1 jour) */
+const JOUR = { value: 1 };
 const TOP = new WeakMap<THREE.Object3D, THREE.Vector3>();
 /** sommet de la cheminée : le point le plus haut du bâtiment (en repère du bâtiment) */
 function sommet(g: THREE.Object3D) {
@@ -27,7 +29,7 @@ const FEUILLES: Record<string, number[]> = { printemps: [0xffc4d8, 0xffe1ea, 0xf
 
 export class DetailsVivants {
   group = new THREE.Group();
-  private u = { t: { value: 0 }, c: { value: new THREE.Vector3() }, jour: { value: 1 }, k: { value: 1 }, cA: { value: new THREE.Color() }, cB: { value: new THREE.Color() }, cC: { value: new THREE.Color() }, graine: { value: 0 } };
+  private u = { t: { value: 0 }, c: { value: new THREE.Vector3() }, jour: JOUR, k: { value: 1 }, cA: { value: new THREE.Color() }, cB: { value: new THREE.Color() }, cC: { value: new THREE.Color() }, graine: { value: 0 } };
   private fumee: THREE.Mesh | null = null; private cle = ''; private oiseaux: THREE.Mesh; private feuilles: THREE.Mesh; private centre = new THREE.Vector3(NaN, 0, 0); private vu = 0;
   constructor() {
     this.group.name = 'vie';
@@ -71,4 +73,22 @@ export class DetailsVivants {
     this.feuilles.onBeforeRender = () => { u.c.value.copy(pos); (this.feuilles.material as THREE.ShaderMaterial).uniformsNeedUpdate = true; }; this.oiseaux.onBeforeRender = () => { u.c.value.copy(this.centre); (this.oiseaux.material as THREE.ShaderMaterial).uniformsNeedUpdate = true; };
     u.k.value = saison === 'ete' ? 0.5 : 1; u.graine.value = saison === 'ete' ? 1 : 0; u.cA.value.set(C[0]); u.cB.value.set(C[1]); u.cC.value.set(C[2]);
   }
+}
+
+/** pied d'une cascade : brume qui monte et mousse qui s'étale en ronds sur l'eau (repère : milieu de la chute, +z vers l'aval) */
+export function ecume(largeur: number, chute: number, temps: { value: number }) {
+  const g = new THREE.Group(); g.name = 'ecume'; const n = Math.round(9 + largeur * 5), jour = JOUR;
+  const br = new THREE.Mesh(quadGeo(n, (i) => [((i + 0.5) / n - 0.5) * largeur, 0, 0.34 + 0.22 * Math.random(), Math.random()]), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: temps, jour, h: { value: Math.min(1, 0.45 + chute * 0.25) } } as any,
+    vertexShader: `attribute vec4 d; attribute vec2 cor; uniform float t, h; varying vec2 vC; varying float vU, vS;
+    void main() { float u = fract(t * (0.42 + 0.2 * d.w) + d.w * 7.0); vU = u; vS = d.w * 30.0; vC = cor; vec4 w = modelMatrix * vec4(d.xyz + vec3(0.12 * sin(d.w * 40.0) * u, 0.02 + 0.42 * h * u, 0.38 * u), 1.0);
+      vec3 r = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]); w.xyz += (r * cor.x + up * cor.y) * (0.13 + 0.2 * u) * (0.8 + 0.4 * d.w); gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float jour; varying vec2 vC; varying float vU, vS; void main() { float an = atan(vC.y, vC.x); float r = length(vC) * (1.0 + 0.12 * sin(an * 3.0 + vS) + 0.08 * sin(an * 5.0 - vS)); float a = (1.0 - smoothstep(0.35, 0.95, r)) * smoothstep(0.0, 0.12, vU) * (1.0 - vU) * 0.75; if (a < 0.01) discard;
+      gl_FragColor = vec4(mix(vec3(0.84, 0.94, 0.98), vec3(1.0), smoothstep(-0.6, 0.4, vC.y)) * mix(vec3(0.36, 0.44, 0.62), vec3(1.0), jour), a); }` }));
+  const W = largeur * 1.25, L = 1.5, pg = new THREE.PlaneGeometry(W, L); pg.rotateX(-Math.PI / 2); pg.translate(0, 0.03, 0.32 + L / 2 - 0.25);
+  const nap = new THREE.Mesh(pg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { t: temps, jour, W: { value: W } } as any,
+    vertexShader: 'varying vec2 vU; void main() { vU = vec2(uv.x - 0.5, 1.0 - uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float t, jour, W; varying vec2 vU; float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    void main() { vec2 p = vec2(vU.x * W, vU.y * 1.5); float bo = n(vec2(p.x * 3.0, p.y * 2.6 - t * 1.1)) * 0.6 + n(vec2(p.x * 6.5 + 3.0, p.y * 5.5 - t * 1.7)) * 0.4; float loin = p.y / 1.5 + 0.5 * pow(abs(vU.x) * 2.0, 3.0); float a = smoothstep(loin - 0.12, loin + 0.1, bo * 0.95 + 0.12) * (1.0 - smoothstep(0.6, 1.0, loin));
+      gl_FragColor = vec4(vec3(0.97, 1.0, 1.0) * mix(vec3(0.36, 0.44, 0.62), vec3(1.0), jour), a * 0.85); }` }));
+  br.renderOrder = 4; nap.renderOrder = 3; for (const m of [br, nap]) { m.frustumCulled = false; m.userData.noAO = true; m.raycast = () => {}; g.add(m); } return g;
 }

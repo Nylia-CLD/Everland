@@ -6,6 +6,7 @@ import * as D from './deco';
 import { wallMat } from './house2';
 import { WATER_GLSL, snowRoof } from './terrain';
 import { METEO } from './meteo';
+import { ecume } from './details3d';
 import { clotureBois, echelle, escalier } from './rampes3d';
 import { archeCamping, piquet, receptionCamping } from './camping3d';
 import { WIND, brise, windy } from './vent';
@@ -45,6 +46,9 @@ function poolTex() {
   for (let k = 0; k <= 10; k++) { const u = k / 10, a = Math.pow(1 - u, 1.7) * (1 + 0.25 * u); g.addColorStop(u, `rgb(${Math.round(255 * a)},${Math.round(255 * a)},${Math.round(255 * a)})`); }
   x.fillStyle = g; x.fillRect(0, 0, 128, 128); _pool = new THREE.CanvasTexture(c); _pool.colorSpace = THREE.SRGBColorSpace; return _pool;
 }
+/** saison fixe d'une île de voyage : neige, cerisiers en fleurs ou été */
+const saisonIle = (t: Theme): Season => (t.ground === 'snow' ? 'hiver' : t.id === 'fleurs' ? 'printemps' : 'ete');
+
 export class Island {
   [key: string]: any;
   scene = new THREE.Group();
@@ -444,7 +448,7 @@ export class Island {
     this.theme = theme;
     const ground: Ground = (theme?.ground as Ground) ?? 'normal';
     ROCHE.neige = ground === 'snow' || (!theme && this.season === 'hiver');
-    this.decor = new Decor(theme ? 'ete' : this.season, ground, theme ? 7 : 1); this.scene.add(this.decor.group);
+    this.decor = new Decor(theme ? saisonIle(theme) : this.season, ground, theme ? 7 : 1); this.scene.add(this.decor.group);
     if (!theme) this.buildHome(); else this.buildMystery(theme);
     this.buildSteps();
   }
@@ -554,15 +558,18 @@ export class Island {
     const pl = dk.getObjectByName('plane'); if (pl) this.planes.push(pl);
     this.buildings.push({ id: 'hydravion', name: 'Hydravion', kind: 'hydravion', i: d.i, j, w: 1, h: 1, door: new THREE.Vector3(w.x, 0.15, w.z + 2.6), group: dk });
     SPOTS.arrive = { i: d.i, j: j + 3 };
-    this.scatter(R, t.trees, 520);
-    // spécialités
+    this.scatter(R, t.trees, 1300);
+    // spécialités : bambous en bosquets, fleurs rares en massifs d'une même couleur (avant : tout éparpillé au hasard)
+    const massifs: { i: number; j: number; it: number }[] = [], nbM = t.id === 'bambou' ? 7 : 9;
+    if (t.id === 'bambou' || t.id === 'fleurs') for (let q = 0; q < 3000 && massifs.length < nbM; q++) { const i = Math.floor(R() * W), jj = Math.floor(R() * H); if (inside(i, jj) && this.flat(i, jj) && massifs.every((m) => Math.hypot(m.i - i, m.j - jj) > 8)) massifs.push({ i, j: jj, it: massifs.length % 5 }); }
     for (const [kind, n] of t.specials) for (let c = 0, tries = 0; c < n && tries < 4000; tries++) {
-      const i = Math.floor(R() * W), jj = Math.floor(R() * H); if (!inside(i, jj)) continue; const k = idx(i, jj);
+      const m = (kind === 'bamboo' || kind === 'rareflower') && massifs.length ? massifs[c % massifs.length] : null, ray = 1 + 3 * Math.sqrt(R()), an = R() * Math.PI * 2;
+      const i = m ? Math.round(m.i + Math.cos(an) * ray) : Math.floor(R() * W), jj = m ? Math.round(m.j + Math.sin(an) * ray) : Math.floor(R() * H); if (!inside(i, jj)) continue; const k = idx(i, jj);
       if (kind === 'coconut') { if (cell[k] === 'sand' && this.free(i, jj) && coastAt(toWorld(i, jj).x, toWorld(i, jj).z) > 1.3) { this.addTree(i, jj, 'palm', 'coco'); c++; } continue; }
       if (!this.flat(i, jj)) continue;
-      if (kind === 'bamboo') { this.addTree(i, jj, 'bamboo'); c++; }
+      if (kind === 'bamboo') { if (!this.neighFree(i, jj, 1)) continue; this.addTree(i, jj, 'bamboo'); c++; }   // une case libre autour : on circule dans le bosquet
       else if (kind === 'rock') { this.addRock(i, jj, c); c++; }
-      else { this.addSpecial(kind, i, jj, R); c++; }
+      else { this.addSpecial(kind, i, jj, m ? () => (m.it + 0.5) / 5 : R); c++; }
     }
     this.dailyThings(true);
   }
@@ -604,12 +611,12 @@ export class Island {
       }
       this.addTree(i, j, kind, kind === 'fruit' ? fruits[Math.floor(R() * fruits.length)] : kind === 'cherry' ? 'cerise' : undefined);
     }
-    for (let t = 0, c = 0; t < 6e3 && c < 32; t++) {
+    for (let t = 0, c = 0; t < 6e3 && c < (this.theme ? 16 : 32); t++) {
       const i = Math.floor(R() * W),
         j = Math.floor(R() * H);
       inside(i, j) && this.flat(i, j) && this.neighFree(i, j, 1) && !near(i, j) && (this.addRock(i, j, c), c++);
     }
-    const fc = this.theme?.id === 'fleurs' ? [] : [16743080, 16773242, 16777215, 16751194, 13148400];
+    const fc = this.theme?.id === 'fleurs' || this.theme?.ground === 'snow' ? [] : [16743080, 16773242, 16777215, 16751194, 13148400];
     for (let t = 0; t < 1200; t++) {
       const i = Math.floor(R() * W),
         j = Math.floor(R() * H);
@@ -650,7 +657,7 @@ export class Island {
   addRock(i: number, j: number, n: number) { const r = cell[idx(i, j)] === 'sand' ? N.natureRock(n + i, 'shore') : D.rock(n + i); r.position.copy(this.at(i, j)); r.rotation.y = n; this.scene.add(r); this.occ[idx(i, j)] = 1; this.things.set(this.key('rock', i, j), { key: this.key('rock', i, j), type: 'rock', i, j, mesh: r, data: { n } }); }
   addTree(i: number, j: number, kind: string, fruit?: string) {
     const key = this.key('tree', i, j);
-    let t: THREE.Object3D; const se = this.theme?.ground === 'snow' ? 'hiver' : this.theme ? 'ete' : this.season;
+    let t: THREE.Object3D; const se = this.theme ? saisonIle(this.theme) : this.season;
     if (kind === 'bamboo') t = P.bamboo(i + j);
     else if (kind === 'banana') t = P.bananaTree();
     else t = D.tree(kind, se as any, i * 7 + j * 3, fruit);
@@ -1391,11 +1398,10 @@ export class Island {
         '#include <color_fragment>',
         `#include <color_fragment>
         float ed = 1.0 - abs(vFu.x - 0.5) * 2.0; if (ed < 0.10 * wn2(vec2(vFp.y * 3.0 + seaT * 2.0, 1.0))) discard;
-        float st = streaks(vFp.xy, seaT); float foam = max(smoothstep(0.72, 0.98, vFu.y + 0.12 * wn1(vFp.x * 6.0)), smoothstep(0.34, 0.04, vFu.y - 0.16 * wn2(vec2(vFp.x * 5.0, seaT * 2.2))));
+        float st = streaks(vFp.xy, seaT); float foam = max(0.35 * smoothstep(0.78, 0.92, vFu.y + 0.12 * wn1(vFp.x * 6.0)) * (1.0 - smoothstep(0.9, 1.0, vFu.y)), smoothstep(0.34, 0.04, vFu.y - 0.16 * wn2(vec2(vFp.x * 5.0, seaT * 2.2))));
         diffuseColor.rgb = mix(mix(vec3(0.24, 0.62, 0.80), vec3(0.45, 0.80, 0.90), ed), vec3(1.0), clamp(st * 0.85 + foam * 0.8 + (1.0 - smoothstep(0.0, 0.2, ed)) * 0.5, 0.0, 1.0));`,
       );
     };
-    const     foamM = new THREE.MeshStandardMaterial({ color: 16777215, roughness: 0.9, emissive: 5267568, emissiveIntensity: 0.3 });
     for (const f of found) {
       const a = toWorld(f.i, f.j),
         b = toWorld(f.i + f.di, f.j + f.dj),
@@ -1413,14 +1419,20 @@ export class Island {
           break;
         }
       }
+      { // sens réel de la chute : la pente de l'eau, pas l'axe de la case (avant : rideau de travers sur les côtes en biais)
+        const Y = (x, z) => waterAt(x, z)?.y ?? NaN; let gx = 0, gz = 0; for (let q = 0; q < 16; q++) { const an = (q / 16) * Math.PI * 2, y = Y(ex + Math.cos(an) * 0.7, ez + Math.sin(an) * 0.7); if (!isNaN(y)) { gx -= Math.cos(an) * (y - y0); gz -= Math.sin(an) * (y - y0); } }
+        const gl = Math.hypot(gx, gz); if (gl > 0.5 && (gx * fw.x + gz * fw.z) / gl > 0.3) { fw.set(gx / gl, 0, gz / gl); sd.set(-fw.z, 0, fw.x); }
+      }
       const ux = ex - fw.x * 0.25,
         uz = ez - fw.z * 0.25;
       let l = 0,
         r = 0;
-      for (; l < 3 && waterAt(ux - sd.x * (l + 0.05), uz - sd.z * (l + 0.05));) l += 0.05;
-      for (; r < 3 && waterAt(ux + sd.x * (r + 0.05), uz + sd.z * (r + 0.05));) r += 0.05;
+      const haut = (x, z) => { const q = waterAt(x, z); return q && q.y > y0 - 0.35; };
+      for (; l < 3 && haut(ux - sd.x * (l + 0.05), uz - sd.z * (l + 0.05));) l += 0.05;
+      for (; r < 3 && haut(ux + sd.x * (r + 0.05), uz + sd.z * (r + 0.05));) r += 0.05;
       ((ex += (sd.x * (r - l)) / 2), (ez += (sd.z * (r - l)) / 2));
       const width = Math.max(0.9, Math.min(3.2, l + r + 0.25));
+      for (let t = -0.6; t <= 0.8; t += 0.05) if (!haut(ex + fw.x * t, ez + fw.z * t)) { ex += fw.x * (t - 0.06); ez += fw.z * (t - 0.06); break; }   // recalé sur l'arête une fois centré
       if (!waterAt(ex + fw.x * 0.7, ez + fw.z * 0.7) || !waterAt(ex - fw.x * 0.3, ez - fw.z * 0.3)) continue;
       {
         let best = 1e9,
@@ -1450,37 +1462,18 @@ export class Island {
       const top = y0 + 0.04,
         bot = (waterAt(ex + fw.x * 0.7, ez + fw.z * 0.7)?.y ?? heightAt(ex + fw.x * 0.7, ez + fw.z * 0.7)) + 0.02,
         h = Math.max(0.4, top - bot),
-        geo = new THREE.PlaneGeometry(width, h, 6, 3),
+        geo = new THREE.PlaneGeometry(width, h, 10, 8),
         p = geo.attributes.position;
       for (let q = 0; q < p.count; q++) {
         const u = p.getX(q) / (width / 2),
           v = (p.getY(q) + h / 2) / h;
-        p.setZ(q, (1 - u * u) * 0.15 + (1 - v) * 0.35);
+        p.setZ(q, (1 - u * u) * 0.12 + 0.36 * (1 - v * v * v) * (1 - 0.95 * Math.abs(u) ** 5) - 0.22 * Math.max(0, (v - 0.8) / 0.2) ** 2);   // l'eau arrive à plat puis se courbe
       }
       geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, mat);
       this.falls.push(m);
-      for (let a = 0; a < 13; a++) {
-        let dot = cyl(M(0xe4faff), 0, 0, 0, 0.022, 0.13, 0.024, 6);
-        dot.userData.fall20 = [(a / 6 - 1) * 0.86, h, a * 0.38197, width];
-        m.add(dot);
-      }
       ((m.name = 'cascade'), m.position.set(ex, bot + h / 2, ez), (m.rotation.y = Math.atan2(fw.x, fw.z)), this.scene.add(m));
-      const fwd = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize();
-      for (let k = 0; k < 7; k++) {
-        const fo = new THREE.Mesh(new THREE.SphereGeometry(0.085 + 0.045 * Math.sin(k * 2) ** 2, 10, 8), foamM),
-          s = (k / 6 - 0.5) * width * 0.75,
-          X = ex + fwd.z * s + fwd.x * 0.54,
-          Z = ez - fwd.x * s + fwd.z * 0.54,
-          water = waterAt(X, Z);
-        if (!water || Math.abs(water.y - bot) > 0.18) continue;
-        (fo.position.set(X, water.y + 0.028, Z),
-          (fo.scale.y = 0.6),
-          (fo.userData.bob = Math.random() * 6),
-          (fo.name = 'foam'),
-          this.scene.add(fo),
-          this.foam.push(fo));
-      }
+      const e = ecume(width, h, this.fallT); e.position.set(ex, bot, ez); e.rotation.y = m.rotation.y; this.scene.add(e);
     }
   }
   /** rochers foncés en grand nombre au pied des falaises du nord (dans l'eau, le long de la côte) */
@@ -1502,6 +1495,7 @@ export class Island {
           const h = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453,
             r = h - Math.floor(h);
           if (r > 0.45) continue;
+          { const q = toWorld(i, j); if (this.falls.some((f) => Math.hypot(f.position.x - q.x, f.position.z - q.z) < 2.9)) continue; }   // pas de rocher devant une cascade
           const m = natureRock(i * 7 + j, 'boulder'),
             nm = 'RD_' + (Math.floor(r * 100) % 3),
             o = m,

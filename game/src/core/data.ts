@@ -284,13 +284,13 @@ export const ACCS: { id: string; name: string; price: number }[] = [
 export const PATTERNS: [string, string][] = [['uni', 'Uni'], ['rayures', 'Rayures'], ['pois', 'Pois'], ['vichy', 'Vichy'], ['fleurs', 'Fleurs'], ['coeurs', 'Cœurs']];
 
 // ---------- îles à thème (voyages en hydravion) ----------
-export interface Theme { id: string; name: string; icon: string; desc: string; trees: string[]; ground?: 'snow' | 'dark' | 'normal' | 'tropical'; hill: boolean; pond: boolean; river: boolean; specials: [string, number][]; dig: string[] }
+export interface Theme { id: string; name: string; icon: string; desc: string; trees: string[]; ground?: 'snow' | 'dark' | 'normal' | 'tropical' | 'foret'; hill: boolean; pond: boolean; river: boolean; specials: [string, number][]; dig: string[] }
 export const THEMES: Theme[] = [
   { id: 'bambou', name: 'L\'île aux bambous', icon: '🎋', desc: 'Des forêts de bambous, des pousses à déterrer et des phasmes.', trees: ['bamboo', 'bamboo', 'round'], hill: true, pond: true, river: false, specials: [['bamboo', 40], ['shoot', 10]], dig: ['pousse', 'pousse', 'fossile'] },
   { id: 'tropicale', name: 'L\'île tropicale', icon: '🌴', desc: 'Cocotiers, bananes, poissons-clowns et scarabées dorés.', trees: ['palm', 'palm', 'banana'], ground: 'tropical', hill: false, pond: false, river: true, specials: [['coconut', 8]], dig: ['nacre', 'cadeau'] },
-  { id: 'fleurs', name: 'L\'île aux fleurs', icon: '🌹', desc: 'Des fleurs rares de toutes les couleurs et des morphos bleus.', trees: ['cherry', 'round'], hill: false, pond: true, river: true, specials: [['rareflower', 50]], dig: ['fossile'] },
+  { id: 'fleurs', name: 'L\'île aux fleurs', icon: '🌹', desc: 'Des fleurs rares de toutes les couleurs et des morphos bleus.', trees: ['cherry', 'cherry', 'round'], hill: false, pond: true, river: true, specials: [['rareflower', 50]], dig: ['fossile'] },
   { id: 'fossiles', name: 'L\'île aux fossiles', icon: '🦕', desc: 'Des étoiles partout : crânes, œufs et griffes de dinosaures.', trees: ['pine', 'round'], ground: 'dark', hill: true, pond: false, river: true, specials: [['rock', 10]], dig: ['crane', 'oeuf', 'plume', 'trilobite', 'ammonite', 'dent', 'fossile'] },
-  { id: 'champignons', name: 'L\'île aux champignons', icon: '🍄', desc: 'Une forêt mystérieuse pleine de champignons et de lucioles bleues.', trees: ['pine', 'round', 'pine'], hill: true, pond: true, river: false, specials: [['mushroom', 30]], dig: ['fossile', 'champi_rare'] },
+  { id: 'champignons', name: 'L\'île aux champignons', icon: '🍄', desc: 'Une forêt mystérieuse pleine de champignons et de lucioles bleues.', trees: ['pine', 'round', 'pine'], ground: 'foret', hill: true, pond: true, river: false, specials: [['mushroom', 30]], dig: ['fossile', 'champi_rare'] },
   { id: 'givree', name: 'L\'île givrée', icon: '❄️', desc: 'Neige toute l\'année, cristaux de glace et ombles arctiques.', trees: ['pine', 'pine'], ground: 'snow', hill: true, pond: false, river: true, specials: [['crystal', 16], ['snowflake', 10]], dig: ['cristal', 'fossile'] },
 ];
 
