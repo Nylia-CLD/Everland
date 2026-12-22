@@ -687,3 +687,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/actors/toy.ts, toolMeshBase('rod') : nouveau modèle de 1,4 m à taille réelle (échelle 1). Poignée en liège, talon doré, moulinet vert sauge et or (fleur crème sur le flanc, manivelle à bouton crème), brin en bois verni qui ploie vers +z, 6 anneaux dorés, fil crème du moulinet au bout, liane à 3 feuilles. userData.tip = bout du brin.
 - setTool : toolRest 1.05 pour la canne (tenue un peu relevée). Le fil des animations compense déjà un toolRest différent (designRest).
 - Non testé en jouant : lancer et ferrer avec la nouvelle canne (gestes du fil des animations ; le bouchon reste celui du jeu, props.ts bobber).
+## 22/12 — l'arrosoir refait (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('can') : nouveau modèle de 34 cm à taille réelle (échelle 1 au lieu de 1,3). Corps bombé émaillé crème (pour ressortir sur l'herbe), bagues dorées, couvercle vert sauge, anse vert sauge avec poignée en bois verni sous la main, long bec vert sauge, pomme dorée percée de trous, grandes fleurs corail sur les flancs, liane autour du pied.
+- Repère inchangé : origine = la main sur l'anse, bec vers +z, toolRest 0.1. userData.spout = sortie de la pomme (0 ; -0,125 ; 0,33), userData.tip = la même.
+- Non testé en jouant : arroser avec le nouvel arrosoir (le geste et l'eau viennent du fil des animations, qui lit userData.spout).
