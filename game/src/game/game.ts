@@ -228,6 +228,9 @@ export class Game {
       (this.net.onEmote = (from, d) => this.remoteEmote(from, d)),
       (this.net.onOp = (op, a) => (op === 'chest' ? this.chestOp(a) : op === 'pick' ? this.pickOp(a) : null)),
       this.duoDrops(),
+      (this.net.onCheck = (k, v, from) => this.checkEdit(k, v, from)),
+      (this.net.onLocalCheck = (k, v) => this.checkVisitor(k, v, this.net.me)),
+      (this.net.onRefused = (k, v, cur, why) => this.editRefused(k, v, cur, why)),
       (this.net.onStatus = (t, big) => this.ui?.toast(t, !!big)),
       await this.net.init(),
       window.addEventListener('resize', () => this.resize()),
@@ -294,7 +297,8 @@ export class Game {
       const merged = this.mergeShared(this.shared, v);
       const mode = this.net.mode;
       // deux ordinateurs : l'île de celle qui héberge fait foi. Les coffres ne changent que par ses soins (chestOp), jamais par un envoi en bloc.
-      if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; this.setSharedState(merged); this.pushShared(); return; }
+      if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; merged.rights = (this.shared as any).rights ?? {}; if ((this.shared as any).perms?.[this.net.me]) (merged.perms ??= {})[this.net.me] = (this.shared as any).perms[this.net.me];   // droits et accès de l'hôte : seule l'hôte les change
+         this.setSharedState(merged); this.pushShared(); return; }
       this.setSharedState(merged);
       if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); return; }
       if (this.started && JSON.stringify(merged) !== JSON.stringify(v)) this.pushShared();
@@ -1559,11 +1563,13 @@ export class Game {
     else if (Math.random() < 0.3 && this.dailyCount('branch' + tree.i + ',' + tree.j, 1)) { const from = tree.mesh.position.clone().add(new THREE.Vector3(0, 2, 0)); const to = this.front(0.6); to.y = heightAt(to.x, to.z) + 0.1; this.island.drop('branche', from, to); }
   }
   /** fruits : 3 par arbre (2 pour cocos/bananes), qui repoussent en 3 jours ; arbre à poufs : 3 sacs, une seule fois */
-  dropFruits(tree) {
+  dropFruits(tree, claimed = false) {
     if (!tree.data.fruit) return false;
     const key = 'shook:' + tree.i + ',' + tree.j,
       sv = this.island.edits[key];
     if (sv && (sv === 'fini' || daysSince(sv) < 3)) return false;
+    // à deux : si les deux secouent le même arbre au même moment, un seul fait tomber les fruits (sinon ils tombaient en double)
+    if (!claimed && this.where === 'home' && this.duo()) { this.net.op('pick', { k: key + '@' + today() + '@' + (sv ?? '') }).then((ok) => { if (ok !== false) this.dropFruits(tree, true); }); return true; }
     const fid0 = tree.data.fruit,
       money = fid0 === 'pousse_poufs',
       fid = money ? 'sac_poufs' : fid0;
@@ -3591,6 +3597,35 @@ export class Game {
     }
     for (const [id, r] of this.remotes) if (!seen.has(id)) { this.scene.remove(r.toy.root); r.label.remove(); r.chat?.remove(); this.remotes.delete(id); }
     this.ui.refresh();
+  }
+  /** à deux, chez l'hôte : un objet ou un bâtiment de l'invitée ne doit pas tomber sur ce qui vient d'être posé au même endroit */
+  /** droits sur l'île choisis par l'hôte pour chaque joueuse : 'ami' (tout, par défaut) ou 'visite' (se promener, cueillir, pêcher, mais ne rien construire ni changer) */
+  rightsOf(id: string): 'ami' | 'visite' { return (this.shared as any).rights?.[id] === 'visite' ? 'visite' : 'ami'; }
+  visitorOk(k: string, v: any, from: string) {
+    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
+    if (k.startsWith('int:')) { const b = this.island?.buildings.find((x) => 'int:' + x.id === k); return !!b && b.owner === from; }   // chez soi
+    if (k.startsWith('bld:')) { const cur = this.edits[k]; return (v && v.owner === from && v.kind === 'house') || (!!cur && cur.owner === from && cur.kind === 'house'); }
+    return false;
+  }
+  checkVisitor(k: string, v: any, from: string): string | null {
+    if (this.net.mode === 'claude' || from === this.ownerOfIsland()) return null;
+    return this.rightsOf(from) === 'visite' && !this.visitorOk(k, v, from) ? 'visite' : null;
+  }
+  ownerOfIsland() { return this.net.mode === 'guest' ? '' : this.net.me; }
+  checkEdit(k: string, v: any, from = ''): string | null {
+    if (from && this.checkVisitor(k, v, from)) return 'visite';
+    if (this.where !== 'home' || !this.island || !v || typeof v !== 'object') return null;
+    try {
+      if (k.startsWith('obj:') && v.k != null && v.i != null) return (this.island as any).canPlaceObj(v.k, v.i, v.j, v.r ?? 0, k.slice(4)) || null;
+      if (k.startsWith('bld:') && v.kind && v.i != null && !this.edits[k]) { const sz = BSIZE[v.kind === 'parcel' ? 'house' : v.kind]; if (sz) return this.island.canBuild(v.i, v.j, sz[0], sz[1], k.slice(4)) || null; }
+    } catch { /* en cas de doute, on accepte */ }
+    return null;
+  }
+  editRefused(k: string, v: any, cur: any, why: string) {
+    // l'objet ou le plan revient dans le sac (il avait été posé depuis le sac)
+    if (cur == null && v) { const it = k.startsWith('obj:') ? v.k : k.startsWith('bld:') ? (v.kind === 'house' ? 'plan_maison' : 'plan_' + v.kind) : ''; if (it && itemDef(it).icon !== '❔') this.give(it); }
+    if (why === 'visite') return this.ui.toast(`${this.net.hostName || 'L\'hôte'} t'a mise en mode visite : tu peux te promener, cueillir et pêcher, mais pas modifier son île.`, true);
+    this.ui.toast('Quelqu\'un vient de construire juste là : ' + (why || 'la place est prise') + ' Ton objet est revenu dans ton sac.', true);
   }
   // ---------- objets tombés, à deux : chacune voit les mêmes, et un seul joueur peut ramasser chacun ----------
   dropN = 0; dropFromNet = false; picked = new Set<string>();

@@ -134,6 +134,13 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (nuit) — à deux : 10.1 mêmes droits sans conflit, 10.4 autorisations
+- `Net.onCheck` (chez l'hôte, avant d'accepter une modif d'invitée) → `Game.checkEdit` : `canPlaceObj` / `canBuild` sur l'île de l'hôte ; refus = message `refused` → l'invitée remet l'état (`cur`) et `Game.editRefused` rend l'objet ou le plan.
+- `dropFruits(tree, claimed)` : à deux, `net.op('pick', 'shook:i,j@jour@ancien')` d'abord ; un seul des deux fait tomber les fruits.
+- Autorisations : `shared.rights[id] = 'visite'` (sinon « ami », tout permis). `Game.visitorOk` : cueillir, ramasser, animaux, petits boulots, sa propre maison. Vérifié chez l'hôte (`checkVisitor`) et dès l'invitée (`Net.onLocalCheck`).
+  Chez l'hôte, `rights` et `perms[hôte]` reçus d'une invitée sont ignorés. Boutons `data-droit` dans l'appli Joueurs (ui.ts).
+- Tests : `bots/duo/duo3.mjs` 4/4, `duo4.mjs` 6/6.
+
 ## 22/12 (soir) — à deux : objets tombés partagés, horloge commune
 - `Game.duoDrops` enveloppe `Island.prototype.drop` : sur l'île de la maison et à deux, chaque objet tombé reçoit une clé `<joueur>:<n>` et part aux autres (`net.emote({drop})`) ; `remoteDrop` le recrée chez eux.
   Ramassage : `collectDrops` demande `net.op('pick')` → `Game.pickOp` chez l'hôte (le premier gagne), puis `emote({pick})` retire l'objet partout.
