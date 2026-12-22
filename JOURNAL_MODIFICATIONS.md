@@ -61,6 +61,10 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (6 h) — caméra : boîtes des murs, silhouette rare (branche claude/project-thread-jpuch8)
+- `game.ts` `camObsUpdate` : une boîte par morceau haut (mur > 1,8 m, ou toit au-dessus de 1,8 m), au lieu d'une boîte pour tout le bâtiment.
+- `camWall` (vue V) : rapprochement en douceur (dt×12) au lieu d'un saut.
+- `updateSilhouette` : `silMat.visible` seulement si un Raycaster vers le personnage (0,35 et 0,9 m) touche un bâtiment à moins de 25 m ; jamais à l'intérieur.
 ## 22/12 (nuit) — 9.1 savoir quoi faire ensuite (branche claude/roadmap-9-1)
 `game/src/game/game.ts` : nextGoal38 / goal38 = objectif du moment en quelques mots (parler à Mme Brindille, poser la maison, la mairie, la boutique, le musée, les parcelles, le camping, puis compléter le musée). La flèche jaune montre Mme Brindille quand il faut lui parler. questSummary sans emoji.
 `game/src/ui/ui.ts` + `theme-clair.css` : étiquette « Objectif » en haut à gauche, visible quand on s'arrête (comme l'heure) et 7 s quand l'objectif change (petit rebond + son).
