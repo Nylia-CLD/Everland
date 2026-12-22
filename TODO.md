@@ -300,10 +300,11 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
 - [x] (à valider) Rochers et souches
 - [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
-- [ ] Camping : façade et clôture
+- [x] (à valider) Camping : chalet de rondins (réception), arche, clôture de corde (planches/Decor-6-camping.jpg)
+- [x] Embouchure des rivières : carré blanc et ligne nette dans l'eau retirés
 - [x] (à valider) Pluie, neige qui tombe, arc-en-ciel, sol mouillé (planches/Decor-5-meteo.jpg)
 - [ ] Météo : sons de pluie (fil des sons, lire window.__pluie / window.__neige), habitants sous la pluie (parapluies)
-- [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
+- [x] (à valider) Escaliers de pierre, échelles, clôtures de bois et bords des chemins refaits (planches/Decor-7-escaliers-chemins.jpg) ; ponts de pierre gardés tels quels
 - [x] (à valider) Squelette de cerf de la place refait
 - [x] Traits blancs sur le ponton de l'aéroport (trouvés par les bots) : retirés
 ## Message du 22/12 (1 h) — caméra
@@ -370,7 +371,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Bruit de porte (il était muet)
 - [x] 2.3 Musiques : variante matin, jour, soir, nuit par saison, plus boutique, musée, mairie, aéroport — à juger à l'oreille
 - [x] 2.4 Boutons, fenêtres et gestes qui étaient muets (saut, s'asseoir, saluer, nager…)
-- [ ] 2.4 suite : objets posés (radio, piano, horloge…) et recherche des actions muettes par les bots
+- [x] 2.4 suite : horloge, fontaines, ruches, cuisine, pop-corn, manège, grande roue, distributeur, frigo, aquariums du musée, feu de l'accueil du camping
+- [ ] Radio, piano et instruments : leur donner un son quand leurs modèles existeront (8.7)
+- [ ] Recherche des actions encore muettes par les bots
 - [x] 2.5 Petites voix des habitants par personnalité — à juger à l'oreille
 - [ ] 2.6 Réglages séparés : musique, ambiance et bruitages sont faits ; volumes à juger par la créatrice
 - [x] Pluie : le son suit la météo de l'île (essai avec window.__meteo = 'pluie')
@@ -402,6 +405,10 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — feuille de route 9.3
 - [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).
 - [x] Collisions : murs invisibles du musée et du camping retirés, meubles bloquants là où on les voit (0.3)
+- [x] Objets qui flottent : boutique, aéroport, camping, ponts, étal de miel (0.4)
+- [x] Même taille dans l'arbre, au sol et en main ; insectes plus grands (0.5)
+- [x] Bête posée au sol qui devenait un cube bleu
+- [x] Aucune fausse pente ; une seule plante par case ; carré mal peint en haut des falaises (0.6)
 ## Message du 22/12 (1 h 04 à 1 h 34) — « le jeu bugue énormément, les animations ne sont pas assez bien faites » (fil « Animer les personnages et la plongée », feuille de route 6.1 à 6.6)
 - [x] Vérifier si mes enveloppes talkTo / UI.next peuvent causer le crash des dialogues : 6 habitants, toutes les répliques et choix, Échap pendant la frappe : aucune erreur (info envoyée au fil du crash).
 - [x] Mesurer les saccades image par image (détecteur 60 images/s : animations/films_persos/saccades.mjs) : 13 trouvées au départ.
@@ -437,6 +444,10 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Planche ChatGPT de la hache (fil « Créer les planches d'objets avec ChatGPT », quand le navigateur sera disponible) : adapter le modèle si besoin
 - [ ] Animations de la hache par matière (arbre, souche, caillou, mur, sol) : fil « Animer les outils et les récoltes »
 - [ ] Vu de face (personnage tourné vers la caméra), la hache reste peu visible : à revoir avec le geste de repos
+## 22/12 — outils un par un : 3. le filet
+- [x] Modèle 3D refait dans la famille de la pelle (cerceau vert sauge à perles dorées, ourlet, fourche dorée, fleur crème, poche en tulle qui pend) (planches/Filet-avant-apres.jpg)
+- [x] Prise en main vérifiée en jeu de profil, de face et de dos : le manche ne traverse plus la tête au repos
+- [ ] Animations du filet (attraper au sol, en l'air, sur un arbre, rater) : fil « Animer les outils et les récoltes »
 
 ## 22/12 — outils un par un : 6. le lance-pierre
 - [x] Modèle 3D refait dans la famille de la pelle (fourche en bois verni, poignée en cuir vert sauge, embouts dorés, fleur crème, liane, élastique corail, pochette crème) (planches/Lance-pierre-avant-apres.jpg)

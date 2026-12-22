@@ -92,14 +92,15 @@ let PAT_ARR: Float32Array | null = null, PAT_C2: Float32Array = new Float32Array
 function paintRegion(col: Float32Array, i0: number, j0: number, i1: number, j1: number) {
   if (!ORIG_COL) return; const tmp = new THREE.Color();
   for (let gj = Math.max(0, j0 * S); gj <= Math.min(NY - 1, j1 * S); gj++) for (let gi = Math.max(0, i0 * S); gi <= Math.min(NX - 1, i1 * S); gi++) {
-    const u = gi / S, v = gj / S, k = gj * NX + gi, p = k * 3; let w = 0, best: { c: THREE.Color; c2: THREE.Color; pat?: number } | null = null;
+    const u = gi / S, v = gj / S, k = gj * NX + gi, p = k * 3; let w = 0, best: { c: THREE.Color; c2: THREE.Color; pat?: number } | null = null, pres = best, dm = 9;
     const n = fbm(u * 1.9 + 3.1, v * 1.9 - 7.3);
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const ci = Math.floor(u) + a, cj = Math.floor(v) + b; const P2 = PAINT.get(ci + ',' + cj); if (!P2) continue;
       const d = Math.hypot(u - (ci + 0.5), v - (cj + 0.5)) - 0.5;   /* disques qui se fondent : bords arrondis et irréguliers, jamais de carrés */
-      const ww = 1 - THREE.MathUtils.smoothstep(d, -0.05 + 0.25 * n, 0.35 + 0.4 * n); if (ww > w) { w = ww; best = P2; } }
+      const ww = 1 - THREE.MathUtils.smoothstep(d, -0.05 + 0.25 * n, 0.35 + 0.4 * n); if (ww > w) { w = ww; best = P2; } if (d < dm) { dm = d; pres = P2; } }
     tmp.setRGB(ORIG_COL[p], ORIG_COL[p + 1], ORIG_COL[p + 2]);
-    if (best && w > 0) { const pt = best.pat ?? 0; const n2 = fbm(u * 6.0, v * 6.0); const pc = pt ? best.c.clone() : best.c.clone().lerp(best.c2, THREE.MathUtils.smoothstep(n2, 0.4, 0.7)); pc.multiplyScalar(0.92 + 0.12 * n); tmp.lerp(pc, Math.min(1, w)); }
-    if (PAT_ARR) { PAT_ARR[k * 2] = best && w > 0 ? (best.pat ?? 0) : 0; PAT_ARR[k * 2 + 1] = best ? Math.min(1, w) : 0; if (best && best.pat) { PAT_C2[k * 3] = best.c2.r; PAT_C2[k * 3 + 1] = best.c2.g; PAT_C2[k * 3 + 2] = best.c2.b; } }
+    if (best && w > 0) { const pt = best.pat ?? 0; const n2 = fbm(u * 6.0, v * 6.0); const pc = pt ? best.c.clone() : best.c.clone().lerp(best.c2, THREE.MathUtils.smoothstep(n2, 0.4, 0.7)); pc.multiplyScalar(0.92 + 0.12 * n); tmp.lerp(pc, pt ? THREE.MathUtils.smoothstep(w, 0.36, 0.5) : Math.min(1, w)); }
+    if (PAT_ARR) { const q = best ?? pres; PAT_ARR[k * 2] = q?.pat ?? 0;   // le motif déborde sous l'herbe voisine : le bord reste net
+      PAT_ARR[k * 2 + 1] = best ? Math.min(1, w) : 0; if (q && q.pat) { PAT_C2[k * 3] = q.c2.r; PAT_C2[k * 3 + 1] = q.c2.g; PAT_C2[k * 3 + 2] = q.c2.b; } }
     col[p] = tmp.r; col[p + 1] = tmp.g; col[p + 2] = tmp.b; }
 }
 function repaintAllPaths(col: Float32Array) { for (const q of PAINT.values()) paintRegion(col, q.i - 1, q.j - 1, q.i + 2, q.j + 2); }
@@ -142,7 +143,8 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
     tmp.copy(gc[0]).lerp(gc[1], THREE.MathUtils.smoothstep(n1, 0.45, 0.7)).lerp(gc[2], THREE.MathUtils.smoothstep(n2, 0.55, 0.8) * 0.7).lerp(gc[3], THREE.MathUtils.smoothstep(n3, 0.6, 0.85) * 0.35);
     // sable
     const sw = sandWidth(gi / S, gj / S);
-    const sandy = 1 - THREE.MathUtils.smoothstep(d + (n3 - 0.5) * 0.5, sw + 0.1, sw + 0.7);
+    // pas de sable en haut d'une falaise (avant : carré beige au coin des plateaux près de la mer)
+    const sandy = (1 - THREE.MathUtils.smoothstep(d + (n3 - 0.5) * 0.5, sw + 0.1, sw + 0.7)) * (1 - THREE.MathUtils.smoothstep(h, 0.7, 1.0));
     if (sandy > 0) { const sc = sand.clone().lerp(sandWet, 1 - THREE.MathUtils.smoothstep(h, -0.2, 0.06)); sc.offsetHSL(0, 0, (n3 - 0.5) * 0.04); tmp.lerp(sc, sandy); }
     if (h < -0.2) tmp.copy(sandWet).lerp(lagoon, THREE.MathUtils.smoothstep(-h, 0.2, 0.55)).lerp(deep, Math.max(THREE.MathUtils.smoothstep(-h, 0.6, 1.4), THREE.MathUtils.smoothstep(-d, 2.5, 8)));   // le large rejoint le fond uni : plus de cassure de couleur au bord de la carte
     // chaque étage un peu différent (le haut plus doré), pour bien lire le relief
@@ -187,14 +189,19 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
         if (k < 3.5) { vec2 v = vor(p * 1.5, 0.95); return vec2(1.0 - smoothstep(0.03, 0.09, v.x), v.y); }                      // dalles irrégulières
         if (k < 4.5) { vec2 q = p * vec2(1.2, 5.0); q.x += h21(vec2(0.0, floor(q.y))) * 3.0; vec2 f = fract(q); float m = min(min(f.x, 1.0 - f.x) * 0.25, min(f.y, 1.0 - f.y)); return vec2(1.0 - smoothstep(0.015, 0.05, m), h21(floor(q))); }   // planches
         if (k < 5.5) { vec2 v = vor(p * 14.0, 1.0); return vec2((1.0 - smoothstep(0.05, 0.2, v.x)) * 0.7, v.y); }               // gravier
-        if (k < 6.5) { vec2 q = p * 5.0; float b = floor(q.x + q.y); vec2 r = mod(floor(q), 2.0); float dir = mod(floor(q.x) + floor(q.y), 2.0); vec2 f = fract(vec2(dir > 0.5 ? q.x * 0.5 + q.y * 0.5 : q.x * 0.5 - q.y * 0.5, dir > 0.5 ? q.y : q.x)); float m = min(min(f.x, 1.0 - f.x), min(fract(q.x), 1.0 - fract(q.x)) * 0.0 + min(fract(q.y), 1.0 - fract(q.y)) * 0.6 + 0.4 * min(f.y, 1.0 - f.y)); return vec2(1.0 - smoothstep(0.03, 0.09, m), h21(floor(q) + b)); }   // chevrons
+        if (k < 6.5) { vec2 q = mat2(0.7071, 0.7071, -0.7071, 0.7071) * p * 6.0; vec2 c = floor(q), f = q - c; float m = mod(c.x - c.y, 4.0); bool ho = m < 1.5;   // chevrons : briques couchées et debout, deux cases chacune
+          vec2 org = ho ? vec2(c.x - step(0.5, m), c.y) : vec2(c.x, c.y - step(m, 2.5)); vec2 b = ho ? vec2(f.x + step(0.5, m), f.y) : vec2(f.y + step(m, 2.5), f.x);
+          float d = min(min(b.x, 2.0 - b.x), min(b.y, 1.0 - b.y)); return vec2(1.0 - smoothstep(0.03, 0.11, d), h21(org + (ho ? 0.0 : 31.0))); }
         vec2 q = p * vec2(1.6, 2.6); q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5; vec2 f = fract(q); float m = min(min(f.x, 1.0 - f.x) * 0.6, min(f.y, 1.0 - f.y)); return vec2(1.0 - smoothstep(0.02, 0.06, m), h21(floor(q)));   // pierre de taille
       }`).replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
-      { float pk = floor(vPat.x + 0.5); float pw = smoothstep(0.3, 0.75, vPat.y);
+      { float pk = floor(vPat.x + 0.5); float aw = fwidth(vPat.y) * 0.9 + 0.012; float we = vPat.y + (h21(floor(vWP.xz * 5.0)) - 0.5) * 0.07; float pw = smoothstep(0.5 - aw, 0.5 + aw, we);
         if (pk > 0.5 && pw > 0.001) { vec2 pt = pattern(pk, vWP.xz); vec3 base = diffuseColor.rgb;
           vec3 stone = mix(base, vPatC, smoothstep(0.35, 1.0, pt.y) * 0.85) * (0.9 + 0.18 * pt.y);
-          vec3 joint = base * 0.45;
-          diffuseColor.rgb = mix(base, mix(stone, joint, pt.x), pw); } }`);
+          vec3 joint = base * 0.45; vec3 sol = mix(stone, joint, pt.x);
+          // bordure de petites pierres (ou planche de rive) au bord du chemin et entre deux sols différents
+          float rive = max(1.0 - smoothstep(0.74, 0.74 + 2.0 * aw, we), smoothstep(0.03, 0.08, abs(vPat.x - pk)));
+          if (rive > 0.01) { vec2 bv = vor(vWP.xz * 4.6, 0.7); vec3 bc = vPatC * (0.95 + 0.4 * bv.y); if (pk > 3.5 && pk < 4.5) { bv.x = 1.0; bc = vPatC * 0.8; } sol = mix(sol, mix(vPatC * 0.5, bc, smoothstep(0.05, 0.14, bv.x)), rive); }
+          diffuseColor.rgb = mix(base * mix(1.0, 0.8, smoothstep(0.3, 0.5, we)), sol, pw); } }`);
     sh.uniforms.tDet = { value: det }; sh.uniforms.tTuft = { value: tuftTex() }; sh.uniforms.mouille = METEO.mouille; sh.uniforms.pluie = METEO.pluie; sh.uniforms.cielM = METEO.ciel; sh.uniforms.tpsM = WIND.t; sh.uniforms.tSem = { value: semisTex(season) }; sh.uniforms.snow = { value: season === 'hiver' ? 1 : 0 }; sh.uniforms.grid = GRID_U; sh.uniforms.rkA = { value: new THREE.Vector3(cliffA.r, cliffA.g, cliffA.b) }; sh.uniforms.rkB = { value: new THREE.Vector3(cliffB.r, cliffB.g, cliffB.b) }; sh.uniforms.rkS = { value: snowCliff ? 1 : 0 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D tDet; uniform float snow; uniform float grid; uniform vec3 rkA; uniform vec3 rkB; uniform float rkS; uniform sampler2D tTuft; uniform sampler2D tSem; uniform float mouille; uniform float tpsM; uniform vec3 cielM; float vFlaq = 0.0; float vMou = 0.0; float vRock = 0.0; float vLip = 0.0; float sTuft = 0.0;\n' + RONDS_GLSL + CLIFF_GLSL)
@@ -246,7 +253,7 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
       diffuseColor.rgb *= 1.0 + 0.10 * vLip * (1.0 - smoothstep(0.0, 0.16, ff - lip));                 // liseré clair sur l'arête
       diffuseColor.rgb *= 1.0 - 0.22 * inl * (1.0 - rock) * smoothstep(0.004, 0.05, ff) * (1.0 - step(0.5, ff));   // ombre douce au pied
       // neige douce : givre léger partout + plaques aux bords irréguliers et fondus (plus d'effet « autocollant »)
-      float topk = max(flatk, vLip) * (1.0 - vRock);
+      float topk = max(max(flatk, vLip), inl * smoothstep(0.08, 0.25, vWN.y) * (1.0 - smoothstep(0.01, 0.03, abs(ff)))) * (1.0 - vRock);   // la neige va jusqu'à l'arête (avant : liseré vert au coin des plateaux)
       float snField = d1 + (d2 - 0.5) * 0.3 + (d3 - 0.5) * 0.12;
       float snPatch = smoothstep(0.02, 0.16, snField) * (1.0 - 0.6 * sTuft);
       float sn = snow * snPatch * topk * 0.96 * smoothstep(0.2, 0.5, vWP.y) * (1.0 - 0.75 * smoothstep(0.1, 0.5, vPat.y));
@@ -314,7 +321,7 @@ function semisTex(season: Season) {
 export function snowRoof(g: THREE.Object3D, y0: number) {
   const done = new Map<THREE.Material, THREE.Material>(), base = { value: y0 };
   g.traverse((o: any) => {
-    const m = o.material as THREE.MeshStandardMaterial; if (!o.isMesh || Array.isArray(m) || !m.isMeshStandardMaterial || m.transparent || o.name) return;
+    const m = o.material as THREE.MeshStandardMaterial; if (!o.isMesh || Array.isArray(m) || !m.isMeshStandardMaterial || m.transparent || o.name || m.userData.abri) return;   // `abri` : matière sous un toit, la neige n'y tombe pas
     let c = done.get(m) as THREE.MeshStandardMaterial;
     if (!c) { c = m.clone(); done.set(m, c);
       c.onBeforeCompile = (sh) => { sh.uniforms.snB = base;
@@ -335,15 +342,16 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
   const seaMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, transparent: true, opacity: 0.74, roughness: 0.15, metalness: 0.05, depthWrite: false });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshBasicMaterial({ color: 0x2a7cac })); floor.rotation.x = -Math.PI / 2; floor.position.y = -1.64; group.add(floor);
   // mer façon AC : couleur selon la profondeur (turquoise clair près du sable → bleu au large) + lignes de vagues qui longent la côte
-  const dep = new Uint8Array(NX * NY); for (let k = 0; k < NX * NY; k++) dep[k] = Math.round(255 * Math.max(0, Math.min(1, (SEA_Y - hG[k]) / 1.6)));
-  const depTex = new THREE.DataTexture(dep, NX, NY, THREE.RedFormat, THREE.UnsignedByteType); depTex.unpackAlignment = 1; depTex.magFilter = depTex.minFilter = THREE.LinearFilter; depTex.needsUpdate = true;
+  // rouge : profondeur ; vert : embouchure des rivières, où la mer apparaît en fondu (sinon un carré d'écume et une ligne nette s'y dessinaient)
+  const dep = new Uint8Array(NX * NY * 2); for (let k = 0; k < NX * NY; k++) { const p = SEA_Y - hG[k], r = Math.min(1, Math.max(0, mG[k]) * 1.5); dep[k * 2] = Math.round(255 * Math.max(0.46 * r, Math.min(1, p / 1.6))); dep[k * 2 + 1] = Math.round(255 * r * (1 - THREE.MathUtils.smoothstep(p, 0.02, 0.27))); }
+  const depTex = new THREE.DataTexture(dep, NX, NY, THREE.RGFormat, THREE.UnsignedByteType); depTex.unpackAlignment = 1; depTex.magFilter = depTex.minFilter = THREE.LinearFilter; depTex.needsUpdate = true;
   const seaT = { value: 0 };
   seaMat.onBeforeCompile = (sh) => {
     sh.uniforms.pluie = METEO.pluie; sh.uniforms.tCau = { value: causticTex() }; sh.uniforms.depTex = { value: depTex }; sh.uniforms.seaT = seaT; sh.uniforms.gridO = { value: new THREE.Vector4(OX, OY, NX, NY) }; sh.uniforms.gridS = { value: S };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeaP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSeaP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeaP; uniform sampler2D depTex; uniform float seaT; uniform vec4 gridO; uniform float gridS;\n' + WATER_GLSL)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        vec2 gq = vec2((vSeaP.x - gridO.x) * gridS, (-vSeaP.z - gridO.y) * gridS) / gridO.zw; float d = (gq.x < 0.0 || gq.y < 0.0 || gq.x > 1.0 || gq.y > 1.0) ? 1.0 : texture2D(depTex, gq).r;
+        vec2 gq = vec2((vSeaP.x - gridO.x) * gridS, (-vSeaP.z - gridO.y) * gridS) / gridO.zw; vec2 dg = (gq.x < 0.0 || gq.y < 0.0 || gq.x > 1.0 || gq.y > 1.0) ? vec2(1.0, 0.0) : texture2D(depTex, gq).rg; float d = dg.r;
         float far = smoothstep(0.0, 1.0, d);
         vec3 shallow = vec3(0.50, 0.88, 0.84), mid = vec3(0.20, 0.70, 0.80), deepc = vec3(0.08, 0.42, 0.70);
         vec3 sc = mix(shallow, mid, smoothstep(0.0, 0.35, d)); sc = mix(sc, deepc, smoothstep(0.35, 1.0, d));
@@ -353,7 +361,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
         float cau = caustic(vSeaP.xz * 0.9, seaT) * smoothstep(0.3, 0.7, wn2(vSeaP.xz * 0.45 + seaT * 0.1)) * (1.0 - smoothstep(0.45, 0.95, d)); diffuseColor.rgb += vec3(0.10, 0.12, 0.10) * cau;
         diffuseColor.rgb += 0.05 * caustic(vSeaP.xz * 0.16 + 9.0, seaT * 0.6) * smoothstep(0.5, 1.0, d) * smoothstep(90.0, 30.0, length(vSeaP.xz - cameraPosition.xz));
         if (pluie > 0.01) diffuseColor.rgb += 0.3 * pluie * ronds(vSeaP.xz, seaT) * smoothstep(34.0, 14.0, length(vSeaP.xz - cameraPosition.xz));
-        diffuseColor.a = mix(0.55, 0.92, far) + line * 0.3;`);
+        diffuseColor.a = (mix(0.55, 0.92, far) + line * 0.3) * (1.0 - dg.g);`);
   };
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.y = SEA_Y; sea.renderOrder = 1; sea.userData.noAO = true; group.add(sea);
   // écume du rivage : une bande blanche qui respire au bord du sable
@@ -375,7 +383,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
   const F = FINE ?? fineBanks(), wfine = new Int32Array(F.n).fill(-1);
   const put = (x: number, y: number, mm: number, wy: number, fall: number) => {
     tmp.copy(edgeC).lerp(deepC, THREE.MathUtils.smoothstep(mm, 0.45, 0.95)); wm.push(mm, fall); wpos.push(OX + x / S, Math.max(wy, SEA_Y - 0.005), -(OY + y / S));
-    wcol.push(tmp.r, tmp.g, tmp.b, Math.min(1, mm * 2.2) * THREE.MathUtils.smoothstep(wy, SEA_Y + 0.04, SEA_Y + 0.4)); return wpos.length / 3 - 1; };
+    wcol.push(tmp.r, tmp.g, tmp.b, Math.min(1, mm * 2.2) * THREE.MathUtils.smoothstep(wy, SEA_Y + 0.02, SEA_Y + 0.26)); return wpos.length / 3 - 1; };
   const wv = (k: number) => {
     if (wmap[k] >= 0) return wmap[k]; const gi = k % NX, gj = Math.floor(k / NX);
     const sl = gi > 0 && gj > 0 && gi < NX - 1 && gj < NY - 1 ? Math.max(Math.abs(wG[k + 1] - wG[k - 1]), Math.abs(wG[k + NX] - wG[k - NX])) * S / 2 : 0;
@@ -405,7 +413,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
         float br = smoothstep(0.35, 0.7, wn2(fp * 0.55 + vec2(seaT * 0.12, -seaT * 0.2)));   // reflets par plaques, jamais un filet complet
         diffuseColor.rgb += vec3(0.075, 0.09, 0.075) * c1 * br + vec3(0.015, 0.022, 0.025) * c2;
         float wob = 0.018 * sin(seaT * 1.5 + fp.x * 2.1 + fp.y * 1.7) + 0.012 * sin(fp.x * 6.0 - fp.y * 5.0);
-        float foamE = 1.0 - smoothstep(0.42, 0.455, vWm.x + wob); float ring = smoothstep(0.50, 0.515, vWm.x + wob * 1.6) * (1.0 - smoothstep(0.525, 0.545, vWm.x + wob * 1.6)) * (0.5 + 0.5 * sin(seaT * 0.9 + fp.x + fp.y));
+        float foamE = (1.0 - smoothstep(0.42, 0.455, vWm.x + wob)) * smoothstep(-0.1, 0.25, vSeaP.y); float ring = smoothstep(0.50, 0.515, vWm.x + wob * 1.6) * (1.0 - smoothstep(0.525, 0.545, vWm.x + wob * 1.6)) * (0.5 + 0.5 * sin(seaT * 0.9 + fp.x + fp.y));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.96, 1.0, 1.0), max(foamE * 0.85, ring * 0.45) * (1.0 - vWm.y));
         if (pluie > 0.01) diffuseColor.rgb += 0.35 * pluie * (1.0 - vWm.y) * ronds(fp, seaT) * smoothstep(34.0, 14.0, length(fp - cameraPosition.xz));
         diffuseColor.a *= mix(0.62, 1.0, max(smoothstep(0.4, 0.75, vWm.x), foamE));
