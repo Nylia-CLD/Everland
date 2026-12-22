@@ -342,6 +342,17 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] Vue V (derrière l'épaule) collée au personnage devant la mairie et qui saute : la caméra ne tient plus compte que des murs et toits (plus des jardinières, lanternes, perrons), et se rapproche en douceur. Elle reste proche quand un vrai mur est juste derrière, c'est normal.
 - [x] Silhouette blanche trop fréquente (feuillage, aéroport sans rien devant) : elle n'apparaît plus que si un bâtiment cache vraiment le personnage (vrai lancer de rayon). Vérifié : arbre devant = non, devant l'aéroport = non, derrière la mairie = oui.
 - [x] Vide noir dans les coins de pièce : réglé par le fil « Remplir le vide autour des intérieurs » (PR 45, jardin autour des intérieurs).
+## Sons de l'île (22/12, étape 2 de la feuille de route)
+- [x] 2.1 Bruits de pas selon le sol — à juger à l'oreille par la créatrice (les pas demandent la branche des animations de personnages)
+- [x] 2.2 Ambiance : mer, vagues, rivière, cascade, vent, oiseaux le jour, grillons la nuit — à juger à l'oreille
+- [x] Bruit de porte (il était muet)
+- [x] 2.3 Musiques : variante matin, jour, soir, nuit par saison, plus boutique, musée, mairie, aéroport — à juger à l'oreille
+- [x] 2.4 Boutons, fenêtres et gestes qui étaient muets (saut, s'asseoir, saluer, nager…)
+- [ ] 2.4 suite : objets posés (radio, piano, horloge…) et recherche des actions muettes par les bots
+- [x] 2.5 Petites voix des habitants par personnalité — à juger à l'oreille
+- [ ] 2.6 Réglages séparés : musique, ambiance et bruitages sont faits ; volumes à juger par la créatrice
+- [x] Pluie : le son suit la météo de l'île (essai avec window.__meteo = 'pluie')
+
 ## 22/12 — feuille de route 9.1
 - [x] Objectif du moment affiché (court), flèche vers Mme Brindille quand il faut lui parler.
 - [ ] Vérifier sur une vraie partie neuve de bout en bout.
