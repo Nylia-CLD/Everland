@@ -288,11 +288,19 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
 Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
 - [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
-- [ ] Herbes hautes, fleurs et buissons
-- [ ] Rochers et souches
-- [ ] Bâtiments un par un : mairie, boutique, musée, maisons (3 niveaux), aéroport, camping
+- [x] (à valider) Vent dans les feuillages, fleurs, buissons et herbes ; halos de lumière la nuit sous les lampes et devant les portes
+- [x] (à valider) Fleurs (8 espèces) et mauvaises herbes (4) remodelées (planches/Decor-2-fleurs.jpg)
+- [x] (à valider) Berges des rivières et étangs : bords lisses
+- [ ] Buissons
+- [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
+- [x] (à valider) Rochers et souches
+- [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
+- [ ] Camping : façade et clôture
+- [x] (à valider) Pluie, neige qui tombe, arc-en-ciel, sol mouillé (planches/Decor-5-meteo.jpg)
+- [ ] Météo : sons de pluie (fil des sons, lire window.__pluie / window.__neige), habitants sous la pluie (parapluies)
 - [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
-- [ ] Squelette de cerf de la place : très grand, bois cassés visuellement, à refaire
+- [x] (à valider) Squelette de cerf de la place refait
+- [x] Traits blancs sur le ponton de l'aéroport (trouvés par les bots) : retirés
 ## Message du 22/12 (1 h) — caméra
 - [x] « La caméra est mal gérée, elle bloque mes mouvements de caméra à cause des nombreux obstacles. » (22/12 : les arbres ne déplacent plus la caméra ; dès qu'elle tourne ou zoome, l'aide s'efface et ne revient que 2,5 s après ; aide plus douce et limitée ; caméra V : se rapproche seulement devant un mur de bâtiment, sans changer d'angle ni passer au-dessus de la tête. À juger en jouant)
 - [x] « Dans la boutique (et sûrement tous les bâtiments), quand je monte en haut de l'écran, les modèles 3D en bas de l'écran disparaissent petit à petit et sont coupés. » (22/12 : la caméra coupait tout ce qui était à plus de 2,55 m devant le personnage, pour cacher les murs. Maintenant rien n'est coupé, seuls les murs du côté de la caméra sont cachés. Vérifié en captures : boutique, aéroport, mairie, camping, maison ; le musée a sa propre caméra et n'était pas touché)
@@ -330,3 +338,5 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] Animations de la pelle sur chaque sol (terre, sable, neige, chemin, mur, arbre, caillou, eau) : fil « Animer les outils et les récoltes »
 - [ ] Ensuite : hache, filet, canne, arrosoir, lance-pierre, échelle, perche, un par un
 - [ ] Trouvailles des bots à vérifier : outils dans la tête, tailles (coquillages, ammonite, graines, branche, buisson, sac de Poufs), objets enfoncés (tentes, feu de veillée, grande roue, distributeur, clôture de corde)
+## 22/12 — feuille de route 9.2
+- [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.
