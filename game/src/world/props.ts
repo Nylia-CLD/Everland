@@ -495,10 +495,19 @@ const ITEM_SIZE: Record<string, number> = {
   carotte: 0.44, navet: 0.32, chou: 0.36, canne: 0.52,
   pomme: 0.41, orange: 0.4, poire: 0.44, peche: 0.43, cerise: 0.43, coco: 0.5, framboise: 0.22,   // × 1,3 = la taille du fruit dans l'arbre
 };
-function itemFit(o: THREE.Object3D, id: string) {
-  const want = ITEM_SIZE[id] ?? (id.startsWith('graine_') ? 0.24 : 0); if (!want) return o;
+/** Taille au sol / en main par famille d'objets : [plus petit, plus grand] côté le plus long, en m.
+ * Garde un peu de variété (une conque reste plus grande qu'une nacre) mais évite les objets
+ * minuscules (ammonite 17 cm, framboise 19 cm) ou géants (buisson 1,35 m, branche 84 cm). */
+const KIND_FIT: Record<string, [number, number]> = {
+  fossil: [0.4, 0.55], fruit: [0.28, 0.45], flower: [0.4, 0.52], shell: [0.24, 0.48], material: [0.24, 0.5], food: [0.24, 0.5], misc: [0.24, 0.5],
+};
+function itemFit(o: THREE.Object3D, id: string, def?: any) {
+  const want = ITEM_SIZE[id] ?? (id.startsWith('graine_') ? 0.24 : 0); const lim = def && KIND_FIT[def.kind];
+  if (!want && !lim) return o;
   const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z);
-  if (m > 1e-4) o.scale.multiplyScalar(want / m); return o;
+  if (m < 1e-4) return o;
+  const t = want || Math.min(lim[1], Math.max(lim[0], m));
+  if (Math.abs(t - m) > 1e-3) o.scale.multiplyScalar(t / m); return o;
 }
 /** agrandissement des insectes vivants sur l'île (avant : 13 cm, invisibles avec la caméra basse) */
 export const BUG_WORLD = 1.5;
@@ -506,20 +515,21 @@ export const BUG_WORLD = 1.5;
 export function worldItem(id: string, def: any, look?: any, size?: number): THREE.Object3D {
   if (!look && (def.kind === 'bug' || def.kind === 'fish')) { const c: any = ALL_CRITTERS.find((x) => x.id === id); look = c?.look; size = c?.size; }   // sinon une bête posée au sol devenait un cube bleu
   const m: THREE.Object3D = id === 'cadeau' ? paquet22() : itemMesh(id, def, look, size);
-  m.scale.multiplyScalar(def.kind === 'bug' ? BUG_WORLD / 2.2 : def.kind === 'fish' ? 1.25 : def.kind === 'furniture' || id === 'buisson' ? 1 : 1.3); return m;
+  m.scale.multiplyScalar(def.kind === 'bug' ? BUG_WORLD / 2.2 : def.kind === 'fish' ? 1.25 : def.kind === 'furniture' ? 1 : 1.3); return m;
 }
 /** objet à ramasser posé par terre : même modèle et même taille que dans la main, le bas au ras du sol */
 export function groundItem(id: string, def: any): THREE.Object3D {
   const m = worldItem(id, def), g = new THREE.Group(); m.updateMatrixWorld(true); m.position.y -= new THREE.Box3().setFromObject(m).min.y; g.add(m);
   g.traverse((o: any) => { if (o.isMesh) o.castShadow = true; }); return g;
 }
-export function itemMesh(id, def, look, size) {
-  { const o3 = objetMesh(id, def); if (o3) return itemFit(o3, id); } // objets du sac refaits en vraie 3D (objets3d.ts)
+export function itemMesh(id, def, look, size) { return itemFit(itemMesh0(id, def, look, size), id, def); }
+function itemMesh0(id, def, look, size) {
+  { const o3 = objetMesh(id, def); if (o3) return o3; } // objets du sac refaits en vraie 3D (objets3d.ts)
   if (def.kind === 'fish') {
     let item = FISH.find((f) => f.id === id);
     if (look || item?.look) return fishMesh({ ...(look ?? item.look), id: id }, size ?? item.size ?? 1);
   }
-  { const p3 = produceMesh(id); if (p3) return itemFit(p3, id); } // récoltes refaites en vraie 3D (produits3d.ts)
+  { const p3 = produceMesh(id); if (p3) return p3; } // récoltes refaites en vraie 3D (produits3d.ts)
   if (cultures25[id]) {
     let m = new THREE.Group(),
       a = cultures25[id][1];
@@ -582,7 +592,7 @@ export function itemMesh(id, def, look, size) {
     const s2 = shell(id === 'etoile' ? 'etoile' : id === 'conque' ? 'conque' : 'coquillage');
     return (s2.scale.setScalar(1.6), s2);
   }
-  if (def.kind === 'fruit') return itemFit(fruitMesh(id, 1.25), id);
+  if (def.kind === 'fruit') return fruitMesh(id, 1.25);
   if (def.kind === 'fruit') return (g.add(sph(M(c, 0.4), 0, 0, 0, 0.13)), g.add(sph(M(6073934), 0.03, 0.13, 0, 0.05, 0.015, 0.03)), g);
   if (def.kind === 'flower') return rareFlower(c);
   if (id === 'bois') {
