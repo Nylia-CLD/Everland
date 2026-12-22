@@ -115,9 +115,9 @@
   /** vrai test : on fait tomber des objets comme le jeu (island.drop) sur une zone d'herbe dégagée */
   X.lacher = (ids) => {
     const M = window.__map, occ = new Set([...g.island.things.values()].map((t) => t.i + ',' + t.j));
-    let best = null; for (let j = 4; j < M.H - 4 && !best; j++) for (let i = 4; i < M.W - 12; i++) { let ok = true; for (let a = -1; a <= 9 && ok; a++) for (let b = -1; b <= 3 && ok; b++) { const k = M.idx(i + a, j + b); if (M.cell[k] !== 'grass' || occ.has((i + a) + ',' + (j + b)) || M.level[k] !== M.level[M.idx(i, j)]) ok = false; } if (ok) { best = { i, j }; break; } }
+    let best = null; for (let j = 4; j < M.H - 10 && !best; j++) for (let i = 4; i < M.W - 20; i++) { let ok = true; for (let a = -1; a <= 17 && ok; a++) for (let b = -1; b <= 7 && ok; b++) { const k = M.idx(i + a, j + b); if (M.cell[k] !== 'grass' || occ.has((i + a) + ',' + (j + b)) || M.level[k] !== M.level[M.idx(i, j)]) ok = false; } if (ok) { best = { i, j }; break; } }
     if (!best) return 0; const V3 = g.pos.constructor; X.viderSol();
-    ids.forEach((id, k) => { const w = M.toWorld(best.i + (k % 8), best.j + Math.floor(k / 8) % 3); const y = hAt(w.x, w.z); try { g.island.drop(id, new V3(w.x, y + 1.6, w.z), new V3(w.x, y + 0.1, w.z), 1); } catch (e) { /* */ } });
+    ids.forEach((id, k) => { const w = M.toWorld(best.i + (k % 8) * 2, best.j + (Math.floor(k / 8) % 3) * 2);  // une case vide entre deux objets : aucun voisin const y = hAt(w.x, w.z); try { g.island.drop(id, new V3(w.x, y + 1.6, w.z), new V3(w.x, y + 0.1, w.z), 1); } catch (e) { /* */ } });
     const w0 = M.toWorld(best.i, best.j); X.place(w0.x + 3.5, w0.z + 3.2); return ids.length;
   };
   /** une grande zone d'herbe sans rien autour (pour les photos de près) */
