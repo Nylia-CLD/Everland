@@ -986,3 +986,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - interior.ts tunnel20 : sol à caustiques animées (CanvasTexture en emissiveMap, décalée dans animate20), 4 colonnes de bulles opaques animées, récif du bassin côté caméra (side 1) à l'échelle 1 au lieu de 1,39.
 ## 22/12 — boutique : vrais vêtements (7.1)
 - interior.ts : nouveau dressForm(kind) (Toy panda sans tête ni jambes, peau en lin, toy.addOutfit du vrai vêtement, couleurs FORM_COL) ; remplace mannequin20 pour les tenues à vendre et la vitrine (mannequin20 gardé, plus utilisé ici).
+## 22/12 — comptoirs, escalier d'honneur et grands tapis des lieux publics (7.x)
+- Nouveau game/src/world/publics3d.ts : comptoir(wdt, bois, plateau) (plinthe, pilastres, panneaux moulurés à filet doré, plateau à nez arrondi, sonnette, registre ouvert, encrier), grandTapis(w, d, palette, 'persan'|'kilim'|'chemin') et tapisRond(r, palette) (dessin tissé 768 px, bordures à frise, médaillon, trame de laine, dalle extrudée aux bords adoucis, franges instanciées), cheminMarche().
+- interior.ts : reception() utilise comptoir() (mairie, musée, boutique x2, aéroport, camping, tente : même encombrement et même place du personnage). Panneau bleu-vert devant le comptoir de la mairie retiré (il cachait la façade). Tapis rond de la mairie (emblème feuille, plus de plan transparent), tapis rond du camping, tapis de la salle d'attente de l'aéroport, long tapis rouge du musée et palier de l'escalier = grands tapis tissés.
+- Escalier du musée : nez de marche arrondi, contremarches claires à panneaux, tapis à motif qui descend sur chaque contremarche, tringle de laiton à embouts à chaque marche.
+- shopdeco.ts : rug() garde son appel mais fabrique un grandTapis (losanges → persan, rayures → kilim ou chemin selon la forme) : boutique, mairie, camping. rugTex supprimé.
+- Testé (TEST, captures) : mairie, musée, boutique, aéroport, camping ; aucune erreur JS.
