@@ -9,6 +9,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `game/src/game/parler.ts` : choix de la phrase, mémoire du jour dans `save.dits`, et faits du jour (`save.daily['fait:peche']`…). `game.converser()` : la même conversation dehors et chez l'habitant.
 - Mesuré : 60 bonjours et 5 « Comment ça va ? » par habitant dans une journée, 0 phrase répétée, 24 à 27 phrases différentes chacun ; ensuite il sourit au lieu de se répéter.
 
+## 22/12 — jardin autour des intérieurs (branche claude/project-thread-5xw19h)
+- Nouveau `game/src/world/abords.ts` : `abords(g, w, d, {hgt, sides, back, doorX, skin, centre, pins, seed})`. Retire la pelouse simple de `room()` (désormais dans un groupe `lawn32`) et pose autour de la pièce : herbe texturée (grande, pour ne plus voir le noir), parement de pierre extérieur, allée de dalles, placette (fontaine ou feu de camp), lanternes, bancs, lampadaires, massifs de fleurs, buissons, haie, 2 rangées d'arbres (`natureTree`, modèles inchangés). Rien de solide.
+- Branché dans : `shopInterior`, `mairieInterior` (pas la tente de la mairie), `museumInterior` (devant le rez-de-chaussée, à la place de la dalle 0x254751 ; les pelouses des sous-salles sont masquées), `airportInterior`, `tentInterior` et `campReceptionInterior` (sapins, feu, rondins, sans pierre), `houseInterior`.
+- Vérifié sur l'île TEST : captures de chaque intérieur, caméra droite et tournée, aucune erreur JS. Pas mesuré : images par seconde sur son PC (beaucoup d'arbres en plus dans chaque intérieur).
+
 ## 22/12 (11 h) — habitants : déplacements et vie quotidienne (6.8 et 6.9, branche claude/project-thread-v6fc3b)
 - Avant : les habitants marchaient en ligne droite vers un point au hasard et s'arrêtaient au premier obstacle ; ils apparaissaient ou disparaissaient toutes les 90 minutes de jeu.
 - `game/src/game/chemins.ts` : recherche de chemin sur une grille de 0,5 m. Pour envoyer quelqu'un : `n.target = point` ; `n.target` redevient null à l'arrivée, `n.navFail` = inaccessible. La carte se refait seule quand un arbre, une clôture, un pont, un meuble ou un bâtiment change.
@@ -22,11 +27,6 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `game/src/actors/habitants3d.ts` : place des yeux, joues, bouche, mains, assise. `toy.ts` : `Look.hab` (id du modèle) ; si le modèle manque, l'ancien est utilisé. `game.ts` et `data.ts` : `hab` donné à chaque personnage. Aucun changement pour le joueur.
 - Vérifié : dehors jour et nuit, assis sur un banc, en marche, en dialogue, dans mairie, boutique, musée, aéroport ; tests des dialogues (TEST, jeu, touches, vieilles sauvegardes) sans erreur ; bots dialogues, bâtiments, absurde : 0 erreur JavaScript. Pas vérifié : à deux joueurs, sur une vraie carte graphique, camping et marchands un par un en jeu (vus en planche).
 - Les 2 HTML ne sont pas reconstruits dans cette branche, c'est l'intégrateur qui le fait.
-
-## 22/12 — jardin autour des intérieurs (branche claude/project-thread-5xw19h)
-- Nouveau `game/src/world/abords.ts` : `abords(g, w, d, {hgt, sides, back, doorX, skin, centre, pins, seed})`. Retire la pelouse simple de `room()` (désormais dans un groupe `lawn32`) et pose autour de la pièce : herbe texturée (grande, pour ne plus voir le noir), parement de pierre extérieur, allée de dalles, placette (fontaine ou feu de camp), lanternes, bancs, lampadaires, massifs de fleurs, buissons, haie, 2 rangées d'arbres (`natureTree`, modèles inchangés). Rien de solide.
-- Branché dans : `shopInterior`, `mairieInterior` (pas la tente de la mairie), `museumInterior` (devant le rez-de-chaussée, à la place de la dalle 0x254751 ; les pelouses des sous-salles sont masquées), `airportInterior`, `tentInterior` et `campReceptionInterior` (sapins, feu, rondins, sans pierre), `houseInterior`.
-- Vérifié sur l'île TEST : captures de chaque intérieur, caméra droite et tournée, aucune erreur JS. Pas mesuré : images par seconde sur son PC (beaucoup d'arbres en plus dans chaque intérieur).
 
 ## 21/12 (13 h) — intérieurs des maisons chaleureux (branche claude/project-thread-5xw19h)
 - Nouveau fichier `game/src/world/cosy.ts` : `cosyRoom(g, w, d, graine, {art})` habille toutes les pièces de maison (joueur 10×10 / 15×15 et habitants) : lambris, cimaise, plinthes, colombages (poteaux d'angle + sablières, rien au plafond), fenêtres (vue jardin, nuit étoilée si 19 h 30 → 5 h 30 ; `window.__forceHour` respecté), rideaux à plis + embrasses, appliques, lumière chaude, taches de soleil, tableau, paillasson. Aucun solide ajouté : `refreshInterior` vide `I.solids`, donc tout ce décor est volontairement non bloquant.
@@ -68,6 +68,10 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (6 h) — caméra : boîtes des murs, silhouette rare (branche claude/project-thread-jpuch8)
+- `game.ts` `camObsUpdate` : une boîte par morceau haut (mur > 1,8 m, ou toit au-dessus de 1,8 m), au lieu d'une boîte pour tout le bâtiment.
+- `camWall` (vue V) : rapprochement en douceur (dt×12) au lieu d'un saut.
+- `updateSilhouette` : `silMat.visible` seulement si un Raycaster vers le personnage (0,35 et 0,9 m) touche un bâtiment à moins de 25 m ; jamais à l'intérieur.
 ## 22/12 (nuit) — 9.1 savoir quoi faire ensuite (branche claude/roadmap-9-1)
 `game/src/game/game.ts` : nextGoal38 / goal38 = objectif du moment en quelques mots (parler à Mme Brindille, poser la maison, la mairie, la boutique, le musée, les parcelles, le camping, puis compléter le musée). La flèche jaune montre Mme Brindille quand il faut lui parler. questSummary sans emoji.
 `game/src/ui/ui.ts` + `theme-clair.css` : étiquette « Objectif » en haut à gauche, visible quand on s'arrête (comme l'heure) et 7 s quand l'objectif change (petit rebond + son).
@@ -598,6 +602,14 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Réglages : pictogrammes plats dessinés (setIcon) à la place des icônes peintes dans les onglets.
 - Vérifiés sans changement : roue des outils, jauge de pêche, choix des dialogues. Captures : /mnt/project-files/interface/v7/.
 - Écrans d'accueil : plus aucun bouton du jeu (téléphone, outil, « F menu ») par-dessus le chargement, la création du perso et le choix de l'île ; titre « Choisis ton île ! » propre (plus de contour baveux).
+
+## 22/12 7 h — applis du téléphone
+- Garde-robe : vraies vignettes 3D de TON perso habillé (tenues, accessoires) au lieu de simples mots (lookThumb dans thumbs.ts, mis en cache).
+- Habitants : portrait de chaque habitant, cœurs d'amitié en rose.
+- Encyclopédie : silhouette grise de la bestiole pas encore attrapée au lieu de « ? ».
+- Construire : grandes vignettes dessinées de chaque motif de sol (pathIcon, vraies couleurs du chemin : terre, pavés, briques, planches…) et de la clôture.
+- Captures : /mnt/project-files/interface/v7/ (cap_D_g1, g2, hab, enc, bt).
+- Joueurs : champ du code arrondi, code en pastille, liste des joueurs en pastilles avec le portrait de ton animal.
 ## 22/12 — jardin des intérieurs : nuit et légèreté (game/src/world/abords.ts)
 - Nuit : si l'heure du jeu est entre 19 h 30 et 5 h 30 (isNight de cosy.ts), les matériaux du jardin sont copiés et assombris en bleu nuit ; les lumières (lanternes, lampadaires) gardent leur lueur. Avant, le jardin restait en plein jour car les intérieurs sont toujours éclairés comme à 13 h.
 - Légèreté : buissons et arbres passent par un registre `place()` puis un InstancedMesh par pièce de modèle (version basse du LOD des arbres, 3 variantes par espèce). Espacement un peu plus large. Mesure boutique : 783 objets / 452 k triangles (avant 1 398 / 1,59 M).
