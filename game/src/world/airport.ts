@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { M, sph, box, rbox, cyl, seaplane } from './props';
 import { model } from './models';
-import { sign, rails, flowerRow, shrub } from './deco';
+import { sign, rails, shrub, VITRE, poteau, corde } from './deco';
 import { rawModel, hasModel } from './models';
 import { plankTex } from './tent';
 import { flowerClump } from './nature';
@@ -11,24 +11,33 @@ import { hingeDoor } from './portes';
 
 const CREAM = 0xfff6e6, BLUE = 0x3d8fd1, BLUE_D = 0x2a6aa8, CORAL = 0xf0785f, WOOD = 0xb07a4a, WOOD_D = 0x6e4628, GOLD = 0xf6c04a;
 
-function glass(w: number, h: number) {
-  const g = new THREE.Group();
-  g.add(box(M(0xa8e4f4, 0.05, { emissive: 0x6ac0e0, emissiveIntensity: 0.35, metalness: 0.2 }), 0, 0, 0, w, h, 0.04));
-  // reflet diagonal
-  const r = box(M(0xffffff, 0.1, { transparent: true, opacity: 0.35 }), -w * 0.18, h * 0.1, 0.025, w * 0.12, h * 1.1, 0.005); r.rotation.z = 0.5; g.add(r);
-  return g;
+/** vitrine : reflet du ciel en haut, salle chaude et plantes en bas ; s'allume la nuit (game.ts updateLight) */
+export const VITRINE = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd6a0, emissiveIntensity: 0.18, roughness: 0.15 });
+function vitrine() {
+  if (VITRINE.map) return VITRINE; const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d')!, g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#8fcfe2'); g.addColorStop(0.42, '#a9d3d6'); g.addColorStop(0.62, '#e2cfa4'); g.addColorStop(1, '#c79a68'); x.fillStyle = g; x.fillRect(0, 0, 512, 256);
+  for (let k = 0; k < 6; k++) { const X = 45 + k * 84; const h = x.createRadialGradient(X, 92, 2, X, 92, 40); h.addColorStop(0, 'rgba(255,240,190,.95)'); h.addColorStop(1, 'rgba(255,240,190,0)'); x.fillStyle = h; x.fillRect(X - 40, 52, 80, 80); }   // suspensions
+  x.fillStyle = 'rgba(92,60,44,.55)'; x.fillRect(196, 178, 120, 60); x.fillStyle = 'rgba(255,236,200,.75)'; x.fillRect(190, 170, 132, 10);   // comptoir
+  for (const X of [60, 128, 392, 458]) { x.fillStyle = 'rgba(150,84,58,.6)'; x.fillRect(X - 13, 212, 26, 28); x.fillStyle = 'rgba(66,120,82,.62)'; for (let q = 0; q < 7; q++) { x.beginPath(); x.ellipse(X + (q - 3) * 7, 190 - 9 * Math.cos((q - 3) * 0.6), 6, 24, (q - 3) * 0.28, 0, 7); x.fill(); } }
+  x.fillStyle = 'rgba(255,255,255,.2)'; for (const X of [40, 210, 372]) { x.beginPath(); x.moveTo(X, 256); x.lineTo(X + 120, 0); x.lineTo(X + 172, 0); x.lineTo(X + 52, 256); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; VITRINE.map = VITRINE.emissiveMap = t; VITRINE.needsUpdate = true; return VITRINE;
 }
+/** valise : coins arrondis, sangles, poignée, étiquette, roulettes */
 function suitcase(c: number) {
-  const g = new THREE.Group(); g.add(rbox(M(c, 0.5), 0, 0, 0, 0.42, 0.55, 0.2, 0.06));
-  g.add(box(M(0x5a3a22), 0, 0.2, 0, 0.44, 0.04, 0.21)); g.add(box(M(0x3a2a22), 0, 0.6, 0, 0.16, 0.05, 0.04));
-  return g;
+  const g = new THREE.Group(), cu = M(0x6a4630, 0.7), la = M(0xe8c070, 0.35, { metalness: 0.4 }); g.add(rbox(M(c, 0.5), 0, 0.035, 0, 0.44, 0.54, 0.2, 0.07)); for (const x of [-0.12, 0.12]) { g.add(box(cu, x, 0.31, 0, 0.045, 0.55, 0.213)); g.add(box(la, x, 0.4, 0.108, 0.055, 0.035, 0.012)); }
+  const p = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.017, 8, 16, Math.PI), cu); p.position.set(0, 0.575, 0); g.add(p); g.add(cyl(M(0xfff4dc), 0.02, 0.2, 0.1, 0.055, 0.012, 0.055, 16)); (g.children[g.children.length - 1] as any).rotation.x = Math.PI / 2; for (const x of [-0.15, 0.15]) for (const z of [-0.06, 0.06]) g.add(sph(M(0x3a3a40), x, 0.028, z, 0.028)); return g;
 }
+/** lampadaire de quai : lanterne à quatre vitres, comme en ville */
 function lamp() {
-  const g = new THREE.Group(); g.add(cyl(M(0x3a3a48, 0.4), 0, 0, 0, 0.05, 2.0, 0.06, 8)); g.add(cyl(M(0x3a3a48, 0.4), 0, 0, 0, 0.12, 0.12, 0.12, 8));
-  g.add(sph(M(0xfff2c0, 0.3, { emissive: 0xffc860, emissiveIntensity: 1.2 }), 0, 2.15, 0, 0.16)); g.add(cyl(M(0x3a3a48, 0.4), 0, 2.27, 0, 0.0, 0.12, 0.2, 10));
-  return g;
+  const g = new THREE.Group(), f = M(0x2b4a52, 0.5); g.add(cyl(f, 0, 0, 0, 0.13, 0.1, 0.11, 16), cyl(f, 0, 0.1, 0, 0.09, 0.08, 0.05, 16), cyl(f, 0, 0.15, 0, 0.04, 1.75, 0.036, 12), sph(f, 0, 1.2, 0, 0.055, 0.035, 0.055), cyl(f, 0, 1.88, 0, 0.05, 0.07, 0.13, 4), cyl(VITRE, 0, 1.95, 0, 0.11, 0.3, 0.155, 4), cyl(f, 0, 2.25, 0, 0.22, 0.14, 0.03, 4), sph(f, 0, 2.42, 0, 0.035));
+  for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2, b = cyl(f, 0, 0, 0, 0.012, 0.32, 0.012, 6); b.position.set(Math.sin(a) * 0.135, 2.1, Math.cos(a) * 0.135); b.rotation.set(Math.cos(a) * 0.15, 0, -Math.sin(a) * 0.15); g.add(b); } g.rotation.y = Math.PI / 4; return g;
+}
+/** demi-ellipse extrudée (voûte, pignon, verrière) */
+function voute(m: THREE.Material, a: number, b: number, prof: number, ep = 0) {
+  const s = new THREE.Shape(); s.absellipse(0, 0, a, b, 0, Math.PI, false, 0); if (ep) { const q = new THREE.Path(); s.lineTo(-a + ep, 0); for (let k = 0; k <= 32; k++) { const t = Math.PI * (1 - k / 32); s.lineTo(Math.cos(t) * (a - ep), Math.sin(t) * (b - ep)); } void q; } s.closePath();
+  const o = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: prof, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 32 }), m); o.position.z = -prof / 2; o.castShadow = o.receiveShadow = true; return o;
 }
 
+const pane2 = () => M(0x8fd0e4, 0.1, { emissive: 0x5ab0cc, emissiveIntensity: 0.4 });
 export function airport3() {
   const g = new THREE.Group(),
     pt = plankTex('#cd965e', '#8d5736', 12);
@@ -53,24 +62,30 @@ export function airport3() {
       g.add(rg));
   }
   const T = new THREE.Group();
-  (T.position.set(-0.6, 0.09, -1), g.add(T), T.add(rbox(M(0xf4e1b9), 0, 0, 0, 5.4, 2.42, 3.6, 0.13)));
+  (T.position.set(-0.6, 0.09, -1), g.add(T), T.add(rbox(M(0xf4e1b9), 0, 0, 0, 5.4, 2.42, 3.42, 0.13)));
   {
     let teal = M(0x195963),
       ivory = M(0xffedcd),
       pane = M(0x376b79, 0.28, { emissive: 0x345863, emissiveIntensity: 0.3 }),
       wood = M(0x956039);
-    T.add(rbox(teal, 0, 2.39, 0, 5.94, 0.26, 4.14, 0.11), rbox(ivory, 0, 2.65, 0, 5.6, 0.085, 3.89, 0.04), rbox(teal, 0, 2.73, 0, 4, 0.27, 2.33, 0.092));
-    for (let roof = -3; roof <= 3; roof++) {
-      let f = roof * 0.719;
-      T.add(box(pane, f, 1.29, 1.817, 0.69, 1.63, 0.045), box(ivory, f - 0.353, 1.29, 1.86, 0.049, 1.69, 0.06), box(wood, f, 1.69, 1.86, 0.73, 0.046, 0.048));
-    }
-    T.add(box(teal, 0, 1, 1.89, 1.44, 2, 0.07), rbox(ivory, 0, 2, 2.19, 3.88, 0.129, 1.16, 0.06), box(teal, 0, 1.941, 2.77, 3.8, 0.097, 0.08));
+    // toit voûté : pignon crème, couverture à nervures, larges débords
+    const G = new THREE.Group(); G.position.y = 2.4; T.add(G); G.add(voute(ivory, 2.74, 1.2, 3.7), voute(teal, 3.02, 1.42, 4.3, 0.15)); for (let k = -3; k <= 3; k++) { const n = voute(M(0x2a7480), 3.05, 1.45, 0.06, 0.1); n.position.z += k * 0.68; G.add(n); }
+    for (const z of [-2.17, 2.17]) { const n = voute(ivory, 3.06, 1.46, 0.08, 0.2); n.position.z += z; G.add(n); }
+    for (const d of [-1, 1]) T.add(rbox(teal, d * 2.86, 2.3, 0, 0.3, 0.16, 4.36, 0.05));
+    // verrière en éventail au-dessus de l'auvent, rosace à l'arrière
+    for (const z of [1.9, -1.9]) { const E = new THREE.Group(); E.position.set(0, 0.16, z); if (z < 0) E.rotation.y = Math.PI; const f = voute(teal, 1.86, 0.93, 0.06); const v = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape().absellipse(0, 0, 1.76, 0.84, 0, Math.PI, false, 0) as any, 32), pane); v.position.z = 0.056; E.add(f, v); for (let k = 1; k < 6; k++) { const a = (k * Math.PI) / 6, L = Math.hypot(Math.cos(a) * 1.76, Math.sin(a) * 0.84), b = box(ivory, 0, 0, 0, L, 0.045, 0.03); b.position.set(Math.cos(a) * 0.88, Math.sin(a) * 0.42, 0.075); b.rotation.z = Math.atan2(Math.sin(a) * 0.84, Math.cos(a) * 1.76); E.add(b); } const c = voute(ivory, 0.52, 0.27, 0.03); c.position.z = 0.075; E.add(c); const c2 = voute(teal, 0.42, 0.19, 0.03); c2.position.z = 0.09; E.add(c2); G.add(E); }
+    // grande baie vitrée d'un seul tenant, montants fins
+    { const b = new THREE.Mesh(new THREE.PlaneGeometry(3.95, 1.9), vitrine()); b.position.set(0, 1.14, 1.87); T.add(b); T.add(box(teal, 0, 0.12, 1.87, 4.02, 0.2, 0.07), box(teal, 0, 2.1, 1.87, 4.02, 0.08, 0.07)); for (const x of [-1.98, -1.36, 1.36, 1.98]) T.add(box(teal, x, 1.12, 1.88, 0.07, 1.98, 0.07)); for (const d of [-1, 1]) T.add(box(teal, d * 1.36, 1.62, 1.885, 1.25, 0.04, 0.04)); }
+    T.add(box(teal, 0, 1, 1.89, 1.44, 2, 0.07));
+    // auvent : dalle fine, poteaux, dessous à lattes, spots
+    T.add(rbox(ivory, 0, 2.12, 2.36, 4.3, 0.12, 1.2, 0.05), rbox(teal, 0, 2.13, 2.95, 4.36, 0.17, 0.07, 0.03));
     for (let d of [-1, 1]) {
-      T.add(box(pane, d * 0.34, 1, 1.94, 0.615, 1.86, 0.04), box(ivory, d * 0.089, 1, 1.98, 0.034, 0.46, 0.05), box(ivory, d * 0.34, 0.2, 1.968, 0.6, 0.24, 0.02), box(ivory, d * 0.34, 1.9, 1.968, 0.6, 0.05, 0.02), cyl(teal, d * 1.76, 0, 2.56, 0.072, 2.02));
-      for (let i = 0; i < 4; i++) T.add(box(wood, d * (2.02 + i * 0.164), 1.21, 1.91, 0.068, 2.38, 0.098));
+      T.add(box(pane, d * 0.34, 1, 1.94, 0.615, 1.86, 0.04), box(ivory, d * 0.089, 1, 1.98, 0.034, 0.46, 0.05), box(ivory, d * 0.34, 0.2, 1.968, 0.6, 0.24, 0.02), box(ivory, d * 0.34, 1.9, 1.968, 0.6, 0.05, 0.02), cyl(teal, d * 1.98, 0, 2.82, 0.06, 2.12, 0.05, 14), cyl(teal, d * 1.98, 0, 2.82, 0.1, 0.09, 0.085, 14));
+      for (let i = 0; i < 4; i++) T.add(rbox(wood, d * (2.12 + i * 0.15), 0.02, 1.89, 0.075, 2.3, 0.1, 0.02));
+      for (const x of [0.95, 1.55]) T.add(cyl(VITRE, d * x, 2.095, 2.5, 0.07, 0.03, 0.07, 16));
     }
     for (const d of [-1, 1]) hingeDoor(T, { x0: d < 0 ? -0.655 : 0.025, x1: d < 0 ? -0.025 : 0.655, y0: 0.05, y1: 1.95, zMin: 1.915, zBack: 1.93, hinge: d < 0 ? 'g' : 'd' });   // double porte vitrée qui s'ouvre
-    for (let i = 0; i < 9; i++) T.add(box(wood, i * 0.41 - 1.64, 1.964, 2.32, 0.08, 0.115, 0.85));
+    for (let i = 0; i < 17; i++) T.add(box(wood, i * 0.25 - 2, 2.085, 2.34, 0.07, 0.05, 1.05));
     // côtés et arrière : bandeau de fenêtres, soubassement et lattes de bois comme sur la façade
     for (const [yaw, d, w, n] of [[Math.PI, 1.9, 5.4, 4], [Math.PI / 2, 2.8, 3.6, 2], [-Math.PI / 2, 2.8, 3.6, 2]]) {
       const S = new THREE.Group(); S.rotation.y = yaw; T.add(S); S.add(box(teal, 0, 0.2, d, w - 0.1, 0.4, 0.07), box(ivory, 0, 0.43, d + 0.01, w - 0.1, 0.06, 0.09));
@@ -87,7 +102,7 @@ export function airport3() {
     }
   }
   const sb = new THREE.Group();
-  sb.add(rbox(M(WOOD, 0.8), 0, -0.3, 0, 2.3, 0.6, 0.1, 0.05));
+  sb.add(rbox(M(WOOD, 0.8), 0, -0.3, 0, 2.3, 0.6, 0.1, 0.05)); for (const x of [-0.85, 0.85]) sb.add(cyl(M(0x195963), x, -0.36, -0.02, 0.03, 0.12, 0.03, 10));
   const sg = sign('Aéroport', 2.1);
   (sg.position.set(0, 0, 0.082), sb.add(sg));
   const prop = new THREE.Group();
@@ -100,33 +115,21 @@ export function airport3() {
   (prop.add(sph(M(GOLD, 0.3, { metalness: 0.5 }), 0, 0, 0.02, 0.07)),
     prop.position.set(1.45, 0, 0.08),
     sb.add(prop),
-    sb.position.set(0, 2.656, 2.196),
+    sb.position.set(0, 2.53, 2.9),
     T.add(sb));
   const tw = new THREE.Group();
   (tw.position.set(3.2, 0.09, -2.3), g.add(tw));
-  for (const [k, w] of [
-    [-0.45, -0.45],
-    [0.45, -0.45],
-    [-0.45, 0.45],
-    [0.45, 0.45],
-  ])
-    tw.add(cyl(M(WOOD_D, 0.8), k, 0, w, 0.07, 3, 0.07, 8));
-  for (const x of [0.9, 1.9])
-    for (const s of [-1, 1]) {
-      const p2 = box(M(WOOD, 0.8), 0, x, s * 0.45, 1.25, 0.05, 0.05);
-      ((p2.rotation.z = s * 0.6), tw.add(p2));
-      const r = box(M(WOOD, 0.8), s * 0.45, x, 0, 0.05, 0.05, 1.25);
-      ((r.rotation.x = s * 0.6), tw.add(r));
-    }
-  (tw.add(cyl(M(CREAM, 0.7), 0, 2.95, 0, 0.75, 0.25, 0.75, 16)),
-    tw.add(cyl(M(11068660, 0.05, { emissive: 6996192, emissiveIntensity: 0.4, transparent: true, opacity: 0.85 }), 0, 3.2, 0, 0.68, 0.6, 0.68, 16)));
-  for (let x = 0; x < 8; x++) {
-    const s = (x / 8) * Math.PI * 2;
-    tw.add(box(M(CREAM), Math.cos(s) * 0.68, 3.5, Math.sin(s) * 0.68, 0.05, 0.6, 0.05));
+  {
+    const bo = M(0x8a5a36, 0.8), cl = M(WOOD, 0.8), te = M(0x195963), iv = M(0xffedcd), tr = (a: number[], b: number[], r: number, m: THREE.Material) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), m); o.position.copy(A).addScaledVector(d, 0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); tw.add(o); };
+    const C = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; const e = (y: number) => 0.52 - 0.05 * y;   // pieds qui se resserrent
+    C.forEach(([x, z], k) => { const [X, Z] = C[(k + 1) % 4]; tr([x * e(0), 0, z * e(0)], [x * e(2.9), 2.9, z * e(2.9)], 0.07, bo); for (const [a, b] of [[0.25, 1.45], [1.55, 2.75]]) { tr([x * e(a), a, z * e(a)], [X * e(b), b, Z * e(b)], 0.03, cl); tr([X * e(a), a, Z * e(a)], [x * e(b), b, z * e(b)], 0.03, cl); } tr([x * e(1.5), 1.5, z * e(1.5)], [X * e(1.5), 1.5, Z * e(1.5)], 0.04, bo); });
+    // échelle
+    for (const x of [-0.14, 0.14]) tr([x, 0, 0.66], [x, 3, 0.5], 0.022, cl); for (let y = 0.25; y < 2.9; y += 0.25) tr([-0.14, y, 0.66 - y * 0.053], [0.14, y, 0.66 - y * 0.053], 0.017, cl);
+    // balcon et cabine à huit pans vitrée
+    tw.add(cyl(bo, 0, 2.86, 0, 0.6, 0.1, 0.92, 8), cyl(iv, 0, 2.96, 0, 0.95, 0.07, 0.95, 8), cyl(iv, 0, 3.03, 0, 0.6, 0.3, 0.62, 8), cyl(pane2(), 0, 3.33, 0, 0.62, 0.5, 0.7, 8), cyl(te, 0, 3.83, 0, 0.74, 0.07, 0.74, 8), cyl(te, 0, 3.9, 0, 0.92, 0.42, 0.12, 8), cyl(iv, 0, 3.86, 0, 0.94, 0.05, 0.94, 8), cyl(te, 0, 4.3, 0, 0.12, 0.1, 0.09, 12), sph(M(0xff5040, 0.3, { emissive: 0xff4000, emissiveIntensity: 1.2 }), 0, 4.44, 0, 0.07));
+    for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4, b = a + Math.PI / 4, s = Math.sin, c = Math.cos; tr([s(a) * 0.62, 3.33, c(a) * 0.62], [s(a) * 0.7, 3.83, c(a) * 0.7], 0.028, iv); tr([s(a) * 0.88, 3.02, c(a) * 0.88], [s(a) * 0.88, 3.4, c(a) * 0.88], 0.022, te); if (k !== 7) for (const y of [3.4, 3.22]) tr([s(a) * 0.88, y, c(a) * 0.88], [s(b) * 0.88, y, c(b) * 0.88], y > 3.3 ? 0.022 : 0.012, te); }
+    tr([0.55, 3.9, 0.55], [0.55, 4.72, 0.55], 0.02, iv); tr([-0.3, 4.05, -0.2], [-0.3, 4.75, -0.2], 0.012, te); tr([-0.42, 4.6, -0.2], [-0.18, 4.6, -0.2], 0.01, te);
   }
-  (tw.add(cyl(M(BLUE, 0.5), 0, 3.8, 0, 0, 0.55, 0.9, 16)),
-    tw.add(sph(M(16732224, 0.3, { emissive: 16724e3, emissiveIntensity: 1.2 }), 0, 4.42, 0, 0.1)),
-    tw.add(cyl(M(16777215), 0.55, 3.8, 0.55, 0.025, 0.8, 0.025, 6)));
   const sock = new THREE.Group();
   sock.name = 'sock';
   for (let k = 0; k < 4; k++) {
@@ -212,13 +215,9 @@ export function airport3() {
     for (const z of [6.6, 8.4, 10.6]) for (const sx of [-1, 1]) k.add(cyl(M(WOOD_D, 0.9), 1.1 + sx * 0.72, -1.8, z, 0.12, 1.85, 0.12, 10));
     for (const z of [7.2, 9, 10.8])
       (k.add(cyl(M(3816e3, 0.5), 1.8, 0.08, z, 0.09, 0.28, 0.11, 12)), k.add(cyl(M(3816e3, 0.5), 1.8, 0.36, z, 0.13, 0.05, 0.13, 12)));
-    for (const z of [6.4, 8.2, 10, 10.9]) k.add(cyl(M(WOOD_D, 0.8), 0.38, 0.06, z, 0.055, 0.8, 0.055, 6));
-    {
-      const r = cyl(M(15259824, 0.9), 0, 0, 0, 0.025, 4.5, 0.025, 5);
-      ((r.rotation.x = Math.PI / 2), r.position.set(0.38, 0.75, 8.65), k.add(r));
-    }
-    const x_ = cyl(M(15259824, 0.9), 0, 0, 0, 0.03, 1.2, 0.03, 5);
-    (x_.rotation.set(0.3, 0, 1.2), x_.position.set(2.2, 0.3, 9), k.add(x_));
+    [6.4, 7.9, 9.4, 10.9].forEach((z, n, L) => { poteau(k, 0.38, z); if (n) for (const [y, m, e] of [[0.7, 0.09, 0.024], [0.4, 0.06, 0.018]]) corde(k, new THREE.Vector3(0.38, y, L[n - 1]), new THREE.Vector3(0.38, y, z), m, e); });
+    // amarre de l'hydravion
+    const am = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(1.8, 0.3, 9), new THREE.Vector3(2.4, -0.25, 8.95), new THREE.Vector3(2.95, -0.14, 9.05)), 14, 0.025, 7), M(15259824, 0.9)); k.add(am);
     const em = sign('Embarquement', 1.6);
     (em.position.set(2.45, 1.34, 5.84), k.add(em), k.add(cyl(M(WOOD_D, 0.8), 2.45, 0.06, 5.79, 0.055, 1.29, 0.055, 8)), g.add(k)); // panneau à côté du ponton, plus au milieu du passage
   }

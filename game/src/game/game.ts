@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
 import { METEO, Meteo } from '../world/meteo';
 import { Lueurs } from '../world/lueurs';
+import { VITRINE } from '../world/airport';
 import { DetailsVivants } from '../world/details3d';
 import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
@@ -3888,6 +3889,7 @@ export class Game {
         this.updateLamps(night),
         (GLASS.emissiveIntensity = 0.12 + 1.1 * night),
         (VITRE.emissiveIntensity = 0.38 + 0.75 * night),
+        (VITRINE.emissiveIntensity = 0.16 + 0.44 * night),
         this.post && (this.post.grade.uniforms.night.value = 0.5 * night * (1 - 0.7 * gold)));
     }
     if (this.interior?.kind === 'musee') {

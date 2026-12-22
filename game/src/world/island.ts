@@ -226,6 +226,7 @@ export class Island {
     for (const l of this.lamps) if (l.light.intensity > 0) { const p = l.light.position, haut = p.y - heightAt(p.x, p.z); add(p.x, p.y, p.z, Math.min(7, 3.6 + haut * 1.5), 1.15, Math.min(0.95, 0.45 + haut * 0.2)); }
     for (const b of this.buildings) { const p = b.group.position, d = b.door; if (b.kind === 'hydravion') continue;
       if (b.kind === 'house') { for (const s of [-1, 1]) { add(p.x + s * 0.63, p.y + 1.36, p.z + 1.62, 4.6, 0.55, 0.42); add(p.x + s * 1.95, p.y + 1.0, p.z, 2.8, 0.42); } add(p.x, p.y + 1.0, p.z - 1.9, 2.8, 0.42); continue; }
+      if (b.kind === 'aeroport') for (const [x, z] of [[-6.1, 5.6], [6.1, 5.6], [6.1, -3.6]]) add(p.x + x, p.y + 2.15, p.z + z, 6.5, 1.1, 0.8);
       for (const s of [-1, 1]) add(d.x + s * 0.9, p.y + 1.75, d.z - 0.25, 5.6, 0.55);
       if (b.kind !== 'camping' && b.kind !== 'aeroport') { const w = b.w / 2; for (const s of [-1, 1]) { add(p.x + s * (w - 1), p.y + 1.3, d.z - 0.3, 3.4, 0.25); add(p.x + s * (w + 0.6), p.y + 1.3, p.z, 3.4, 0.4); } }
     }
