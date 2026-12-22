@@ -38,7 +38,7 @@ export function cyl(m: THREE.Material, x: number, y: number, z: number, r: numbe
 const ROOF_TEX = new Map<string, THREE.CanvasTexture>();
 export function roofMat(color: number, kind: 'tuiles' | 'ardoise' = 'tuiles') {
   const key = color + kind; let t = ROOF_TEX.get(key);
-  if (!t) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d')!; const base = new THREE.Color(color);
+  if (!t) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d')!; const base = new THREE.Color(color).convertLinearToSRGB();   // la toile est en sRGB : sans cette conversion les toits sortaient presque noirs
     const col = (k: number) => { const q = base.clone().multiplyScalar(k); return `rgb(${Math.min(255, q.r * 255) | 0},${Math.min(255, q.g * 255) | 0},${Math.min(255, q.b * 255) | 0})`; };
     c.fillStyle = col(0.55); c.fillRect(0, 0, 128, 128);
     const rows = 4, cols = kind === 'tuiles' ? 4 : 3; let n = 0;
@@ -478,13 +478,27 @@ export function bugMeshOld(look: { shape?: string; c: number; c2?: number; c3?: 
   g.scale.setScalar(1.6); return g;
 }
 export function lureBowl(col: number) { const g = new THREE.Group(); g.add(cyl(M(0xf07f72, 0.6), 0, 0, 0, 0.26, 0.12, 0.2, 18)); g.add(cyl(M(0xfff4e0, 0.7), 0, 0.1, 0, 0.23, 0.03, 0.23, 18)); for (let k = 0; k < 10; k++) g.add(sph(M(col, 0.4), Math.cos(k * 2.3) * 0.12, 0.13, Math.sin(k * 2.3) * 0.12, 0.05)); const sp = sph(M(0xffe060, 0.3, { emissive: 0xffc030, emissiveIntensity: 1 }), 0, 0.35, 0, 0.04); sp.name = 'spark'; g.add(sp); return g; }
+/** 22/12 — tailles des objets refaits (objets3d / produits3d) : modélisés à taille réelle, ils paraissaient minuscules
+ *  à côté des anciens objets (pomme ~34 cm au sol, style « jouet »). Plus grande dimension visée, en mètres. */
+const ITEM_SIZE: Record<string, number> = {
+  citron: 0.32, banane: 0.34, popcorn25: 0.27, biscuit25: 0.25, grillade22: 0.36, pierre: 0.28, fer: 0.28, or: 0.28, pepite: 0.24, bois: 0.34,
+  coquillage: 0.24, saint_jacques: 0.27, nacre: 0.24, argile: 0.27, truffe: 0.24, laine: 0.28, pousse: 0.3, ticket: 0.26, cadeau: 0.28, cristal: 0.3,
+  flocon: 0.3, champi_rouge: 0.27, champi_brun: 0.26, champi_rare: 0.26, pousse_poufs: 0.28, sac_poufs: 0.4,
+  fraise: 0.26, melon: 0.4, pasteque: 0.48, aubergine: 0.34, poivron: 0.28, radis: 0.3, betterave: 0.34, courgette: 0.38, ble: 0.5, myrtille: 0.24,
+  carotte: 0.44, navet: 0.32, chou: 0.36, canne: 0.52,
+};
+function itemFit(o: THREE.Object3D, id: string) {
+  const want = ITEM_SIZE[id] ?? (id.startsWith('graine_') ? 0.24 : 0); if (!want) return o;
+  const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z);
+  if (m > 1e-4) o.scale.multiplyScalar(want / m); return o;
+}
 export function itemMesh(id, def, look, size) {
-  { const o3 = objetMesh(id, def); if (o3) return o3; } // objets du sac refaits en vraie 3D (objets3d.ts)
+  { const o3 = objetMesh(id, def); if (o3) return itemFit(o3, id); } // objets du sac refaits en vraie 3D (objets3d.ts)
   if (def.kind === 'fish') {
     let item = FISH.find((f) => f.id === id);
     if (look || item?.look) return fishMesh({ ...(look ?? item.look), id: id }, size ?? item.size ?? 1);
   }
-  { const p3 = produceMesh(id); if (p3) return p3; } // récoltes refaites en vraie 3D (produits3d.ts)
+  { const p3 = produceMesh(id); if (p3) return itemFit(p3, id); } // récoltes refaites en vraie 3D (produits3d.ts)
   if (cultures25[id]) {
     let m = new THREE.Group(),
       a = cultures25[id][1];
@@ -749,6 +763,13 @@ function vegItem(id: string) {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FISH, cultures25 } from '../core/data';
 import { bush, objDef } from './deco';
+/** copie d'une géométrie avec des nombres pleins : les modèles compressés (entiers 16 bits) se déformeraient en étant déplacés */
+function floatGeo(src: THREE.BufferGeometry) {
+  const g = src.clone();
+  for (const n of Object.keys(g.attributes)) { const a = g.attributes[n] as any; if (!a.isInterleavedBufferAttribute && a.array instanceof Float32Array) continue;
+    const k = a.itemSize, f = new Float32Array(a.count * k); for (let i = 0; i < a.count; i++) for (let c = 0; c < k; c++) f[i * k + c] = a.getComponent(i, c); g.setAttribute(n, new THREE.BufferAttribute(f, k)); }
+  return g;
+}
 export function bakeStatic(root: THREE.Object3D) {
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const groups = new Map<THREE.Material, { geos: THREE.BufferGeometry[]; meshes: THREE.Mesh[]; shadow: boolean }>();
@@ -758,7 +779,7 @@ export function bakeStatic(root: THREE.Object3D) {
       const m = c as THREE.Mesh;
       if (m.isMesh && !Array.isArray(m.material) && m.geometry.attributes.position && m.morphTargetInfluences === undefined) {
         const gr = groups.get(m.material) ?? { geos: [], meshes: [], shadow: false }; groups.set(m.material, gr);
-        const g = m.geometry.clone(); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); gr.geos.push(g); gr.meshes.push(m); gr.shadow ||= m.castShadow;
+        const g = floatGeo(m.geometry); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); gr.geos.push(g); gr.meshes.push(m); gr.shadow ||= m.castShadow;
       }
       visit(c);
     }
