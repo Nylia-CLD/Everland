@@ -260,33 +260,33 @@
 
     var POSES = {
       // PELLE : on lève, on plante (pied sur la lame), on fait levier, on jette la terre de côté
-      dig: { dur: 1.1, grip: 0.4, keys: [
+      dig: { dur: 1.1, grip: 0.4, slide: 1, keys: [
         [0, R({})],
-        [0.22, R({ aR: -1.2, aL: -0.9, aLz: -0.2, tool: -0.2, bx: -0.1, by: 0.15, hx: -0.1 })],
-        [0.36, R({ aR: -0.35, aL: -0.3, tool: 0.5, bx: 0.35, bpy: -0.05, lR: -0.55, hx: 0.2 }), 'in'],
-        [0.46, R({ aR: -0.3, aL: -0.28, tool: 0.56, bx: 0.38, bpy: -0.06, lR: -0.15, hx: 0.2 })],
-        [0.64, R({ aR: -0.55, aL: -0.5, tool: 0.28, bx: 0.12, by: 0.1, hx: 0.05 })],
-        [0.8, R({ aR: -0.85, aL: -0.7, tool: 0.5, bx: 0.08, by: 0.7, hx: 0 })],
+        [0.22, R({ aR: -1.25, aL: -1.0, aLz: -0.2, tool: 1.65, bx: -0.12, by: 0.15, hx: -0.12 })],   // on soulève la pelle, lame tournée vers le sol
+        [0.36, R({ aR: -0.6, aL: -0.5, tool: 0.95, bx: 0.25, bpy: -0.05, lR: -0.55, hx: 0.2 }), 'in'],   // on la plante en biais
+        [0.46, R({ aR: -0.5, aL: -0.42, tool: 1.05, bx: 0.3, bpy: -0.07, lR: -0.15, hx: 0.22 })],   // le pied appuie : elle s'enfonce
+        [0.64, R({ aR: -0.38, aL: -0.32, tool: 0.75, bx: 0.1, by: 0.1, hx: 0.05 }), 'out'],   // levier : la motte sort
+        [0.8, R({ aR: -0.95, aL: -0.8, tool: 0.85, bx: 0.05, by: 0.7, hx: 0 })],   // on jette sur le côté
         [1.1, R({})]] },
       // HACHE : balayage horizontal (lisible de haut, la caméra du jeu est presque au-dessus) : élan sur le côté, coup sec, rebond
-      chop: { dur: 0.95, grip: 0.18, keys: [
+      chop: { dur: 0.95, grip: 0.18, edge: 1.5708, keys: [
         [0, R({})],
         [0.1, R({ aR: -0.6, aL: -0.5, tool: 0.6, by: -0.15, bpy: -0.02 })],   // anticipation : on se tasse, on tourne un peu
-        [0.3, R({ aR: -1.35, aL: -1.1, aRz: 0.55, aLz: 0.25, tool: 1.6, by: 1.05, bx: -0.05, hx: -0.05 }), 'out'],   // grand élan sur le côté, hache à l'horizontale derrière
-        [0.34, R({ aR: -1.35, aL: -1.1, aRz: 0.55, aLz: 0.25, tool: 1.6, by: 1.12, bx: -0.05, hx: -0.05 })],
+        [0.3, R({ aR: -1.75, aL: -1.4, aRz: 0.55, aLz: 0.25, tool: 1.05, by: 1.05, bx: -0.05, hx: -0.05 }), 'out'],   // grand élan sur le côté, hache à l'horizontale derrière
+        [0.34, R({ aR: -1.75, aL: -1.4, aRz: 0.55, aLz: 0.25, tool: 1.05, by: 1.12, bx: -0.05, hx: -0.05 })],
         [0.4, R({ aR: -1.45, aL: -1.3, aRz: 0, aLz: 0.35, tool: 1.6, by: -0.35, bx: 0.12, bpy: -0.03 }), 'in'],   // balayage : le fer frappe le tronc
         [0.47, R({ aR: -1.4, aL: -1.25, aRz: 0.05, aLz: 0.3, tool: 1.55, by: -0.2, bx: 0.08 })],
         [0.62, R({ aR: -1.3, aL: -1.1, tool: 1.3, by: -0.1 })],
         [0.95, R({})]] },
       // PELLE sur un sol posé : la lame racle le sol devant
-      scrape: { dur: 0.8, grip: 0.4, keys: [
+      scrape: { dur: 0.8, grip: 0.4, slide: 1, keys: [
         [0, R({})],
         [0.16, R({ aR: -0.9, aL: -0.7, tool: -0.1, bx: -0.08, by: 0.2 }), 'out'],
         [0.3, R({ aR: -0.4, aL: -0.35, tool: 0.55, bx: 0.3, bpy: -0.04, hx: 0.2 }), 'in'],
         [0.42, R({ aR: -0.55, aL: -0.5, tool: 0.45, bx: 0.2, by: -0.15 })],
         [0.8, R({})]] },
       // PELLE contre un arbre ou un mur : petit élan, la lame cogne de face, rebond
-      jab: { dur: 0.8, grip: 0.4, keys: [
+      jab: { dur: 0.8, grip: 0.4, slide: 1, keys: [
         [0, R({})],
         [0.16, R({ aR: -0.95, aL: -0.75, tool: 1.1, by: 0.45, bx: -0.08, bpy: 0.01 }), 'out'],
         [0.3, R({ aR: -1.45, aL: -1.25, tool: 1.7, by: -0.15, bx: 0.18, bpy: -0.02 }), 'in'],
@@ -385,7 +385,8 @@
         this.held.scale.copy(Rz.s).multiplyScalar(0.35 + 0.65 * u); this.held.rotation.y += dt * 9 * (1 - u);
         if (Rz.t >= 0.5) { this.held.scale.copy(Rz.s); this.held.position.set(0, this.held.position.y, 0.05); this.__rise = null; }
       } else if (Rz) this.__rise = null;
-      var S = this.__ao; if (!S) return;
+      var S = this.__ao;
+      if (!S) { var t0 = this.toolSlot && this.toolSlot.children[0]; if (t0 && t0.userData.carry && t0.position.y !== -t0.userData.carry) t0.position.y = -t0.userData.carry; return; }   // geste interrompu : la main revient au milieu du manche
       if (S.hold > 0) S.hold -= dt; else S.t += dt;   // petit arrêt au moment du choc (hitStop)
       try {
         if (S.name === 'aim') { if (this !== g.player || !g.aim) { this.__ao = null; return; } aimPose(this, S.t, g.aim.pitch); return; }
@@ -394,11 +395,14 @@
         if (S.name === 'climbR') { climbPose(this, S.t, 1 - seg(S.t, 1.0, 1.2)); if (S.t > 1.2) this.__ao = null; return; }
         if (S.name === 'vaultR') { vaultPose(this, clamp(S.t / 1.5)); if (S.t > 1.5) this.__ao = null; return; }
         var P = POSES[S.name]; if (!P) { this.__ao = null; return; }
-        if (S.t >= P.dur) { this.__ao = null; this.toolSlot.rotation.x = this.toolRest; this.toolSlot.rotation.z = (this.tool || '').indexOf('can') === 0 ? 0 : -0.22; return; }
+        var tm = this.toolSlot.children[0], cy = tm && tm.userData.carry;
+        if (S.t >= P.dur) { if (cy) tm.position.y = -cy; if (tm && tm.userData.spin != null) tm.rotation.y = tm.userData.spin; this.__ao = null; this.toolSlot.rotation.x = this.toolRest; this.toolSlot.rotation.z = (this.tool || '').indexOf('can') === 0 ? 0 : -0.22; return; }
         var w = Math.min(seg(S.t, 0, 0.09), 1 - seg(S.t, P.dur - 0.16, P.dur));   // fondu d'entrée et de sortie : aucun à-coup
         var pose = kf(P.keys, S.t);
         if (P.wave && S.t > 0.45 && S.t < 1.25) { var wk = Math.sin((S.t - 0.45) / 0.8 * Math.PI); pose = Object.assign({}, pose); pose.by = Math.sin((S.t - 0.45) * 7) * 0.22 * wk; pose.toolZ = Math.sin((S.t - 0.45) * 7) * 0.1 * wk; }
         applyPose(this, pose, w);
+        if (cy && P.slide) tm.position.y = -cy * (1 - w);
+        if (tm && tm.userData.spin != null && P.edge != null) tm.rotation.y = tm.userData.spin + ((window.__aoEdge != null ? window.__aoEdge : P.edge) - tm.userData.spin) * w;   // le tranchant mène pendant le coup   // la main glisse jusqu'à la poignée pendant le geste : la lame va plus loin devant
         if (P.grip) gripLeft(this, P.grip, w);
       } catch (e) { this.__ao = null; console.error('[anim-outils]', e); }
     };

@@ -102,7 +102,9 @@ export function lookThumb(L: any, headOnly = false): string {
   if (!R) setup();
   const t = new Toy(L); t.update(0.016); t.root.rotation.y = -0.35; scene.add(t.root);
   const c2 = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
-  if (headOnly) { c2.position.set(0.3, 0.95, 1.55); c2.lookAt(0, 0.7, 0); } else { c2.position.set(0.35, 0.75, 2.6); c2.lookAt(0, 0.45, 0); }
+  if (headOnly && L.hab) { // habitants : tout tient dans le cadre, oreilles et chapeau compris
+    const top = new THREE.Box3().setFromObject(t.root).max.y + 0.03, bas = 0.36, m = (top + bas) / 2, D = (top - bas) / 0.44; c2.position.set(D * 0.19, m + D * 0.12, D * 0.97); c2.lookAt(0, m, 0);
+  } else if (headOnly) { c2.position.set(0.3, 0.95, 1.55); c2.lookAt(0, 0.7, 0); } else { c2.position.set(0.35, 0.75, 2.6); c2.lookAt(0, 0.45, 0); }
   R!.setSize(160, 160, false); R!.render(scene, c2); const url = R!.domElement.toDataURL('image/png'); R!.setSize(SIZE, SIZE, false);
   scene.remove(t.root); lookCache.set(k, url); return url;
 }
