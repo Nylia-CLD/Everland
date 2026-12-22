@@ -378,6 +378,13 @@
     };
     PROTO.update = function (dt) {
       origUpdate.call(this, dt);
+      var Rz = this.__rise;
+      if (Rz && this.held) {
+        Rz.t += dt; var u = seg(Rz.t, 0, 0.5), to = new V3(0, this.held.position.y, 0.05);   // y : fixé chaque image par le geste « showoff »
+        this.held.position.lerpVectors(Rz.from, to, u); this.held.position.y += Math.sin(u * Math.PI) * 0.45;
+        this.held.scale.copy(Rz.s).multiplyScalar(0.35 + 0.65 * u); this.held.rotation.y += dt * 9 * (1 - u);
+        if (Rz.t >= 0.5) { this.held.scale.copy(Rz.s); this.held.position.set(0, this.held.position.y, 0.05); this.__rise = null; }
+      } else if (Rz) this.__rise = null;
       var S = this.__ao; if (!S) return;
       if (S.hold > 0) S.hold -= dt; else S.t += dt;   // petit arrêt au moment du choc (hitStop)
       try {
@@ -397,6 +404,15 @@
     };
 
     var GP = Object.getPrototypeOf(g), IP = Object.getPrototypeOf(g.island);
+    var origShowOff = GP.showOff;
+    if (origShowOff) GP.showOff = function () {
+      var r = origShowOff.apply(this, arguments), F = this.__aoFind, P = this.player;
+      if (F && performance.now() - F.t < 1500 && P && P.held) {   // l'objet déterré sort du trou en tournant et vole jusqu'aux mains
+        this.__aoFind = null; P.root.updateMatrixWorld(true);
+        P.__rise = { from: P.body.worldToLocal(F.at.clone()), t: 0, s: P.held.scale.clone() };
+      }
+      return r;
+    };
     function setBusy(ms) { g.busy = true; clearTimeout(g.__aoBusy); g.__aoBusy = setTimeout(function () { g.busy = false; }, ms); }
     function sfx(n) { try { g.sfx.play(n); } catch (e) { } }
 
@@ -494,6 +510,12 @@
       try { at = this.island.at(fc.i, fc.j).clone(); } catch (e) { }
       var key = 'hole:' + fc.i + ',' + fc.j; holeAnim[key] = performance.now();
       if (surf !== 'rock') muteSfx(['dig'], 900);
+      if (at && this.island.things.get('dig:' + fc.i + ',' + fc.j)) {   // endroit à fossile : l'objet sort du trou (voir showOff)
+        this.__aoFind = { at: at.clone(), t: performance.now() };
+        var fa = at.clone(); fa.y = hAt(fa.x, fa.z) + 0.05;
+        setTimeout(function () { burst(fa, 10, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.03, 0.05); }, up0: 1.6, up1: 2.8, sp0: 0.4, sp1: 1.2 });
+          for (var n = 0; n < 8; n++) spawn({ geo: GEO.chip, mat: SPARK, pos: fa.clone(), vel: new V3(rnd(-0.8, 0.8), rnd(1.2, 2.4), rnd(-0.8, 0.8)), size: 0.018, life: 0.5, grav: 2, bounce: 0 }); }, 520);
+      }
       var r = origDig.apply(this, arguments);
       lastSurface = surf;
       if (surf === 'rock') return r;   // le rocher a ses propres effets (hitRock)
