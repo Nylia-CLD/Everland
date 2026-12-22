@@ -1579,7 +1579,8 @@ export class Game {
         if (real) F.m.removeFromParent();
         this.island.drop(fid, from, to);
         const D: any = this.island.drops[this.island.drops.length - 1];
-        if (D) { D.fall = 1; if (real && (F as any).s > 1e-3) { // 22/12 : même taille visible que dans l'arbre (avant : on copiait l'échelle brute, le citron devenait minuscule)
+        if (D) { D.fall = 1; if (F && (F as any).s > 1e-3) {   // aussi les fruits « en plus » (arbre qui en porte moins de 3) : avant, ils gardaient la taille du sac × 1,3, plus gros que ceux de l'arbre
+          // 22/12 : même taille visible que dans l'arbre (avant : on copiait l'échelle brute, le citron devenait minuscule)
           D.mesh.updateMatrixWorld(true); const sz = new THREE.Box3().setFromObject(D.mesh).getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); if (m > 1e-4) D.mesh.scale.multiplyScalar((F as any).s / m); } }
       }, 180 + k * 170 + Math.random() * 90);
     }

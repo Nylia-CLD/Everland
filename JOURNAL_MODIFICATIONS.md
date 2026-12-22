@@ -893,3 +893,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - « 6 habitants au lieu de 7 » : rien ne manque, l'île TEST a 6 maisons d'habitants ; le 7e compté avant était un campeur de passage (campeur_test_tente1), présent ou non selon le moment.
 - Non vérifié en jouant pour de vrai : sensations de la caméra, sons, jeu à deux après toutes ces fusions.
 - 22/12 19 h 15 : relecture des paroles des habitants (paroles.ts, amis.ts, PR 65). La phrase bizarre de Balun (« réveillée deux jours plus tard ») est remplacée, ainsi qu'une dizaine d'autres trop longues ou confuses (vouvoiement isolé, « il comprendra, ou elle »…). Les lignes sont remplacées sur place, jamais supprimées, parce que leur numéro sert à ne pas redire la même phrase le même jour.
+
+## 22/12 — Noix de coco plus grosse au sol (relevé par les bots, examen 6)
+- Cause 1 : quand un arbre porte moins de 3 fruits, game.dropFruits en fait tomber 3 quand même ; les fruits « en plus » gardaient la taille du sac × 1,3 au lieu de celle des fruits de l'arbre. Corrigé : ils prennent la même taille que les autres.
+- Cause 2 (pas un vrai changement de taille) : en roulant, le fruit penche (jusqu'à 0,7 rad) ; la boîte droite qui l'entoure grossit alors de 15 à 30 % alors que son échelle ne bouge pas (mesuré : échelle 0,979 du début à la fin). Les bots mesurent cette boîte : mieux vaut mesurer le fruit remis droit.
