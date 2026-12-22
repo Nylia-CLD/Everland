@@ -448,3 +448,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Modèle 3D refait dans la famille de la pelle (cerceau vert sauge à perles dorées, ourlet, fourche dorée, fleur crème, poche en tulle qui pend) (planches/Filet-avant-apres.jpg)
 - [x] Prise en main vérifiée en jeu de profil, de face et de dos : le manche ne traverse plus la tête au repos
 - [ ] Animations du filet (attraper au sol, en l'air, sur un arbre, rater) : fil « Animer les outils et les récoltes »
+
+## 22/12 — trouvailles des bots (revue du 22/12)
+- [x] Objets tombés par terre qui flottaient (5 à 9 cm au-dessus du sol) ou s'enfonçaient (brochette -9 cm) : maintenant posés au ras du sol (mesuré sur 20 objets : entre -6 et +1 cm, l'écart vient de la petite bascule à l'atterrissage)
+- [ ] Fruits « énormes » (43 à 60 cm au sol) : la taille au sol = la taille dans l'arbre a été choisie exprès par le fil « Rendre le jeu stable » ; à trancher avec la créatrice (taille d'une main, comme le demandent les bots, ou garder)

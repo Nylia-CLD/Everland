@@ -1076,8 +1076,10 @@ export class Island {
         ((to = new THREE.Vector3(p.x, p.y + 0.1, p.z)), (this._lastDropCell = best));
       }
     }
+    // 22/12 : le bas de l'objet se pose au ras du sol (avant : l'origine du modèle était posée 10 cm au-dessus du sol, certains objets flottaient, d'autres s'enfonçaient)
     const def0 = itemDef(id),
-      m = worldItem(id, def0);
+      m = groundItem(id, def0);
+    to = to.clone(); to.y = heightAt(to.x, to.z) + 0.004;
     (m.position.copy(from),
       this.scene.add(m),
       this.drops.push(({

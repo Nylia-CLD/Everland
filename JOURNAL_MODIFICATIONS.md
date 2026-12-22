@@ -666,3 +666,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Repère : poche vers +z (au repos +z regarde le sol), ouverture vers -z, userData.tip = centre du cerceau (0 ; 1,01 ; 0). toolRest inchangé (1.3).
 - Avant/après en jeu de profil, de face et de dos : planches/Filet-avant-apres.jpg.
 - Non testé en jouant : attraper un insecte avec le nouveau filet (le geste vient du fil des animations).
+
+## 22/12 — objets tombés posés au ras du sol
+- Cause : island.drop posait l'origine du modèle 10 cm au-dessus du sol. Selon l'endroit où se trouve l'origine dans chaque modèle, l'objet flottait (5 à 9 cm pour la plupart des fruits, fleurs et graines) ou s'enfonçait (brochette -9 cm).
+- game/src/world/island.ts, drop() : l'objet est fabriqué avec groundItem (bas du modèle à l'origine) et atterrit sur heightAt + 4 mm. dropFruits garde son changement d'échelle, qui se fait depuis le bas, donc le fruit reste posé.
+- Mesuré sur 20 objets tombés : entre -6 et +1 cm (petite bascule à l'atterrissage).
