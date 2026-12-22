@@ -337,7 +337,7 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] 6.7 Modèles des 10 habitants, du personnel, des visiteurs, marchands, campeurs et du pilote refaits d'après la planche 12 (26 personnages, même niveau).
 - [x] 6.8 Déplacements : ils cherchent leur chemin, contournent les obstacles et les gens, passent les ponts, préfèrent les chemins posés.
 - [x] 6.9 Vie quotidienne : matin, midi, soir, nuit ; 14 occupations, goûts et heures de lever propres à chacun.
-- [ ] 6.10 Paroles : au moins 40 phrases propres à chacun, jamais deux fois la même dans une journée.
+- [x] 6.10 Paroles : 51 ou 52 phrases propres à chacun des 10 habitants, liées à l'heure, la météo, la saison, ce qu'ils font et ce qu'on a fait ; jamais deux fois la même dans une journée.
 - [ ] 6.11 Amitié : petites demandes, cadeaux, lettres, souvenirs, anniversaires.
 - À voir (6.5 / 6.12) : le personnage joueur garde l'ancien style à grosse tête, il jure un peu à côté des nouveaux habitants.
 - À décider : une journée du jeu dure 6 h réelles dans `core/clock.ts` (now / 360000) alors que CONTEXTE_PROJET.md dit 60 min. Pas modifié.

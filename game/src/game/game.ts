@@ -1,5 +1,6 @@
 import { Chemins } from './chemins';
 import { Vie } from './vieHabitants';
+import { parole, possibles } from './parler';
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
 import { METEO, Meteo } from '../world/meteo';
@@ -1623,24 +1624,25 @@ export class Game {
     if (n.id === 'maire_dehors') { const ch: [string, () => void][] = [['Installer la mairie', () => this.moveTent()]]; if (!this.island.buildings.some((b) => b.owner === this.net.me) && !this.count('plan_maison')) ch.push(['Plan de ma maison', () => { if (this.give('plan_maison')) { this.save.housePlan = true; this.persist(); this.ui.toast('Plan de ta maison reçu !'); } }]); ch.push(['Rien pour l\'instant', () => {}]); return this.ui.say(STAFF.mairie.name, 'Alors, où installe-t-on la mairie ? Choisis l\'endroit, je m\'occupe du reste !', n.toy, 'smile', ch); }
     if (n.id === 'pilote') return this.ui.say('Capitaine Plume', 'Prêt·e à rentrer à la maison ? Pense à remplir ton sac avant !', n.toy, 'smile', [['Rentrer sur notre île', () => this.travel(null)], ['Rester encore un peu', () => {}]]);
     if (n.id.startsWith('campeur_')) { n.toy.talk?.(1.4); return this.ui.say(n.name, n.phrases[Math.floor(Math.random() * n.phrases.length)], n.toy, 'happy'); }
+    this.converser(n);
+  }
+  /** conversation avec un habitant, dehors ou chez lui (accueil = première phrase imposée) */
+  converser(n: { id: string; name: string; toy: Toy }, accueil?: string) {
     const f = (this.save.friends[n.id] ?? 0); if (this.dailyCount('talk' + n.id, 1)) this.save.friends[n.id] = f + 1;
-    const lines = [...n.phrases];
-    const others = this.npcs.filter((o) => !o.staff && o !== n);
-    const pal = others[(n.name.length + new Date().getDate()) % Math.max(1, others.length)];
-    if (pal) lines.push(f > 2 ? `Tu sais, je m'entends super bien avec ${pal.name} en ce moment !` : `${pal.name} m'a parlé de toi, ${this.save.name} !`);
-    lines.push(`Passe chez moi un de ces jours ! Quand je suis à la maison, la porte est ouverte.`);
+    const phrase = accueil ?? parole(this, n.id);
     n.toy.setMood('happy', 1.2); n.toy.act('wave');
     const say = (t: string, ch?: [string, () => void][], mood: Mood = 'smile') => this.ui.say(n.name, t, n.toy, mood, ch);
     const job = VILLAGERS.some((x) => x.id === n.id) ? this.jobOf(n.id) : null;
     const topics: [string, () => void][] = [
       ...(job && !job.done ? [[`Petit boulot : ${itemDef(job.id).name} ×${job.n}`, () => { if (this.count(job.id) >= job.n) say(`Oh, tu as ${job.n} ${itemDef(job.id).name.toLowerCase()} pour moi ? Je te donne ${job.pay} Poufs, d'accord ?`, [['Marché conclu !', () => { this.take(job.id, job.n); this.save.money += job.pay; this.doEdit('job:' + n.id + ':' + today(), true); this.save.friends[n.id] = (this.save.friends[n.id] ?? 0) + 1; this.sfx.play('coin'); this.persist(); this.ui.refresh(); say(`Merci mille fois ! Voici tes ${job.pay} Poufs. 💛`, undefined, 'love'); }], ['Finalement non', () => say('Pas de souci !')]]); else { const nm = itemDef(job.id).name.toLowerCase(), have = this.count(job.id), k = 'jobask' + n.id; const asked = this.save.daily[k] ?? 0; this.save.daily[k] = asked + 1;   // la demande complète une seule fois par jour, ensuite des rappels courts et variés
           say(!asked ? `Aujourd'hui, j'aurais besoin de ${job.n} × ${nm}. Je paie ${job.pay} Poufs ! Tu en as ${have} pour l'instant.` : [`Toujours partant·e pour mes ${nm} ? Tu en as ${have} sur ${job.n}.`, `Plus que ${Math.max(0, job.n - have)} ${nm} et c'est bon !`, `Je t'attends avec mes ${job.pay} Poufs, pas de presse 😊`][asked % 3]); } }] as [string, () => void]] : []),
-      ['Comment ça va ?', () => say([`Super bien ! Le temps est parfait pour se promener.`, `Un peu fatigué·e… j'ai couru après un papillon toute la matinée !`, `Très bien, surtout depuis que tu es là, ${this.save.name} !`][Math.floor(Math.random() * 3)], undefined, 'happy')],
+...(possibles(this, n.id, 'cava').length ? [['Comment ça va ?', () => say(parole(this, n.id, 'cava') ?? 'Très bien !', undefined, 'happy')]] as [string, () => void][] : []),
       ['Tu as besoin d\'aide ?', () => { const wish = ['un fruit', 'un coquillage', 'du bois', 'une fleur'][(n.name.length + new Date().getDate()) % 4]; say(`Oh, c'est gentil ! J'aurais bien aimé ${wish}… Si tu en trouves un, pense à moi !`, [['Je m\'en occupe !', () => { if (this.dailyCount('aide' + n.id, 1)) this.save.friends[n.id] = (this.save.friends[n.id] ?? 0) + 1; this.persist(); say('Merci, tu es un amour ! 💛', undefined, 'love'); }], ['Peut-être plus tard', () => say('Pas de souci, rien ne presse !')]]); }],
-      ['Raconte-moi un secret', () => say([`Chut… je crois qu'il y a des Poufs cachées là où le sol brille !`, `Il paraît que des ballons cadeaux passent au-dessus de l'île de temps en temps…`, `Mme Brindille fredonne quand elle croit que personne ne l'écoute.`][Math.floor(Math.random() * 3)], undefined, 'happy')],
+      ...(possibles(this, n.id, 'secret').length ? [['Raconte-moi un secret', () => say(parole(this, n.id, 'secret') ?? 'Chut…', undefined, 'happy')]] as [string, () => void][] : []),
       ['À plus tard !', () => say('À bientôt ! 👋')],
     ];
-    say(lines[Math.floor(Math.random() * lines.length)], topics, f >= 3 ? 'love' : 'smile');
+    // tout a déjà été dit aujourd'hui : pas de phrase répétée, juste un sourire
+    say(phrase ?? `(${n.name} te sourit. Vous vous êtes déjà tout raconté pour aujourd'hui.)`, topics, f >= 3 ? 'love' : 'smile');
   }
   // ---------- entrer dans les bâtiments ----------
   entering = false; exitHold = 0;
@@ -2074,16 +2076,10 @@ export class Game {
       );
     }
     if (kind === 'house' && b.villager) {
-      const v = VILLAGERS.find((x) => x.id === b.villager),
-        fr = this.save.friends[v.id] ?? 0;
-      return this.ui.say(
-        v.name,
-        fr >= 3
-          ? `Oh, ${this.save.name} ! Ça me fait tellement plaisir que tu passes. Fais comme chez toi !`
-          : `Bienvenue chez moi ! C'est petit mais c'est douillet. ${v.phrases[0]}`,
-        toy,
-        fr >= 3 ? 'love' : 'happy',
-      );
+      const v = VILLAGERS.find((x) => x.id === b.villager)!;
+      // l'accueil une fois par jour, ensuite une vraie conversation
+      const bonjour = (this.save.friends[v.id] ?? 0) >= 8 ? `Oh, ${this.save.name} ! Ça me fait tellement plaisir que tu passes. Fais comme chez toi !` : 'Bienvenue chez moi ! C\'est petit, mais c\'est douillet.';
+      return this.converser({ id: v.id, name: v.name, toy: toy! }, this.dailyCount('visite' + v.id, 1) ? bonjour : undefined);
     }
   }
   // ---------- la mairie : demandes du maire, plans de construction ----------
@@ -4377,6 +4373,7 @@ prepare26(items, id) {
     this.persist();
     this.ui.refresh();
     this.player.act('raise');
+    this.save.daily['fait:cuisine'] = 1;
     this.ui.toast(itemDef(id).name + ' prêt !' + (n % 2 === 0 && plats26[n / 2] ? ' Nouvelle recette · ' + plats26[n / 2][0] : ''));
   }
 

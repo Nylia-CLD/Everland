@@ -211,6 +211,7 @@ export class Vie {
   /** une fois par image, avant les habitants */
   tick() {
     const g = this.g; if (!g.started || !g.island) return;
+    if (g.save?.daily && g.save.daily['fait:poufs0'] === undefined) g.save.daily['fait:poufs0'] = g.save.money;   // pour savoir si la journée a rapporté
     const loin = !!g.interior || g.where !== 'home';
     // dans un bâtiment, le jeu ne s'occupe plus de l'île : on le voit au temps écoulé
     const t = performance.now(); if (loin || t - this.vu > 1500) this.absent = true; this.vu = t;
