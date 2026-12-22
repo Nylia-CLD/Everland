@@ -82,6 +82,13 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 — 9.4 raretés par heure, don au musée qui fait plaisir (branche claude/roadmap-9-4)
+`game/src/core/data.ts` : champ `hours` sur les bestioles (table HOURS40, heure du jeu, peut passer minuit), `hourOk`, `hoursLabel`. 41 poissons et insectes ont maintenant des heures de sortie (thon le matin, espadon le soir, papillons le jour, luciole bleue la nuit…).
+`game/src/game/game.ts` : apparition, insectes surprises et départ des bestioles tiennent compte de l'heure. `donateLine40` : Prof. Mottie dit où et quand on trouve la bestiole, où en est le musée (N sur 107), offre un billet d'avion tous les 10 dons et trois pour une collection complète (poissons, insectes, fossiles) ; le personnage saute de joie.
+`game/src/ui/ui.ts` : l'encyclopédie affiche les heures et ne marque « en ce moment » que si l'heure convient.
+Difficulté de la pêche : jauge de l'autre fil (PR 2, 62) gardée telle quelle.
+Testé (Playwright) : don d'un thon au 10e don → texte + billet ; fossile ; apparition sans erreur.
+
 ## 22/12 (11 h 30) — objets qui flottent, tailles, pentes (feuille de route 0.4, 0.5, 0.6)
 - **Flottants** (recherche automatique par petits cubes de 6 cm reliés au sol ; île TEST, 6 bâtiments, 6 îles de voyage) : banc de la boutique, sachets, pots, caisse, sacs à dos et combinaison dans la boutique, écrans de l'aéroport, lanternes du camping (pendues dans le vide, maintenant sur les poteaux), chapeaux des piliers de pont (`lowCaps`), bâche de l'étal de miel (`honeyStall`), flocon.
 - **Tailles** : `worldItem()` (props.ts) est la seule taille d'un objet dans le monde : au sol = en main (avant 1,3 contre 1,8 fois). Fruits au sol = fruits dans l'arbre. Coquillages, champignons, cristaux et flocons à ramasser utilisent le même modèle que dans la main (`groundItem`). Insectes vivants 1,5 fois plus grands (13 cm avant, invisibles) et montrés de dessus à la même taille.

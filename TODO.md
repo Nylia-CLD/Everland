@@ -480,3 +480,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prise en main inchangée, vérifiée en jeu
 - [ ] L'échelle posée contre une falaise utilise un autre modèle (game.ladders) : à refaire dans le même style
 - [ ] Animations (poser l'échelle, sauter à la perche) : fil « Animer les outils et les récoltes »
+
+## 22/12 — feuille de route 9.4
+- [x] Raretés par heure (41 bestioles) et par saison, heures dans l'encyclopédie.
+- [x] Don au musée : petit mot sur la trouvaille, progression, billets d'avion aux paliers.
+- [ ] Difficulté de pêche et d'insectes : à juger en jouant (jauge de pêche gardée).
