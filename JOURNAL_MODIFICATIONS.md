@@ -16,6 +16,32 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
+- `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.
+- `camGround()` : en vue basse, la caméra monte si une colline coupe la ligne vers le personnage. `camClear(…, rise)` : en vue basse, l'aide contre les toits monte jusqu'à 6 m (2,5 m en vue haute).
+- Captures avant/après : /mnt/project-files/camera/.
+
+## 22/12 (1 h) — dialogues : jeu bloqué après une conversation (PR 30 incluse)
+- Signalé par la créatrice : « le dialogue fait crash le jeu ». **Pas reproduit tel quel** : sur le HTML livré (ecc1db8), toutes les réponses de tous les personnages (TEST + partie neuve), marchands sur 25 jours, voyages, outils en main et Espace martelé n'ont donné aucune erreur. À confirmer avec elle (à qui elle parlait, figé ou noir).
+- Correction d'une fausse piste : la PR 30 disait que des habitants passent une LISTE de phrases à say(). Faux, la liste est suivie de [index]. Son String() reste comme simple protection.
+- Défauts réels trouvés et corrigés :
+  - T, P, I, Tab ou C pendant un dialogue ouvraient une fenêtre derrière la bulle ; le dialogue fini, le personnage ne bougeait plus. Cause : le clavier ne vérifiait pas qu'un dialogue était ouvert. Les raccourcis sont maintenant ignorés pendant un dialogue (`bindInput`, game.ts). Pareil à la souris : le bouton téléphone est caché pendant un dialogue, et sac, téléphone, roue, gestes et pause refusent de s'ouvrir (ui.ts).
+  - Échap ne faisait rien pendant un dialogue : il passe la réplique ou choisit « Au revoir / Annuler / Plus tard » (`escapeDialog`, ui.ts). Il ne valide jamais un achat.
+  - Une sauvegarde sans `friends` ou `daily` faisait planter la conversation : champs complétés dans `start()`.
+- Protections : une réponse qui échoue referme le dialogue et affiche le souci (`pickChoice`) ; image coupée par la carte graphique : partie sauvegardée et message ; un appui gardé en mémoire n'agit plus pendant un dialogue.
+
+## 22/12 (nuit) — interface « claire » d'après les 5 captures de référence de la créatrice
+Elle a envoyé 5 captures d'un jeu d'île cosy (en jeu, téléphone, fabrication, objectifs, sac) : « je veux exactement ça et même mieux », « quelque chose de terminé ». Repris : la clarté, les formes, la mise en page, les pictogrammes à plat. Pas repris : leurs dessins, logos ou éléments de marque.
+- `game/src/ui/theme-clair.css` (nouveau, chargé après theme-ile.css) : panneaux crème unis aux coins très arrondis, plus de pois ni de coutures ni de rubans ; une seule police ronde (Nunito) ; titres simples centrés ; boutons à plat.
+- En jeu : quand on ne bouge plus, l'heure s'affiche en grand en blanc sans panneau en bas à gauche, avec la date dans une petite pastille ; la petite carte est un rectangle arrondi en bas à droite ; l'outil et « F menu » s'effacent pendant ce temps ; le ramassage remonte au-dessus de la carte.
+- Téléphone : grand rectangle crème, titre centré, 15 applis en carrés arrondis de couleurs vives avec des pictogrammes à plat dessinés (`iconsIle.ts`, appIcon), sans rubriques. Listes (Demandes…) en cartes pastel.
+- Menu F et bouton téléphone : mêmes pictogrammes à plat. Les icônes peintes engrenage, sac, téléphone, carte, musée, livre, etc. sont remplacées partout par ces pictogrammes (`icons.ts`, table FLAT).
+- Sac : grande bulle souple, objets posés sans cases, petits ronds pour les places vides, sélection en rond jaune.
+- Établi refait (`ui.ts` openCraft) : grille d'objets à gauche (coche verte si fabricable), fiche à droite avec les ingrédients « Bois ---- 0 / 6 » et le bouton Fabriquer. Avant : cartes trop serrées, bouton coupé.
+- Plus d'emoji non plus dans le contenu des fenêtres et du téléphone (stripEmoji).
+- Vérifié : tsc, build, captures (en jeu immobile, téléphone, demandes, catalogue, encyclo, habitants, sac, établi, pause, paramètres, menu, roue, dialogue), bots.
+- Pas vérifié : sur son PC, sur téléphone, à deux.
+
 ## 21/12 (matin) — interface « île vivante », 2e partie : roue, téléphone, création du perso, choix de l'île (branche claude/project-thread-ds3top)
 - `game/src/ui/theme-ile.css` (suite) : roue des outils en disque crème à pois avec couture, outils en pastilles blanches qui « poppent », numéros en pastilles corail, outil en main entouré de vert ; téléphone corail à pois, écran crème à pois avec couture, titres de rubriques verts avec pointillés, applis en tuiles colorées à pois, Catalogue/Touches côte à côte ; fenêtre Gestes ; création du personnage (titre en ruban corail, onglets verts, cases sélectionnées en jaune à pois cerclées de corail, grand bouton jaune rayé, carte de confirmation) ; choix de l'île (fond mer à pois, ruban « Agence Brindille », cartes blanches).
 - Bug corrigé (choix de l'île) : 6 îles sont proposées mais seules 2 s'affichaient en grand, les 4 autres étaient écrasées en petits carrés de 20 px en haut (cause : grille à 2 colonnes « auto » + cartes à proportion fixe). Maintenant grille 3 × 2, les 6 îles sont visibles.
@@ -402,3 +428,12 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - Essai en conditions de jeu (Chromium, vraies touches clavier, caméra d'origine) : la caméra est presque à la verticale ; un geste vertical (hache levée au-dessus de l'épaule) est caché par la tête. `chop` refait en balayage horizontal (élan sur le côté `by` +1,1, hache à l'horizontale, frappe en `'in'`, rebond). Pelle et filet : lisibles tels quels.
 - `window.__aoPoses` / `window.__aoR` exposés pour régler les poses dans les tests (figer une pose : `player.__ao = {name, t, hold}`).
 - GIF « jeu-*.gif » (caméra du jeu) dans /mnt/project-files/animations/gif/.
+## 22/12 — citrons minuscules en tombant
+- Cause : dans l'arbre, le citron est une boule de rayon 1 réduite à ~0,16 (nature.ts). Quand il tombe, dropFruits (game.ts) remplace le fruit par le modèle d'objet et lui COPIE l'échelle de la boule. Pour les autres fruits, le modèle de l'arbre est à l'échelle 1, donc ça marchait ; le citron d'objets3d est déjà à taille réelle → 0,17 m × 0,16 ≈ 3 cm.
+- Correctifs : (1) dropFruits mesure la taille visible du fruit dans l'arbre et met le fruit qui tombe à cette taille (plus de copie d'échelle brute) ; (2) le citron de l'arbre utilise le vrai modèle (lemonOnTree, nature.ts) à la taille de l'ancienne boule ; (3) props.ts : table ITEM_SIZE + itemFit() — les objets refaits (objets3d/produits3d) sont ramenés à la taille « jouet » des anciens objets (pomme ~34 cm) au lieu de leur taille réelle.
+- Mesuré dans le jeu (secouer tous les arbres fruitiers du TEST) : avant citron 3-4 cm, pommes/poires/oranges 50-69 cm ; après citron 53-59 cm. Planche planches/Citron-tombe-avant-apres.jpg. Contrôles : build, tsc, tests/scen.mjs OK.
+- Les outils v2 (hache, pelle, filet…) commencés sont mis de côté (patch dans /mnt/project-files/modeles/brouillons/) : la créatrice veut un outil à la fois, en commençant par la pelle.
+
+## 22/12 (nuit) — intégration des PR 31 à 34 (fil intégrateur)
+- PR 31 (geste de la hache visible depuis la caméra), PR 32 (caméra qui ne bloque plus, meubles plus coupés dans les bâtiments), PR 33 (interface refaite d'après les captures, contient la protection de la PR 30 contre le crash des dialogues, cause pas encore trouvée), PR 34 (citrons minuscules en tombant, tailles des objets alignées) : fusionnées dans main une par une. HTML reconstruits depuis game/ à chaque fois (conflits HTML jamais résolus à la main), journal et TODO fusionnés en gardant les deux côtés.
+- Après chaque fusion : tsc, build, tests act/cmp/load/items OK (345/345 objets ont un modèle, aucune erreur JS), et copie des 2 HTML dans /mnt/project-files/jeu/ (là où la créatrice télécharge le jeu).

@@ -4,6 +4,9 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { treeGeo, pineGeo, bushGeo, rockGeo, sculptMat, surfacePoint, lodMesh, branchGeo, conchGeo } from './sculpt';
 import { model, hasModel } from './models';
 import { M, box, cyl, rbox, sph } from './props';
+import { objetMesh } from './objets3d';
+/** citron dans l'arbre : le vrai modèle (objets3d), à la taille de l'ancienne boule jaune (~27 cm avant le grossissement de l'arbre) */
+function lemonOnTree(): THREE.Object3D { const o = objetMesh('citron'); if (!o) return sph(M(0xffd333), 0, 0, 0, 0.102, 0.136, 0.092); const w = new THREE.Group(); const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()); o.scale.multiplyScalar(0.27 / Math.max(sz.x, sz.y, sz.z)); o.position.sub(c.multiplyScalar(0.27 / Math.max(sz.x, sz.y, sz.z))); w.add(o); return w; }
 
 // Nature « feutrine » d'après la planche : formes rondes et bosselées, couleurs douces, léger velours sur les bords.
 // Tailles calées sur la grille : 1 case = 1 unité ; le perso fait ~1,3 de haut, un arbre ~3,6, un rocher ~0,6.
@@ -2288,7 +2291,7 @@ function blenderTree(kind, se, seed, fruit) {
     const fg = new THREE.Group();
     fg.name = 'fruits';
     for (const a of anchors.slice(0, 3)) {
-      const f = fr === 'citron' ? sph(M(0xffd333), 0, 0, 0, 0.102, 0.136, 0.092) : model('F_' + fr),
+      const f = fr === 'citron' ? lemonOnTree() : model('F_' + fr),
         p = a.getWorldPosition(new THREE.Vector3()),
         h = new THREE.Vector3(p.x, 0, p.z),
         r0 = h.length();

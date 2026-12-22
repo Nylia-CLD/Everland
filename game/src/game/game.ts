@@ -180,6 +180,8 @@ export class Game {
       (this.renderer.toneMappingExposure = 1.05),
       (this.camera = new THREE.PerspectiveCamera(38, 1, 0.3, 400)),
       (this.scene.fog = new THREE.Fog(12576501, 45, 120)));
+    // la carte graphique peut lâcher l'image (écran noir ou figé) : on sauvegarde, on prévient, et three.js redessine tout quand elle revient
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { this.persist(); this.ui?.toast('L\'image s\'est coupée un instant, elle revient…'); } catch { /* */ } });
   }
 
   // ---------- démarrage ----------
@@ -404,6 +406,8 @@ export class Game {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
     if (save.island !== this.seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: this.seed }); }
     save.tools = TOOLS.map((t) => t.id); save.accs ??= [];
+    // sauvegarde ancienne ou incomplète : on complète ce qui manque (sinon parler à un habitant faisait planter la conversation)
+    save.friends ??= {}; save.daily ??= {}; save.inv ??= []; save.upgrades ??= []; save.caught ??= []; save.outfits ??= ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.tool ??= 'none'; save.name ||= 'Moi'; save.money ??= 1000; save.bag ??= 20;
     // 21/12 : le papillon Citron avait le même id que le fruit citron (une prise devenait un citron dans le sac). Ancien id dans l'encyclopédie → nouvel id.
     if (save.caught?.includes('citron')) save.caught = [...new Set(save.caught.map((c: string) => (c === 'citron' ? 'papillon_citron' : c)))];
     this.save = save; if (save.day !== today()) { save.day = today(); save.daily = {}; }
@@ -515,6 +519,12 @@ export class Game {
         if (k === ' ' || k === 'e' || k === 'enter') {
           if ((e.preventDefault(), e.repeat && !this.ui.dialogOpen)) return;
           this.ui.dialogOpen ? this.ui.advance() : this.action();
+        }
+        // pendant un dialogue, les raccourcis (téléphone, sac, roue, gestes, outils…) sont ignorés : ils s'ouvraient derrière la bulle et le jeu restait bloqué ensuite
+        if (this.ui.dialogOpen) {
+          if (k === 'tab') e.preventDefault();
+          if (k === 'escape' && !e.repeat) this.ui.escapeDialog();
+          return;
         }
         if (
           (k === 'tab' && (e.preventDefault(), this.ui.toggleWheel()),
@@ -715,6 +725,7 @@ export class Game {
   /** action impossible : le personnage fait « non » de la tête + message */
   refuse(msg: string) { this.player.act('no'); this.sfx.play('nope'); this.ui.toast(msg); }
   action() {
+    if (this.ui.dialogOpen) return;   // un appui gardé en mémoire ne doit pas relancer une action (ou un 2e dialogue) pendant qu'on parle
     // appui pendant un geste (coup de hache, pelle…) : gardé en mémoire et joué dès que le geste finit,
     // au lieu d'être ignoré sans rien dire (signalé par les bots : « la hache ne donne rien »)
     if (this.busy || this.moveAnim) {
@@ -1337,7 +1348,7 @@ export class Game {
       fid = money ? 'sac_poufs' : fid0;
     // les fruits qui pendent dans l'arbre tombent eux-mêmes, depuis leur vraie place (21/12)
     const FG = tree.mesh.getObjectByName('fruits'), FL: { m: THREE.Object3D; p: THREE.Vector3 }[] = [];
-    if (FG) { tree.mesh.updateMatrixWorld(true); for (const q of [...FG.children]) FL.push({ m: q, p: q.getWorldPosition(new THREE.Vector3()) }); FG.name = 'fruits_tombent'; }
+    if (FG) { tree.mesh.updateMatrixWorld(true); for (const q of [...FG.children]) { const sz = new THREE.Box3().setFromObject(q).getSize(new THREE.Vector3()); FL.push({ m: q, p: q.getWorldPosition(new THREE.Vector3()), s: Math.max(sz.x, sz.y, sz.z) } as any); } FG.name = 'fruits_tombent'; }
     const n = money ? 3 : Math.max(3, Math.min(8, FL.length));
     this.doEdit(key, money ? 'fini' : today());
     for (let k = 0; k < n; k++) {
@@ -1349,7 +1360,8 @@ export class Game {
         if (real) F.m.removeFromParent();
         this.island.drop(fid, from, to);
         const D: any = this.island.drops[this.island.drops.length - 1];
-        if (D) { D.fall = 1; if (real) D.mesh.scale.copy(F.m.getWorldScale(new THREE.Vector3())); }
+        if (D) { D.fall = 1; if (real && (F as any).s > 1e-3) { // 22/12 : même taille visible que dans l'arbre (avant : on copiait l'échelle brute, le citron devenait minuscule)
+          D.mesh.updateMatrixWorld(true); const sz = new THREE.Box3().setFromObject(D.mesh).getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); if (m > 1e-4) D.mesh.scale.multiplyScalar((F as any).s / m); } }
       }, 180 + k * 170 + Math.random() * 90);
     }
     if (FG) setTimeout(() => { for (const q of FL.slice(n)) q.m.removeFromParent(); FG.children.length || FG.removeFromParent(); }, 180 + n * 170 + 200);
