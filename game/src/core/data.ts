@@ -135,7 +135,7 @@ for (const sp of FLOWER_SPECIES) for (const c of sp.colors) ITEMS.push(I('fl_' +
 export const flowerSpecies = (item?: string) => item?.startsWith('fl_') ? item.split('_')[1] : item === 'rose_bleue' ? 'rose' : item === 'tulipe_noire' ? 'tulipe' : item === 'lys_dore' ? 'lys' : undefined;
 
 export type Shape = 'fish' | 'long' | 'flat' | 'round' | 'octo' | 'crab' | 'eel' | 'horse' | 'jelly';
-export interface Critter { cond?: 'secoue' | 'rocher' | 'souche'; id: string; name: string; price: number; where: string; seasons: Season[]; night?: boolean; size?: number; icon: string; look: { shape?: Shape | string; c: number; c2?: number; c3?: number }; only?: string; rare?: number }
+export interface Critter { cond?: 'secoue' | 'rocher' | 'souche'; id: string; name: string; price: number; where: string; seasons: Season[]; night?: boolean; size?: number; icon: string; look: { shape?: Shape | string; c: number; c2?: number; c3?: number }; only?: string; rare?: number; hours?: [number, number] }
 const ALL: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
 export const FISH: Critter[] = [
   { id: 'sardine', name: 'Sardine', price: 120, where: 'mer', seasons: ALL, size: 1, icon: '🐟', look: { shape: 'fish', c: 0x8ab4d8, c2: 0xe8f0f8 } },
@@ -246,6 +246,19 @@ export const BUGS: Critter[] = [
   { rare: 0.3, id: 'luciolebleue', name: 'Luciole bleue', price: 1800, where: 'air', seasons: ALL, icon: '✨', look: { shape: 'firefly', c: 0x2a3a4a, c2: 0x8af0ff }, only: 'champignons' },
   { id: 'papillonneige', name: 'Papillon des neiges', price: 1600, where: 'air', seasons: ALL, icon: '🦋', look: { shape: 'butterfly', c: 0xeaf6ff, c2: 0x8ab4e0 }, only: 'givree' },
 ];
+// 9.4 (22/12) : heures de sortie (heure du jeu, de h0 à h1, peut passer minuit) — des raretés selon le moment de la journée
+const HOURS40: Record<string, [number, number]> = {
+  thon: [4, 10], espadon: [16, 22], coelacanthe: [19, 5], anguille: [18, 6], poissonchat: [17, 6], esturgeon: [5, 11], koi: [9, 18], meduse: [12, 23],
+  papillonmer: [8, 17], clown: [8, 17], neon: [9, 18], axolotl: [19, 7], dorade: [6, 14], brochet: [15, 22], omble: [5, 12],
+  pieride: [6, 19], papillon_citron: [6, 19], paon: [6, 19], machaon: [7, 18], monarque: [7, 18], vulcain: [6, 19], azure: [7, 18], aurore: [7, 17], flambe: [8, 17], apollon: [9, 16], morpho: [8, 16], ornithoptere: [8, 16],
+  abeille: [7, 18], bourdon: [6, 19], xylocope: [8, 17], cigale: [9, 18], libellule: [8, 18], anax: [8, 18], demoiselle: [7, 19], aeschne: [9, 17], sphinxcolibri: [7, 12], cicindele: [10, 16], cetoine: [9, 17],
+  scarabeedore: [16, 22], luciolebleue: [20, 4], papillonneige: [10, 15],
+};
+for (const c of [...FISH, ...BUGS]) if (HOURS40[c.id]) c.hours = HOURS40[c.id];
+/** la bestiole sort-elle à cette heure du jeu ? */
+export function hourOk(c: Critter, h: number) { if (!c.hours) return true; const [a, b] = c.hours; return a <= b ? h >= a && h < b : h >= a || h < b; }
+/** « 6 h – 19 h » pour l'encyclopédie */
+export function hoursLabel(c: Critter) { return c.hours ? `${c.hours[0]} h – ${c.hours[1]} h` : ''; }
 export const ALL_CRITTERS = [...FISH, ...BUGS];
 export const rarity = (c: { rare?: number }) => (c.rare ?? 1) <= 0.08 ? 'Collector' : (c.rare ?? 1) <= 0.2 ? 'Très rare' : (c.rare ?? 1) <= 0.4 ? 'Rare' : (c.rare ?? 1) < 1 ? 'Peu commun' : 'Commun';
 export const MUSEUM_IDS = [...FISH, ...BUGS].map((c) => c.id).concat(ITEMS.filter((i) => i.kind === 'fossil').map((i) => i.id));

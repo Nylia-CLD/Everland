@@ -7,7 +7,7 @@ import { Toy, Mood } from '../actors/toy';
 import { TOOL_SKINS } from '../actors/toy';
 import { OBJECTS } from '../world/deco';
 import { WALLPAPERS, FLOORINGS, floorTex } from '../world/interior';
-import { ACCS, ITEMS, TOOLS, itemDef, FISH, BUGS, seasonOf, SEASON_LABEL, UPGRADES, VILLAGERS, PLAYABLE, SPECIES_BY_ID, THEMES, Theme, OUTFITS, PATTERNS, MUSEUM_IDS, rarity } from '../core/data';
+import { ACCS, ITEMS, TOOLS, itemDef, FISH, BUGS, seasonOf, SEASON_LABEL, UPGRADES, VILLAGERS, PLAYABLE, SPECIES_BY_ID, THEMES, Theme, OUTFITS, PATTERNS, MUSEUM_IDS, rarity, hourOk, hoursLabel } from '../core/data';
 import { W, H, cell, level, idx, toCell, islandSig } from '../world/map';
 import { PATHS } from '../world/props';
 import { icon, TOOL_ICON } from './icons';
@@ -89,13 +89,19 @@ export class UI {
       if (txt && txt !== this.goalTxt) { const first = !this.goalTxt; this.goalTxt = txt; this.goalEl.querySelector('b')!.textContent = txt; if (!first) { this.goalT = 7; this.goalEl.classList.remove('new'); void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.g.sfx.play('blip'); } }
       this.goalT = Math.max(0, this.goalT - dt);
       this.goalEl.classList.toggle('show', !!txt && (showClock || this.goalT > 0) && !(g.settings as any)?.hideGoal); }
+    // 9.5 : petit rappel du repas en cours (effet et minutes restantes)
+    { const g: any = this.g, b = g.save?.buff40, left = b ? Math.ceil((b.until - Date.now()) / 60000) : 0, k = left > 0 ? g.buff40?.() : '';
+      if (!this.buffEl) { this.buffEl = h('div', 'buff40'); this.root.append(this.buffEl); }
+      const t = k ? `${({ vitesse: 'Course rapide', peche: 'Pêche facile', chance: 'Chance' } as any)[k]} · ${left} min` : '';
+      if (t !== this.buffEl.textContent) this.buffEl.textContent = t;
+      this.buffEl.classList.toggle('show', !!t && !this.blocking()); this.buffEl.classList.toggle('low', this.goalEl!.classList.contains('show')); }
     const s = this.g.save; if (!s) return;
     if (this.lastMoney >= 0 && s.money !== this.lastMoney) { this.moneyT = 3.2; const b = this.hud.querySelector('.moneybadge'); b?.classList.remove('bump'); void (b as HTMLElement)?.offsetWidth; b?.classList.add('bump'); }
     this.lastMoney = s.money; this.moneyT = Math.max(0, this.moneyT - dt);
     const need = this.moneyT > 0 || ['sell', 'shop', 'upgrades', 'seeds', 'accs'].includes(this.panelKind) || this.moneyHold || (this.g as any).interiorBld?.kind === 'boutique' || !!(this.g.settings as any).moneyAlways || (this.dialogOpen && /Poufs|Acheter|Vendre|Payer|prix/i.test(this.fullText + (this.dialog.querySelector('.choices')?.textContent ?? '')));
     this.hud.classList.toggle('show-money', need);
   }
-  moneyHold = false; goalEl: HTMLElement | null = null; goalTxt = ''; goalT = 0;
+  moneyHold = false; goalEl: HTMLElement | null = null; buffEl: HTMLElement | null = null; goalTxt = ''; goalT = 0;
   private hudHtml = '';
   toggleMenu(on?: boolean) { this.root.classList.toggle('menu-open', on ?? !this.root.classList.contains('menu-open')); }
   refresh() {
@@ -543,7 +549,7 @@ export class UI {
     if (app === 'projets') { this.pageCount = 1; const can = g.has('chemins'); frame('Construire', can ? `<p class="small bt-h">Choisis un motif, puis appuie sur Espace devant toi.</p><div class="bt-grid">${Object.entries(PATHS).filter(([k]) => k === 'terre' || g.has(k)).map(([k, p]) => `<button class="bt-cell" data-path="${k}">${pathIcon(p.color, p.color2, p.pat ?? 0, 72)}<span>${p.name}</span></button>`).join('')}${g.has('clotures') ? `<button class="bt-cell" data-fence="1">${upIcon('clotures', 72)}<span>Clôture</span></button>` : ''}</div>` : '<div class="note">Débloque le <b>permis de chemins</b> à la mairie pour tracer des chemins !</div>'); this.panel.querySelectorAll<HTMLElement>('[data-path]').forEach((b) => (b.onclick = () => g.startPlacing('path', b.dataset.path!))); this.panel.querySelector<HTMLElement>('[data-fence]')?.addEventListener('click', () => g.startPlacing('fence', 'bois')); return; }
     if (app === 'encyclo' || app === 'musee') {
       const tab = (this as any).encTab ?? 'fish';
-      const arr = app === 'musee' ? MUSEUM_IDS.map((id) => ({ id, name: itemDef(id).name, got: !!g.shared.museum[id], sub: g.shared.museum[id] ? 'don de ' + g.shared.museum[id] : '' })) : (tab === 'fish' ? FISH : BUGS).map((c) => ({ id: c.id, name: c.name, got: s.caught.includes(c.id), sub: c.seasons.map((x) => SEASON_LABEL[x].slice(0, 3)).join(' ') + (c.night ? ' · nuit' : '') + ' · ' + rarity(c), now: c.seasons.includes(se) }));
+      const arr = app === 'musee' ? MUSEUM_IDS.map((id) => ({ id, name: itemDef(id).name, got: !!g.shared.museum[id], sub: g.shared.museum[id] ? 'don de ' + g.shared.museum[id] : '' })) : (tab === 'fish' ? FISH : BUGS).map((c) => ({ id: c.id, name: c.name, got: s.caught.includes(c.id), sub: c.seasons.map((x) => SEASON_LABEL[x].slice(0, 3)).join(' ') + (c.night ? ' · nuit' : '') + (c.hours ? ' · ' + hoursLabel(c) : '') + ' · ' + rarity(c), now: c.seasons.includes(se) && hourOk(c, gameTime().h) }));
       const p = paged(arr.map((c: any) => ({ cls: (c.got ? 'got' : '') + (c.now ? ' now' : ''), html: `${c.got ? thumb(c.id) : `<div class="sil">${thumb(c.id)}</div>`}<div class="ctitle">${c.got ? esc(c.name) : '???'}</div><small>${esc(c.sub)}</small>` })), 3, 3);
       frame(app === 'musee' ? `Musée · ${Object.keys(g.shared.museum).length}/${MUSEUM_IDS.length}` : 'Encyclopédie', (app === 'encyclo' ? `<nav class="tabs small"><button data-et="fish" class="${tab === 'fish' ? 'on' : ''}">Poissons</button><button data-et="bug" class="${tab === 'bug' ? 'on' : ''}">Insectes</button></nav>` : '') + p.html); p.bind();
       this.panel.querySelectorAll<HTMLElement>('[data-et]').forEach((b) => (b.onclick = () => { (this as any).encTab = b.dataset.et; this.page = 0; this.openPhoneApp(app, 'x'); })); return;
