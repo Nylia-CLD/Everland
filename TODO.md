@@ -578,6 +578,11 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] 10 objets de style refaits (rétro, bois et fer, zen, nautique)
 - [x] 14 nouveaux objets (zen, féerie, rétro, nautique, espace, château)
 
+## 22/12 — Étape 8.7 : saisons et fêtes
+- [x] 4 objets refaits (cadeaux, ourson, livres, champignon)
+- [x] 22 nouveaux objets (saisons, Noël, Halloween, peluches, instruments, tableaux, café, mariage)
+- [ ] Prochain : 8.1 et 8.2 de la feuille de route (répartition du coordinateur)
+
 ## 22/12 (soir) — étape 10 à deux (fil « Rendre le jeu jouable à deux »)
 - [x] Objets tombés (fruits, branches, minerais, cadeaux de ballon) visibles des deux côtés ; un seul joueur peut ramasser chacun
 - [x] Horloge commune : l'invitée suit l'heure de l'hôte (heure du jeu, météo, saisons, habitants, fêtes, marchands identiques même si un PC n'est pas à l'heure)

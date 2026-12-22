@@ -962,6 +962,11 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - « Chrome » volontairement non métallique : sans reflet d'environnement, un vrai métal paraît noir.
 - Vérifié en jeu (posés dans la maison, assise sur la chaise lune et le trône). Planches : planches/Styles-refaits-avant-apres.jpg, Styles-nouveaux-objets.jpg, Styles-en-jeu.jpg.
 
+## 22/12 — Étape 8.7 : saisons, fêtes, peluches, instruments, tableaux (meubles3d.ts)
+- Refaits (ids gardés) : cadeaux de fête (pile de 4 paquets, rubans croisés et nœuds), ourson cannelle (peluche en tricot côtelé, couture, museau, nœud), livres reliés (pile de 5 avec tranches de pages, plume dessus), champignon d'automne (chapeau bombé à pois, pied, mousse et socle de terre).
+- Nouveaux (22) : branche de cerisier en vase, couronnes d'automne et de Noël sur pied, sapin de Noël décoré, boule à neige, couronne de l'Avent, citrouille souriante, épouvantail, peluches lapin/chat/chien/éléphant, guitare, violon, piano droit, accordéon, 4 tableaux sur chevalet (aube, champ fleuri, vague, bouquet), plateau à café, gâteau de mariage.
+- Vérifié en jeu : tous posés dans la maison, 0 erreur. Planches : planches/Fetes-refaits-avant-apres.jpg, Fetes-nouveaux-objets.jpg, Fetes-en-jeu.jpg. Non testé : vrai PC (rendu logiciel ici).
+
 ## 22/12 — statues du musée jugées pièce par pièce (7.4)
 - interior.ts (liste stat) : louve, nefertiti, dogu ne tournent plus le dos aux visiteurs (ry PI → face à la salle et à la caméra).
 - blender/statues2.py : nefertiti() et guerrier() refaits ; game/public/statues.glb régénéré (bpy 5.3 via pip, mêmes autres statues, compression gltf-transform meshopt comme pack.sh).
