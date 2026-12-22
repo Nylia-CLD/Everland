@@ -639,3 +639,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Prise en main : userData.spin = 45° (setTool tourne le modèle autour du manche). userData.tip = bout du tranchant. toolRest inchangé (1.3), donc les gestes actuels du fil des animations restent dans la même direction.
 - Avant/après en jeu de profil, de face et de dos : planches/Hache-avant-apres.jpg.
 - Non testé en jouant : couper un arbre avec la nouvelle hache (le geste vient du fil des animations).
+
+## 22/12 — le lance-pierre refait (modèle)
+- game/src/actors/toy.ts, toolMeshBase('slingshot') : fourche en Y en bois verni, poignée en cuir vert sauge avec coutures crème, bagues et embouts dorés, petite fleur crème au creux de la fourche, liane, élastique corail, pochette en cuir crème tirée vers -z. Échelle 1,3 gardée (petit outil, exagéré pour se lire).
+- userData.tip = la pochette (0 ; 0,185 ; -0,074) dans le repère du modèle.

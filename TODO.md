@@ -437,3 +437,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Planche ChatGPT de la hache (fil « Créer les planches d'objets avec ChatGPT », quand le navigateur sera disponible) : adapter le modèle si besoin
 - [ ] Animations de la hache par matière (arbre, souche, caillou, mur, sol) : fil « Animer les outils et les récoltes »
 - [ ] Vu de face (personnage tourné vers la caméra), la hache reste peu visible : à revoir avec le geste de repos
+
+## 22/12 — outils un par un : 6. le lance-pierre
+- [x] Modèle 3D refait dans la famille de la pelle (fourche en bois verni, poignée en cuir vert sauge, embouts dorés, fleur crème, liane, élastique corail, pochette crème) (planches/Lance-pierre-avant-apres.jpg)
+- [x] Prise en main vérifiée en jeu (inchangée : petit outil tenu dans la main, échelle 1,3)
+- [ ] Animations du lance-pierre (viser, tirer un ballon, rater) : fil « Animer les outils et les récoltes »
