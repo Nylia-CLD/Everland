@@ -832,6 +832,11 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - 22/12 14 h 45 : fusion de main (PR 65 Courrier/Habitants). Menus de l'anniversaire (Habitants) en pastilles arrondies avec flèche dessinée ; Courrier vide : grande enveloppe dessinée qui flotte doucement.
 - 22/12 15 h : chaque fenêtre s'ouvre avec un petit rebond et un son (une seule fois, pas à chaque rafraîchissement). Textes (5.12, premier passage) : messages en double unifiés et adoucis (« Il te manque quelques Poufs. », « Ton sac est plein. », « Les clôtures se posent sur l'herbe. », « Les plans ne se vendent pas : garde-le pour construire. »…), emojis retirés à la source dans ces messages.
 
+## 22/12 19 h — 5.11 icônes des objets plus « dessin »
+- thumbs.ts : les icônes (rendues depuis les modèles 3D actuels, outils refaits compris) passent en aplats façon dessin : ombrage en 3 tons francs, puis celShade() (léger adoucissement qui efface le grain « photo » des textures, luminosité ramenée à 4 paliers en gardant la teinte, bords nets repris de la silhouette d'origine), contour plus épais et plus uni. Planche avant/après : /mnt/project-files/interface/icones/icones-avant-apres.png.
+
+## 22/12 19 h 30 — 5.12 textes, deuxième passage
+- Messages plus courts et plus doux, sans emoji ni « Incroyable / Félicitations / Attention » : arrivée d'un habitant, commande livrée, câlins des animaux, maison fermée ou réservée (« demande-lui l'accès »), maison commune, versions différentes du jeu à deux, petits soucis techniques.
 ## 22/12 — taille des fruits : 30 à 35 cm partout
 - Relevé par les bots : 51 à 71 cm dans l'arbre et jusqu'à 89 cm au sol, aussi gros que la tête du personnage.
 - game/src/world/props.ts : ITEM_SIZE des fruits d'arbre (citron, pomme, orange, poire, pêche, cerise, coco, banane) ramené à 0,24-0,26 (× 1,3 au sol = 31-34 cm). Nouvelle constante FRUIT_SIZE = 0,31 m.

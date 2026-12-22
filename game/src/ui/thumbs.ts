@@ -30,11 +30,12 @@ let RAMP: THREE.DataTexture | null = null;
 function ramp() {
   if (RAMP) return RAMP;
   // 4 tons : ombre, demi-teinte, lumière, reflet (les écarts restent doux pour ne pas faire « plastique »)
-  const v = [118, 172, 222, 255]; const d = new Uint8Array(v.length * 4);
+  const v = [150, 214, 255]; /* 3 tons francs : ombre, couleur, lumière (style dessin, 22/12) */ const d = new Uint8Array(v.length * 4);
   v.forEach((x, i) => d.set([x, x, x, 255], i * 4));
   RAMP = new THREE.DataTexture(d, v.length, 1, THREE.RGBAFormat); RAMP.minFilter = RAMP.magFilter = THREE.NearestFilter; RAMP.needsUpdate = true; return RAMP;
 }
 const TOON = new WeakMap<THREE.Material, THREE.Material>();
+
 /** passe les matériaux en « dessin » le temps du rendu, puis remet les vrais (les modèles peuvent être partagés avec le monde) */
 function toonify(root: THREE.Object3D) {
   const back: [any, any][] = [];
@@ -43,8 +44,7 @@ function toonify(root: THREE.Object3D) {
     const conv = (m: any) => {
       if (!m || m.isMeshToonMaterial) return m; let t = TOON.get(m);
       if (!t) {
-        const c = (m.color ? m.color.clone() : new THREE.Color(0xffffff));
-        t = new THREE.MeshToonMaterial({ color: c, map: m.map ?? null, gradientMap: ramp(), vertexColors: !!m.vertexColors, transparent: !!m.transparent, opacity: m.opacity ?? 1, alphaTest: m.alphaTest ?? 0, side: m.side ?? THREE.FrontSide, emissive: m.emissive ? m.emissive.clone() : new THREE.Color(0), emissiveMap: m.emissiveMap ?? null });
+        const c = (m.color ? m.color.clone() : new THREE.Color(0xffffff)); t = new THREE.MeshToonMaterial({ color: c, map: m.map ?? null, gradientMap: ramp(), vertexColors: !!m.vertexColors, transparent: !!m.transparent, opacity: m.opacity ?? 1, alphaTest: m.alphaTest ?? 0, side: m.side ?? THREE.FrontSide, emissive: m.emissive ? m.emissive.clone() : new THREE.Color(0), emissiveMap: m.emissiveMap ?? null });
         TOON.set(m, t);
       }
       return t;
@@ -53,14 +53,29 @@ function toonify(root: THREE.Object3D) {
   });
   return () => { for (const [o, m] of back) o.material = m; };
 }
+/** aplats « dessin » (22/12) : légère douceur, puis la luminosité ramenée à 4 paliers (la teinte et la saturation restent), sans grain */
+function celShade(src: HTMLCanvasElement): HTMLCanvasElement {
+  const cv = document.createElement('canvas'); cv.width = cv.height = SIZE; const c = cv.getContext('2d', { willReadFrequently: true })!;
+  c.filter = 'blur(1.3px) saturate(1.12)'; c.drawImage(src, 0, 0); c.filter = 'none';
+  const im = c.getImageData(0, 0, SIZE, SIZE), d = im.data, B = [0.42, 0.64, 0.84, 1];
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) continue; const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b); if (!mx) continue;
+    const v = mx / 255; let q = B[B.length - 1]; for (const t of B) if (v <= t + 0.06) { q = t; break; }
+    const k = (q * 255) / mx; d[i] = Math.min(255, r * k); d[i + 1] = Math.min(255, g * k); d[i + 2] = Math.min(255, b * k);
+  }
+  c.putImageData(im, 0, 0);
+  c.globalCompositeOperation = 'destination-in'; c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-over'; // bords nets : la silhouette d'origine
+  return cv;
+}
 /** contour : la forme redessinée en plus foncé tout autour (couleur de l'objet, pas du noir), puis l'objet par-dessus */
 function inkOutline(src: HTMLCanvasElement) {
+  src = celShade(src);
   const cv = document.createElement('canvas'); cv.width = cv.height = SIZE; const c = cv.getContext('2d')!;
   const sh = document.createElement('canvas'); sh.width = sh.height = SIZE; const s = sh.getContext('2d')!;
   s.filter = 'brightness(0.42) saturate(1.5)'; s.drawImage(src, 0, 0); s.filter = 'none';
   // aplatit la couleur du contour (pas de détails dedans)
-  s.globalCompositeOperation = 'source-atop'; s.fillStyle = 'rgba(60,38,22,0.35)'; s.fillRect(0, 0, SIZE, SIZE); s.globalCompositeOperation = 'source-over';
-  const r = 2.6; for (let a = 0; a < 16; a++) c.drawImage(sh, Math.cos((a / 16) * Math.PI * 2) * r, Math.sin((a / 16) * Math.PI * 2) * r);
+  s.globalCompositeOperation = 'source-atop'; s.fillStyle = 'rgba(60,38,22,0.55)'; s.fillRect(0, 0, SIZE, SIZE); s.globalCompositeOperation = 'source-over';
+  const r = 3.4; for (let a = 0; a < 20; a++) c.drawImage(sh, Math.cos((a / 20) * Math.PI * 2) * r, Math.sin((a / 20) * Math.PI * 2) * r);
   c.drawImage(src, 0, 0);
   // petit reflet peint en haut à gauche (seulement sur l'objet)
   c.globalCompositeOperation = 'source-atop';

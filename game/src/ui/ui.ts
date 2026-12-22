@@ -592,7 +592,7 @@ export class UI {
         this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); return;
       }
       const list = OBJECTS.filter((o) => tab === 'in' ? /^f_/.test(o.id) || !o.outdoor : tab === 'out' ? o.outdoor && !/^f_/.test(o.id) : true).filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i);
-      const p = paged(list.map((o) => ({ html: `${thumb(o.id)}<div class="ctitle">${esc(o.name)}</div><small>${icon('coin', 14)} ${money(o.price)}</small>`, on: () => { if (g.save.money < o.price) return this.toast('Il te manque quelques Poufs pour commander.'); if (!g.give(o.id)) return this.toast('Ton sac est plein.'); g.save.money -= o.price; this.refresh(); g.persist(); this.toast(`${o.name} commandé : livré dans ton sac !`); } }) as any), 3, 3);
+      const p = paged(list.map((o) => ({ html: `${thumb(o.id)}<div class="ctitle">${esc(o.name)}</div><small>${icon('coin', 14)} ${money(o.price)}</small>`, on: () => { if (g.save.money < o.price) return this.toast('Il te manque quelques Poufs pour commander.'); if (!g.give(o.id)) return this.toast('Ton sac est plein.'); g.save.money -= o.price; this.refresh(); g.persist(); this.toast(`${o.name} commandé : il t'attend dans ton sac.`); } }) as any), 3, 3);
       frame(`Catalogue · ${list.length} objets`, nav + `<p class="small">Touche un objet pour le commander.</p>` + p.html); p.bind();
       this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); fillThumbs(this.panel); return;
     }
