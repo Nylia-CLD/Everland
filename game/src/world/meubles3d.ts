@@ -273,6 +273,100 @@ function drawers(W: number, H: number, D: number, n: number, deco: 'none' | 'big
   return K.build();
 }
 
+
+// =====================================================================
+// CUISINE — émail vert sauge et crème, plan en bois massif, touches dorées
+// =====================================================================
+export function enamel(color: number) { const k = 'e' + color; let m = MC.get(k); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.2 }); softLook(m as any, 0.14); MC.set(k, m); } return m; }
+const KH = 0.52, KW = 0.97, KD = 0.6;   // largeur ≈ 1 case : les meubles se touchent quand on les aligne   // hauteur, largeur, profondeur des meubles bas
+const iron = () => { let m = MC.get('fe'); if (!m) { m = new THREE.MeshStandardMaterial({ color: 0x3a3634, roughness: 0.5, metalness: 0.4 }); MC.set('fe', m); } return m; };
+const glassDark = () => { let m = MC.get('gd'); if (!m) { m = new THREE.MeshPhysicalMaterial({ color: 0x2c3a3a, roughness: 0.08, clearcoat: 1 }); MC.set('gd', m); } return m; };
+/** meuble bas : caisson sauge, plinthe, plan en bois massif à lattes */
+function baseCab(K: Kit, doors: number, drawer = true, top = true) {
+  const Sg = enamel(0x86a874), SgD = enamel(0x6f8f5e), W1 = wood(0xc48c56), W2 = wood(0xb07a48), Au = gold();
+  K.box(SgD, KW - 0.04, 0.06, KD - 0.06, 0, 0.03, -0.01, 0.01);                                                // plinthe
+  K.box(Sg, KW, KH - 0.1, KD - 0.04, 0, 0.06 + (KH - 0.1) / 2, -0.02, 0.02);
+  const fy0 = 0.08, fy1 = KH - 0.06 - (drawer ? 0.1 : 0);
+  for (let k = 0; k < doors; k++) { const dw = KW / doors - 0.04, x = -KW / 2 + (k + 0.5) * KW / doors;
+    K.box(Sg, dw, fy1 - fy0, 0.025, x, (fy0 + fy1) / 2, KD / 2 - 0.03, 0.012); K.box(SgD, dw - 0.07, fy1 - fy0 - 0.07, 0.012, x, (fy0 + fy1) / 2, KD / 2 - 0.012, 0.006);
+    const hx = x + (doors === 1 ? dw / 2 - 0.06 : (k ? -1 : 1) * (dw / 2 - 0.05)); K.ball(Au, 0.018, hx, fy1 - 0.08, KD / 2 - 0.002, 1, 1, 0.7); }
+  if (drawer) { K.box(Sg, KW - 0.04, 0.08, 0.025, 0, KH - 0.11, KD / 2 - 0.03, 0.01); K.cyl(Au, 0.009, 0.16, 0, KH - 0.11, KD / 2 - 0.0, 0.009, 0, 0, Math.PI / 2); }
+  if (top) for (let k = 0; k < 4; k++) K.box(k % 2 ? W2 : W1, KW + 0.03, 0.045, (KD + 0.02) / 4 - 0.003, 0, KH - 0.0225, -KD / 2 + (k + 0.5) * (KD + 0.02) / 4 - 0.01, 0.008);
+}
+function counter() {
+  const K = new Kit(); baseCab(K, 2);
+  const W1 = wood(0xd9a46c), Cr = enamel(0xf2e4c8), Co = enamel(0xf07f72), Au = gold();
+  K.box(W1, 0.34, 0.025, 0.22, -0.14, KH + 0.0125, 0.04, 0.01, 0, 0.12); K.cyl(W1, 0.025, 0.02, 0.05, KH + 0.012, 0.1, 0.025, Math.PI / 2, 0.12);   // planche à découper
+  K.add(new THREE.SphereGeometry(0.08, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), wood(0xc8955a, 0.6), -0.14, KH + 0.025, 0.04, 0, 0, 0, 1.4, 0.7, 0.9);  // pain
+  K.turned(Cr, [[0, 0], [0.055, 0], [0.06, 0.12], [0.065, 0.13], [0, 0.13]], 0.26, KH, -0.14);                                                       // pot à ustensiles
+  for (let k = 0; k < 3; k++) K.cyl(wood(0xa8703e), 0.008, 0.18, 0.26 + (k - 1) * 0.02, KH + 0.18, -0.14 + (k % 2) * 0.015, 0.008, 0, 0, (k - 1) * 0.18);
+  K.ball(Co, 0.03, 0.3, KH + 0.03, 0.12); K.ball(Co, 0.026, 0.24, KH + 0.026, 0.15);                                                              // 2 tomates
+  return K.build();
+}
+function sink() {
+  const K = new Kit(); baseCab(K, 2, false, false);
+  const W1 = wood(0xc48c56), W2 = wood(0xb07a48), Cr = enamel(0xf6efe0), Au = gold();
+  // plan en bois avec évier-timbre en céramique crème qui déborde devant
+  for (const sx of [-1, 1]) K.box(W1, 0.17, 0.045, KD + 0.02, sx * (KW / 2 - 0.07), KH - 0.0225, -0.01, 0.008);
+  K.box(W2, KW - 0.28, 0.045, 0.1, 0, KH - 0.0225, -KD / 2 + 0.05, 0.008);
+  K.box(Cr, KW - 0.3, 0.2, KD - 0.12, 0, KH - 0.08, 0.04, 0.035);
+  K.box(enamel(0xd8d0c0), KW - 0.38, 0.03, KD - 0.2, 0, KH + 0.005, 0.04, 0.02);                              // fond de cuve (ombre)
+  // robinet col de cygne doré
+  K.cyl(Au, 0.022, 0.03, 0, KH + 0.015, -KD / 2 + 0.06, 0.026);
+  K.tube(Au, [[0, KH + 0.02, -KD / 2 + 0.06], [0, KH + 0.2, -KD / 2 + 0.06], [0, KH + 0.25, -KD / 2 + 0.13], [0, KH + 0.18, -KD / 2 + 0.2]], 0.013, 0, 0, 0, 30);
+  for (const sx of [-1, 1]) { K.cyl(Au, 0.012, 0.05, sx * 0.09, KH + 0.03, -KD / 2 + 0.06, 0.012); K.ball(enamel(sx < 0 ? 0xf07f72 : 0x6aa3d2), 0.016, sx * 0.09, KH + 0.06, -KD / 2 + 0.06); }
+  // rideau sous l'évier (tissu à carreaux crème) à la place des portes
+  const ch = quilt(0xe9a49a);
+  K.box(ch, KW - 0.06, KH - 0.17, 0.02, 0, 0.065 + (KH - 0.17) / 2, KD / 2 - 0.01, 0.008);
+  K.cyl(Au, 0.008, KW - 0.04, 0, KH - 0.1, KD / 2 - 0.0, 0.008, 0, 0, Math.PI / 2);
+  return K.build();
+}
+function stove() {
+  const K = new Kit(), Cr = enamel(0xf2e4c8), Sg = enamel(0x86a874), SgD = enamel(0x6f8f5e), Fe = iron(), Au = gold(), G = glassDark();
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.turned(Fe, bunProf(0.05, 0.03), sx * (KW / 2 - 0.06), 0, sz * (KD / 2 - 0.07));
+  K.box(Cr, KW, KH - 0.05, KD - 0.04, 0, 0.05 + (KH - 0.05) / 2, -0.02, 0.04);
+  K.box(Sg, KW - 0.04, 0.035, KD - 0.06, 0, KH + 0.0, -0.02, 0.012);                                            // dessus émaillé sauge
+  K.box(Sg, KW, 0.2, 0.05, 0, KH + 0.1, -KD / 2 + 0.015, 0.02);                                                // dosseret
+  K.ball(Au, 0.022, 0, KH + 0.12, -KD / 2 + 0.045, 1, 1, 0.5);
+  for (const [x, z] of [[-0.19, -0.1], [0.19, -0.1], [-0.19, 0.13], [0.19, 0.13]]) {                         // 4 feux en fonte
+    K.cyl(Fe, 0.085, 0.012, x, KH + 0.024, z - 0.02, 0.085, 0, 0, 0, 20); K.ring(Fe, 0.06, 0.008, x, KH + 0.034, z - 0.02); K.cyl(Fe, 0.03, 0.016, x, KH + 0.032, z - 0.02, 0.03);
+    for (let k = 0; k < 4; k++) K.box(Fe, 0.17, 0.008, 0.012, x, KH + 0.04, z - 0.02, 0.003, 0, k * Math.PI / 4); }
+  // façade : 4 boutons dorés, porte de four à hublot, poignée barre
+  for (let k = 0; k < 4; k++) { K.cyl(Au, 0.022, 0.025, -0.27 + k * 0.18, KH - 0.06, KD / 2 - 0.02, 0.026, Math.PI / 2); }
+  K.box(SgD, KW - 0.1, KH - 0.22, 0.02, 0, 0.07 + (KH - 0.22) / 2, KD / 2 - 0.03, 0.02);
+  K.box(G, KW - 0.36, KH - 0.34, 0.02, 0, 0.09 + (KH - 0.34) / 2, KD / 2 - 0.02, 0.02);
+  K.cyl(Au, 0.012, KW - 0.2, 0, KH - 0.14, KD / 2 + 0.02, 0.012, 0, 0, Math.PI / 2); for (const sx of [-1, 1]) K.cyl(Au, 0.01, 0.03, sx * (KW / 2 - 0.12), KH - 0.14, KD / 2 + 0.003, 0.01, Math.PI / 2);
+  return K.build();
+}
+function fridge() {
+  const K = new Kit(), Cr = enamel(0xf2e4c8), Sg = enamel(0x86a874), Au = gold(), Co = enamel(0xf07f72), Lf = enamel(0x7fa856), Y = enamel(0xeab345);
+  const W = 0.7, H = 1.2, D = 0.58;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.turned(Au, bunProf(0.04, 0.022), sx * (W / 2 - 0.06), 0, sz * (D / 2 - 0.07));
+  K.box(Cr, W, H - 0.04, D, 0, 0.04 + (H - 0.04) / 2, 0, 0.12);                                               // corps aux angles très arrondis
+  K.box(Sg, W - 0.14, 0.025, 0.02, 0, 0.04 + (H - 0.04) * 0.7, D / 2 - 0.002, 0.01);                       // séparation congélateur
+  K.box(Sg, W - 0.1, 0.05, D - 0.1, 0, 0.03, 0, 0.02);                                                  // bandeau bas sauge
+  for (const [y0, y1] of [[0.13, 0.84], [0.88, H - 0.06]]) { K.cyl(Au, 0.014, (y1 - y0) * 0.5, W / 2 - 0.08, (y0 + y1) / 2, D / 2 + 0.035, 0.014);   // poignées dorées
+    for (const yy of [(y0 + y1) / 2 - (y1 - y0) * 0.25, (y0 + y1) / 2 + (y1 - y0) * 0.25]) K.cyl(Au, 0.009, 0.035, W / 2 - 0.08, yy, D / 2 + 0.016, 0.009, Math.PI / 2); }
+  K.ring(Au, 0.05, 0.008, 0, H - 0.18, D / 2 + 0.005, 0); K.ball(Sg, 0.045, 0, H - 0.18, D / 2 - 0.01, 1, 1, 0.4);   // petit écusson
+  // aimants : fleur corail, feuille, citron, et un dessin d'enfant
+  for (let k = 0; k < 5; k++) { const a = k * 1.2566; K.ball(Co, 0.022, -0.12 + Math.sin(a) * 0.024, 0.66 + Math.cos(a) * 0.024, D / 2 + 0.008, 1, 1, 0.3); } K.ball(Y, 0.014, -0.12, 0.66, D / 2 + 0.014, 1, 1, 0.5);
+  K.ball(Lf, 0.03, 0.02, 0.55, D / 2 + 0.006, 1.4, 0.7, 0.25); K.ball(Y, 0.026, -0.08, 0.46, D / 2 + 0.006, 1.3, 1, 0.3);
+  K.box(enamel(0xfdf8ec), 0.13, 0.16, 0.006, -0.02, 0.32, D / 2 + 0.005, 0.003, 0, 0, 0.1); K.ball(Co, 0.02, -0.02, 0.41, D / 2 + 0.012, 1, 1, 0.4);
+  K.ball(fabric(0x6aa3d2), 0.022, -0.04, 0.31, D / 2 + 0.01, 1.4, 0.6, 0.15); K.ball(Y, 0.02, 0.01, 0.35, D / 2 + 0.01, 1, 1, 0.15);
+  return K.build();
+}
+function kettle() {
+  const K = new Kit(), Co = enamel(0xf07f72), Cr = enamel(0xf6efe0), Au = gold(), W1 = wood(0xa8703e);
+  K.cyl(W1, 0.13, 0.025, 0, 0.0125, 0, 0.13, 0, 0, 0, 24);                                                     // dessous de plat en bois
+  K.turned(Co, [[0, 0], [0.1, 0], [0.125, 0.04], [0.13, 0.09], [0.115, 0.15], [0.075, 0.19], [0.05, 0.2], [0, 0.2]], 0, 0.025, 0);
+  K.ring(Cr, 0.128, 0.008, 0, 0.025 + 0.07, 0, Math.PI / 2);                                                    // liseré crème
+  K.cyl(Co, 0.05, 0.02, 0, 0.235, 0, 0.055); K.ball(W1, 0.022, 0, 0.26, 0, 1, 0.8, 1);                          // couvercle + bouton bois
+  K.tube(Co, [[0.1, 0.07, 0], [0.16, 0.11, 0], [0.19, 0.17, 0]], 0.02, 0, 0.025, 0); K.ring(Au, 0.017, 0.004, 0.19, 0.195, 0, Math.PI / 2 - 0.6, Math.PI * 2, 0);
+  K.tube(Au, [[-0.07, 0.19, 0], [-0.05, 0.3, 0], [0.05, 0.3, 0], [0.07, 0.19, 0]], 0.009, 0, 0.025, 0); K.cyl(W1, 0.018, 0.08, 0, 0.32, 0, 0.018, 0, 0, Math.PI / 2);   // anse dorée, poignée bois
+  for (let k = 0; k < 5; k++) { const a = k * 1.2566; K.ball(Cr, 0.014, 0.0 + Math.sin(a) * 0.016, 0.135 + Math.cos(a) * 0.016, 0.125, 1, 1, 0.35); }   // petite fleur
+  return K.build();
+}
+
 /** remplace les modèles du catalogue (ids gardés). */
 export const MEUBLES: Record<string, () => THREE.Object3D> = {
   f_couch: () => sofa(1.8, 0x6aa3d2),
@@ -294,4 +388,10 @@ export const MEUBLES: Record<string, () => THREE.Object3D> = {
   f_cabinet_medium_decorated: () => drawers(1.2, 0.62, 0.52, 3, 'big'),
   f_cabinet_small: () => drawers(0.56, 0.56, 0.48, 2, 'none'),
   f_cabinet_small_decorated: () => drawers(0.56, 0.56, 0.48, 2, 'small'),
+  // cuisine (lot 3)
+  f_fridge: () => fridge(),
+  f_stove: () => stove(),
+  f_countertop_sink: () => sink(),
+  f_countertop_straight_A: () => counter(),
+  f_kettle: () => kettle(),
 };
