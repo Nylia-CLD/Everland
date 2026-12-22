@@ -3,7 +3,11 @@ import { W, H, cell, level, idx, inside, toWorld, toCell, heightAt, isWater, wat
 import * as P from './props';
 import * as D from './deco';
 import { wallMat } from './house2';
+import { WATER_GLSL, snowRoof } from './terrain';
+import { METEO } from './meteo';
+import { WIND, brise, windy } from './vent';
 import * as N from './nature';
+import { ROCHE, souche3d } from './roches3d';
 import { blenderModel, flowerClump, natureRock, pebbles } from './nature';
 import { mayorTent3 } from './tent';
 import { airport3 } from './airport';
@@ -12,7 +16,7 @@ import { Decor, Ground, GRID_U } from './terrain';
 import { seasonOf, Season, VILLAGERS, Theme, itemDef, FLOWER_SPECIES, flowerSpecies } from '../core/data';
 import { hasModel, rawModel } from './models';
 import { flattenTerrain, paintPath } from './terrain';
-import { M, PATHS, bakeStatic, box, bridge, cyl, fence, flower, hole, itemMesh, museumBuilding, paquet22, pathTile, sapling, sph, stump, tent, rbox } from './props';
+import { M, PATHS, bakeStatic, box, bridge, cyl, fence, flower, hole, itemMesh, museumBuilding, paquet22, pathTile, sapling, sph, tent, rbox } from './props';
 import { animateFountain, animateMoney, boardwalk2, bush, flowerRow, maison26, objDef, playerHouse, shopFront, sign, townHall2 } from './deco';
 
 export const daysSince = (s: string) => { const [y, m, d] = String(s).split('-').map(Number); if (!y) return 99; return Math.floor((Date.now() - new Date(y, m - 1, d).getTime()) / 86400000); };
@@ -121,6 +125,12 @@ export const fruitOf = (c: number) => FRUIT_OF[c] ?? 'peche';
 
 interface Rect { [key: string]: any; x0: number; x1: number; z0: number; z1: number; y: number }
 
+let _pool: THREE.Texture | null = null;
+function poolTex() {
+  if (_pool) return _pool; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!, g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (let k = 0; k <= 10; k++) { const u = k / 10, a = Math.pow(1 - u, 1.7) * (1 + 0.25 * u); g.addColorStop(u, `rgb(${Math.round(255 * a)},${Math.round(255 * a)},${Math.round(255 * a)})`); }
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); _pool = new THREE.CanvasTexture(c); _pool.colorSpace = THREE.SRGBColorSpace; return _pool;
+}
 export class Island {
   [key: string]: any;
   scene = new THREE.Group();
@@ -245,7 +255,7 @@ export class Island {
     if (kind === 'mairie') ((g = townHall2()), (name = 'Mairie'), this.flags.push(g.getObjectByName('flag')));
     else if (kind === 'tente') ((g = mayorTent3()), (name = 'Mairie (tente provisoire)'), this.flags.push(g.getObjectByName('flag')));
     else if (kind === 'boutique') ((g = shopFront()), (name = 'Boutique'));
-    else if (kind === 'musee') ((g = museumBuilding()), g.scale.setScalar(0.75), (name = 'Musée'));
+    else if (kind === 'musee') ((g = D.museeFacade(museumBuilding())), g.scale.setScalar(0.75), (name = 'Musée'));
     else if (kind === 'camping' && (this.edits['camping:lvl'] ?? 0) >= 2) ((g = campReception()), (name = 'Camping – Réception'));
     else if (kind === 'camping') {
       ((g = tent(this.season === 'hiver' ? 5933792 : 15769680, this.edits['camping:lvl'] ?? 0)), (name = 'Camping'));
@@ -269,8 +279,10 @@ export class Island {
       this.clearFront(i, j, w),
       this.clearSolids(i - 1, j - 1, w + 2, h + 2),
       this.clearSolids(i - 2, j - 2, w + 4, h + 4, ['tree']),
+      g.traverse((o) => { if (/^(FL2?|BU)_/.test(o.name)) o.traverse((c) => { c.name = ''; }); }),   // fleurs et buissons décoratifs : fondus avec le bâtiment (bien moins d'objets à dessiner)
       bakeStatic(g));
     const pos = this.at(i, j, w, h);
+    if (this.season === 'hiver' && !this.theme) snowRoof(g, pos.y);
     (g.position.copy(pos),
       this.scene.add(g),
       this.block(i, j, w, h, 3),
@@ -286,10 +298,19 @@ export class Island {
     return (
       ((b as any).look = `${(opts as any).facade}:${(opts as any).color}:${(opts as any).tier26}`),
       this.buildings.push(b),
+      kind !== 'hydravion' && this.lightPool(door.x, door.z + 0.1, kind === 'house' ? 2 : 3.2, kind === 'house' ? 1.5 : 2.1, id),
       kind === 'camping' && queueMicrotask(() => this.buildCampArea()),
       (kind === 'mairie' || kind === 'musee' || kind === 'boutique') && this.publicDecor(b),
       b
     );
+  }
+  /** flaque de lumière chaude posée au sol, qui épouse le terrain (visible la nuit, sans vraie lumière) */
+  pools: THREE.Mesh[] = [];
+  lightPool(x: number, z: number, r: number, depth = r, tag = '') {
+    const N = 10, geo = new THREE.PlaneGeometry(r * 2, depth * 2, N, N); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, y0 = heightAt(x, z);
+    for (let k = 0; k < p.count; k++) { const y = heightAt(x + p.getX(k), z + p.getZ(k)); p.setY(k, Math.max(y0 - 0.6, Math.min(y0 + 0.4, y)) + 0.035); }
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: poolTex(), color: 0xffa648, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false }));
+    m.position.set(x, 0, z); m.visible = false; m.renderOrder = 2; m.userData.noAO = true; m.userData.tag = tag; m.raycast = () => {}; this.scene.add(m); if (tag) this.pools.push(m); return m;
   }
   /** parvis médiéval devant la mairie, le musée et la boutique : piliers de pierre à lanterne de part et d'autre de l'entrée, murets bas en pierre avec jardinières fleuries */
   publicDecor(b) {
@@ -512,7 +533,7 @@ export class Island {
     }
     this.align27?.();
   }
-  removeBuilding(id: string) { const n = this.buildings.findIndex((b) => b.id === id); if (n < 0) return; const b = this.buildings[n]; const ex = (b as any).extra as THREE.Object3D | undefined; if (ex) this.scene.remove(ex); this.solids = this.solids.filter((r: any) => r.tag !== id); this.scene.remove(b.group); this.block(b.i, b.j, b.w, b.h, 0); this.buildings.splice(n, 1);
+  removeBuilding(id: string) { const n = this.buildings.findIndex((b) => b.id === id); if (n < 0) return; const b = this.buildings[n]; const ex = (b as any).extra as THREE.Object3D | undefined; if (ex) this.scene.remove(ex); this.solids = this.solids.filter((r: any) => r.tag !== id); this.scene.remove(b.group); this.block(b.i, b.j, b.w, b.h, 0); this.buildings.splice(n, 1); this.pools = this.pools.filter((q) => (q.userData.tag !== id ? true : (this.scene.remove(q), q.geometry.dispose(), false)));
     if (b.kind === 'camping' && this.campArea) { this.scene.remove(this.campArea); this.campArea = undefined; }   // la clôture et l'arche partent avec le camping
     this.flags = this.flags.filter((f) => f && !(b.group as any).getObjectById?.(f.id)); }
 
@@ -520,6 +541,7 @@ export class Island {
   build(theme: Theme | null) {
     this.theme = theme;
     const ground: Ground = (theme?.ground as Ground) ?? 'normal';
+    ROCHE.neige = ground === 'snow' || (!theme && this.season === 'hiver');
     this.decor = new Decor(theme ? 'ete' : this.season, ground, theme ? 7 : 1); this.scene.add(this.decor.group);
     if (!theme) this.buildHome(); else this.buildMystery(theme);
     this.buildSteps();
@@ -730,16 +752,16 @@ export class Island {
     if (kind === 'bamboo') t = P.bamboo(i + j);
     else if (kind === 'banana') t = P.bananaTree();
     else t = D.tree(kind, se as any, i * 7 + j * 3, fruit);
-    P.bakeStatic(t); const p = this.at(i, j); t.position.copy(p); t.rotation.y = (i * 7 + j * 3) % 6;
+    P.bakeStatic(t); windy(t, kind === 'palm' || kind === 'bamboo' || kind === 'banana' ? 0.09 : 0.055, 3, (n) => !/trunk|tronc|fruit/i.test(n)); const p = this.at(i, j); t.position.copy(p); t.rotation.y = (i * 7 + j * 3) % 6;
     this.scene.add(t); this.occ[idx(i, j)] = 1;
     this.things.set(key, { key, type: 'tree', i, j, mesh: t, data: { kind, fruit } });
   }
-  addBerry(i: number, j: number, fruit: 'fraise' | 'framboise') { const key = this.key('berry', i, j); const picked = this.edits['picked:' + i + ',' + j] === today(); const m = N.berryBush(fruit, i * 7 + j, !picked && this.season !== 'hiver'); m.position.copy(this.at(i, j)); m.rotation.y = i + j; this.scene.add(m); this.occ[idx(i, j)] = 1; this.things.set(key, { key, type: 'berry', i, j, mesh: m, data: { fruit } }); }
+  addBerry(i: number, j: number, fruit: 'fraise' | 'framboise') { const key = this.key('berry', i, j); const picked = this.edits['picked:' + i + ',' + j] === today(); const m = N.berryBush(fruit, i * 7 + j, !picked && this.season !== 'hiver'); windy(m, 0.03, 0.8); m.position.copy(this.at(i, j)); m.rotation.y = i + j; this.scene.add(m); this.occ[idx(i, j)] = 1; this.things.set(key, { key, type: 'berry', i, j, mesh: m, data: { fruit } }); }
   addFlower(i: number, j: number, color: number, item?: string) {
-    const key = this.key('flower', i, j); const f = D.flowerModel(color, i * 7 + j, flowerSpecies(item)); if (item) f.scale.setScalar(1.2); f.position.copy(this.at(i, j)); this.scene.add(f);
+    const key = this.key('flower', i, j); const f = D.flowerModel(color, i * 7 + j, flowerSpecies(item)); if (item) f.scale.setScalar(1.2); windy(f, 0.05, 0.6); f.position.copy(this.at(i, j)); this.scene.add(f);
     this.things.set(key, { key, type: 'flower', i, j, mesh: f, data: { color, item: item ?? (color === 0xfff07a ? 'fleur_jaune' : color === 0xffffff ? 'fleur_blanche' : 'fleur_rose') } });
   }
-  addWeed(i: number, j: number) { if (this.edits['path:' + i + ',' + j]) return; const key = this.key('weed', i, j); const m = D.weed(i + j); m.rotation.y = i; m.position.copy(this.at(i, j)); this.scene.add(m); this.things.set(key, { key, type: 'weed', i, j, mesh: m, data: {} }); }
+  addWeed(i: number, j: number) { if (this.edits['path:' + i + ',' + j]) return; const key = this.key('weed', i, j); const m = D.weed(i + j); windy(m, 0.06, 0.5); m.rotation.y = i; m.position.copy(this.at(i, j)); this.scene.add(m); this.things.set(key, { key, type: 'weed', i, j, mesh: m, data: {} }); }
   addSpecial(kind: string, i: number, j: number, R: () => number) {
     let mesh: THREE.Object3D, item = '';
     if (kind === 'shoot') { mesh = D.digStar(); item = 'pousse'; }
@@ -846,7 +868,7 @@ export class Island {
       const tr = this.things.get(this.key('tree', si, sj));
       if (v === 'stump' && tr && tr.data.kind !== 'stump') {
         this.scene.remove(tr.mesh);
-        const s = stump();
+        const s = souche3d(tr.data.kind);
         (s.position.copy(tr.mesh.position), this.scene.add(s), (tr.mesh = s), (tr.data.kind = 'stump'));
       }
       v === 'none' && tr && (this.scene.remove(tr.mesh), this.things.delete(tr.key), (this.occ[idx(si, sj)] = 0));
@@ -1048,7 +1070,7 @@ export class Island {
         }
       this.objs.delete(id);
       const fi = this.fountains.indexOf(old.mesh);
-      (fi >= 0 && this.fountains.splice(fi, 1), (this.lamps = this.lamps.filter((l) => (l.mesh !== old.mesh ? true : (this.scene.remove(l.light), false)))));
+      (fi >= 0 && this.fountains.splice(fi, 1), (this.lamps = this.lamps.filter((l) => (l.mesh !== old.mesh ? true : (this.scene.remove(l.light, (l as any).pool), false)))));
     }
     if (!v) return;
     const def0 = objDef(v.k);
@@ -1074,7 +1096,7 @@ export class Island {
       this.scene.add(mesh),
       v.k === 'o_fontaine' && ((mesh.userData.id29 = id), this.fountains.push(mesh)),
       (this.anims = this.anims.filter((l) => l.o.parent)),
-      (this.lamps = this.lamps.filter((c) => (c.mesh.parent ? true : (this.scene.remove(c.light), false)))));
+      (this.lamps = this.lamps.filter((c) => (c.mesh.parent ? true : (this.scene.remove(c.light, (c as any).pool), false)))));
     const glow = [];
     if (
       (mesh.traverse((bb) => {
@@ -1094,7 +1116,7 @@ export class Island {
       const ctr = k.getCenter(new THREE.Vector3());
       ctr.y -= 0.15;
       const L = new THREE.PointLight(16754768, 0, 8, 1.7);
-      (L.position.copy(ctr), this.scene.add(L), this.lamps.push({ id: id, light: L, glow: glow, mesh: mesh }));
+      (L.position.copy(ctr), this.scene.add(L), this.lamps.push({ id: id, light: L, glow: glow, mesh: mesh, pool: this.lightPool(ctr.x, ctr.z, Math.min(2.6, 1.3 + (ctr.y - mesh.position.y) * 0.55)) } as any));
     }
     if (v.k.startsWith('o_ruche') && hasModel('BEE')) {
       for (let a = 0; a < 4; a++) {
@@ -1415,7 +1437,8 @@ export class Island {
     return null;
   }
   /** cascades : un rideau d'eau strié qui descend + de l'écume ronde au pied, à chaque marche de la rivière */
-  falls: THREE.Texture[] = [];
+  falls: THREE.Mesh[] = [];
+  fallT = { value: 0 };
   addFalls() {
     const found = [];
     for (let j = 1; j < H - 1; j++)
@@ -1443,35 +1466,30 @@ export class Island {
           }
       }
     if (!found.length) return;
-    const tex = (() => {
-      const c = document.createElement('canvas');
-      ((c.width = 64), (c.height = 128));
-      const x = c.getContext('2d'),
-        gr = x.createLinearGradient(0, 0, 64, 0);
-      (gr.addColorStop(0, '#8fd4ee'), gr.addColorStop(0.5, '#b8ecf8'), gr.addColorStop(1, '#8fd4ee'), (x.fillStyle = gr), x.fillRect(0, 0, 64, 128));
-      for (let k = 0; k < 22; k++) {
-        x.fillStyle = `rgba(255,255,255,${0.45 + Math.random() * 0.45})`;
-        const px = Math.random() * 64,
-          w = 2 + Math.random() * 4,
-          y = Math.random() * 128,
-          l = 20 + Math.random() * 50;
-        (x.fillRect(px, y, w, l), x.fillRect(px, y - 128, w, l));
-      }
-      const t = new THREE.CanvasTexture(c);
-      return ((t.wrapS = t.wrapT = THREE.RepeatWrapping), (t.colorSpace = THREE.SRGBColorSpace), t);
-    })();
+    // rideau d'eau : filets blancs qui descendent, mousse en haut et en bas, bords effrangés (dessinés dans le shader)
     const mat = new THREE.MeshStandardMaterial({
-        map: tex,
-        roughness: 0.82,
+        color: 0xffffff,
+        roughness: 0.6,
         emissive: 0x52819b,
-        emissiveIntensity: 0.62,
+        emissiveIntensity: 0.35,
         side: THREE.DoubleSide,
         depthWrite: true,
         polygonOffset: true,
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -2,
-      }),
-      foamM = new THREE.MeshStandardMaterial({ color: 16777215, roughness: 0.9, emissive: 5267568, emissiveIntensity: 0.3 });
+      });
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.seaT = this.fallT; sh.uniforms.pluie = METEO.pluie; sh.uniforms.tCau = { value: null };   // la chute n'utilise que les filets
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFu; varying vec3 vFp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFu = uv; vFp = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFu; varying vec3 vFp; uniform float seaT;\n' + WATER_GLSL).replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        float ed = 1.0 - abs(vFu.x - 0.5) * 2.0; if (ed < 0.10 * wn2(vec2(vFp.y * 3.0 + seaT * 2.0, 1.0))) discard;
+        float st = streaks(vFp.xy, seaT); float foam = max(smoothstep(0.72, 0.98, vFu.y + 0.12 * wn1(vFp.x * 6.0)), smoothstep(0.34, 0.04, vFu.y - 0.16 * wn2(vec2(vFp.x * 5.0, seaT * 2.2))));
+        diffuseColor.rgb = mix(mix(vec3(0.24, 0.62, 0.80), vec3(0.45, 0.80, 0.90), ed), vec3(1.0), clamp(st * 0.85 + foam * 0.8 + (1.0 - smoothstep(0.0, 0.2, ed)) * 0.5, 0.0, 1.0));`,
+      );
+    };
+    const     foamM = new THREE.MeshStandardMaterial({ color: 16777215, roughness: 0.9, emissive: 5267568, emissiveIntensity: 0.3 });
     for (const f of found) {
       const a = toWorld(f.i, f.j),
         b = toWorld(f.i + f.di, f.j + f.dj),
@@ -1534,18 +1552,14 @@ export class Island {
         p.setZ(q, (1 - u * u) * 0.15 + (1 - v) * 0.35);
       }
       geo.computeVertexNormals();
-      const tex_ = tex.clone(),
-        mat_ = mat.clone();
-      tex_.repeat.set(1.5, Math.max(1, h / 1.2));
-      mat_.map = tex_;
-      this.falls.push(tex_);
-      const m = new THREE.Mesh(geo, mat_);
+      const m = new THREE.Mesh(geo, mat);
+      this.falls.push(m);
       for (let a = 0; a < 13; a++) {
         let dot = cyl(M(0xe4faff), 0, 0, 0, 0.022, 0.13, 0.024, 6);
         dot.userData.fall20 = [(a / 6 - 1) * 0.86, h, a * 0.38197, width];
         m.add(dot);
       }
-      ((m.name = 'cascade'), ((tex_ as any).fall20 = m), m.position.set(ex, bot + h / 2, ez), (m.rotation.y = Math.atan2(fw.x, fw.z)), this.scene.add(m));
+      ((m.name = 'cascade'), m.position.set(ex, bot + h / 2, ez), (m.rotation.y = Math.atan2(fw.x, fw.z)), this.scene.add(m));
       const fwd = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize();
       for (let k = 0; k < 7; k++) {
         const fo = new THREE.Mesh(new THREE.SphereGeometry(0.085 + 0.045 * Math.sin(k * 2) ** 2, 10, 8), foamM),
@@ -1591,9 +1605,9 @@ export class Island {
   }
   foam: THREE.Object3D[] = [];
   animate(t) {
+    WIND.t.value = t; (window as any).__vent = brise(t);   // le balancement des arbres se fait maintenant dans le shader (vent.ts)
     for (let a of this.things.values())
       if (a.type === 'tree' && Math.abs(a.mesh.rotation.z) < 0.03) {
-        a.mesh.rotation.z = 0.009 * Math.sin(t * 1.23 + a.i * 0.6 + a.j * 0.41);
         if (a.front29 === undefined) a.front29 = a.mesh.getObjectByName('fruits') || null;
         if (a.front29) a.front29.rotation.y = -a.mesh.rotation.y;
       }
@@ -1606,9 +1620,9 @@ export class Island {
       if ((sp as any).fires?.length) for (let f of (sp as any).fires) f.visible = !!(this.edits['fire22:' + sp.id] ?? !sp.k.includes('barbecue'));
       if (sp.k.includes('buisson')) sp.mesh.rotation.z = 0.022 * Math.sin(t * 1.35 + sp.i);
     }
-    for (const tx of this.falls) {
-      tx.offset.y = (t * 0.54) % 1;
-      for (let k of (tx as any).fall20?.children || []) {
+    this.fallT.value = t;
+    for (const fall of this.falls) {
+      for (let k of fall.children) {
         let [x, y, a, m] = k.userData.fall20,
           q = (a + t * 1.1) % 1;
         k.position.set((x * m) / 2, y * (0.5 - q), 0.15 * (1 - x * x) + 0.35 * q + 0.033);

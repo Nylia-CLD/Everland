@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
+import { METEO, Meteo } from '../world/meteo';
+import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
@@ -9,7 +11,7 @@ import * as D from '../world/deco';
 import { mayorTent3 } from '../world/tent';
 import { poufId, isPouf } from '../world/poufs';
 import { merchantStall, VEG } from '../world/garden';
-import { Post, skyDome } from './post';
+import { Post, skyDome, TONE } from './post';
 import { gameTime } from '../core/clock';
 import { loadModels } from '../world/models';
 import { starterFurniture } from '../world/cosy';
@@ -19,7 +21,7 @@ import { animalModel, animateAnimal } from '../world/animals';
 import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, ACCS, rarity, cultures25, plats26 } from '../core/data';
 import type { UI } from '../ui/ui';
 import { Sfx } from '../core/sfx';
-import { bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
+import { GLASS, bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
 import { sst } from '../ui/mapart';
 
 export interface Save {
@@ -67,7 +69,7 @@ export class Game {
   fishing: { state: 'wait' | 'approach' | 'nibble' | 'bite' | 'gone' | 'empty' | 'fight' | 'escaped'; [k: string]: any; t: number; bob: THREE.Object3D; line: THREE.Line; target: THREE.Vector3; sh?: any; nibbles: number } | null = null;
   placing: { kind: 'path' | 'fence' | 'build' | 'furn' | 'plan35'; style?: string; bkind?: string; item?: string; [k: string]: any } | null = null; ghost: THREE.Object3D | null = null; ghostKey = '';
   busy = false; started = false; hint = '';
-  growT = 0; camYaw = 0; camDist = 14; camH = 7.2; camMode: 'iso' | 'tps' | 'fps' = 'iso'; camPitch = 0;
+  growT = 0; camYaw = 0; camDist = 14; camH = 7.2; camMode: 'bas' | 'iso' | 'tps' | 'fps' = 'bas'; camPitch = 0;
   where: 'home' | 'myst' = 'home'; theme: Theme | null = null; interior: Interior | null = null; interiorBld: Bld | null = null; intNpc: Toy | null = null; outPos = new THREE.Vector3();
   moveAnim: { from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; arc: number } | null = null;
   respawnT = 8; homeCheckT = 0; exiting = false; intNpc2: Toy | null = null;
@@ -110,7 +112,7 @@ export class Game {
       (this.camYaw = 0),
       (this.camDist = 14),
       (this.camH = 7.2),
-      (this.camMode = 'iso'),
+      (this.camMode = 'bas'),
       (this.camPitch = 0),
       (this.where = 'home'),
       (this.theme = null),
@@ -176,10 +178,12 @@ export class Game {
       (this.renderer.shadowMap.enabled = true),
       (this.renderer.shadowMap.type = THREE.PCFShadowMap),
       (this.renderer.outputColorSpace = THREE.SRGBColorSpace),
-      (this.renderer.toneMapping = THREE.ACESFilmicToneMapping),
+      (this.renderer.toneMapping = TONE),
       (this.renderer.toneMappingExposure = 1.05),
       (this.camera = new THREE.PerspectiveCamera(38, 1, 0.3, 400)),
       (this.scene.fog = new THREE.Fog(12576501, 45, 120)));
+    // la carte graphique peut lâcher l'image (écran noir ou figé) : on sauvegarde, on prévient, et three.js redessine tout quand elle revient
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { this.persist(); this.ui?.toast('L\'image s\'est coupée un instant, elle revient…'); } catch { /* */ } });
   }
 
   // ---------- démarrage ----------
@@ -198,11 +202,11 @@ export class Game {
       (sc.bottom = -22),
       (sc.near = 1),
       (sc.far = 80),
-      (this.sun.shadow.bias = -0.00032),
-      (this.sun.shadow.normalBias = 0.033),
+      (this.sun.shadow.bias = -0.0013),
+      (this.sun.shadow.normalBias = 0.12),
       this.scene.add(this.sun, this.sun.target, this.world, this.sky),
-      (this.sun.shadow.radius = 3),
-      (this.sun.shadow.normalBias = 0.033),
+      (this.sun.shadow.radius = 2.2),
+      (this.sun.shadow.normalBias = 0.12),
       await loadModels('./', (f) => this.ui.loadingProgress?.(f)),
       (this.net.onEdit = (k, v) => this.onEdit(k, v)),
       (this.net.onPeers = (peers) => {
@@ -404,6 +408,8 @@ export class Game {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
     if (save.island !== this.seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: this.seed }); }
     save.tools = TOOLS.map((t) => t.id); save.accs ??= [];
+    // sauvegarde ancienne ou incomplète : on complète ce qui manque (sinon parler à un habitant faisait planter la conversation)
+    save.friends ??= {}; save.daily ??= {}; save.inv ??= []; save.upgrades ??= []; save.caught ??= []; save.outfits ??= ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.tool ??= 'none'; save.name ||= 'Moi'; save.money ??= 1000; save.bag ??= 20;
     // 21/12 : le papillon Citron avait le même id que le fruit citron (une prise devenait un citron dans le sac). Ancien id dans l'encyclopédie → nouvel id.
     if (save.caught?.includes('citron')) save.caught = [...new Set(save.caught.map((c: string) => (c === 'citron' ? 'papillon_citron' : c)))];
     this.save = save; if (save.day !== today()) { save.day = today(); save.daily = {}; }
@@ -516,6 +522,12 @@ export class Game {
           if ((e.preventDefault(), e.repeat && !this.ui.dialogOpen)) return;
           this.ui.dialogOpen ? this.ui.advance() : this.action();
         }
+        // pendant un dialogue, les raccourcis (téléphone, sac, roue, gestes, outils…) sont ignorés : ils s'ouvraient derrière la bulle et le jeu restait bloqué ensuite
+        if (this.ui.dialogOpen) {
+          if (k === 'tab') e.preventDefault();
+          if (k === 'escape' && !e.repeat) this.ui.escapeDialog();
+          return;
+        }
         if (
           (k === 'tab' && (e.preventDefault(), this.ui.toggleWheel()),
           k === 'i' && this.ui.toggleInventory(),
@@ -542,11 +554,13 @@ export class Game {
           return;
         }
         (k === 'v' &&
-          ((this.camMode = this.camMode === 'iso' ? 'tps' : this.camMode === 'tps' ? 'fps' : 'iso'),
-          this.camMode !== 'iso' && (this.camYaw = this.facing + Math.PI),
+          // 22/12 : nouvelle vue par défaut « bas » (caméra basse derrière le personnage, on voit le ciel et l'horizon) ;
+          // l'ancienne vue haute reste dans le cycle de la touche V.
+          ((this.camMode = this.camMode === 'bas' ? 'iso' : this.camMode === 'iso' ? 'tps' : this.camMode === 'tps' ? 'fps' : 'bas'),
+          (this.camMode === 'tps' || this.camMode === 'fps') && (this.camYaw = this.facing + Math.PI),
           (this.camPitch = 0),
           this.ui.toast(
-            { iso: '🎥 Vue de dessus', tps: '🎥 Vue troisième personne', fps: '🎥 Vue première personne (glisse la souris pour regarder)' }[this.camMode],
+            { bas: 'Vue normale', iso: 'Vue de haut', tps: 'Vue derrière l\'épaule', fps: 'Vue à la première personne (glisse la souris pour regarder)' }[this.camMode],
           )),
           k >= '1' && k <= '9' && this.setTool(TOOLS[+k - 1]?.id ?? 'none'),
           k === 'm' && this.toggleDeco(),
@@ -715,6 +729,7 @@ export class Game {
   /** action impossible : le personnage fait « non » de la tête + message */
   refuse(msg: string) { this.player.act('no'); this.sfx.play('nope'); this.ui.toast(msg); }
   action() {
+    if (this.ui.dialogOpen) return;   // un appui gardé en mémoire ne doit pas relancer une action (ou un 2e dialogue) pendant qu'on parle
     // appui pendant un geste (coup de hache, pelle…) : gardé en mémoire et joué dès que le geste finit,
     // au lieu d'être ignoré sans rien dire (signalé par les bots : « la hache ne donne rien »)
     if (this.busy || this.moveAnim) {
@@ -1337,7 +1352,7 @@ export class Game {
       fid = money ? 'sac_poufs' : fid0;
     // les fruits qui pendent dans l'arbre tombent eux-mêmes, depuis leur vraie place (21/12)
     const FG = tree.mesh.getObjectByName('fruits'), FL: { m: THREE.Object3D; p: THREE.Vector3 }[] = [];
-    if (FG) { tree.mesh.updateMatrixWorld(true); for (const q of [...FG.children]) FL.push({ m: q, p: q.getWorldPosition(new THREE.Vector3()) }); FG.name = 'fruits_tombent'; }
+    if (FG) { tree.mesh.updateMatrixWorld(true); for (const q of [...FG.children]) { const sz = new THREE.Box3().setFromObject(q).getSize(new THREE.Vector3()); FL.push({ m: q, p: q.getWorldPosition(new THREE.Vector3()), s: Math.max(sz.x, sz.y, sz.z) } as any); } FG.name = 'fruits_tombent'; }
     const n = money ? 3 : Math.max(3, Math.min(8, FL.length));
     this.doEdit(key, money ? 'fini' : today());
     for (let k = 0; k < n; k++) {
@@ -1349,7 +1364,8 @@ export class Game {
         if (real) F.m.removeFromParent();
         this.island.drop(fid, from, to);
         const D: any = this.island.drops[this.island.drops.length - 1];
-        if (D) { D.fall = 1; if (real) D.mesh.scale.copy(F.m.getWorldScale(new THREE.Vector3())); }
+        if (D) { D.fall = 1; if (real && (F as any).s > 1e-3) { // 22/12 : même taille visible que dans l'arbre (avant : on copiait l'échelle brute, le citron devenait minuscule)
+          D.mesh.updateMatrixWorld(true); const sz = new THREE.Box3().setFromObject(D.mesh).getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); if (m > 1e-4) D.mesh.scale.multiplyScalar((F as any).s / m); } }
       }, 180 + k * 170 + Math.random() * 90);
     }
     if (FG) setTimeout(() => { for (const q of FL.slice(n)) q.m.removeFromParent(); FG.children.length || FG.removeFromParent(); }, 180 + n * 170 + 200);
@@ -3086,7 +3102,7 @@ export class Game {
     if (!t) { if (this.decoRing) this.decoRing.visible = false; if (this.ringKey36) { this.ringKey36 = ''; if (!this.carry) this.ui.setHint(''); } return; }
     if (!this.decoRing) {
       // anneau doré plus épais, avec un liseré blanc, dessiné par-dessus le sol (21/12 nuit : l'ancien se perdait dans l'herbe)
-      const g = new THREE.Group(), mk = (r0: number, r1: number, c: number, o: number) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); m.renderOrder = 30; return m; };
+      const g = new THREE.Group(), mk = (r0: number, r1: number, c: number, o: number) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide })); m.renderOrder = 30; return m; };
       g.add(mk(0.8, 1, 0xffc93a, 0.9), mk(1, 1.06, 0xffffff, 0.9)); g.rotation.x = -Math.PI / 2; this.decoRing = g as any; this.scene.add(g);
     }
     const b = new THREE.Box3().setFromObject(t.mesh); const c = b.getCenter(new THREE.Vector3()); const s = Math.max(0.55, Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.6);
@@ -3199,7 +3215,7 @@ export class Game {
   /** dalles lumineuses sous l'objet porté (même dessin que l'aperçu des plans) */
   decoTiles36(cells: { x: number; z: number; y: number }[], ok: boolean) {
     if (!this.tileTex35) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; g.fillStyle = 'rgba(255,255,255,.28)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.beginPath(); (g as any).roundRect(5, 5, 54, 54, 12); g.fill(); g.stroke(); this.tileTex35 = new THREE.CanvasTexture(c); }
-    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: this.tileTex35, color: ok ? 0x8fd8ff : 0xff8a80, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false }), geo = new THREE.PlaneGeometry(0.92, 0.92);
+    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: this.tileTex35, color: ok ? 0x8fd8ff : 0xff8a80, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), geo = new THREE.PlaneGeometry(0.92, 0.92);
     for (const c of cells) { const t = new THREE.Mesh(geo, mat); t.rotation.x = -Math.PI / 2; t.position.set(c.x, c.y, c.z); t.renderOrder = 30; grp.add(t); }
     grp.userData.tiles36 = true; return grp;
   }
@@ -3251,7 +3267,10 @@ export class Game {
       this.clearGhost36();
       const base = C.type === 'bld' ? (C.k === 'house' ? D.playerHouse(0xffffff) : C.k === 'mairie' ? D.townHall2() : C.k === 'musee' ? P.museumBuilding() : C.k === 'boutique' ? P.shopBuilding() : P.tent(0xffffff)) : (D.objDef(C.k)?.make() ?? P.furniture(C.k));
       const root = new THREE.Group(), hold = new THREE.Group(), turn = new THREE.Group();
-      turn.add(this.tint36(base, ok)); hold.add(turn); root.add(hold); root.userData.mk = mk; root.userData.hold36 = hold; root.userData.turn36 = turn;
+      turn.add(this.tint36(base, ok));
+      // reflet très léger visible à travers le personnage : avec la caméra basse, l'objet porté est souvent caché par sa tête (22/12)
+      const xr = base.clone(), xm = new THREE.MeshBasicMaterial({ color: ok ? 0xbfe9ff : 0xffb3ab, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false });
+      xr.traverse((o: any) => { if (o.isMesh) { o.material = xm; o.renderOrder = 24; } }); turn.add(xr); hold.add(turn); root.add(hold); root.userData.mk = mk; root.userData.hold36 = hold; root.userData.turn36 = turn;
       hold.position.copy(from ?? d.pos); hold.userData.spin36 = spin; hold.userData.born36 = from && !prev ? 0 : 1;   // on part de l'endroit où l'objet était posé
       this.scene.add(root); this.ghost = root;
     }
@@ -3318,6 +3337,7 @@ export class Game {
       this.safe('anim', () => {
         if (!this.interior) {
           this.water?.animate(this.t);
+          (ICI.x = this.pos.x), (ICI.z = this.pos.z);
           this.island.animate(this.t);
         }
         if (this.where === 'home' && this.fc % 120 === 0 && !this.interior && !this.ui.blocking()) {
@@ -3592,12 +3612,28 @@ export class Game {
         (mt as any).emissive && ((mt as any).emissive.setHex(16760944), ((mt as any).emissiveIntensity = off ? 0 : on ? 2.4 : 0.15));
       }
     }
+    const dark = Math.max(0, Math.min(1, (night - 0.3) * 2));
+    for (const l of this.island.lamps) { const q = (l as any).pool; if (q) { q.material.opacity = l.light.intensity > 0 ? dark * 0.8 : 0; q.visible = q.material.opacity > 0.01; } }
+    for (const q of this.island.pools) { (q.material as THREE.MeshBasicMaterial).opacity = dark * 0.75; q.visible = dark > 0.01; }
     // performances : seules les 8 lampes allumées les plus proches éclairent vraiment (les autres gardent leur lueur).
     // Chaque vraie lumière coûte sur chaque pixel, et en changer le nombre fait recalculer tous les matériaux.
     const P0 = this.pos, lit = this.island.lamps.filter((l) => l.light.intensity > 0);
     lit.sort((a, b) => a.light.position.distanceToSquared(P0) - b.light.position.distanceToSquared(P0));
     const keep = new Set(lit.slice(0, 8));
     for (const l of this.island.lamps) l.light.visible = keep.has(l);
+  }
+  meteo?: Meteo;
+  /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
+  updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
+    if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
+    const ile = this.theme ? (this.theme.ground === 'snow' ? 'hiver' : 'ete') : this.island.season;
+    this.meteo.update(this.t, this.pos, this.camera.position, ile, day, !this.interior);
+    const g = Math.max(METEO.pluie.value, METEO.neige.value * 0.7), m = Math.max(g, METEO.mouille.value * 0.35), C = (x: number) => new THREE.Color(x);
+    u.couv.value = m; u.arc.value = METEO.arc.value;
+    if (m > 0.005) { const nuit = 0.16 + 0.84 * day;
+      hor.lerp(C(0xb4c6d4).multiplyScalar(nuit), g * 0.8); top.lerp(C(0x7f9ab4).multiplyScalar(nuit), g * 0.85); u.hor.value.copy(hor); u.top.value.copy(top); u.lit.value.lerp(C(0xd3dde6).multiplyScalar(nuit), g * 0.8); u.shade.value.lerp(C(0x93a6b8).multiplyScalar(nuit), g * 0.8);
+      (this.scene.background as THREE.Color).copy(hor); this.scene.fog!.color.copy(hor); this.sun.intensity *= 1 - 0.55 * g; this.sun.color.lerp(C(0xdde8f2), g * 0.6); this.hemi.intensity *= 1 + 0.12 * g; }
+    METEO.ciel.value.copy(hor).lerp(top, 0.35);
   }
   updateLight() {
     const h = (window as any).__forceHour ?? (this.alwaysDay || this.interior ? 13 : gameTime().h),
@@ -3615,29 +3651,33 @@ export class Game {
         this.sun.color.set(16773336),
         this.hemi.color.set(16777215),
         this.hemi.groundColor.set(10141832),
-        (this.renderer.toneMappingExposure = 1.08),
+        (this.renderer.toneMappingExposure = 1.35),
         this.post && (this.post.grade.uniforms.night.value = 0));
     else {
-      ((this.sun.intensity = 0.54 + 1.46 * day * (1 - gold * 0.35)),
-        (this.hemi.intensity = 1.16 - 0.34 * day),
+      ((this.sun.intensity = 0.62 + 1.78 * day * (1 - gold * 0.3)),
+        (this.hemi.intensity = 1.5 - 0.35 * day),
         this.sun.color.copy(C(11846911).lerp(C(16773336), day)).lerp(C(16752736), gold * 0.85),
-        this.hemi.color.copy(C(0x9bafe0).lerp(C(16777215), day)).lerp(C(16765104), gold * 0.5),
-        this.hemi.groundColor.copy(C(2764880).lerp(C(10141832), day)));
+        this.hemi.color.copy(C(0x9bafe0).lerp(C(0xdcecff), day)).lerp(C(16765104), gold * 0.5),
+        this.hemi.groundColor.copy(C(0x3c4a70).lerp(C(0xa8c48c), day)));
       const winter = this.island.season === 'hiver' || this.theme?.ground === 'snow',
         hor = C(2897254)
-          .lerp(C(winter ? 14478582 : 13496058), day)
+          .lerp(C(winter ? 0xd3ecfa : 0xb9e6fb), day)
           .lerp(C(16756858), gold * 0.8),
         top = C(923192)
-          .lerp(C(winter ? 8175592 : 5945582), day)
+          .lerp(C(winter ? 0x5fb0ea : 0x3f9cec), day)
           .lerp(C(8029900), gold * 0.6);
       (this.scene.background.copy((hor as any)), this.scene.fog.color.copy(hor));
       const u = this.sky.material.uniforms;
       (u.hor.value.copy(hor),
         u.top.value.copy(top),
+        u.lit.value.copy(C(0x6f7fae).lerp(C(0xffffff), day)).lerp(C(0xffd9b0), gold * 0.8),
+        u.shade.value.copy(C(0x2c3a68).lerp(C(0xb4d2f0), day)).lerp(C(0xc888a8), gold * 0.75),
         (u.night.value = night),
         (u.t.value = this.t),
-        (this.renderer.toneMappingExposure = 1.1),
+        (this.renderer.toneMappingExposure = 1.3),
+        this.updateMeteo(day, hor, top, u),
         this.updateLamps(night),
+        (GLASS.emissiveIntensity = 0.12 + 1.1 * night),
         this.post && (this.post.grade.uniforms.night.value = 0.39 * night));
     }
     if (this.interior?.kind === 'musee') {
@@ -3965,6 +4005,24 @@ export class Game {
     for (let k = 0; k < 4; k++) { const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -y); if (!rc.ray.intersectPlane(pl, hit)) return; y = Math.max(SEA_Y, heightAt(hit.x, hit.z)); }
     this.cursor = hit.clone(); this.cursor.y = y;
   }
+  /** Intérieurs : cache les murs (et ce qui est accroché dedans, hors de la pièce) qui sont entre la caméra et la pièce. */
+  cutWalls() {
+    const I = this.interior; if (!I || !I.group) return;
+    if (I.cut22 === undefined) {
+      const L: { o: THREE.Object3D; side: string }[] = [], hw = I.w / 2, hd = I.d / 2, bb = new THREE.Box3(), c = new THREE.Vector3(), sz = new THREE.Vector3();
+      I.group.updateMatrixWorld(true);
+      I.group.traverse((o: any) => {
+        if (!o.isMesh || (I.furnGroup && (o === I.furnGroup || I.furnGroup.getObjectById?.(o.id)))) return;
+        bb.setFromObject(o); bb.getCenter(c); bb.getSize(sz); c.sub(INT_ORIGIN);
+        if (sz.y < 1.2) return;   // seulement ce qui est haut (murs, piliers) ; pas le sol, l'herbe ni le muret
+        const side = c.x > hw - 0.02 && sz.x < 0.6 ? 'xp' : c.x < -hw + 0.02 && sz.x < 0.6 ? 'xn' : c.z > hd - 0.02 && sz.z < 0.6 ? 'zp' : c.z < -hd + 0.02 && sz.z < 0.6 ? 'zn' : '';
+        side && L.push({ o, side });
+      });
+      I.cut22 = L;
+    }
+    const cx = this.camera.position.x - INT_ORIGIN.x, cz = this.camera.position.z - INT_ORIGIN.z, hw = I.w / 2, hd = I.d / 2;
+    for (const { o, side } of I.cut22) o.visible = !(side === 'xp' ? cx > hw : side === 'xn' ? cx < -hw : side === 'zp' ? cz > hd : cz < -hd);
+  }
   updateCamera(dt) {
     const target = this.player ? this.player.root.position : new THREE.Vector3(0, 0, 0);
     if (this.interior) {
@@ -4034,7 +4092,11 @@ export class Game {
       }
       cam.position.set(target.x + Math.sin(yaw) * dist, target.y + height * zoom, target.z + Math.cos(yaw) * dist);
       cam.lookAt(target.x, target.y + focus, target.z);
-      let near = Math.max(0.2, Math.hypot(dist, height * zoom - focus) - (m ? 1.87 : 2.55));
+      // 22/12 : avant, le plan de coupe avant de la caméra était placé 2,55 m devant le personnage pour cacher les murs ;
+      // il coupait aussi les meubles et étagères en bas de l'écran quand on montait vers le fond de la pièce.
+      // Maintenant : coupe minimale, et seuls les murs situés du côté de la caméra sont cachés (vue en coupe).
+      const near = 0.2;
+      this.safe('murs en coupe', () => this.cutWalls());
       if (cam.near !== near || cam.fov !== 44) {
         cam.near = near;
         cam.fov = 44;
@@ -4084,63 +4146,82 @@ export class Game {
         this.mouseXY && this.aimTop(this.mouseXY[0], this.mouseXY[1]));
       return;
     }
-    const k = Math.max(1, Math.min(1.9, 1.25 / (innerWidth / innerHeight))),
-      dist = this.interior ? (this.interior.camFull ? 13 : 11) : this.camDist,
-      hgt = this.interior ? (this.interior.camFull ? 7.5 : 5) : this.camH,
+    const low = !this.interior && mode === 'bas',   // vue normale basse : plus loin à l'horizontale, moins haut, on regarde vers l'horizon
+      k = Math.max(1, Math.min(1.9, 1.25 / (innerWidth / innerHeight))),
+      dist = this.interior ? (this.interior.camFull ? 13 : 11) : low ? this.camDist * 0.8 : this.camDist,
+      hgt = this.interior ? (this.interior.camFull ? 7.5 : 5) : low ? this.camDist * 0.26 : this.camH,
       yaw = this.interior ? 0 : this.camYaw,
       cx = target.x + Math.sin(yaw) * dist * 0.62 * k,
       cz = target.z + Math.cos(yaw) * dist * 0.62 * k,
       want = new THREE.Vector3(cx, target.y + hgt * k, cz),
       lead21 = this.interior && !this.interior.camFull ? Math.max(0, target.z - INT_ORIGIN.z - this.interior.d / 2 + 2.42) : 0;
     want.z -= lead21;
-    if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt));
+    if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5));
+    if (low) this.safe('caméra sol', () => this.camGround(target, want));
     (this.interior && !this.interior.camFull && (want.x = INT_ORIGIN.x + (target.x - INT_ORIGIN.x) * 0.6),
       this.camera.position.lerp(want, Math.min(1, dt * 5)),
       this.camera.lookAt(
         this.interior && !this.interior.camFull ? INT_ORIGIN.x + (target.x - INT_ORIGIN.x) * 0.6 : target.x,
-        target.y + 0.6,
+        target.y + (low ? 1.25 : 0.6),
         target.z - (this.interior ? 0.8 : 0) - lead21,
       ));
   }
-  /** Caméra qui ne se laisse plus cacher le personnage par un bâtiment ou un arbre (sans transparence) :
-   *  si le décor coupe la vue, la caméra se rapproche et passe plus au-dessus du personnage, puis revient doucement. */
-  private camObs: THREE.Box3[] = []; private camObsT = 0; private camObsIsl: any = null; camPull = 0;
-  /** Caméra derrière l'épaule (V) : si un mur ou un feuillage est entre le personnage et la caméra, la caméra se rapproche devant l'obstacle au lieu d'entrer dedans. */
+  /** Caméra qui ne se laisse plus cacher le personnage par un BÂTIMENT (sans transparence).
+   *  22/12, avis de la créatrice : « elle bloque mes mouvements de caméra à cause des nombreux obstacles ».
+   *  Donc : seuls les bâtiments comptent (les arbres et petits obstacles ne déplacent plus la caméra, la silhouette
+   *  montre le personnage derrière eux) ; dès qu'elle tourne ou zoome, c'est elle qui commande (l'aide s'efface
+   *  et ne revient que 2,5 s après son dernier geste) ; l'aide est douce et limitée. */
+  private camObs: THREE.Box3[] = []; private camObsT = 0; private camObsIsl: any = null; camPull = 0; camWallD = 99;
+  private camLast = { yaw: 0, dist: 0, mode: '' }; private camTouch = 0;
+  /** vrai pendant 2,5 s après que la joueuse a tourné ou zoomé la caméra */
+  camManual() {
+    const L = this.camLast, now = performance.now();
+    if (Math.abs(L.yaw - this.camYaw) > 1e-4 || L.dist !== this.camDist || L.mode !== this.camMode) { this.camTouch = now; L.yaw = this.camYaw; L.dist = this.camDist; L.mode = this.camMode; }
+    return now - this.camTouch < 2500;
+  }
+  /** Caméra derrière l'épaule (V) : un mur de bâtiment entre le personnage et la caméra → la caméra se rapproche
+   *  devant le mur (sans changer l'angle choisi), puis recule doucement. Les arbres ne comptent pas. */
   camWall(target: THREE.Vector3, want: THREE.Vector3, dt: number) {
     this.camObsUpdate(dt);
     if (this.interior) return;
-    const head = new THREE.Vector3(target.x, target.y + 1.1, target.z), ray = new THREE.Ray(), hit = new THREE.Vector3(), c = new THREE.Vector3();
-    // essaie la place voulue, puis de plus en plus haut (on regarde par-dessus le toit) ; garde la première où la caméra reste à plus de 2,5 m
-    let pick: THREE.Vector3 | null = null, pickD = -1;
-    for (const up of [0, 1.2, 2.4, 3.6, 5]) {
-      c.copy(want); c.y += up; const len = c.distanceTo(head); ray.origin.copy(head); ray.direction.copy(c).sub(head).normalize(); let best = len;
-      for (const b of this.camObs) { if (b.containsPoint(head) || b.distanceToPoint(head) > len) continue; if (ray.intersectBox(b, hit)) best = Math.min(best, hit.distanceTo(head) - 0.3); }
-      if (best > pickD) { pickD = best; pick = head.clone().addScaledVector(ray.direction, Math.max(0.6, best)); }
-      if (best >= Math.min(len, 2.5)) break;
-    }
-    if (pick && pickD < 1.6) { const dx = want.x - head.x, dz = want.z - head.z, L = Math.hypot(dx, dz) || 1; pick.set(head.x + (dx / L) * 0.9, head.y + 2.2, head.z + (dz / L) * 0.9); }   // collé à un mur : la caméra passe au-dessus de la tête et regarde vers le bas
-    pick && want.copy(pick);
+    const head = new THREE.Vector3(target.x, target.y + 1.1, target.z), len = want.distanceTo(head); if (len < 0.01) return;
+    const ray = new THREE.Ray(head, want.clone().sub(head).normalize()), hit = new THREE.Vector3(); let best = len;
+    for (const b of this.camObs) { if (b.containsPoint(head) || b.distanceToPoint(head) > len) continue; if (ray.intersectBox(b, hit)) best = Math.min(best, hit.distanceTo(head) - 0.3); }
+    best = Math.max(1.2, best);
+    this.camWallD = best < this.camWallD ? best : this.camWallD + (best - this.camWallD) * Math.min(1, dt * 2);   // vite devant le mur, doucement en reculant
+    if (this.camWallD < len) want.copy(head).addScaledVector(ray.direction, this.camWallD);
   }
   camObsUpdate(dt: number) {
     if ((this.camObsT -= dt) <= 0 || this.camObsIsl !== this.island) {
       this.camObsT = 1.5; this.camObsIsl = this.island; const L: THREE.Box3[] = [];
-      for (const b of this.island.buildings) { if (b.kind === 'hydravion') continue; const bb = new THREE.Box3().setFromObject(b.group); bb.min.y += 0.6; bb.expandByScalar(0.35); L.push(bb); }   // le bas des murs ne compte pas (marches, perrons)
-      for (const t of this.island.things.values()) if (t.type === 'tree' && t.data?.kind !== 'stump' && t.data?.kind !== 'bamboo') { const q = t.mesh.position; L.push(new THREE.Box3(new THREE.Vector3(q.x - 1.05, q.y + 1.4, q.z - 1.05), new THREE.Vector3(q.x + 1.05, q.y + 3.6, q.z + 1.05))); }   // couronne du feuillage
+      for (const b of this.island.buildings) { if (b.kind === 'hydravion') continue; const bb = new THREE.Box3().setFromObject(b.group); bb.min.y += 0.6; L.push(bb); }   // le bas des murs ne compte pas (marches, perrons)
       this.camObs = L;
     }
   }
-  camClear(target: THREE.Vector3, want: THREE.Vector3, dt: number) {
+  /** Vue basse : la caméra ne passe jamais sous le terrain, et une colline entre elle et le personnage la fait monter. */
+  camGround(target: THREE.Vector3, want: THREE.Vector3) {
+    const hy = target.y + 1.0; let need = want.y;
+    for (let i = 1; i <= 8; i++) {
+      const t = i / 8, x = target.x + (want.x - target.x) * t, z = target.z + (want.z - target.z) * t, g = heightAt(x, z) + (i === 8 ? 1.2 : 0.35);
+      if (g > hy + (want.y - hy) * t) need = Math.max(need, hy + (g - hy) / t);   // hauteur qu'il faut au bout pour que la ligne passe au-dessus du sol ici
+    }
+    want.y = Math.min(need, target.y + 14);
+  }
+  camClear(target: THREE.Vector3, want: THREE.Vector3, dt: number, rise = 2.5) {
     this.camObsUpdate(dt);
-    const head = new THREE.Vector3(target.x, target.y + 0.9, target.z), near = this.camObs.filter((b) => b.distanceToPoint(head) < 16);
-    const ray = new THREE.Ray(), hit = new THREE.Vector3(), cand = new THREE.Vector3();
-    const waist = new THREE.Vector3(target.x, target.y + 0.15, target.z);   // la tête ET le corps doivent être visibles
-    const cut = (o: THREE.Vector3) => { const len = cand.distanceTo(o); ray.origin.copy(o); ray.direction.copy(cand).sub(o).normalize();
-      for (const b of near) { if (b.containsPoint(o)) continue; if (ray.intersectBox(b, hit) && hit.distanceTo(o) < len) return true; } return false; };
-    const blocked = (f: number) => { cand.set(head.x + (want.x - head.x) * (1 - f), want.y + f * 2.5, head.z + (want.z - head.z) * (1 - f)); return cut(head) || cut(waist); };
-    let need = 0; for (const f of [0, 0.2, 0.35, 0.5, 0.62, 0.72, 0.8]) { need = f; if (!blocked(f)) break; }
-    this.camPull += (need - this.camPull) * Math.min(1, dt * (need > this.camPull ? 5 : 1.5));   // vite pour dégager la vue, doucement pour revenir
+    let need = 0;
+    if (!this.camManual()) {
+      const head = new THREE.Vector3(target.x, target.y + 0.9, target.z), near = this.camObs.filter((b) => b.distanceToPoint(head) < 16);
+      const ray = new THREE.Ray(), hit = new THREE.Vector3(), cand = new THREE.Vector3();
+      const waist = new THREE.Vector3(target.x, target.y + 0.3, target.z);
+      const cut = (o: THREE.Vector3) => { const len = cand.distanceTo(o); ray.origin.copy(o); ray.direction.copy(cand).sub(o).normalize();
+        for (const b of near) { if (b.containsPoint(o)) continue; if (ray.intersectBox(b, hit) && hit.distanceTo(o) < len) return true; } return false; };
+      const blocked = (f: number) => { cand.set(head.x + (want.x - head.x) * (1 - f), want.y + f * rise, head.z + (want.z - head.z) * (1 - f)); return cut(head) || cut(waist); };
+      for (const f of [0, 0.2, 0.35, 0.5]) { need = f; if (!blocked(f)) break; }
+    }
+    this.camPull += (need - this.camPull) * Math.min(1, dt * 1.5);   // toujours doux, dans les deux sens
     const f = this.camPull; if (f < 0.01) return;
-    want.set(head.x + (want.x - head.x) * (1 - f), want.y + f * 2.5, head.z + (want.z - head.z) * (1 - f));
+    want.set(target.x + (want.x - target.x) * (1 - f), want.y + f * rise, target.z + (want.z - target.z) * (1 - f));
   }
   updateHint() {
     if (this.gridOn && !this.placing && !this.deco) { this.gridOn = false; this.island?.setGrid(this.topView); }   // le quadrillage s'éteint en quittant la construction

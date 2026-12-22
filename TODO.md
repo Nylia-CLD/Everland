@@ -269,6 +269,78 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [ ] Critique restante (à faire) : jambes peu visibles sous les robes ; pas de coudes (bras d'un bloc) ; habitants sans recherche de chemin (marchent tout droit).
 
 
+## Message du 22/12 (1 h) — caméra
+- [x] « La caméra est mal gérée, elle bloque mes mouvements de caméra à cause des nombreux obstacles. » (22/12 : les arbres ne déplacent plus la caméra ; dès qu'elle tourne ou zoome, l'aide s'efface et ne revient que 2,5 s après ; aide plus douce et limitée ; caméra V : se rapproche seulement devant un mur de bâtiment, sans changer d'angle ni passer au-dessus de la tête. À juger en jouant)
+- [x] « Dans la boutique (et sûrement tous les bâtiments), quand je monte en haut de l'écran, les modèles 3D en bas de l'écran disparaissent petit à petit et sont coupés. » (22/12 : la caméra coupait tout ce qui était à plus de 2,55 m devant le personnage, pour cacher les murs. Maintenant rien n'est coupé, seuls les murs du côté de la caméra sont cachés. Vérifié en captures : boutique, aéroport, mairie, camping, maison ; le musée a sa propre caméra et n'était pas touché)
+## Message du 22/12 1h04 — « le jeu bugue énormément, les animations ne sont pas assez bien faites, les objets en main pas beaux »
+- [x] Gestes testés en jouant pour de vrai (clavier, caméra du jeu) : la caméra est presque au-dessus, la grosse tête cachait la hache levée au-dessus de l'épaule
+- [x] Hache refaite en grand balayage horizontal (élan sur le côté, coup dans le tronc), lisible de haut
+- [x] Pelle, filet vérifiés en caméra du jeu : lame, trou et coup de filet bien visibles ; retour à la marche sans à-coup
+- [ ] Modèles des outils en main : refaits dans le fil « Refaire les modèles 3D ratés » (les gestes s'adaptent tout seuls à la forme du modèle)
+- [ ] Bugs généraux du jeu : autres fils (bots, intégrateur)
+
+## Message du 22/12 1h19 — un outil à la fois, en commençant par la pelle (une animation par surface)
+- [x] Pelle : la surface touchée est reconnue (terre/herbe, sable, neige, chemin posé, eau, souche, arbre, caillou, mur)
+- [x] Terre : mottes + brins d'herbe, croc sourd ; sable : grains clairs, souffle, trou couleur sable ; neige : poudre blanche, crissement
+- [x] Chemin posé : la lame racle, éclats de la couleur du sol ; mur : rebond, poussière, toc mat ; arbre : tronc qui tremble, feuilles, toc de bois ; caillou : étincelles, tintement ; eau : « non » de la tête
+- [x] Fossile : l'objet sort du trou en tournant (terre et étincelles) et vole jusqu'aux mains
+- [ ] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
+## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
+Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
+- [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
+- [x] (à valider) Vent dans les feuillages, fleurs, buissons et herbes ; halos de lumière la nuit sous les lampes et devant les portes
+- [x] (à valider) Fleurs (8 espèces) et mauvaises herbes (4) remodelées (planches/Decor-2-fleurs.jpg)
+- [x] (à valider) Berges des rivières et étangs : bords lisses
+- [ ] Buissons
+- [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
+- [x] (à valider) Rochers et souches
+- [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
+- [ ] Camping : façade et clôture
+- [x] (à valider) Pluie, neige qui tombe, arc-en-ciel, sol mouillé (planches/Decor-5-meteo.jpg)
+- [ ] Météo : sons de pluie (fil des sons, lire window.__pluie / window.__neige), habitants sous la pluie (parapluies)
+- [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
+- [x] (à valider) Squelette de cerf de la place refait
+- [x] Traits blancs sur le ponton de l'aéroport (trouvés par les bots) : retirés
+## Message du 22/12 (1 h) — caméra
+- [x] « La caméra est mal gérée, elle bloque mes mouvements de caméra à cause des nombreux obstacles. » (22/12 : les arbres ne déplacent plus la caméra ; dès qu'elle tourne ou zoome, l'aide s'efface et ne revient que 2,5 s après ; aide plus douce et limitée ; caméra V : se rapproche seulement devant un mur de bâtiment, sans changer d'angle ni passer au-dessus de la tête. À juger en jouant)
+- [x] « Dans la boutique (et sûrement tous les bâtiments), quand je monte en haut de l'écran, les modèles 3D en bas de l'écran disparaissent petit à petit et sont coupés. » (22/12 : la caméra coupait tout ce qui était à plus de 2,55 m devant le personnage, pour cacher les murs. Maintenant rien n'est coupé, seuls les murs du côté de la caméra sont cachés. Vérifié en captures : boutique, aéroport, mairie, camping, maison ; le musée a sa propre caméra et n'était pas touché)
+
+## Message du 22/12 1 h (dialogues)
+- [ ] « Le dialogue fait crash le jeu » : plantage exact pas reproduit, attendre sa confirmation sur la nouvelle version
+- [x] Téléphone, sac, roue ou gestes ouverts pendant un dialogue : le jeu restait bloqué
+- [x] Échap ferme ou passe un dialogue
+- [x] Sauvegarde incomplète : parler à un habitant plantait
+## Message du 22/12 minuit — 5 captures de référence (« exactement ça et même mieux », « terminé »)
+- [x] Écran de jeu presque vide : heure et date en blanc sans panneau, petite carte rectangulaire (en bas à droite).
+- [x] Téléphone : grand rectangle crème, applis en carrés de couleur avec pictogrammes à plat.
+- [x] Fabrication : grille d'objets + fiche avec ingrédients.
+- [x] (à valider) Objectifs façon cartes à tampons (appli Objectifs).
+- [x] Sac : bulle crème souple, objets sans cases, ronds pour les places vides.
+- [ ] À juger par la créatrice : carte en bas à droite (avant elle aimait la ronde en bas à gauche).
+## 22/12 — citrons minuscules en tombant (message du 22/12 0 h 13)
+- [x] Les citrons qui tombent de l'arbre faisaient 3 cm au sol. Corrigé : même taille que les autres fruits (planches/Citron-tombe-avant-apres.jpg)
+- [x] Tailles des objets refaits (sac, sol, main) alignées sur les anciens objets : melon, chou, coquillages, minerais… n'ont plus l'air minuscules
+- [ ] À vérifier en jouant : secouer un citronnier, ramasser, poser au sol
+- [ ] Crash des dialogues : étudié dans un autre fil (PR 30 = simple protection, pas la cause).
+- [ ] À juger par la créatrice : carte en bas à droite (avant elle aimait la ronde en bas à gauche).
+
+## Message du 22/12 0h20 — « pas suffisant, vraiment mauvais », niveau AAA
+- [ ] Interface : un écran à la fois, fini et comparé côte à côte à sa référence avant le suivant : sac (bulle libre au-dessus du perso, gros objets, rangées courbes, jeu non flouté), puis téléphone (9 grandes applis pleines, nom de l'appli choisie en haut, appli qui grossit), puis établi (vrais motifs, onglets, marques), puis objectifs.
+- [ ] Interface vivante : animations d'ouverture, survol, sélection, sons.
+- [ ] Outils un par un, en commençant par la pelle : planche de référence, modèle 3D, tenue en main, animations par surface (terre, sable, mur, arbre, cailloux…). Jeu « comme ACNH surtout, un peu Minecraft, Palia, Dinkum ».
+- [ ] Bots : trouver beaucoup plus de choses à améliorer, vraiment tout.
+
+## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
+- [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
+
+## 22/12 — outils un par un (message du 22/12 0 h 19) : 1. la pelle
+- [x] Planche du modèle (planches/Pelle-1-planche.png) puis modèle 3D (style vert sauge, bois, or, fleur, liane) et prise en main : portée par le milieu du manche, lame devant (planches/Pelle-avant-apres.jpg)
+- [ ] Animations de la pelle sur chaque sol (terre, sable, neige, chemin, mur, arbre, caillou, eau) : fil « Animer les outils et les récoltes »
+- [ ] Ensuite : hache, filet, canne, arrosoir, lance-pierre, échelle, perche, un par un
+- [ ] Trouvailles des bots à vérifier : outils dans la tête, tailles (coquillages, ammonite, graines, branche, buisson, sac de Poufs), objets enfoncés (tentes, feu de veillée, grande roue, distributeur, clôture de corde)
+## 22/12 — feuille de route 9.2
+- [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.
+
 ## 21/12 — bots testeurs automatiques (dossier `bots/`)
 - [x] Système de bots qui jouent tout seuls dans un navigateur sans fenêtre et écrivent un rapport (bots/LISEZMOI.md)
 - [x] Partie banale **depuis zéro** qui suit l'histoire, avec des goûts différents à chaque bot

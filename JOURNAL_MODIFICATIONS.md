@@ -16,6 +16,57 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 — météo : pluie, neige qui tombe, arc-en-ciel (branche claude/project-thread-goumd8, PR 41)
+- Nouveau `game/src/world/meteo.ts`. `prevision(saison, ms)` : temps calculé depuis la date et l'heure réelles (rien à synchroniser à deux joueurs) ; au plus une averse de 35 à 85 min par tranche de 3 h, début et fin progressifs. Part du temps sur 60 jours simulés : printemps 10 %, été 6 %, automne 12 %, hiver (neige) 17 %. Purement décoratif, aucun effet sur le jeu.
+- Classe `Meteo` : gouttes / flocons calculés par la carte graphique autour du joueur (1 dessin), éclaboussures au sol (1 dessin). Cachés dans les bâtiments.
+- `METEO` (valeurs partagées) : sol plus foncé et satiné + flaques + ronds dans le sol, la mer et les rivières (`terrain.ts`, `RONDS_GLSL`) ; ciel couvert et arc-en-ciel (`post.ts` skyDome, `couv` / `arc`) ; lumière plus douce (`game.ts` `updateMeteo`).
+- Pour les sons : `window.__pluie` et `window.__neige` (0 à 1, progressifs, 0 par beau temps ; ils gardent leur valeur dans les bâtiments).
+- Pour essayer : ajouter `?meteo=pluie`, `neige`, `arc` ou `beau` à l'adresse.
+- Vérifié : tsc, construction, captures été jour/nuit, plage, hiver, sans erreur JS. PAS vérifié : fluidité sur une vraie carte graphique, îles visitées, partie à deux, mouvement en vidéo ; la pluie peut traverser les toits et feuillages.
+## 22/12 (nuit) — 9.2 construire et aménager, revérifié avec la caméra basse (branche claude/roadmap-9-2)
+`game/src/game/game.ts` : l'objet porté a un léger reflet visible à travers le personnage (sinon caché par sa tête avec la nouvelle caméra) ; l'anneau doré et les cases ne sont plus dessinés par-dessus tout (l'anneau d'un banc derrière une statue apparaissait sur la statue).
+Revérifié sur le main du 22/12 : prendre, tourner, poser, refus (non de la tête + son), Échap, tapis dans la maison, aperçu des rampes et ponts. Aucune erreur console.
+
+## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
+- `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.
+- `camGround()` : en vue basse, la caméra monte si une colline coupe la ligne vers le personnage. `camClear(…, rise)` : en vue basse, l'aide contre les toits monte jusqu'à 6 m (2,5 m en vue haute).
+- Captures avant/après : /mnt/project-files/camera/.
+
+## 22/12 (1 h) — dialogues : jeu bloqué après une conversation (PR 30 incluse)
+- Signalé par la créatrice : « le dialogue fait crash le jeu ». **Pas reproduit tel quel** : sur le HTML livré (ecc1db8), toutes les réponses de tous les personnages (TEST + partie neuve), marchands sur 25 jours, voyages, outils en main et Espace martelé n'ont donné aucune erreur. À confirmer avec elle (à qui elle parlait, figé ou noir).
+- Correction d'une fausse piste : la PR 30 disait que des habitants passent une LISTE de phrases à say(). Faux, la liste est suivie de [index]. Son String() reste comme simple protection.
+- Défauts réels trouvés et corrigés :
+  - T, P, I, Tab ou C pendant un dialogue ouvraient une fenêtre derrière la bulle ; le dialogue fini, le personnage ne bougeait plus. Cause : le clavier ne vérifiait pas qu'un dialogue était ouvert. Les raccourcis sont maintenant ignorés pendant un dialogue (`bindInput`, game.ts). Pareil à la souris : le bouton téléphone est caché pendant un dialogue, et sac, téléphone, roue, gestes et pause refusent de s'ouvrir (ui.ts).
+  - Échap ne faisait rien pendant un dialogue : il passe la réplique ou choisit « Au revoir / Annuler / Plus tard » (`escapeDialog`, ui.ts). Il ne valide jamais un achat.
+  - Une sauvegarde sans `friends` ou `daily` faisait planter la conversation : champs complétés dans `start()`.
+- Protections : une réponse qui échoue referme le dialogue et affiche le souci (`pickChoice`) ; image coupée par la carte graphique : partie sauvegardée et message ; un appui gardé en mémoire n'agit plus pendant un dialogue.
+## 22/12 (0 h 40) — interface, 2e passe écran par écran (« pas suffisant ») — branche claude/interface-claire-… (PR 33)
+- Sac refait en BULLE (`ui.ts` invWin, aussi pour Vendre et Dons au musée) : grande bulle de forme libre au-dessus du personnage, le jeu reste net derrière (pas de flou, menu de gauche caché), gros objets posés sur des rangées légèrement courbes, petits ronds pour les places vides, objet choisi entouré d'un rond jaune qui respire, bulle d'actions juste sous l'objet (Utiliser / Jeter / Fermer), Poufs en pastille olive et bouton garde-robe rond posés sur le bord. Animation d'ouverture (la bulle « pop », les objets arrivent un par un), survol qui grossit et penche, sons.
+- Téléphone : 9 grandes applis par page (2 pages, points en bas, molette), sans texte sous les applis : le nom de l'appli survolée s'affiche en haut à la place de « Mon téléphone ». Dessins pleins à plat (traits dans une teinte plus foncée de l'appli, plus de contour noir). Téléphone posé à gauche, jeu net derrière, menu caché. Animation d'arrivée et des applis.
+- Établi : onglets de catégories (Tout, Maison, Jardin, Ruches et miel, avec le nombre), cartes jaunes à pois, coche verte si on peut fabriquer, petit rond gris sinon, sélection cerclée d'orange, objet qui saute quand on le fabrique.
+- Sac : 3 rangées de 14 pour un sac de 40 (avant 4 rangées de 10), pour que le personnage reste visible sous la bulle.
+- Applis du téléphone (catalogue, encyclopédie, musée, garde-robe…) : titre et petite pastille dans la couleur de l'appli, cartes à motif teintées, onglets et points de page dans cette couleur.
+- Correctif : l'heure apparaissait sous le bouton Outils dans les intérieurs (la carte y est éteinte, donc l'outil ne s'effaçait pas). Maintenant l'outil s'efface dès que l'heure s'affiche, et l'heure et la carte attendent que l'outil et « F menu » soient effacés.
+- Vérifié : captures (sac, sac + objet choisi, téléphone p.1 et p.2, établi, établi catégorie, immobile), bots 4 profils : 0 erreur JS.
+
+## 22/12 (nuit) — interface « claire » d'après les 5 captures de référence de la créatrice
+Elle a envoyé 5 captures d'un jeu d'île cosy (en jeu, téléphone, fabrication, objectifs, sac) : « je veux exactement ça et même mieux », « quelque chose de terminé ». Repris : la clarté, les formes, la mise en page, les pictogrammes à plat. Pas repris : leurs dessins, logos ou éléments de marque.
+- `game/src/ui/theme-clair.css` (nouveau, chargé après theme-ile.css) : panneaux crème unis aux coins très arrondis, plus de pois ni de coutures ni de rubans ; une seule police ronde (Nunito) ; titres simples centrés ; boutons à plat.
+- En jeu : quand on ne bouge plus, l'heure s'affiche en grand en blanc sans panneau en bas à gauche, avec la date dans une petite pastille ; la petite carte est un rectangle arrondi en bas à droite ; l'outil et « F menu » s'effacent pendant ce temps ; le ramassage remonte au-dessus de la carte.
+- Téléphone : grand rectangle crème, titre centré, 15 applis en carrés arrondis de couleurs vives avec des pictogrammes à plat dessinés (`iconsIle.ts`, appIcon), sans rubriques. Listes (Demandes…) en cartes pastel.
+- Menu F et bouton téléphone : mêmes pictogrammes à plat. Les icônes peintes engrenage, sac, téléphone, carte, musée, livre, etc. sont remplacées partout par ces pictogrammes (`icons.ts`, table FLAT).
+- Sac : grande bulle souple, objets posés sans cases, petits ronds pour les places vides, sélection en rond jaune.
+- Établi refait (`ui.ts` openCraft) : grille d'objets à gauche (coche verte si fabricable), fiche à droite avec les ingrédients « Bois ---- 0 / 6 » et le bouton Fabriquer. Avant : cartes trop serrées, bouton coupé.
+- Plus d'emoji non plus dans le contenu des fenêtres et du téléphone (stripEmoji).
+- Nouvel écran Objectifs (appli « Objectifs » du téléphone, `game/src/ui/objectifs.ts`) : 8 cartes pastel (poissons, insectes, musée, amitié, bâtiments, habitants, Poufs, sac), 4 tampons chacune, calculés depuis ce que le jeu suit déjà ; un tampon atteint brille, on le touche pour gagner 300 / 800 / 2 000 / 5 000 Poufs (save.stamps).
+- Vérifié : tsc, build, captures (en jeu immobile, téléphone, demandes, catalogue, encyclo, habitants, sac, établi, pause, paramètres, menu, roue, dialogue), bots.
+- Pas vérifié : sur son PC, sur téléphone, à deux.
+
+## 22/12 (minuit) — correctif : crash des dialogues
+- Protection seulement (ce n'est PAS la cause prouvée du crash signalé, étudié dans un autre fil) : le filtre anti-emoji de ui.say() plantait si on lui passait une liste au lieu d'un texte. Les appels du jeu passent bien une seule phrase.
+- Correctif (game/src/ui/ui.ts) : une liste donne une phrase tirée au hasard ; tout texte passe par String() avant le filtre.
+- Vérifié : say() avec une liste et avec un texte, 0 erreur.
+
 ## 21/12 (matin) — interface « île vivante », 2e partie : roue, téléphone, création du perso, choix de l'île (branche claude/project-thread-ds3top)
 - `game/src/ui/theme-ile.css` (suite) : roue des outils en disque crème à pois avec couture, outils en pastilles blanches qui « poppent », numéros en pastilles corail, outil en main entouré de vert ; téléphone corail à pois, écran crème à pois avec couture, titres de rubriques verts avec pointillés, applis en tuiles colorées à pois, Catalogue/Touches côte à côte ; fenêtre Gestes ; création du personnage (titre en ruban corail, onglets verts, cases sélectionnées en jaune à pois cerclées de corail, grand bouton jaune rayé, carte de confirmation) ; choix de l'île (fond mer à pois, ruban « Agence Brindille », cartes blanches).
 - Bug corrigé (choix de l'île) : 6 îles sont proposées mais seules 2 s'affichaient en grand, les 4 autres étaient écrasées en petits carrés de 20 px en haut (cause : grille à 2 colonnes « auto » + cartes à proportion fixe). Maintenant grille 3 × 2, les 6 îles sont visibles.
@@ -32,6 +83,11 @@ Fichiers : `game/src/game/game.ts` (méthodes *36 + decoAction, updateDecoGhost,
 5. **Échap en portant un objet** : il retourne à sa place (avant : quittait tout le mode). Bouton « Tourner » à l'écran aussi pour l'objet porté (téléphone). Maj+R tourne dans l'autre sens.
 6. **Intérieur** : un meuble pris dans le sac passe par l'aperçu (avant : posé d'un coup devant soi). Les meubles ne peuvent plus se chevaucher (les tapis si), taille réelle en cases (2×2 calé sur les lignes), passage devant la porte gardé libre.
 Testé (Playwright, île TEST) : prendre/tourner/poser un banc, refus sur la statue (non de la tête), Échap remet en place, tapis posé dans la maison avec aperçu, aucune erreur console. Pas testé : téléphone tactile, jeu à deux.
+## 22/12 (1 h) — caméra qui obéit, objets coupés dans les intérieurs (branche claude/project-thread-jpuch8)
+- `game.ts` `camClear` : seuls les bâtiments comptent (plus les arbres) ; `camManual()` détecte qu'elle tourne/zoome → l'aide s'efface, revient 2,5 s après son dernier geste ; montée max 0,5, toujours douce.
+- `game.ts` `camWall` (vue V) : se rapproche seulement devant un mur de bâtiment (min 1,2 m), recule doucement ; plus de saut au-dessus de la tête.
+- `game.ts` `cutWalls()` + `updateCamera` : dans les intérieurs (sauf musée), `camera.near` = 0,2 au lieu de « 2,55 m devant le personnage » (ça coupait les meubles du bas de l'écran). Les murs du côté de la caméra sont cachés à la place (repérés une fois par pièce : maillages hauts et fins posés sur le bord de la pièce, `interior.cut22`).
+
 ## 21/12 (midi) — caméra et critique visuelle des bots (branche claude/project-thread-jpuch8)
 - `game/src/game/game.ts` : `camClear` (caméra normale) teste toutes les 1,5 s les boîtes des bâtiments et des couronnes d'arbres (`camObsUpdate`) ; si la tête ou le bas du corps est caché, la caméra monte et se rapproche (`camPull`, 0 à 0,8), puis revient doucement. `camWall` (caméra V) : se rapproche devant l'obstacle, essaie plus haut, et passe au-dessus de la tête si on est collé à un mur. Pas de transparence.
 - Heure du téléphone et notifications au-dessus du menu F : déjà corrigées en parallèle sur main (theme-ile.css), mon doublon a été retiré à la fusion.
@@ -392,6 +448,83 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - Gel ~2 s au 1er ramassage (pelle, intérieurs) et saccade en coupant du bois (~0,7 s). Cause (mesurée au profileur) : la notification de ramassage dessinait la petite image 3D de l'objet tout de suite, la 1re fois (compilation des matériaux + lecture des pixels). Correctif game/src/game/pickups.js : l'image est dessinée un peu après (moment libre du navigateur), et les objets courants (bois, pierre, fruits, argile…) sont préparés en avance, un par moment libre, 4 s après le lancement. Mesure : coup de hache 1026 ms → ~290 ms (sur le rendu logiciel des tests ; sur une vraie carte graphique c'est quelques ms).
 - Hache sans effet sur certains arbres. Causes : 1) un feu de camp ou objet posé juste à côté prenait l'action (on allumait/éteignait le feu sans rien voir) ; 2) un appui pendant un geste en cours était ignoré sans rien dire. Correctif game/src/game/game.ts action() : hache en main devant un arbre = on coupe d'abord ; un appui pendant un geste est gardé et joué dès que le geste finit (pendant 0,9 s max).
 - Contrôles : tsc, build, act/cmp/load/items OK, 3 arbres « round » coupés 5 fois chacun : bois tombé à chaque coup, arbres abattus. Non testé en jouant pour de vrai : la sensation de l'appui gardé en mémoire.
+
+### 22/12 nuit — gestes vérifiés en jouant (caméra du jeu)
+- Essai en conditions de jeu (Chromium, vraies touches clavier, caméra d'origine) : la caméra est presque à la verticale ; un geste vertical (hache levée au-dessus de l'épaule) est caché par la tête. `chop` refait en balayage horizontal (élan sur le côté `by` +1,1, hache à l'horizontale, frappe en `'in'`, rebond). Pelle et filet : lisibles tels quels.
+- `window.__aoPoses` / `window.__aoR` exposés pour régler les poses dans les tests (figer une pose : `player.__ao = {name, t, hold}`).
+- GIF « jeu-*.gif » (caméra du jeu) dans /mnt/project-files/animations/gif/.
+
+### 22/12 — pelle : une réponse par surface (tableau de conception/REGLES_COSY.md)
+- `animations/anim_outils.js` : `digSurface()` classe la case visée (rock, stump, tree, water, path, snow, sand, dirt, wall). Gestes `jab` (arbre, mur : élan, coup de face, rebond) et `scrape` (chemin posé). Effets et sons par matière (`sandy`, `snowy`, `scrape`, `toc`, `nope`). Trou dans le sable recoloré couleur sable (`sandTint`, aussi au chargement).
+- `designRest()` : les gestes gardent la même direction d'outil si un nouveau modèle change `toolRest`. `gripLeft` : avec `userData.carry` (outil tenu au milieu du manche), la main gauche prend la poignée.
+- Testé en caméra du jeu (vraies touches) : terre, sable, arbre, mur, chemin, caillou, eau. Neige non testée (île d'été).
+## 22/12 — décor de l'île, 1re livraison (fil « Embellir le décor de l'île »)
+Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres non retouchés (validés).
+- Couleurs (game/src/game/post.ts) : le rendu ACES grisait le ciel et noircissait toits et feuillages → tons « neutres » (Khronos PBR Neutral), réunis avec l'étalonnage en une seule passe. Exposition réglée dehors et dedans dans updateLight (game.ts).
+- Ciel : bleu franc, cumulus aux bords nets éclairés par le dessus, étoiles rondes la nuit, nuages roses au couchant.
+- Falaises (game/src/world/terrain.ts) : dents de scie car la roche était peinte par sommet → roche et rebord d'herbe en festons dessinés au pixel d'après la hauteur dans l'étage (sol plat = toujours 0). Attribut `info` = rampe, eau douce. Berges en terre.
+- Herbe : motif rayé remplacé par des touffes peintes (tuftTex, 10 m), dans le sol : rien ne dépasse, donc rien à ramasser.
+- Eau : reflets (causticTex), liseré d'écume, cascades en filets (WATER_GLSL, partagé avec island.ts addFalls).
+- Hiver : neige continue au sol + neige sur les toits (snowRoof).
+- Bâtiments : `flancs()` (deco.ts) habille les murs de côté de la mairie, de la boutique et des maisons du 1er niveau. Toits : couleur convertie en sRGB dans roofMat (ils sortaient presque noirs). Vitres partagées GLASS, allumées la nuit.
+- Ombres : décalage augmenté (hachures sur les façades claires).
+- Fluidité : fleurs et buissons des bâtiments fondus avec eux (bakeStatic + floatGeo) : 2929 → 2163 objets dessinés sur la même vue.
+- Contrôles : tsc, build, tests/scen.mjs sans erreur JS (l'étape « setup » du test s'est lancée avant la fin du chargement), captures 4 saisons, 3 qualités, nuit, couchant, intérieurs maison/mairie/boutique/musée. Non testé : images par seconde sur une vraie carte graphique, îles visitées, terraformage.
+- Planches : planches/Decor-1-avant-apres.jpg et Decor-1-hiver-avant-apres.jpg.
+## 22/12 — citrons minuscules en tombant
+- Cause : dans l'arbre, le citron est une boule de rayon 1 réduite à ~0,16 (nature.ts). Quand il tombe, dropFruits (game.ts) remplace le fruit par le modèle d'objet et lui COPIE l'échelle de la boule. Pour les autres fruits, le modèle de l'arbre est à l'échelle 1, donc ça marchait ; le citron d'objets3d est déjà à taille réelle → 0,17 m × 0,16 ≈ 3 cm.
+- Correctifs : (1) dropFruits mesure la taille visible du fruit dans l'arbre et met le fruit qui tombe à cette taille (plus de copie d'échelle brute) ; (2) le citron de l'arbre utilise le vrai modèle (lemonOnTree, nature.ts) à la taille de l'ancienne boule ; (3) props.ts : table ITEM_SIZE + itemFit() — les objets refaits (objets3d/produits3d) sont ramenés à la taille « jouet » des anciens objets (pomme ~34 cm) au lieu de leur taille réelle.
+- Mesuré dans le jeu (secouer tous les arbres fruitiers du TEST) : avant citron 3-4 cm, pommes/poires/oranges 50-69 cm ; après citron 53-59 cm. Planche planches/Citron-tombe-avant-apres.jpg. Contrôles : build, tsc, tests/scen.mjs OK.
+- Les outils v2 (hache, pelle, filet…) commencés sont mis de côté (patch dans /mnt/project-files/modeles/brouillons/) : la créatrice veut un outil à la fois, en commençant par la pelle.
+
+## 22/12 (nuit) — intégration des PR 31 à 34 (fil intégrateur)
+- PR 31 (geste de la hache visible depuis la caméra), PR 32 (caméra qui ne bloque plus, meubles plus coupés dans les bâtiments), PR 33 (interface refaite d'après les captures, contient la protection de la PR 30 contre le crash des dialogues, cause pas encore trouvée), PR 34 (citrons minuscules en tombant, tailles des objets alignées) : fusionnées dans main une par une. HTML reconstruits depuis game/ à chaque fois (conflits HTML jamais résolus à la main), journal et TODO fusionnés en gardant les deux côtés.
+- Après chaque fusion : tsc, build, tests act/cmp/load/items OK (345/345 objets ont un modèle, aucune erreur JS), et copie des 2 HTML dans /mnt/project-files/jeu/ (là où la créatrice télécharge le jeu).
+
+## 22/12 — décor de l'île, 2e livraison : vent, halos de nuit, fleurs (fil « Embellir le décor de l'île »)
+- Vent (game/src/world/vent.ts, nouveau) : une seule brise pour toute l'île, calculée par la carte graphique (`WIND.t`, `WIND.force`). `windy(objet, amplitude, hauteur)` : le pied reste fixe, le haut se balance. Branché sur feuillages (troncs et fruits exclus, forme des arbres inchangée), buissons, fleurs, herbes. Remplace l'ancien balancement qui tournait l'arbre entier.
+- Nuit : `lightPool` (island.ts) pose une tache de lumière chaude au sol sous chaque lampadaire et devant chaque porte ; l'intensité suit la nuit dans updateLamps (game.ts). Retirée avec le bâtiment ou la lampe.
+- Fleurs (game/src/world/fleurs3d.ts, nouveau) : tulipe, rose, cosmos, pensée, anémone, lys, jacinthe, chrysanthème modelés pétale par pétale (trois fleurs, un bouton, feuillage), chaque touffe = un seul objet à dessiner. Mauvaises herbes : touffe, fleurette, trèfle, pissenlit. flowerClump et weedTuft (nature.ts) gardent leur nom ; les anciens modèles ne servent plus que pour la planche (`window.__vieillesFleurs`).
+- `window.__atelier` (main.ts) : accès aux modèles pour fabriquer des planches de contrôle.
+- Contrôles : tsc, build, captures été et hiver, jour et nuit, vues de près et caméra du jeu, aucune erreur JS. Non testé : fluidité sur une vraie carte graphique.
+
+## 22/12 — décor de l'île, 3e livraison : berges, sol, rochers et souches (fil « Embellir le décor de l'île »)
+- Berges en escalier. Causes : 1) la grille du sol n'a que 3 points sur la largeur d'une berge ; 2) la largeur des rivières sautait à chaque segment (map.ts freshMask). Correctif : cases de berge redécoupées en 4 × 4 à l'affichage avec une courbe lisse (`fineBanks`, terrain.ts, sol et eau), largeur continue. La grille du jeu (hG, mG, cases) garde la même résolution.
+- Sol moins vide : `semisTex(season)` (terrain.ts) peint trèfles et pâquerettes en bouquets, pétales au printemps, feuilles tombées en automne. Rien ne dépasse du sol, rien à ramasser. Absent en hiver (neige).
+- Rochers (game/src/world/roches3d.ts, nouveau) : 4 blocs gris à grands pans adoucis, arêtes usées claires, version blonde sur la plage, neige sur le dessus en hiver (`ROCHE.neige`). natureRock garde son nom ; 285 Ko de points écrits à la main retirés du code.
+- Souches : racines, écorce, cernes ; bouleau à écorce blanche.
+- Contrôles : tsc, build, captures été, automne et hiver, aucune erreur JS. Non testé : terrassement (rivière creusée par la joueuse) avec les nouvelles berges, fluidité sur une vraie carte graphique.
+
+## 22/12 — décor de l'île, 4e livraison : place, bâtiments vus de tous les côtés, ombres (fil « Embellir le décor de l'île »)
+- Place : squelette de mégacéros refait os par os (game/src/world/cerf3d.ts, nouveau) : vertèbres, côtes, omoplates, bassin, crâne, bois palmés avec andouillers. deerStatue (skeleton.ts) garde son nom ; le squelette du musée n'est pas touché.
+- Musée (`museeFacade`, deco.ts) : portes vitrées à la place du rectangle noir, tapis d'une seule pièce qui descend les marches, pilastres et fenêtres sur les côtés et à l'arrière, toit du porche raccordé au grand toit. Extérieur conservé pour le reste.
+- Arrière des maisons, de la mairie et de la boutique : `flancs()` accepte `dos` (colombages, fenêtres à volets, bûches, tonneau). Les pans de bois des côtés de la mairie et de la boutique étaient noyés dans le mur : ressortis. Aéroport : fenêtres et lattes sur les 3 côtés nus.
+- Ponton de l'aéroport : traits blancs retirés (c'étaient des pointillés de guidage).
+- Ombres (post.ts) : les 17 lectures de la carte d'ombre n'étaient pas adoucies entre deux cases → marches et hachures sur les murs clairs. Remplacées par 16 lectures pondérées, et lumière rasante adoucie.
+- `window.__vent` (0 à 1) : force de la brise près du joueur, pour le son.
+- Contrôles : tsc, build, captures été et hiver, jour et nuit, aucune erreur JS. Non testé : maisons agrandies (niveaux 1 et 2) vues de dos, fluidité sur une vraie carte graphique.
+- Fossile (endroit 'dig:') : terre + étincelles à 0,52 s ; `showOff` enveloppé : l'objet part du trou, monte en arc en tournant et grossit jusqu'aux mains (`player.__rise`, 0,5 s).
+- Neige : même règle que le sol (`season === 'hiver'` ou thème neige) ; trou en neige tassée, poudre blanche en creusant et en rebouchant. Hache : mur (toc, poussière, rebond), buisson (feuilles, froissement), eau (non de la tête).
+
+## 22/12 — la pelle refaite (planche → modèle → prise en main)
+- Planche : planches/Pelle-1-planche.png (1,05 m pour un personnage de 1,33 m, poignée en D, douille, lame bombée, couleurs, point de prise). Style final repris de la planche de référence interne (vert sauge, bois chaud, or, petite fleur crème, liane, motif de feuille).
+- game/src/actors/toy.ts, toolMeshBase('shovel') : nouveau modèle à taille réelle (échelle de la main 1 au lieu de 1,3). Lame = vraie surface fine bombée avec épaisseur, couleurs dans les sommets (bords usés dorés), bord doré pour ressortir sur l'herbe. Nouveaux matériaux varnish() (bois verni lisse) et satin() (métal satiné) à la place du velours.
+- Prise en main : avant, la pelle était tenue par le bout, en diagonale au-dessus de l'épaule, cachée derrière la grosse tête depuis la caméra. Maintenant : main au milieu du manche (userData.carry = 0.44), toolRest 1.75 → lame devant ~10° au-dessus de l'horizontale. Mesuré en jeu : bout de la lame à 28 cm du sol, poignée à 11 cm, jamais dans le sol. userData.tip = (0, 1.053, 0.018).
+- Le fil des animations a les nouvelles cotes : ses gestes de pelle partent de toolRest + décalage, ils sont à reprendre.
+- Non testé en jouant : marcher en pente avec la pelle, creuser (geste à refaire par le fil des animations).
+
+
+## 22/12 6 h — interface : tailles d'écran
+- theme-clair.css : sur téléphone (moins de 700 px de large), heure et carte plus petites sans se chevaucher, sac en bulle compact sous le bouton téléphone, établi sur une colonne (grille puis fiche avec les matériaux visibles), objectifs à tampons qui ne débordent plus. Sur très grand écran (1600 px et plus), toute l'interface est agrandie.
+- ui.ts : le nombre de colonnes du sac dépend maintenant de la largeur de l'écran.
+- Fusion de main dans la branche (conflit TODO.md résolu en gardant les deux côtés), HTML reconstruits. Bots : 0 erreur JS.
+
+## 22/12 6 h 30 — interface : menus des lieux et réglages
+- Projets de la mairie et articles spéciaux : cartes blanches à pois avec une vignette dessinée par projet (upIcon dans iconsIle.ts : chemin, pavés, briques, dalles, clôtures, agrandir, étage, combinaison, sacs), prix en pastille, « Acquis » en vert. Les cases vides de la page ne sont plus des rectangles blancs.
+- Coffre : deux bulles crème (Mon sac / Coffre), cases rondes comme le sac, emplacements vides visibles en petits points (avant : côté coffre invisible), flèches en pastilles jaunes ; une colonne sur téléphone.
+- Réglages : pictogrammes plats dessinés (setIcon) à la place des icônes peintes dans les onglets.
+- Vérifiés sans changement : roue des outils, jauge de pêche, choix des dialogues. Captures : /mnt/project-files/interface/v7/.
+- Écrans d'accueil : plus aucun bouton du jeu (téléphone, outil, « F menu ») par-dessus le chargement, la création du perso et le choix de l'île ; titre « Choisis ton île ! » propre (plus de contour baveux).
 
 
 ## 21/12 — bots testeurs automatiques (dossier `bots/`, branche `claude/project-thread-o6copi`)

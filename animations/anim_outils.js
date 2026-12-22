@@ -214,7 +214,10 @@
     function gripLeft(toy, frac, w) {
       var info = toolInfo(toy); if (!info || !toolModel(toy) || !toy.toolSlot.visible) return;
       toy.root.updateMatrixWorld(true);
-      reachLeft(toy, toolWorld(toy, info.tip.clone().multiplyScalar(frac)), w);
+      // modèle tenu au milieu du manche (userData.carry) : la main gauche prend le bout du manche (poignée) ; sinon à frac de la longueur
+      var cy = toolModel(toy).userData.carry;
+      var loc = cy != null ? info.tip.clone().setLength(Math.max(0.02, cy * 0.15)) : info.tip.clone().multiplyScalar(frac);
+      reachLeft(toy, toolWorld(toy, loc), w);
     }
     function predictTip(toy, name, t) {   // où sera le bout de l'outil à l'instant t du geste
       var keep = toy.__ao, act = toy.anim.action; toy.__ao = { name: name, t: t - 1e-4 }; toy.anim.action = '';
@@ -243,13 +246,15 @@
       w = w == null ? 1 : w; var L = function (cur, v) { return v == null ? cur : cur + (v - cur) * w; };
       toy.armR.rotation.x = L(toy.armR.rotation.x, o.aR); toy.armL.rotation.x = L(toy.armL.rotation.x, o.aL);
       toy.armR.rotation.z = L(toy.armR.rotation.z, o.aRz); toy.armL.rotation.z = L(toy.armL.rotation.z, o.aLz);
-      if (o.tool != null) toy.toolSlot.rotation.x = L(toy.toolSlot.rotation.x, toy.toolRest + o.tool);
+      if (o.tool != null) toy.toolSlot.rotation.x = L(toy.toolSlot.rotation.x, designRest(toy) + o.tool);
       if (o.toolZ != null) toy.toolSlot.rotation.z = L(toy.toolSlot.rotation.z, String(toy.tool || '').indexOf('can') === 0 ? 0 : o.toolZ);
       toy.body.rotation.x = L(toy.body.rotation.x, o.bx); toy.body.rotation.y = L(toy.body.rotation.y, o.by);
       if (o.bpy != null) toy.body.position.y += o.bpy * w;
       toy.legL.rotation.x = L(toy.legL.rotation.x, o.lL); toy.legR.rotation.x = L(toy.legR.rotation.x, o.lR);
       toy.head.rotation.x = L(toy.head.rotation.x, o.hx);
     }
+    // les gestes sont réglés pour ces angles de repos ; si un nouveau modèle change toolRest, le geste garde la même direction d'outil
+    function designRest(toy) { var k = String(toy.tool || ''); return k.indexOf('can') === 0 ? 0.1 : k === 'ladder' || k === 'pole' ? 1.25 : 1.3; }
     var REST = { aR: -0.35, aL: 0, aRz: 0.04, aLz: -0.04, tool: 0, toolZ: -0.22, bx: 0, by: 0, bpy: 0, lL: 0, lR: 0, hx: 0 };
     function R(o) { var r = {}; for (var k in REST) r[k] = REST[k]; for (var k2 in o) r[k2] = o[k2]; return r; }
 
@@ -263,16 +268,30 @@
         [0.64, R({ aR: -0.55, aL: -0.5, tool: 0.28, bx: 0.12, by: 0.1, hx: 0.05 })],
         [0.8, R({ aR: -0.85, aL: -0.7, tool: 0.5, bx: 0.08, by: 0.7, hx: 0 })],
         [1.1, R({})]] },
-      // HACHE : grand élan au-dessus de l'épaule, coup sec, petit rebond à l'impact
+      // HACHE : balayage horizontal (lisible de haut, la caméra du jeu est presque au-dessus) : élan sur le côté, coup sec, rebond
       chop: { dur: 0.95, grip: 0.18, keys: [
         [0, R({})],
-        [0.08, R({ aR: -0.5, aL: -0.35, tool: 0.1, bx: 0.06, by: -0.12, bpy: -0.02 })],   // anticipation : on se tasse un peu
-        [0.3, R({ aR: -2.85, aL: -2.3, aRz: 0.3, aLz: -0.1, tool: -0.6, bx: -0.22, by: 0.7, bpy: 0.02, hx: -0.18 }), 'out'],
-        [0.34, R({ aR: -2.8, aL: -2.25, aRz: 0.28, aLz: -0.1, tool: -0.55, bx: -0.2, by: 0.66, bpy: 0.02, hx: -0.15 })],   // suspendu en haut
-        [0.4, R({ aR: -1.25, aL: -1.0, aRz: 0.05, tool: 0.55, bx: 0.3, by: -0.12, bpy: -0.04, hx: 0.1 }), 'in'],
-        [0.47, R({ aR: -1.4, aL: -1.1, tool: 0.35, bx: 0.2, by: -0.05, hx: 0.05 })],
-        [0.62, R({ aR: -1.3, aL: -1.0, tool: 0.35, bx: 0.15, by: -0.03 })],
+        [0.1, R({ aR: -0.6, aL: -0.5, tool: 0.6, by: -0.15, bpy: -0.02 })],   // anticipation : on se tasse, on tourne un peu
+        [0.3, R({ aR: -1.35, aL: -1.1, aRz: 0.55, aLz: 0.25, tool: 1.6, by: 1.05, bx: -0.05, hx: -0.05 }), 'out'],   // grand élan sur le côté, hache à l'horizontale derrière
+        [0.34, R({ aR: -1.35, aL: -1.1, aRz: 0.55, aLz: 0.25, tool: 1.6, by: 1.12, bx: -0.05, hx: -0.05 })],
+        [0.4, R({ aR: -1.45, aL: -1.3, aRz: 0, aLz: 0.35, tool: 1.6, by: -0.35, bx: 0.12, bpy: -0.03 }), 'in'],   // balayage : le fer frappe le tronc
+        [0.47, R({ aR: -1.4, aL: -1.25, aRz: 0.05, aLz: 0.3, tool: 1.55, by: -0.2, bx: 0.08 })],
+        [0.62, R({ aR: -1.3, aL: -1.1, tool: 1.3, by: -0.1 })],
         [0.95, R({})]] },
+      // PELLE sur un sol posé : la lame racle le sol devant
+      scrape: { dur: 0.8, grip: 0.4, keys: [
+        [0, R({})],
+        [0.16, R({ aR: -0.9, aL: -0.7, tool: -0.1, bx: -0.08, by: 0.2 }), 'out'],
+        [0.3, R({ aR: -0.4, aL: -0.35, tool: 0.55, bx: 0.3, bpy: -0.04, hx: 0.2 }), 'in'],
+        [0.42, R({ aR: -0.55, aL: -0.5, tool: 0.45, bx: 0.2, by: -0.15 })],
+        [0.8, R({})]] },
+      // PELLE contre un arbre ou un mur : petit élan, la lame cogne de face, rebond
+      jab: { dur: 0.8, grip: 0.4, keys: [
+        [0, R({})],
+        [0.16, R({ aR: -0.95, aL: -0.75, tool: 1.1, by: 0.45, bx: -0.08, bpy: 0.01 }), 'out'],
+        [0.3, R({ aR: -1.45, aL: -1.25, tool: 1.7, by: -0.15, bx: 0.18, bpy: -0.02 }), 'in'],
+        [0.4, R({ aR: -1.15, aL: -1.0, tool: 1.35, by: 0.15, bx: -0.12, hx: -0.1 })],
+        [0.8, R({})]] },
       // ROCHER (pelle ou hache) : coup puis recul, mains qui vibrent
       recoil: { dur: 0.5, grip: 0.3, keys: [
         [0, R({ aR: -0.7, aL: -0.55, tool: 0.3, bx: 0.3 })],
@@ -359,6 +378,13 @@
     };
     PROTO.update = function (dt) {
       origUpdate.call(this, dt);
+      var Rz = this.__rise;
+      if (Rz && this.held) {
+        Rz.t += dt; var u = seg(Rz.t, 0, 0.5), to = new V3(0, this.held.position.y, 0.05);   // y : fixé chaque image par le geste « showoff »
+        this.held.position.lerpVectors(Rz.from, to, u); this.held.position.y += Math.sin(u * Math.PI) * 0.45;
+        this.held.scale.copy(Rz.s).multiplyScalar(0.35 + 0.65 * u); this.held.rotation.y += dt * 9 * (1 - u);
+        if (Rz.t >= 0.5) { this.held.scale.copy(Rz.s); this.held.position.set(0, this.held.position.y, 0.05); this.__rise = null; }
+      } else if (Rz) this.__rise = null;
       var S = this.__ao; if (!S) return;
       if (S.hold > 0) S.hold -= dt; else S.t += dt;   // petit arrêt au moment du choc (hitStop)
       try {
@@ -378,6 +404,15 @@
     };
 
     var GP = Object.getPrototypeOf(g), IP = Object.getPrototypeOf(g.island);
+    var origShowOff = GP.showOff;
+    if (origShowOff) GP.showOff = function () {
+      var r = origShowOff.apply(this, arguments), F = this.__aoFind, P = this.player;
+      if (F && performance.now() - F.t < 1500 && P && P.held) {   // l'objet déterré sort du trou en tournant et vole jusqu'aux mains
+        this.__aoFind = null; P.root.updateMatrixWorld(true);
+        P.__rise = { from: P.body.worldToLocal(F.at.clone()), t: 0, s: P.held.scale.clone() };
+      }
+      return r;
+    };
     function setBusy(ms) { g.busy = true; clearTimeout(g.__aoBusy); g.__aoBusy = setTimeout(function () { g.busy = false; }, ms); }
     function sfx(n) { try { g.sfx.play(n); } catch (e) { } }
 
@@ -435,6 +470,11 @@
         creak: function () { osc('sawtooth', 72, 52, 0.8, 0.05); nz('bandpass', 700, 450, 6, 0.8, 0.07); },
         splash: function () { nz('bandpass', 1200, 400, 0.8, 0.5, 0.4); for (var k = 0; k < 6; k++) osc('sine', rnd(500, 900), rnd(1200, 2000), 0.06, 0.05, 0.05 + k * 0.05); },
         knock: function () { osc('triangle', 300, 180, 0.08, 0.25); nz('bandpass', 1200, null, 2, 0.04, 0.2); },
+        toc: function () { osc('sine', 180, 120, 0.09, 0.4); osc('triangle', 360, 240, 0.05, 0.12); nz('lowpass', 900, 400, 1, 0.06, 0.25); },
+        scrape: function () { nz('bandpass', 1800, 900, 2.5, 0.22, 0.2, 0, 0.01); nz('highpass', 3500, null, 1, 0.12, 0.08, 0.03); },
+        snowy: function () { nz('highpass', 3000, 2000, 0.8, 0.3, 0.16, 0, 0.03); nz('lowpass', 600, 300, 1, 0.1, 0.12); },
+        nope: function () { osc('triangle', 440, null, 0.09, 0.12); osc('triangle', 330, null, 0.14, 0.12, 0.11); },
+        sandy: function () { nz('highpass', 2200, 3200, 0.7, 0.28, 0.22, 0, 0.02); nz('bandpass', 700, 400, 1, 0.12, 0.15); for (var k = 0; k < 6; k++) nz('highpass', rnd(3000, 5000), null, 1, 0.02, 0.06, 0.04 + k * rnd(0.02, 0.04)); },
         rustle: function () { nz('highpass', 2500, 4000, 0.6, 0.35, 0.1, 0, 0.05); }
       };
     })();
@@ -443,45 +483,138 @@
     // ------------------------------------------------------------------
     // PELLE — le trou se creuse en deux pelletées
     // ------------------------------------------------------------------
-    var holeAnim = {};   // clé 'hole:i,j' → instant du coup de pelle qui l'a créé / rebouché
+    var holeAnim = {}, lastSurface = '';   // clé 'hole:i,j' → instant du coup de pelle qui l'a créé / rebouché
     var origDig = GP.dig;
+    var SAND = [mat(0xe8d4a0), mat(0xd9c08a), mat(0xf2e2b8)], SNOW = [mat(0xffffff), mat(0xeef4fb), mat(0xdde8f2)], GRASS = [mat(0x7fb34f), mat(0x6a9e3e), mat(0x93c25e)];
+    // ce que la lame va toucher : terre, sable, eau, souche, arbre, caillou ou mur (tout le reste : sol posé, bâtiment, muret…)
+    function digSurface(me, fc) {
+      var I = me.island, M = window.__map, k;
+      if (me.nearest(['rock'], 1.5)) return 'rock';
+      try { k = M.idx(fc.i, fc.j); } catch (e) { return 'dirt'; }
+      var key = fc.i + ',' + fc.j, tr = I.things.get('tree:' + key), c = M.cell[k];
+      if (tr && tr.data && tr.data.kind === 'stump') return 'stump';
+      if (tr || (!I.things.get('hole:' + key) && me.nearest(['tree'], 0.75))) return 'tree';
+      if (c === 'sea' || c === 'river' || c === 'pond' || c === 'water') return 'water';
+      if (c === 'ramp') return 'dirt';
+      var soft = c === 'sand' ? 'sand' : 'dirt';
+      var snowy = I.season === 'hiver' || !!(I.theme && I.theme.ground === 'snow');   // même règle que le sol (terrain.ts)
+      if (c === 'grass' && snowy) soft = 'snow';
+      if (['dig:', 'money:', 'bush:', 'plant:', 'hole:'].some(function (p) { return I.things.get(p + key); })) return soft;
+      if (I.things.get('path:' + key)) return 'path';
+      if ((c === 'grass' || c === 'sand') && I.occ[k] === 0) return soft;
+      return 'wall';
+    }
     GP.dig = function () {
       if (this.interior) return origDig.apply(this, arguments);
-      var fc = this.frontCell(1), rock = this.nearest(['rock'], 1.5), at = null;
+      var fc = this.frontCell(1), surf = digSurface(this, fc), at = null, me = this;
       try { at = this.island.at(fc.i, fc.j).clone(); } catch (e) { }
       var key = 'hole:' + fc.i + ',' + fc.j; holeAnim[key] = performance.now();
-      if (!rock) muteSfx(['dig'], 900);
+      if (surf !== 'rock') muteSfx(['dig'], 900);
+      if (at && this.island.things.get('dig:' + fc.i + ',' + fc.j)) {   // endroit à fossile : l'objet sort du trou (voir showOff)
+        this.__aoFind = { at: at.clone(), t: performance.now() };
+        var fa = at.clone(); fa.y = hAt(fa.x, fa.z) + 0.05;
+        setTimeout(function () { burst(fa, 10, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.03, 0.05); }, up0: 1.6, up1: 2.8, sp0: 0.4, sp1: 1.2 });
+          for (var n = 0; n < 8; n++) spawn({ geo: GEO.chip, mat: SPARK, pos: fa.clone(), vel: new V3(rnd(-0.8, 0.8), rnd(1.2, 2.4), rnd(-0.8, 0.8)), size: 0.018, life: 0.5, grav: 2, bounce: 0 }); }, 520);
+      }
       var r = origDig.apply(this, arguments);
-      if (rock) return r;   // le rocher a ses propres effets (hitRock)
+      lastSurface = surf;
+      if (surf === 'rock') return r;   // le rocher a ses propres effets (hitRock)
+      var f = this.dir(), side = new V3(f.z, 0, -f.x);
+      // ARBRE ou MUR : la lame cogne de face et rebondit (on ne creuse pas)
+      if (surf === 'tree' || surf === 'wall' || surf === 'path') {
+        this.player.act(surf === 'path' ? 'scrape' : 'jab'); setBusy(780);
+        var tree = surf === 'tree' ? (this.island.things.get('tree:' + fc.i + ',' + fc.j) || this.nearest(['tree'], 0.9)) : null;
+        var pathCol = null;
+        if (surf === 'path') { try { var pm = me.island.things.get('path:' + fc.i + ',' + fc.j).mesh, mm = null; pm.traverse(function (o) { if (!mm && o.isMesh && o.material && o.material.color) mm = o.material; }); if (mm) pathCol = mat(mm.color.getHex()); } catch (e) { } }
+        setTimeout(function () { snd('swish', 0.14, 0.12); }, 150);
+        setTimeout(function () {
+          var hit;
+          if (tree) { var h = trunkHit(tree, me.pos); hit = h.at; hit.y = me.pos.y + 0.55; }
+          else if (surf === 'path') { hit = at ? at.clone() : me.pos.clone().addScaledVector(f, 0.8); hit.y = hAt(hit.x, hit.z) + 0.03; }
+          else { hit = me.pos.clone().addScaledVector(f, 0.62); hit.y = me.pos.y + 0.55; }
+          var back = Math.atan2(-f.x, -f.z);
+          if (tree) {
+            snd('knock'); snd('thock');
+            shakeTree(tree, me.pos, 0.06); leaves(tree, 6, f.clone().negate());
+            burst(hit, 5, { mats: WOOD, size: function () { return rnd(0.02, 0.035); }, dir: back, spread: 1.2, sp0: 0.8, sp1: 1.6, up0: 0.8, up1: 1.8 });
+          } else if (surf === 'path') {   // la lame racle le sol posé : petits éclats de sa couleur, raclement
+            snd('scrape');
+            burst(hit, 6, { mats: pathCol ? [pathCol] : STONE, size: function () { return rnd(0.012, 0.025); }, dir: back, spread: 1.4, sp0: 0.5, sp1: 1.2, up0: 0.5, up1: 1.2 });
+          } else {   // mur : toc mat, petite poussière, aucune trace
+            snd('toc');
+            puff(hit, 3, 0xe2dccd, 0.07);
+          }
+          hitStop(me.player, 0.07); camShake(0.04);
+        }, 300);
+        return r;
+      }
+      if (surf === 'water') {   // eau : on ne creuse pas, petit « non » de la tête et son de refus
+        this.player.act('no'); snd('nope'); setBusy(700); return r;
+      }
       setBusy(1050);
-      if (at) {
+      if (!at) return r;
+      at.y = hAt(at.x, at.z) + 0.02;
+      if (surf !== 'water') {
         // on se place à côté du trou pour que la lame tombe pile dedans (mesuré sur l'outil tenu, quel que soit son modèle)
         try {
           var tip = predictTip(this.player, 'dig', 0.42), off = new V3(at.x - tip.x, 0, at.z - tip.z), L = off.length();
           if (L > 0.05 && L < 1.2) {
-            var me0 = this, p0 = this.pos.clone(), p1 = p0.clone().add(off); p1.y = hAt(p1.x, p1.z);
+            var p0 = this.pos.clone(), p1 = p0.clone().add(off); p1.y = hAt(p1.x, p1.z);
             if (Math.abs(p1.y - p0.y) < 0.3 && this.island.canStand(p1.x, p1.z, p1.y, false).ok)
-              tween(0.3, function (e) { if (!me0.busy) return; me0.pos.lerpVectors(p0, p1, ease(e)); me0.player.root.position.copy(me0.pos); });
+              tween(0.3, function (e) { if (!me.busy) return; me.pos.lerpVectors(p0, p1, ease(e)); me.player.root.position.copy(me.pos); });
           }
         } catch (e) { }
-        var me = this, blade = function () { return me.player ? toolWorld(me.player, (toolInfo(me.player) || {}).tip || new V3()) : at; };
-        at.y = hAt(at.x, at.z) + 0.02;
-        setTimeout(function () { burst(at, 7, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.035, 0.06); }, up0: 1.2, up1: 2.4, sp0: 0.3, sp1: 1.0 }); puff(at, 3, 0xb89a74, 0.1); snd('crunch'); hitStop(me.player, 0.05); camShake(0.025); }, 360);
-        // motte sur la lame pendant le levier, puis lancée sur le tas
-        var clod = null;
-        setTimeout(function () { clod = mesh(GEO.lump, DIRT[0]); clod.scale.setScalar(0.07); g.scene.add(clod); }, 470);
-        tween(0.85, function (e, t) { if (clod && clod.parent) { clod.position.copy(blade()); clod.position.y += 0.05; } }, null);
-        setTimeout(function () {
-          if (!clod) return; g.scene.remove(clod); snd('swish', 0.12, 0.18);
-          var f = me.dir(), side = new V3(f.z, 0, -f.x), v = side.multiplyScalar(1.4).add(f.clone().multiplyScalar(0.3)); v.y = 2.4;
-          spawn({ geo: GEO.lump, mat: DIRT[1], pos: blade(), vel: v, size: 0.08, life: 0.9, bounce: 0.15 });
-          for (var k = 0; k < 4; k++) spawn({ geo: GEO.lump, mat: DIRT[k % 3], pos: blade(), vel: v.clone().add(new V3(rnd(-0.4, 0.4), rnd(-0.3, 0.5), rnd(-0.4, 0.4))), size: rnd(0.03, 0.05), life: 0.9 });
-        }, 800);
       }
+      var blade = function () { return me.player ? toolWorld(me.player, (toolInfo(me.player) || {}).tip || new V3()) : at; };
+      var sand = surf === 'sand' || surf === 'snow', M3 = surf === 'snow' ? SNOW : sand ? SAND : DIRT;
+      setTimeout(function () {
+        if (surf === 'water') return;
+        if (surf === 'sand') {   // le sable gicle en pluie fine, poussière claire, son doux
+          burst(at, 14, { mats: SAND, geo: GEO.lump, size: function () { return rnd(0.018, 0.034); }, up0: 1.4, up1: 2.8, sp0: 0.4, sp1: 1.4, bounce: 0.05 });
+          puff(at, 4, 0xf0e2bc, 0.12); snd('sandy'); hitStop(me.player, 0.03); camShake(0.012);
+        } else if (surf === 'snow') {   // neige : poudre blanche, crissement doux
+          burst(at, 12, { mats: SNOW, geo: GEO.lump, size: function () { return rnd(0.02, 0.04); }, up0: 1.2, up1: 2.4, sp0: 0.3, sp1: 1.2, bounce: 0 });
+          puff(at, 5, 0xffffff, 0.13); snd('snowy'); hitStop(me.player, 0.03); camShake(0.012);
+        } else {
+          burst(at, 7, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.035, 0.06); }, up0: 1.2, up1: 2.4, sp0: 0.3, sp1: 1.0 });
+          burst(at, 5, { mats: GRASS, geo: GEO.leaf, size: function () { return rnd(0.03, 0.05); }, up0: 1.0, up1: 2.0, sp0: 0.3, sp1: 0.9, bounce: 0 });   // brins d'herbe
+          puff(at, 3, 0xb89a74, 0.1); snd('crunch'); hitStop(me.player, 0.05); camShake(0.025);
+          if (surf === 'stump') burst(at.clone().setY(at.y + 0.2), 6, { mats: WOOD, size: function () { return rnd(0.03, 0.05); }, up0: 1.4, up1: 2.4, sp0: 0.5, sp1: 1.3 });
+        }
+      }, 360);
+      if (surf === 'water') return r;
+      // motte (terre) ou poignée de sable sur la lame pendant le levier, puis lancée sur le tas
+      var clod = null;
+      setTimeout(function () { clod = mesh(GEO.lump, M3[0]); clod.scale.setScalar(sand ? 0.06 : 0.07); g.scene.add(clod); }, 470);
+      tween(0.85, function () { if (clod && clod.parent) { clod.position.copy(blade()); clod.position.y += 0.05; } }, null);
+      setTimeout(function () {
+        if (!clod) return; g.scene.remove(clod); snd('swish', 0.12, 0.18);
+        var v = side.clone().multiplyScalar(1.4).add(f.clone().multiplyScalar(0.3)); v.y = 2.4;
+        if (sand) {   // le sable s'éparpille en filet au lieu d'une motte
+          for (var k = 0; k < 12; k++) spawn({ geo: GEO.lump, mat: M3[k % 3], pos: blade(), vel: v.clone().multiplyScalar(rnd(0.6, 1.05)).add(new V3(rnd(-0.25, 0.25), rnd(-0.4, 0.2), rnd(-0.25, 0.25))), size: rnd(0.018, 0.03), life: 0.8, bounce: 0.05 });
+          return;
+        }
+        spawn({ geo: GEO.lump, mat: DIRT[1], pos: blade(), vel: v, size: 0.08, life: 0.9, bounce: 0.15 });
+        for (var k2 = 0; k2 < 4; k2++) spawn({ geo: GEO.lump, mat: DIRT[k2 % 3], pos: blade(), vel: v.clone().add(new V3(rnd(-0.4, 0.4), rnd(-0.3, 0.5), rnd(-0.4, 0.4))), size: rnd(0.03, 0.05), life: 0.9 });
+      }, 800);
       return r;
     };
     // le trou apparaît petit puis grandit au rythme des pelletées (et se rebouche de même)
     var origApply = IP.applyEdit;
+    // un trou creusé dans le sable est couleur sable (avant : terre marron sur la plage)
+    var SANDC = null;
+    function sandTint(isl, key) {
+      var th = isl.things.get(key), M = window.__map; if (!th || !th.mesh || !M) return;
+      var ij = key.slice(5).split(','), k = M.idx(+ij[0], +ij[1]), snowy = isl.season === 'hiver' || !!(isl.theme && isl.theme.ground === 'snow');
+      var tint = M.cell[k] === 'sand' ? SAND[0].color : M.cell[k] === 'grass' && snowy ? SNOW[1].color : null;   // trou couleur sable, ou neige tassée en hiver
+      if (!tint || th.mesh.userData.__aoSand) return;
+      th.mesh.userData.__aoSand = 1; SANDC = tint.clone();
+      th.mesh.traverse(function (o) {
+        if (!o.isMesh || !o.material || !o.material.color) return;
+        o.material = o.material.clone(); var c = o.material.color, l = (c.r + c.g + c.b) / 3;
+        c.copy(SANDC).multiplyScalar(Math.min(1.1, 0.55 + l * 1.4));   // garde le relief (creux plus sombre), en couleur sable
+      });
+    }
     IP.applyEdit = function (key, val) {
       var isHole = typeof key === 'string' && key.indexOf('hole:') === 0;
       if (!isHole) return origApply.apply(this, arguments);
@@ -490,6 +623,7 @@
       if (g.remotes && now - t0 > 1500) g.remotes.forEach(function (r) { var a = r.toy && r.toy.__ao; if (a && a.name === 'dig' && a.t < 0.6) remoteDig = true; });
       var live = now - t0 < 1500 || remoteDig; if (remoteDig) t0 = now;
       var res = origApply.apply(this, arguments);
+      try { if (val) sandTint(this, key); } catch (e) { }
       if (!live || g.island !== this) return res;
       var el0 = (now - t0) / 1000;
       if (val && !before) {   // creuser
@@ -507,7 +641,8 @@
           var T = el0 + t, a = 1 - 0.5 * seg(T, 0.34, 0.44) - 0.5 * seg(T, 0.62, 0.76), b = 1 - seg(T, 0.3, 0.6);
           k2.forEach(function (c, i) { var k = i === 0 || k2.length === 1 ? a : b; c.scale.set(z0[i].x * Math.max(0.001, k), z0[i].y * Math.max(0.001, k), z0[i].z * Math.max(0.001, k)); });
         }, function () { g.scene.remove(gm); k2.forEach(function (c, i) { c.scale.copy(z0[i]); }); });
-        setTimeout(function () { burst(pos.clone().add(new V3(0, 0.05, 0)), 5, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.03, 0.05); }, up0: 0.8, up1: 1.4, sp0: 0.1, sp1: 0.4 }); }, Math.max(0, 640 - el0 * 1000));
+        var closeM = gm.userData.__aoSand ? (window.__map && window.__map.cell[window.__map.idx(+key.slice(5).split(',')[0], +key.slice(5).split(',')[1])] === 'sand' ? SAND : SNOW) : DIRT;
+        setTimeout(function () { burst(pos.clone().add(new V3(0, 0.05, 0)), 5, { mats: closeM, geo: GEO.lump, size: function () { return rnd(0.03, 0.05); }, up0: 0.8, up1: 1.4, sp0: 0.1, sp1: 0.4 }); }, Math.max(0, 640 - el0 * 1000));
       }
       return res;
     };
@@ -515,13 +650,13 @@
     // ------------------------------------------------------------------
     // HACHE — coup, tronc qui tremble, copeaux, bois qui tombe, arbre qui bascule
     // ------------------------------------------------------------------
-    function shakeTree(tree, from) {
+    function shakeTree(tree, from, amp) {
       var m = tree.mesh; if (!m) return;
       if (m.userData.__aoQ) { m.quaternion.copy(m.userData.__aoQ); }
       var q0 = m.quaternion.clone(); m.userData.__aoQ = q0;
       var away = new V3(m.position.x - from.x, 0, m.position.z - from.z); if (away.lengthSq() < 1e-6) away.set(0, 0, 1); away.normalize();
       var axis = new V3(away.z, 0, -away.x), q = new Quat();
-      tween(1.1, function (e, t) { var ang = 0.12 * Math.exp(-t * 3.8) * Math.sin(t * 17); q.setFromAxisAngle(axis, ang); m.quaternion.copy(q).multiply(q0); },
+      tween(1.1, function (e, t) { var ang = (amp || 0.12) * Math.exp(-t * 3.8) * Math.sin(t * 17); q.setFromAxisAngle(axis, ang); m.quaternion.copy(q).multiply(q0); },
         function () { m.quaternion.copy(q0); delete m.userData.__aoQ; });
     }
     function trunkHit(tree, from) {   // point d'impact sur le tronc, côté joueur
@@ -556,7 +691,22 @@
       var me = this;
       var rk = this.nearest(['rock'], 1.5); if (rk) { this.player.act('chop'); return this.hitRock(rk); }
       var tree = this.nearest(['tree'], 1.4); this.player.act('chop'); setBusy(700);
-      if (!tree) { setTimeout(function () { snd('swish', 0.25); }, 300); return; }
+      if (!tree) {   // pas d'arbre : la hache répond à ce qu'elle touche (mur, buisson, eau) ou fend l'air
+        var fc = me.frontCell(1), surf = digSurface(me, fc), bush = me.nearest(['bush'], 1.0), f = me.dir();
+        if (surf === 'water') { me.player.act('no'); snd('nope'); return; }
+        setTimeout(function () { snd('swish', 0.25); }, 300);
+        if (surf !== 'wall' && !bush) return;
+        setTimeout(function () {
+          var hit = me.pos.clone().addScaledVector(f, 0.62); hit.y = me.pos.y + 0.5;
+          if (bush) {   // buisson : feuilles qui volent, froissement, le buisson frémit
+            snd('rustle'); burst(hit, 8, { mats: GRASS, geo: GEO.leaf, size: function () { return rnd(0.035, 0.06); }, up0: 0.8, up1: 1.8, sp0: 0.4, sp1: 1.2, bounce: 0 });
+            shakeTree(bush, me.pos, 0.08); return;
+          }
+          snd('toc'); puff(hit, 3, 0xe2dccd, 0.07); hitStop(me.player, 0.07); camShake(0.035);   // mur : toc mat, poussière, la hache rebondit
+          if (me.player.__ao && me.player.__ao.name === 'chop') me.player.act('recoil');
+        }, 400);
+        return;
+      }
       setTimeout(function () { snd('swish', 0.2, 0.12); }, 320);
       setTimeout(function () {
         snd('thock'); hitStop(me.player, 0.07); camShake(0.045);
@@ -968,6 +1118,7 @@
       P.toolSlot.traverse(function (o) { if (o.userData && o.userData.isSil) o.visible = false; });
     });
 
+    window.__aoPoses = POSES; window.__aoR = R;   // pour les essais de poses (tests)
     console.log('[anim-outils] ' + VERSION + ' installé');
     window.__animOutilsReady = true;
   }
