@@ -301,6 +301,7 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] (à valider) Quatre saisons au même niveau ; 4 îles de départ et 6 îles de voyage regardées (falaises, eau)
 - [x] (à valider) Cascades : vraie écume, brume, bon sens vers la mer ; îles de voyage plus fournies (planches/Decor-9-cascades-iles.jpg)
 - [x] (à valider) Maisons des habitants : dix façades différentes, enseigne, objets et boîte aux lettres (planches/Decor-10-maisons-habitants.jpg)
+- [x] (à valider) Crépuscule rose et or, nuit bleue lisible, vraies lueurs chaudes autour de chaque lampe, porte et fenêtre (planches/Decor-11-soir-nuit.jpg)
 - [ ] Mesurer la fluidité sur une vraie carte graphique
 - [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
 - [x] (à valider) Rochers et souches

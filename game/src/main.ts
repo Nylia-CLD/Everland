@@ -1,3 +1,4 @@
+import './world/lueurs'; // en premier : prépare les matériaux à recevoir la lumière des lampes
 import { animalModel } from './world/animals';
 import { ART } from './ui/art';
 // VERSION TEST (fichier « TEST » ou ?test=1) : sauvegarde à part, pas de multijoueur, île terminée
