@@ -1013,12 +1013,12 @@
     // ------------------------------------------------------------------
     // MAINS NUES : Action sans rien devant — une réponse par matière (au lieu d'un saut identique partout)
     // ------------------------------------------------------------------
-    POSES.touch = { dur: 0.85, keys: [   // on s'accroupit bien bas, le bras sort sur le côté et la main tâte le sol deux fois
+    POSES.touch = { dur: 0.85, keys: [   // on plie les genoux (le corps descend nettement, lisible de dos), le bras sort sur le côté et tâte le sol deux fois
       [0, R({})],
-      [0.22, R({ aR: -1.1, aL: -0.45, aRz: 0.55, aLz: -0.2, bx: 0.5, by: -0.12, bpy: -0.13, hx: 0.35, lL: 0.45, lR: -0.45 }), 'out'],
-      [0.32, R({ aR: -0.85, aL: -0.45, aRz: 0.5, aLz: -0.2, bx: 0.55, by: -0.12, bpy: -0.14, hx: 0.38, lL: 0.45, lR: -0.45 }), 'in'],
-      [0.42, R({ aR: -1.1, aL: -0.45, aRz: 0.55, aLz: -0.2, bx: 0.52, by: -0.1, bpy: -0.13, hx: 0.35, lL: 0.45, lR: -0.45 })],
-      [0.52, R({ aR: -0.85, aL: -0.45, aRz: 0.5, aLz: -0.2, bx: 0.55, by: -0.1, bpy: -0.14, hx: 0.38, lL: 0.45, lR: -0.45 }), 'in'],
+      [0.22, R({ aR: -0.7, aL: -0.3, aRz: 0.75, aLz: -0.35, bx: 0.22, by: -0.2, bpy: -0.24, hx: 0.25, lL: 0.9, lR: -0.9 }), 'out'],
+      [0.32, R({ aR: -0.45, aL: -0.3, aRz: 0.7, aLz: -0.35, bx: 0.28, by: -0.2, bpy: -0.27, hx: 0.3, lL: 0.95, lR: -0.95 }), 'in'],
+      [0.42, R({ aR: -0.7, aL: -0.3, aRz: 0.75, aLz: -0.35, bx: 0.24, by: -0.18, bpy: -0.24, hx: 0.25, lL: 0.9, lR: -0.9 })],
+      [0.52, R({ aR: -0.45, aL: -0.3, aRz: 0.7, aLz: -0.35, bx: 0.28, by: -0.18, bpy: -0.27, hx: 0.3, lL: 0.95, lR: -0.95 }), 'in'],
       [0.85, R({})]] };
     POSES.pat = { dur: 0.85, keys: [   // le bras sort sur le côté et la main tapote ce qui est devant (mur, rocher), deux petits coups
       [0, R({})],
