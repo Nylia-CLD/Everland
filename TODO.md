@@ -453,3 +453,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Modèle 3D refait dans la famille de la pelle (corps émaillé crème pour ressortir sur l'herbe, couvercle et bec vert sauge, anse avec poignée en bois, pomme dorée percée, fleurs corail, liane) (planches/Arrosoir-avant-apres.jpg)
 - [x] Prise en main vérifiée en jeu de profil, de face et de dos (tenu par l'anse, le corps pend)
 - [ ] Animations de l'arrosoir (arroser une fleur, un arbre, un sol sec, vide) : fil « Animer les outils et les récoltes »
+- [x] Arrosoir qui passait dans le sol (-20 cm) : anse plus basse, corps remonté, échelle 0,72 ; mesuré +5 cm au repos
+- [ ] Pose de port de l'arrosoir avec l'avant-bras relevé (fil des animations), puis le remettre plus grand

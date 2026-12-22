@@ -671,3 +671,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/actors/toy.ts, toolMeshBase('can') : nouveau modèle de 34 cm à taille réelle (échelle 1 au lieu de 1,3). Corps bombé émaillé crème (pour ressortir sur l'herbe), bagues dorées, couvercle vert sauge, anse vert sauge avec poignée en bois verni sous la main, long bec vert sauge, pomme dorée percée de trous, grandes fleurs corail sur les flancs, liane autour du pied.
 - Repère inchangé : origine = la main sur l'anse, bec vers +z, toolRest 0.1. userData.spout = sortie de la pomme (0 ; -0,125 ; 0,33), userData.tip = la même.
 - Non testé en jouant : arroser avec le nouvel arrosoir (le geste et l'eau viennent du fil des animations, qui lit userData.spout).
+
+## 22/12 — arrosoir : ne passe plus dans le sol
+- Cause (relevée par les bots) : le personnage a les bras courts, sa main est à ~19 cm du sol, et l'arrosoir pendait 36 cm sous la main, donc il rentrait de 20 cm dans le sol.
+- Correctif : anse en demi-cercle plus basse, corps remonté de 7 cm, et arrosoir affiché à 0,72 dans la main. Mesuré au repos : le bas est à +5 cm du sol.
+- Demandé au fil des animations : une pose de port avec l'avant-bras relevé pour l'arrosoir, qui permettrait de le remettre plus grand.

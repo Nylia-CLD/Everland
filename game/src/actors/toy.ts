@@ -294,10 +294,10 @@ function toolMeshBase(kind: string): THREE.Group {
       for (const [y, r] of [[Y0 + 0.01, 0.11], [Y1 - 0.012, 0.094]]) { const b2 = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0055, 8, 40), Au); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); }
       const lid = cyl(Sp, 0.072, 0.018, 0.078, 32); lid.position.y = Y1 + 0.01; g.add(lid); g.add(ell(Sp, 0, Y1 + 0.022, 0, 0.06, 0.02, 0.06)); g.add(ell(Au, 0, Y1 + 0.045, 0, 0.012, 0.01, 0.012)); }
     { // anse : arc vert sauge foncé de l'arrière à l'avant du couvercle, poignée en bois verni sous la main
-      const arc: [number, number, number][] = [[0, Y1 + 0.01, -0.07], [0, -0.06, -0.075], [0, -0.012, -0.045], [0, 0.0, 0], [0, -0.012, 0.045], [0, -0.06, 0.075], [0, Y1 + 0.01, 0.07]];
-      g.add(taper(SgD, arc, 0.0095, 0.0095, 40, 8));
+      const arc: [number, number, number][] = []; for (let k = 0; k <= 12; k++) { const a = (k / 12) * Math.PI; arc.push([0, Y1 + 0.08 + (-Y1 - 0.08) * Math.sin(a), -0.07 * Math.cos(a)]); }   // anse en demi-cercle, du couvercle à la main
+      const n0 = g.children.length; g.add(taper(SgD, arc, 0.0095, 0.0095, 40, 8));
       const grip = cyl(Wv, 0.016, 0.075, 0.016, 14); grip.rotation.x = Math.PI / 2; g.add(grip);
-      for (const z of [-0.04, 0.04]) { const b2 = torus(Au, 0.0165, 0.0035); b2.position.z = z; g.add(b2); } }
+      for (const z of [-0.04, 0.04]) { const b2 = torus(Au, 0.0165, 0.0035); b2.position.z = z; g.add(b2); } var HANDLE = g.children.slice(n0); }
     { // bec : long, qui monte vers l'avant, pomme dorée percée de trous
       g.add(taper(Sp, [[0, Y0 + 0.05, 0.1], [0, -0.27, 0.19], [0, -0.2, 0.26], [0, -0.15, 0.3]], 0.024, 0.012, 24, 12));
       g.add(taper(Au, [[0, Y0 + 0.06, 0.118], [0, Y0 + 0.09, 0.125]], 0.026, 0.026, 2, 12));
@@ -312,6 +312,9 @@ function toolMeshBase(kind: string): THREE.Group {
         for (const sz of [-1, 1]) { const l = ell(sz > 0 ? Lf : LfD, sx * 0.119, -0.27 - sz * 0.012, sz * 0.05, 0.004, 0.011, 0.022); l.rotation.x = sz * 0.6; g.add(l); } }
       const vp: [number, number, number][] = []; for (let k = 0; k <= 40; k++) { const a = (k / 40) * Math.PI * 2; vp.push([Math.sin(a) * 0.123, Y0 + 0.045 + Math.sin(a * 3) * 0.012, Math.cos(a) * 0.123]); }
       g.add(taper(Lf, vp, 0.0035, 0.0035, 80, 6)); }
+    // 22/12 : corps remonté de 7 cm sous une anse plus courte (la main est basse : l'arrosoir ne doit pas toucher le sol)
+    for (const c of g.children) if (!HANDLE.includes(c)) c.position.y += 0.07;
+    g.userData.spout.y += 0.07;
     g.userData.tip = g.userData.spout.clone();
   }
   else if (kind === 'slingshot') {   // lance-pierre : fourche en Y d'une seule branche, élastique rouge, pochette en cuir
@@ -725,7 +728,7 @@ export class Toy {
     // 22/12 : pelle portée par le milieu du manche, lame devant légèrement relevée, poignée en D derrière (visible depuis la caméra de jeu)
     { const t = this.toolSlot.children[0]; if (t && t.userData.carry) { t.position.y = -t.userData.carry; } if (t && t.userData.spin) t.rotation.y = t.userData.spin; }
     if (kind === 'shovel') this.toolRest = 1.75;
-    this.toolSlot.rotation.set(this.toolRest, 0, kind === 'can' ? 0 : -0.22); this.toolSlot.position.set(0.05, 0, 0); this.toolSlot.scale.setScalar(kind === 'ladder' || kind === 'pole' || kind === 'shovel' || kind === 'axe' || kind === 'net' || kind === 'can' ? 1 : 1.3);   // pelle : modèle à taille réelle (1,05 m)
+    this.toolSlot.rotation.set(this.toolRest, 0, kind === 'can' ? 0 : -0.22); this.toolSlot.position.set(0.05, 0, 0); this.toolSlot.scale.setScalar(kind === 'can' ? 0.72 : kind === 'ladder' || kind === 'pole' || kind === 'shovel' || kind === 'axe' || kind === 'net' || kind === 'can' ? 1 : 1.3);   // pelle : modèle à taille réelle (1,05 m)
   }
 
   // ---------- émotions ----------
