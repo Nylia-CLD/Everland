@@ -32,6 +32,14 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Bruit de porte ajouté dans `core/sfx.ts`.
 - Vérifié (vrai jeu, île TEST, avec la branche des animations fusionnée) : bons sons à la plage, rivière, cascade, forêt, nuit d'été et d'hiver ; pas sur neige, sable, sable mouillé et parquet ; tapis reconnu ; aucune erreur. Outils : `animations/films_sons/`.
 - Pas vérifié : le rendu à l'oreille (personne ici ne peut écouter), les vrais haut-parleurs, à deux joueurs. La pluie de l'île (`meteo.ts`) déclenche bien son son, essayé après fusion de main.
+## 22/12 (1 h 30) — analyse des jeux de référence (branche claude/project-thread-ydl14u)
+- Nouveau `conception/REGLES_COSY.md` : règles concrètes pour tous les fils (modèles, outils par matière, son, vie, lumière, caméra, interface, habitants, économie) et ordre de priorité. Analyse complète : lien en tête du fichier.
+- `TODO.md` : 10 chantiers ajoutés dans l'ordre. Aucun code du jeu modifié.
+- Constat vérifié dans le code de main : pas de bruit de pas ni d'ambiance, pas de vent dans les arbres ni de pluie, une seule musique par saison, prix de vente fixes, fabrication depuis le sac seulement. Captures faites en hiver sans carte graphique ; son non écouté.
+
+## 22/12 (1 h 50) — feuille de route jusqu'à l'accès anticipé (branche claude/project-thread-ydl14u)
+- Nouveau `conception/FEUILLE_DE_ROUTE.md` : 11 étapes (0 à 10), une centaine d'éléments avec critère « Fini quand » et état, conditions de l'accès anticipé, choix à ne jamais casser, suite après l'accès anticipé, et tableau qui relie chaque demande de la créatrice aux lignes. Copie dans /mnt/project-files/conception/. Aucun code du jeu modifié.
+- Les états viennent du suivi des fils et de TODO.md, pas d'un nouvel essai en jeu.
 
 ## Où est la version à jour (important) — CHANGÉ le 21/12 à 5 h
 - **Le code source à jour est maintenant dans `game/`** (Vite + TypeScript + three.js). Les 2 HTML à la racine sont **construits depuis ce source** :
