@@ -6,6 +6,7 @@ import { wallMat } from './house2';
 import { WATER_GLSL, snowRoof } from './terrain';
 import { WIND, windy } from './vent';
 import * as N from './nature';
+import { ROCHE, souche3d } from './roches3d';
 import { blenderModel, flowerClump, natureRock, pebbles } from './nature';
 import { mayorTent3 } from './tent';
 import { airport3 } from './airport';
@@ -14,7 +15,7 @@ import { Decor, Ground, GRID_U } from './terrain';
 import { seasonOf, Season, VILLAGERS, Theme, itemDef, FLOWER_SPECIES, flowerSpecies } from '../core/data';
 import { hasModel, rawModel } from './models';
 import { flattenTerrain, paintPath } from './terrain';
-import { M, PATHS, bakeStatic, box, bridge, cyl, fence, flower, hole, itemMesh, museumBuilding, paquet22, pathTile, sapling, sph, stump, tent, rbox } from './props';
+import { M, PATHS, bakeStatic, box, bridge, cyl, fence, flower, hole, itemMesh, museumBuilding, paquet22, pathTile, sapling, sph, tent, rbox } from './props';
 import { animateFountain, animateMoney, boardwalk2, bush, flowerRow, maison26, objDef, playerHouse, shopFront, sign, townHall2 } from './deco';
 
 export const daysSince = (s: string) => { const [y, m, d] = String(s).split('-').map(Number); if (!y) return 99; return Math.floor((Date.now() - new Date(y, m - 1, d).getTime()) / 86400000); };
@@ -539,6 +540,7 @@ export class Island {
   build(theme: Theme | null) {
     this.theme = theme;
     const ground: Ground = (theme?.ground as Ground) ?? 'normal';
+    ROCHE.neige = ground === 'snow' || (!theme && this.season === 'hiver');
     this.decor = new Decor(theme ? 'ete' : this.season, ground, theme ? 7 : 1); this.scene.add(this.decor.group);
     if (!theme) this.buildHome(); else this.buildMystery(theme);
     this.buildSteps();
@@ -865,7 +867,7 @@ export class Island {
       const tr = this.things.get(this.key('tree', si, sj));
       if (v === 'stump' && tr && tr.data.kind !== 'stump') {
         this.scene.remove(tr.mesh);
-        const s = stump();
+        const s = souche3d(tr.data.kind);
         (s.position.copy(tr.mesh.position), this.scene.add(s), (tr.mesh = s), (tr.data.kind = 'stump'));
       }
       v === 'none' && tr && (this.scene.remove(tr.mesh), this.things.delete(tr.key), (this.occ[idx(si, sj)] = 0));

@@ -284,10 +284,10 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
 - [x] (à valider) Vent dans les feuillages, fleurs, buissons et herbes ; halos de lumière la nuit sous les lampes et devant les portes
 - [x] (à valider) Fleurs (8 espèces) et mauvaises herbes (4) remodelées (planches/Decor-2-fleurs.jpg)
-- [ ] Berges des rivières : bords en escalier visibles avec la nouvelle caméra basse
+- [x] (à valider) Berges des rivières et étangs : bords lisses
 - [ ] Buissons
-- [ ] Sol moins vide (trèfles, pâquerettes, cailloux peints)
-- [ ] Rochers et souches
+- [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
+- [x] (à valider) Rochers et souches
 - [ ] Bâtiments un par un : mairie, boutique, musée, maisons (3 niveaux), aéroport, camping
 - [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
 - [ ] Squelette de cerf de la place : très grand, bois cassés visuellement, à refaire

@@ -458,3 +458,10 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Fleurs (game/src/world/fleurs3d.ts, nouveau) : tulipe, rose, cosmos, pensée, anémone, lys, jacinthe, chrysanthème modelés pétale par pétale (trois fleurs, un bouton, feuillage), chaque touffe = un seul objet à dessiner. Mauvaises herbes : touffe, fleurette, trèfle, pissenlit. flowerClump et weedTuft (nature.ts) gardent leur nom ; les anciens modèles ne servent plus que pour la planche (`window.__vieillesFleurs`).
 - `window.__atelier` (main.ts) : accès aux modèles pour fabriquer des planches de contrôle.
 - Contrôles : tsc, build, captures été et hiver, jour et nuit, vues de près et caméra du jeu, aucune erreur JS. Non testé : fluidité sur une vraie carte graphique.
+
+## 22/12 — décor de l'île, 3e livraison : berges, sol, rochers et souches (fil « Embellir le décor de l'île »)
+- Berges en escalier. Causes : 1) la grille du sol n'a que 3 points sur la largeur d'une berge ; 2) la largeur des rivières sautait à chaque segment (map.ts freshMask). Correctif : cases de berge redécoupées en 4 × 4 à l'affichage avec une courbe lisse (`fineBanks`, terrain.ts, sol et eau), largeur continue. La grille du jeu (hG, mG, cases) garde la même résolution.
+- Sol moins vide : `semisTex(season)` (terrain.ts) peint trèfles et pâquerettes en bouquets, pétales au printemps, feuilles tombées en automne. Rien ne dépasse du sol, rien à ramasser. Absent en hiver (neige).
+- Rochers (game/src/world/roches3d.ts, nouveau) : 4 blocs gris à grands pans adoucis, arêtes usées claires, version blonde sur la plage, neige sur le dessus en hiver (`ROCHE.neige`). natureRock garde son nom ; 285 Ko de points écrits à la main retirés du code.
+- Souches : racines, écorce, cernes ; bouleau à écorce blanche.
+- Contrôles : tsc, build, captures été, automne et hiver, aucune erreur JS. Non testé : terrassement (rivière creusée par la joueuse) avec les nouvelles berges, fluidité sur une vraie carte graphique.

@@ -192,9 +192,9 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
           vec3 stone = mix(base, vPatC, smoothstep(0.35, 1.0, pt.y) * 0.85) * (0.9 + 0.18 * pt.y);
           vec3 joint = base * 0.45;
           diffuseColor.rgb = mix(base, mix(stone, joint, pt.x), pw); } }`);
-    sh.uniforms.tDet = { value: det }; sh.uniforms.tTuft = { value: tuftTex() }; sh.uniforms.snow = { value: season === 'hiver' ? 1 : 0 }; sh.uniforms.grid = GRID_U; sh.uniforms.rkA = { value: new THREE.Vector3(cliffA.r, cliffA.g, cliffA.b) }; sh.uniforms.rkB = { value: new THREE.Vector3(cliffB.r, cliffB.g, cliffB.b) }; sh.uniforms.rkS = { value: snowCliff ? 1 : 0 };
+    sh.uniforms.tDet = { value: det }; sh.uniforms.tTuft = { value: tuftTex() }; sh.uniforms.tSem = { value: semisTex(season) }; sh.uniforms.snow = { value: season === 'hiver' ? 1 : 0 }; sh.uniforms.grid = GRID_U; sh.uniforms.rkA = { value: new THREE.Vector3(cliffA.r, cliffA.g, cliffA.b) }; sh.uniforms.rkB = { value: new THREE.Vector3(cliffB.r, cliffB.g, cliffB.b) }; sh.uniforms.rkS = { value: snowCliff ? 1 : 0 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D tDet; uniform float snow; uniform float grid; uniform vec3 rkA; uniform vec3 rkB; uniform float rkS; uniform sampler2D tTuft; float vRock = 0.0; float vLip = 0.0; float sTuft = 0.0;\n' + CLIFF_GLSL)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D tDet; uniform float snow; uniform float grid; uniform vec3 rkA; uniform vec3 rkB; uniform float rkS; uniform sampler2D tTuft; uniform sampler2D tSem; float vRock = 0.0; float vLip = 0.0; float sTuft = 0.0;\n' + CLIFF_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float d1 = texture2D(tDet, vWP.xz * 0.045).r, d2 = texture2D(tDet, vWP.xz * 0.23 + 0.37).g, d3 = texture2D(tDet, vWP.xz * 0.9).b;
       float flatk = smoothstep(0.55, 0.9, vWN.y);
@@ -211,10 +211,9 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.3, 1.17, 1.05), lt * 0.62 * gk * near);
         }
         diffuseColor.rgb *= mix(vec3(0.93, 0.955, 0.95), vec3(1.06, 1.035, 0.98), smoothstep(0.38, 0.62, nap));
-        vec2 p2 = vWP.xz * 1.7; vec2 pi2 = floor(p2); float hh = fract(sin(dot(pi2, vec2(41.3, 289.1))) * 15731.7);
-        if (hh > 0.955) { vec2 pf = fract(p2) - 0.5 - (vec2(fract(hh * 7.1), fract(hh * 3.3)) - 0.5) * 0.5; float rr = length(pf), an = atan(pf.y, pf.x);
-          float pet = 1.0 - smoothstep(0.0, 0.02, rr - 0.052 - 0.022 * cos(an * 5.0)); float cen = 1.0 - smoothstep(0.018, 0.03, rr);
-          vec3 fcol = hh > 0.98 ? vec3(1.0, 0.86, 0.35) : (hh > 0.967 ? vec3(1.0) : vec3(1.0, 0.62, 0.74)); diffuseColor.rgb = mix(diffuseColor.rgb, mix(fcol, vec3(0.98, 0.7, 0.2), cen), pet * gk * near * (1.0 - snow)); }
+        float semN = (1.0 - smoothstep(0.1, 0.35, px)) * (1.0 - snow) * gk;
+        if (semN > 0.01) { vec4 sm = texture2D(tSem, mat2(0.8, 0.6, -0.6, 0.8) * vWP.xz * 0.1);   // trèfles, pâquerettes, feuilles
+          diffuseColor.rgb = mix(diffuseColor.rgb, pow(sm.rgb / max(sm.a, 0.004), vec3(2.2)), sm.a * semN * 0.94); }
       }
       if (grid > 0.0) { vec2 gq = abs(fract(vWP.xz) - 0.5); float gl = smoothstep(0.455, 0.49, max(gq.x, gq.y)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.98, 0.9), gl * 0.55 * grid * flatk); }
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 1.04, 0.9), (d1 - 0.5) * 0.6);
@@ -273,6 +272,33 @@ function waterTexture(streaks = 40) {
     g.beginPath(); g.ellipse((x + 64) % 128, y, w, 1.5, 0, 0, Math.PI * 2); g.fill();
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/** petites choses peintes dans l'herbe (10 m de côté, sans raccord) : tapis de trèfles, pâquerettes en bouquets, pétales ou feuilles selon la saison */
+let SEMIS: { k: Season; t: THREE.CanvasTexture } | null = null;
+function semisTex(season: Season) {
+  if (SEMIS?.k === season) return SEMIS.t; SEMIS?.t.dispose();
+  const N = 2048, PX = N / 10, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d')!; let sd = 77; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  /** dessine f centré en (x,y) mètres, recopié de l'autre côté si ça touche un bord */
+  const at = (x: number, y: number, rad: number, rot: number, f: () => void) => { for (const dx of [-10, 0, 10]) for (const dy of [-10, 0, 10]) { const X = x + dx, Y = y + dy; if (X < -rad || Y < -rad || X > 10 + rad || Y > 10 + rad) continue; g.save(); g.translate(X * PX, Y * PX); g.rotate(rot); g.scale(PX, PX); f(); g.restore(); } };
+  const pick = (a: string[]) => a[Math.floor(R() * a.length)];
+  const autumn = season === 'automne', spring = season === 'printemps';
+  // tapis de trèfles : feuilles à trois lobes, serrées au centre, avec leur ombre
+  const greens = autumn ? ['#8a9a3a', '#9aa845', '#7d8c36'] : ['#5aa83e', '#68b848', '#7cc954', '#54a03c'];
+  const clover = (x: number, y: number, s: number) => { const col = pick(greens), rot = R() * 6.28; at(x, y, 0.1, rot, () => {
+    for (const [dy, fill] of [[0.012, 'rgba(44,96,38,0.34)'], [0, col]] as [number, string][]) { g.fillStyle = fill; for (let q = 0; q < 3; q++) { g.save(); g.translate(0, dy); g.rotate((q / 3) * Math.PI * 2); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-s * 0.9, -s * 0.35, -s * 0.75, -s * 1.35, 0, -s * 0.98); g.bezierCurveTo(s * 0.75, -s * 1.35, s * 0.9, -s * 0.35, 0, 0); g.fill(); g.restore(); } }
+    g.strokeStyle = 'rgba(214,240,170,0.6)'; g.lineWidth = s * 0.13; for (let q = 0; q < 3; q++) { g.save(); g.rotate((q / 3) * Math.PI * 2); g.beginPath(); g.moveTo(-s * 0.36, -s * 0.62); g.quadraticCurveTo(0, -s * 0.8, s * 0.36, -s * 0.62); g.stroke(); g.restore(); } }); };
+  const daisy = (x: number, y: number, s: number, col: string, heart: string) => { const rot = R() * 6.28, n = 8; at(x, y, 0.1, rot, () => {
+    g.fillStyle = 'rgba(38,84,34,0.45)'; g.beginPath(); g.ellipse(s * 0.12, s * 0.2, s * 1.02, s * 1.02, 0, 0, 7); g.fill();
+    g.fillStyle = col; for (let q = 0; q < n; q++) { g.save(); g.rotate((q / n) * Math.PI * 2); g.beginPath(); g.ellipse(0, -s * 0.62, s * 0.25, s * 0.42, 0, 0, 7); g.fill(); g.restore(); } g.fillStyle = heart; g.beginPath(); g.arc(0, 0, s * 0.3, 0, 7); g.fill(); }); };
+  for (let k = 0; k < 11; k++) { const cx = R() * 10, cy = R() * 10, rr = 0.35 + R() * 0.45, n = Math.round(rr * rr * 260); for (let q = 0; q < n; q++) { const a = R() * 6.28, d = Math.pow(R(), 0.6) * rr * (0.8 + 0.25 * Math.sin(a * 3 + k)); clover(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8, 0.03 + R() * 0.017); } }
+  const dcol = autumn ? ['#fff4d8', '#f2c8e0'] : spring ? ['#ffffff', '#ffd9e6', '#fff3a8'] : ['#ffffff', '#ffffff', '#fff0b8'];
+  for (let k = 0; k < (spring ? 13 : autumn ? 4 : 9); k++) { const cx = R() * 10, cy = R() * 10, n = 3 + Math.floor(R() * 5), col = pick(dcol); for (let q = 0; q < n; q++) { const a = R() * 6.28, d = 0.08 + Math.sqrt(R()) * 0.38; daisy(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 0.036 + R() * 0.018, col, col === '#fff3a8' ? '#f0a83a' : '#f7c43a'); } }
+  // printemps : pétales roses ; automne : feuilles tombées
+  if (spring || autumn) for (let k = 0; k < (autumn ? 150 : 90); k++) { const s = autumn ? 0.05 + R() * 0.035 : 0.022 + R() * 0.012, col = autumn ? pick(['#d9822b', '#c4532a', '#e0a83a', '#b8662c']) : pick(['#ffc3d6', '#ffd9e4', '#ffb0ca']); at(R() * 10, R() * 10, 0.12, R() * 6.28, () => {
+    for (const [d, f] of [[0.01, 'rgba(38,74,34,0.4)'], [0, col]] as [number, string][]) { g.fillStyle = f; g.beginPath(); g.moveTo(0, -s + d); g.quadraticCurveTo(s * 0.8, -s * 0.2 + d, 0, s + d); g.quadraticCurveTo(-s * 0.8, -s * 0.2 + d, 0, -s + d); g.fill(); }
+    if (autumn) { g.strokeStyle = 'rgba(110,50,20,0.55)'; g.lineWidth = 0.005; g.beginPath(); g.moveTo(0, -s * 0.8); g.lineTo(0, s * 1.25); g.stroke(); } }); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.premultiplyAlpha = true; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; SEMIS = { k: season, t }; return t;
 }
 
 /** hiver : couche de neige sur ce qui regarde le ciel en hauteur (toits, cheminées, auvents) d'un bâtiment posé à la hauteur y0 */
