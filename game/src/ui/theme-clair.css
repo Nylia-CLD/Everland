@@ -192,10 +192,8 @@ body:has(.ui.mm-on) .pickups { bottom: 214px !important; }
 .wheel .wt kbd { background: #fff !important; color: var(--cl-ink) !important; box-shadow: 0 1px 5px rgba(0, 0, 0, .18) !important; }
 .wheel .wt[data-suit] { background: #dff1f5 !important; box-shadow: 0 3px 10px rgba(60, 40, 20, .14) !important; }
 
-<<<<<<< HEAD
 /* pendant un dialogue, le bouton téléphone disparaît (il ouvrait le téléphone derrière la bulle et bloquait le jeu) */
 .ui.talking .tel22 { opacity: 0 !important; pointer-events: none !important; }
-=======
 /* ---------- objectifs à tampons ---------- */
 .win.objwin { width: min(1060px, 95vw) !important; padding-top: 38px !important; overflow: hidden !important; }
 .win.objwin::before { content: '' !important; display: block !important; position: absolute; left: 0; right: 0; top: 0; height: 26px; border: 0 !important; border-radius: 0 !important; inset: 0 0 auto 0 !important;
@@ -225,9 +223,6 @@ body:has(.ui.mm-on) .pickups { bottom: 214px !important; }
 .ob-stamp.ready { background: #fff; box-shadow: inset 0 0 0 3px var(--ink); opacity: 1; }
 .ob-stamp.ready svg path, .ob-stamp.ready svg circle { fill: var(--tint) !important; }
 @keyframes obGlow { 50% { box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 6px rgba(255, 214, 90, .95); } }
-<<<<<<< HEAD
->>>>>>> 004bb0d (Écran Objectifs à tampons (appli du téléphone) ; journal : PR 30 = simple protection)
-=======
 
 /* =====================================================================
    SAC EN BULLE (22/12) : forme libre au-dessus du personnage, jeu visible
@@ -327,4 +322,26 @@ body:has(.ui.mm-on) .pickups { bottom: 214px !important; }
 @keyframes crMade { 30% { transform: scale(1.25) rotate(-8deg); } 60% { transform: scale(.9) rotate(6deg); } }
 .craft2 { height: min(54vh, 440px) !important; }
 .win.phone { height: min(560px, 86vh) !important; }
->>>>>>> 959d2e4 (Sac en bulle, téléphone à 9 grandes applis par page, établi à onglets ; l'outil ne recouvre plus l'heure)
+
+/* =====================================================================
+   ÉCRANS DANS LE TÉLÉPHONE : couleur de l'appli (--ac) sur les cartes,
+   onglets et flèches ; cartes à motif
+   ===================================================================== */
+.win.phone:not([data-app="home"]) .ph-title { color: color-mix(in srgb, var(--ac) 70%, #3a2a1a) !important; }
+.win.phone:not([data-app="home"]) .ph-title::before { content: ''; display: inline-block; width: 14px; height: 14px; border-radius: 5px; background: var(--ac); margin-right: 8px; vertical-align: 2px; }
+.ph-body .cards .card { background: color-mix(in srgb, var(--ac) 10%, #fff) radial-gradient(color-mix(in srgb, var(--ac) 22%, #fff) 1.6px, transparent 2px) 0 0 / 14px 14px !important;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--ac) 28%, #e8dcc0) !important; border-radius: 22px !important; transition: transform .16s cubic-bezier(.3, 1.6, .5, 1) !important; animation: phApp .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+.ph-body .cards .card:hover { transform: translateY(-3px) rotate(-1.5deg) !important; }
+.ph-body .cards .card.own, .ph-body .cards .card.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ac) !important; }
+.ph-body .chips button, .ph-body .tabs button { background: #fff !important; color: var(--cl-ink) !important; }
+.ph-body .chips button.on, .ph-body .tabs button.on { background: var(--ac) !important; color: #fff !important; }
+.pager .pg, .pg { width: 44px !important; height: 44px !important; background: #fff !important; box-shadow: 0 2px 8px rgba(60, 40, 20, .14) !important; }
+.pager i { background: #e2d8bf !important; } .pager i.on { background: var(--ac, #3fa6a0) !important; }
+.plist div { box-shadow: none !important; }
+/* sac : 3 rangées pour un grand sac, pour laisser voir le personnage dessous */
+.bag2 { --cell: 70px; }
+.b2-wrap { padding: 40px 62px 60px; }
+.b2-pop { left: calc(62px + (var(--c) + .5) * var(--cell)); top: calc(40px + (var(--r) + 1) * var(--cell) + 4px); }
+.slot.b2 canvas, .slot.b2 img, .slot.b2 .thumb { width: 58px !important; height: 58px !important; }
+.b2-foot { left: 60px; }
+@media (max-width: 1150px) { .bag2 { --cell: 60px; } .slot.b2 canvas, .slot.b2 img, .slot.b2 .thumb { width: 50px !important; height: 50px !important; } .b2-wrap { padding: 36px 44px 58px; } .b2-pop { left: calc(44px + (var(--c) + .5) * var(--cell)); top: calc(36px + (var(--r) + 1) * var(--cell) + 4px); } }

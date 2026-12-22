@@ -259,7 +259,7 @@ export class UI {
     // petits ronds pour les places vides, bulle d'actions sur l'objet choisi, Poufs et garde-robe en pastilles.
     this.page = 0; this.selInv = -1; let first = true;
     const draw = () => {
-      const s = this.g.save; const N = s.bag; const COLS = N > 20 ? 10 : Math.max(5, Math.ceil(N / 2)); const rows = Math.ceil(N / COLS);
+      const s = this.g.save; const N = s.bag; const COLS = N > 28 ? 14 : N > 20 ? 10 : Math.max(5, Math.ceil(N / 2)); const rows = Math.ceil(N / COLS);
       this.panelKind = mode; this.pageCount = 1; this.panel.className = 'bag2' + (first ? ' pop' : ''); this.veil.classList.remove('hidden'); this.root.classList.add('modal', 'bagmode');
       const cells: string[] = [];
       for (let i = 0; i < N; i++) {
@@ -450,7 +450,7 @@ export class UI {
     if (app === 'reglages') { this.openSettings('son'); return; }
     if (!sub) this.page = 0;
     const frame = (title: string, body: string) => {
-      this.panelKind = 'phone'; this.panel.className = 'win phone'; this.veil.classList.remove('hidden'); this.root.classList.add('modal'); this.root.classList.remove('bagmode');
+      this.panelKind = 'phone'; this.panel.className = 'win phone'; this.panel.style.setProperty('--ac', appColor(app || 'telephone')); this.panel.dataset.app = app || 'home'; this.veil.classList.remove('hidden'); this.root.classList.add('modal'); this.root.classList.remove('bagmode');
       // même heure que l'horloge du jeu (avant : l'heure du PC, différente)
       this.panel.innerHTML = `<div class="ph-top"><span>${fmtHour(gameTime().h)}</span><span class="ph-title">${esc(title)}</span><span>●●●</span></div><div class="ph-body">${stripEmoji(body)}</div><div class="ph-bot">${app ? `<button class="ph-back">${icon('left', 22)} Retour</button>` : ''}<button class="ph-home" aria-label="Fermer"></button></div>`;
       this.panel.querySelector<HTMLElement>('.ph-back')?.addEventListener('click', () => this.openPhoneApp(''));
