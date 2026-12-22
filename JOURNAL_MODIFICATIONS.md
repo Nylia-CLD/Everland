@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (19 h 45) — chutes d'objets au ralenti quand l'image rame
+- **Cause** : le temps du jeu est limité à 0,05 s par image. À 2 images par seconde, une chute durait plus de 15 s : les bots mesuraient des objets encore en train de tomber (lait, tulipes « à 11-15 cm »). Une fois arrivés, ils touchaient bien le sol.
+- **Correctif** : `updateDrops` reçoit le vrai temps écoulé (0,5 s au plus par image) et `pickups.js` le découpe en petits pas de 0,05 s.
+- **Mesuré** : 96 chutes à 2 images par seconde, toutes au sol en 3 s (avant : 0 sur 72 au bout de 10 s).
+
 ## 22/12 (19 h) — contrôle de stabilité du jeu assemblé (après PR 77)
 - Tests relancés sur main : dialogues, 292 changements d'outil, 445 chutes d'objets, collisions, objets flottants (île, bâtiments, 6 îles de voyage), pentes et grille : aucune erreur.
 - Corrigé (`world/shopdeco.ts`) : panneaux de l'aéroport décrochés du poteau et flèche à l'envers au dos (`signpost`, maintenant de vraies planches en flèche), tablette de la boîte à idées de la mairie qui flottait à 9 cm, porte-parapluies de la boutique qu'on traversait.
