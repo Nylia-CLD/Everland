@@ -14,6 +14,16 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Falaises de mer (`terrain.ts`, attribut `mer`) : plus de bande verte au milieu de la paroi.
 - Îles de voyage (`buildMystery`, `scatter`) : plus d'arbres, moins de rochers ; bambous en bosquets (une case libre autour de chacun), fleurs rares en massifs d'une couleur, cerisiers en fleurs sur l'île aux fleurs, sol de sous-bois sur l'île aux champignons (`ground: 'foret'`), herbe tropicale moins fluo, plus de fleurs dans la neige de l'île givrée. Mêmes quantités d'objets rares qu'avant.
 - Vu : 4 îles de départ différentes, les 6 îles de voyage, les 4 saisons. Planche : planches/Decor-9-cascades-iles.jpg. Pas vérifié : fluidité sur une vraie carte graphique, île visitée à deux.
+## 22/12 (soir) — 10.6 réglage d'image adapté à l'ordinateur
+- `game/src/game/qualite.ts` (nouveau) : finesse(niveau, w, h) plafonne les pixels calculés ; deviner(carte graphique) ; QualiteAuto.mesure(vrai dt) baisse/remonte, mémorisé dans localStorage `ile-qualite-auto` (par carte graphique).
+- `game.ts` : settings.quality 'auto' par défaut (l'ancien défaut 'moyenne' migre une fois, drapeau qualV2), qEff() remplace S.quality partout, qTick() après chaque rendu, resize() applique finesse().
+- `ui.ts` : bouton Auto + ligne « En ce moment : … (N images par seconde) ».
+
+## 22/12 (soir) — 10.5 exporter / importer sa partie (branche claude/project-thread-jpuch8)
+- `game/src/core/partie.ts` (nouveau) : lirePartie / exporterPartie (fichier ma-petite-ile[-TEST]-date.json, format « petite-ile-a-deux/partie » v1, toutes les clés ile-* sauf ile-moi, ile-heberge, ile-rejoindre) / lireFichier (vérifications, messages simples) / importerPartie (copie ile-secours-avant-import puis remplacement).
+- `ui.ts` : onglet Ma partie, boutons Exporter / Importer, fenêtre de confirmation (personnage, Poufs, date) ; net.wiped=true avant le rechargement pour ne pas réécrire par-dessus.
+- `main.ts` : la version TEST n'efface plus à chaque nouvelle version ; seulement si TEST:__boot est resté « en-cours » (lancement raté), avec copie dans TEST:__secours. main.ts garde getItem/setItem d'origine dans window.__ileRawGet/__ileRawSet.
+
 ## 22/12 (14 h) — amitié avec les habitants (6.11, branche claude/project-thread-v6fc3b)
 - Textes dans `core/amis.ts` (fiche par habitant : anniversaire, goûts, demandes, lettres…), fonctionnement dans `game/amitie.ts` (`game.amitie`), écrans dans `ui/amis.ts`.
 - Une demande par jour et par habitant : apporter un objet, porter un mot à un autre, retrouver un baluchon égaré (posé seulement là où on peut aller). Aucun délai, aucune punition.

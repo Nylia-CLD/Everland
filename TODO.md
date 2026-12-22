@@ -485,6 +485,12 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] L'échelle posée contre une falaise utilise un autre modèle (game.ladders) : à refaire dans le même style
 - [ ] Animations (poser l'échelle, sauter à la perche) : fil « Animer les outils et les récoltes »
 
+## 22/12 (14 h) — caméra, 2e série des bots (bots/rapports/2026-12-22-REVUE.md)
+- [x] Vue V collée au mur du musée, écran gris : la caméra teste maintenant les vrais murs (lancer de rayon dans les deux sens) et reste devant le mur, même tout près.
+- [x] Grand toit plat entre la caméra et le personnage près de la mairie : vue normale, la caméra passe au-dessus (vrais rayons, monte un peu plus vite).
+- [x] Caméra qui saute quand on tourne : mesuré sur maison, mairie, camping, boutique, aéroport ; après la première image, chaque pas suit la souris (pas plus que l'arc normal).
+- [x] Silhouette crème sans obstacle sur le ponton : les sols et pontons ne comptent plus. Tache crème sur la tête quand l'outil passe derrière : tout le corps est dessiné après la silhouette.
+- [ ] Feuillages au premier plan qui cachent le personnage : laissé tel quel, car la caméra ne doit pas bouger à cause des arbres (sa règle du 22/12). À reparler avec elle si ça la gêne.
 ## 22/12 — feuille de route 9.4
 - [x] Raretés par heure (41 bestioles) et par saison, heures dans l'encyclopédie.
 - [x] Don au musée : petit mot sur la trouvaille, progression, billets d'avion aux paliers.
@@ -528,3 +534,12 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — outils qui passaient dans le sol au repos
 - [x] Arrosoir (-20 cm → +5), perche (-11 → +8), pelle (-4 → +5), canne tenue relevée
 - [ ] Pose de port de l'arrosoir avec l'avant-bras relevé (fil des animations), puis le remettre plus grand
+
+## 22/12 (soir) — feuille de route 10.5 : sauvegarde
+- [x] Exporter sa partie dans un fichier .json (Paramètres → Ma partie → Exporter) et la recharger (Importer). Copie de secours gardée avant chaque import. Testé : export, modification, import, la partie revient.
+- [x] Une nouvelle version n'efface plus la partie TEST. On ne repart de zéro que si le lancement précédent n'a jamais abouti, et la partie est alors gardée de côté (TEST:__secours).
+
+## 22/12 (soir) — feuille de route 10.6 : performances
+- [x] Qualité « Auto » (par défaut) : premier niveau deviné d'après la carte graphique, puis mesure des images par seconde ; baisse d'un cran sous 38 images/s, remonte au-dessus de 57 (jamais au-dessus d'un niveau qui a ramé). Le niveau trouvé est gardé pour la prochaine fois.
+- [x] Résolution plafonnée selon la taille de l'écran (Basse 1 M pixels, Moyenne 2,2 M, Haute 4,2 M) : vérifié sur 1366×768, 1920×1080 et 2560×1440.
+- [ ] À mesurer sur son PC (pas possible ici) : Paramètres → Graphismes affiche le niveau choisi et les images par seconde.
