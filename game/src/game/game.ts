@@ -25,7 +25,7 @@ import { Post, skyDome, TONE } from './post';
 import { gameTime } from '../core/clock';
 import { loadModels } from '../world/models';
 import { starterFurniture } from '../world/cosy';
-import { INT_ORIGIN, Interior, houseInterior, mairieInterior, shopInterior, museumInterior, airportInterior, tentInterior, campReceptionInterior, woodify, addFurn } from '../world/interior';
+import { INT_ORIGIN, Interior, houseInterior, rhabiller, mairieInterior, shopInterior, museumInterior, airportInterior, tentInterior, campReceptionInterior, woodify, addFurn } from '../world/interior';
 import { Net, Peer } from '../core/net';
 import { animalModel, animateAnimal } from '../world/animals';
 import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, hourOk, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, MUSEUM_IDS, ACCS, rarity, cultures25, plats26 } from '../core/data';
@@ -302,6 +302,7 @@ export class Game {
       return;
     }
     if (!k.startsWith('shared:') && ((this.edits[k] = v), this.where === 'home')) {
+      this.interior?.kind === 'house' && 'style:' + this.interior.id === k && rhabiller(this.interior, v as any);   // papier peint choisi au catalogue : visible tout de suite
       if (k.startsWith('int:')) {
         this.interior && 'int:' + this.interior.id === k && this.refreshInterior();
         return;

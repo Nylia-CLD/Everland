@@ -3,6 +3,13 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (soir) — étape 8.8 : papiers peints, sols et tapis (branche claude/project-thread-goumd8)
+- Nouveau `world/matieres.ts` : 12 motifs de mur et 10 de sol, peints en 512 pixels et raccordés (avant : 64 pixels, le parquet ressemblait à des briques et les « parquets tressés » sortaient en moquette car ce motif n'existait pas dans le code). 12 papiers peints et 8 sols en plus au catalogue. Ajouter toujours à la FIN des listes `WALLPAPERS` et `FLOORINGS` : le numéro est enregistré dans les maisons.
+- Toutes les pièces en profitent (boutique, mairie, musée, habitants), car `room()` prend ces matières.
+- Correction : un papier peint choisi au catalogue depuis sa maison ne se voyait qu'après être sorti puis rentré. Il change maintenant tout de suite (`rhabiller`). Les vignettes du catalogue montrent la vraie matière.
+- Nouveau `world/tapis3d.ts` : tapis botanique, patchwork et marin refaits, 3 nouveaux (marguerite, damier fleuri, couloir), tapis des habitants tissés à franges. Bruit de pas « pierre » sur les nouveaux sols durs.
+- Vérifié par captures : 6 maisons, boutique, mairie, musée, 2 habitants, changement en direct. Pas vérifié : au clavier, à deux joueurs, fluidité sur une vraie carte graphique. Planches Matieres-interieurs.jpg et Matieres-en-jeu.jpg.
+
 ## 22/12 (soir) — plats cuisinés et tables des maisons (branche claude/project-thread-goumd8)
 - Les plats `plat26_0` à `plat26_17` s'affichaient comme un cube bleu, car aucun modèle n'existait pour eux et le jeu prenait la forme de secours. Nouveau `world/plats3d.ts` : un vrai plat pour chacun, branché à la fin de `deco.ts` (`WORLD_MAKE.plat`), pas dans `props.ts` (import en boucle).
 - `game/utiles.ts` : le couvert se met aussi sur les tables des maisons (clé `table:int:<maison>:<x>:<z>`, liée à la place de la table). Assis sur une chaise devant la table, Espace ouvre le repas. Ranger ou déplacer la table remet les plats dans le sac.

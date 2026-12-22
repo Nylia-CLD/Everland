@@ -1067,3 +1067,7 @@ import { platMesh } from './plats3d';
 // 22/12 — meubles refaits (meubles3d.ts) : appliqué ici, après tous les ajouts au catalogue
 for (const o of OBJECTS) if (MEUBLES[o.id]) o.make = MEUBLES[o.id];
 for (const [id, name, price, make, icon, w, h, where] of MEUBLES_NOUVEAUX) OBJECTS.push(D(id, name, icon ?? '🪴', price, w ?? 1, h ?? 1, make, where ?? 'in'));
+// 22/12, étape 8.8 : tapis refaits et nouveaux tapis
+import { TAPIS, TAPIS_NOUVEAUX } from './tapis3d';
+for (const o of OBJECTS) if (TAPIS[o.id]) o.make = TAPIS[o.id];
+for (const [id, name, price, make, w, h] of TAPIS_NOUVEAUX) OBJECTS.push(D(id, name, '🧶', price, w, h, make, 'in'));
