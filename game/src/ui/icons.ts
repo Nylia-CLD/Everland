@@ -1,3 +1,4 @@
+import { appIcon } from './iconsIle';
 // Icônes dessinées pour le jeu (traits ronds, style carnet). currentColor = couleur du texte.
 const P: Record<string, string> = {
   coin: '<path d="M12.00 1.50 L13.76 7.75 L14.55 9.45 L16.25 10.24 L22.50 12.00 L16.25 13.76 L14.55 14.55 L13.76 16.25 L12.00 22.50 L10.24 16.25 L9.45 14.55 L7.75 13.76 L1.50 12.00 L7.75 10.24 L9.45 9.45 L10.24 7.75Z" fill="#ffcf4a" stroke="#c98a12" stroke-width="1.3" stroke-linejoin="round"/><path d="M12.00 6.00 L12.88 9.08 L13.27 9.93 L14.12 10.32 L17.20 11.20 L14.12 12.08 L13.27 12.47 L12.88 13.32 L12.00 16.40 L11.12 13.32 L10.73 12.47 L9.88 12.08 L6.80 11.20 L9.88 10.32 L10.73 9.93 L11.12 9.08Z" fill="#fff3b8"/>',
@@ -46,7 +47,10 @@ const P: Record<string, string> = {
 import { ART } from './art';
 const ALIAS: Record<string, string> = { hammer: 'build', smile: 'profile', list: 'tasks', shirt: 'wardrobe', book: 'encyclo', users: 'friends', people: 'friends', person: 'profile', flower: 'spring', leaf: 'autumn', slingshot: 'sling', check: 'ok', close: 'no', volume: 'speaker', door: 'house', heart: 'friends', key: 'pad', path: 'build' };
 export function artUrl(name: string): string | undefined { return ART[ALIAS[name] ?? name]; }
+// pictogrammes à plat (22/12, références de la créatrice) à la place des icônes peintes, là où il en existe un
+const FLAT: Record<string, string> = { gear: 'reglages', bag: 'sac', phone: 'telephone', museum: 'musee', hammer: 'projets', users: 'joueurs', people: 'joueurs', shirt: 'garde', book: 'encyclo', list: 'demandes', map: 'carte' };
 export function icon(name: string, size = 24, cls = '') {
+  if (FLAT[name]) return appIcon(FLAT[name], Math.round(size * 1.15)).replace('class="ico app"', `class="ico app flat ${cls}"`);
   const a = artUrl(name);
   if (a) return `<img class="ico art ${cls}" src="${a}" width="${Math.round(size * 1.18)}" height="${Math.round(size * 1.18)}" alt="" draggable="false">`;
   return `<svg class="ico ${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="#5a4632" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] ?? P.star}</svg>`;

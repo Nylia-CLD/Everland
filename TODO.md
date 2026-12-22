@@ -284,3 +284,18 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] Bâtiments un par un : mairie, boutique, musée, maisons (3 niveaux), aéroport, camping
 - [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
 - [ ] Squelette de cerf de la place : très grand, bois cassés visuellement, à refaire
+## Message du 22/12 (1 h) — caméra
+- [x] « La caméra est mal gérée, elle bloque mes mouvements de caméra à cause des nombreux obstacles. » (22/12 : les arbres ne déplacent plus la caméra ; dès qu'elle tourne ou zoome, l'aide s'efface et ne revient que 2,5 s après ; aide plus douce et limitée ; caméra V : se rapproche seulement devant un mur de bâtiment, sans changer d'angle ni passer au-dessus de la tête. À juger en jouant)
+- [x] « Dans la boutique (et sûrement tous les bâtiments), quand je monte en haut de l'écran, les modèles 3D en bas de l'écran disparaissent petit à petit et sont coupés. » (22/12 : la caméra coupait tout ce qui était à plus de 2,55 m devant le personnage, pour cacher les murs. Maintenant rien n'est coupé, seuls les murs du côté de la caméra sont cachés. Vérifié en captures : boutique, aéroport, mairie, camping, maison ; le musée a sa propre caméra et n'était pas touché)
+## Message du 22/12 minuit — 5 captures de référence (« exactement ça et même mieux », « terminé »)
+- [x] Écran de jeu presque vide : heure et date en blanc sans panneau, petite carte rectangulaire (en bas à droite).
+- [x] Téléphone : grand rectangle crème, applis en carrés de couleur avec pictogrammes à plat.
+- [x] Fabrication : grille d'objets + fiche avec ingrédients.
+- [ ] Objectifs façon cartes à tampons : à faire (pas encore d'écran d'objectifs à tampons dans le jeu).
+- [x] Sac : bulle crème souple, objets sans cases, ronds pour les places vides.
+- [x] Crash des dialogues (liste de phrases) : corrigé, PR 30.
+- [ ] À juger par la créatrice : carte en bas à droite (avant elle aimait la ronde en bas à gauche).
+## 22/12 — citrons minuscules en tombant (message du 22/12 0 h 13)
+- [x] Les citrons qui tombent de l'arbre faisaient 3 cm au sol. Corrigé : même taille que les autres fruits (planches/Citron-tombe-avant-apres.jpg)
+- [x] Tailles des objets refaits (sac, sol, main) alignées sur les anciens objets : melon, chou, coquillages, minerais… n'ont plus l'air minuscules
+- [ ] À vérifier en jouant : secouer un citronnier, ramasser, poser au sol
