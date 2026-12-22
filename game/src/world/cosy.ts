@@ -166,7 +166,7 @@ export function cosyWindow(ww: number, wh: number, curtain: number, frame: numbe
   rod.position.set(0, rodY, 0.17);
   g.add(rod);
   for (const sx of [-1, 1]) g.add(sph(rodM, sx * (ww / 2 + 0.4), rodY, 0.17, 0.035));
-  const cm = M(curtain, 0.95, { side: THREE.DoubleSide }),
+  const cm = rideauMat(curtain),
     len = wh + 0.4,
     folds = 5;
   for (const sx of [-1, 1]) {
@@ -259,16 +259,26 @@ export function painting(seed: number, w: number, h: number) {
 }
 
 const CURTAINS = [0xd98e8e, 0x7fa7c9, 0xe3b866, 0x8fb98a, 0xb49ad6, 0xe7a37a];
+/** rideaux au choix dans la maison de la joueuse (7.7) : [nom, couleur, prix] ; choisis au catalogue, onglet « Murs et sols » */
+export const CURTAIN_CHOICES: [string, number, number][] = [
+  ['Vieux rose', 0xd98e8e, 0], ['Bleu lin', 0x7fa7c9, 400], ['Moutarde', 0xe3b866, 400], ['Sauge', 0x8fb98a, 400], ['Lavande', 0xb49ad6, 400], ['Abricot', 0xe7a37a, 400],
+  ['Crème', 0xf3e8d2, 500], ['Corail', 0xf07f72, 500], ['Bleu nuit', 0x3c4f86, 600], ['Vert forêt', 0x4f7a52, 600], ['Bordeaux', 0x8a3a44, 600], ['Gris perle', 0xc9c6c0, 500],
+];
+/** matière des rideaux : nommée « rideau » pour pouvoir changer leur couleur sans reconstruire la pièce */
+export function rideauMat(color: number) { return M(color, 0.95, { side: THREE.DoubleSide, name: 'rideau' }); }
+/** recolore tous les rideaux d'une pièce (choix au catalogue pendant qu'on est dedans) */
+export function recolorerRideaux(root: THREE.Object3D, color: number) { const m = rideauMat(color); root.traverse((o: any) => { if (o.isMesh && o.material?.name === 'rideau') o.material = m; }); }
+
 
 /**
  * Habille une pièce de maison (murs du fond et des côtés déjà posés par room()).
  * Rien de solide, rien au plafond : les meubles se posent comme avant sur toutes les cases.
  */
-export function cosyRoom(g: THREE.Group, w: number, d: number, seed: number, opts: { art?: boolean; hgt?: number } = {}) {
+export function cosyRoom(g: THREE.Group, w: number, d: number, seed: number, opts: { art?: boolean; hgt?: number; curtain?: number } = {}) {
   const hgt = opts.hgt ?? 2.8;
   const timber = M(0x7a5133, 0.7),
     timberL = M(0x9a6a43, 0.7),
-    curtain = CURTAINS[seed % CURTAINS.length],
+    curtain = opts.curtain ?? CURTAINS[seed % CURTAINS.length],
     frameCol = 0xfbf6ec;
   const back = -d / 2,
     L = -w / 2,
