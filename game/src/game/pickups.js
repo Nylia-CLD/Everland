@@ -1,5 +1,6 @@
 // ===== Corrections du 21/12 : notifications de ramassage, gravité des objets qui tombent, carte de collisions =====
 // (copie de conception/retours/corrections34.js ; importé par main.ts)
+import { hullPoints, lowOf, restPose } from '../world/pose';
 (function () {
   // ---------- notifications de ramassage (en bas à droite, sans fond) ----------
   let box = null; const rows = new Map(); const LIFE = 3600;
@@ -126,11 +127,11 @@
   setInterval(() => { try { if (!ready || building) return; if (window.__game.interior) return; const s = signature(); if (s && s !== sig) { sig = s; rebuild(); } } catch (e) { console.warn('collisions', e); building = false; } }, 2500);
 
   // ---------- gravité des objets qui tombent (fruits, branches, minerais…) ----------
-  const G = 9.8, REST = 0.1;
+  const G = 9.8;   // la hauteur au repos vient de la forme de l'objet (world/pose.ts), plus d'une valeur fixe de 10 cm
   window.__ileDropStep = function (d, dt, hAt) {
     dt = Math.min(dt, 0.05); const m = d.mesh;
     if (!d.ph) {   // initialisation
-      d.ph = 1; d.p = d.from.clone(); d.age = 0; d.bounces = 0;
+      d.ph = 1; d.pts = hullPoints(m); d.q = restPose(d.pts, !!d.upright, Math.random() * 6.28); d.gy = d.to.y - 0.1; d.to.y = d.gy + lowOf(d.pts, d.q); d.p = d.from.clone(); d.age = 0; d.bounces = 0;
       const drop = d.from.y - d.to.y; const hx = d.to.x - d.from.x, hz = d.to.z - d.from.z;
       d.fallStraight = d.fall || drop > 1.2;   // tombé d'un arbre : chute verticale, puis roule
       if (d.fallStraight) { d.vy = 0; d.vx = 0; d.vz = 0; }
@@ -142,10 +143,10 @@
     }
     d.age += dt; const p = d.p;
     d.vy -= G * dt; p.x += d.vx * dt; p.y += d.vy * dt; p.z += d.vz * dt;
-    let ground = hAt(p.x, p.z) + REST;
+    const low = lowOf(d.pts, m.quaternion); let ground = hAt(p.x, p.z) + low;
     // vers la fin, on vise exactement la case d'arrivée (pour ne pas finir dans un objet)
     const toDist = Math.hypot(d.to.x - p.x, d.to.z - p.z);
-    if (toDist < 0.35) ground = ground + (d.to.y - ground) * (1 - toDist / 0.35);
+    if (toDist < 0.35) ground = ground + (d.gy + low - ground) * (1 - toDist / 0.35);
     if (p.y <= ground) {
       p.y = ground;
       if (d.vy < -0.9 && d.bounces < 3) {   // rebond amorti
@@ -156,14 +157,14 @@
       } else {   // au sol : glisse/roule jusqu'à la case prévue puis s'arrête
         d.vy = 0; const k = Math.min(1, dt * 7);
         p.x += (d.to.x - p.x) * k; p.z += (d.to.z - p.z) * k; d.vx *= 0.8; d.vz *= 0.8;
-        if (toDist < 0.03 || d.age > 3) { p.copy(d.to); d.t = 1; }
+        m.quaternion.slerp(d.q, Math.min(1, dt * 9));   // se couche dans sa position de repos
+        if ((toDist < 0.03 && m.quaternion.angleTo(d.q) < 0.03) || d.age > 3) { p.copy(d.to); d.t = 1; }
       }
     }
     m.position.copy(p);
     const sp = Math.hypot(d.vx, d.vz);
-    if (p.y > ground + 0.01 || sp > 0.05) { m.rotation.x += d.rx * dt * (0.4 + sp); m.rotation.z += d.rz * dt * (0.4 + sp); }
-    if (d.t >= 1) { m.position.copy(d.to); }
-    if (d.age > 4) { m.position.copy(d.to); d.t = 1; }   // sécurité
+    if (d.t < 1 && d.vy !== 0 && (p.y > ground + 0.01 || sp > 0.05)) { m.rotation.x += d.rx * dt * (0.4 + sp); m.rotation.z += d.rz * dt * (0.4 + sp); }
+    if (d.t >= 1 || d.age > 4) { m.position.copy(d.to); m.quaternion.copy(d.q); d.t = 1; }   // sécurité
   };
 
   // ---------- fruits restants vus par l'autre joueur : ils tombent au lieu de disparaître ----------
@@ -173,14 +174,14 @@
     const scene = island.scene; const hAt = window.__hAt; if (!scene || !hAt) { group.removeFromParent(); return; }
     group.parent && group.parent.updateMatrixWorld(true);
     const list = [...group.children]; group.name = 'fruits_tombent';
-    for (const f of list) { scene.attach(f); f.userData.__fall = { vy: -Math.random() * 0.5, b: 0, t: 0 }; }
+    for (const f of list) { scene.attach(f); f.userData.__fall = { vy: -Math.random() * 0.5, b: 0, t: 0, pts: hullPoints(f) }; }
     group.removeFromParent();
     let last = performance.now();
     const step = () => {
       const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); last = now; let alive = 0;
       for (const f of list) {
         const s = f.userData.__fall; if (!s) continue; s.t += dt;
-        const g = hAt(f.position.x, f.position.z) + 0.08;
+        const g = hAt(f.position.x, f.position.z) + lowOf(s.pts, f.quaternion);
         if (s.b < 3) { s.vy -= G * dt; f.position.y += s.vy * dt; f.rotation.x += dt * 3; if (f.position.y <= g) { f.position.y = g; if (s.vy < -0.9) { s.b++; s.vy = -s.vy * 0.3; } else s.b = 3; } alive++; }
         else if (s.t < 4.5) { alive++; if (s.t > 3.5) f.scale.multiplyScalar(1 - dt * 3); }   // il reste un instant au sol puis l'autre joueur le ramasse
         else { f.removeFromParent(); f.userData.__fall = null; }

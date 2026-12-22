@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { hullPoints, lowOf } from './pose';
 import { solidBoxOf } from './solidBox';
 import { W, H, cell, level, idx, inside, toWorld, toCell, heightAt, isWater, waterAt, coastAt, freshAt, SEA_Y, SPOTS, CX, CY, def, getRamps, rivers, GEN, worldToUV } from './map';
 import * as P from './props';
@@ -949,7 +950,7 @@ export class Island {
           return 'Éloigne cet objet de la clôture.';
         const q = idx(i + a, j + b),
           c = cell[q];
-        if (c === 'sand') return 'Construction impossible sur le sable.';
+        if (c === 'sand') return 'On ne construit pas sur le sable.';
         if (c !== 'grass') return c === 'cliff' || c === 'ramp' ? 'Pas sur une pente.' : "Pas dans l'eau.";
         if (this.occ[q] === 4 && this.objAt.get(q) !== ignore) return 'Il y a déjà un objet ici.';
         if (this.occ[q] && this.occ[q] !== 4) return 'Quelque chose gêne ici.';
@@ -1103,7 +1104,9 @@ export class Island {
         cj: this._lastDropCell?.[1],
         to: to.clone(),
         from: from.clone(),
+        upright: def0.kind === 'furniture' || id === 'cadeau',
       } as any)));
+    m.traverse((o: any) => { if (o.isMesh) o.castShadow = true; });
   }
   /** pont posé sur une rivière : {x0,z0,x1,z1} en monde */
   /** petits ponts posés d'office sur les rivières, pour passer d'un côté de l'île à l'autre */
@@ -1592,6 +1595,7 @@ export class Island {
       if (d.t >= 1) continue;
       // vraie gravité : chute, rebonds amortis, petit roulé (pickups.js)
       if (!(d as any).slow && (window as any).__ileDropStep) { (window as any).__ileDropStep(d, dt, heightAt); continue; }
+      if ((d as any).slow && !(d as any).ph) { (d as any).ph = 1; (d as any).to.y += lowOf(hullPoints(d.mesh), d.mesh.quaternion) - 0.1; }   // cadeau du ballon : le fond touche le sol
       d.t = Math.min(1, d.t + dt * ((d as any).slow ? 0.61 : 1.6));
       const e = d.t;
       d.mesh.position.lerpVectors((d as any).from, (d as any).to, Math.min(1, e / 0.7));

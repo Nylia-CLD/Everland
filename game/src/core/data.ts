@@ -254,7 +254,7 @@ const HOURS40: Record<string, [number, number]> = {
   abeille: [7, 18], bourdon: [6, 19], xylocope: [8, 17], cigale: [9, 18], libellule: [8, 18], anax: [8, 18], demoiselle: [7, 19], aeschne: [9, 17], sphinxcolibri: [7, 12], cicindele: [10, 16], cetoine: [9, 17],
   scarabeedore: [16, 22], luciolebleue: [20, 4], papillonneige: [10, 15],
 };
-for (const c of [...FISH, ...BUGS]) if (HOURS40[c.id]) c.hours = HOURS40[c.id];
+for (const c of [...FISH, ...BUGS]) if (HOURS40[c.id] && !c.only) c.hours = HOURS40[c.id];   // 9.8 : sur leur île de voyage, les bestioles exclusives sont là à toute heure
 /** la bestiole sort-elle à cette heure du jeu ? */
 export function hourOk(c: Critter, h: number) { if (!c.hours) return true; const [a, b] = c.hours; return a <= b ? h >= a && h < b : h >= a || h < b; }
 /** « 6 h – 19 h » pour l'encyclopédie */

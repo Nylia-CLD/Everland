@@ -1,3 +1,4 @@
+import { appIcon } from './iconsIle';
 /** Applis « Habitants » (fiches d'amitié, souvenirs, anniversaires) et « Courrier » du téléphone (feuille de route 6.11). */
 import { VILLAGERS, itemDef } from '../core/data';
 import { AMIS, PALIERS } from '../core/amis';
@@ -25,7 +26,7 @@ export function appAmis(ui: any, app: string, sub: string, o: Outils) {
       o.frame('Courrier', `<button class="am-retour">‹ Toutes les lettres</button><div class="am-lettre"><time>${dateCourte(l.j)}</time><p>${esc(l.t).replace(/\n/g, '<br>')}</p><div class="am-signe">${portrait(l.de)}<b>${esc(v?.name ?? '')}</b></div></div>${l.don ? `<div class="am-don">${thumb(l.don)}<span>${esc(itemDef(l.don).name)}</span>${l.pris ? '<small>déjà dans ton sac</small>' : '<button class="btn am-prendre">Prendre le cadeau</button>'}</div>` : ''}`);
       fillThumbs(P); clic('.am-retour', () => { ui.lettreVue = null; o.retour(); }); clic('.am-prendre', () => { if (A.prendre(k!)) o.retour(); }); return;
     }
-    if (!L.length) { o.frame('Courrier', '<div class="am-vide"><b>Pas encore de lettre.</b><p>Quand tu deviens proche des habitants, ils t\'écrivent. Parle-leur, rends-leur service, offre-leur un cadeau.</p></div>'); return; }
+    if (!L.length) { o.frame('Courrier', '<div class="am-vide"><i class="am-vide-ic">' + appIcon('courrier', 84) + '</i><b>Pas encore de lettre.</b><p>Quand tu deviens proche des habitants, ils t\'écrivent. Parle-leur, rends-leur service, offre-leur un cadeau.</p></div>'); return; }
     const p = o.paged(L.map((x, i) => ({ cls: 'am-env' + (x.lu ? ' lu' : ''), html: `<div class="am-l" data-l="${i}">${portrait(x.de)}<div><b>${esc(VILLAGERS.find((v) => v.id === x.de)?.name ?? '')}</b><small>${dateCourte(x.j)}</small></div>${x.don && !x.pris ? '<i class="am-paquet" title="Un cadeau t\'attend"></i>' : ''}</div>` })), 1, 5);
     o.frame('Courrier', p.html); p.bind(); clic('[data-l]', (b) => { ui.lettreVue = +b.dataset.l!; o.retour(); }); return;
   }
