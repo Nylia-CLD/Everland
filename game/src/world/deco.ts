@@ -377,20 +377,39 @@ function signTex(text: string, bg = '#fff6e0', fg = '#5a4632') {
 }
 export function sign(text: string, w = 1.6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: signTex(text), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 })); return m; }
 /** fenêtre lumineuse sans scintillement (décalée du mur + polygonOffset) */
+/** vitres partagées par tous les bâtiments : elles s'allument doucement le soir (voir updateLight) */
+export const GLASS = new THREE.MeshStandardMaterial({ color: 0xbfe6f6, emissive: 0xffc878, emissiveIntensity: 0.12, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.75, depthWrite: false });
 export function windowPane(w: number, h: number, frame = 0xffffff, glassOn = true) {
   // cadre en 4 baguettes + vitre bien devant le fond (aucune surface au même endroit → plus de clignotement)
   const g = new THREE.Group(); const fm = M(frame, 0.5), t = 0.09;
   const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: 0x4a6a80, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); back.position.z = 0.03; if (glassOn) g.add(back);
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: 0xbfe6f6, emissive: 0xffd9a0, emissiveIntensity: 0.18, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.75, depthWrite: false })); glass.position.z = 0.055; if (glassOn) g.add(glass);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), GLASS); glass.position.z = 0.055; if (glassOn) g.add(glass);
   g.add(box(fm, 0, h / 2 + t / 2, 0.06, w + 2 * t, t, 0.08)); g.add(box(fm, 0, -h / 2 - t / 2, 0.06, w + 2 * t, t, 0.08));
   for (const sx of [-1, 1]) g.add(box(fm, sx * (w / 2 + t / 2), 0, 0.06, t, h, 0.08));
   g.add(box(fm, 0, 0, 0.08, 0.045, h, 0.03)); g.add(box(fm, 0, 0, 0.087, w, 0.045, 0.03));   // croisillons décalés : aucune face confondue
   g.add(rbox(fm, 0, -h / 2 - t - 0.06, 0.08, w + 0.34, 0.07, 0.2, 0.02));
   return g;
 }
+/** habille un mur latéral nu : soubassement de pierre, pans de bois, fenêtres à volets et jardinières fleuries */
+function flancs(g: THREE.Object3D, x: number, zc: number, depth: number, y0: number, h: number, zs: number[], o: { timber: number; shutter: number; k?: number; flowers: number[]; seed?: number }) {
+  const k = o.k ?? 1, timber = M(o.timber, 0.75), stone = wallMat('pierre', 0xcdbfa8, depth, 0.42 * k), shut = M(o.shutter, 0.7), slat = M(new THREE.Color(o.shutter).multiplyScalar(0.78).getHex(), 0.7), pot = M(0xb8683e, 0.8);
+  for (const s of [-1, 1]) {
+    const w = new THREE.Group(); w.position.set(s * x, 0, zc); w.rotation.y = (s * Math.PI) / 2; g.add(w);
+    w.add(box(stone, 0, y0 + 0.21 * k, 0.015, depth, 0.42 * k, 0.07));
+    w.add(box(timber, 0, y0 + h - 0.08 * k, 0.02, depth, 0.15 * k, 0.07), box(timber, 0, y0 + 0.46 * k, 0.02, depth, 0.09 * k, 0.08));
+    const posts = [-depth / 2 + 0.08 * k, depth / 2 - 0.08 * k]; if (zs.length > 1) posts.push(0);
+    for (const px of posts) w.add(box(timber, px, y0 + h / 2 + 0.2 * k, 0.02, 0.15 * k, h - 0.4 * k, 0.07));
+    zs.forEach((z, n) => {
+      const cy = y0 + 0.62 * h, ww = 0.8 * k, wh = 0.95 * k; const win = windowPane(ww, wh); win.position.set(z, cy, 0.035); w.add(win);
+      for (const e of [-1, 1]) { const sx = z + e * (ww / 2 + 0.22 * k); w.add(box(shut, sx, cy, 0.05, 0.34 * k, wh * 1.1, 0.05)); for (let q = 0; q < 4; q++) w.add(box(slat, sx, cy - wh * 0.36 + q * wh * 0.24, 0.08, 0.27 * k, 0.03 * k, 0.014)); }
+      const py = cy - wh / 2 - 0.24 * k; w.add(rbox(pot, z, py, 0.15 * k, ww * 1.25, 0.2 * k, 0.24 * k, 0.03 * k));
+      w.add(flowerRow(z - ww * 0.48, z + ww * 0.48, py + 0.2 * k, 0.15 * k, 5, (o.seed ?? 1) * 7 + n * 5 + s, o.flowers, 0.36 * k));
+    });
+  }
+}
 export function townHall2() {
   // mairie de village : murs crème, colombages bois, toit ardoise, tour à horloge, perron, volets, jardinières, lanternes
-  const g = new THREE.Group(); const wall = M(0xfbecd2, 0.88), timber = M(0x7a5236, 0.75), trim = M(0xfff8ee, 0.6), roofM = roofMat(0x5a76a6, 'ardoise'), stone = M(0xbdb4a6, 0.9), brick = M(0xc46e52, 0.85);
+  const g = new THREE.Group(); const wall = M(0xfbecd2, 0.88), timber = M(0x7a5236, 0.75), trim = M(0xfff8ee, 0.6), roofM = roofMat(0x5f86b8, 'ardoise'), stone = M(0xbdb4a6, 0.9), brick = M(0xc46e52, 0.85);
   const F = 2.17; // devant du mur
   g.add(rbox(stone, 0, 0, 0, 8.0, 0.35, 5.8, 0.08));
   g.add(rbox(wall, 0, 0.35, -0.2, 7.2, 2.7, 4.6, 0.12));
@@ -419,6 +438,7 @@ export function townHall2() {
     for (const sx of [-1, 1]) { const sh = rbox(M(0x5a9a8a, 0.7), x + sx * 0.78, 1.38, F + 0.05, 0.42, 1.25, 0.05, 0.02); g.add(sh); for (let k = 0; k < 4; k++) g.add(box(M(0x4a8a7a, 0.7), x + sx * 0.78, 1.55 + k * 0.28, F + 0.085, 0.36, 0.03, 0.01)); }
     g.add(rbox(M(0xb8683e, 0.8), x, 1.0, F + 0.18, 1.2, 0.26, 0.3, 0.04)); g.add(flowerRow(x - 0.5, x + 0.5, 1.26, F + 0.18, 6, x * 10, [0xff8ab4, 0xffd23a, 0xfbf8f0, 0x8a52d0], 0.42)); }
   for (const x of [-2.5, 2.5]) { const w = windowPane(0.9, 0.9); w.position.set(x, 2.1, -2.58); w.rotation.y = Math.PI; g.add(w); }
+  flancs(g, 3.6, -0.2, 4.6, 0.35, 2.7, [-1.1, 1.1], { timber: 0x7a5236, shutter: 0x5a9a8a, flowers: [0xff8ab4, 0xffd23a, 0xfbf8f0, 0x8a52d0], seed: 3 });
   // buissons, bancs, massifs de fleurs devant
   for (const sx of [-1, 1]) { g.add(shrub(sx * 3.6, 0.35, 2.6, 0.75, sx * 7 + 3));
     g.add(rbox(M(0x8a6a4a, 0.8), sx * 2.6, 0.35, 2.72, 1.7, 0.12, 0.42, 0.03)); g.add(box(M(0x4a3020, 0.9), sx * 2.6, 0.47, 2.72, 1.6, 0.02, 0.34)); g.add(flowerRow(sx * 2.6 - 0.7, sx * 2.6 + 0.7, 0.47, 2.72, 6, sx * 13, [0xe0303a, 0xffd23a, 0xfbf8f0, 0xff8ab4], 0.5)); }
@@ -566,7 +586,7 @@ export function shopFront() {
     F = 2.52;
   (g.add(rbox(M(13152400, 0.9), 0, 0, 0, 7.4, 0.25, 5.6, 0.1)),
     g.add(rbox(wall, 0, 0.25, 0, 6.8, 2.9, 5, 0.12)),
-    g.add(roof(roofMat(0x99523c, 'tuiles'), 6.8, 5, 1.7, 3.12, 0.4)),
+    g.add(roof(roofMat(0xc4694a, 'tuiles'), 6.8, 5, 1.7, 3.12, 0.4)),
     g.add(box(wood, 0, 0.7, F, 6.84, 0.9, 0.06)),
     g.add(box(woodL, 0, 1.17, F + 0.02, 6.84, 0.06, 0.08)));
   for (const sx of [-1, 1]) g.add(box(wood, sx * 3.38, 1.7, F + 0.02, 0.14, 2.9, 0.1));
@@ -596,6 +616,7 @@ export function shopFront() {
     for (let k = 0; k < 6; k++) g.add(rbox(M(k % 2 ? 0x438476 : 0xffe6be), x - 0.83 + k * 0.33, 2.51, F + 0.917, 0.329, 0.184, 0.076, 0.036));
   }
   g.add(rbox(wood, 0, 3.05, F + 0.08, 2.9, 0.62, 0.12, 0.05));
+  flancs(g, 3.4, 0, 5, 0.25, 2.9, [-1.2, 1.2], { timber: 0x8a5a36, shutter: 0x438476, flowers: [0xffdb70, 0xff9666, 0xffecd4], seed: 5 });
   const sg = sign('Boutique', 2.6);
   (sg.position.set(0, 3.36, F + 0.232), g.add(sg));
   for (const sx of [-1, 1])
@@ -968,6 +989,7 @@ export function maison26(g, tier, color, style = 3) {
     home.add(sph(M([0xd84337, 0xfadd99, 0x7d9e45][i % 3]), 0.135 * Math.cos(a), 1.115 + 0.135 * Math.sin(a), 1.424, 0.031, 0.034, 0.024));
   }
   home.add(sph(gold, -0.295, 0.823, 1.376, 0.057));
+  if (!tier) flancs(home, 1.355, 0.02, 2.2, 0.1, 1.72, [0], { timber: 0x6d4632, shutter: [0x5b8f86, 0xb0563f, 0x5d7fa8, 0x7d9a52][style % 4], k: 0.74, flowers: [0xffae51, 0xff796f, 0xfff1bf, 0xe55556], seed: 2 + (style % 4) });
   for (let k = 0; k < 2; k++) home.add(rbox(stone, 0, k * 0.105, 1.388 - k * 0.09, 1.305 - k * 0.14, 0.111, 0.49, 0.04));
   hingeDoor(home, { x0: -0.43, x1: 0.43, y0: 0.17, y1: 1.62, zMin: 1.25, zBack: 1.264, hinge: 'd' });   // charnières à droite
   return home;

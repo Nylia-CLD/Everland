@@ -23,3 +23,30 @@ const D: Record<string, string> = {
 export function ileIcon(name: string, size = 30) {
   return `<svg class="ico ile" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${D[name] ?? D.joie}</svg>`;
 }
+
+// ---------- applis du téléphone : pictogrammes à plat, gros et lisibles (22/12) ----------
+const K = 'stroke="#4a3b2e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+const APP: Record<string, [string, string]> = {
+  carte: ['#5cc0a8', `<path d="M7 13l11-4 12 4 11-4v26l-11 4-12-4-11 4z" fill="#fff" ${K}/><path d="M18 9v26M30 13v26" ${K}/><path d="M7 25c6-1 8 3 13 2s7-6 13-4 6 3 8 2" fill="none" stroke="#7fcf9a" stroke-width="3" stroke-linecap="round"/><path d="M33 6c-3 0-5 2-5 5 0 4 5 9 5 9s5-5 5-9c0-3-2-5-5-5z" fill="#ef6f5c" ${K}/><circle cx="33" cy="11" r="1.8" fill="#fff"/>`],
+  demandes: ['#f6c43d', `<rect x="11" y="9" width="26" height="32" rx="5" fill="#fff" ${K}/><rect x="18" y="5" width="12" height="7" rx="3" fill="#a8d86e" ${K}/><path d="M16 21l3 3 5-6M16 32l3 3 5-6" fill="none" stroke="#4fae5a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 22h5M28 33h5" ${K}/>`],
+  garde: ['#f48fb1', `<path d="M24 6a4 4 0 1 1 4 4c-2 0-4 1-4 3" fill="none" ${K}/><path d="M24 13L9 21l3 6 5-2v16h14V25l5 2 3-6z" fill="#fff" ${K}/><path d="M20 25h8" stroke="#f48fb1" stroke-width="3" stroke-linecap="round"/>`],
+  encyclo: ['#6aa8ec', `<path d="M6 12c6-2 12-2 18 2 6-4 12-4 18-2v26c-6-2-12-2-18 2-6-4-12-4-18-2z" fill="#fff" ${K}/><path d="M24 14v26" ${K}/><path d="M11 22c2-4 7-5 9-3-1 4-6 6-9 3zM28 28c3-3 8-2 9 1-3 3-8 2-9-1z" fill="#8fd06e" stroke="#4a3b2e" stroke-width="1.8"/>`],
+  musee: ['#a98ee6', `<path d="M6 18L24 7l18 11z" fill="#fff" ${K}/><path d="M9 18h30v3H9z" fill="#fff" ${K}/><path d="M12 22v13M20 22v13M28 22v13M36 22v13" stroke="#4a3b2e" stroke-width="3.4" stroke-linecap="round"/><path d="M7 36h34v5H7z" fill="#fff" ${K}/><circle cx="24" cy="14" r="2" fill="#f6c43d"/>`],
+  projets: ['#f0975a', `<path d="M12 38l16-16" stroke="#4a3b2e" stroke-width="9" stroke-linecap="round"/><path d="M12 38l16-16" stroke="#e8c08a" stroke-width="4.6" stroke-linecap="round"/><rect x="19" y="9" width="24" height="12" rx="3.5" transform="rotate(45 31 15)" fill="#b8c2cc" ${K}/>`],
+  amis: ['#ef7b6a', `<path d="M8 23L24 9l16 14" fill="none" ${K}/><path d="M12 21v19h24V21" fill="#fff" ${K}/><path d="M6 24L24 8l18 16" fill="none" stroke="#c0503d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="28" width="8" height="12" rx="2" fill="#f6c43d" ${K}/><circle cx="24" cy="20" r="3" fill="#8fd0f0" ${K}/>`],
+  joueurs: ['#4fc6c2', `<circle cx="17" cy="18" r="7" fill="#fff" ${K}/><circle cx="32" cy="20" r="6" fill="#ffe3a8" ${K}/><path d="M5 39c1-7 6-11 12-11s11 4 12 11z" fill="#fff" ${K}/><path d="M24 39c1-6 4-9 8-9s8 3 9 9z" fill="#ffe3a8" ${K}/>`],
+  amenager: ['#8aa0c4', `<path d="M14 8h20v16H14z" fill="#fff" ${K}/><path d="M19 12v8M24 12v8M29 12v8" stroke="#8aa0c4" stroke-width="2.4" stroke-linecap="round"/><path d="M10 24h28v6H10z" fill="#f6c43d" ${K}/><path d="M13 30v11M35 30v11" ${K}/>`],
+  catalogue: ['#f2789b', `<path d="M10 17h28l-2 23H12z" fill="#fff" ${K}/><path d="M17 20v-5a7 7 0 0 1 14 0v5" fill="none" ${K}/><path d="M18 29c2 3 10 3 12 0" fill="none" stroke="#f2789b" stroke-width="3" stroke-linecap="round"/>`],
+  reglages: ['#b68b62', `<path d="M24 5l4 5 6-2 1 6 6 2-2 6 5 4-5 4 2 6-6 2-1 6-6-2-4 5-4-5-6 2-1-6-6-2 2-6-5-4 5-4-2-6 6-2 1-6 6 2z" fill="#fff" ${K}/><circle cx="24" cy="24" r="6" fill="#f6c43d" ${K}/>`],
+  relief: ['#5aae7a', `<path d="M4 39l13-22 7 10 6-9 14 21z" fill="#fff" ${K}/><path d="M13 24l4-7 4 6" fill="none" ${K}/><path d="M11 39c5-5 9-3 13-6s9-2 13 6" fill="#a8d86e" ${K}/><circle cx="37" cy="10" r="4" fill="#f6c43d" ${K}/>`],
+  pieces20: ['#a8774e', `<rect x="12" y="6" width="24" height="36" rx="3" fill="#fff" ${K}/><rect x="16" y="10" width="16" height="12" rx="2" fill="#f3d9b5" ${K}/><circle cx="31" cy="27" r="2" fill="#4a3b2e"/>`],
+  sac: ['#7cc36a', `<path d="M14 18c0-7 4-11 10-11s10 4 10 11" fill="none" ${K}/><path d="M9 20c0-3 2-5 5-5h20c3 0 5 2 5 5v16c0 3-2 5-5 5H14c-3 0-5-2-5-5z" fill="#fff" ${K}/><path d="M15 26h18v8H15z" fill="#f6c43d" ${K}/><path d="M24 26v3" ${K}/>`],
+  telephone: ['#4fc6c2', `<rect x="13" y="5" width="22" height="38" rx="6" fill="#fff" ${K}/><rect x="17" y="11" width="14" height="22" rx="3" fill="#ffe3a8"/><circle cx="24" cy="38" r="1.8" fill="#4a3b2e"/><path d="M21 22l2 2 4-4" fill="none" stroke="#4fae5a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`],
+  catalogue22: ['#f0975a', `<rect x="9" y="7" width="30" height="34" rx="4" fill="#fff" ${K}/><path d="M9 14h30" ${K}/><rect x="14" y="19" width="8" height="8" rx="2" fill="#f48fb1"/><rect x="26" y="19" width="8" height="8" rx="2" fill="#6aa8ec"/><rect x="14" y="30" width="8" height="7" rx="2" fill="#a8d86e"/><rect x="26" y="30" width="8" height="7" rx="2" fill="#f6c43d"/>`],
+  keys22: ['#9aa7b4', `<rect x="5" y="13" width="38" height="24" rx="5" fill="#fff" ${K}/><path d="M11 20h3M18 20h3M25 20h3M32 20h4M11 26h3M18 26h3M25 26h3M32 26h4M15 32h18" stroke="#4a3b2e" stroke-width="2.6" stroke-linecap="round"/>`],
+};
+export function appColor(key: string) { return APP[key]?.[0] ?? '#9aa7b4'; }
+export function appIcon(key: string, size = 48) {
+  const a = APP[key]; if (!a) return '';
+  return `<svg class="ico app" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${a[1]}</svg>`;
+}

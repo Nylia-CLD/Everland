@@ -263,15 +263,15 @@
         [0.64, R({ aR: -0.55, aL: -0.5, tool: 0.28, bx: 0.12, by: 0.1, hx: 0.05 })],
         [0.8, R({ aR: -0.85, aL: -0.7, tool: 0.5, bx: 0.08, by: 0.7, hx: 0 })],
         [1.1, R({})]] },
-      // HACHE : grand élan au-dessus de l'épaule, coup sec, petit rebond à l'impact
+      // HACHE : balayage horizontal (lisible de haut, la caméra du jeu est presque au-dessus) : élan sur le côté, coup sec, rebond
       chop: { dur: 0.95, grip: 0.18, keys: [
         [0, R({})],
-        [0.08, R({ aR: -0.5, aL: -0.35, tool: 0.1, bx: 0.06, by: -0.12, bpy: -0.02 })],   // anticipation : on se tasse un peu
-        [0.3, R({ aR: -2.85, aL: -2.3, aRz: 0.3, aLz: -0.1, tool: -0.6, bx: -0.22, by: 0.7, bpy: 0.02, hx: -0.18 }), 'out'],
-        [0.34, R({ aR: -2.8, aL: -2.25, aRz: 0.28, aLz: -0.1, tool: -0.55, bx: -0.2, by: 0.66, bpy: 0.02, hx: -0.15 })],   // suspendu en haut
-        [0.4, R({ aR: -1.25, aL: -1.0, aRz: 0.05, tool: 0.55, bx: 0.3, by: -0.12, bpy: -0.04, hx: 0.1 }), 'in'],
-        [0.47, R({ aR: -1.4, aL: -1.1, tool: 0.35, bx: 0.2, by: -0.05, hx: 0.05 })],
-        [0.62, R({ aR: -1.3, aL: -1.0, tool: 0.35, bx: 0.15, by: -0.03 })],
+        [0.1, R({ aR: -0.6, aL: -0.5, tool: 0.6, by: -0.15, bpy: -0.02 })],   // anticipation : on se tasse, on tourne un peu
+        [0.3, R({ aR: -1.35, aL: -1.1, aRz: 0.55, aLz: 0.25, tool: 1.6, by: 1.05, bx: -0.05, hx: -0.05 }), 'out'],   // grand élan sur le côté, hache à l'horizontale derrière
+        [0.34, R({ aR: -1.35, aL: -1.1, aRz: 0.55, aLz: 0.25, tool: 1.6, by: 1.12, bx: -0.05, hx: -0.05 })],
+        [0.4, R({ aR: -1.45, aL: -1.3, aRz: 0, aLz: 0.35, tool: 1.6, by: -0.35, bx: 0.12, bpy: -0.03 }), 'in'],   // balayage : le fer frappe le tronc
+        [0.47, R({ aR: -1.4, aL: -1.25, aRz: 0.05, aLz: 0.3, tool: 1.55, by: -0.2, bx: 0.08 })],
+        [0.62, R({ aR: -1.3, aL: -1.1, tool: 1.3, by: -0.1 })],
         [0.95, R({})]] },
       // ROCHER (pelle ou hache) : coup puis recul, mains qui vibrent
       recoil: { dur: 0.5, grip: 0.3, keys: [
@@ -968,6 +968,7 @@
       P.toolSlot.traverse(function (o) { if (o.userData && o.userData.isSil) o.visible = false; });
     });
 
+    window.__aoPoses = POSES; window.__aoR = R;   // pour les essais de poses (tests)
     console.log('[anim-outils] ' + VERSION + ' installé');
     window.__animOutilsReady = true;
   }
