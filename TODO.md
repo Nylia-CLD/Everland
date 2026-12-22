@@ -360,6 +360,10 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
 - [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
 
+## 22/12 (6 h) — caméra, trouvailles des bots
+- [x] Vue V (derrière l'épaule) collée au personnage devant la mairie et qui saute : la caméra ne tient plus compte que des murs et toits (plus des jardinières, lanternes, perrons), et se rapproche en douceur. Elle reste proche quand un vrai mur est juste derrière, c'est normal.
+- [x] Silhouette blanche trop fréquente (feuillage, aéroport sans rien devant) : elle n'apparaît plus que si un bâtiment cache vraiment le personnage (vrai lancer de rayon). Vérifié : arbre devant = non, devant l'aéroport = non, derrière la mairie = oui.
+- [x] Vide noir dans les coins de pièce : réglé par le fil « Remplir le vide autour des intérieurs » (PR 45, jardin autour des intérieurs).
 ## Sons de l'île (22/12, étape 2 de la feuille de route)
 - [x] 2.1 Bruits de pas selon le sol — à juger à l'oreille par la créatrice (les pas demandent la branche des animations de personnages)
 - [x] 2.2 Ambiance : mer, vagues, rivière, cascade, vent, oiseaux le jour, grillons la nuit — à juger à l'oreille
@@ -421,3 +425,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Objets ramassés de tailles incohérentes : ammonite 17 cm, framboise 19 cm, branche 84 cm, ruche 80 cm, crevette 79 cm, buisson 1,35 m (plus grand que le personnage). Corrigé : fourchette de taille par famille (planches/Tailles-objets-avant-apres.jpg)
 - [x] Objets enfoncés dans le sol (tentes, feu de veillée, grande roue, distributeur, clôture de corde) : vérifié, NON reproduit. Mesuré sur les 148 objets à poser : seuls ces objets descendent de 3 à 6 cm sous le sol, et c'est voulu (pierres du feu à moitié enterrées, piquets de tente et de clôture plantés, socle de la grande roue). Posés en jeu, ils sont bien sur le sol (planches/Objets-poses-au-sol-verif.jpg). À revoir si la créatrice en voit un enfoncé : noter lequel et où.
 - [ ] Outils qui traversent la tête (filet, hache trop petite) : traités outil par outil, après la pelle
+
+### Étape 7 — pièces qui paraissent vides (22/12)
+- [x] Boutique : grand tapis sous les nouveautés, chemin d'entrée, tapis sous les mannequins, lambris sur les côtés, 2 fenêtres, appliques, fanions le long des murs (rien au plafond), étal de fruits rond, cagettes de légumes avec prix à la craie, étagères murales garnies (bocaux, torchons, bougies, paniers), tableau noir « Bienvenue », banc et porte-parapluies. (vérifié en capture)
+- [x] Jardin des intérieurs : les lampadaires n'avaient que leur tête (la caméra prenait leur poteau pour un mur et le cachait). (vérifié en capture)
+- [x] Jardin des intérieurs : les arbres n'avaient que leur tronc ; tous les feuillages s'empilaient au milieu de la pièce (en mairie, un gros buisson cachait le bureau du maire). Cause : le vent des feuillages (vent.ts) ignorait la position de chaque arbre dessiné en série. (vérifié en capture)
+- [ ] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : à meubler un par un.

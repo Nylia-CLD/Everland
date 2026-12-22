@@ -14,6 +14,7 @@ import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, 
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
+import { dressShop } from './shopdeco';
 import { abords } from './abords';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
@@ -648,6 +649,7 @@ export function shopInterior(daily, seeds) {
     (st.position.set(hs, 0, z), st.scale.setScalar(0.8), g.add(st), solid(hs - 0.3, hs + 0.3, z - 0.3, z + 0.3));
   }
   for (const cx of [-8, -3, 2, 7]) for (const z of [-4, 0.5, 5]) hangLamp(g, cx, z, 3.8);
+  dressShop(g, solid, 24, 16, 3.8);
   return (g.add(box(M(14206116, 0.9), 0, 0.012, 6.6, 2.4, 0.02, 2.4)), abords(g, 24, 16, { hgt: 3.8, seed: 7 }), I);
 }
 /** sachet de graines illustré : fond clair, fleur dessinée, nom */
