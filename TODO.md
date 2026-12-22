@@ -291,6 +291,7 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Fossile : l'objet sort du trou en tournant (terre et étincelles) et vole jusqu'aux mains
 - [x] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
+- [x] 8.3 : poissons, insectes, faune marine et fossiles refaits espèce par espèce (planches Creatures-*.jpg), à valider par la créatrice
 - [x] (à valider) Aéroport vu de dehors : toit, verrière, tour, hydravion, ponton (7.5).
 - [x] (à valider) Objets d'extérieur refaits : jardin, clôtures, tentes, ponts, panneaux, manèges (8.5).
 - [x] (à valider) Dresser aussi les tables à l'intérieur des maisons, et manger assis sur une chaise.
@@ -572,16 +573,22 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Mains nues : réponse par matière au lieu du saut identique sans son
 - [x] Revérifié : pelle sur le sable = grains et son sable (le son terre du jeu est coupé) ; hache dans le vide = fouettement (sons hors g.sfx, maintenant dans window.__aoSndLog)
 - [x] Arrosoir : pose de port avant-bras relevé (demande du fil des modèles)
+- [x] 8.9 Meubles qu'on utilise (bouton d'action devant le meuble, dans la maison) : lampes qu'on allume/éteint ; frigo qui s'ouvre (vraie porte, intérieur rempli) ; commodes et petits meubles dont le tiroir du haut glisse (linge plié dedans) ; cuisinière : 1er appui les feux (flammes bleues + mijotage), 2e le four s'ouvre (tarte sur la grille), 3e tout s'éteint ; nouveaux objets Radio en bois et Tourne-disque qui jouent un petit air (le disque tourne, le cadran s'éclaire, la musique de fond se tait) ; chaises, canapés, lits : s'asseoir aussi avec le bouton. État gardé dans la sauvegarde. Les tables (couvert, repas) sont au fil « Embellir le décor ».
 
 ## 22/12 — Étape 8.6 : styles
 - [x] 10 objets de style refaits (rétro, bois et fer, zen, nautique)
 - [x] 14 nouveaux objets (zen, féerie, rétro, nautique, espace, château)
 
+## 22/12 — Étape 8.7 : saisons et fêtes
+- [x] 4 objets refaits (cadeaux, ourson, livres, champignon)
+- [x] 22 nouveaux objets (saisons, Noël, Halloween, peluches, instruments, tableaux, café, mariage)
+- [ ] Prochain : 8.1 et 8.2 de la feuille de route (répartition du coordinateur)
+
 ## 22/12 (soir) — étape 10 à deux (fil « Rendre le jeu jouable à deux »)
 - [x] Objets tombés (fruits, branches, minerais, cadeaux de ballon) visibles des deux côtés ; un seul joueur peut ramasser chacun
 - [x] Horloge commune : l'invitée suit l'heure de l'hôte (heure du jeu, météo, saisons, habitants, fêtes, marchands identiques même si un PC n'est pas à l'heure)
 - [x] 10.2 Liberté : l'une dans un menu ou un bâtiment, l'autre joue normalement (vérifié à deux navigateurs)
-- [ ] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte
+- [x] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte (même case : l'hôte refuse le second objet qui revient dans le sac ; même arbre : fruits une seule fois)
 - [ ] 10.3 Coupure et retour (reconnexion vérifiée ; voyages à revoir)
 - [ ] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île
 ## 22/12 (soir) — feuille de route 10.8 : ménage du code et poids du jeu
@@ -601,6 +608,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Heure et carte remontées en haut à droite au doigt (elles étaient sous le joystick et le bouton A) ; A caché pendant un dialogue (on touche la bulle).
 - [x] Écran bas (téléphone couché) : le nom ne recouvre plus la 1re ligne du dialogue.
 - [ ] Pêche et construction au doigt à vérifier.
+- [x] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île (téléphone, Joueurs : « Peut modifier l'île » / « Visite seulement »)
 - [x] 7.4 Musée, statues jugées une par une (photos de près) : Louve, Néfertiti et Dogū tournaient le dos aux visiteurs (tournés vers le mur) → retournés ; Néfertiti refaite (buste étroit coupé droit au lieu d'épaules rondes en forme de pot, collier peint seulement sur le devant, uræus sur la couronne) ; Guerrier en terre cuite refait (il ressemblait à une femme en robe longue : cuirasse à plaquettes rivetées tout autour, épaulières, tunique courte, pantalon, jambières, visage sculpté, bras le long du corps et avant-bras tendu). Les 9 squelettes et les 9 autres statues ressemblent à leur modèle : gardés.
 
 ## 22/12 (nuit) — feuille de route 3.2 et 3.3
@@ -608,3 +616,28 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] 3.3 : examen des intérieurs des bots, 0 objet coupé, pas de bande noire (6 bâtiments × 5 endroits).
 - [ ] Gels à l'entrée des bâtiments en test sans carte graphique (1,5 à 3,5 s, musée 15 s pour entrer) : à mesurer sur son PC (fil stabilité).
 - [ ] Lampadaire qui couvre un quart de l'écran en vue épaule près du musée (mineur).
+- [x] 7.3 Musée, tunnel du grand large : reflets d'eau qui ondulent sur le sol du tunnel, colonnes de bulles qui montent des récifs, bassin côté caméra moins haut (on voit enfin la joueuse et le tunnel à travers, au lieu d'un mur d'algues).
+- [x] 7.1 Boutique, vrais vêtements : les 5 mannequins à vendre et les 3 de la vitrine portaient tous la même veste recolorée. Ce sont maintenant des bustes de couturière (lin crème, pied en bois) qui portent le vrai vêtement du jeu, celui que la joueuse aura sur elle : sweat à capuche, chemise à fleurs, yukata avec obi, manteau à double boutonnage, ciré ; vitrine : robe à pois, yukata, manteau.
+
+- [x] 22/12 (coordinateur) Refaire escaliers, comptoirs et grands tapis de la mairie, du musée et de la boutique, trop simples : publics3d.ts (aussi aéroport et camping).
+- [x] 22/12 (fil décor) Tunnel du musée : les poissons d'un même côté suivent le même parcours, le thon traverse le poisson-lune. Corrigé : un couloir par poisson dans le tunnel, et les poissons de tous les bassins s'écartent les uns des autres.
+- [x] 7.2 Mairie, nouvelle activité : « Note de l'île » au panneau d'affichage (1 à 5 étoiles selon fleurs, arbres, herbes folles, décor dehors, lampadaires, chemins, habitants ; un conseil sur le point le plus faible ; 1 000 Poufs par étoile gagnée la première fois). Le panneau mural affichait encore « Concours » : il montre maintenant les 4 rubriques du menu.
+
+## 22/12 — Étape 8.1 : objets du sac
+- [x] Planche de tous les objets du sac
+- [x] Refaits : pépite d'or, minerais or/fer, crevette, lait, trèfle, bourse et pièces de Poufs, 8 friandises
+- [ ] Vérifier en main et posés en jeu
+- [ ] Arrosoir à taille réelle : attend une pose de port plus haute (la main descend à 0,25 m en marchant)
+
+## 22/12 — Étape 8.2 : récoltes et fleurs
+- [x] Planche de toutes les récoltes et fleurs
+- [x] 60 fleurs cueillies : vraie espèce au lieu de la même marguerite
+- [x] Noix de coco, œufs de dino refaits
+- [x] 7.7 Maison, rideaux au choix : 12 couleurs (vieux rose gratuit, puis bleu lin, moutarde, sauge, lavande, abricot, crème, corail, bleu nuit, vert forêt, bordeaux, gris perle) dans le catalogue du téléphone, onglet « Murs, sols, rideaux ». La couleur change tout de suite si on est dans la maison, et reste après être ressorti.
+- [x] Catalogue « Murs, sols, rideaux » : les vignettes de couleur ne s'affichaient pas (les cartes, en grille 3 × 3, étaient trop basses et la vignette s'écrasait à 0 px). Grille 3 × 2 et vignette en bandeau : on voit chaque papier peint, sol et rideau.
+## 22/12 — Étape 6.12 : vêtements
+- [x] Planche de tous les chapeaux, lunettes et tenues sur 6 espèces
+- [x] Capuches visibles dans le dos, kimono à col croisé
+- [x] Chemise, jupe plissée, béret, bob (planche 9)
+- [ ] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) ne propose pas encore les nouveaux
+- [ ] La grenouille : un bonnet lui cache les yeux

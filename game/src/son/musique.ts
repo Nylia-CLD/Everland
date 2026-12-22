@@ -3,6 +3,7 @@
 import { gameTime } from '../core/clock';
 import { AIRS, partition, type Instr, type Moment, type Note } from './partitions';
 import { SR_MUS, hauteur, rendreNote } from './instruments';
+import { musiqueMeuble } from '../game/meubles89';
 
 interface EnCours { cle: string; air: string; moment: Moment; tour: number; notes: Note[]; duree: number; t0: number; k: number; bus: GainNode }
 const AVANCE = 1.6;   // secondes programmées d'avance : la musique ne saute pas si le jeu ralentit
@@ -37,6 +38,7 @@ export class Musicien {
   tic() {
     const g = this.g, S = g.sfx, c: AudioContext | null = S.ctx; if (!c || c.state !== 'running' || !S.musiqueOn || !g.started || !g.island) return;
     if (!S.music || !S.on) return this.arreter(c, 0.4);
+    if (musiqueMeuble(g)) return this.arreter(c, 0.6);   // une radio ou un tourne-disque joue dans la maison
     const cle = this.choisir(), now = c.currentTime, stable = cle === this.voulu; this.voulu = cle;
     if (stable && this.joue && this.joue.cle !== cle) { const lieu = BATIMENTS.has(cle.split(':')[0]) || BATIMENTS.has(this.joue.air); this.arreter(c, lieu ? 0.5 : 1.6); this.commencer(c, cle, 0, lieu ? 1.2 : 5); }
     if (!this.joue) { if (this.repos > now && stable) return; if (stable) this.commencer(c, cle, this.tours, 0.8); return; }

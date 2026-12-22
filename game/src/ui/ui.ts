@@ -7,6 +7,7 @@ import { Toy, Mood } from '../actors/toy';
 import { TOOL_SKINS } from '../actors/toy';
 import { OBJECTS } from '../world/deco';
 import { WALLPAPERS, FLOORINGS } from '../world/interior';
+import { CURTAIN_CHOICES } from '../world/cosy';
 import { vignette } from '../world/matieres';
 import { ACCS, ITEMS, TOOLS, itemDef, FISH, BUGS, seasonOf, SEASON_LABEL, UPGRADES, VILLAGERS, PLAYABLE, SPECIES_BY_ID, THEMES, Theme, OUTFITS, PATTERNS, MUSEUM_IDS, rarity, hourOk, hoursLabel } from '../core/data';
 import { W, H, cell, level, idx, toCell, islandSig } from '../world/map';
@@ -75,12 +76,12 @@ export class UI {
   private clockHtml = ''; private idleT = 0; private moneyT = 0; private lastMoney = -1; private hudLast = 0;
   /** appelé à chaque image : l'horloge n'apparaît que quand on ne bouge plus, l'argent seulement quand il sert */
   topBtn!: HTMLElement;
-  rotBtn!: HTMLElement;   // lot 35 : tourner la rampe / le pont (téléphone, sans touche R)
+  rotBtn!: HTMLElement; annulBtn!: HTMLElement;   // lot 35 : tourner la rampe / le pont (téléphone, sans touche R)
   setTopView(on: boolean) { this.topBtn.classList.toggle('on', on); this.topBtn.querySelector('span')!.textContent = on ? 'Vue normale' : 'Vue de dessus'; }
   tickHud(dt: number, moving: boolean) {
     // minuteries de l'interface en temps réel (le dt du jeu est plafonné quand les images ralentissent : la bulle Objectif et les Poufs restaient affichés bien trop longtemps)
     { const now = performance.now(); dt = Math.min(3, Math.max(0, (now - (this.hudLast || now)) / 1000)); this.hudLast = now; }
-    { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.rotBtn.classList.toggle('hidden', !(((g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior) || (g.carry && g.carry.type !== 'bld')) && !this.blocking())); }
+    { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.annulBtn.classList.toggle('hidden', !((g.placing || g.carry || g.deco) && !this.blocking() && this.root.classList.contains('tactile'))); this.rotBtn.classList.toggle('hidden', !(((g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior) || (g.carry && g.carry.type !== 'bld')) && !this.blocking())); }
     this.idleT = moving || this.blocking() ? 0 : this.idleT + dt;
     const showClock = this.idleT > 1.4 || (!!(this.g.settings as any).clockAlways && !this.blocking());
     this.clock.classList.toggle('show', showClock);
@@ -139,6 +140,8 @@ export class UI {
     const cur = h('button', 'db cur', ''); cur.onclick = () => this.toggleWheel(); this.root.append(cur); this.curBtn = cur;
     const tip = h('button', 'menutip', `<kbd>F</kbd> menu`); tip.onclick = () => this.toggleMenu(); this.root.append(tip);
     this.topBtn = h('button', 'topbtn hidden', `${icon('map', 30)}<span>Vue de dessus</span><kbd>G</kbd>`); this.topBtn.onclick = () => (this.g as any).toggleTopView(); this.root.append(this.topBtn);
+    // 10.7 : au doigt, pas de touche Échap pour annuler une pose ou un déplacement
+    this.annulBtn = h('button', 'topbtn annulbtn hidden', `${icon('close', 28)}<span>Annuler</span>`); this.annulBtn.onclick = () => { const g: any = this.g; if (g.placing) g.cancelPlacing(); else if (g.carry) g.cancelCarry36?.(); else if (g.deco) g.toggleDeco(); }; this.root.append(this.annulBtn);
     this.rotBtn = h('button', 'topbtn rotbtn hidden', `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>Tourner</span><kbd>R</kbd>`);
     this.rotBtn.onclick = (e) => { e.stopPropagation(); const g: any = this.g; g.carry ? g.rotCarry36?.() : g.rotPlan35?.(); };
     this.rotBtn.oncontextmenu = (e) => { e.preventDefault(); const g: any = this.g; g.carry ? g.rotCarry36?.(true) : g.rotPlan35?.(true); };
@@ -558,12 +561,13 @@ export class UI {
             <p><input class="duo-in" maxlength="8" placeholder="Code de l'île" value="${last}" style="width:9em;text-transform:uppercase"> <button class="btn soft sm" data-net="join">Rejoindre</button></p></div>`;
       frame('Joueurs', `${duo}
         <div class="plist"><div>${PORTRAITS[s.look?.species] ? `<img class="pl-ava" src="${PORTRAITS[s.look.species]}" alt="">` : icon('person', 22)}<b>${esc(s.name)}</b><span>toi</span></div>
-        ${others.map((id) => `<div>${icon('people', 22)}<b>${esc(names[id])}</b><span>${g.remotes.has(id) ? 'sur l\'île' : 'absent·e'}${couple?.includes(id) && couple.includes(g.net.me) ? ' · maison commune' : ''}</span><button class="btn ${mine.includes(id) ? '' : 'soft'} sm" data-perm="${id}">${mine.includes(id) ? icon('check', 16) + ' Accès donné' : 'Donner l\'accès'}</button></div>`).join('') || '<p class="small">Personne d\'autre n\'est encore venu sur ton île.</p>'}</div>
-        <p class="small">L'accès permet d'entrer chez toi, d'ouvrir tes coffres et de déplacer tes meubles.</p>`);
+        ${others.map((id) => `<div>${icon('people', 22)}<b>${esc(names[id])}</b><span>${g.remotes.has(id) ? 'sur l\'île' : 'absent·e'}${couple?.includes(id) && couple.includes(g.net.me) ? ' · maison commune' : ''}</span><button class="btn ${mine.includes(id) ? '' : 'soft'} sm" data-perm="${id}">${mine.includes(id) ? icon('check', 16) + ' Accès donné' : 'Donner l\'accès'}</button>${n.mode === 'host' ? `<button class="btn ${g.rightsOf(id) === 'visite' ? 'soft' : ''} sm" data-droit="${id}" title="Modifier l'île : construire, poser, couper, creuser">${g.rightsOf(id) === 'visite' ? 'Visite seulement' : icon('check', 16) + ' Peut modifier l\'île'}</button>` : ''}</div>`).join('') || '<p class="small">Personne d\'autre n\'est encore venu sur ton île.</p>'}</div>
+        <p class="small">L'accès permet d'entrer chez toi, d'ouvrir tes coffres et de déplacer tes meubles.${n.mode === 'host' ? ' « Visite seulement » : ton amie se promène, cueille et pêche, mais ne peut rien construire ni changer sur ton île.' : ''}${n.mode === 'guest' ? (g.rightsOf(n.me) === 'visite' ? ' Tu es en visite : tu peux te promener, cueillir et pêcher, mais pas modifier cette île.' : ' Tu peux modifier cette île comme ton amie.') : ''}</p>`);
+      this.panel.querySelectorAll<HTMLElement>('[data-droit]').forEach((b) => (b.onclick = () => { const id = b.dataset.droit!; const R = sh.rights ?? (sh.rights = {}); if (R[id] === 'visite') delete R[id]; else R[id] = 'visite'; g.pushShared(); this.openPhoneApp('joueurs', 'x'); }));
       this.panel.querySelectorAll<HTMLElement>('[data-net]').forEach((b) => (b.onclick = () => {
         const a = b.dataset.net;
         if (a === 'open') { n.openIsland(); this.openPhoneApp('joueurs', 'x'); }
-        else if (a === 'close') { n.closeIsland(); this.toast('Ton île est fermée : tu joues seul·e.'); setTimeout(() => this.openPhoneApp('joueurs', 'x'), 400); }
+        else if (a === 'close') { n.closeIsland(); this.toast('Ton île est fermée. Tu joues en solo.'); setTimeout(() => this.openPhoneApp('joueurs', 'x'), 400); }
         else if (a === 'join') { const c = (this.panel.querySelector<HTMLInputElement>('.duo-in')?.value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return this.toast('Tape le code donné par ton amie.'); if (c === n.code || c === localStorage.getItem('ile-code')) return this.toast('C\'est le code de ta propre île !'); g.persist(); localStorage.setItem('ile-rejoindre', c); this.toast('On part sur l\'île de ton amie…', true); setTimeout(() => location.reload(), 900); }
         else if (a === 'leave') { g.persist(); n.leaveIsland(); this.toast('Retour sur ton île…', true); setTimeout(() => location.reload(), 900); }
       }));
@@ -592,13 +596,15 @@ export class UI {
     }
     if (app === 'catalogue') {   // tout le mobilier et la déco extérieure, en vignettes 3D ; commande livrée dans le sac
       const tab = (this as any).catTab ?? 'in'; const hx = (c: number) => '#' + c.toString(16).padStart(6, '0');
-      const nav = `<nav class="tabs small"><button data-ct="in" class="${tab === 'in' ? 'on' : ''}">Intérieur</button><button data-ct="out" class="${tab === 'out' ? 'on' : ''}">Extérieur</button><button data-ct="murs" class="${tab === 'murs' ? 'on' : ''}">Murs et sols</button><button data-ct="all" class="${tab === 'all' ? 'on' : ''}">Tout</button></nav>`;
+      const nav = `<nav class="tabs small"><button data-ct="in" class="${tab === 'in' ? 'on' : ''}">Intérieur</button><button data-ct="out" class="${tab === 'out' ? 'on' : ''}">Extérieur</button><button data-ct="murs" class="${tab === 'murs' ? 'on' : ''}">Murs, sols, rideaux</button><button data-ct="all" class="${tab === 'all' ? 'on' : ''}">Tout</button></nav>`;
       if (tab === 'murs') {
         const hb = g.island?.buildings.find((b: any) => b.kind === 'house' && b.owner === g.net.me); const st = hb ? (g.edits['style:' + hb.id] ?? {}) : {};
         const pick = (patch: any, price: number, nm: string) => { if (!hb) return this.toast('Il te faut d\'abord ta maison !'); if (g.save.money < price) return this.toast('Il te manque quelques Poufs.'); g.save.money -= price; g.net.edit('style:' + hb.id, { ...(g.edits['style:' + hb.id] ?? {}), ...patch }); this.refresh(); g.persist(); this.toast(`${nm} posé chez toi !`); this.openPhoneApp('catalogue', 'x'); };
         const cards = [...WALLPAPERS.map((w, k) => ({ cls: st.wall === k || (st.wall == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(false, w[1], w[2], w[3])}) center/cover"></div><div class="ctitle">Mur · ${esc((w[0] as any))}</div><small>${w[4] ? money((w[4] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ wall: k }, (w[4] as any), 'Papier peint ' + w[0]) })),
-          ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(true, f[1], f[2], f[4])}) center/cover"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) }))];
-        const p = paged(cards as any, 3, 3); frame('Catalogue · murs et sols', nav + '<p class="small">Touche pour l\'appliquer chez toi.</p>' + p.html); p.bind();
+          ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(true, f[1], f[2], f[4])}) center/cover"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) })),
+          ...CURTAIN_CHOICES.map(([nm, c, pr], k) => ({ cls: st.curtain === k ? 'own' : '', get html() { const h = '#' + c.toString(16).padStart(6, '0'); return `<div class="wallprev" style="background:repeating-linear-gradient(90deg, ${h} 0 9px, rgba(0,0,0,0.12) 9px 11px, ${h} 11px 18px), ${h}"></div><div class="ctitle">Rideaux · ${esc(nm)}</div><small>${pr ? money(pr) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ curtain: k }, pr, 'Rideaux ' + nm) }))];
+        cards.forEach((c: any) => (c.cls = 'mur ' + c.cls));   // cartes plus hautes (3 × 2) : la vignette de couleur a la place de s'afficher
+        const p = paged(cards as any, 3, 2); frame('Catalogue · murs, sols et rideaux', nav + '<p class="small">Touche pour l\'appliquer chez toi.</p>' + p.html); p.bind();
         this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); return;
       }
       const list = OBJECTS.filter((o) => tab === 'in' ? /^f_/.test(o.id) || !o.outdoor : tab === 'out' ? o.outdoor && !/^f_/.test(o.id) : true).filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i);

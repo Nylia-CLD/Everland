@@ -66,6 +66,15 @@ class Kit {
   }
 }
 
+/** partie mobile (8.9) : un pivot nommé (« porte », « tiroir »…) qui garde ses pièces à part pour pouvoir bouger.
+ *  userData.live : bakeStatic ne la fusionne pas ; userData.mobile89 : ce que fait l'action (tourne autour d'un axe ou glisse). */
+function mobile(g: THREE.Group, K: Kit, name: string, pivot: [number, number, number], move: { axis?: 'x' | 'y'; angle?: number; slide?: number }) {
+  const inner = K.build(); inner.position.set(-pivot[0], -pivot[1], -pivot[2]);
+  const p = new THREE.Group(); p.name = name; p.position.set(...pivot); p.add(inner); p.userData.live = true; p.userData.mobile89 = move; g.add(p); return p;
+}
+/** pièces visibles seulement quand c'est ouvert / allumé (intérieur du frigo, flammes…) */
+function hidden(g: THREE.Group, K: Kit, name: string) { const o = K.build(); o.name = name; o.visible = false; o.userData.live = true; g.add(o); return o; }
+
 // pied tourné classique (bulbe + collier), hauteur h
 const legProf = (h: number, r: number): [number, number][] => [[0, 0], [r * 0.7, 0], [r * 0.75, h * 0.08], [r * 0.6, h * 0.2], [r * 1.05, h * 0.45], [r * 0.7, h * 0.66], [r * 0.95, h * 0.8], [r * 0.95, h * 0.92], [r * 1.15, h * 0.95], [r * 1.15, h], [0, h]];
 const bunProf = (h: number, r: number): [number, number][] => [[0, 0], [r * 0.7, 0], [r, h * 0.35], [r * 0.9, h * 0.7], [r * 1.1, h * 0.85], [r * 1.1, h], [0, h]];
@@ -252,11 +261,18 @@ function drawers(W: number, H: number, D: number, n: number, deco: 'none' | 'big
   K.box(W1, W + 0.04, 0.04, D + 0.04, 0, H - 0.02, 0, 0.015);                                            // plateau
   K.box(W1, W + 0.01, 0.025, D + 0.01, 0, FT + 0.012, 0, 0.01);                                          // plinthe
   const cols = W > 0.9 ? 2 : 1, hh = (H - FT - 0.1) / n;
+  const TD = new Kit();   // tiroir du haut (à gauche) : il s'ouvre (8.9)
   for (let r = 0; r < n; r++) for (let c = 0; c < cols; c++) {
-    const dw = W / cols - 0.05, x = -W / 2 + (c + 0.5) * W / cols, y = FT + 0.04 + (r + 0.5) * hh;
-    K.box(W3, dw, hh - 0.025, 0.03, x, y, D / 2, 0.012);                                                 // façade de tiroir
-    K.box(W1, dw - 0.06, hh - 0.075, 0.012, x, y, D / 2 + 0.016, 0.005);                                  // panneau en relief
-    K.ball(Au, 0.024, x, y, D / 2 + 0.034, 1, 1, 0.7); K.cyl(Au, 0.01, 0.02, x, y, D / 2 + 0.022, 0.01, Math.PI / 2);
+    const dw = W / cols - 0.05, x = -W / 2 + (c + 0.5) * W / cols, y = FT + 0.04 + (r + 0.5) * hh, Q = r === n - 1 && c === 0 ? TD : K;
+    Q.box(W3, dw, hh - 0.025, 0.03, x, y, D / 2, 0.012);                                                 // façade de tiroir
+    Q.box(W1, dw - 0.06, hh - 0.075, 0.012, x, y, D / 2 + 0.016, 0.005);                                  // panneau en relief
+    Q.ball(Au, 0.024, x, y, D / 2 + 0.034, 1, 1, 0.7); Q.cyl(Au, 0.01, 0.02, x, y, D / 2 + 0.022, 0.01, Math.PI / 2);
+    if (Q === TD) {                                                                                     // caisse du tiroir + linge plié dedans
+      const L = D - 0.1, bh = hh - 0.05, z0 = D / 2 - 0.015 - L / 2, Wi = wood(0xe3c296);
+      TD.box(Wi, dw - 0.03, 0.015, L, x, y - bh / 2 + 0.008, z0, 0.004); for (const sx of [-1, 1]) TD.box(Wi, 0.015, bh, L, x + sx * (dw / 2 - 0.022), y, z0, 0.004);
+      TD.box(Wi, dw - 0.03, bh, 0.015, x, y, z0 - L / 2, 0.004);
+      [0x9ccbe0, 0xf2e4c8, 0xf07f72].forEach((cc, k) => TD.box(quilt(cc), Math.min(0.26, dw * 0.42), 0.03, 0.2, x + (k - 1) * Math.min(0.17, dw * 0.28), y - bh / 2 + 0.03 + (k % 2) * 0.01, z0 + 0.05, 0.012));
+    }
   }
   if (deco !== 'none') {                                                                                // petite scène posée dessus
     const top = H, Cr = fabric(0xf2e4c8), Lf = fabric(0x7fa856), Co = fabric(0xf07f72);
@@ -270,7 +286,7 @@ function drawers(W: number, H: number, D: number, n: number, deco: 'none' | 'big
     K.ball(Lf, 0.03, px, top + 0.07, -0.02, 1.2, 0.5, 0.3);
     if (deco === 'big') { const bx = 0.0; [0x6f8f5e, 0xf07f72, 0xd4a636].forEach((c, k) => K.box(fabric(c), 0.18 - k * 0.02, 0.035, 0.12, bx, top + 0.018 + k * 0.036, 0.02, 0.006, 0, k * 0.15)); }
   }
-  return K.build();
+  const g = K.build(); mobile(g, TD, 'tiroir', [0, 0, 0], { slide: D * 0.55 }); return g;
 }
 
 
@@ -333,27 +349,51 @@ function stove() {
     for (let k = 0; k < 4; k++) K.box(Fe, 0.17, 0.008, 0.012, x, KH + 0.04, z - 0.02, 0.003, 0, k * Math.PI / 4); }
   // façade : 4 boutons dorés, porte de four à hublot, poignée barre
   for (let k = 0; k < 4; k++) { K.cyl(Au, 0.022, 0.025, -0.27 + k * 0.18, KH - 0.06, KD / 2 - 0.02, 0.026, Math.PI / 2); }
-  K.box(SgD, KW - 0.1, KH - 0.22, 0.02, 0, 0.07 + (KH - 0.22) / 2, KD / 2 - 0.03, 0.02);
-  K.box(G, KW - 0.36, KH - 0.34, 0.02, 0, 0.09 + (KH - 0.34) / 2, KD / 2 - 0.02, 0.02);
-  K.cyl(Au, 0.012, KW - 0.2, 0, KH - 0.14, KD / 2 + 0.02, 0.012, 0, 0, Math.PI / 2); for (const sx of [-1, 1]) K.cyl(Au, 0.01, 0.03, sx * (KW / 2 - 0.12), KH - 0.14, KD / 2 + 0.003, 0.01, Math.PI / 2);
-  return K.build();
+  // porte du four : charnière en bas, elle s'abaisse (8.9) ; derrière, le four sombre avec une tarte sur la grille
+  const P = new Kit(), y0 = 0.07, y1 = 0.07 + (KH - 0.22);
+  K.box(enamel(0x2a2422), KW - 0.16, y1 - y0 - 0.04, 0.012, 0, (y0 + y1) / 2, KD / 2 - 0.035, 0.01);
+  const Tt = new Kit();   // grille sortie avec la tarte : visible seulement four ouvert (le caisson est plein derrière la porte)
+  Tt.box(Fe, KW - 0.24, 0.008, 0.2, 0, y0 + 0.11, KD / 2 + 0.06, 0.002); for (const sx of [-1, 1]) Tt.box(Fe, 0.01, 0.01, 0.2, sx * (KW / 2 - 0.13), y0 + 0.11, KD / 2 + 0.06, 0.002);
+  Tt.cyl(wood(0xd9a46c, 0.6), 0.09, 0.035, 0, y0 + 0.13, KD / 2 + 0.06, 0.1, 0, 0, 0, 20); Tt.cyl(enamel(0xb0443a), 0.078, 0.01, 0, y0 + 0.15, KD / 2 + 0.06, 0.078, 0, 0, 0, 20);
+  for (let k = 0; k < 6; k++) Tt.box(wood(0xe0b070, 0.6), 0.15, 0.008, 0.012, 0, y0 + 0.157, KD / 2 + 0.06, 0.003, 0, k * Math.PI / 6);   // croisillons de pâte
+  P.box(SgD, KW - 0.1, y1 - y0, 0.02, 0, (y0 + y1) / 2, KD / 2 - 0.03 + 0.012, 0.02);
+  P.box(G, KW - 0.36, KH - 0.34, 0.02, 0, 0.09 + (KH - 0.34) / 2, KD / 2 - 0.02 + 0.012, 0.02);
+  P.cyl(Au, 0.012, KW - 0.2, 0, KH - 0.14, KD / 2 + 0.02 + 0.012, 0.012, 0, 0, Math.PI / 2); for (const sx of [-1, 1]) P.cyl(Au, 0.01, 0.03, sx * (KW / 2 - 0.12), KH - 0.14, KD / 2 + 0.003 + 0.012, 0.01, Math.PI / 2);
+  const g = K.build(); mobile(g, P, 'porte', [0, y0, KD / 2 - 0.02], { axis: 'x', angle: 1.35 }); hidden(g, Tt, 'dedans');
+  const F = new Kit(), flame = new THREE.MeshStandardMaterial({ color: 0x6aa8ff, emissive: 0x3a7cff, emissiveIntensity: 1.4, roughness: 0.6 });
+  for (const [x, z] of [[-0.19, -0.1], [0.19, -0.1], [-0.19, 0.13], [0.19, 0.13]]) for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; F.add(new THREE.ConeGeometry(0.008, 0.03, 6), flame, x + Math.sin(a) * 0.04, KH + 0.05, z - 0.02 + Math.cos(a) * 0.04); }
+  hidden(g, F, 'flammes'); return g;
 }
 function fridge() {
-  const K = new Kit(), Cr = enamel(0xf2e4c8), Sg = enamel(0x86a874), Au = gold(), Co = enamel(0xf07f72), Lf = enamel(0x7fa856), Y = enamel(0xeab345);
+  let g0: THREE.Group; const K = new Kit(), Cr = enamel(0xf2e4c8), Sg = enamel(0x86a874), Au = gold(), Co = enamel(0xf07f72), Lf = enamel(0x7fa856), Y = enamel(0xeab345);
   const W = 0.7, H = 1.2, D = 0.58;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.turned(Au, bunProf(0.04, 0.022), sx * (W / 2 - 0.06), 0, sz * (D / 2 - 0.07));
-  K.box(Cr, W, H - 0.04, D, 0, 0.04 + (H - 0.04) / 2, 0, 0.12);                                               // corps aux angles très arrondis
-  K.box(Sg, W - 0.14, 0.025, 0.02, 0, 0.04 + (H - 0.04) * 0.7, D / 2 - 0.002, 0.01);                       // séparation congélateur
+  // caisse (un peu moins profonde) : sa face avant devient l'intérieur blanc du frigo quand la porte est ouverte (8.9)
+  const DB = D - 0.08, zb = -0.04;
+  K.box(Cr, W, H - 0.04, DB, 0, 0.04 + (H - 0.04) / 2, zb, 0.1);                                             // corps aux angles très arrondis
   K.box(Sg, W - 0.1, 0.05, D - 0.1, 0, 0.03, 0, 0.02);                                                  // bandeau bas sauge
-  for (const [y0, y1] of [[0.13, 0.84], [0.88, H - 0.06]]) { K.cyl(Au, 0.014, (y1 - y0) * 0.5, W / 2 - 0.08, (y0 + y1) / 2, D / 2 + 0.035, 0.014);   // poignées dorées
-    for (const yy of [(y0 + y1) / 2 - (y1 - y0) * 0.25, (y0 + y1) / 2 + (y1 - y0) * 0.25]) K.cyl(Au, 0.009, 0.035, W / 2 - 0.08, yy, D / 2 + 0.016, 0.009, Math.PI / 2); }
-  K.ring(Au, 0.05, 0.008, 0, H - 0.18, D / 2 + 0.005, 0); K.ball(Sg, 0.045, 0, H - 0.18, D / 2 - 0.01, 1, 1, 0.4);   // petit écusson
+  const In = new Kit(), Wh = new THREE.MeshStandardMaterial({ color: 0xf4fbff, emissive: 0xdff2ff, emissiveIntensity: 0.35, roughness: 0.5 }), Gl = enamel(0xcfe6ee), zf = zb + DB / 2;
+  In.box(Wh, W - 0.1, 0.96, 0.006, 0, 0.6, zf + 0.004, 0.004);
+  for (const y of [0.36, 0.6, 0.84]) In.box(Gl, W - 0.12, 0.012, 0.05, 0, y, zf + 0.03, 0.004);              // clayettes
+  In.cyl(enamel(0xf6efe0), 0.03, 0.18, -0.18, 0.46, zf + 0.04, 0.03); In.cyl(Co, 0.031, 0.02, -0.18, 0.56, zf + 0.04, 0.031);       // bouteille de lait
+  In.box(Y, 0.12, 0.06, 0.06, 0.06, 0.4, zf + 0.04, 0.02); In.ball(Co, 0.035, 0.2, 0.405, zf + 0.04); In.ball(Lf, 0.03, 0.14, 0.64, zf + 0.04);   // fromage, tomate, pomme verte
+  In.cyl(enamel(0xe8d2a8), 0.06, 0.07, -0.1, 0.65, zf + 0.04, 0.065); In.cyl(Co, 0.062, 0.012, -0.1, 0.69, zf + 0.04, 0.062);          // pot de confiture
+  In.box(enamel(0xf2c0c8), 0.18, 0.08, 0.06, 0.05, 0.9, zf + 0.04, 0.03);                                     // gâteau
+  hidden(g0 = K.build(), In, 'dedans');
+  // porte : charnière à gauche, s'ouvre vers la gauche ; aimants et poignées dessus
+  const P = new Kit(), zd = zf + 0.04;
+  P.box(Cr, W, H - 0.1, 0.08, 0, 0.07 + (H - 0.1) / 2, zd, 0.06);
+  P.box(Sg, W - 0.14, 0.025, 0.02, 0, 0.04 + (H - 0.04) * 0.7, zd + 0.04, 0.01);                          // séparation congélateur
+  for (const [y0, y1] of [[0.13, 0.84], [0.88, H - 0.06]]) { P.cyl(Au, 0.014, (y1 - y0) * 0.5, W / 2 - 0.08, (y0 + y1) / 2, D / 2 + 0.035, 0.014);   // poignées dorées
+    for (const yy of [(y0 + y1) / 2 - (y1 - y0) * 0.25, (y0 + y1) / 2 + (y1 - y0) * 0.25]) P.cyl(Au, 0.009, 0.035, W / 2 - 0.08, yy, D / 2 + 0.016, 0.009, Math.PI / 2); }
+  P.ring(Au, 0.05, 0.008, 0, H - 0.18, D / 2 + 0.005, 0); P.ball(Sg, 0.045, 0, H - 0.18, D / 2 - 0.01, 1, 1, 0.4);   // petit écusson
   // aimants : fleur corail, feuille, citron, et un dessin d'enfant
-  for (let k = 0; k < 5; k++) { const a = k * 1.2566; K.ball(Co, 0.022, -0.12 + Math.sin(a) * 0.024, 0.66 + Math.cos(a) * 0.024, D / 2 + 0.008, 1, 1, 0.3); } K.ball(Y, 0.014, -0.12, 0.66, D / 2 + 0.014, 1, 1, 0.5);
-  K.ball(Lf, 0.03, 0.02, 0.55, D / 2 + 0.006, 1.4, 0.7, 0.25); K.ball(Y, 0.026, -0.08, 0.46, D / 2 + 0.006, 1.3, 1, 0.3);
-  K.box(enamel(0xfdf8ec), 0.13, 0.16, 0.006, -0.02, 0.32, D / 2 + 0.005, 0.003, 0, 0, 0.1); K.ball(Co, 0.02, -0.02, 0.41, D / 2 + 0.012, 1, 1, 0.4);
-  K.ball(fabric(0x6aa3d2), 0.022, -0.04, 0.31, D / 2 + 0.01, 1.4, 0.6, 0.15); K.ball(Y, 0.02, 0.01, 0.35, D / 2 + 0.01, 1, 1, 0.15);
-  return K.build();
+  for (let k = 0; k < 5; k++) { const a = k * 1.2566; P.ball(Co, 0.022, -0.12 + Math.sin(a) * 0.024, 0.66 + Math.cos(a) * 0.024, D / 2 + 0.008, 1, 1, 0.3); } P.ball(Y, 0.014, -0.12, 0.66, D / 2 + 0.014, 1, 1, 0.5);
+  P.ball(Lf, 0.03, 0.02, 0.55, D / 2 + 0.006, 1.4, 0.7, 0.25); P.ball(Y, 0.026, -0.08, 0.46, D / 2 + 0.006, 1.3, 1, 0.3);
+  P.box(enamel(0xfdf8ec), 0.13, 0.16, 0.006, -0.02, 0.32, D / 2 + 0.005, 0.003, 0, 0, 0.1); P.ball(Co, 0.02, -0.02, 0.41, D / 2 + 0.012, 1, 1, 0.4);
+  P.ball(fabric(0x6aa3d2), 0.022, -0.04, 0.31, D / 2 + 0.01, 1.4, 0.6, 0.15); P.ball(Y, 0.02, 0.01, 0.35, D / 2 + 0.01, 1, 1, 0.15);
+  mobile(g0, P, 'porte', [-W / 2 + 0.03, 0, zd], { axis: 'y', angle: -1.9 });
+  return g0;
 }
 function kettle() {
   const K = new Kit(), Co = enamel(0xf07f72), Cr = enamel(0xf6efe0), Au = gold(), W1 = wood(0xa8703e);
@@ -551,6 +591,44 @@ function parlorPalm() {
   return K.build();
 }
 
+// =====================================================================
+// MUSIQUE (8.9) — objets qu'on fait jouer
+// =====================================================================
+/** radio de grand-mère en bois : dessus en arc, toile beige derrière une découpe en bois, cadran qui s'éclaire */
+function radio() {
+  const K = new Kit(), W1 = wood(0x9a6436), W2 = wood(0xc48c56), Au = gold(), T = fabric(0xe8d6b0), W = 0.5, H = 0.42, D = 0.24;
+  const prof = new THREE.Shape(); prof.moveTo(-W / 2, 0); prof.lineTo(W / 2, 0); prof.lineTo(W / 2, H * 0.62); prof.absarc(0, H * 0.62, W / 2, 0, Math.PI, false); prof.lineTo(-W / 2, 0);
+  const caisse = new THREE.ExtrudeGeometry(prof, { depth: D, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3, curveSegments: 24 }); caisse.translate(0, 0, -D / 2);
+  K.add(caisse, W1, 0, 0.04, 0, 0, 0, 0, 1, (H + 0.05) / (H * 0.62 + W / 2), 1);
+  K.box(W2, W + 0.05, 0.04, D + 0.05, 0, 0.02, 0, 0.012);                                                   // socle
+  const tissu = new THREE.Shape(); tissu.moveTo(-0.17, 0); tissu.lineTo(0.17, 0); tissu.lineTo(0.17, 0.12); tissu.absarc(0, 0.12, 0.17, 0, Math.PI, false); tissu.lineTo(-0.17, 0);
+  K.add(new THREE.ShapeGeometry(tissu, 20), T, 0, 0.17, D / 2 + 0.016);                                      // toile du haut-parleur
+  for (let k = -2; k <= 2; k++) K.box(W2, 0.022, 0.24 - Math.abs(k) * 0.03, 0.02, k * 0.06, 0.17 + (0.24 - Math.abs(k) * 0.03) / 2, D / 2 + 0.022, 0.006);   // découpe en bois devant la toile
+  K.ring(W2, 0.17, 0.012, 0, 0.29, D / 2 + 0.02, 0, Math.PI, 0);
+  for (const sx of [-1, 1]) { K.cyl(Au, 0.028, 0.03, sx * 0.17, 0.1, D / 2 + 0.03, 0.03, Math.PI / 2); K.cyl(W1, 0.018, 0.02, sx * 0.17, 0.1, D / 2 + 0.05, 0.018, Math.PI / 2); }   // 2 boutons
+  K.box(Au, 0.16, 0.06, 0.012, 0, 0.1, D / 2 + 0.017, 0.01);
+  const g = K.build(), C = new Kit(), dial = new THREE.MeshStandardMaterial({ color: 0xf3dfa8, emissive: 0xffb84a, emissiveIntensity: 0, roughness: 0.4 });
+  C.box(dial, 0.14, 0.045, 0.01, 0, 0.1, D / 2 + 0.022, 0.006); C.box(new THREE.MeshStandardMaterial({ color: 0xb0443a }), 0.006, 0.04, 0.012, -0.02, 0.1, D / 2 + 0.025, 0.002);
+  const c = C.build(); c.name = 'cadran'; c.userData.live = true; g.add(c);
+  return g;
+}
+/** tourne-disque dans sa mallette : disque noir à étiquette corail qui tourne quand il joue, bras doré */
+function phono() {
+  const K = new Kit(), W1 = wood(0xc48c56), W2 = wood(0x9a6436), Au = gold(), Fe = iron(), W = 0.5, D = 0.4, H = 0.14;
+  K.box(W2, W, H, D, 0, H / 2, 0, 0.03); K.box(fabric(0x86a874), W - 0.05, 0.01, D - 0.05, 0, H + 0.002, 0, 0.004);   // mallette, feutre sauge
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.ball(Au, 0.014, sx * (W / 2 - 0.02), H, sz * (D / 2 - 0.02));
+  K.box(W1, W, 0.3, 0.025, 0, H + 0.15, -D / 2 - 0.005, 0.02, -0.25);                                           // couvercle ouvert derrière
+  K.cyl(Fe, 0.16, 0.012, -0.06, H + 0.012, 0, 0.16, 0, 0, 0, 32);                                              // plateau
+  K.cyl(Au, 0.022, 0.03, 0.17, H + 0.015, -0.12, 0.026); K.tube(Au, [[0.17, H + 0.04, -0.12], [0.18, H + 0.045, 0.02], [0.08, H + 0.04, 0.1]], 0.006);   // bras
+  K.box(Fe, 0.03, 0.015, 0.04, 0.075, H + 0.033, 0.1, 0.004, 0, 0.6);
+  K.cyl(Au, 0.015, 0.02, 0.19, H + 0.01, 0.15, 0.015); K.cyl(Au, 0.015, 0.02, 0.15, H + 0.01, 0.15, 0.015);       // boutons
+  const g = K.build(), Dk = new Kit(), noir = new THREE.MeshPhysicalMaterial({ color: 0x1c1a1c, roughness: 0.25, clearcoat: 1 });
+  Dk.cyl(noir, 0.15, 0.006, 0, 0, 0, 0.15, 0, 0, 0, 40); for (const r of [0.07, 0.1, 0.13]) Dk.ring(enamel(0x2e2a2e), r, 0.0015, 0, 0.0035, 0, Math.PI / 2);
+  Dk.cyl(enamel(0xf07f72), 0.05, 0.008, 0, 0, 0, 0.05, 0, 0, 0, 24); Dk.box(enamel(0xf2e4c8), 0.05, 0.009, 0.012, 0.0, 0, 0.025, 0.002);   // étiquette (avec un repère pour voir tourner)
+  Dk.cyl(Au, 0.006, 0.02, 0, 0.008, 0, 0.006);
+  const d = Dk.build(); d.name = 'disque'; d.position.set(-0.06, H + 0.022, 0); d.userData.live = true; g.add(d);
+  return g;
+}
 
 // =====================================================================
 // ÉTAPE 8.6 — STYLES : bois et fer, rétro années 50, zen, nautique (objets « f_ile_ » existants)
@@ -848,6 +926,258 @@ function banner() {
   return K.build();
 }
 
+
+// =====================================================================
+// ÉTAPE 8.7 — SAISONS ET FÊTES (lot A)
+// =====================================================================
+function glowMat(key: string, color: number, emissive: number, k = 0.6) { let m = MC.get(key); if (!m) { m = new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: k, roughness: 0.35 }); MC.set(key, m); } return m; }
+function giftBox(K: Kit, x: number, z: number, w: number, h: number, d: number, paper: number, ribbon: number, ry = 0, y0 = 0) {
+  const P = enamel(paper), R = vinyl(ribbon); const cs = Math.cos(ry), sn = Math.sin(ry);
+  K.box(P, w, h, d, x, y0 + h / 2, z, 0.012, 0, ry); K.box(P, w + 0.015, h * 0.18, d + 0.015, x, y0 + h - h * 0.09, z, 0.01, 0, ry);   // couvercle
+  K.box(R, w + 0.02, h + 0.004, 0.035, x, y0 + h / 2, z, 0.004, 0, ry); K.box(R, 0.035, h + 0.004, d + 0.02, x, y0 + h / 2, z, 0.004, 0, ry);
+  for (const s of [-1, 1]) K.add(new THREE.TorusGeometry(0.035, 0.012, 8, 16), R, x + cs * s * 0.035, y0 + h + 0.025, z - sn * s * 0.035, 0, ry + Math.PI / 2, s * 0.6, 1, 1, 0.6);
+  K.ball(R, 0.016, x, y0 + h + 0.012, z);
+}
+function gifts() {
+  const K = new Kit();
+  giftBox(K, -0.12, -0.05, 0.3, 0.26, 0.3, 0xd83a3a, 0xd4a636, 0.2);
+  giftBox(K, 0.18, 0.04, 0.24, 0.2, 0.24, 0x4f8a5a, 0xf2e4c8, -0.3);
+  giftBox(K, 0.02, 0.2, 0.16, 0.13, 0.16, 0xf2e4c8, 0xf07f72, 0.6);
+  giftBox(K, -0.1, -0.03, 0.16, 0.12, 0.16, 0x6aa3d2, 0xf6efe0, -0.4, 0.29);
+  return K.build();
+}
+/** peluche : corps en poire, tête ronde, oreilles selon l'espèce, museau, coutures, nœud */
+function plush(kind: 'ours' | 'lapin' | 'chat' | 'chien' | 'elephant', fur: number, belly: number, bow: number) {
+  const K = new Kit(), F = fabric(fur), B = fabric(belly), Bw = fabric(bow), Ey = enamel(0x2a2220), Ns = enamel(kind === 'lapin' || kind === 'chat' ? 0xf28aa0 : 0x3a2a24);
+  K.ball(F, 0.17, 0, 0.17, 0, 1, 1.05, 0.9); K.ball(B, 0.11, 0, 0.16, 0.08, 1, 1.1, 0.6);                                              // corps, ventre
+  for (const sx of [-1, 1]) { K.ball(F, 0.075, sx * 0.13, 0.06, 0.1, 0.9, 0.8, 1.4); K.ball(B, 0.045, sx * 0.13, 0.06, 0.2, 1, 1, 0.3);   // pattes arrière + coussinets
+    K.ball(F, 0.055, sx * 0.17, 0.22, 0.05, 0.8, 1.3, 0.8, ); }                                                                              // bras
+  const hy = 0.42; K.ball(F, 0.16, 0, hy, 0.01, 1.05, 0.95, 0.95);
+  K.ball(B, 0.065, 0, hy - 0.04, 0.13, 1.2, 0.85, 0.8); K.ball(Ns, 0.022, 0, hy - 0.02, 0.19, 1.3, 0.9, 0.8);                          // museau, nez
+  for (const sx of [-1, 1]) K.ball(Ey, 0.02, sx * 0.065, hy + 0.03, 0.14, 1, 1.15, 0.6);
+  K.tube(enamel(0x3a2a24), [[-0.025, hy - 0.06, 0.185], [0, hy - 0.07, 0.19], [0.025, hy - 0.06, 0.185]], 0.004, 0, 0, 0, 6);
+  if (kind === 'ours') for (const sx of [-1, 1]) { K.ball(F, 0.055, sx * 0.11, hy + 0.12, 0, 1, 1, 0.6); K.ball(B, 0.03, sx * 0.11, hy + 0.12, 0.025, 1, 1, 0.4); }
+  if (kind === 'lapin') for (const sx of [-1, 1]) { K.ball(F, 0.045, sx * 0.06, hy + 0.2, -0.01, 0.8, 2.6, 0.6); K.ball(B, 0.025, sx * 0.06, hy + 0.2, 0.012, 0.8, 2.2, 0.3); }
+  if (kind === 'chat') for (const sx of [-1, 1]) { K.add(new THREE.ConeGeometry(0.055, 0.1, 4), F, sx * 0.09, hy + 0.15, 0, 0, Math.PI / 4, -sx * 0.25); }
+  if (kind === 'chat') { for (const sx of [-1, 1]) for (const k of [0, 1]) K.tube(enamel(0x5a5050), [[sx * 0.06, hy - 0.03 - k * 0.015, 0.17], [sx * 0.15, hy - 0.02 - k * 0.03, 0.17]], 0.002, 0, 0, 0, 3); K.tube(F, [[0, 0.08, -0.15], [0.12, 0.05, -0.2], [0.2, 0.15, -0.15]], 0.025, 0, 0, 0, 12); }
+  if (kind === 'chien') for (const sx of [-1, 1]) K.ball(B, 0.06, sx * 0.15, hy, -0.01, 0.6, 1.6, 0.9);
+  if (kind === 'elephant') { for (const sx of [-1, 1]) K.ball(F, 0.11, sx * 0.15, hy + 0.02, -0.03, 0.4, 1, 1); K.tube(F, [[0, hy - 0.04, 0.14], [0, hy - 0.12, 0.2], [0, hy - 0.2, 0.2], [0, hy - 0.22, 0.26]], 0.04, 0, 0, 0, 12); }
+  // nœud papillon et petite couture
+  for (const sx of [-1, 1]) K.add(new THREE.ConeGeometry(0.035, 0.07, 10), Bw, sx * 0.035, hy - 0.15, 0.12, 0, 0, sx * Math.PI / 2); K.ball(Bw, 0.016, 0, hy - 0.15, 0.13);
+  K.tube(fabric(new THREE.Color(fur).multiplyScalar(0.8).getHex()), [[0, hy + 0.15, 0.06], [0, hy + 0.1, 0.13]], 0.003, 0, 0, 0, 4);
+  const g = K.build(); g.scale.setScalar(1.25); return g;
+}
+function bookPile() {
+  const K = new Kit(); let y = 0; const L = [[0.42, 0.07, 0.3], [0.38, 0.06, 0.28], [0.4, 0.075, 0.27], [0.34, 0.055, 0.25], [0.3, 0.05, 0.22]];
+  L.forEach(([w, h, d], k) => { book(K, (k % 2 ? 0.02 : -0.015), y + h / 2, 0, h, w, d, [0x8a2a3a, 0x2c3e5a, 0xd4a636, 0x4f8a5a, 0x9a6436][k], Math.PI / 2, 0.15 * (k % 2 ? 1 : -1)); y += h; });
+  K.turned(enamel(0xf2e4c8), [[0, 0], [0.012, 0], [0.006, 0.05], [0, 0.05]], 0.08, y, 0.05); K.tube(enamel(0x2c3e5a), [[0.0, y + 0.004, -0.06], [0.1, y + 0.004, 0.0]], 0.006, 0, 0, 0, 3);   // encrier et plume
+  K.add(new THREE.ConeGeometry(0.012, 0.16, 6), fabric(0xf6efe0), 0.12, y + 0.08, 0.06, 0, 0, -0.5);
+  return K.build();
+}
+function mushroomLamp() {
+  const K = new Kit(), St = fabric(0xf2e4c8), Cap = glowMat('champi', 0xe2622e, 0xd8541f, 0.35), Dot = glowMat('pois', 0xfff6dc, 0xffe8b0, 0.5);
+  K.turned(St, [[0, 0], [0.16, 0], [0.13, 0.05], [0.1, 0.2], [0.11, 0.35], [0, 0.35]], 0, 0, 0);
+  K.add(new THREE.SphereGeometry(0.33, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), Cap, 0, 0.32, 0, 0, 0, 0, 1, 0.75, 1);
+  K.cyl(glowMat('lamelles', 0xf6dcb0, 0xffd08a, 0.6), 0.33, 0.02, 0, 0.32, 0, 0.3, 0, 0, 0, 28);
+  for (let k = 0; k < 9; k++) { const a = k * 2.4, r = 0.1 + (k % 3) * 0.07, ph = Math.acos(Math.min(0.95, r / 0.33)); K.ball(Dot, 0.03 + (k % 2) * 0.01, Math.sin(a) * r, 0.32 + Math.sin(ph) * 0.33 * 0.75 - 0.01, Math.cos(a) * r, 1, 0.4, 1); }
+  for (let k = 0; k < 6; k++) { const a = k * 1.05; K.ball(fabric(0x7fa856), 0.04, Math.sin(a) * 0.17, 0.02, Math.cos(a) * 0.17, 1, 0.4, 1); }                      // mousse
+  return K.build();
+}
+function wreath(K: Kit, x: number, y: number, z: number, R: number, leaf: number[], berry: number, bow: number, ry = 0) {
+  for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2; K.ball(fabric(leaf[k % leaf.length]), R * 0.22, x + Math.cos(a) * R * Math.cos(ry), y + Math.sin(a) * R, z - Math.cos(a) * R * Math.sin(ry), 1.2, 0.8, 0.6); }
+  for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2 + 0.3; K.ball(vinyl(berry), R * 0.08, x + Math.cos(a) * R * 1.05 * Math.cos(ry), y + Math.sin(a) * R * 1.05, z + R * 0.14 - Math.cos(a) * R * Math.sin(ry)); }
+  for (const s of [-1, 1]) K.add(new THREE.TorusGeometry(R * 0.2, R * 0.07, 8, 16), vinyl(bow), x + s * R * 0.2, y - R * 0.95, z + R * 0.15, 0, ry, s * 0.5, 1, 0.7, 0.5);
+  K.ball(vinyl(bow), R * 0.08, x, y - R * 0.95, z + R * 0.18);
+}
+function autumnWreath() {
+  const K = new Kit(), Wd = wood(0x8a5a36);
+  K.box(Wd, 0.06, 0.06, 0.4, 0, 0.03, 0, 0.02); K.box(Wd, 0.4, 0.06, 0.06, 0, 0.03, 0, 0.02); K.cyl(Wd, 0.02, 0.5, 0, 0.27, -0.02, 0.02);   // petit pied
+  wreath(K, 0, 0.6, 0, 0.2, [0xe2622e, 0xd4a636, 0xc8452a, 0x9a6436], 0x7a3a2a, 0xd4a636);
+  for (let k = 0; k < 3; k++) K.ball(wood(0x9a6436, 0.6), 0.025, -0.1 + k * 0.1, 0.42, 0.04, 1, 1.2, 1);                                                      // glands
+  return K.build();
+}
+function xmasTree() {
+  const K = new Kit(), G1 = fabric(0x2f6a3a), G2 = fabric(0x3f7f48), Wd = wood(0x8a5a36), Au = gold();
+  const Lt = glowMat('guirl', 0xfff2c0, 0xffd77a, 0.9);
+  K.box(enamel(0xd83a3a), 0.36, 0.2, 0.36, 0, 0.1, 0, 0.03); K.box(enamel(0xf2e4c8), 0.38, 0.03, 0.38, 0, 0.19, 0, 0.01);                                  // cache-pot
+  K.cyl(Wd, 0.04, 0.12, 0, 0.25, 0, 0.04);
+  const tiers = [[0.42, 0.34, 0.3], [0.34, 0.3, 0.55], [0.26, 0.28, 0.78], [0.17, 0.26, 0.98]];
+  tiers.forEach(([r, h, y], k) => { const cone = new THREE.ConeGeometry(r, h, 18, 2); const pa = cone.attributes.position; for (let i = 0; i < pa.count; i++) { const a = Math.atan2(pa.getZ(i), pa.getX(i)); if (pa.getY(i) < -h / 2 + 1e-3) { const f = 1 + 0.08 * Math.cos(a * 9); pa.setX(i, pa.getX(i) * f); pa.setZ(i, pa.getZ(i) * f); } } cone.computeVertexNormals(); K.add(cone, k % 2 ? G2 : G1, 0, y, 0); });
+  const cols = [0xd83a3a, 0xd4a636, 0x6aa3d2, 0xf2e4c8, 0xf07f72];
+  for (let k = 0; k < 22; k++) { const t = k / 22, y = 0.2 + t * 0.85, r = (1 - t) * 0.4 + 0.04, a = k * 2.4; K.ball(vinyl(cols[k % 5]), 0.028, Math.sin(a) * r, y, Math.cos(a) * r); }
+  for (let k = 0; k < 60; k++) { const t = k / 60, y = 0.17 + t * 0.9, r = (1 - t) * 0.42 + 0.03, a = t * Math.PI * 7; K.ball(Lt, 0.011, Math.sin(a) * r, y, Math.cos(a) * r); }   // guirlande lumineuse en spirale
+  star(K, glowMat('etoileor', 0xffe08a, 0xffc040, 0.6), 0, 1.18, 0, 0.08);
+  giftBox(K, 0.32, 0.25, 0.16, 0.12, 0.16, 0xd83a3a, 0xd4a636, 0.4); giftBox(K, -0.3, 0.28, 0.14, 0.1, 0.14, 0x4f8a5a, 0xf2e4c8, -0.3);
+  return K.build();
+}
+function xmasWreath() {
+  const K = new Kit(), Wd = wood(0x8a5a36);
+  K.box(Wd, 0.06, 0.06, 0.4, 0, 0.03, 0, 0.02); K.box(Wd, 0.4, 0.06, 0.06, 0, 0.03, 0, 0.02); K.cyl(Wd, 0.02, 0.5, 0, 0.27, -0.02, 0.02);
+  wreath(K, 0, 0.6, 0, 0.2, [0x2f6a3a, 0x3f7f48, 0x2a5a32], 0xd83a3a, 0xd83a3a);
+  for (let k = 0; k < 4; k++) { const a = k * 1.57 + 0.8; K.add(new THREE.ConeGeometry(0.018, 0.06, 8), wood(0x9a6436, 0.7), Math.cos(a) * 0.2, 0.6 + Math.sin(a) * 0.2, 0.05, 0.3); }   // pommes de pin
+  return K.build();
+}
+function snowGlobe() {
+  const K = new Kit(), Wd = wood(0x7a3a2a, 0.35), Au = gold(), Sn = enamel(0xfbfbf6);
+  let gl = MC.get('verre'); if (!gl) { gl = new THREE.MeshPhysicalMaterial({ color: 0xe8f6ff, roughness: 0.05, transparent: true, opacity: 0.28, clearcoat: 1, depthWrite: false }); MC.set('verre', gl); }
+  K.turned(Wd, [[0, 0], [0.16, 0], [0.17, 0.03], [0.14, 0.1], [0.12, 0.12], [0, 0.12]], 0, 0, 0); K.ring(Au, 0.15, 0.008, 0, 0.06, 0, Math.PI / 2);
+  K.add(new THREE.SphereGeometry(0.11, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), Sn, 0, 0.12, 0, 0, 0, 0, 1, 0.25, 1);
+  K.box(enamel(0xd83a3a), 0.07, 0.06, 0.06, 0.0, 0.17, 0, 0.008); K.add(new THREE.ConeGeometry(0.06, 0.05, 4), enamel(0xf6efe0), 0, 0.225, 0, 0, Math.PI / 4);   // maisonnette
+  K.add(new THREE.ConeGeometry(0.03, 0.09, 8), fabric(0x2f6a3a), 0.06, 0.18, -0.03); K.add(new THREE.ConeGeometry(0.025, 0.07, 8), fabric(0x3f7f48), -0.06, 0.17, 0.02);
+  for (let k = 0; k < 14; k++) K.ball(Sn, 0.006, Math.sin(k * 2.3) * 0.08, 0.2 + (k % 5) * 0.025, Math.cos(k * 2.3) * 0.08);
+  const g = K.build(); const glob = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 16), gl); glob.position.y = 0.24; glob.renderOrder = 2; g.add(glob); return g;
+}
+function advent() {
+  const K = new Kit(), G = fabric(0x2f6a3a), Cd = enamel(0xd83a3a), Cr = enamel(0xf6efe0), Au = gold(), Fl = glowMat('flamme', 0xffd07a, 0xffa040, 0.6);
+  for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; K.ball(G, 0.05, Math.cos(a) * 0.2, 0.04, Math.sin(a) * 0.2, 1.2, 0.6, 0.8); }
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4, x = Math.cos(a) * 0.2, z = Math.sin(a) * 0.2, h = 0.16 + k * 0.02;
+    K.cyl(Au, 0.035, 0.015, x, 0.07, z, 0.03); K.cyl(Cd, 0.026, h, x, 0.08 + h / 2, z, 0.026); K.ball(Cr, 0.01, x + 0.02, 0.08 + h - 0.02, z + 0.015, 1, 2, 1); K.add(new THREE.SphereGeometry(0.012, 8, 6), Fl, x, 0.08 + h + 0.02, z, 0, 0, 0, 1, 1.8, 1); }
+  for (let k = 0; k < 6; k++) { const a = k * 1.05; K.ball(vinyl(0xd83a3a), 0.015, Math.cos(a) * 0.24, 0.08, Math.sin(a) * 0.24); }
+  return K.build();
+}
+function jackLantern() {
+  const K = new Kit(), Or = enamel(0xe8742e), Gn = fabric(0x5e8a40);
+  let inside = MC.get('citrouille_in'); if (!inside) { inside = new THREE.MeshStandardMaterial({ color: 0xffd060, emissive: 0xffa030, emissiveIntensity: 1.0 }); MC.set('citrouille_in', inside); }
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; K.ball(Or, 0.15, Math.sin(a) * 0.12, 0.2, Math.cos(a) * 0.12, 0.75, 1, 0.75); }
+  K.ball(Or, 0.17, 0, 0.2, 0, 1, 0.95, 1);
+  K.cyl(wood(0x6a4a32, 0.8), 0.025, 0.1, 0.01, 0.4, 0, 0.018, 0, 0, 0.2); K.tube(Gn, [[0.02, 0.4, 0], [0.1, 0.44, 0.04], [0.14, 0.4, 0.08]], 0.008, 0, 0, 0, 8); K.ball(Gn, 0.04, 0.15, 0.4, 0.09, 1.4, 0.3, 1);
+  // visage souriant (pas effrayant) : yeux ronds, sourire, petites joues
+  for (const sx of [-1, 1]) K.add(new THREE.CircleGeometry(0.035, 16), inside, sx * 0.07, 0.25, 0.228, -0.15, sx * 0.35, 0);
+  const sm = new THREE.Shape(); sm.absarc(0, 0, 0.09, Math.PI * 1.15, Math.PI * 1.85, false); sm.absarc(0, 0.02, 0.07, Math.PI * 1.8, Math.PI * 1.2, true);
+  K.add(new THREE.ShapeGeometry(sm, 10), inside, 0, 0.215, 0.236, 0.05, 0, 0);
+  for (const sx of [-1, 1]) K.ball(vinyl(0xf07f72), 0.02, sx * 0.13, 0.18, 0.205, 1, 0.6, 0.3);
+  return K.build();
+}
+function scarecrow() {
+  const K = new Kit(), Wd = wood(0x8a5a36), St = fabric(0xe8c96a), Sk = fabric(0xf2e4c8), Sh = fabric(0x6a8fbf), Pt = fabric(0x9a6436), Ht = fabric(0xc8a050);
+  K.cyl(Wd, 0.025, 1.2, 0, 0.6, 0, 0.025); K.cyl(Wd, 0.02, 0.7, 0, 0.85, 0, 0.02, 0, 0, Math.PI / 2);
+  K.box(Sh, 0.32, 0.36, 0.18, 0, 0.82, 0, 0.06); for (const sx of [-1, 1]) { K.cyl(Sh, 0.05, 0.22, sx * 0.24, 0.86, 0, 0.045, 0, 0, Math.PI / 2); for (let k = 0; k < 4; k++) K.add(new THREE.ConeGeometry(0.012, 0.08, 4), St, sx * (0.36 + k * 0.005), 0.86 + (k - 1.5) * 0.02, 0, 0, 0, sx * Math.PI / 2); }
+  K.box(fabric(0xd83a3a), 0.1, 0.1, 0.01, 0.08, 0.76, 0.095, 0.01, 0, 0, 0.2);                                                                                         // pièce rapiécée
+  K.box(Pt, 0.3, 0.14, 0.17, 0, 0.6, 0, 0.04);
+  K.ball(Sk, 0.13, 0, 1.12, 0, 1, 1.05, 1); for (const sx of [-1, 1]) K.ball(enamel(0x2a2220), 0.018, sx * 0.045, 1.14, 0.12); K.tube(enamel(0x3a2a24), [[-0.04, 1.08, 0.12], [0, 1.065, 0.125], [0.04, 1.08, 0.12]], 0.005, 0, 0, 0, 6);
+  for (const sx of [-1, 1]) K.ball(vinyl(0xf07f72), 0.018, sx * 0.08, 1.09, 0.1, 1, 0.6, 0.4);
+  K.cyl(Ht, 0.24, 0.02, 0, 1.22, 0, 0.24, 0, 0, 0, 24); K.cyl(Ht, 0.09, 0.12, 0, 1.29, 0, 0.11); K.ring(fabric(0xd83a3a), 0.11, 0.012, 0, 1.25, 0, Math.PI / 2);
+  for (let k = 0; k < 10; k++) { const a = k * 0.63; K.add(new THREE.ConeGeometry(0.012, 0.09, 4), St, Math.sin(a) * 0.1, 1.04, Math.cos(a) * 0.1, Math.cos(a) * 0.5, 0, -Math.sin(a) * 0.5); }
+  K.box(Wd, 0.3, 0.04, 0.3, 0, 0.02, 0, 0.01);
+  return K.build();
+}
+function springBranch() {
+  const K = new Kit(), Tr = wood(0x6a4a32, 0.8), Pk = fabric(0xf4b6c8), Pk2 = fabric(0xfbe0e8);
+  K.turned(enamel(0xf6efe0), [[0, 0], [0.08, 0], [0.11, 0.1], [0.09, 0.22], [0.05, 0.3], [0.06, 0.34], [0, 0.34]], 0, 0, 0); K.ring(enamel(0x6aa3d2), 0.1, 0.008, 0, 0.13, 0, Math.PI / 2);
+  for (const [a, h, b] of [[0.3, 0.9, 0.2], [-0.4, 0.8, -0.25], [1.8, 0.7, 0.3]]) { const pts: number[][] = [[0, 0.32, 0], [Math.sin(a) * 0.08, 0.32 + h * 0.5, Math.cos(a) * 0.08], [Math.sin(a) * 0.2 + b * 0.1, 0.32 + h, Math.cos(a) * 0.15]];
+    K.tube(Tr, pts, 0.01, 0, 0, 0, 12); const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+    for (let i = 3; i <= 10; i++) { const P = c.getPointAt(i / 10); for (let j = 0; j < 2; j++) { const o = (j ? 1 : -1) * 0.03; K.ball(i % 2 ? Pk : Pk2, 0.03, P.x + o, P.y + j * 0.01, P.z - o * 0.5, 1, 0.8, 1); } } }
+  return K.build();
+}
+
+
+// =====================================================================
+// ÉTAPE 8.7 — INSTRUMENTS, TABLEAUX, CAFÉ, GÂTEAU (lot B)
+// =====================================================================
+function guitarBody(K: Kit, m: THREE.Material, s: number, x: number, y: number, z: number, rx: number) {
+  const sh = new THREE.Shape(); sh.moveTo(0, -0.2 * s);
+  sh.bezierCurveTo(0.17 * s, -0.2 * s, 0.17 * s, 0.02 * s, 0.1 * s, 0.05 * s); sh.bezierCurveTo(0.14 * s, 0.1 * s, 0.13 * s, 0.22 * s, 0, 0.22 * s);
+  sh.bezierCurveTo(-0.13 * s, 0.22 * s, -0.14 * s, 0.1 * s, -0.1 * s, 0.05 * s); sh.bezierCurveTo(-0.17 * s, 0.02 * s, -0.17 * s, -0.2 * s, 0, -0.2 * s);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.07 * s, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 16 }); g.translate(0, 0, -0.035 * s);
+  K.add(g, m, x, y, z, rx, 0, 0);
+}
+function stand(K: Kit, h: number) { const Fe = ironM(); for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3 + 0.5; K.tube(Fe, [[0, 0.12, -0.08], [Math.sin(a) * 0.15, 0.01, -0.08 + Math.cos(a) * 0.15]], 0.008, 0, 0, 0, 2); }
+  K.cyl(Fe, 0.01, h, 0, h / 2 + 0.05, -0.08, 0.01); K.tube(Fe, [[-0.1, 0.12, 0.02], [0, 0.1, -0.06], [0.1, 0.12, 0.02]], 0.01, 0, 0, 0, 8); }
+function guitar() {
+  const K = new Kit(), Top = wood(0xe2b47a, 0.35), Sd = wood(0x8a4a2a, 0.35), Nk = wood(0x5a3a26, 0.4), Au = gold(), Cr = enamel(0xf6efe0);
+  stand(K, 0.32); const rx = -0.18, y = 0.33, z = 0.03;
+  guitarBody(K, Sd, 1, 0, y, z - 0.01, rx); guitarBody(K, Top, 0.97, 0, y, z + 0.012, rx);
+  K.cyl(enamel(0x2a2220), 0.045, 0.012, 0, y + 0.06, z + 0.06, 0.045, Math.PI / 2 + rx); K.ring(Cr, 0.05, 0.005, 0, y + 0.06, z + 0.06, rx);   // rosace
+  K.box(Nk, 0.06, 0.04, 0.02, 0, y - 0.1, z + 0.065, 0.006, rx); K.box(Nk, 0.045, 0.42, 0.03, 0, y + 0.42, z - 0.06, 0.008, rx);              // chevalet, manche
+  K.box(Nk, 0.08, 0.14, 0.03, 0, y + 0.69, z - 0.11, 0.015, rx); for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) K.cyl(Au, 0.008, 0.03, sx * 0.05, y + 0.64 + k * 0.04, z - 0.1 - k * 0.007, 0.008, 0, 0, Math.PI / 2);
+  K.ring(vinyl(0xd83a3a), 0.04, 0.01, 0.0, y + 0.55, z - 0.06, rx + Math.PI / 2);                                                                 // ruban
+  return K.build();
+}
+function violin() {
+  const K = new Kit(), Vb = wood(0xa84a1e, 0.25), Nk = wood(0x2a2220, 0.4), Cr = enamel(0xf6efe0), Au = gold();
+  stand(K, 0.25); const rx = -0.2, y = 0.3, z = 0.03;
+  guitarBody(K, Vb, 0.62, 0, y, z, rx);
+  for (const sx of [-1, 1]) K.tube(enamel(0x2a2220), [[sx * 0.03, y + 0.02, z + 0.04], [sx * 0.04, y + 0.06, z + 0.03], [sx * 0.03, y + 0.1, z + 0.03]], 0.004, 0, 0, 0, 6);   // ouïes en f
+  K.box(Nk, 0.03, 0.26, 0.02, 0, y + 0.22, z - 0.03, 0.006, rx); K.ball(Nk, 0.022, 0, y + 0.37, z - 0.07, 1, 1.4, 1);                                     // manche, volute
+  K.box(enamel(0xe8d0a0), 0.045, 0.018, 0.015, 0, y - 0.04, z + 0.05, 0.004, rx);
+  K.tube(wood(0x8a5a36), [[0.18, 0.05, 0.08], [0.2, 0.4, 0.02], [0.21, 0.62, -0.02]], 0.005, 0, 0, 0, 6); K.cyl(enamel(0xf6efe0), 0.002, 0.55, 0.205, 0.34, 0.04, 0.002, -0.12);   // archet
+  return K.build();
+}
+function piano() {
+  const K = new Kit(), Wd = wood(0x5a2e22, 0.25), Wd2 = wood(0x7a3a2a, 0.3), Iv = enamel(0xfbf4e2), Eb = enamel(0x1e1a18), Au = gold(), W = 0.98, H = 0.9, D = 0.42;
+  K.box(Wd, W, H, 0.26, 0, H / 2, -D / 2 + 0.13, 0.02);                                                                                         // caisse
+  K.box(Wd2, W - 0.12, H - 0.42, 0.02, 0, 0.48 + (H - 0.48) / 2 - 0.02, -D / 2 + 0.265, 0.01);                                                // panneau avant
+  K.box(Wd, W + 0.04, 0.04, 0.3, 0, H + 0.02, -D / 2 + 0.13, 0.015);                                                                           // couvercle
+  K.box(Wd, W, 0.06, 0.2, 0, 0.42, 0.04, 0.012);                                                                                                // plateau des touches
+  for (let k = 0; k < 21; k++) K.box(Iv, W / 22 - 0.003, 0.02, 0.12, -W / 2 + 0.03 + (k + 0.5) * (W - 0.06) / 21, 0.46, 0.07, 0.003);
+  for (let k = 0; k < 20; k++) { if ([2, 6, 9, 13, 16].includes(k % 21)) continue; if (k % 7 === 2 || k % 7 === 6) continue; K.box(Eb, (W - 0.06) / 21 * 0.55, 0.025, 0.075, -W / 2 + 0.03 + (k + 1) * (W - 0.06) / 21, 0.477, 0.045, 0.003); }
+  K.box(Wd, W, 0.03, 0.06, 0, 0.5, -0.02, 0.01);
+  for (const sx of [-1, 1]) { K.box(Wd, 0.05, 0.42, 0.24, sx * (W / 2 - 0.025), 0.21, 0.02, 0.015); K.turned(Wd, legProf(0.38, 0.03), sx * (W / 2 - 0.04), 0, 0.12); }
+  for (const sx of [-1, 1]) { K.cyl(Au, 0.03, 0.02, sx * 0.3, 0.72, -D / 2 + 0.275, 0.03, Math.PI / 2); K.cyl(enamel(0xfff2c0), 0.012, 0.08, sx * 0.3, 0.77, -D / 2 + 0.29, 0.012); }   // bougeoirs
+  K.box(Iv, 0.26, 0.18, 0.01, 0, 0.66, -D / 2 + 0.28, 0.004, -0.2);                                                                              // partition
+  for (const sx of [-1, 1]) K.box(Au, 0.04, 0.04, 0.03, sx * 0.08, 0.04, -0.02, 0.008);                                                          // pédales
+  return K.build();
+}
+function accordion() {
+  const K = new Kit(), R = vinyl(0xd83a3a), Cr = chrome(), Iv = enamel(0xfbf4e2), Eb = enamel(0x1e1a18), Bl = fabric(0xf6efe0), Wd = wood(0x8a5a36);
+  K.box(Wd, 0.4, 0.05, 0.3, 0, 0.025, 0, 0.02);
+  K.box(R, 0.1, 0.32, 0.2, -0.17, 0.22, 0, 0.02); K.box(R, 0.1, 0.32, 0.2, 0.17, 0.22, 0, 0.02);
+  for (let k = 0; k < 8; k++) K.box(k % 2 ? Bl : fabric(0xc8463a), 0.03, 0.3, 0.19, -0.105 + k * 0.03, 0.22, 0, 0.006);                          // soufflet
+  for (let k = 0; k < 8; k++) K.box(Iv, 0.012, 0.03, 0.06, 0.225, 0.08 + k * 0.035, 0.0, 0.003); for (let k = 0; k < 5; k++) K.box(Eb, 0.014, 0.018, 0.04, 0.23, 0.097 + k * 0.05, -0.01, 0.003);
+  for (let k = 0; k < 12; k++) K.ball(Cr, 0.008, -0.225, 0.12 + (k % 4) * 0.045, -0.05 + Math.floor(k / 4) * 0.05);
+  for (const sx of [-1, 1]) K.box(Cr, 0.1, 0.012, 0.012, sx * 0.17, 0.38, 0.1, 0.003);
+  K.tube(fabric(0x6f8f5e), [[-0.17, 0.38, -0.1], [0, 0.46, -0.1], [0.17, 0.38, -0.1]], 0.012, 0, 0, 0, 10);
+  return K.build();
+}
+/** petit chevalet avec un tableau original peint (4 sujets) */
+function artwork(kind: 'aube' | 'champ' | 'vague' | 'bouquet') {
+  const K = new Kit(), W1 = wood(0x8a5a36), Au = gold();
+  const P = canvasMat('art_' + kind, 200, 160, (x, w, h) => {
+    if (kind === 'aube') { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2c3e7a'); g.addColorStop(0.55, '#f0a070'); g.addColorStop(1, '#f6d8a0'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#ffe8a8'; x.beginPath(); x.arc(w * 0.5, h * 0.66, 22, 0, 7); x.fill(); for (let k = 0; k < 30; k++) { x.fillStyle = '#fff6dc'; x.fillRect(Math.random() * w, Math.random() * h * 0.35, 2, 2); }
+      x.fillStyle = '#3a4a6a'; x.beginPath(); x.moveTo(0, h); x.lineTo(0, h * 0.72); x.lineTo(w * 0.25, h * 0.6); x.lineTo(w * 0.45, h * 0.75); x.lineTo(w * 0.7, h * 0.58); x.lineTo(w, h * 0.7); x.lineTo(w, h); x.fill(); }
+    if (kind === 'champ') { x.fillStyle = '#a8d8ee'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(50, 35, 14, 0, 7); x.arc(68, 32, 18, 0, 7); x.arc(86, 37, 12, 0, 7); x.fill();
+      x.fillStyle = '#8fbf6a'; x.fillRect(0, h * 0.5, w, h * 0.5); for (let r = 0; r < 7; r++) for (let k = 0; k < 18; k++) { x.fillStyle = ['#f07f72', '#ffd77a', '#fff6dc', '#c89ad8'][(r + k) % 4]; x.beginPath(); x.arc(k * w / 17 + (r % 2) * 5, h * 0.55 + r * r * 2.2, 2 + r * 0.6, 0, 7); x.fill(); } }
+    if (kind === 'vague') { x.fillStyle = '#f6efe0'; x.fillRect(0, 0, w, h); x.fillStyle = '#f07f72'; x.beginPath(); x.arc(w * 0.75, h * 0.3, 16, 0, 7); x.fill();
+      for (let k = 0; k < 5; k++) { x.fillStyle = ['#2c4f86', '#3c6fa6', '#6aa3d2', '#9fd3ea', '#2c4f86'][k]; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= 20; i++) x.lineTo(i * w / 20, h * (0.45 + k * 0.1) + Math.sin(i * 0.9 + k) * 10 - (k === 0 ? Math.max(0, 30 - Math.abs(i - 7) * 8) : 0)); x.lineTo(w, h); x.fill(); }
+      x.fillStyle = '#ffffff'; for (let i = 0; i < 8; i++) { x.beginPath(); x.arc(40 + i * 6, h * 0.3 + Math.abs(i - 4) * 3, 4, 0, 7); x.fill(); } }
+    if (kind === 'bouquet') { x.fillStyle = '#3a4a3a'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8d0a0'; x.beginPath(); x.moveTo(w * 0.4, h); x.lineTo(w * 0.36, h * 0.7); x.lineTo(w * 0.64, h * 0.7); x.lineTo(w * 0.6, h); x.fill();
+      for (let k = 0; k < 14; k++) { const a = -Math.PI / 2 + (k - 6.5) * 0.18, r = 40 + (k % 3) * 12; const cx = w / 2 + Math.cos(a) * r, cy = h * 0.68 + Math.sin(a) * r; x.strokeStyle = '#5e8a40'; x.lineWidth = 2; x.beginPath(); x.moveTo(w / 2, h * 0.7); x.lineTo(cx, cy); x.stroke();
+        x.fillStyle = ['#f07f72', '#ffd77a', '#f6efe0', '#f4b6c8', '#c89ad8'][k % 5]; for (let j = 0; j < 5; j++) { x.beginPath(); x.arc(cx + Math.cos(j * 1.26) * 5, cy + Math.sin(j * 1.26) * 5, 4.5, 0, 7); x.fill(); } x.fillStyle = '#d4a636'; x.beginPath(); x.arc(cx, cy, 3, 0, 7); x.fill(); } }
+    x.strokeStyle = 'rgba(0,0,0,0.08)'; for (let k = 0; k < 300; k++) { x.beginPath(); const a = Math.random() * w, b = Math.random() * h; x.moveTo(a, b); x.lineTo(a + 3, b + 1); x.stroke(); }   // coups de pinceau
+  }, 0.85);
+  for (const sx of [-1, 1]) K.add(new THREE.CylinderGeometry(0.014, 0.018, 0.9, 10), W1, sx * 0.16, 0.43, 0.04, -0.12, 0, sx * 0.17);
+  K.add(new THREE.CylinderGeometry(0.012, 0.016, 0.85, 10), W1, 0, 0.4, -0.13, 0.32, 0, 0);
+  K.box(W1, 0.46, 0.03, 0.06, 0, 0.27, 0.07, 0.01);
+  K.box(Au, 0.54, 0.44, 0.045, 0, 0.52, 0.09, 0.015, -0.12); K.box(wood(0xb8862f, 0.3), 0.48, 0.38, 0.047, 0, 0.52, 0.09, 0.008, -0.12);
+  K.add(new THREE.PlaneGeometry(0.44, 0.34), P, 0, 0.52, 0.117, -0.12);
+  return K.build();
+}
+function coffeeSet() {
+  const K = new Kit(), Wd = wood(0xa8703e), Au = gold(), Cr = enamel(0xf6efe0), Fe = ironM();
+  K.box(Wd, 0.5, 0.025, 0.34, 0, 0.0125, 0, 0.01); for (const sx of [-1, 1]) K.box(Wd, 0.02, 0.04, 0.34, sx * 0.25, 0.03, 0, 0.006);                  // plateau
+  // moulin à café : boîte bois, tiroir, manivelle dorée
+  K.box(wood(0x8a5a36), 0.12, 0.12, 0.12, -0.15, 0.085, -0.05, 0.01); K.box(Wd, 0.08, 0.035, 0.01, -0.15, 0.06, 0.012, 0.004); K.ball(Au, 0.008, -0.15, 0.06, 0.02);
+  K.turned(Au, [[0, 0], [0.05, 0], [0.04, 0.03], [0.015, 0.04], [0, 0.04]], -0.15, 0.145, -0.05); K.tube(Au, [[-0.15, 0.19, -0.05], [-0.1, 0.2, -0.05], [-0.08, 0.2, -0.02]], 0.005, 0, 0, 0, 6); K.ball(Wd, 0.015, -0.08, 0.22, -0.02, 1, 1.4, 1);
+  // cafetière italienne
+  K.turned(enamel(0x8a8a84), [[0, 0], [0.05, 0], [0.045, 0.08], [0.035, 0.09], [0.045, 0.1], [0.05, 0.18], [0.03, 0.2], [0, 0.2]], 0.05, 0.025, -0.06);
+  K.tube(enamel(0x2a2220), [[0.1, 0.06, -0.06], [0.13, 0.12, -0.06], [0.1, 0.18, -0.06]], 0.01, 0, 0.025, 0, 8);
+  // 2 tasses et soucoupes
+  for (const [x, z, c] of [[0.0, 0.1, 0x6aa3d2], [0.17, 0.08, 0xf07f72]]) { K.cyl(Cr, 0.055, 0.008, x, 0.03, z, 0.045); K.turned(enamel(c), [[0, 0], [0.025, 0], [0.04, 0.05], [0, 0.05]], x, 0.034, z); K.ring(enamel(c), 0.015, 0.005, x + 0.045, 0.06, z, 0, Math.PI * 2, 0); K.cyl(wood(0x4a2a1a, 0.2), 0.036, 0.002, x, 0.079, z, 0.036); }
+  K.ball(enamel(0xf2e4c8), 0.02, 0.18, 0.04, -0.08, 1.6, 0.6, 1); for (let k = 0; k < 3; k++) K.ball(wood(0x9a6436), 0.012, 0.15 + k * 0.025, 0.06, -0.08, 1.2, 0.5, 1);   // biscuits
+  return K.build();
+}
+function weddingCake() {
+  const K = new Kit(), Cr = enamel(0xfbf4e2), Pk = enamel(0xf4c6d6), Au = gold(), Lf = fabric(0x7fa856);
+  K.turned(Au, [[0, 0], [0.22, 0], [0.2, 0.02], [0.05, 0.05], [0.04, 0.12], [0.24, 0.14], [0, 0.14]], 0, 0, 0);                                              // présentoir doré
+  let y = 0.14; for (const [r, h] of [[0.22, 0.16], [0.16, 0.14], [0.1, 0.12]]) { K.cyl(Cr, r, h, 0, y + h / 2, 0, r, 0, 0, 0, 32); K.ring(Pk, r, 0.012, 0, y + 0.012, 0, Math.PI / 2);
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; K.ball(Cr, 0.012, Math.sin(a) * r, y + h - 0.004, Math.cos(a) * r); }
+    for (let k = 0; k < 5; k++) { const a = k * 1.25 + y * 10; K.ball(Pk, 0.022, Math.sin(a) * r * 1.01, y + h * 0.5, Math.cos(a) * r * 1.01, 1, 1, 0.6); K.ball(Lf, 0.012, Math.sin(a + 0.2) * r * 1.01, y + h * 0.4, Math.cos(a + 0.2) * r * 1.01, 1.4, 0.6, 0.5); } y += h; }
+  for (const sx of [-1, 1]) { K.ball(Cr, 0.025, sx * 0.03, y + 0.06, 0, 1, 1.2, 1); K.ball(sx < 0 ? Cr : enamel(0x2a2220), 0.03, sx * 0.03, y + 0.02, 0, 1, 1.1, 1); }       // 2 petits mariés stylisés
+  K.add(new THREE.TorusGeometry(0.05, 0.004, 6, 20, Math.PI), Au, 0, y + 0.03, -0.02, 0, 0, 0);
+  return K.build();
+}
+
 /** remplace les modèles du catalogue (ids gardés). */
 export const MEUBLES: Record<string, () => THREE.Object3D> = {
   f_couch: () => sofa(1.8, 0x6aa3d2),
@@ -897,6 +1227,11 @@ export const MEUBLES: Record<string, () => THREE.Object3D> = {
   f_ile_bambou: () => bambooScreen(),
   f_ile_horloge: () => shipClock(),
   f_ile_tonneau: () => portBarrel(),
+  // 8.7 — refaits
+  f_ile_cadeaux: () => gifts(),
+  f_ile_ours: () => plush('ours', 0xc08050, 0xf2d6b0, 0xd83a3a),
+  f_ile_livres: () => bookPile(),
+  f_ile_champignon: () => mushroomLamp(),
 };
 
 /** nouveaux objets du catalogue (8.4) : [id, nom, prix, fabrication] — ajoutés par deco.ts */
@@ -904,6 +1239,8 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D, st
   ['f_plante_monstera', 'Monstera en pot', 1600, monstera],
   ['f_plante_caoutchouc', 'Caoutchouc en pot', 1400, rubberTree],
   ['f_plante_palmier', "Palmier d'appartement", 1500, parlorPalm],
+  ['f_radio', 'Radio en bois', 2400, radio],
+  ['f_phono', 'Tourne-disque', 3600, phono],
   // 8.6 — un ou deux objets par style qui en manquaient (les sièges ont chaise/fauteuil/tabouret dans l'id : useSeat les reconnaît)
   ['f_zen_coussin', 'Coussin zen et bol de thé', 900, zenCushion, '🍵'],
   ['f_zen_bonsai', 'Bonsaï cerisier', 3200, bonsai, '🌸'],
@@ -919,4 +1256,29 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D, st
   ['f_chateau_fauteuil_trone', 'Trône du château', 7200, throne, '👑'],
   ['f_chateau_chandelier', 'Chandelier en fer', 2600, candelabra, '🕯️'],
   ['f_chateau_banniere', 'Bannière du château', 1700, banner, '🚩', 1, 1, 'both'],
+  // 8.7 — saisons et fêtes
+  ['f_printemps_branche', 'Branche de cerisier en vase', 1600, springBranch, '🌸'],
+  ['f_automne_couronne', "Couronne d'automne", 1400, autumnWreath, '🍁'],
+  ['f_noel_sapin', 'Sapin de Noël décoré', 5800, xmasTree, '🎄'],
+  ['f_noel_couronne', 'Couronne de Noël', 1500, xmasWreath, '🎄'],
+  ['f_noel_boule', 'Boule à neige', 1800, snowGlobe, '❄'],
+  ['f_noel_avent', "Couronne de l'Avent", 1700, advent, '🕯'],
+  ['f_halloween_citrouille', 'Citrouille souriante', 1500, jackLantern, '🎃', 1, 1, 'both'],
+  ['f_halloween_epouvantail', 'Épouvantail rigolo', 2400, scarecrow, '🌾', 1, 1, 'both'],
+  // 8.7 — peluches
+  ['f_peluche_lapin', 'Lapin en peluche', 1800, () => plush('lapin', 0xf7c6d0, 0xfbeef0, 0x6aa3d2), '🐰'],
+  ['f_peluche_chat', 'Chat en peluche', 1800, () => plush('chat', 0xb8b4b0, 0xf2ece6, 0xf07f72), '🐱'],
+  ['f_peluche_chien', 'Chien en peluche', 1800, () => plush('chien', 0xe8c690, 0xfbf0dc, 0x4f8a5a), '🐶'],
+  // 8.7 — instruments, tableaux, café, mariage
+  ['f_instru_guitare', 'Guitare sur pied', 4200, guitar, '🎸'],
+  ['f_instru_violon', 'Violon sur pied', 4600, violin, '🎻'],
+  ['f_instru_piano', 'Piano droit', 12000, piano, '🎹'],
+  ['f_instru_accordeon', 'Accordéon', 3800, accordion, '🪗'],
+  ['f_tableau_aube', 'Tableau : Aube sur la baie', 5200, () => artwork('aube'), '🖼'],
+  ['f_tableau_champ', 'Tableau : Champ fleuri', 5200, () => artwork('champ'), '🖼'],
+  ['f_tableau_vague', 'Tableau : La Vague bleue', 5200, () => artwork('vague'), '🖼'],
+  ['f_tableau_bouquet', 'Tableau : Bouquet du soir', 5200, () => artwork('bouquet'), '🖼'],
+  ['f_cafe_plateau', 'Plateau à café', 1600, coffeeSet, '☕'],
+  ['f_mariage_gateau', 'Gâteau de mariage', 3400, weddingCake, '🎂'],
+  ['f_peluche_elephant', 'Éléphant en peluche', 2000, () => plush('elephant', 0x9cb8d8, 0xdce8f4, 0xeab345), '🐘'],
 ];

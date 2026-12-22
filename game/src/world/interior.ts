@@ -13,12 +13,15 @@ import { FISH, BUGS, itemDef, FURNITURE, OUTFITS, VILLAGERS, ACCS } from '../cor
 import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, sph } from './props';
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
-import { cosyRoom } from './cosy';
+import { cosyRoom, CURTAIN_CHOICES } from './cosy';
 import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception, wallClock } from './shopdeco';
 import { abords } from './abords';
 import { solTex, murTex, rugosite, type SolKind, type MurKind } from './matieres';
 import { tapisHabitant } from './tapis3d';
+import { comptoir, tapisRond, grandTapis, cheminMarche } from './publics3d';
+const posé = (o: THREE.Object3D, x: number, z: number, y = 0.002) => (o.position.set(x, y, z), o);
 import { dressVillager } from './villagerdeco';
+import { Toy } from '../actors/toy';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
 export const INT_ORIGIN = new THREE.Vector3(3000, 0, 3000);
@@ -161,7 +164,7 @@ export function houseInterior(id, big, furn, villager, style) {
   const list = villager ? villagerFurniture(vi) : furn;
   for (const f of list) addFurn(I, f);
   // pièce chaleureuse : lambris, colombages, vraies fenêtres à rideaux, appliques, tableau, paillasson (rien de solide, rien au plafond)
-  cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager });
+  cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager, curtain: villager ? undefined : CURTAIN_CHOICES[style?.curtain ?? -1]?.[1] });   // rideaux choisis au catalogue (7.7)
   // jardin de la maison tout autour (herbe, allée, fleurs, buissons, arbres) au lieu du vide
   abords(g, w, d, { seed: [...String(id)].reduce((v, x) => (v * 17 + x.charCodeAt(0)) >>> 0, 3) % 997 + 1 });
   if (villager) dressVillager(g, (x0, x1, z0, z1) => I.solids.push({ x0, x1, z0, z1 }), villager, w, d);
@@ -259,8 +262,7 @@ export function mairieInterior(tent = false, flag22 = 0) {
     solid = (x0, x1, z0, z1) => I.solids.push({ x0: x0, x1: x1, z0: z0, z1: z1 });
   (g.add(box(woodL, 0, 0.5, -3.97, 11, 1, 0.05)), g.add(box(wood, 0, 1.02, -3.94, 11, 0.06, 0.08)));
   for (const sx of [-1, 1]) (g.add(box(woodL, sx * 5.47, 0.5, 0, 0.05, 1, 8)), g.add(box(wood, sx * 5.44, 1.02, 0, 0.08, 0.06, 8)));
-  (g.add(box(M(0x35615c), 0, 0.23, -1.953, 2.93, 0.435, 0.082), box(M(0xe4be77), 0, 0.404, -1.902, 2.97, 0.034, 0.035)),
-    (I.npc = reception(g, I, 0, -2.3, 9067062, 15983556, 3)),
+  ((I.npc = reception(g, I, 0, -2.3, 9067062, 15983556, 3)),
     I.spots.push({ x: 0, z: -1.4, r: 1.2, kind: 'staff', label: 'Parler à Mme Brindille' }),
     g.add(rbox(M(16774880, 0.9), 0.7, 0.49, -2.25, 0.4, 0.06, 0.3, 0.01)),
     g.add(cyl(M(3816e3, 0.4), -0.9, 0.49, -2.3, 0.08, 0.12, 0.08, 10)));
@@ -348,9 +350,9 @@ export function mairieInterior(tent = false, flag22 = 0) {
     g.add(rbox(M(15761266, 0.8), -3.25, 0.42, 0.75, 0.28, 0.02, 0.2, 0.01)));
   const board = rbox(M(0x24584f), 0, 0, 0, 0.09, 1.38, 1.86, 0.04);
   (board.position.set(-5.35, 0.88, 2.6), g.add(board));
-  for (let k = 0; k < 3; k++) {
-    const pst = sign(['Projets', 'Concours', 'Fêtes'][k], 0.62);
-    ((pst.rotation.y = Math.PI / 2), pst.position.set(-5.265, 1.99 - k * 0.405, 2.6), pst.scale.setScalar(1.7), g.add(pst));
+  for (let k = 0; k < 4; k++) {   // les 4 rubriques du panneau (mêmes que le menu)
+    const pst = sign(['Projets', 'Défi du jour', 'Note de l’île', 'Fêtes'][k], 0.62);
+    ((pst.rotation.y = Math.PI / 2), pst.position.set(-5.265, 2.03 - k * 0.32, 2.6), pst.scale.setScalar(1.45), g.add(pst));
   }
   I.spots.push({ x: -4.6, z: 2.6, r: 1, kind: 'board', label: "Panneau d'affichage" });
   {
@@ -366,26 +368,7 @@ export function mairieInterior(tent = false, flag22 = 0) {
     for (let k_ = 0; k_ < 3; k_++) g.add(box(M(6975608, 0.5), 4.89, 0.25 + k_ * 0.33, 0.6 + k * 0.6, 0.02, 0.04, 0.2));
   }
   (solid(4.85, 5.45, 0.3, 1.5),
-    g.add(cyl(M(10107460, 0.95), 0, 0, 1, 2, 0.012, 2, 40)),
-    g.add(cyl(M(14201434, 0.9), 0, 0, 1, 1.8, 0.024, 1.8, 40)),
-    g.add(cyl(M(10107460, 0.95), 0, 0, 1, 1.65, 0.036, 1.65, 40)));
-  const em = canvasPlane(1.4, 1.4, 256, (r, r_, H) => {
-    ((r.fillStyle = '#d8b25a'),
-      r.beginPath(),
-      r.arc(r_ / 2, H / 2, r_ * 0.45, 0, 7),
-      r.fill(),
-      (r.fillStyle = '#5aa04a'),
-      r.beginPath(),
-      r.ellipse(r_ / 2, H / 2, r_ * 0.18, r_ * 0.32, 0.6, 0, 7),
-      r.fill(),
-      (r.strokeStyle = '#2e6a2a'),
-      (r.lineWidth = 6),
-      r.beginPath(),
-      r.moveTo(r_ * 0.38, H * 0.68),
-      r.lineTo(r_ * 0.62, H * 0.32),
-      r.stroke());
-  });
-  ((em.rotation.x = -Math.PI / 2), em.position.set(0, 0.05, 1), (em.material.transparent = true), g.add(em));
+    g.add(posé(tapisRond(2, [0xf3e6c8, 0x9a3a44, 0x4f9a48, 0xd8b25a]), 0, 1)));
   for (const [k, W] of [
     [-5, -3.4],
     [5, 3.6],
@@ -542,10 +525,9 @@ export function shopInterior(daily, seeds) {
   {
     for (let k = 0; k < 3; k++) {
       let z = -10.15 + k * 1.58,
-        cl = (mannequin20 as any)(k);
-      cl.scale.setScalar(1.6);
-      cl.position.set(z, 1.74, -0.82);
-      g.add(cl, cyl(woodS, z, 0.15, -0.82, 0.044, 1.58), sph(M(0xe4c191), z, 1.99, -0.82, 0.177), cyl(woodS, z, 0.14, -0.82, 0.33, 0.06));
+        cl = dressForm(['dress', 'kimono', 'coat'][k], 1.5);   // vitrine : robe à pois, yukata, manteau
+      cl.position.set(z, 0.17, -0.82);
+      g.add(cl);
     }
     g.add(
       rbox(woodS, -8.56, 0, -0.82, 4.84, 0.165, 1.18, 0.042),
@@ -558,12 +540,8 @@ export function shopInterior(daily, seeds) {
       const x = -10.6 + (n % 6) * 0.85,
         xx = 3.8 + Math.floor(n / 6) * 1.1,
         man = new THREE.Group();
-      (man.add(cyl(M(9067062), 0, 0.02, 0, 0.18, 0.04, 0.2, 12)), man.add(cyl(M(9067062), 0, 0, 0, 0.03, 0.55, 0.03, 6)));
-      const body = mannequin20(n, (o as any).color ?? [15761266, 7913200, 16765024][n % 3]);
-      ((body.position.y = 1.05),
-        man.add(sph(M(15918804, 0.7), 0, 1.14, 0, 0.11)),
-        man.add(body),
-        man.position.set(x, 0, xx),
+      man.add(dressForm(o.id));   // le vrai vêtement, pas une veste recolorée
+      ((man.position.set(x, 0, xx)),
         g.add(man),
         I.solids.push({ x0: x - 0.2, x1: x + 0.2, z0: xx - 0.2, z1: xx + 0.2 }),
         I.spots.push({ x: x, z: xx + 0.5, r: 0.35, kind: 'outfit', id: o.id, label: `${o.name} — ${o.price} Poufs` }));
@@ -759,16 +737,25 @@ export function museumInterior(museum) {
     run = 0.34,
     z0s = -2.7,
     wS = 3.2;
+  // 22/12 : marches d'escalier d'honneur : nez arrondi qui déborde, contremarche plus sombre à panneau,
+  // tapis à motif qui descend sur la contremarche, tringle de laiton à chaque pied de marche
+  const runT = cheminMarche([0xa8343e, 0x6e1f2a, 0xe0b45a, 0xf2d79a]), runR = M(0x8e2a35, 0.95), riserM = M(0xd9cfbd, 0.5), riserP = M(0xc9bda6, 0.55), laiton = M(0xd8aa48, 0.3, { metalness: 0.45 });
   for (let k = 0; k < N; k++) {
-    const z = z0s - k * run;
-    (g.add(rbox(marbleW, 0, 0, z - run / 2, wS, (k + 1) * rise, run, 0.02)),
-      g.add(rbox(M(11022910, 0.9), 0, (k + 1) * rise, z - run / 2 + 0.02, 1.8, 0.02, run - 0.04, 0.01)),
-      g.add(box(gold, 0, (k + 1) * rise - 0.01, z + 0, 1.82, 0.02, 0.03)));
+    const z = z0s - k * run, yT = (k + 1) * rise;
+    g.add(rbox(marbleW, 0, 0, z - run / 2, wS, yT, run, 0.02));
+    const nose = cyl(marbleW, 0, yT - 0.035, z + 0.01, 0.035, wS + 0.04, 0.035, 12); nose.rotation.z = Math.PI / 2; nose.position.set(0, yT - 0.035, z + 0.01); g.add(nose);
+    g.add(box(riserM, 0, yT - rise / 2 - 0.02, z + 0.004, wS - 0.02, rise - 0.07, 0.01));
+    for (const sx of [-1, 1]) g.add(box(riserP, sx * (wS / 2 - 0.36), yT - rise / 2 - 0.02, z + 0.011, 0.5, rise - 0.12, 0.006));
+    g.add(box(runT, 0, yT + 0.008, z - run / 2 + 0.03, 1.8, 0.016, run - 0.02));
+    g.add(box(runR, 0, yT - rise / 2 + 0.01, z + 0.05, 1.8, rise - 0.02, 0.012));
+    const nr = cyl(runR, 0, yT - 0.02, z + 0.045, 0.045, 1.8, 0.045, 10); nr.rotation.z = Math.PI / 2; nr.position.set(0, yT - 0.02, z + 0.045); g.add(nr);
+    const rod = cyl(laiton, 0, yT - rise + 0.03, z + 0.075, 0.013, 1.96, 0.013, 8); rod.rotation.z = Math.PI / 2; rod.position.set(0, yT - rise + 0.03, z + 0.075); g.add(rod);
+    for (const sx of [-1, 1]) g.add(sph(laiton, sx * 0.99, yT - rise + 0.03, z + 0.075, 0.024), box(laiton, sx * 0.97, yT - rise + 0.03, z + 0.04, 0.02, 0.03, 0.06));
   }
   const zTop = z0s - N * run,
     yTop = N * rise;
   (g.add(rbox(marbleW, 0, 0, (zTop - 6.9) / 2, wS + 0.6, yTop, Math.abs(-6.9 - zTop), 0.02)),
-    g.add(rbox(M(11022910, 0.9), 0, yTop, (zTop - 6.9) / 2, 1.8, 0.02, Math.abs(-6.9 - zTop) - 0.05, 0.01)));
+    g.add(posé(grandTapis(1.8, Math.abs(-6.9 - zTop) - 0.05, [0xa8343e, 0x6e1f2a, 0xe0b45a, 0xf2d79a], 'chemin'), 0, (zTop - 6.9) / 2, yTop + 0.002)));
   const L = Math.hypot(N * run, yTop),
     ang = Math.atan2(yTop, N * run),
     stoneB = M(15525076, 0.55),
@@ -820,9 +807,7 @@ export function museumInterior(museum) {
     }),
     (I.npc = reception(g, I, -4, -2.2, 8016438, 15983556, 2.6)),
     I.spots.push({ x: -4, z: -1.1, r: 1.1, kind: 'staff', label: 'Parler au Prof. Mottie' }),
-    g.add(box(M(11022910, 0.9), 0, 0.006, 2.3, 2.2, 0.012, 9)),
-    g.add(box(gold, 0, 0.012, 2.3, 1.9, 0.014, 8.7)),
-    g.add(box(M(11022910, 0.9), 0, 0.016, 2.3, 1.8, 0.016, 8.6)));
+    g.add(posé(grandTapis(2.2, 9, [0xa8343e, 0x6e1f2a, 0xe0b45a, 0xf2d79a], 'chemin'), 0, 2.3)));
   const mam = hasModel('SKEL_mammouth') ? wrapM('SKEL_mammouth') : mammoth();
   (mam.position.set(4.44, 0.3, -4.62),
     (mam.rotation.y = Math.PI),
@@ -1644,9 +1629,7 @@ export function museumInterior(museum) {
 }
 /** comptoir d'accueil bas + estrade derrière : le personnage dépasse bien du comptoir */
 function reception(g: THREE.Group, I: Interior, x: number, z: number, wood: number, top: number, wdt = 2.6) {
-  const desk = new THREE.Group(); desk.add(P.rbox(P.M(wood, 0.75), 0, 0, 0, wdt, 0.42, 0.62, 0.05)); desk.add(P.rbox(P.M(top, 0.6), 0, 0.42, 0, wdt + 0.12, 0.07, 0.74, 0.03));
-  for (let k = 0; k < 3; k++) desk.add(P.box(P.M(top, 0.7), (k - 1) * wdt * 0.32, 0.22, 0.32, wdt * 0.22, 0.24, 0.02));
-  desk.add(P.sph(P.M(0xffd25e, 0.3, { metalness: 0.6 }), wdt * 0.36, 0.52, 0.12, 0.05)); desk.add(P.rbox(P.M(0xfff6e0, 0.9), -wdt * 0.25, 0.47, 0.05, 0.36, 0.02, 0.26, 0.01));
+  const desk = comptoir(wdt, wood, top); // 22/12 : comptoir mouluré (publics3d.ts)
   desk.position.set(x, 0, z); g.add(desk); I.solids.push({ x0: x - wdt / 2 - 0.05, x1: x + wdt / 2 + 0.05, z0: z - 0.45, z1: z + 0.4 });
   const st = P.rbox(P.M(wood, 0.85), x, 0, z - 0.85, wdt + 0.2, 0.16, 1.0, 0.04); g.add(st); I.solids.push({ x0: x - wdt / 2 - 0.1, x1: x + wdt / 2 + 0.1, z0: z - 1.35, z1: z - 0.35 });
   return new THREE.Vector3(x, 0.16, z - 0.8);
@@ -1783,8 +1766,7 @@ export function airportInterior() {
       solid(x, z, 0.59, 0.59);
     }
   // Salle d'attente
-  box_(M(0x458481), -5, 0.016, 1.68, 4.7, 0.027, 4.05);
-  box_(ivory, -5, 0.035, 1.68, 4.44, 0.016, 3.8);
+  add(posé(grandTapis(4.7, 4.05, [0xf3ead6, 0x458481, 0xe08a5a, 0xe2b860], 'kilim'), -5, 1.68)); // 22/12 : tapis tissé
   for (let sx of [-1, 1]) bench(atelierIle('rondins', 3.16), -5, 1.68 + sx * 1.41, sx === 1 ? Math.PI : 0, 3.18, 0.59);
   bench(atelierIle('rondins', 1.74), -7.92, 1.68, Math.PI / 2, 0.84, 1.78);
   put(atelierIle('table'), -5, 0.048, 1.68).scale.set(0.85, 0.57, 0.72);
@@ -2085,7 +2067,7 @@ export function campReceptionInterior(island) {
     }
     I.solids.push({ x0: -4.5, x1: -3.8, z0: -2, z1: -0.4 });
     const W = new THREE.PointLight(16748608, 3, 5, 1.6);
-    (W.position.set(-3.5, 0.6, -1.2), g.add(W), g.add(cyl(M(11030586, 0.95), -2.55, 0, 1.3, 1.3, 0.015, 1, 32)));
+    (W.position.set(-3.5, 0.6, -1.2), g.add(W), g.add(posé(tapisRond(1.3, [0xe9d3a8, 0xa84e2a, 0x3f6e48, 0xe8a23a]), -2.55, 1.3)));
     for (const [k, f, ry] of [
       [-2.55, 0.18, 0],
       [-1.42, 1.3, -Math.PI / 2],
@@ -2186,6 +2168,28 @@ export function wrapM(name: string) {
 }
 
 // --- ajouts reportés depuis le HTML (21/12) ---
+/** buste de couturière qui porte le VRAI vêtement du jeu (le même que sur la joueuse) : corps en lin crème,
+ *  sans tête ni jambes, sur un pied en bois (7.1). Origine au sol. */
+const FORM_COL: Record<string, [number, number, string]> = {
+  hoodie: [0x6aa3d2, 0xf2e4c8, 'uni'], hawaii: [0xf07f72, 0xfff3d6, 'fleurs'], kimono: [0x3c4f86, 0xf2c0c8, 'fleurs'], coat: [0xb0443a, 0x5a3a2a, 'uni'],
+  shirt: [0xa8c8e8, 0xffffff, 'vichy'], skirtset: [0xc85a6a, 0xfff3e0, 'vichy'],
+  raincoat: [0xf2c43a, 0xffffff, 'uni'], dress: [0x86a874, 0xffffff, 'pois'], sweater: [0xeab345, 0xf2e4c8, 'uni'], tshirt: [0x9ccbe0, 0xffffff, 'rayures'], overalls: [0x5a7fb0, 0xf0705f, 'uni'],
+};
+export function dressForm(kind: string, scale = 1.25) {
+  const g = new THREE.Group(), [c1, c2, pat] = FORM_COL[kind] ?? [0xc04b48, 0xffffff, 'uni'];
+  const t = new Toy({ species: 'panda' }); const skin = new Set<THREE.Object3D>(); t.root.traverse((o) => skin.add(o));
+  t.addOutfit(kind, c1, c2, pat);
+  const linen = M(0xeadbc0, 0.85), woodF = M(0xaf7847, 0.5);
+  t.head.visible = false; t.legL.visible = false; t.legR.visible = false; t.tail.visible = false;
+  t.root.traverse((o: any) => { if (o.isMesh && skin.has(o)) o.material = linen; });
+  t.root.scale.setScalar(scale); t.root.position.y = 0.62; g.add(t.root);
+  const top = 0.62 + 0.5 * scale;
+  g.add(cyl(woodF, 0, top - 0.02, 0, 0.035, 0.05), sph(woodF, 0, top + 0.04, 0, 0.04));                 // bouchon du cou
+  g.add(cyl(woodF, 0, 0.04, 0, 0.022, 0.62 + 0.16 * scale), cyl(woodF, 0, 0.0, 0, 0.17, 0.045, 0.2, 14));   // pied
+  for (const a of [0, 2.1, 4.2]) { const l = cyl(woodF, Math.sin(a) * 0.1, 0.03, Math.cos(a) * 0.1, 0.014, 0.05); g.add(l); }
+  g.userData.form71 = kind; return g;
+}
+
 export function mannequin20(k, color) {
   const obj = new THREE.Group(),
     fabric = M(color ?? [0xc04b48, 0x35857d, 0xeabf62, 0x536aa0][k % 4]),
@@ -2323,7 +2327,14 @@ export function tunnel20(e, c, r, stock) {
     );
     c(tx - 5, tx + 5, z - 2.27, z + 2.27);
     if (side === 1) {
-      e.add(box(steel, -26.7, 0.013, 0, 10, 0.024, 3.28));
+      // sol du tunnel : reflets d'eau (caustiques) qui ondulent, comme la lumière qui traverse les bassins
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128; const cx = cv.getContext('2d')!;
+      cx.fillStyle = '#000'; cx.fillRect(0, 0, 128, 128); cx.strokeStyle = 'rgba(140,230,240,0.9)'; cx.lineWidth = 1.5;
+      const rr = (k: number) => ((Math.sin(k * 91.7) * 43758.5) % 1 + 1) % 1;
+      for (let k = 0; k < 26; k++) { const x0 = rr(k) * 128, y0 = rr(k + 50) * 128, rad = 10 + rr(k + 99) * 16; for (const dx of [-128, 0, 128]) for (const dy of [-128, 0, 128]) { cx.beginPath(); for (let a = 0; a <= 6.3; a += 0.45) { const q = rad * (0.75 + 0.25 * Math.sin(a * 3 + k)); a === 0 ? cx.moveTo(x0 + dx + Math.cos(a) * q, y0 + dy + Math.sin(a) * q) : cx.lineTo(x0 + dx + Math.cos(a) * q, y0 + dy + Math.sin(a) * q); } cx.closePath(); cx.stroke(); } }
+      const caus = new THREE.CanvasTexture(cv); caus.wrapS = caus.wrapT = THREE.RepeatWrapping; caus.repeat.set(3.4, 1.1);
+      const floorM = new THREE.MeshStandardMaterial({ color: 0x24445a, roughness: 0.34, emissive: 0x3aa8b8, emissiveMap: caus, emissiveIntensity: 0.26 });
+      e.add(box(floorM, -26.7, 0.013, 0, 10, 0.024, 3.28)); r.caustics20 = caus;
       for (let q of [-1, 1]) e.add(box(light, -26.7, 0.03, q * 1.41, 10, 0.012, 0.08));
       let pane = sign('Belvédère · Retour au hall', 2.4);
       pane.rotation.y = Math.PI / 2;
@@ -2334,7 +2345,7 @@ export function tunnel20(e, c, r, stock) {
     let reef = new THREE.Group();
     reef26(reef, tx, 0, 9.87, side < 0, true);
     reef.position.set(0, -0.65, side * 4.8);
-    reef.scale.y = 1.39;
+    reef.scale.y = side === 1 ? 1 : 1.39;   // bassin côté caméra plus bas : on voit le tunnel et la joueuse à travers
     e.add(reef);
   }
   e.add(box(water, tx, 4.01, 0, 9.96, 1.46, 3.34));
@@ -2357,22 +2368,31 @@ export function tunnel20(e, c, r, stock) {
   for (let k = 0; k < stock.length; k++) {
     let fish = stock[k],
       o = fishMesh({ ...fish.look, id: fish.id }, Math.min(fish.size, 2.4)),
-      z = k % 2 ? -4 : 4;
+      j = k >> 1,
+      // 22/12 : chaque poisson a son couloir (profondeur dans le bassin × hauteur), pour que deux poissons ne se traversent plus
+      z = (k % 2 ? -1 : 1) * (3.35 + (j % 3) * 0.55);
     o.position.set(tx, 1.66, z);
     o.name = 'swim2';
-    o.userData = { cx: tx, cz: z, rx: 3.26, rz: 0.94, y: 1.55 + (k % 3) * 0.65, ph: k, sp: 0.32, off: 0 };
+    o.userData = { cx: tx, cz: z, rx: 3.26, rz: 0.2, y: 1.45 + (Math.floor(j / 3) % 4) * 0.52, ph: k, sp: 0.32, off: 0 };
     e.add(o);
     r.spots.push({ x: tx - 4 + (k % 7) * 1.25, z: Math.sign(z) * 1.2, r: 0.65, kind: 'exhibit', label: fish.name + ' · Grand large' });
   }
   let sharks = [shark20(1.1), shark20(0.93)];
   e.add(...sharks);
-  r.animate20 = (t) =>
+  // colonnes de bulles qui montent du récif (petites perles blanches opaques)
+  const bubM = M(0xe8fbff, 0.15, { emissive: 0x3a8a98 }), bubbles: THREE.Mesh[] = [];
+  for (const [bx, bz] of [[tx - 3.6, -4.6], [tx + 1.2, -3.4], [tx + 3.9, 4.9], [tx - 1.5, 3.6]])
+    for (let q = 0; q < 7; q++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035 + (q % 3) * 0.012, 8, 6), bubM); b.userData.b20 = { x: bx, z: bz, ph: q / 7 }; bubbles.push(b); e.add(b); }
+  r.animate20 = (t) => {
+    if (r.caustics20) { r.caustics20.offset.set(t * 0.03, Math.sin(t * 0.4) * 0.05); }
+    for (const b of bubbles) { const B = b.userData.b20, u = (t * 0.16 + B.ph) % 1; b.position.set(B.x + Math.sin(t * 2 + B.ph * 9) * 0.05, 0.4 + u * 4.2, B.z); }
     sharks.forEach((v, k) => {
       let a = t * 0.228 + k * Math.PI;
       v.position.set(tx + 3.03 * Math.sin(a), 3.91 + 0.1 * Math.sin(a * 2), 4.56 * Math.cos(a));
       v.rotation.y = Math.atan2(3.03 * Math.cos(a), -4.56 * Math.sin(a));
       v.rotation.z = 0.074 * Math.sin(a);
     });
+  };
   r.animate20(0);
   r.spots.push({ x: -22.3, z: 0, r: 0.84, kind: 'exhibit', label: 'Requins du tunnel · Résidents du bassin marin' });
 }
