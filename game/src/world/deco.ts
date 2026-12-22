@@ -103,6 +103,19 @@ export function bottle() { const g = new THREE.Group(); const b = cyl(M(0x8ad8b0
 // ---------- objets placés (déplaçables) ----------
 export interface ObjDef { id: string; name: string; icon: string; price: number; w: number; h: number; make: () => THREE.Object3D; outdoor?: boolean; indoor?: boolean }
 const D = (id: string, name: string, icon: string, price: number, w: number, h: number, make: () => THREE.Object3D, where: 'out' | 'in' | 'both' = 'both'): ObjDef => ({ id, name, icon, price, w, h, make, outdoor: where !== 'in', indoor: where !== 'out' });
+/** étal de miel : les poteaux montent jusqu'à la bâche (elle flottait 25 à 35 cm au-dessus) */
+function honeyStall() {
+  const g = model('ST_miel', { height: 2.93 }); g.updateMatrixWorld(true); const v = new THREE.Vector3();
+  g.traverse((o: any) => {
+    if (!o.isMesh) return; const P = o.geometry.attributes.position; let geo: THREE.BufferGeometry | null = null; const back = o.matrixWorld.clone().invert();
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (v.y < 2.45 || v.y > 2.6 || Math.abs(v.x) < 0.85 || Math.abs(v.z) > 0.5) continue;
+      geo ??= o.geometry.clone() as THREE.BufferGeometry; v.y = v.z < 0 ? 2.89 : 2.78; v.applyMatrix4(back); (geo.attributes.position as any).setXYZ(i, v.x, v.y, v.z);
+    }
+    if (geo) o.geometry = geo;
+  });
+  return g;
+}
 const K = (n: string, s = 0.6) => () => model(n, { scale: s });
 export const OBJECTS = [
   D('o_banc', 'Banc du parc', '🪑', 1800, 2, 1, () => (hasModel('G_banc_fer_noir') ? fitCells(rawModel('G_banc_fer_noir'), 2, 1) : parkBench()), 'out'),
@@ -127,7 +140,7 @@ export const OBJECTS = [
   D('o_ruche_verte', 'Ruche ouvragée (menthe)', '🐝', 4800, 1, 1, () => model('HV_vert', { height: 0.95 }), 'out'),
   D('o_ruche_rose', 'Ruche ouvragée (rose)', '🐝', 4800, 1, 1, () => model('HV_rose', { height: 0.95 }), 'out'),
   D('o_ruche_jaune', 'Ruche ouvragée (miel)', '🐝', 4800, 1, 1, () => model('HV_jaune', { height: 0.95 }), 'out'),
-  D('o_etal_miel', 'Étal de miel', '🍯', 6500, 2, 1, () => model('ST_miel', { height: 2.93 }), 'out'),
+  D('o_etal_miel', 'Étal de miel', '🍯', 6500, 2, 1, () => honeyStall(), 'out'),
   D('o_tonneau', 'Tonneau', '🛢️', 1600, 1, 1, () => model('BR_tonneau', { height: 0.85 })),
   D('o_pots_miel', 'Pot de miel en grès', '🏺', 1200, 1, 1, () => model('PT_miel', { height: 0.45 })),
   D('o_paves', 'Pas japonais', '🪨', 200, 1, 1, () => decoMesh('paves') ?? model('cobble_stones', { width: 0.95 }), 'out'),
@@ -659,7 +672,7 @@ export function shopFront() {
     (g.add(cyl(M(3816e3, 0.5), sx * 0.95, 2.45, F + 0.2, 0.03, 0.3)),
       g.add(rbox(M(16773296, 0.3, { emissive: 16765040, emissiveIntensity: 0.7 }), sx * 0.95, 2.25, F + 0.2, 0.15, 0.2, 0.15, 0.03)));
   g.add(rbox(woodL, -2.3, 0.55, F + 1, 1.6, 0.12, 0.6, 0.04));
-  for (const sx of [-0.7, 0.7]) g.add(box(wood, -2.3 + sx, 0.37, F + 1, 0.08, 0.5, 0.5));
+  for (const sx of [-0.7, 0.7]) g.add(box(wood, -2.3 + sx, 0.28, F + 1, 0.08, 0.56, 0.5));
   for (let k = 0; k < 7; k++) g.add(sph(M([16751226, 15223370, 16752704, 13163610][k % 4], 0.4), -2.9 + k * 0.2, 0.72, F + 1 + (k % 2) * 0.12 - 0.06, 0.1));
   for (let i = 0; i < 3; i++) {
     let basket = flowerClump([0xffc740, 0xf57785, 0xfef1c8][i], i);

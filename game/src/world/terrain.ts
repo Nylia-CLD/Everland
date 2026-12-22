@@ -142,7 +142,8 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
     tmp.copy(gc[0]).lerp(gc[1], THREE.MathUtils.smoothstep(n1, 0.45, 0.7)).lerp(gc[2], THREE.MathUtils.smoothstep(n2, 0.55, 0.8) * 0.7).lerp(gc[3], THREE.MathUtils.smoothstep(n3, 0.6, 0.85) * 0.35);
     // sable
     const sw = sandWidth(gi / S, gj / S);
-    const sandy = 1 - THREE.MathUtils.smoothstep(d + (n3 - 0.5) * 0.5, sw + 0.1, sw + 0.7);
+    // pas de sable en haut d'une falaise (avant : carré beige au coin des plateaux près de la mer)
+    const sandy = (1 - THREE.MathUtils.smoothstep(d + (n3 - 0.5) * 0.5, sw + 0.1, sw + 0.7)) * (1 - THREE.MathUtils.smoothstep(h, 0.7, 1.0));
     if (sandy > 0) { const sc = sand.clone().lerp(sandWet, 1 - THREE.MathUtils.smoothstep(h, -0.2, 0.06)); sc.offsetHSL(0, 0, (n3 - 0.5) * 0.04); tmp.lerp(sc, sandy); }
     if (h < -0.2) tmp.copy(sandWet).lerp(lagoon, THREE.MathUtils.smoothstep(-h, 0.2, 0.55)).lerp(deep, Math.max(THREE.MathUtils.smoothstep(-h, 0.6, 1.4), THREE.MathUtils.smoothstep(-d, 2.5, 8)));   // le large rejoint le fond uni : plus de cassure de couleur au bord de la carte
     // chaque étage un peu différent (le haut plus doré), pour bien lire le relief
@@ -246,7 +247,7 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
       diffuseColor.rgb *= 1.0 + 0.10 * vLip * (1.0 - smoothstep(0.0, 0.16, ff - lip));                 // liseré clair sur l'arête
       diffuseColor.rgb *= 1.0 - 0.22 * inl * (1.0 - rock) * smoothstep(0.004, 0.05, ff) * (1.0 - step(0.5, ff));   // ombre douce au pied
       // neige douce : givre léger partout + plaques aux bords irréguliers et fondus (plus d'effet « autocollant »)
-      float topk = max(flatk, vLip) * (1.0 - vRock);
+      float topk = max(max(flatk, vLip), inl * smoothstep(0.08, 0.25, vWN.y) * (1.0 - smoothstep(0.01, 0.03, abs(ff)))) * (1.0 - vRock);   // la neige va jusqu'à l'arête (avant : liseré vert au coin des plateaux)
       float snField = d1 + (d2 - 0.5) * 0.3 + (d3 - 0.5) * 0.12;
       float snPatch = smoothstep(0.02, 0.16, snField) * (1.0 - 0.6 * sTuft);
       float sn = snow * snPatch * topk * 0.96 * smoothstep(0.2, 0.5, vWP.y) * (1.0 - 0.75 * smoothstep(0.1, 0.5, vPat.y));
