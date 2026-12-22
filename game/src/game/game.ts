@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
+import { METEO, Meteo } from '../world/meteo';
 import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
@@ -3618,6 +3619,19 @@ export class Game {
     const keep = new Set(lit.slice(0, 8));
     for (const l of this.island.lamps) l.light.visible = keep.has(l);
   }
+  meteo?: Meteo;
+  /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
+  updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
+    if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
+    const ile = this.theme ? (this.theme.ground === 'snow' ? 'hiver' : 'ete') : this.island.season;
+    this.meteo.update(this.t, this.pos, this.camera.position, ile, day, !this.interior);
+    const g = Math.max(METEO.pluie.value, METEO.neige.value * 0.7), m = Math.max(g, METEO.mouille.value * 0.35), C = (x: number) => new THREE.Color(x);
+    u.couv.value = m; u.arc.value = METEO.arc.value;
+    if (m > 0.005) { const nuit = 0.16 + 0.84 * day;
+      hor.lerp(C(0xb4c6d4).multiplyScalar(nuit), g * 0.8); top.lerp(C(0x7f9ab4).multiplyScalar(nuit), g * 0.85); u.hor.value.copy(hor); u.top.value.copy(top); u.lit.value.lerp(C(0xd3dde6).multiplyScalar(nuit), g * 0.8); u.shade.value.lerp(C(0x93a6b8).multiplyScalar(nuit), g * 0.8);
+      (this.scene.background as THREE.Color).copy(hor); this.scene.fog!.color.copy(hor); this.sun.intensity *= 1 - 0.55 * g; this.sun.color.lerp(C(0xdde8f2), g * 0.6); this.hemi.intensity *= 1 + 0.12 * g; }
+    METEO.ciel.value.copy(hor).lerp(top, 0.35);
+  }
   updateLight() {
     const h = (window as any).__forceHour ?? (this.alwaysDay || this.interior ? 13 : gameTime().h),
       ss = (a, b, x) => {
@@ -3658,6 +3672,7 @@ export class Game {
         (u.night.value = night),
         (u.t.value = this.t),
         (this.renderer.toneMappingExposure = 1.3),
+        this.updateMeteo(day, hor, top, u),
         this.updateLamps(night),
         (GLASS.emissiveIntensity = 0.12 + 1.1 * night),
         this.post && (this.post.grade.uniforms.night.value = 0.39 * night));

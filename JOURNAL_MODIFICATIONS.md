@@ -16,6 +16,14 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 — météo : pluie, neige qui tombe, arc-en-ciel (branche claude/project-thread-goumd8, PR 41)
+- Nouveau `game/src/world/meteo.ts`. `prevision(saison, ms)` : temps calculé depuis la date et l'heure réelles (rien à synchroniser à deux joueurs) ; au plus une averse de 35 à 85 min par tranche de 3 h, début et fin progressifs. Part du temps sur 60 jours simulés : printemps 10 %, été 6 %, automne 12 %, hiver (neige) 17 %. Purement décoratif, aucun effet sur le jeu.
+- Classe `Meteo` : gouttes / flocons calculés par la carte graphique autour du joueur (1 dessin), éclaboussures au sol (1 dessin). Cachés dans les bâtiments.
+- `METEO` (valeurs partagées) : sol plus foncé et satiné + flaques + ronds dans le sol, la mer et les rivières (`terrain.ts`, `RONDS_GLSL`) ; ciel couvert et arc-en-ciel (`post.ts` skyDome, `couv` / `arc`) ; lumière plus douce (`game.ts` `updateMeteo`).
+- Pour les sons : `window.__pluie` et `window.__neige` (0 à 1, progressifs, 0 par beau temps ; ils gardent leur valeur dans les bâtiments).
+- Pour essayer : ajouter `?meteo=pluie`, `neige`, `arc` ou `beau` à l'adresse.
+- Vérifié : tsc, construction, captures été jour/nuit, plage, hiver, sans erreur JS. PAS vérifié : fluidité sur une vraie carte graphique, îles visitées, partie à deux, mouvement en vidéo ; la pluie peut traverser les toits et feuillages.
+
 ## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
 - `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.
 - `camGround()` : en vue basse, la caméra monte si une colline coupe la ligne vers le personnage. `camClear(…, rise)` : en vue basse, l'aide contre les toits monte jusqu'à 6 m (2,5 m en vue haute).

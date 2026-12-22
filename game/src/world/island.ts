@@ -4,6 +4,7 @@ import * as P from './props';
 import * as D from './deco';
 import { wallMat } from './house2';
 import { WATER_GLSL, snowRoof } from './terrain';
+import { METEO } from './meteo';
 import { WIND, brise, windy } from './vent';
 import * as N from './nature';
 import { ROCHE, souche3d } from './roches3d';
@@ -1478,7 +1479,7 @@ export class Island {
         polygonOffsetUnits: -2,
       });
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.seaT = this.fallT; sh.uniforms.tCau = { value: null };   // la chute n'utilise que les filets
+      sh.uniforms.seaT = this.fallT; sh.uniforms.pluie = METEO.pluie; sh.uniforms.tCau = { value: null };   // la chute n'utilise que les filets
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFu; varying vec3 vFp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFu = uv; vFp = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFu; varying vec3 vFp; uniform float seaT;\n' + WATER_GLSL).replace(
         '#include <color_fragment>',

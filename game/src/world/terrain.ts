@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { WIND } from './vent';
+import { METEO, RONDS_GLSL } from './meteo';
 import { W, H, OX, OY, S, NX, NY, hG, wG, mG, dG, rG, fbm, cell, idx, inside, rivers, SEA_Y, heightAt, toWorld, def, LH, sandWidth, CX, CY, coast, level } from './map';
 import type { Season } from '../core/data';
 
@@ -11,6 +13,7 @@ export type Ground = 'normal' | 'snow' | 'dark' | 'tropical';
 
 /** eau : mailles de lumière et filets de cascade, partagés par la mer, les rivières et les chutes */
 export const WATER_GLSL = `
+  ${RONDS_GLSL}
   vec2 wh2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
   uniform sampler2D tCau;
   // deux couches de la même maille qui glissent l'une sur l'autre : reflets vivants pour deux lectures de texture
@@ -192,9 +195,9 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
           vec3 stone = mix(base, vPatC, smoothstep(0.35, 1.0, pt.y) * 0.85) * (0.9 + 0.18 * pt.y);
           vec3 joint = base * 0.45;
           diffuseColor.rgb = mix(base, mix(stone, joint, pt.x), pw); } }`);
-    sh.uniforms.tDet = { value: det }; sh.uniforms.tTuft = { value: tuftTex() }; sh.uniforms.tSem = { value: semisTex(season) }; sh.uniforms.snow = { value: season === 'hiver' ? 1 : 0 }; sh.uniforms.grid = GRID_U; sh.uniforms.rkA = { value: new THREE.Vector3(cliffA.r, cliffA.g, cliffA.b) }; sh.uniforms.rkB = { value: new THREE.Vector3(cliffB.r, cliffB.g, cliffB.b) }; sh.uniforms.rkS = { value: snowCliff ? 1 : 0 };
+    sh.uniforms.tDet = { value: det }; sh.uniforms.tTuft = { value: tuftTex() }; sh.uniforms.mouille = METEO.mouille; sh.uniforms.pluie = METEO.pluie; sh.uniforms.cielM = METEO.ciel; sh.uniforms.tpsM = WIND.t; sh.uniforms.tSem = { value: semisTex(season) }; sh.uniforms.snow = { value: season === 'hiver' ? 1 : 0 }; sh.uniforms.grid = GRID_U; sh.uniforms.rkA = { value: new THREE.Vector3(cliffA.r, cliffA.g, cliffA.b) }; sh.uniforms.rkB = { value: new THREE.Vector3(cliffB.r, cliffB.g, cliffB.b) }; sh.uniforms.rkS = { value: snowCliff ? 1 : 0 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D tDet; uniform float snow; uniform float grid; uniform vec3 rkA; uniform vec3 rkB; uniform float rkS; uniform sampler2D tTuft; uniform sampler2D tSem; float vRock = 0.0; float vLip = 0.0; float sTuft = 0.0;\n' + CLIFF_GLSL)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D tDet; uniform float snow; uniform float grid; uniform vec3 rkA; uniform vec3 rkB; uniform float rkS; uniform sampler2D tTuft; uniform sampler2D tSem; uniform float mouille; uniform float tpsM; uniform vec3 cielM; float vFlaq = 0.0; float vMou = 0.0; float vRock = 0.0; float vLip = 0.0; float sTuft = 0.0;\n' + RONDS_GLSL + CLIFF_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float d1 = texture2D(tDet, vWP.xz * 0.045).r, d2 = texture2D(tDet, vWP.xz * 0.23 + 0.37).g, d3 = texture2D(tDet, vWP.xz * 0.9).b;
       float flatk = smoothstep(0.55, 0.9, vWN.y);
@@ -248,7 +251,13 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
       float snPatch = smoothstep(0.02, 0.16, snField) * (1.0 - 0.6 * sTuft);
       float sn = snow * snPatch * topk * 0.96 * smoothstep(0.2, 0.5, vWP.y) * (1.0 - 0.75 * smoothstep(0.1, 0.5, vPat.y));
       vec3 snowCol = mix(vec3(0.66, 0.76, 0.90), vec3(0.87, 0.91, 0.96), smoothstep(0.25, 0.6, snField)) * mix(0.97, 1.03, d3);
-      diffuseColor.rgb = mix(diffuseColor.rgb, snowCol, sn);`)
+      diffuseColor.rgb = mix(diffuseColor.rgb, snowCol, sn);
+      // après l'averse : sol plus foncé et satiné, flaques qui reflètent le ciel, ronds des gouttes
+      vMou = mouille * (1.0 - snow) * smoothstep(-0.2, 0.35, vWP.y);
+      if (vMou > 0.01) { diffuseColor.rgb *= 1.0 - 0.2 * vMou;
+        float fq = texture2D(tDet, vWP.xz * 0.085 + 0.63).r * 0.75 + d2 * 0.25; vFlaq = smoothstep(0.685, 0.70, fq + 0.03 * vMou) * smoothstep(0.3, 0.9, vMou) * flatk * (1.0 - vRock) * step(ff, 0.03) * (1.0 - smoothstep(0.0, 0.02, vInfo.y));
+        if (vFlaq > 0.01) { vec3 fl3 = mix(diffuseColor.rgb * 0.55, cielM, 0.42) + 0.35 * pluie * ronds(vWP.xz * 1.6, tpsM); diffuseColor.rgb = mix(diffuseColor.rgb, fl3, vFlaq * 0.85); } }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(mix(roughnessFactor, 0.62, vMou * 0.8), 0.12, vFlaq);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if (vRock + vLip > 0.01) { // relief : la paroi est éclairée comme un mur en colonnes arrondies, le rebord d'herbe comme un sol plat
         vec3 wn = normalize(vWN); vec2 hn = normalize(wn.xz + 1e-4);
@@ -330,7 +339,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
   const depTex = new THREE.DataTexture(dep, NX, NY, THREE.RedFormat, THREE.UnsignedByteType); depTex.unpackAlignment = 1; depTex.magFilter = depTex.minFilter = THREE.LinearFilter; depTex.needsUpdate = true;
   const seaT = { value: 0 };
   seaMat.onBeforeCompile = (sh) => {
-    sh.uniforms.tCau = { value: causticTex() }; sh.uniforms.depTex = { value: depTex }; sh.uniforms.seaT = seaT; sh.uniforms.gridO = { value: new THREE.Vector4(OX, OY, NX, NY) }; sh.uniforms.gridS = { value: S };
+    sh.uniforms.pluie = METEO.pluie; sh.uniforms.tCau = { value: causticTex() }; sh.uniforms.depTex = { value: depTex }; sh.uniforms.seaT = seaT; sh.uniforms.gridO = { value: new THREE.Vector4(OX, OY, NX, NY) }; sh.uniforms.gridS = { value: S };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeaP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSeaP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeaP; uniform sampler2D depTex; uniform float seaT; uniform vec4 gridO; uniform float gridS;\n' + WATER_GLSL)
       .replace('#include <map_fragment>', `#include <map_fragment>
@@ -343,6 +352,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
         diffuseColor.rgb = mix(sc * mix(0.94, 1.06, diffuseColor.r), vec3(1.0), max(line * 0.75, shore * 0.85));
         float cau = caustic(vSeaP.xz * 0.9, seaT) * smoothstep(0.3, 0.7, wn2(vSeaP.xz * 0.45 + seaT * 0.1)) * (1.0 - smoothstep(0.45, 0.95, d)); diffuseColor.rgb += vec3(0.10, 0.12, 0.10) * cau;
         diffuseColor.rgb += 0.05 * caustic(vSeaP.xz * 0.16 + 9.0, seaT * 0.6) * smoothstep(0.5, 1.0, d) * smoothstep(90.0, 30.0, length(vSeaP.xz - cameraPosition.xz));
+        if (pluie > 0.01) diffuseColor.rgb += 0.3 * pluie * ronds(vSeaP.xz, seaT) * smoothstep(34.0, 14.0, length(vSeaP.xz - cameraPosition.xz));
         diffuseColor.a = mix(0.55, 0.92, far) + line * 0.3;`);
   };
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.y = SEA_Y; sea.renderOrder = 1; sea.userData.noAO = true; group.add(sea);
@@ -387,7 +397,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
   wg.setAttribute('wm', new THREE.Float32BufferAttribute(wm, 2));
   // rivières et étangs : eau claire au bord, reflets qui ondulent, fin liseré d'écume contre la berge, filets blancs dans les cascades
   fresh.onBeforeCompile = (sh) => {
-    sh.uniforms.seaT = seaT; sh.uniforms.tCau = { value: causticTex() };
+    sh.uniforms.pluie = METEO.pluie; sh.uniforms.seaT = seaT; sh.uniforms.tCau = { value: causticTex() };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 wm; varying vec2 vWm; varying vec3 vSeaP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSeaP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWm = wm;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWm; varying vec3 vSeaP; uniform float seaT;\n' + WATER_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -397,6 +407,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
         float wob = 0.018 * sin(seaT * 1.5 + fp.x * 2.1 + fp.y * 1.7) + 0.012 * sin(fp.x * 6.0 - fp.y * 5.0);
         float foamE = 1.0 - smoothstep(0.42, 0.455, vWm.x + wob); float ring = smoothstep(0.50, 0.515, vWm.x + wob * 1.6) * (1.0 - smoothstep(0.525, 0.545, vWm.x + wob * 1.6)) * (0.5 + 0.5 * sin(seaT * 0.9 + fp.x + fp.y));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.96, 1.0, 1.0), max(foamE * 0.85, ring * 0.45) * (1.0 - vWm.y));
+        if (pluie > 0.01) diffuseColor.rgb += 0.35 * pluie * (1.0 - vWm.y) * ronds(fp, seaT) * smoothstep(34.0, 14.0, length(fp - cameraPosition.xz));
         diffuseColor.a *= mix(0.62, 1.0, max(smoothstep(0.4, 0.75, vWm.x), foamE));
         if (vWm.y > 0.01) { float st = streaks(vec2(fp.x + fp.y * 0.35, vSeaP.y), seaT); vec3 fc = mix(vec3(0.42, 0.76, 0.88), vec3(1.0), st); diffuseColor.rgb = mix(diffuseColor.rgb, fc, vWm.y); }`);
   };

@@ -290,7 +290,8 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] (à valider) Rochers et souches
 - [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
 - [ ] Camping : façade et clôture
-- [ ] Pluie, neige qui tombe, arc-en-ciel
+- [x] (à valider) Pluie, neige qui tombe, arc-en-ciel, sol mouillé (planches/Decor-5-meteo.jpg)
+- [ ] Météo : sons de pluie (fil des sons, lire window.__pluie / window.__neige), habitants sous la pluie (parapluies)
 - [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
 - [x] (à valider) Squelette de cerf de la place refait
 - [x] Traits blancs sur le ponton de l'aéroport (trouvés par les bots) : retirés
