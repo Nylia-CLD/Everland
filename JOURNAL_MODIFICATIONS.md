@@ -16,6 +16,14 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 — météo : pluie, neige qui tombe, arc-en-ciel (branche claude/project-thread-goumd8, PR 41)
+- Nouveau `game/src/world/meteo.ts`. `prevision(saison, ms)` : temps calculé depuis la date et l'heure réelles (rien à synchroniser à deux joueurs) ; au plus une averse de 35 à 85 min par tranche de 3 h, début et fin progressifs. Part du temps sur 60 jours simulés : printemps 10 %, été 6 %, automne 12 %, hiver (neige) 17 %. Purement décoratif, aucun effet sur le jeu.
+- Classe `Meteo` : gouttes / flocons calculés par la carte graphique autour du joueur (1 dessin), éclaboussures au sol (1 dessin). Cachés dans les bâtiments.
+- `METEO` (valeurs partagées) : sol plus foncé et satiné + flaques + ronds dans le sol, la mer et les rivières (`terrain.ts`, `RONDS_GLSL`) ; ciel couvert et arc-en-ciel (`post.ts` skyDome, `couv` / `arc`) ; lumière plus douce (`game.ts` `updateMeteo`).
+- Pour les sons : `window.__pluie` et `window.__neige` (0 à 1, progressifs, 0 par beau temps ; ils gardent leur valeur dans les bâtiments).
+- Pour essayer : ajouter `?meteo=pluie`, `neige`, `arc` ou `beau` à l'adresse.
+- Vérifié : tsc, construction, captures été jour/nuit, plage, hiver, sans erreur JS. PAS vérifié : fluidité sur une vraie carte graphique, îles visitées, partie à deux, mouvement en vidéo ; la pluie peut traverser les toits et feuillages.
+
 ## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
 - `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.
 - `camGround()` : en vue basse, la caméra monte si une colline coupe la ligne vers le personnage. `camClear(…, rise)` : en vue basse, l'aide contre les toits monte jusqu'à 6 m (2,5 m en vue haute).
@@ -469,6 +477,29 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 (nuit) — intégration des PR 31 à 34 (fil intégrateur)
 - PR 31 (geste de la hache visible depuis la caméra), PR 32 (caméra qui ne bloque plus, meubles plus coupés dans les bâtiments), PR 33 (interface refaite d'après les captures, contient la protection de la PR 30 contre le crash des dialogues, cause pas encore trouvée), PR 34 (citrons minuscules en tombant, tailles des objets alignées) : fusionnées dans main une par une. HTML reconstruits depuis game/ à chaque fois (conflits HTML jamais résolus à la main), journal et TODO fusionnés en gardant les deux côtés.
 - Après chaque fusion : tsc, build, tests act/cmp/load/items OK (345/345 objets ont un modèle, aucune erreur JS), et copie des 2 HTML dans /mnt/project-files/jeu/ (là où la créatrice télécharge le jeu).
+
+## 22/12 — décor de l'île, 2e livraison : vent, halos de nuit, fleurs (fil « Embellir le décor de l'île »)
+- Vent (game/src/world/vent.ts, nouveau) : une seule brise pour toute l'île, calculée par la carte graphique (`WIND.t`, `WIND.force`). `windy(objet, amplitude, hauteur)` : le pied reste fixe, le haut se balance. Branché sur feuillages (troncs et fruits exclus, forme des arbres inchangée), buissons, fleurs, herbes. Remplace l'ancien balancement qui tournait l'arbre entier.
+- Nuit : `lightPool` (island.ts) pose une tache de lumière chaude au sol sous chaque lampadaire et devant chaque porte ; l'intensité suit la nuit dans updateLamps (game.ts). Retirée avec le bâtiment ou la lampe.
+- Fleurs (game/src/world/fleurs3d.ts, nouveau) : tulipe, rose, cosmos, pensée, anémone, lys, jacinthe, chrysanthème modelés pétale par pétale (trois fleurs, un bouton, feuillage), chaque touffe = un seul objet à dessiner. Mauvaises herbes : touffe, fleurette, trèfle, pissenlit. flowerClump et weedTuft (nature.ts) gardent leur nom ; les anciens modèles ne servent plus que pour la planche (`window.__vieillesFleurs`).
+- `window.__atelier` (main.ts) : accès aux modèles pour fabriquer des planches de contrôle.
+- Contrôles : tsc, build, captures été et hiver, jour et nuit, vues de près et caméra du jeu, aucune erreur JS. Non testé : fluidité sur une vraie carte graphique.
+
+## 22/12 — décor de l'île, 3e livraison : berges, sol, rochers et souches (fil « Embellir le décor de l'île »)
+- Berges en escalier. Causes : 1) la grille du sol n'a que 3 points sur la largeur d'une berge ; 2) la largeur des rivières sautait à chaque segment (map.ts freshMask). Correctif : cases de berge redécoupées en 4 × 4 à l'affichage avec une courbe lisse (`fineBanks`, terrain.ts, sol et eau), largeur continue. La grille du jeu (hG, mG, cases) garde la même résolution.
+- Sol moins vide : `semisTex(season)` (terrain.ts) peint trèfles et pâquerettes en bouquets, pétales au printemps, feuilles tombées en automne. Rien ne dépasse du sol, rien à ramasser. Absent en hiver (neige).
+- Rochers (game/src/world/roches3d.ts, nouveau) : 4 blocs gris à grands pans adoucis, arêtes usées claires, version blonde sur la plage, neige sur le dessus en hiver (`ROCHE.neige`). natureRock garde son nom ; 285 Ko de points écrits à la main retirés du code.
+- Souches : racines, écorce, cernes ; bouleau à écorce blanche.
+- Contrôles : tsc, build, captures été, automne et hiver, aucune erreur JS. Non testé : terrassement (rivière creusée par la joueuse) avec les nouvelles berges, fluidité sur une vraie carte graphique.
+
+## 22/12 — décor de l'île, 4e livraison : place, bâtiments vus de tous les côtés, ombres (fil « Embellir le décor de l'île »)
+- Place : squelette de mégacéros refait os par os (game/src/world/cerf3d.ts, nouveau) : vertèbres, côtes, omoplates, bassin, crâne, bois palmés avec andouillers. deerStatue (skeleton.ts) garde son nom ; le squelette du musée n'est pas touché.
+- Musée (`museeFacade`, deco.ts) : portes vitrées à la place du rectangle noir, tapis d'une seule pièce qui descend les marches, pilastres et fenêtres sur les côtés et à l'arrière, toit du porche raccordé au grand toit. Extérieur conservé pour le reste.
+- Arrière des maisons, de la mairie et de la boutique : `flancs()` accepte `dos` (colombages, fenêtres à volets, bûches, tonneau). Les pans de bois des côtés de la mairie et de la boutique étaient noyés dans le mur : ressortis. Aéroport : fenêtres et lattes sur les 3 côtés nus.
+- Ponton de l'aéroport : traits blancs retirés (c'étaient des pointillés de guidage).
+- Ombres (post.ts) : les 17 lectures de la carte d'ombre n'étaient pas adoucies entre deux cases → marches et hachures sur les murs clairs. Remplacées par 16 lectures pondérées, et lumière rasante adoucie.
+- `window.__vent` (0 à 1) : force de la brise près du joueur, pour le son.
+- Contrôles : tsc, build, captures été et hiver, jour et nuit, aucune erreur JS. Non testé : maisons agrandies (niveaux 1 et 2) vues de dos, fluidité sur une vraie carte graphique.
 - Fossile (endroit 'dig:') : terre + étincelles à 0,52 s ; `showOff` enveloppé : l'objet part du trou, monte en arc en tournant et grossit jusqu'aux mains (`player.__rise`, 0,5 s).
 - Neige : même règle que le sol (`season === 'hiver'` ou thème neige) ; trou en neige tassée, poudre blanche en creusant et en rebouchant. Hache : mur (toc, poussière, rebond), buisson (feuilles, froissement), eau (non de la tête).
 
