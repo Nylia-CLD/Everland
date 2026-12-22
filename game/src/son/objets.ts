@@ -26,7 +26,8 @@ export function rendreObjet(n: Son): Float32Array {
     case 'aquarium': nappe(380, 0.7, 0.12); for (let k = 0; k < T * 5; k++) { const t = e(0, T), f = e(420, 900); for (let q = 0; q < 1 + Math.floor(e(0, 4)); q++) bulle(x, SR, t + q * e(0.05, 0.09), f * (1 + q * 0.07), e(0.012, 0.025), e(0.1, 0.4)); } break;
     case 'manege': {   // petite valse de boîte à musique, écrite pour le jeu : 16 mesures à 3 temps
       const M = '5 8 10|9 7 5|8 6 4|5 0 0|5 8 10|12 11 9|8 7 9|8 0 0|10 0 9|8 0 6|7 8 9|10 0 5|6 8 6|5 8 10|9 7 9|8 0 0'.split('|'), A = [1, 5, 4, 1, 1, 5, 5, 1, 6, 4, 5, 1, 4, 1, 5, 1], g = [0, 2, 4, 5, 7, 9, 11], hz = (d: number) => 523.25 * Math.pow(2, (g[(d - 1) % 7] + 12 * Math.floor((d - 1) / 7)) / 12), b = D / 48;
-      const lame = (t: number, f: number, v: number) => { if (t >= T) return; resonance(x, SR, t, f, 0.34, v); resonance(x, SR, t, f * 3.01, 0.09, v * 0.2); };
+      const vues = new Map<number, Float32Array>();   // chaque lame n'est calculée qu'une fois : pas d'à-coup en s'approchant
+      const lame = (t: number, f: number, v: number) => { let q = vues.get(f); if (!q) { q = new Float32Array(Math.floor(1.7 * SR)); resonance(q, SR, 0, f, 0.34, 1); resonance(q, SR, 0, f * 3.01, 0.09, 0.2); vues.set(f, q); } const i0 = Math.floor(t * SR); for (let i = 0; i < q.length && i0 + i < x.length; i++) x[i0 + i] += q[i] * v; };
       for (let m = 0; m < 17; m++) { const k = m % 16; M[k].split(' ').forEach((d, q) => { if (+d) lame((m * 3 + q) * b, hz(+d), 0.6); }); lame(m * 3 * b, hz(A[k]) / 2, 0.45); lame((m * 3 + 1) * b, hz(A[k] + 2) / 2, 0.2); lame((m * 3 + 2) * b, hz(A[k] + 4) / 2, 0.2); }
       break; }
   }
