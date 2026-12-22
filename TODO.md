@@ -462,3 +462,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Modèle 3D refait dans la famille de la pelle (corps émaillé crème pour ressortir sur l'herbe, couvercle et bec vert sauge, anse avec poignée en bois, pomme dorée percée, fleurs corail, liane) (planches/Arrosoir-avant-apres.jpg)
 - [x] Prise en main vérifiée en jeu de profil, de face et de dos (tenu par l'anse, le corps pend)
 - [ ] Animations de l'arrosoir (arroser une fleur, un arbre, un sol sec, vide) : fil « Animer les outils et les récoltes »
+
+## 22/12 — outils un par un : 6. le lance-pierre
+- [x] Modèle 3D refait dans la famille de la pelle (fourche en bois verni, poignée en cuir vert sauge, embouts dorés, fleur crème, liane, élastique corail, pochette crème) (planches/Lance-pierre-avant-apres.jpg)
+- [x] Prise en main vérifiée en jeu (inchangée : petit outil tenu dans la main, échelle 1,3)
+- [ ] Animations du lance-pierre (viser, tirer un ballon, rater) : fil « Animer les outils et les récoltes »

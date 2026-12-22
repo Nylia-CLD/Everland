@@ -345,11 +345,31 @@ function toolMeshBase(kind: string): THREE.Group {
       g.add(taper(Lf, vp, 0.0035, 0.0035, 80, 6)); }
     g.userData.tip = g.userData.spout.clone();
   }
-  else if (kind === 'slingshot') {   // lance-pierre : fourche en Y d'une seule branche, élastique rouge, pochette en cuir
-    const WS = plush(0xa8744a, 0.7); g.add(taper(WS, [[0, -0.08, 0], [0, 0.04, 0], [0, 0.11, 0]], 0.018, 0.017, 10, 10));
-    for (const sx of [-1, 1]) g.add(taper(WS, [[0, 0.1, 0], [sx * 0.035, 0.15, 0], [sx * 0.052, 0.21, 0]], 0.015, 0.012, 12, 8));
-    const RB = plush(0xe0504a, 0.6); for (const sx of [-1, 1]) g.add(taper(RB, [[sx * 0.052, 0.2, 0], [sx * 0.03, 0.2, -0.04], [sx * 0.012, 0.2, -0.07]], 0.005, 0.005, 8, 6));
-    const pouch = ell(plush(0x7a5232, 0.8), 0, 0.2, -0.075, 0.028, 0.016, 0.012, true); g.add(pouch);
+  else if (kind === 'slingshot') {   // 22/12 — lance-pierre refait, même famille que la pelle (bois verni, vert sauge, or, fleur crème, liane) ; 26 cm, échelle 1
+    // origine = la main (sur la poignée) ; fourche vers +y ; élastique tiré vers -z (vers le personnage), on vise vers +z
+    const Wv = varnish(TOOL_COLORS.wood), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
+    // fourche en Y d'une seule pièce de bois verni, branches qui s'écartent puis se redressent
+    g.add(taper(Wv, [[0, -0.09, 0], [0, 0.0, 0.002], [0, 0.07, 0], [0, 0.095, 0]], 0.019, 0.018, 14, 12));
+    for (const sx of [-1, 1]) g.add(taper(Wv, [[0, 0.085, 0], [sx * 0.03, 0.115, 0], [sx * 0.055, 0.15, 0], [sx * 0.06, 0.19, 0]], 0.016, 0.012, 16, 10));
+    for (const sx of [-1, 1]) { const cap = ell(Au, sx * 0.06, 0.196, 0, 0.0135, 0.01, 0.0135); g.add(cap); const b2 = torus(Au, 0.0125, 0.003); b2.rotation.x = Math.PI / 2; b2.position.set(sx * 0.06, 0.178, 0); g.add(b2); }
+    g.add(ell(Au, 0, -0.098, 0, 0.02, 0.012, 0.02));
+    { // poignée en cuir vert sauge, coutures crème
+      g.add(taper(Sg, [[0, -0.085, 0], [0, -0.02, 0.001], [0, 0.05, 0.001]], 0.0215, 0.0205, 8, 12));
+      for (const y of [-0.084, 0.049]) { const b2 = torus(Au, 0.021, 0.0032); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); }
+      for (let k = 0; k < 4; k++) g.add(ell(Cr, 0, -0.065 + k * 0.032, 0.0215, 0.0035, 0.0065, 0.0022)); }
+    { // petite fleur crème au creux de la fourche, liane qui monte sur une branche
+      const f = new THREE.Group(); f.position.set(0, 0.098, 0.018); f.scale.setScalar(1.25);
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0, 0.009, 0.009, 0.0035)); }
+      f.add(ell(Au, 0, 0, 0.003, 0.005, 0.005, 0.004)); g.add(f);
+      const vp: [number, number, number][] = []; for (let k = 0; k <= 14; k++) { const t = k / 14, a = t * Math.PI * 2.2; vp.push([-0.012 - t * 0.045 + Math.sin(a) * 0.012, 0.1 + t * 0.075, Math.cos(a) * 0.014]); }
+      g.add(taper(Lf, vp, 0.0035, 0.0025, 30, 6));
+      for (const [k, d] of [[5, Lf], [11, LfD]] as [number, THREE.Material][]) { const [x, y, z] = vp[k]; const l = ell(d, x - 0.008, y + 0.004, z + 0.006, 0.013, 0.006, 0.0032); l.rotation.z = 0.7; g.add(l); } }
+    { // élastique corail et pochette en cuir crème, tirés un peu vers l'arrière
+      const RB = varnish(0xf07f72, 0.5);
+      for (const sx of [-1, 1]) g.add(taper(RB, [[sx * 0.06, 0.188, 0], [sx * 0.04, 0.186, -0.04], [sx * 0.016, 0.185, -0.07]], 0.0045, 0.004, 10, 6));
+      const pouch = ell(varnish(0xe6cf9e, 0.7), 0, 0.185, -0.074, 0.026, 0.015, 0.011); g.add(pouch);
+      g.add(ell(Au, 0, 0.185, -0.074, 0.007, 0.007, 0.012)); }
+    g.userData.tip = new THREE.Vector3(0, 0.185, -0.074);
   }
   else if (kind === 'slingshot_old') { stick(0.18, 0.016, Wd); for (const s of [-1, 1]) { const f = cyl(Wd, 0.013, 0.12); f.position.set(s * 0.035, 0.15, 0); f.rotation.z = -s * 0.45; g.add(f); } const band = cyl(gloss(0xf05a5a), 0.006, 0.12); band.rotation.z = Math.PI / 2; band.position.y = 0.2; g.add(band); }
   return g;
