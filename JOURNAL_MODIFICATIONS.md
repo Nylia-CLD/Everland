@@ -938,3 +938,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — Noix de coco plus grosse au sol (relevé par les bots, examen 6)
 - Cause 1 : quand un arbre porte moins de 3 fruits, game.dropFruits en fait tomber 3 quand même ; les fruits « en plus » gardaient la taille du sac × 1,3 au lieu de celle des fruits de l'arbre. Corrigé : ils prennent la même taille que les autres.
 - Cause 2 (pas un vrai changement de taille) : en roulant, le fruit penche (jusqu'à 0,7 rad) ; la boîte droite qui l'entoure grossit alors de 15 à 30 % alors que son échelle ne bouge pas (mesuré : échelle 0,979 du début à la fin). Les bots mesurent cette boîte : mieux vaut mesurer le fruit remis droit.
+
+## 22/12 (soir) — intégration des PR 91 à 97 (fil intégrateur)
+- Fusionnées : 91 (mains nues), 88 (derniers textes des habitants), 92 (styles et 14 objets), 93 (aéroport vu de dehors, objets d'extérieur), 94 (jeu à deux : objets tombés partagés), 95 (chutes d'objets sans ralenti), 96 (statues du musée), 97 (taille des fruits tombés). La 80 a été fermée, car elle était déjà dans main.
+- Conflit réglé dans deco.ts (PR 93) : on garde les meubles refaits (meubles3d) et les objets de jardin et de loisirs refaits (jardin3d, loisirs3d).
+- Contrôles après chaque fusion : tsc, build, démarrage, 5 actions, 362/362 objets avec un modèle, aucune erreur JS. Les HTML sont copiés dans /mnt/project-files/jeu/.
