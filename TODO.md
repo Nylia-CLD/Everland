@@ -335,6 +335,28 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] Outils un par un, en commençant par la pelle : planche de référence, modèle 3D, tenue en main, animations par surface (terre, sable, mur, arbre, cailloux…). Jeu « comme ACNH surtout, un peu Minecraft, Palia, Dinkum ».
 - [ ] Bots : trouver beaucoup plus de choses à améliorer, vraiment tout.
 
+## Message du 22/12 (1 h 22) — « un style plus cozy et vivant qui donne envie », analyse des jeux de référence
+Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui en sort, dans l'ordre :
+- [x] Analyse complète d'Animal Crossing New Horizons, Minecraft, Palia, Dinkum, comparée à notre jeu
+- [ ] 1. Pelle : une réponse (geste, effet, son) par matière : terre, herbe, sable, neige, chemin, mur, arbre, caillou (fils modèles et animations)
+- [ ] 2. Bruits de pas selon le sol ; ambiance : vagues, rivière, vent, oiseaux le jour, grillons la nuit
+- [ ] 3. Vent dans les feuillages, l'herbe et les fleurs ; feuilles qui volent ; pluie douce et arc-en-ciel
+- [ ] 4. Nuit plus chaude : flaques de lumière sous les lanternes et devant les fenêtres ; soir rose et or
+- [ ] 5. Sol moins vide (touffes, petites fleurs, coquillages, bords de chemin) ; neige qui ne fait plus de taches
+- [ ] 6. Caméra par défaut plus basse et plus proche : comparaison avant/après à lui montrer
+- [ ] 7. Autres outils, un par un, avec la même méthode que la pelle
+- [ ] 8. Habitants : une passion visible chacun, emploi du temps, souvenirs, au moins 30 phrases propres (3 aujourd'hui)
+- [ ] 9. Fabriquer depuis les coffres et plusieurs objets à la fois
+- [ ] 10. Premier métier d'habitant avec un étal, puis prix qui bougent doucement
+- [ ] Musique : variantes matin, jour, soir, nuit
+- [ ] Interface (vu en capture après la PR 33) : bouton Outils par-dessus l'heure et bouton F par-dessus la carte, à vérifier
+
+## Message du 22/12 (1 h 34) : ne pas s'arrêter avant l'« accès anticipé »
+- [x] Feuille de route complète, dans l'ordre, avec un critère de fin pour chaque élément : conception/FEUILLE_DE_ROUTE.md
+- [ ] Dérouler la feuille de route, un élément à la fois par fil, et refaire même ce qui était déjà fait s'il n'est pas au niveau
+- [ ] Décor vide autour des bâtiments quand on est dedans (étape 7)
+- [ ] Qualité « AAA », visuel digne d'un prix du meilleur design : c'est la porte de sortie de la feuille de route
+
 ## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
 - [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
 
