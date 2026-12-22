@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { solidBoxOf } from './solidBox';
 import { miniTent } from './objets3d';
 import * as P from './props';
 import * as D from './deco';
@@ -13,6 +14,7 @@ import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, 
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
+import { abords } from './abords';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
 export const INT_ORIGIN = new THREE.Vector3(3000, 0, 3000);
@@ -65,10 +67,14 @@ function room(w, d, wall, floor, hgt = 2.8, exitMat = true) {
   // Avant, la caméra voyait le vide noir sous la pièce : une grande bande noire en bas de l'écran à l'entrée.
   const lowM = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.9 }), gap = 1.3, seg = (w + 0.4 - gap) / 2;
   for (const s of [-1, 1]) g.add(box(lowM, s * (gap / 2 + seg / 2), 0.17, d / 2 + 0.1, seg, 0.34, 0.2));
+  // pelouse simple (remplacée par un vrai jardin quand l'intérieur appelle abords(), voir abords.ts)
+  const lawn = new THREE.Group();
+  lawn.name = 'lawn32';
+  g.add(lawn);
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(w + 12, 9), new THREE.MeshStandardMaterial({ color: 0x86b85a, roughness: 1 }));
-  (grass.rotation.x = -Math.PI / 2), grass.position.set(0, -0.06, d / 2 + 0.2 + 4.5), (grass.receiveShadow = true), g.add(grass);
+  (grass.rotation.x = -Math.PI / 2), grass.position.set(0, -0.06, d / 2 + 0.2 + 4.5), (grass.receiveShadow = true), lawn.add(grass);
   const slabM = M(0xd8cdb6, 0.9);
-  for (let k = 0; k < 5; k++) g.add(box(slabM, (k % 2 ? 0.08 : -0.08), -0.03, d / 2 + 0.75 + k * 0.9, 0.95, 0.05, 0.6));
+  for (let k = 0; k < 5; k++) lawn.add(box(slabM, (k % 2 ? 0.08 : -0.08), -0.03, d / 2 + 0.75 + k * 0.9, 0.95, 0.05, 0.6));
   const l = new THREE.PointLight(16773336, 14, 14, 1.6);
   return (l.position.set(0, hgt - 0.3, 0), g.add(l), g);
 }
@@ -140,6 +146,8 @@ export function houseInterior(id, big, furn, villager, style) {
   for (const f of list) addFurn(I, f);
   // pièce chaleureuse : lambris, colombages, vraies fenêtres à rideaux, appliques, tableau, paillasson (rien de solide, rien au plafond)
   cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager });
+  // jardin de la maison tout autour (herbe, allée, fleurs, buissons, arbres) au lieu du vide
+  abords(g, w, d, { seed: [...String(id)].reduce((v, x) => (v * 17 + x.charCodeAt(0)) >>> 0, 3) % 997 + 1 });
   if (villager) {
     let seed = [...String(villager)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 73);
     let palette = ['#5b9290', '#986056', '#7a7296', '#497561', '#c88949'],
@@ -176,8 +184,12 @@ export function houseInterior(id, big, furn, villager, style) {
 export function addFurn(I: Interior, f: { id: string; x: number; z: number; r: number }) {
   const od = D.objDef(f.id);
   const m = od ? od.make() : P.furniture(f.id); m.position.set(f.x, 0, f.z); m.rotation.y = f.r; m.userData.furn = f; I.furnGroup!.add(m);
-  const sz: [number, number] = od ? (/rug/.test(f.id) ? [0, 0] : [od.w * 0.9, od.h * 0.9]) : (P.FURN_SIZE[f.id.replace('m_', '')] ?? [0.6, 0.6]);
-  if (sz[0] > 0) { const rot = Math.abs(Math.sin(f.r)) > 0.5; I.solids.push({ x0: f.x - (rot ? sz[1] : sz[0]) / 2, x1: f.x + (rot ? sz[1] : sz[0]) / 2, z0: f.z - (rot ? sz[0] : sz[1]) / 2, z1: f.z + (rot ? sz[0] : sz[1]) / 2 }); }
+  // on bute sur ce qui se voit, pas sur la taille des cases ; rien si l'objet est plat (tapis) ou en hauteur
+  const b = solidBoxOf(f.id, m); if (!b) return;
+  const side = Math.abs(Math.sin(f.r)) > 0.5, push = (x0: number, x1: number, z0: number, z1: number) => I.solids.push({ x0: f.x + x0, x1: f.x + x1, z0: f.z + z0, z1: f.z + z1 });
+  if (/arche|guirlande/.test(f.id)) {   // on passe dessous : seuls les deux montants bloquent
+    const t = 0.28; if (side) { push(b.min.x, b.max.x, b.min.z, b.min.z + t); push(b.min.x, b.max.x, b.max.z - t, b.max.z); } else { push(b.min.x, b.min.x + t, b.min.z, b.max.z); push(b.max.x - t, b.max.x, b.min.z, b.max.z); }
+  } else push(b.min.x, b.max.x, b.min.z, b.max.z);
 }
 function villagerFurniture(vi: number) {
   const beds = ['f_bed_single_A', 'f_bed_single_B', 'f_bed_double_A', 'f_bed_double_B'], seats = ['f_couch', 'f_couch_pillows', 'f_armchair', 'f_armchair_pillows'], shelves = ['f_shelf_B_large_decorated', 'f_cabinet_medium_decorated', 'f_cabinet_small_decorated', 'f_shelf_B_small_decorated'];
@@ -366,7 +378,7 @@ export function mairieInterior(tent = false, flag22 = 0) {
     (pl.position.set(k, 0, W), pl.scale.setScalar(0.8), g.add(pl), solid(k - 0.3, k + 0.3, W - 0.3, W + 0.3));
   }
   const sg = sign('Bienvenue à la mairie !', 2.2);
-  return (sg.position.set(0, 3.22, -3.84), g.add(sg), I);
+  return (sg.position.set(0, 3.22, -3.84), g.add(sg), abords(g, 11, 8, { hgt: 3.3, seed: 3 }), I);
 }
 function tentRoom() { const g = new THREE.Group(); const f = new THREE.Mesh(new THREE.BoxGeometry(7, 0.2, 6), P.M(0x9a7a5a, 0.9)); f.position.y = -0.1; f.receiveShadow = true; g.add(f); const t = new THREE.Mesh(new THREE.ConeGeometry(5, 3.6, 8, 1, true), P.M(0x5ab48a, 0.8, { side: THREE.BackSide })); t.position.y = 1.8; g.add(t); const l = new THREE.PointLight(0xffe0b0, 12, 12, 1.6); l.position.set(0, 2.6, 0); g.add(l); const mat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.03, 0.6), P.M(0xc8925a, 0.9)); mat.position.set(0, 0.015, 2.7); g.add(mat); return g; }
 /** rangée de produits posés sur une étagère (boîtes, bocaux, conserves, sachets) le long de x ou z */
@@ -636,7 +648,7 @@ export function shopInterior(daily, seeds) {
     (st.position.set(hs, 0, z), st.scale.setScalar(0.8), g.add(st), solid(hs - 0.3, hs + 0.3, z - 0.3, z + 0.3));
   }
   for (const cx of [-8, -3, 2, 7]) for (const z of [-4, 0.5, 5]) hangLamp(g, cx, z, 3.8);
-  return (g.add(box(M(14206116, 0.9), 0, 0.012, 6.6, 2.4, 0.02, 2.4)), I);
+  return (g.add(box(M(14206116, 0.9), 0, 0.012, 6.6, 2.4, 0.02, 2.4)), abords(g, 24, 16, { hgt: 3.8, seed: 7 }), I);
 }
 /** sachet de graines illustré : fond clair, fleur dessinée, nom */
 const seedTexC = new Map<string, THREE.Material>();
@@ -708,7 +720,7 @@ export function museumInterior(museum) {
     const sg = sign(sx < 0 ? '← Aquarium' : 'Insectes →', 2.2);
     (sg.position.set(x - sx * 0.17, 3.75, 0), (sg.rotation.y = (-sx * Math.PI) / 2), g.add(sg));
   }
-  (block(-35, -7, 6.55, 8), block(7, 28, 6.2, 8), g.add(box(M(0xc3b89e), 0, 0.28, -6.91, 13.97, 0.56, 0.11)));
+  (g.add(box(M(0xc3b89e), 0, 0.28, -6.91, 13.97, 0.56, 0.11)));
   const N = 10,
     rise = 0.21,
     run = 0.34,
@@ -1581,11 +1593,15 @@ export function museumInterior(museum) {
   let south = box(dark, -3.5, 5, 7.13, 63, 0.24 * 42, 0.24);
   low.add(south);
   I.south33 = south;
-  for (let [idx, x, w] of [
-    [0, -3.5, 63],
-    [2, 74, 76],
-  ])
-    zones[idx].add(box(M(0x254751), x, -0.15, 10.05, w, 0.25, 6.1));
+  zones[2].add(box(M(0x254751), 74, -0.15, 10.05, 76, 0.25, 6.1));
+  // devant le rez-de-chaussée : le jardin du musée (herbe, allée, placette, fleurs, arbres) au lieu d'une dalle sombre
+  {
+    const front = new THREE.Group();
+    front.position.x = -3.5;
+    zones[0].add(front);
+    for (const z of zones) z.traverse((o) => o.name === 'lawn32' && (o.visible = false));
+    abords(front, 63, 14, { hgt: 10, sides: false, back: false, doorX: 3.5, seed: 11 });
+  }
   zones[0].add(box(M(0x173444), 0, -0.36, 0, 150, 0.16, 120));
   zones[2].add(box(M(0x173444), 74, -0.36, 0, 150, 0.16, 120));
   for (let m of g.children) if ((m as any).isPointLight) m.castShadow = false;
@@ -1890,6 +1906,7 @@ export function airportInterior() {
     flag.rotation.x = Math.PI;
     flag.position.set(x, y - 0.106, -6.12);
   }
+  abords(rk, 18, 13, { hgt: 3.7, seed: 5 });
   return I;
 }
 export function tentInterior(): Interior {
@@ -1899,6 +1916,7 @@ export function tentInterior(): Interior {
   const l = new THREE.PointLight(0xffd8a0, 10, 10, 1.6); l.position.set(0, 2.2, 0); g.add(l);
   const lan = P.furniture('m_lanterne'); lan.position.set(1.5, 0, -1.2); g.add(lan); const bag = P.furniture('m_coffre'); bag.position.set(-1.4, 0, -1.2); g.add(bag);
   const I = make('camping', 'camping', w, d, g); I.solids.push({ x0: -1.9, x1: -0.9, z0: -1.5, z1: -0.9 }); I.npc = new THREE.Vector3(0, 0, -0.6);
+  abords(g, w, d, { skin: false, centre: 'feu', pins: true, seed: 13 });
   return I;
 }
 
@@ -2087,6 +2105,7 @@ export function campReceptionInterior(island) {
       (g.add(cyl(M(3816e3), x, 2.6, 0.5, 0.01, 0.55)),
         g.add(rbox(M(16773296, 0.3, { emissive: 16765040, emissiveIntensity: 0.7 }), x, 2.3, 0.5, 0.22, 0.3, 0.22, 0.03)));
   }
+  abords(g, 9, 7, { hgt: 3.2, skin: false, centre: 'feu', pins: true, seed: 17 });
   return I;
 }
 

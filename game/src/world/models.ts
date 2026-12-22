@@ -33,7 +33,7 @@ function unZFight(g: THREE.BufferGeometry) {
 
 // Modèles 3D libres (CC0) : Tiny Treats (parc, maison, cuisine), KayKit (meubles), Quaternius (nature).
 const lib = new Map<string, THREE.Object3D>();
-export const SETS = ['nature', 'park', 'house', 'kitchen', 'furniture', 'stylized', 'isle_trees', 'isle_small', 'chars', 'anim', 'fossils', 'accs', 'bees', 'flowers', 'buildings', 'statues', 'garden', 'bridge', 'bushes', 'skel'];
+export const SETS = ['nature', 'park', 'house', 'kitchen', 'furniture', 'stylized', 'isle_trees', 'isle_small', 'chars', 'anim', 'fossils', 'accs', 'bees', 'flowers', 'buildings', 'statues', 'garden', 'bridge', 'bushes', 'skel', 'habitants'];
 export const hasModel = (n: string) => lib.has(n);
 /** copie brute (repère d'origine conservé : pivots des bras, centre de la tête…) */
 export function rawModel(n: string) { const o = lib.get(n)!.clone(true); o.position.set(0, 0, 0); o.traverse((m: any) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; }

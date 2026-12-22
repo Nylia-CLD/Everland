@@ -7,6 +7,7 @@ import { M, sph, box, rbox, cyl, roof, roofMat, seaplane } from './props';
 import { model, rawModel, hasModel } from './models';
 import { deerStatue } from './skeleton';
 import { house2, FACADES, wallMat } from './house2';
+import { hingeDoor } from './portes';
 import { natureTree, natureRock, weedTuft, natureBush, flowerClump, digSpot, atelierIle } from './nature';
 import type { Season } from '../core/data';
 
@@ -464,6 +465,7 @@ export function townHall2() {
   const df = 1.55 + 0.65 + 0.075;
   g.add(rbox(timber, 0, 0.35, df - 0.02, 1.5, 2.1, 0.06, 0.03)); const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 20, 1, false, -Math.PI / 2, Math.PI), timber); arch.rotation.x = Math.PI / 2; arch.position.set(0, 2.45, df - 0.02); g.add(arch);
   for (const sx of [-1, 1]) { g.add(box(M(0x8a5a3a, 0.7), sx * 0.36, 1.35, df + 0.03, 0.68, 1.95, 0.04)); g.add(sph(M(0xffc040, 0.3, { metalness: 0.6 }), sx * 0.12, 1.35, df + 0.07, 0.05)); }
+  hingeDoor(g, { x0: -0.71, x1: -0.01, y0: 0.3, y1: 2.4, zMin: df + 0.004, zBack: df + 0.02, hinge: 'g' }); hingeDoor(g, { x0: 0.01, x1: 0.71, y0: 0.3, y1: 2.4, zMin: df + 0.004, zBack: df + 0.02, hinge: 'd' });   // double porte
   for (let k = 0; k < 3; k++) g.add(rbox(stone, 0, 0.35 - (k + 1) * 0.11, df + 0.2 + k * 0.28, 2.4 + k * 0.35, 0.11, 0.3, 0.03));
   for (const sx of [-1, 1]) { g.add(box(M(0x3a3a40, 0.5), sx * 1.05, 2.25, df + 0.08, 0.06, 0.06, 0.18)); g.add(rbox(M(0xfff0b0, 0.3, { emissive: 0xffc860, emissiveIntensity: 0.8 }), sx * 1.05, 1.95, df + 0.17, 0.18, 0.26, 0.18, 0.03)); g.add(box(M(0x3a3a40, 0.5), sx * 1.05, 2.23, df + 0.17, 0.22, 0.04, 0.22)); }
   const sg = sign('Mairie', 1.9); sg.position.set(0, 3.25, df + 0.02); g.add(sg); g.add(rbox(timber, 0, 2.98, df - 0.03, 2.05, 0.56, 0.04, 0.02));
@@ -627,6 +629,7 @@ export function shopFront() {
   g.add(box(wood, 0, 1.3, F + 0.03, 1.5, 2.15, 0.08));
   for (const sx of [-1, 1])
     (g.add(box(glass, sx * 0.34, 1.35, F + 0.08, 0.56, 1.7, 0.02)), g.add(sph(M(15253584, 0.3, { metalness: 0.6 }), sx * 0.09, 1.25, F + 0.12, 0.05)));
+  hingeDoor(g, { x0: -0.63, x1: -0.03, y0: 0.45, y1: 2.25, zMin: F + 0.065, zBack: F + 0.08, hinge: 'g' }); hingeDoor(g, { x0: 0.03, x1: 0.63, y0: 0.45, y1: 2.25, zMin: F + 0.065, zBack: F + 0.08, hinge: 'd' });   // porte vitrée double
   g.add(box(M(14203e3, 0.9), 0, 0.27, F + 0.55, 1.3, 0.03, 0.7));
   for (const sx of [-1, 1]) {
     const x = sx * 2.05;
@@ -1024,5 +1027,6 @@ export function maison26(g, tier, color, style = 3) {
   home.add(sph(gold, -0.295, 0.823, 1.376, 0.057));
   flancs(home, 1.355, 0.02, 2.2, 0.1, tier ? 2.3 : 1.72, tier ? [] : [0], { dos: { z: 1.135, w: 2 * half, zs: [0], peak, logs: 0.5, ground: 0 }, cotes: !tier, timber: 0x6d4632, shutter: [0x5b8f86, 0xb0563f, 0x5d7fa8, 0x7d9a52][style % 4], k: 0.74, flowers: [0xffae51, 0xff796f, 0xfff1bf, 0xe55556], seed: 2 + (style % 4) });
   for (let k = 0; k < 2; k++) home.add(rbox(stone, 0, k * 0.105, 1.388 - k * 0.09, 1.305 - k * 0.14, 0.111, 0.49, 0.04));
+  hingeDoor(home, { x0: -0.43, x1: 0.43, y0: 0.17, y1: 1.62, zMin: 1.25, zBack: 1.264, hinge: 'd' });   // charnières à droite
   return home;
 }

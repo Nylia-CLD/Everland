@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { solidBoxOf } from './solidBox';
 import { W, H, cell, level, idx, inside, toWorld, toCell, heightAt, isWater, waterAt, coastAt, freshAt, SEA_Y, SPOTS, CX, CY, def, getRamps, rivers, GEN, worldToUV } from './map';
 import * as P from './props';
 import * as D from './deco';
@@ -1331,6 +1332,8 @@ export class Island {
     return new THREE.Vector3(x, heightAt(x, z), z);
   }
   // ---------- déplacements ----------
+  /** y a-t-il un chemin posé à cet endroit ? */
+  pathAt(x: number, z: number) { const { i, j } = toCell(x, z); return this.things.has(this.key('path', i, j)); }
   /** le joueur peut-il se tenir en (x,z) ? (rivières interdites, mer seulement avec combinaison, falaises bloquées) */
   cellAt(x: number, z: number) { const { i, j } = toCell(x, z); return inside(i, j) ? cell[idx(i, j)] : null; }
   /** rectangle réellement occupé par les murs d'un bâtiment (tout ce qui dépasse 30 cm du sol), un peu élargi ; gardé en cache */
@@ -1384,7 +1387,9 @@ export class Island {
         const bd = this.buildings.find((t) => i >= t.i && i < t.i + t.w && j >= t.j && j < t.j + t.h),
           r = bd && this.wallRect(bd);
         if (!r || (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1)) return { ok: false, swim: false, y: 0 };
-      } else if ((this.edits['camping:lvl'] ?? 0) >= 2 || (Math.abs(camp.group.position.x - x) < 1.63 && Math.abs(camp.group.position.z - z) < 1.59))
+      } else if ((this.edits['camping:lvl'] ?? 0) >= 2) {
+        const r = this.wallRect(camp); if (!r || (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1)) return { ok: false, swim: false, y: 0 };
+      } else if ((Math.abs(camp.group.position.x - x) < 1.63 && Math.abs(camp.group.position.z - z) < 1.59))
         return { ok: false, swim: false, y: 0 };
     }
     if (this.occ[k] === 1) return { ok: false, swim: false, y: 0 };
@@ -1705,8 +1710,11 @@ blocked22(x, z) {
         (ob as any).pose25 = key;
         ob.mesh.updateWorldMatrix(true, true);
         (ob as any).box22 = new THREE.Box3().setFromObject(ob.mesh);
+        // collision : seulement ce qui dépasse entre les chevilles et la tête (un parasol ne bloque que par son pied)
+        (ob as any).box23 = solidBoxOf(ob.k, ob.mesh)?.clone().translate(p) ?? null;
       }
-      let b = (ob as any).box22;
+      let b = (ob as any).box23;
+      if (!b) continue;
       if (ob.k === 'o_statue_cerf') {
         if (Math.hypot(x - p.x, z - p.z) < 1.94) return true;
         continue;
