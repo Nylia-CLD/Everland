@@ -15,6 +15,12 @@ import { gameTime, fmtHour, PHASE_LABEL } from '../core/clock';
 import { thumb, fillThumbs } from './thumbs';
 import { RECIPES } from '../world/craft';
 import './style.css';
+import './theme-ile.css';
+import { ileIcon } from './iconsIle';
+// AUCUN emoji dans l'interface (demande de la créatrice, 21/12) : on les retire de tout texte affiché
+// (alertes, indices, dialogues, choix), où qu'ils soient dans la phrase.
+const noEmoji = (t: string) => t.replace(/[\u2600-\u26FF\u2700-\u27BF\u2B50\u2B06\u2934\u2935\u{1F000}-\u{1FAFF}\uFE0F\u200D]/gu, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([!?.,:;)»])/g, (m, c) => (c === '!' || c === '?' || c === ':' || c === ';' || c === '»' ? ' ' + c : c)).trim();
+import { MiniMap } from './minimap';
 
 const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const h = (tag: string, cls = '', html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -27,6 +33,7 @@ const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
 export interface Card { html: string; on?: () => void; cls?: string }
 
 export class UI {
+  minimap = new MiniMap();
   root = h('div', 'ui'); hud = h('div', 'hud'); clock = h('div', 'clock'); hintEl = h('div', 'hint hidden'); toasts = h('div', 'toasts');
   dock = h('div', 'dock'); panel = h('div', 'win hidden'); veil = h('div', 'veil hidden'); dialog = h('div', 'dialog hidden'); labels = h('div', 'labels');
   wheel = h('div', 'wheel hidden');
@@ -37,7 +44,7 @@ export class UI {
 
   constructor(public g: Game) {
     document.getElementById('app')!.append(this.root);
-    this.root.append(this.labels, this.hud, this.clock, this.toasts, this.hintEl, this.dock, this.veil, this.panel, this.dialog, this.wheel);
+    this.root.append(this.labels, this.hud, this.minimap.el, this.clock, this.toasts, this.hintEl, this.dock, this.veil, this.panel, this.dialog, this.wheel);
     this.dialog.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button')) this.advance(); });
     this.veil.onclick = () => this.closeAll();
     setInterval(() => this.updateClock(), 2000); this.updateClock();
@@ -64,9 +71,14 @@ export class UI {
   rotBtn!: HTMLElement;   // lot 35 : tourner la rampe / le pont (téléphone, sans touche R)
   setTopView(on: boolean) { this.topBtn.classList.toggle('on', on); this.topBtn.querySelector('span')!.textContent = on ? 'Vue normale' : 'Vue de dessus'; }
   tickHud(dt: number, moving: boolean) {
-    { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.rotBtn.classList.toggle('hidden', !(g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior && !this.blocking())); }
+    { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.rotBtn.classList.toggle('hidden', !(((g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior) || (g.carry && g.carry.type !== 'bld')) && !this.blocking())); }
     this.idleT = moving || this.blocking() ? 0 : this.idleT + dt;
-    this.clock.classList.toggle('show', this.idleT > 1.4 || (!!(this.g.settings as any).clockAlways && !this.blocking()));
+    const showClock = this.idleT > 1.4 || (!!(this.g.settings as any).clockAlways && !this.blocking());
+    this.clock.classList.toggle('show', showClock);
+    // petite carte : même règle que l'heure (seulement dehors, sur l'île)
+    this.minimap.el.classList.toggle('show', showClock);
+    if (showClock) this.minimap.draw(this.g, performance.now());
+    this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off'));
     const s = this.g.save; if (!s) return;
     if (this.lastMoney >= 0 && s.money !== this.lastMoney) { this.moneyT = 3.2; const b = this.hud.querySelector('.moneybadge'); b?.classList.remove('bump'); void (b as HTMLElement)?.offsetWidth; b?.classList.add('bump'); }
     this.lastMoney = s.money; this.moneyT = Math.max(0, this.moneyT - dt);
@@ -107,8 +119,8 @@ export class UI {
     const tip = h('button', 'menutip', `<kbd>F</kbd> menu`); tip.onclick = () => this.toggleMenu(); this.root.append(tip);
     this.topBtn = h('button', 'topbtn hidden', `${icon('map', 30)}<span>Vue de dessus</span><kbd>G</kbd>`); this.topBtn.onclick = () => (this.g as any).toggleTopView(); this.root.append(this.topBtn);
     this.rotBtn = h('button', 'topbtn rotbtn hidden', `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>Tourner</span><kbd>R</kbd>`);
-    this.rotBtn.onclick = (e) => { e.stopPropagation(); (this.g as any).rotPlan35?.(); };
-    this.rotBtn.oncontextmenu = (e) => { e.preventDefault(); (this.g as any).rotPlan35?.(true); };
+    this.rotBtn.onclick = (e) => { e.stopPropagation(); const g: any = this.g; g.carry ? g.rotCarry36?.() : g.rotPlan35?.(); };
+    this.rotBtn.oncontextmenu = (e) => { e.preventDefault(); const g: any = this.g; g.carry ? g.rotCarry36?.(true) : g.rotPlan35?.(true); };
     this.root.append(this.rotBtn);
   }
   curBtn: HTMLElement | null = null;
@@ -123,12 +135,12 @@ export class UI {
   }
   setHint(t: string) {
     if (this.g.settings && !this.g.settings.hints && !t.startsWith('✋') && !t.startsWith('✅')) t = '';   // par défaut : aucune bulle « Espace : … » à l'approche des objets
-    const m = t.match(/^Espace\s*:?\s*(.*)$/i);
+    t = noEmoji(t); const m = t.match(/^Espace\s*:?\s*(.*)$/i);
     this.hintEl.innerHTML = m ? `<kbd>Espace</kbd>${esc(m[1])}` : esc(t); this.hintEl.classList.toggle('hidden', !t);
   }
   toast(t: string, big = false) {
     // alertes discrètes : sans émoji décoratif au début, jamais en « grosse » alerte (21/12)
-    t = String(t).replace(/^(?:[\u2600-\u27BF\u{1F000}-\u{1FAFF}\uFE0F\u200D]+\s*)+/u, '');
+    t = noEmoji(String(t));
     const e = h('div', 'toast'); e.textContent = t; this.toasts.append(e);
     setTimeout(() => e.classList.add('out'), big ? 2800 : 2100); setTimeout(() => e.remove(), big ? 3200 : 2500);
     while (this.toasts.children.length > 3) this.toasts.firstChild!.remove();
@@ -152,7 +164,7 @@ export class UI {
   }
 
   // ---------- dialogues ----------
-  say(name: string, text: string, toy: Toy | null, mood: Mood = 'smile', choices?: [string, () => void][]) { this.queue.push({ name, text, toy, mood, choices }); if (!this.dialogOpen) this.next(); }
+  say(name: string, text: string, toy: Toy | null, mood: Mood = 'smile', choices?: [string, () => void][]) { text = noEmoji(text); choices = choices?.map(([l, f]) => [noEmoji(l), f]); this.queue.push({ name, text, toy, mood, choices }); if (!this.dialogOpen) this.next(); }
   private next() {
     const q = this.queue.shift();
     if (!q) { this.dialog.classList.add('hidden'); this.dialogOpen = false; this.root.classList.remove('talking'); if (this.talkingTo) this.talkingTo.setMood('smile'); this.talkingTo = null; return; }
@@ -213,8 +225,8 @@ export class UI {
     if (!this.wheel.classList.contains('hidden')) { this.wheel.classList.add('hidden'); return; }
     this.closeAll(); const tools = TOOLS.filter((t) => t.id !== 'none'); const R0 = Math.min(170, innerWidth * 0.3, innerHeight * 0.32);
     const cur = this.g.save.tool;
-    this.wheel.innerHTML = `<div class="ring" style="width:${R0 * 2 + 110}px;height:${R0 * 2 + 110}px"></div><div class="wcenter">${icon(TOOL_ICON[cur] ?? 'hand', 46)}<b>${esc(TOOLS.find((t) => t.id === cur)?.name ?? 'Mains')}</b><small>Reclique pour ranger</small></div>` + tools.map((t, n) => { const a = (n / tools.length) * Math.PI * 2 - Math.PI / 2; return `<button class="wt ${cur === t.id ? 'on' : ''}" data-t="${t.id}" style="left:calc(50% + ${Math.cos(a) * R0}px);top:calc(50% + ${Math.sin(a) * R0}px)">${icon(TOOL_ICON[t.id], 40)}<small>${esc(t.name)}</small><kbd>${TOOLS.indexOf(t) + 1}</kbd></button>`; }).join('');
-    if (this.g.has('combi')) { const on = !!(this.g.save as any).suitOn; this.wheel.insertAdjacentHTML('beforeend', `<button class="wt ${on ? 'on' : ''}" data-suit="1" style="left:50%;top:calc(50% + ${R0 + 78}px)"><span style="font-size:30px">🤿</span><small>${on ? 'Retirer la combinaison' : 'Mettre la combinaison'}</small></button>`); }
+    this.wheel.innerHTML = `<div class="ring" style="width:${R0 * 2 + 110}px;height:${R0 * 2 + 110}px"></div><div class="wcenter">${icon(TOOL_ICON[cur] ?? 'hand', 46)}<b>${esc(TOOLS.find((t) => t.id === cur)?.name ?? 'Mains')}</b><small>Reclique pour ranger</small></div>` + tools.map((t, n) => { const a = (n / tools.length) * Math.PI * 2 - Math.PI / 2; return `<button class="wt ${cur === t.id ? 'on' : ''}" data-t="${t.id}" style="left:calc(50% + ${Math.cos(a) * R0}px);top:calc(50% + ${Math.sin(a) * R0}px)">${icon(TOOL_ICON[t.id], 40)}<small>${esc(t.name.replace(/ \(.*\)/, ''))}</small><kbd>${TOOLS.indexOf(t) + 1}</kbd></button>`; }).join('');
+    if (this.g.has('combi')) { const on = !!(this.g.save as any).suitOn; this.wheel.insertAdjacentHTML('beforeend', `<button class="wt ${on ? 'on' : ''}" data-suit="1" style="left:50%;top:calc(50% + ${R0 + 78}px)"><svg class="ico" viewBox="0 0 48 48" width="34" height="34"><rect x="6" y="14" width="36" height="20" rx="10" fill="#6fb9cc" stroke="#2f6e80" stroke-width="3"/><rect x="11" y="18" width="11" height="12" rx="5" fill="#dff3f8"/><rect x="26" y="18" width="11" height="12" rx="5" fill="#dff3f8"/><path d="M40 20c6 0 6 10 0 14v8" fill="none" stroke="#ef8a6b" stroke-width="4" stroke-linecap="round"/></svg><small>${on ? 'Retirer la combinaison' : 'Mettre la combinaison'}</small></button>`); }
     this.wheel.querySelector<HTMLElement>('[data-suit]')?.addEventListener('click', () => { (this.g as any).toggleSuit(); this.wheel.classList.add('hidden'); });
     this.wheel.querySelectorAll<HTMLElement>('[data-t]').forEach((b) => (b.onclick = () => { this.g.setTool(b.dataset.t!); this.wheel.classList.add('hidden'); }));
     this.wheel.onclick = (e) => { if (e.target === this.wheel) this.wheel.classList.add('hidden'); };
@@ -280,8 +292,8 @@ export class UI {
   // ---------- gestes ----------
   toggleEmotes() {
     if (this.panelKind === 'emotes') return this.closeAll();
-    const E = [['coucou', '👋', 'Coucou'], ['joie', '😄', 'Joie'], ['rire', '😂', 'Rire'], ['amour', '💕', 'Amour'], ['surprise', '😮', 'Surprise'], ['triste', '😢', 'Triste'], ['colere', '😠', 'Fâché'], ['dodo', '😴', 'Dodo']];
-    this.open('emotes', 'Gestes et discussion', 'smile', `<div class="emo">${E.map(([k, i, l]) => `<button data-e="${k}"><i>${i}</i>${l}</button>`).join('')}</div><form class="chatf"><input maxlength="80" placeholder="Écris un message à ton ami·e…"><button class="btn">Envoyer</button></form>`);
+    const E = [['coucou', 'coucou', 'Coucou'], ['joie', 'joie', 'Joie'], ['rire', 'rire', 'Rire'], ['amour', 'amour', 'Amour'], ['surprise', 'surprise', 'Surprise'], ['triste', 'triste', 'Triste'], ['colere', 'colere', 'Fâché'], ['dodo', 'dodo', 'Dodo']];
+    this.open('emotes', 'Gestes et discussion', 'smile', `<div class="emo">${E.map(([k, i, l]) => `<button data-e="${k}"><i>${ileIcon(i, 48)}</i>${l}</button>`).join('')}</div><form class="chatf"><input maxlength="80" placeholder="Écris un message à ton ami·e…"><button class="btn">Envoyer</button></form>`);
     this.panel.querySelectorAll<HTMLElement>('[data-e]').forEach((b) => (b.onclick = () => { this.g.emote(b.dataset.e!); this.closeAll(); }));
     const f = this.panel.querySelector('form')!; f.onsubmit = (e) => { e.preventDefault(); const i = f.querySelector('input')!; this.g.chat(i.value); i.value = ''; this.closeAll(); };
   }
@@ -374,8 +386,8 @@ export class UI {
     if (!sub) this.page = 0;
     const frame = (title: string, body: string) => {
       this.panelKind = 'phone'; this.panel.className = 'win phone'; this.veil.classList.remove('hidden'); this.root.classList.add('modal');
-      const t = new Date();
-      this.panel.innerHTML = `<div class="ph-top"><span>${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}</span><span class="ph-title">${esc(title)}</span><span>●●●</span></div><div class="ph-body">${body}</div><div class="ph-bot">${app ? `<button class="ph-back">${icon('left', 22)} Retour</button>` : ''}<button class="ph-home" aria-label="Fermer"></button></div>`;
+      // même heure que l'horloge du jeu (avant : l'heure du PC, différente)
+      this.panel.innerHTML = `<div class="ph-top"><span>${fmtHour(gameTime().h)}</span><span class="ph-title">${esc(title)}</span><span>●●●</span></div><div class="ph-body">${body}</div><div class="ph-bot">${app ? `<button class="ph-back">${icon('left', 22)} Retour</button>` : ''}<button class="ph-home" aria-label="Fermer"></button></div>`;
       this.panel.querySelector<HTMLElement>('.ph-back')?.addEventListener('click', () => this.openPhoneApp(''));
       this.panel.querySelector<HTMLElement>('.ph-home')!.onclick = () => this.closeAll();
       fillThumbs(this.panel);
@@ -387,7 +399,7 @@ export class UI {
       this.pageCount = 1; apps.push(['relief', 'map', 'Paysage', '#418777']);
       const sections: [string, number[]][] = [['Mon quotidien', [0, 2, 9, 1]], ['Mon île', [5, 8, 11, 6]], ['Collections et amis', [3, 4, 7, 10]]];
       if (g.interiorBld?.kind === 'house' && !g.interiorBld.villager && g.has('pieces20')) { apps.push(['pieces20', 'house', 'Pièces', '#97633e']); sections.unshift(['Ma maison', [12]]); }
-      frame('Mon téléphone', `<button class="btn" data-app="catalogue22">Catalogue · ${ITEMS.length} objets</button> <button class="btn" data-app="keys22">Touches</button>` + sections.map(([title, ids]) => `<h4 style="margin:8px 0 5px;text-align:left">${title}</h4><div class="apps" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:5px">${ids.map((k) => { const [key, ic, label, bg] = apps[k]; return `<button data-app="${key}" style="font-size:12px"><i style="width:48px;height:48px;font-size:26px;background:${bg}">${key === 'relief' ? '⛰️' : key === 'amenager' ? '🪑' : icon(ic as any, 26)}</i><span>${label}</span></button>`; }).join('')}</div>`).join(''));
+      frame('Mon téléphone', `<div class="ph-quick"><button class="btn" data-app="catalogue22">Catalogue · ${ITEMS.length} objets</button><button class="btn" data-app="keys22">Touches</button></div>` + sections.map(([title, ids]) => `<h4 style="margin:8px 0 5px;text-align:left">${title}</h4><div class="apps" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:5px">${ids.map((k) => { const [key, ic, label, bg] = apps[k]; return `<button data-app="${key}" style="font-size:12px"><i style="width:48px;height:48px;font-size:26px;background:${bg}">${key === 'relief' ? ileIcon('relief', 34) : key === 'amenager' ? ileIcon('chaise', 34) : icon(ic as any, 26)}</i><span>${label}</span></button>`; }).join('')}</div>`).join(''));
       this.panel.querySelectorAll<HTMLElement>('[data-app]').forEach((b) => (b.onclick = () => this.openPhoneApp(b.dataset.app!))); return;
     }
     if (app === 'keys22') { frame('Commandes', '<p><b>I</b> Sac · <b>Tab</b> Outils · <b>T</b> Téléphone</p><p><b>Espace</b> Interagir, acheter ou s’asseoir</p><p><b>X</b> Ranger le meuble devant soi</p><p><b>M</b> Aménager · <b>Espace</b> Prendre ou poser · <b>R</b> Tourner · <b>Échap</b> Annuler</p><p>En boutique, vise un objet central et appuie sur Espace. Bastien rachète les objets et vend des plans. Lison vend les graines.</p>'); return; }
@@ -431,7 +443,7 @@ export class UI {
     }
     if (app === 'relief') {
       this.pageCount = 1;
-      frame('Paysage', `<p>Vise une case libre devant toi. Espace modifie la case, Échap quitte le mode.</p><div class="apps">${[['eau', 'Creuser une rivière', '🐟'], ['terre', 'Combler l’eau', '🪨'], ['haut', 'Monter le sol', '⛰️'], ['bas', 'Abaisser le sol', '🌱'], ['rampe', 'Retirer une rampe', '🪜'], ['annuler', 'Sol d’origine', '↶']].map(([id, label, ic]) => `<button data-sol="${id}"><i style="background:#d6e8d2;font-size:28px">${ic}</i><span>${label}</span></button>`).join('')}</div>`);
+      frame('Paysage', `<p>Vise une case libre devant toi. Espace modifie la case, Échap quitte le mode.</p><div class="apps">${[['eau', 'Creuser une rivière'], ['terre', 'Combler l’eau'], ['haut', 'Monter le sol'], ['bas', 'Abaisser le sol'], ['rampe', 'Retirer une rampe'], ['annuler', 'Sol d’origine']].map(([id, label]) => `<button data-sol="${id}"><i style="background:#e4f1dc">${ileIcon(id, 40)}</i><span>${label}</span></button>`).join('')}</div>`);
       this.panel.querySelectorAll<HTMLElement>('[data-sol]').forEach((b) => (b.onclick = () => { if (g.interior || g.where !== 'home') return this.toast('Retourne dehors sur ton île.'); (g as any).startPlacing('relief', b.dataset.sol); }));
       return;
     }
@@ -453,14 +465,14 @@ export class UI {
       const nav = `<nav class="tabs small"><button data-ct="in" class="${tab === 'in' ? 'on' : ''}">Intérieur</button><button data-ct="out" class="${tab === 'out' ? 'on' : ''}">Extérieur</button><button data-ct="murs" class="${tab === 'murs' ? 'on' : ''}">Murs et sols</button><button data-ct="all" class="${tab === 'all' ? 'on' : ''}">Tout</button></nav>`;
       if (tab === 'murs') {
         const hb = g.island?.buildings.find((b: any) => b.kind === 'house' && b.owner === g.net.me); const st = hb ? (g.edits['style:' + hb.id] ?? {}) : {};
-        const pick = (patch: any, price: number, nm: string) => { if (!hb) return this.toast('Il te faut d\'abord ta maison !'); if (g.save.money < price) return this.toast('Pas assez de Poufs.'); g.save.money -= price; g.net.edit('style:' + hb.id, { ...(g.edits['style:' + hb.id] ?? {}), ...patch }); this.refresh(); g.persist(); this.toast(`🏠 ${nm} posé chez toi !`); this.openPhoneApp('catalogue', 'x'); };
+        const pick = (patch: any, price: number, nm: string) => { if (!hb) return this.toast('Il te faut d\'abord ta maison !'); if (g.save.money < price) return this.toast('Pas assez de Poufs.'); g.save.money -= price; g.net.edit('style:' + hb.id, { ...(g.edits['style:' + hb.id] ?? {}), ...patch }); this.refresh(); g.persist(); this.toast(`${nm} posé chez toi !`); this.openPhoneApp('catalogue', 'x'); };
         const cards = [...WALLPAPERS.map((w, k) => ({ cls: st.wall === k || (st.wall == null && k === 0) ? 'own' : '', html: `<div class="wallprev" style="background:${w[3] === 'stripes' ? `repeating-linear-gradient(90deg,${hx((w[1] as any))} 0 10px,${hx((w[2] as any))} 10px 16px)` : w[3] === 'dots' ? `radial-gradient(${hx((w[2] as any))} 3px, transparent 4px) 0 0/14px 14px, ${hx((w[1] as any))}` : hx((w[1] as any))}"></div><div class="ctitle">Mur · ${esc((w[0] as any))}</div><small>${w[4] ? money((w[4] as any)) + ' Poufs' : 'gratuit'}</small>`, on: () => pick({ wall: k }, (w[4] as any), 'Papier peint ' + w[0]) })),
           ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', html: `<div class="wallprev" style="background:${f[4] === 'tresse' ? `url(${(floorTex((f[1] as any), (f[2] as any), f[4] as any).image as HTMLCanvasElement).toDataURL()}) 0 0/36px 36px` : f[4] === 'damier' ? `conic-gradient(${hx((f[2] as any))} 25%, ${hx((f[1] as any))} 0 50%, ${hx((f[2] as any))} 0 75%, ${hx((f[1] as any))} 0) 0 0/20px 20px` : f[4] === 'carreaux' ? `linear-gradient(#e8e4dc 1px, transparent 1px) 0 0/12px 12px, linear-gradient(90deg,#e8e4dc 1px, transparent 1px) 0 0/12px 12px, ${hx((f[1] as any))}` : f[4] === 'tomettes' ? `radial-gradient(circle, ${hx((f[1] as any))} 55%, #7a4a34 58%) 0 0/12px 11px` : f[4] === 'moquette' ? hx((f[1] as any)) : `repeating-linear-gradient(0deg,${hx((f[1] as any))} 0 9px,${hx((f[2] as any))} 9px 11px)`}"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) }))];
         const p = paged(cards as any, 3, 3); frame('Catalogue · murs et sols', nav + '<p class="small">Touche pour l\'appliquer chez toi.</p>' + p.html); p.bind();
         this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); return;
       }
       const list = OBJECTS.filter((o) => tab === 'in' ? /^f_/.test(o.id) || !o.outdoor : tab === 'out' ? o.outdoor && !/^f_/.test(o.id) : true).filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i);
-      const p = paged(list.map((o) => ({ html: `${thumb(o.id)}<div class="ctitle">${esc(o.name)}</div><small>${icon('coin', 14)} ${money(o.price)}</small>`, on: () => { if (g.save.money < o.price) return this.toast('Pas assez de Poufs pour commander.'); if (!g.give(o.id)) return this.toast('Ton sac est plein !'); g.save.money -= o.price; this.refresh(); g.persist(); this.toast(`📦 ${o.name} commandé : livré dans ton sac !`); } }) as any), 3, 3);
+      const p = paged(list.map((o) => ({ html: `${thumb(o.id)}<div class="ctitle">${esc(o.name)}</div><small>${icon('coin', 14)} ${money(o.price)}</small>`, on: () => { if (g.save.money < o.price) return this.toast('Pas assez de Poufs pour commander.'); if (!g.give(o.id)) return this.toast('Ton sac est plein !'); g.save.money -= o.price; this.refresh(); g.persist(); this.toast(`${o.name} commandé : livré dans ton sac !`); } }) as any), 3, 3);
       frame(`Catalogue · ${list.length} objets`, nav + `<p class="small">Touche un objet pour le commander.</p>` + p.html); p.bind();
       this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); fillThumbs(this.panel); return;
     }
@@ -510,7 +522,7 @@ export function islandPicker(onDone: (cfg: { seed: number; name: string }) => vo
   while (seeds.length < 6) seeds.push(1 + Math.floor(Math.random() * 99999));
   wrap.innerHTML = `<div class="pk-panel"><div class="pk-bar"><span class="pk-logo">${icon('leaf', 26)}</span>Agence Brindille</div><h1 class="pk-title">Choisis ton île !</h1>
   <div class="isles">${seeds.map((_, n) => `<button class="isle" data-n="${n}"><div class="isle-map"><canvas width="460" height="410"></canvas><i class="pin">${icon('check', 22)}</i></div><span class="isle-lbl">Île ${['du Matin', 'des Galets', 'aux Lucioles', 'du Vent', 'des Coquillages', 'aux Mûres'][n]}</span></button>`).join('')}</div><div class="pk-bar low"></div></div>
-  <div class="sc-foot"><label class="field">${icon('map', 24)}<input id="inm" maxlength="24" placeholder="Nom de ton île" value="Petite Île à Deux"></label><select class="btn" aria-label="Drapeau" id="flag22"><option value="0">🌊 Vague turquoise</option><option value="1">☀️ Soleil corail</option><option value="2">🌲 Sapin émeraude</option><option value="3">🌙 Lune indigo</option></select><button class="btn more">${icon('leaf', 20)} D'autres îles</button><button class="btn big go" disabled>Choisir cette île ${icon('right', 22)}</button></div>`;
+  <div class="sc-foot"><label class="field">${icon('map', 24)}<input id="inm" maxlength="24" placeholder="Nom de ton île" value="Petite Île à Deux"></label><select class="btn" aria-label="Drapeau" id="flag22"><option value="0">Vague turquoise</option><option value="1">Soleil corail</option><option value="2">Sapin émeraude</option><option value="3">Lune indigo</option></select><button class="btn more">${icon('leaf', 20)} D'autres îles</button><button class="btn big go" disabled>Choisir cette île ${icon('right', 22)}</button></div>`;
   document.body.append(wrap); backdrop(wrap);
   wrap.querySelectorAll<HTMLCanvasElement>('.isle canvas').forEach((c, n) => setTimeout(() => { paintIsland(c, seeds[n]); c.parentElement!.classList.add('ready'); }, 60 + n * 30));
   let pick = -1; const go = wrap.querySelector<HTMLButtonElement>('.go')!;
