@@ -11,6 +11,21 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
  *  là où ACES grisait le ciel et noircissait les toits et les feuillages. */
 const NEUTRAL = `vec3 neutralTM(vec3 c){float x=min(c.r,min(c.g,c.b));float o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));
   const float s=.76;if(p<s)return c;float d=1.-s;float n=1.-d*d/(p+d-s);c*=n/p;float g=1.-1./(.15*(p-n)+1.);return mix(c,vec3(n),g);}`;
+// ombres portées : 16 lectures voisines pondérées selon la position exacte dans la case de la carte d'ombre. Les 17 lectures d'origine étaient
+// comparées sans adoucir entre deux cases, ce qui dessinait des marches et des hachures sur les murs clairs.
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(/#if defined\( SHADOWMAP_TYPE_PCF \)[\s\S]*?#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \)/, `#if defined( SHADOWMAP_TYPE_PCF )
+			vec2 shP = shadowCoord.xy * shadowMapSize - 0.5, shF = fract( shP ), shB = ( floor( shP ) + 0.5 ) / shadowMapSize, shT = 1.0 / shadowMapSize;
+			vec4 shX = vec4( 1.0 - shF.x, 1.0, 1.0, shF.x ), shY = vec4( 1.0 - shF.y, 1.0, 1.0, shF.y ); shadow = 0.0;
+			for ( int j = 0; j < 4; j ++ ) {
+				float shR = float( j ) - 1.0;
+				shadow += shY[ j ] * dot( shX, vec4(
+					texture2DCompare( shadowMap, shB + shT * vec2( -1.0, shR ), shadowCoord.z ), texture2DCompare( shadowMap, shB + shT * vec2( 0.0, shR ), shadowCoord.z ),
+					texture2DCompare( shadowMap, shB + shT * vec2( 1.0, shR ), shadowCoord.z ), texture2DCompare( shadowMap, shB + shT * vec2( 2.0, shR ), shadowCoord.z ) ) );
+			}
+			shadow /= 9.0;
+		#elif defined( SHADOWMAP_TYPE_PCF_SOFT )`);
+// lumière rasante : une paroi presque parallèle au soleil passe en douceur à l'ombre (sinon l'ombre portée y dessine des hachures)
+THREE.ShaderChunk.lights_physical_pars_fragment = THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\n\tvec3 irradiance', 'float dotNL = dot( geometryNormal, directLight.direction ); dotNL = saturate( dotNL ) * smoothstep( 0.04, 0.24, dotNL );\n\n\tvec3 irradiance');
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', NEUTRAL + ' vec3 CustomToneMapping( vec3 color ) { return neutralTM( color * toneMappingExposure ); }');
 export const TONE = THREE.CustomToneMapping;
 

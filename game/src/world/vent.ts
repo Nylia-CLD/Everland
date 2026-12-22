@@ -5,6 +5,10 @@ import * as THREE from 'three';
 /** horloge du vent (secondes) et force de la brise (1 = normale) */
 export const WIND = { t: { value: 0 }, force: { value: 1 } };
 
+/** force de la brise à l'instant, 0 à 1, près du joueur (lue par le son : window.__vent) */
+export const ICI = { x: 0, z: 0 };
+export const brise = (t: number) => Math.max(0, Math.min(1, WIND.force.value * (0.55 + 0.45 * Math.sin(ICI.x * 0.22 + ICI.z * 0.13 - t * 1.1) * Math.sin(ICI.z * 0.09 - t * 0.37)) * 0.8));
+
 const PARS = '\nattribute float wh; uniform float windT; uniform float windF;';
 const MOVE = `
   vec4 windP = modelMatrix * vec4(transformed, 1.0);

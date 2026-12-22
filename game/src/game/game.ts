@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
+import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
@@ -3332,6 +3333,7 @@ export class Game {
       this.safe('anim', () => {
         if (!this.interior) {
           this.water?.animate(this.t);
+          (ICI.x = this.pos.x), (ICI.z = this.pos.z);
           this.island.animate(this.t);
         }
         if (this.where === 'home' && this.fc % 120 === 0 && !this.interior && !this.ui.blocking()) {

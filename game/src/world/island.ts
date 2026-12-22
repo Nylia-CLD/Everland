@@ -4,7 +4,7 @@ import * as P from './props';
 import * as D from './deco';
 import { wallMat } from './house2';
 import { WATER_GLSL, snowRoof } from './terrain';
-import { WIND, windy } from './vent';
+import { WIND, brise, windy } from './vent';
 import * as N from './nature';
 import { ROCHE, souche3d } from './roches3d';
 import { blenderModel, flowerClump, natureRock, pebbles } from './nature';
@@ -254,7 +254,7 @@ export class Island {
     if (kind === 'mairie') ((g = townHall2()), (name = 'Mairie'), this.flags.push(g.getObjectByName('flag')));
     else if (kind === 'tente') ((g = mayorTent3()), (name = 'Mairie (tente provisoire)'), this.flags.push(g.getObjectByName('flag')));
     else if (kind === 'boutique') ((g = shopFront()), (name = 'Boutique'));
-    else if (kind === 'musee') ((g = museumBuilding()), g.scale.setScalar(0.75), (name = 'Musée'));
+    else if (kind === 'musee') ((g = D.museeFacade(museumBuilding())), g.scale.setScalar(0.75), (name = 'Musée'));
     else if (kind === 'camping' && (this.edits['camping:lvl'] ?? 0) >= 2) ((g = campReception()), (name = 'Camping – Réception'));
     else if (kind === 'camping') {
       ((g = tent(this.season === 'hiver' ? 5933792 : 15769680, this.edits['camping:lvl'] ?? 0)), (name = 'Camping'));
@@ -1604,7 +1604,7 @@ export class Island {
   }
   foam: THREE.Object3D[] = [];
   animate(t) {
-    WIND.t.value = t;   // le balancement des arbres se fait maintenant dans le shader (vent.ts)
+    WIND.t.value = t; (window as any).__vent = brise(t);   // le balancement des arbres se fait maintenant dans le shader (vent.ts)
     for (let a of this.things.values())
       if (a.type === 'tree' && Math.abs(a.mesh.rotation.z) < 0.03) {
         if (a.front29 === undefined) a.front29 = a.mesh.getObjectByName('fruits') || null;

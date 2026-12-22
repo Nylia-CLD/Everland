@@ -465,3 +465,12 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Rochers (game/src/world/roches3d.ts, nouveau) : 4 blocs gris à grands pans adoucis, arêtes usées claires, version blonde sur la plage, neige sur le dessus en hiver (`ROCHE.neige`). natureRock garde son nom ; 285 Ko de points écrits à la main retirés du code.
 - Souches : racines, écorce, cernes ; bouleau à écorce blanche.
 - Contrôles : tsc, build, captures été, automne et hiver, aucune erreur JS. Non testé : terrassement (rivière creusée par la joueuse) avec les nouvelles berges, fluidité sur une vraie carte graphique.
+
+## 22/12 — décor de l'île, 4e livraison : place, bâtiments vus de tous les côtés, ombres (fil « Embellir le décor de l'île »)
+- Place : squelette de mégacéros refait os par os (game/src/world/cerf3d.ts, nouveau) : vertèbres, côtes, omoplates, bassin, crâne, bois palmés avec andouillers. deerStatue (skeleton.ts) garde son nom ; le squelette du musée n'est pas touché.
+- Musée (`museeFacade`, deco.ts) : portes vitrées à la place du rectangle noir, tapis d'une seule pièce qui descend les marches, pilastres et fenêtres sur les côtés et à l'arrière, toit du porche raccordé au grand toit. Extérieur conservé pour le reste.
+- Arrière des maisons, de la mairie et de la boutique : `flancs()` accepte `dos` (colombages, fenêtres à volets, bûches, tonneau). Les pans de bois des côtés de la mairie et de la boutique étaient noyés dans le mur : ressortis. Aéroport : fenêtres et lattes sur les 3 côtés nus.
+- Ponton de l'aéroport : traits blancs retirés (c'étaient des pointillés de guidage).
+- Ombres (post.ts) : les 17 lectures de la carte d'ombre n'étaient pas adoucies entre deux cases → marches et hachures sur les murs clairs. Remplacées par 16 lectures pondérées, et lumière rasante adoucie.
+- `window.__vent` (0 à 1) : force de la brise près du joueur, pour le son.
+- Contrôles : tsc, build, captures été et hiver, jour et nuit, aucune erreur JS. Non testé : maisons agrandies (niveaux 1 et 2) vues de dos, fluidité sur une vraie carte graphique.

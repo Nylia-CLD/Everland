@@ -288,9 +288,12 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] Buissons
 - [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
 - [x] (à valider) Rochers et souches
-- [ ] Bâtiments un par un : mairie, boutique, musée, maisons (3 niveaux), aéroport, camping
+- [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
+- [ ] Camping : façade et clôture
+- [ ] Pluie, neige qui tombe, arc-en-ciel
 - [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
-- [ ] Squelette de cerf de la place : très grand, bois cassés visuellement, à refaire
+- [x] (à valider) Squelette de cerf de la place refait
+- [x] Traits blancs sur le ponton de l'aéroport (trouvés par les bots) : retirés
 ## Message du 22/12 (1 h) — caméra
 - [x] « La caméra est mal gérée, elle bloque mes mouvements de caméra à cause des nombreux obstacles. » (22/12 : les arbres ne déplacent plus la caméra ; dès qu'elle tourne ou zoome, l'aide s'efface et ne revient que 2,5 s après ; aide plus douce et limitée ; caméra V : se rapproche seulement devant un mur de bâtiment, sans changer d'angle ni passer au-dessus de la tête. À juger en jouant)
 - [x] « Dans la boutique (et sûrement tous les bâtiments), quand je monte en haut de l'écran, les modèles 3D en bas de l'écran disparaissent petit à petit et sont coupés. » (22/12 : la caméra coupait tout ce qui était à plus de 2,55 m devant le personnage, pour cacher les murs. Maintenant rien n'est coupé, seuls les murs du côté de la caméra sont cachés. Vérifié en captures : boutique, aéroport, mairie, camping, maison ; le musée a sa propre caméra et n'était pas touché)
