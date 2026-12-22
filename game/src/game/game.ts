@@ -3815,6 +3815,20 @@ export class Game {
             e = Math.hypot(ex, ez);
           (e > 1 && ((o.position.x = u.cx + (ex / e) * u.rx), (o.position.z = u.cz + (ez / e) * u.rz), (u.tx = 0)),
             (o.rotation.z = Math.sin(this.t * (4 + u.cur * 8) + u.off * 9) * 0.06));
+          // 22/12 : les poissons d'un même bassin s'écartent au lieu de se traverser (rayon tiré de leur boîte, voisins du même bassin)
+          if (u.rad29 === undefined) {
+            const sz = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+            u.rad29 = Math.max(0.08, Math.min(0.9, Math.max(sz.x, sz.z) * 0.38));
+            u.mates29 = this.interior.live29.filter((v) => v !== o && v.name === 'swim2' && v.userData.cx === u.cx && v.userData.cz === u.cz);
+          }
+          for (const v of u.mates29) {
+            const dx = o.position.x - v.position.x, dy = (o.position.y - v.position.y) * 1.6, dz = o.position.z - v.position.z, d = Math.hypot(dx, dy, dz), need = u.rad29 + (v.userData.rad29 ?? u.rad29);
+            if (d < need && d > 1e-4) {
+              const k = ((need - d) / d) * Math.min(1, dt * 3);
+              o.position.x += dx * k; o.position.z += dz * k; o.position.y += (dy / 1.6) * k;
+              if (Math.sin(o.rotation.y) * -dx + Math.cos(o.rotation.y) * -dz > 0) ((u.tx = 0), (u.ty = u.y + (dy >= 0 ? 0.25 : -0.25)));   // il nage vers l'autre : nouveau but, un peu plus haut ou plus bas
+            }
+          }
           const tail = o.getObjectByName('tail');
           tail && (tail.rotation.y = (tail.userData.rest24 ??= tail.rotation.y) + Math.sin(this.t * (6 + u.cur * 14) + u.off) * 0.39);
         } else if (o.name === 'crawl') {

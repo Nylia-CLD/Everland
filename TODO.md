@@ -613,4 +613,4 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] 7.1 Boutique, vrais vêtements : les 5 mannequins à vendre et les 3 de la vitrine portaient tous la même veste recolorée. Ce sont maintenant des bustes de couturière (lin crème, pied en bois) qui portent le vrai vêtement du jeu, celui que la joueuse aura sur elle : sweat à capuche, chemise à fleurs, yukata avec obi, manteau à double boutonnage, ciré ; vitrine : robe à pois, yukata, manteau.
 
 - [x] 22/12 (coordinateur) Refaire escaliers, comptoirs et grands tapis de la mairie, du musée et de la boutique, trop simples : publics3d.ts (aussi aéroport et camping).
-- [ ] 22/12 (fil décor) Tunnel du musée : les poissons d'un même côté suivent le même parcours, le thon traverse le poisson-lune. Décaler les parcours.
+- [x] 22/12 (fil décor) Tunnel du musée : les poissons d'un même côté suivent le même parcours, le thon traverse le poisson-lune. Corrigé : un couloir par poisson dans le tunnel, et les poissons de tous les bassins s'écartent les uns des autres.

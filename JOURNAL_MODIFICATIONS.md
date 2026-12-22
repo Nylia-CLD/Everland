@@ -992,3 +992,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Escalier du musée : nez de marche arrondi, contremarches claires à panneaux, tapis à motif qui descend sur chaque contremarche, tringle de laiton à embouts à chaque marche.
 - shopdeco.ts : rug() garde son appel mais fabrique un grandTapis (losanges → persan, rayures → kilim ou chemin selon la forme) : boutique, mairie, camping. rugTex supprimé.
 - Testé (TEST, captures) : mairie, musée, boutique, aéroport, camping ; aucune erreur JS.
+## 22/12 — poissons qui se traversaient (tunnel et bassins du musée)
+- Cause : dans le tunnel, les poissons d'un même côté nageaient dans la même ellipse étroite ; dans les bassins, chaque poisson choisit des buts au hasard dans tout le bac, sans regarder les autres.
+- interior.ts tunnel20 : chaque poisson a son couloir (3 profondeurs × 4 hauteurs par côté).
+- game.ts (animation swim2) : chaque poisson connaît les autres poissons de son bassin et s'en écarte (rayon tiré de sa taille) ; s'il nageait vers l'autre, il choisit un nouveau but.
+- Mesuré sur le TEST : tunnel, 0,62 m minimum entre deux poissons ; bassins (28 poissons), plus aucun chevauchement profond pendant 15 s.

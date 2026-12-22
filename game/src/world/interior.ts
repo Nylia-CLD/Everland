@@ -2367,10 +2367,12 @@ export function tunnel20(e, c, r, stock) {
   for (let k = 0; k < stock.length; k++) {
     let fish = stock[k],
       o = fishMesh({ ...fish.look, id: fish.id }, Math.min(fish.size, 2.4)),
-      z = k % 2 ? -4 : 4;
+      j = k >> 1,
+      // 22/12 : chaque poisson a son couloir (profondeur dans le bassin × hauteur), pour que deux poissons ne se traversent plus
+      z = (k % 2 ? -1 : 1) * (3.35 + (j % 3) * 0.55);
     o.position.set(tx, 1.66, z);
     o.name = 'swim2';
-    o.userData = { cx: tx, cz: z, rx: 3.26, rz: 0.94, y: 1.55 + (k % 3) * 0.65, ph: k, sp: 0.32, off: 0 };
+    o.userData = { cx: tx, cz: z, rx: 3.26, rz: 0.2, y: 1.45 + (Math.floor(j / 3) % 4) * 0.52, ph: k, sp: 0.32, off: 0 };
     e.add(o);
     r.spots.push({ x: tx - 4 + (k % 7) * 1.25, z: Math.sign(z) * 1.2, r: 0.65, kind: 'exhibit', label: fish.name + ' · Grand large' });
   }
