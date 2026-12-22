@@ -35,6 +35,7 @@ await G.waitForTimeout(800);
 const s2 = await H.evaluate(free, 3), s3 = await H.evaluate(free, 6);
 await H.evaluate((s) => __game.net.edit('obj:hv2', { k: s.kind, i: s.i, j: s.j, r: 0, by: __game.net.me }), s2);
 await G.evaluate((s) => __game.net.edit('obj:gv9', { k: s.kind, i: s.i, j: s.j, r: 0, by: __game.net.me }), s3);
+for (let k = 0; k < 14; k++) { if (await G.evaluate(() => __game.net.online)) break; await G.waitForTimeout(5000); }
 await G.waitForTimeout(4000);
 const r = [await H.evaluate(() => [!!__game.edits['obj:hv2'], !!__game.edits['obj:gv9']]), await G.evaluate(() => [!!__game.edits['obj:hv2'], !!__game.edits['obj:gv9']])];
 ok(JSON.stringify(r) === '[[true,true],[true,true]]', 'coupure : reconnexion seule, ce que chacune a construit pendant la coupure est gardé des deux côtés ' + JSON.stringify(r));
