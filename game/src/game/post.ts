@@ -6,53 +6,69 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
+/** Rendu des couleurs « neutre » (Khronos PBR Neutral) : garde les teintes franches et lumineuses de la palette,
+ *  là où ACES grisait le ciel et noircissait les toits et les feuillages. */
+const NEUTRAL = `vec3 neutralTM(vec3 c){float x=min(c.r,min(c.g,c.b));float o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));
+  const float s=.76;if(p<s)return c;float d=1.-s;float n=1.-d*d/(p+d-s);c*=n/p;float g=1.-1./(.15*(p-n)+1.);return mix(c,vec3(n),g);}`;
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', NEUTRAL + ' vec3 CustomToneMapping( vec3 color ) { return neutralTM( color * toneMappingExposure ); }');
+export const TONE = THREE.CustomToneMapping;
+
+/** dernière passe : tons, conversion écran et étalonnage en une seule fois (une passe plein écran de moins qu'avant) */
 const Grade = {
-  uniforms: { tDiffuse: { value: null }, sat: { value: 1.14 }, warm: { value: 0.035 }, vig: { value: 0.32 }, night: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, expo: { value: 1 }, sat: { value: 1.0 }, warm: { value: 0.012 }, vig: { value: 0.16 }, night: { value: 0 } },
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform float sat,warm,vig,night;varying vec2 vUv;
-  void main(){vec4 c=texture2D(tDiffuse,vUv);float l=dot(c.rgb,vec3(.299,.587,.114));
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float sat,warm,vig,night,expo;varying vec2 vUv;
+  ${NEUTRAL.replace('neutralTM', 'gradeTM')}
+  void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb=gradeTM(max(c.rgb,0.)*expo);
+  c.rgb=mix(c.rgb*12.92,1.055*pow(max(c.rgb,1e-5),vec3(.41666))-.055,step(.0031308,c.rgb));
+  float l=dot(c.rgb,vec3(.299,.587,.114));
   c.rgb=mix(vec3(l),c.rgb,sat);c.rgb+=vec3(warm,warm*.45,-warm*.4)*(1.-l);
-  c.rgb=mix(c.rgb,smoothstep(0.,1.,c.rgb),.18);
-  c.rgb=mix(c.rgb,mix(vec3(l),c.rgb,.55)*vec3(.82,.9,1.18)+vec3(.0,.01,.035),night*.75);
-  vec2 q=vUv-.5;c.rgb*=1.-dot(q,q)*vig;gl_FragColor=c;}`,
+  c.rgb=mix(c.rgb,smoothstep(0.,1.,c.rgb),.16);
+  c.rgb=mix(c.rgb,mix(vec3(l),c.rgb,.62)*vec3(.84,.92,1.2)+vec3(.0,.012,.04),night*.75);
+  vec2 q=vUv-.5;c.rgb*=1.-dot(q,q)*vig;
+  c.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c.rgb,1.);}`,   // léger tramage : pas de bandes dans le ciel
 };
 
 export class Post {
   composer: EffectComposer; ao: GTAOPass | null = null; bloom: UnrealBloomPass;
   constructor(private r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera, ao: boolean) {
     const s = r.getSize(new THREE.Vector2());
-    const rt = new THREE.WebGLRenderTarget(s.x, s.y, { type: ao ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: ao ? 4 : 2 });   // moins coûteux hors qualité haute
+    const rt = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples: ao ? 4 : 2 });   // demi-flottant partout : les hautes lumières ne sont plus écrasées
     this.composer = new EffectComposer(r, rt);
     this.composer.addPass(new RenderPass(scene, cam));
     if (ao) { this.ao = new GTAOPass(scene, cam, s.x, s.y); this.ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1, scale: 1.1, samples: 12 }); (this.ao as any).blendIntensity = 0.8; this.composer.addPass(this.ao);
       // l'eau (transparente) ne doit pas produire d'occlusion : sinon une bande sombre apparaît le long des plages
       const ov = (this.ao as any).overrideVisibility.bind(this.ao); (this.ao as any).overrideVisibility = () => { ov(); scene.traverse((o: any) => { if (o.userData?.noAO || o.isSprite || (o.material && !Array.isArray(o.material) && o.material.transparent && o.material.depthWrite === false)) o.visible = false; }); }; }
     this.bloom = new UnrealBloomPass(new THREE.Vector2(s.x / 2, s.y / 2), 0.22, 0.5, 0.9); this.bloom.enabled = ao; this.composer.addPass(this.bloom);   // le halo lumineux coûte cher : seulement en qualité haute (sinon saccades sur les petites cartes graphiques)
-    this.composer.addPass(new OutputPass());
     this.grade = new ShaderPass(Grade); this.composer.addPass(this.grade);
   }
   grade: ShaderPass;
   setSize(w: number, h: number) { this.composer.setPixelRatio(this.r.getPixelRatio()); this.composer.setSize(w, h); }
-  render() { this.composer.render(); }
+  render() { this.grade.uniforms.expo.value = this.r.toneMappingExposure; this.composer.render(); }
 }
 
-/** dôme de ciel : dégradé horizon → zénith, voile de nuages qui défile */
+/** dôme de ciel : dégradé horizon → zénith, cumulus dodus aux bords nets (éclairés côté soleil), étoiles la nuit */
 export function skyDome() {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x6ec3ee) }, hor: { value: new THREE.Color(0xd8f1fb) }, t: { value: 0 }, night: { value: 0 } },
+    uniforms: { top: { value: new THREE.Color(0x3f9be8) }, hor: { value: new THREE.Color(0xc4e9fb) }, lit: { value: new THREE.Color(0xffffff) }, shade: { value: new THREE.Color(0xb9d3ee) }, t: { value: 0 }, night: { value: 0 } },
     vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform vec3 top,hor;uniform float t,night;varying vec3 vP;
-    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+    fragmentShader: `uniform vec3 top,hor,lit,shade;uniform float t,night;varying vec3 vP;
+    float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*43.7);}
     float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-    float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p*=2.;a*=.5;}return s;}
-    void main(){float y=max(vP.y,0.);vec3 c=mix(hor,top,pow(y,.6));
-    vec2 uv=vP.xz/(vP.y+.25)*1.6+vec2(t*.004,t*.002);float cl=smoothstep(.5,.8,fb(uv));
-    c=mix(c,mix(vec3(1.),vec3(.55,.6,.75),night),cl*.75*smoothstep(0.,.25,y));
-    vec2 sp=floor(vP.xz/(vP.y+.35)*260.);float st=step(.9975,h(sp))*night*smoothstep(.1,.4,y)*(1.-cl);
-    c+=vec3(1.,.97,.9)*st*(.6+.4*sin(t*2.+h(sp)*40.));
+    // boules serrées : le contour bosselé d'un cumulus
+    float puff(vec2 p){vec2 i=floor(p),f=fract(p);float m=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y));vec2 c=o+vec2(h(i+o),h(i+o+7.3))*.7+.15-f;m=max(m,1.-length(c)*1.05);}return max(m,0.);}
+    float dens(vec2 p){float b=n(p*.55)*.62+n(p*1.25+4.)*.38;return b*1.02+puff(p*2.1)*.26+puff(p*4.6+3.)*.12-.86;}
+    void main(){vec3 v=normalize(vP);float y=max(v.y,0.);vec3 c=mix(hor,top,pow(y,.48));
+    vec2 uv=v.xz/(v.y+.34)*2.1+vec2(t*.006,t*.002);
+    float d=dens(uv);float k=smoothstep(0.,.045,d);
+    if(k>.001&&y>.0){vec2 q=uv+normalize(v.xz+1e-4)*.16;float up=n(q*.55)*.635+n(q*1.25+4.)*.388-.86+(d+.86-n(uv*.55)*.635-n(uv*1.25+4.)*.388);float th=clamp(d*3.2,0.,1.);
+      float s=smoothstep(-.12,.2,d-up+.02)*.75+.25*th;   // dessus clair, dessous bleuté
+      vec3 cc=mix(shade,lit,clamp(s+.15,0.,1.));cc=mix(cc,hor,(1.-smoothstep(.02,.3,y))*.45);
+      c=mix(c,cc,k*.96*smoothstep(.015,.1,y));}
+    vec2 sp=v.xz/(v.y+.35)*70.;vec2 si=floor(sp);float sh=h(si);float st=step(.965,sh)*(1.-smoothstep(.05,.16,length(fract(sp)-.5)))*night*smoothstep(.05,.3,y)*(1.-k);
+    c+=vec3(1.,.97,.9)*st*(.65+.35*sin(t*1.7+sh*400.));
     gl_FragColor=vec4(c,1.);}`,
   });
   const m = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), mat); m.renderOrder = -10; m.frustumCulled = false;

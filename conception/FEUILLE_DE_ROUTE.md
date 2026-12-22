@@ -75,7 +75,7 @@ Fils : « Repérer les problèmes dans le code » (caméra), « Embellir le déc
 
 | N° | Élément | Fini quand | État |
 |---|---|---|---|
-| 3.1 | Caméra par défaut plus basse et plus proche | On voit le ciel et les arbres de face ; construction, pêche et outils restent jouables ; vue de dessus gardée avec V | en cours |
+| 3.1 | Caméra par défaut plus basse et plus proche | On voit le ciel et les arbres de face ; construction, pêche et outils restent jouables ; vue de dessus gardée avec V | à revérifier (dans main, à juger en jouant) |
 | 3.2 | Personnage jamais perdu | Derrière mairie, maison, arbres, brachiosaure et jardin du musée, sans transparence et sans jamais contrer la joueuse | à revérifier |
 | 3.3 | Intérieurs | Plus rien de coupé ni de bande noire ou violette, dans toutes les pièces | à revérifier (PR 32) |
 | 3.4 | Jour, crépuscule, nuit | Ombres douces, soir rose et or, nuit bleue où tout reste lisible | en cours (PR 35) |

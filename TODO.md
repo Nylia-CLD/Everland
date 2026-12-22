@@ -269,12 +269,24 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [ ] Critique restante (à faire) : jambes peu visibles sous les robes ; pas de coudes (bras d'un bloc) ; habitants sans recherche de chemin (marchent tout droit).
 
 
+## Message du 22/12 (1 h) — caméra
+- [x] « La caméra est mal gérée, elle bloque mes mouvements de caméra à cause des nombreux obstacles. » (22/12 : les arbres ne déplacent plus la caméra ; dès qu'elle tourne ou zoome, l'aide s'efface et ne revient que 2,5 s après ; aide plus douce et limitée ; caméra V : se rapproche seulement devant un mur de bâtiment, sans changer d'angle ni passer au-dessus de la tête. À juger en jouant)
+- [x] « Dans la boutique (et sûrement tous les bâtiments), quand je monte en haut de l'écran, les modèles 3D en bas de l'écran disparaissent petit à petit et sont coupés. » (22/12 : la caméra coupait tout ce qui était à plus de 2,55 m devant le personnage, pour cacher les murs. Maintenant rien n'est coupé, seuls les murs du côté de la caméra sont cachés. Vérifié en captures : boutique, aéroport, mairie, camping, maison ; le musée a sa propre caméra et n'était pas touché)
 ## Message du 22/12 1h04 — « le jeu bugue énormément, les animations ne sont pas assez bien faites, les objets en main pas beaux »
 - [x] Gestes testés en jouant pour de vrai (clavier, caméra du jeu) : la caméra est presque au-dessus, la grosse tête cachait la hache levée au-dessus de l'épaule
 - [x] Hache refaite en grand balayage horizontal (élan sur le côté, coup dans le tronc), lisible de haut
 - [x] Pelle, filet vérifiés en caméra du jeu : lame, trou et coup de filet bien visibles ; retour à la marche sans à-coup
 - [ ] Modèles des outils en main : refaits dans le fil « Refaire les modèles 3D ratés » (les gestes s'adaptent tout seuls à la forme du modèle)
 - [ ] Bugs généraux du jeu : autres fils (bots, intégrateur)
+
+## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
+Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
+- [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
+- [ ] Herbes hautes, fleurs et buissons
+- [ ] Rochers et souches
+- [ ] Bâtiments un par un : mairie, boutique, musée, maisons (3 niveaux), aéroport, camping
+- [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
+- [ ] Squelette de cerf de la place : très grand, bois cassés visuellement, à refaire
 ## Message du 22/12 (1 h) — caméra
 - [x] « La caméra est mal gérée, elle bloque mes mouvements de caméra à cause des nombreux obstacles. » (22/12 : les arbres ne déplacent plus la caméra ; dès qu'elle tourne ou zoome, l'aide s'efface et ne revient que 2,5 s après ; aide plus douce et limitée ; caméra V : se rapproche seulement devant un mur de bâtiment, sans changer d'angle ni passer au-dessus de la tête. À juger en jouant)
 - [x] « Dans la boutique (et sûrement tous les bâtiments), quand je monte en haut de l'écran, les modèles 3D en bas de l'écran disparaissent petit à petit et sont coupés. » (22/12 : la caméra coupait tout ce qui était à plus de 2,55 m devant le personnage, pour cacher les murs. Maintenant rien n'est coupé, seuls les murs du côté de la caméra sont cachés. Vérifié en captures : boutique, aéroport, mairie, camping, maison ; le musée a sa propre caméra et n'était pas touché)
@@ -317,3 +329,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Dérouler la feuille de route, un élément à la fois par fil, et refaire même ce qui était déjà fait s'il n'est pas au niveau
 - [ ] Décor vide autour des bâtiments quand on est dedans (étape 7)
 - [ ] Qualité « AAA », visuel digne d'un prix du meilleur design : c'est la porte de sortie de la feuille de route
+
+## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
+- [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
