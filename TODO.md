@@ -590,3 +590,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Refaits : pépite d'or, minerais or/fer, crevette, lait, trèfle, bourse et pièces de Poufs, 8 friandises
 - [ ] Vérifier en main et posés en jeu
 - [ ] Arrosoir à taille réelle : attend une pose de port plus haute (la main descend à 0,25 m en marchant)
+
+## 22/12 — Étape 8.2 : récoltes et fleurs
+- [x] Planche de toutes les récoltes et fleurs
+- [x] 60 fleurs cueillies : vraie espèce au lieu de la même marguerite
+- [x] Noix de coco, œufs de dino refaits

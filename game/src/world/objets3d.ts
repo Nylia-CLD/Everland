@@ -11,6 +11,8 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { softLook } from './props';
+import { fleur3d } from './fleurs3d';
+import { flowerSpecies } from '../core/data';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -885,10 +887,39 @@ B.friandise_chien = function () { return treatJar('chien', 0xb8784a, function (g
 B.friandise_vache = function () { return treatJar('vache', 0xe8c84a, function (g, R, P) { var m = mat(0xe8cf6a, 0.9), m2 = mat(0xc8a848, 0.9); for (var i = 0; i < 70; i++) { var p = P(), s = mesh(new T.Cyl(0.002, 0.002, 0.07, 4), i % 3 ? m : m2, p[0] * 0.9, 0.02 + R() * 0.13, p[1] * 0.9); s.rotation.set(R() * 3, R() * 3, R() * 3); g.add(s); } }); };
 B.friandise_alpaga = function () { return treatJar('alpaga', 0x9a7ac8, function (g, R, P) { for (var i = 0; i < 18; i++) { var p = P(), y = 0.02 + R() * 0.12; leaf(g, 0.04, 0.016, 0.4, 'lance', 0x5a9a4a, 0x8ac06a, p[0], y, p[1], R() * 6.28, R() * 2 - 1, 0, i + 1); if (i % 3 === 0) sphere(g, 0.008, 0xa87ad8, 0.5, p[0], y + 0.01, p[1]); } }); };
 
+// NOIX DE COCO (8.2) : avant, une boule brune lisse. Coque ovale à fibres, trois « yeux » au sommet (même fruit qui tombe du palmier : rien à côté).
+B.coco = function () {
+  var g = new T.Group();
+  var geo = new T.Sphere(0.1, 36, 26); geo.deleteAttribute('uv');
+  deform(geo, function (v) { v.y *= 1.08; var a = Math.atan2(v.z, v.x); var k = 1 + 0.025 * Math.sin(a * 3) + 0.012 * noise3(v.x * 80, v.y * 30, v.z * 80); v.x *= k; v.z *= k; v.y += 0.108; });
+  paint(geo, function (v) { var a = Math.atan2(v.z, v.x), f = 0.5 + 0.5 * Math.sin(a * 46 + noise3(v.x * 20, v.y * 20, v.z * 20) * 3); return mix(mix(col(0x5a3418), col(0x9a6a3e), f * 0.7), col(0x3a2210), smooth(0.17, 0.21, v.y) * 0.6); });
+  g.add(mesh(geo, vmat(0.95)));
+  for (var i = 0; i < 3; i++) { var a = i * 2.09 + 0.3; g.add(mesh(new T.Sphere(0.011, 10, 8), mat(0x2a160a, 0.8), Math.cos(a) * 0.022, 0.212, Math.sin(a) * 0.022)); }
+  return g;
+};
+// ŒUFS DE DINO (8.2) : avant, deux galets dans une assiette plate. Nid de brindilles et trois gros œufs mouchetés.
+B.oeuf = function () {
+  var g = new T.Group(), R = rnd(31);
+  for (var r = 0; r < 4; r++) for (var i = 0; i < 9; i++) { var a = i / 9 * 6.28 + r * 0.4, a2 = a + 0.9, rr = 0.15 - r * 0.012, y = 0.012 + r * 0.018;
+    stem(g, [[Math.cos(a) * rr, y, Math.sin(a) * rr], [Math.cos(a + 0.45) * (rr + 0.012), y + 0.01, Math.sin(a + 0.45) * (rr + 0.012)], [Math.cos(a2) * rr, y, Math.sin(a2) * rr]], 0.008, r % 2 ? 0x8a5e34 : 0xb08050, 0.9); }
+  g.add(mesh(new T.Cyl(0.13, 0.11, 0.02, 24), mat(0xc8a46a, 0.95), 0, 0.01, 0));
+  var eggProf = [[0, 0], [0.03, 0.004], [0.05, 0.03], [0.056, 0.06], [0.05, 0.1], [0.032, 0.13], [0, 0.142]];
+  var E = [[-0.045, -0.02, 0.35, 0.2], [0.05, -0.015, -0.3, 1.4], [0.0, 0.05, 0.1, 2.6]];
+  E.forEach(function (e, k) {
+    var geo = lathe(eggProf, 28); geo.deleteAttribute('uv');
+    paint(geo, function (v) { var n = noise3(v.x * 70 + k, v.y * 70, v.z * 70 - k); return n > 0.55 ? col(k === 1 ? 0x7aa86a : 0xc07a4a) : mix(col(0xfaf1dc), col(k === 1 ? 0xd8ecd0 : 0xf2dcc0), 0.5 + 0.3 * n); });
+    var m = mesh(geo, vmat(0.45), e[0], 0.02, e[1]); m.rotation.set(e[2], e[3], e[2] * 0.6); g.add(m);
+  });
+  return g;
+};
+
 export function objetMesh(id: string, def?: any): THREE.Group | null {
   if (id.startsWith('graine_') && def && !B[id]) {
     const kind = id === 'graine_tournesol' ? 'sun' : def.plant === 'veg' ? 'veg' : def.plant === 'tree' ? 'tree' : 'flower';
     try { const o = seedPacket(id, def.color ?? 0xf0c060, kind); o.userData.objet3d = id; return o; } catch (e) { console.error('[objets3d] ' + id, e); return null; }
+  }
+  if (def && def.kind === 'flower' && !B[id] && !id.startsWith('graine_')) {   // 22/12 (8.2) : fleurs cueillies = la vraie espèce (tulipe, rose, cosmos, pensée, anémone, lys, jacinthe, chrysanthème) comme plantée sur l'île ; avant, la même marguerite plate pour toutes
+    try { const o = fleur3d(def.color ?? 0xff8ab4, 1, flowerSpecies(id) ?? 'cosmos'); o.userData.objet3d = id; return o; } catch (e) { console.error('[objets3d] ' + id, e); return null; }
   }
   if (!B[id]) return null;
   try { const o = bake(B[id]()); o.userData.objet3d = id; return o; }
