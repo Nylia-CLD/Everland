@@ -981,3 +981,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Fusionnées : 91 (mains nues), 88 (derniers textes des habitants), 92 (styles et 14 objets), 93 (aéroport vu de dehors, objets d'extérieur), 94 (jeu à deux : objets tombés partagés), 95 (chutes d'objets sans ralenti), 96 (statues du musée), 97 (taille des fruits tombés). La 80 a été fermée, car elle était déjà dans main.
 - Conflit réglé dans deco.ts (PR 93) : on garde les meubles refaits (meubles3d) et les objets de jardin et de loisirs refaits (jardin3d, loisirs3d).
 - Contrôles après chaque fusion : tsc, build, démarrage, 5 actions, 362/362 objets avec un modèle, aucune erreur JS. Les HTML sont copiés dans /mnt/project-files/jeu/.
+
+## 22/12 — tunnel du musée (7.3)
+- interior.ts tunnel20 : sol à caustiques animées (CanvasTexture en emissiveMap, décalée dans animate20), 4 colonnes de bulles opaques animées, récif du bassin côté caméra (side 1) à l'échelle 1 au lieu de 1,39.

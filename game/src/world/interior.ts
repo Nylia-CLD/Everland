@@ -2323,7 +2323,14 @@ export function tunnel20(e, c, r, stock) {
     );
     c(tx - 5, tx + 5, z - 2.27, z + 2.27);
     if (side === 1) {
-      e.add(box(steel, -26.7, 0.013, 0, 10, 0.024, 3.28));
+      // sol du tunnel : reflets d'eau (caustiques) qui ondulent, comme la lumière qui traverse les bassins
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128; const cx = cv.getContext('2d')!;
+      cx.fillStyle = '#000'; cx.fillRect(0, 0, 128, 128); cx.strokeStyle = 'rgba(140,230,240,0.9)'; cx.lineWidth = 1.5;
+      const rr = (k: number) => ((Math.sin(k * 91.7) * 43758.5) % 1 + 1) % 1;
+      for (let k = 0; k < 26; k++) { const x0 = rr(k) * 128, y0 = rr(k + 50) * 128, rad = 10 + rr(k + 99) * 16; for (const dx of [-128, 0, 128]) for (const dy of [-128, 0, 128]) { cx.beginPath(); for (let a = 0; a <= 6.3; a += 0.45) { const q = rad * (0.75 + 0.25 * Math.sin(a * 3 + k)); a === 0 ? cx.moveTo(x0 + dx + Math.cos(a) * q, y0 + dy + Math.sin(a) * q) : cx.lineTo(x0 + dx + Math.cos(a) * q, y0 + dy + Math.sin(a) * q); } cx.closePath(); cx.stroke(); } }
+      const caus = new THREE.CanvasTexture(cv); caus.wrapS = caus.wrapT = THREE.RepeatWrapping; caus.repeat.set(3.4, 1.1);
+      const floorM = new THREE.MeshStandardMaterial({ color: 0x24445a, roughness: 0.34, emissive: 0x3aa8b8, emissiveMap: caus, emissiveIntensity: 0.26 });
+      e.add(box(floorM, -26.7, 0.013, 0, 10, 0.024, 3.28)); r.caustics20 = caus;
       for (let q of [-1, 1]) e.add(box(light, -26.7, 0.03, q * 1.41, 10, 0.012, 0.08));
       let pane = sign('Belvédère · Retour au hall', 2.4);
       pane.rotation.y = Math.PI / 2;
@@ -2334,7 +2341,7 @@ export function tunnel20(e, c, r, stock) {
     let reef = new THREE.Group();
     reef26(reef, tx, 0, 9.87, side < 0, true);
     reef.position.set(0, -0.65, side * 4.8);
-    reef.scale.y = 1.39;
+    reef.scale.y = side === 1 ? 1 : 1.39;   // bassin côté caméra plus bas : on voit le tunnel et la joueuse à travers
     e.add(reef);
   }
   e.add(box(water, tx, 4.01, 0, 9.96, 1.46, 3.34));
@@ -2366,13 +2373,20 @@ export function tunnel20(e, c, r, stock) {
   }
   let sharks = [shark20(1.1), shark20(0.93)];
   e.add(...sharks);
-  r.animate20 = (t) =>
+  // colonnes de bulles qui montent du récif (petites perles blanches opaques)
+  const bubM = M(0xe8fbff, 0.15, { emissive: 0x3a8a98 }), bubbles: THREE.Mesh[] = [];
+  for (const [bx, bz] of [[tx - 3.6, -4.6], [tx + 1.2, -3.4], [tx + 3.9, 4.9], [tx - 1.5, 3.6]])
+    for (let q = 0; q < 7; q++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035 + (q % 3) * 0.012, 8, 6), bubM); b.userData.b20 = { x: bx, z: bz, ph: q / 7 }; bubbles.push(b); e.add(b); }
+  r.animate20 = (t) => {
+    if (r.caustics20) { r.caustics20.offset.set(t * 0.03, Math.sin(t * 0.4) * 0.05); }
+    for (const b of bubbles) { const B = b.userData.b20, u = (t * 0.16 + B.ph) % 1; b.position.set(B.x + Math.sin(t * 2 + B.ph * 9) * 0.05, 0.4 + u * 4.2, B.z); }
     sharks.forEach((v, k) => {
       let a = t * 0.228 + k * Math.PI;
       v.position.set(tx + 3.03 * Math.sin(a), 3.91 + 0.1 * Math.sin(a * 2), 4.56 * Math.cos(a));
       v.rotation.y = Math.atan2(3.03 * Math.cos(a), -4.56 * Math.sin(a));
       v.rotation.z = 0.074 * Math.sin(a);
     });
+  };
   r.animate20(0);
   r.spots.push({ x: -22.3, z: 0, r: 0.84, kind: 'exhibit', label: 'Requins du tunnel · Résidents du bassin marin' });
 }
