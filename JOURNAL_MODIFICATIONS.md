@@ -3,6 +3,13 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (14 h 30) — cascades et îles de voyage (branche claude/project-thread-goumd8, PR 67)
+- Cascades (`island.ts` `addFalls`) : l'écume faite de boules blanches et les tirets gris sont supprimés. Nouvelle fonction `ecume()` dans `details3d.ts` : brume qui monte et mousse qui s'étale sur l'eau, teintée la nuit. Le rideau suit la vraie pente de l'eau (avant : l'axe de la case, donc de travers sur les côtes en biais) et l'eau arrive à plat avant de se courber. Pas de gros rocher à moins de 2,9 m d'une chute.
+- Certaines chutes n'avaient ni rideau ni écume (case trouvée au ras de la berge, ou rivière qui tourne) : recentrage sur l'eau et sur l'arête, largeur jusqu'à 5,5 m.
+- Falaises de mer (`terrain.ts`, attribut `mer`) : plus de bande verte au milieu de la paroi.
+- Îles de voyage (`buildMystery`, `scatter`) : plus d'arbres, moins de rochers ; bambous en bosquets (une case libre autour de chacun), fleurs rares en massifs d'une couleur, cerisiers en fleurs sur l'île aux fleurs, sol de sous-bois sur l'île aux champignons (`ground: 'foret'`), herbe tropicale moins fluo, plus de fleurs dans la neige de l'île givrée. Mêmes quantités d'objets rares qu'avant.
+- Vu : 4 îles de départ différentes, les 6 îles de voyage, les 4 saisons. Planche : planches/Decor-9-cascades-iles.jpg. Pas vérifié : fluidité sur une vraie carte graphique, île visitée à deux.
+
 ## 22/12 — jardin autour des intérieurs (branche claude/project-thread-5xw19h)
 - Nouveau `game/src/world/abords.ts` : `abords(g, w, d, {hgt, sides, back, doorX, skin, centre, pins, seed})`. Retire la pelouse simple de `room()` (désormais dans un groupe `lawn32`) et pose autour de la pièce : herbe texturée (grande, pour ne plus voir le noir), parement de pierre extérieur, allée de dalles, placette (fontaine ou feu de camp), lanternes, bancs, lampadaires, massifs de fleurs, buissons, haie, 2 rangées d'arbres (`natureTree`, modèles inchangés). Rien de solide.
 - Branché dans : `shopInterior`, `mairieInterior` (pas la tente de la mairie), `museumInterior` (devant le rez-de-chaussée, à la place de la dalle 0x254751 ; les pelouses des sous-salles sont masquées), `airportInterior`, `tentInterior` et `campReceptionInterior` (sapins, feu, rondins, sans pierre), `houseInterior`.

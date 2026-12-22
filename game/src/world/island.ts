@@ -1419,20 +1419,23 @@ export class Island {
           break;
         }
       }
+      let sur = false;
       { // sens réel de la chute : la pente de l'eau, pas l'axe de la case (avant : rideau de travers sur les côtes en biais)
         const Y = (x, z) => waterAt(x, z)?.y ?? NaN; let gx = 0, gz = 0; for (let q = 0; q < 16; q++) { const an = (q / 16) * Math.PI * 2, y = Y(ex + Math.cos(an) * 0.7, ez + Math.sin(an) * 0.7); if (!isNaN(y)) { gx -= Math.cos(an) * (y - y0); gz -= Math.sin(an) * (y - y0); } }
-        const gl = Math.hypot(gx, gz); if (gl > 0.5 && (gx * fw.x + gz * fw.z) / gl > 0.3) { fw.set(gx / gl, 0, gz / gl); sd.set(-fw.z, 0, fw.x); }
+        const gl = Math.hypot(gx, gz); if (gl > 0.5 && (gx * fw.x + gz * fw.z) / gl > 0.3) { sur = true; fw.set(gx / gl, 0, gz / gl); sd.set(-fw.z, 0, fw.x); }
       }
-      const ux = ex - fw.x * 0.25,
+      let ux = ex - fw.x * 0.25,
         uz = ez - fw.z * 0.25;
+      const haut = (x: number, z: number) => { const q = waterAt(x, z); return !!q && q.y > y0 - 0.35; };
+      // la case trouvée peut être au ras de la berge : on glisse de côté jusqu'à l'eau (avant : chute sans rideau ni écume)
+      if (!haut(ux, uz)) for (let q = 1; q <= 24; q++) { const o = (q % 2 ? 1 : -1) * Math.ceil(q / 2) * 0.2; if (haut(ux + sd.x * o, uz + sd.z * o)) { ex += sd.x * o; ez += sd.z * o; ux += sd.x * o; uz += sd.z * o; break; } }
       let l = 0,
         r = 0;
-      const haut = (x, z) => { const q = waterAt(x, z); return q && q.y > y0 - 0.35; };
-      for (; l < 3 && haut(ux - sd.x * (l + 0.05), uz - sd.z * (l + 0.05));) l += 0.05;
-      for (; r < 3 && haut(ux + sd.x * (r + 0.05), uz + sd.z * (r + 0.05));) r += 0.05;
+      for (; l < 4 && haut(ux - sd.x * (l + 0.05), uz - sd.z * (l + 0.05));) l += 0.05;
+      for (; r < 4 && haut(ux + sd.x * (r + 0.05), uz + sd.z * (r + 0.05));) r += 0.05;
       ((ex += (sd.x * (r - l)) / 2), (ez += (sd.z * (r - l)) / 2));
-      const width = Math.max(0.9, Math.min(3.2, l + r + 0.25));
-      for (let t = -0.6; t <= 0.8; t += 0.05) if (!haut(ex + fw.x * t, ez + fw.z * t)) { ex += fw.x * (t - 0.06); ez += fw.z * (t - 0.06); break; }   // recalé sur l'arête une fois centré
+      const width = Math.max(0.9, Math.min(5.5, l + r + 0.25));
+      for (let t = -0.6; t <= 1.6; t += 0.05) if (!haut(ex + fw.x * t, ez + fw.z * t)) { ex += fw.x * (t - 0.06); ez += fw.z * (t - 0.06); break; }   // recalé sur l'arête une fois centré
       if (!waterAt(ex + fw.x * 0.7, ez + fw.z * 0.7) || !waterAt(ex - fw.x * 0.3, ez - fw.z * 0.3)) continue;
       {
         let best = 1e9,
@@ -1450,7 +1453,7 @@ export class Island {
             d < best && ((best = d), (tx = pb.x - pa.x), (tz = pb.z - pa.z));
           }
         const tl = Math.hypot(tx, tz) || 1;
-        if (best < 4 && Math.abs((tx * fw.x + tz * fw.z) / tl) < 0.55) continue;
+        if (!sur && best < 4 && Math.abs((tx * fw.x + tz * fw.z) / tl) < 0.55) continue;
       }
       if (
         ![0.5, 0.9, 1.3].every((k) => {

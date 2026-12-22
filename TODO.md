@@ -298,7 +298,9 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] (à valider) Berges des rivières et étangs : bords lisses
 - [x] Buissons : gardés tels quels (elle les aime)
 - [x] (à valider) Lune à sa vraie phase, fumée des cheminées, mouettes au loin, pétales / graines / feuilles au vent (planches/Decor-8-vie-portes.jpg)
-- [ ] Vérifier les quatre saisons au même niveau, puis 8 îles différentes (falaises, eau)
+- [x] (à valider) Quatre saisons au même niveau ; 4 îles de départ et 6 îles de voyage regardées (falaises, eau)
+- [x] (à valider) Cascades : vraie écume, brume, bon sens vers la mer ; îles de voyage plus fournies (planches/Decor-9-cascades-iles.jpg)
+- [ ] Mesurer la fluidité sur une vraie carte graphique
 - [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
 - [x] (à valider) Rochers et souches
 - [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
