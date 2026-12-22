@@ -67,9 +67,9 @@ export class Post {
 export function skyDome() {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x3f9be8) }, hor: { value: new THREE.Color(0xc4e9fb) }, lit: { value: new THREE.Color(0xffffff) }, shade: { value: new THREE.Color(0xb9d3ee) }, t: { value: 0 }, night: { value: 0 }, couv: { value: 0 }, arc: { value: 0 } },
+    uniforms: { top: { value: new THREE.Color(0x3f9be8) }, hor: { value: new THREE.Color(0xc4e9fb) }, lit: { value: new THREE.Color(0xffffff) }, shade: { value: new THREE.Color(0xb9d3ee) }, t: { value: 0 }, night: { value: 0 }, couv: { value: 0 }, arc: { value: 0 }, phase: { value: 0.35 } },
     vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform vec3 top,hor,lit,shade;uniform float t,night,couv,arc;varying vec3 vP;
+    fragmentShader: `uniform vec3 top,hor,lit,shade;uniform float t,night,couv,arc,phase;varying vec3 vP;
     float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*43.7);}
     float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     // boules serrées : le contour bosselé d'un cumulus
@@ -84,6 +84,11 @@ export function skyDome() {
       c=mix(c,cc,k*.96*smoothstep(.015,.1,y));}
     vec2 sp=v.xz/(v.y+.35)*70.;vec2 si=floor(sp);float sh=h(si);float st=step(.965,sh)*(1.-smoothstep(.05,.16,length(fract(sp)-.5)))*night*smoothstep(.05,.3,y)*(1.-k);
     c+=vec3(1.,.97,.9)*st*(.65+.35*sin(t*1.7+sh*400.));
+    // lune : la vraie phase du jour, mers grises, halo doux ; elle passe derrière les nuages
+    if(night>.02){vec3 L=normalize(vec3(-.42,.30,-1.));vec3 X=normalize(cross(vec3(0.,1.,0.),L)),Y=cross(L,X);vec2 m=vec2(dot(v,X),dot(v,Y))/.05;float r=length(m);float on=step(0.,dot(v,L));
+      c+=vec3(.55,.62,.85)*exp(-r*.55)*.2*night*on*(1.-k*.5);
+      if(r<1.1){float z=sqrt(max(0.,1.-r*r));float ph=phase*6.2832;vec3 sl=vec3(-sin(ph),0.,-cos(ph));float li=smoothstep(-.06,.14,dot(vec3(m,z),sl));vec2 q=m*2.3+4.;float mer=smoothstep(.45,.7,n(q)*.65+n(q*2.3)*.35);
+        vec3 mc=mix(vec3(.80,.77,.67),vec3(.50,.51,.54),mer*.8);float bd=1.-smoothstep(.96,1.02,r);c=mix(c,mix(c*1.25+vec3(.02,.025,.05),mc,li),bd*night*on*(1.-k*.75));}}
     // arc-en-ciel pastel après l'averse, au-dessus du nord-est
     if(arc>.01){float r=acos(clamp(dot(v,normalize(vec3(.35,-.12,-1.))),-1.,1.));float q=(r-.50)/.10;if(q>0.&&q<1.){vec3 ac=clamp(vec3(abs((1.-q)*.82*6.-3.)-1.,2.-abs((1.-q)*.82*6.-2.),2.-abs((1.-q)*.82*6.-4.)),0.,1.);ac=mix(vec3(1.),ac,.72);
       c=mix(c,ac,arc*.5*smoothstep(0.,.2,q)*smoothstep(1.,.8,q)*smoothstep(-.02,.12,v.y));}}

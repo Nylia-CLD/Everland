@@ -108,6 +108,12 @@ Testé (Playwright, état de partie simulé) : les 5 premières étapes donnent 
 - `game.ts` `enter()` : la pièce se construit une fois l'écran noir, plus devant la porte. `keepPrograms()` : les réglages graphiques déjà préparés ne sont plus jetés en quittant une pièce (0 à refaire au 2e passage, 7 avant à la boutique).
 - Reste : le musée demande 0,3 à 0,6 s, caché par l'écran noir. Pas testé sur une vraie carte graphique, ni 30 minutes d'affilée.
 - Outils : 292 changements au hasard en pleine action, 0 erreur, jamais bloqué.
+## 22/12 — lune, petits détails vivants, portes (branche claude/project-thread-goumd8)
+- Nouveau `game/src/world/details3d.ts`, classe `DetailsVivants` : fumée des cheminées (maisons et réception ; le sommet du bâtiment est trouvé tout seul), six mouettes qui tournent au loin le jour par beau temps, pétales au printemps, graines en été, feuilles en automne. Trois objets à dessiner en tout, mouvement calculé par la carte graphique. Rien dans les bâtiments.
+- Ciel (`post.ts`) : lune à la vraie phase du jour (`phase`), avec ses mers et un halo, cachée par les nuages.
+- Portes : musée et aéroport (doubles portes vitrées), réception du camping : passées par `hingeDoor()` (`portes.ts`), donc animées par `animPersos.ts` sans autre changement.
+- Vérifié : tsc, construction, captures jour et nuit ; les trois portes s'ouvrent par le système existant (angle mesuré 1,49 rad). PAS vérifié : entrer à pied en jouant, fluidité sur une vraie carte graphique, printemps en image pour les pétales.
+
 ## 22/12 — escaliers, échelles, clôtures, chemins (branche claude/project-thread-goumd8, PR 60)
 - Nouveau `game/src/world/rampes3d.ts` : `escalier()` (marches pleines, murets, bornes), `echelle()`, `clotureBois()`. `rampDeco35` et `ladder35` gardent leur nom et les appellent. Collisions et pentes inchangées.
 - Chemins (`terrain.ts`) : bords nets et bordure de petites pierres (avant : bords flous), y compris entre deux sols différents ; vrai motif de briques en chevrons ; briques moins rouges. Terre et sable gardent un bord fondu.

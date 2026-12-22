@@ -296,7 +296,9 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] (à valider) Vent dans les feuillages, fleurs, buissons et herbes ; halos de lumière la nuit sous les lampes et devant les portes
 - [x] (à valider) Fleurs (8 espèces) et mauvaises herbes (4) remodelées (planches/Decor-2-fleurs.jpg)
 - [x] (à valider) Berges des rivières et étangs : bords lisses
-- [ ] Buissons
+- [x] Buissons : gardés tels quels (elle les aime)
+- [x] (à valider) Lune à sa vraie phase, fumée des cheminées, mouettes au loin, pétales / graines / feuilles au vent (planches/Decor-8-vie-portes.jpg)
+- [ ] Vérifier les quatre saisons au même niveau, puis 8 îles différentes (falaises, eau)
 - [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
 - [x] (à valider) Rochers et souches
 - [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
@@ -423,7 +425,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Particules : plus de matériaux jetés (chaque nouvelle particule recompilait le shader = petit gel).
 - [x] Bruits de pas accordés avec le fil « Donner vie au son de l'île » : événement « pas » et window.__sonPas.
 - [x] 6.3 Portes : le battant pivote vraiment sur ses charnières quand on s'en approche ou qu'on entre/sort, avec un fond chaud derrière (maisons, mairie double porte, boutique double porte vitrée).
-- [ ] 6.3 Portes du musée (modèle Blender B_musee : porte non séparée), du camping, de l'aéroport : à faire.
+- [x] (à valider) 6.3 Portes du musée, de l'aéroport (doubles) et de la réception du camping : battants séparés, elles s'ouvrent comme les autres.
 - [x] 6.5 Robe : ourlet remonté, on voit les jambes marcher ; la jupe se balance et s'envole un peu en courant.
 - [x] 6.5 Coudes : chaque bras devient un maillage à deux os (épaule, coude), la main et l'outil suivent l'avant-bras. Coudes pliés en courant (bras qui pompent), un peu en marchant, assis, en mangeant, en saluant ; tendus pendant les gestes d'outils.
 - [x] 6.6 Manger : il n'y avait aucune animation. On porte l'aliment à la bouche à deux mains, trois bouchées (il rétrécit), miettes, cœur, petite tape sur le ventre.
