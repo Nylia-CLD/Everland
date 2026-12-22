@@ -65,6 +65,11 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 — 9.8 îles de voyage (branche claude/roadmap-9-8, par-dessus 9.7)
+`game/src/game/game.ts` : à chaque voyage, chaque bestiole exclusive de l'île se montre au moins une fois (avant : les plus rares pouvaient manquer, fossiles et champignons n'en montraient aucune) ; à l'arrivée, le message dit ce qu'on ne trouve que là et ce qui manque encore au musée (tripNews40) ; Capitaine Plume dit combien de bestioles lointaines manquent (tripMissing40).
+`game/src/core/data.ts` : les bestioles exclusives n'ont pas d'heure de sortie sur leur île.
+Testé (Playwright) : les 6 îles, arrivée sur la terre ferme, pilote à 1,6 m, bestioles exclusives présentes, retour à la maison sans nager, aucune erreur.
+
 ## 22/12 — 9.7 marchands et visiteurs (branche claude/roadmap-9-7, par-dessus 9.6)
 `game/src/game/game.ts` (méthodes *40 avant spawnDaily) :
 - Emploi du temps fixe des marchands (MERCH40) : lundi fleuriste, mardi tisserande, mercredi colporteur, jeudi verger, vendredi plans, samedi art, dimanche matin navets. Ils viennent chaque jour (avant : tirés au hasard, absents 1 jour sur 5). Mme Brindille donne le programme (« Qui vient sur la place ? »).

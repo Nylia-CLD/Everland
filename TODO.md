@@ -476,3 +476,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — feuille de route 9.7
 - [x] Marchands à jour fixe, programme chez Mme Brindille, stock tourné vers ce qui manque.
 - [x] Visiteuse de passage trois jours (mercredi à vendredi) avec une demande et un cadeau.
+
+## 22/12 — feuille de route 9.8
+- [x] Chaque île de voyage montre ses bestioles exclusives, message d'arrivée avec ce qui manque au musée.
+- [x] Arrivée et retour testés sur les 6 îles (jamais dans l'eau).
