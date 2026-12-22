@@ -281,7 +281,7 @@ export class UI {
         const st = `style="--y:${arch}px;--d:${(i * 14) % 420}ms"`;
         cells.push(it ? `<div role="button" tabindex="0" class="slot b2${i === this.selInv ? ' sel' : ''}${dim ? ' dim' : ''}" data-i="${i}" ${st}>${thumb(it.id, 'big')}${it.n > 1 ? `<b>${it.n}</b>` : ''}${i === this.selInv ? '<i class="b2-sel"></i>' : ''}</div>` : `<span class="slot b2 empty" ${st}></span>`);
       }
-      const sel = s.inv[this.selInv]; const d = sel ? itemDef(sel.id) : null; const price = d ? Math.round(d.price * (d.kind === 'furniture' ? 0.25 : 1)) : 0;
+      const sel = s.inv[this.selInv]; const d = sel ? itemDef(sel.id) : null; const price = d ? (this.g as any).sellPrice40(sel.id) as number : 0;
       let pop = '';
       if (sel && d) {
         const btns: string[] = [];
@@ -292,7 +292,7 @@ export class UI {
         const c = this.selInv % COLS, r = Math.floor(this.selInv / COLS);
         pop = `<div class="b2-pop" style="--c:${c};--r:${r};--cols:${COLS}"><h4>${esc(d.name)}${sel.n > 1 ? ` <small>×${sel.n}</small>` : ''}</h4><p>${d.kind === 'plan' ? 'Plan de construction' : d.kind === 'furniture' ? 'Meuble / décoration' : 'Vaut ' + money(price) + ' Poufs'}</p><div class="b2-acts">${btns.join('')}</div></div>`;
       }
-      const label = mode === 'sell' ? 'Vendre à Bastien' : mode === 'donate' ? 'Dons au musée' : '';
+      const label = mode === 'sell' ? 'Vendre à Bastien · ' + esc((this.g as any).marketNews40()) : mode === 'donate' ? 'Dons au musée' : '';
       this.panel.innerHTML = `<div class="b2-wrap" style="--cols:${COLS};--rows:${rows}">
         <svg class="b2-blob" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path d="M70 60C200 4 470 24 640 18 820 12 950 40 978 130 1000 214 968 300 880 338 780 380 640 352 500 366 350 380 210 392 110 352 24 318 6 240 14 160 20 104 30 80 70 60Z"/></svg>
         ${label ? `<span class="b2-label">${label}</span>` : ''}

@@ -467,3 +467,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Récolte du potager vérifiée de bout en bout.
 - [x] Plats utiles : pêche facile, chance, course rapide (8 min), affichés dans le carnet.
 - [x] Poissons rares vraiment rares (tirage selon la rareté).
+
+## 22/12 — feuille de route 9.6
+- [x] Prix qui varient un peu chaque jour + article du jour annoncé par Bastien.
+- [x] Équilibre des métiers vérifié sur le papier (écart max ≈ ×3,8).
+- [ ] Commandes d'habitants : PR 65 (fil des habitants).
