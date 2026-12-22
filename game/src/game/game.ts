@@ -2121,6 +2121,7 @@ export class Game {
         return this.ui.say('Gazette de l’île', 'Que veux-tu consulter ?', null, 'smile', [
           ['Projets', () => this.ui.say('Projets', this.questSummary(), null, 'smile')],
           ['Défi du jour', () => this.defiDuJour()],
+          ['Note de l\u2019île', () => this.noteIle()],
           [
             'Fêtes',
             () =>
@@ -4410,6 +4411,27 @@ export class Game {
   }
   /** Intérieurs : cache les murs (et ce qui est accroché dedans, hors de la pièce) qui sont entre la caméra et la pièce. */
   /** (22/12, 7.2) activité de la mairie : chaque jour, un défi d'apporter quelques objets de l'île contre des Poufs (une fois par jour) */
+  /** note de l'île (7.2) : 1 à 5 étoiles selon fleurs, arbres, herbes folles, décor, lumières, chemins, habitants ; conseil sur le point le plus faible ; récompense quand la note monte */
+  noteIle() {
+    const T: Record<string, number> = {}; for (const x of this.island.things.values()) T[x.type] = (T[x.type] || 0) + 1;
+    const habitants = this.island.buildings.filter((b) => b.kind === 'house' && b.villager).length, objs = this.island.objs.size, lamps = this.island.lamps.length;
+    const tr = T.tree || 0, crit: [number, string][] = [
+      [Math.min(1, (T.flower || 0) / 60), 'Plante plus de fleurs : les visiteurs adorent les massifs colorés.'],
+      [tr < 50 ? tr / 50 : tr > 180 ? Math.max(0, 1 - (tr - 180) / 120) : 1, tr < 50 ? 'Plante quelques arbres : l\'île manque d\'ombre.' : 'Il y a beaucoup d\'arbres : dégage un peu pour qu\'on puisse se promener.'],
+      [1 - Math.min(1, (T.weed || 0) / 40), 'Arrache les herbes folles : elles donnent un air négligé.'],
+      [Math.min(1, objs / 40), 'Pose plus de décor dehors : bancs, clôtures, fontaines, jardinières.'],
+      [Math.min(1, lamps / 8), 'Ajoute des lampadaires : l\'île est bien sombre la nuit.'],
+      [Math.min(1, (T.path || 0) / 60), 'Trace des chemins entre les maisons et les bâtiments.'],
+      [Math.min(1, habitants / 6), 'Invite de nouveaux habitants : l\'île sera plus vivante.'],
+    ];
+    const avg = crit.reduce((a, c) => a + c[0], 0) / crit.length, stars = Math.max(1, Math.min(5, Math.round(1 + avg * 4)));
+    const weak = crit.slice().sort((a, b) => a[0] - b[0])[0];
+    const best = (this.save as any).note72 ?? 1, gain = stars > best ? (stars - best) * 1000 : 0;
+    let txt = `Note de l'île : ${stars} étoile${stars > 1 ? 's' : ''} sur 5. `;
+    txt += stars === 5 ? 'C\'est parfait ! L\'île est magnifique, tout le monde en parle.' : 'Conseil : ' + weak[1];
+    if (gain) { (this.save as any).note72 = stars; this.save.money += gain; this.sfx.play('coin' as any); this.persist(); this.ui.refresh(); txt += ` Pour te remercier d'avoir embelli l'île : ${gain.toLocaleString('fr-FR')} Poufs.`; }
+    this.ui.say('Note de l\'île', txt, null, gain ? 'happy' : 'smile');
+  }
   defiDuJour() {
     const L: [string, number][] = [['branche', 6], ['bois', 5], ['pierre', 4], ['coquillage', 5], ['pomme', 4], ['orange', 4], ['peche', 4], ['fraise', 6]];
     const r = rngFrom('defi' + this.seed + today());
