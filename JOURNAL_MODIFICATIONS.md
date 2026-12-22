@@ -532,3 +532,4 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Encyclopédie : silhouette grise de la bestiole pas encore attrapée au lieu de « ? ».
 - Construire : grandes vignettes dessinées de chaque motif de sol (pathIcon, vraies couleurs du chemin : terre, pavés, briques, planches…) et de la clôture.
 - Captures : /mnt/project-files/interface/v7/ (cap_D_g1, g2, hab, enc, bt).
+- Joueurs : champ du code arrondi, code en pastille, liste des joueurs en pastilles avec le portrait de ton animal.

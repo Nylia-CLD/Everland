@@ -502,7 +502,7 @@ export class UI {
             <p><button class="btn sm" data-net="open">Ouvrir mon île à une amie</button></p>
             <p><input class="duo-in" maxlength="8" placeholder="Code de l'île" value="${last}" style="width:9em;text-transform:uppercase"> <button class="btn soft sm" data-net="join">Rejoindre</button></p></div>`;
       frame('Joueurs', `${duo}
-        <div class="plist"><div>${icon('person', 22)}<b>${esc(s.name)}</b><span>toi</span></div>
+        <div class="plist"><div>${PORTRAITS[s.look?.species] ? `<img class="pl-ava" src="${PORTRAITS[s.look.species]}" alt="">` : icon('person', 22)}<b>${esc(s.name)}</b><span>toi</span></div>
         ${others.map((id) => `<div>${icon('people', 22)}<b>${esc(names[id])}</b><span>${g.remotes.has(id) ? 'sur l\'île' : 'absent·e'}${couple?.includes(id) && couple.includes(g.net.me) ? ' · maison commune' : ''}</span><button class="btn ${mine.includes(id) ? '' : 'soft'} sm" data-perm="${id}">${mine.includes(id) ? icon('check', 16) + ' Accès donné' : 'Donner l\'accès'}</button></div>`).join('') || '<p class="small">Personne d\'autre n\'est encore venu sur ton île.</p>'}</div>
         <p class="small">L'accès permet d'entrer chez toi, d'ouvrir tes coffres et de déplacer tes meubles.</p>`);
       this.panel.querySelectorAll<HTMLElement>('[data-net]').forEach((b) => (b.onclick = () => {
