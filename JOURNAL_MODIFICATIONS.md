@@ -744,3 +744,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 
 ## 22/12 — galerie des fossiles moins sombre (7.3)
 - interior.ts museumInterior : galerie de l'étage avec murs bleu-vert plus clairs et parquet chaud (avant : sol presque noir). Lumières du plafond de la galerie plus fortes (7 → 12). Socles des squelettes en bois foncé avec un dessus ardoise (avant : noirs).
+
+## 22/12 — activités de la mairie (7.2)
+- game.ts : defiDuJour() remplace l'entrée « Concours » du panneau (Projets / Défi du jour / Fêtes). Objet et quantité tirés chaque jour (rngFrom('defi'+seed+today())), récompense 600 + 150 × quantité, une fois par jour (save.daily.defi22).
+- interior.ts mairieInterior : point « Lire la boîte à idées » (kind 'look') avec une idée d'activité différente chaque jour.

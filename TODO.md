@@ -480,3 +480,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prise en main inchangée, vérifiée en jeu
 - [ ] L'échelle posée contre une falaise utilise un autre modèle (game.ladders) : à refaire dans le même style
 - [ ] Animations (poser l'échelle, sauter à la perche) : fil « Animer les outils et les récoltes »
+- [x] 7.2 Mairie, activités : « Défi du jour » sur le panneau d'affichage (apporter quelques objets de l'île, différents chaque jour, contre des Poufs, une fois par jour) et « Idée du jour » dans la boîte à idées. (testé : don accepté, Poufs reçus, défi marqué réussi)
+- [x] 7.3 Musée : volière du jardin aux papillons vérifiée en mouvement (27 papillons qui volent) ; galerie des fossiles éclaircie.
