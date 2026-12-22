@@ -13,7 +13,7 @@ import { FISH, BUGS, itemDef, FURNITURE, OUTFITS, VILLAGERS, ACCS } from '../cor
 import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, sph } from './props';
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
-import { cosyRoom } from './cosy';
+import { cosyRoom, CURTAIN_CHOICES } from './cosy';
 import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception, wallClock } from './shopdeco';
 import { abords } from './abords';
 import { solTex, murTex, rugosite, type SolKind, type MurKind } from './matieres';
@@ -164,7 +164,7 @@ export function houseInterior(id, big, furn, villager, style) {
   const list = villager ? villagerFurniture(vi) : furn;
   for (const f of list) addFurn(I, f);
   // pièce chaleureuse : lambris, colombages, vraies fenêtres à rideaux, appliques, tableau, paillasson (rien de solide, rien au plafond)
-  cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager });
+  cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager, curtain: villager ? undefined : CURTAIN_CHOICES[style?.curtain ?? -1]?.[1] });   // rideaux choisis au catalogue (7.7)
   // jardin de la maison tout autour (herbe, allée, fleurs, buissons, arbres) au lieu du vide
   abords(g, w, d, { seed: [...String(id)].reduce((v, x) => (v * 17 + x.charCodeAt(0)) >>> 0, 3) % 997 + 1 });
   if (villager) dressVillager(g, (x0, x1, z0, z1) => I.solids.push({ x0, x1, z0, z1 }), villager, w, d);
@@ -350,9 +350,9 @@ export function mairieInterior(tent = false, flag22 = 0) {
     g.add(rbox(M(15761266, 0.8), -3.25, 0.42, 0.75, 0.28, 0.02, 0.2, 0.01)));
   const board = rbox(M(0x24584f), 0, 0, 0, 0.09, 1.38, 1.86, 0.04);
   (board.position.set(-5.35, 0.88, 2.6), g.add(board));
-  for (let k = 0; k < 3; k++) {
-    const pst = sign(['Projets', 'Concours', 'Fêtes'][k], 0.62);
-    ((pst.rotation.y = Math.PI / 2), pst.position.set(-5.265, 1.99 - k * 0.405, 2.6), pst.scale.setScalar(1.7), g.add(pst));
+  for (let k = 0; k < 4; k++) {   // les 4 rubriques du panneau (mêmes que le menu)
+    const pst = sign(['Projets', 'Défi du jour', 'Note de l’île', 'Fêtes'][k], 0.62);
+    ((pst.rotation.y = Math.PI / 2), pst.position.set(-5.265, 2.03 - k * 0.32, 2.6), pst.scale.setScalar(1.45), g.add(pst));
   }
   I.spots.push({ x: -4.6, z: 2.6, r: 1, kind: 'board', label: "Panneau d'affichage" });
   {
