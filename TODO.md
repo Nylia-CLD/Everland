@@ -310,3 +310,6 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 
 ## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
 - [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
+
+## 22/12 — feuille de route 9.2
+- [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.

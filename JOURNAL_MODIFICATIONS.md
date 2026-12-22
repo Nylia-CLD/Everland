@@ -16,6 +16,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (nuit) — 9.2 construire et aménager, revérifié avec la caméra basse (branche claude/roadmap-9-2)
+`game/src/game/game.ts` : l'objet porté a un léger reflet visible à travers le personnage (sinon caché par sa tête avec la nouvelle caméra) ; l'anneau doré et les cases ne sont plus dessinés par-dessus tout (l'anneau d'un banc derrière une statue apparaissait sur la statue).
+Revérifié sur le main du 22/12 : prendre, tourner, poser, refus (non de la tête + son), Échap, tapis dans la maison, aperçu des rampes et ponts. Aucune erreur console.
+
 ## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
 - `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.
 - `camGround()` : en vue basse, la caméra monte si une colline coupe la ligne vers le personnage. `camClear(…, rise)` : en vue basse, l'aide contre les toits monte jusqu'à 6 m (2,5 m en vue haute).

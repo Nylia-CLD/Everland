@@ -3100,7 +3100,7 @@ export class Game {
     if (!t) { if (this.decoRing) this.decoRing.visible = false; if (this.ringKey36) { this.ringKey36 = ''; if (!this.carry) this.ui.setHint(''); } return; }
     if (!this.decoRing) {
       // anneau doré plus épais, avec un liseré blanc, dessiné par-dessus le sol (21/12 nuit : l'ancien se perdait dans l'herbe)
-      const g = new THREE.Group(), mk = (r0: number, r1: number, c: number, o: number) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); m.renderOrder = 30; return m; };
+      const g = new THREE.Group(), mk = (r0: number, r1: number, c: number, o: number) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide })); m.renderOrder = 30; return m; };
       g.add(mk(0.8, 1, 0xffc93a, 0.9), mk(1, 1.06, 0xffffff, 0.9)); g.rotation.x = -Math.PI / 2; this.decoRing = g as any; this.scene.add(g);
     }
     const b = new THREE.Box3().setFromObject(t.mesh); const c = b.getCenter(new THREE.Vector3()); const s = Math.max(0.55, Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.6);
@@ -3213,7 +3213,7 @@ export class Game {
   /** dalles lumineuses sous l'objet porté (même dessin que l'aperçu des plans) */
   decoTiles36(cells: { x: number; z: number; y: number }[], ok: boolean) {
     if (!this.tileTex35) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; g.fillStyle = 'rgba(255,255,255,.28)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.beginPath(); (g as any).roundRect(5, 5, 54, 54, 12); g.fill(); g.stroke(); this.tileTex35 = new THREE.CanvasTexture(c); }
-    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: this.tileTex35, color: ok ? 0x8fd8ff : 0xff8a80, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false }), geo = new THREE.PlaneGeometry(0.92, 0.92);
+    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: this.tileTex35, color: ok ? 0x8fd8ff : 0xff8a80, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), geo = new THREE.PlaneGeometry(0.92, 0.92);
     for (const c of cells) { const t = new THREE.Mesh(geo, mat); t.rotation.x = -Math.PI / 2; t.position.set(c.x, c.y, c.z); t.renderOrder = 30; grp.add(t); }
     grp.userData.tiles36 = true; return grp;
   }
@@ -3265,7 +3265,10 @@ export class Game {
       this.clearGhost36();
       const base = C.type === 'bld' ? (C.k === 'house' ? D.playerHouse(0xffffff) : C.k === 'mairie' ? D.townHall2() : C.k === 'musee' ? P.museumBuilding() : C.k === 'boutique' ? P.shopBuilding() : P.tent(0xffffff)) : (D.objDef(C.k)?.make() ?? P.furniture(C.k));
       const root = new THREE.Group(), hold = new THREE.Group(), turn = new THREE.Group();
-      turn.add(this.tint36(base, ok)); hold.add(turn); root.add(hold); root.userData.mk = mk; root.userData.hold36 = hold; root.userData.turn36 = turn;
+      turn.add(this.tint36(base, ok));
+      // reflet très léger visible à travers le personnage : avec la caméra basse, l'objet porté est souvent caché par sa tête (22/12)
+      const xr = base.clone(), xm = new THREE.MeshBasicMaterial({ color: ok ? 0xbfe9ff : 0xffb3ab, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false });
+      xr.traverse((o: any) => { if (o.isMesh) { o.material = xm; o.renderOrder = 24; } }); turn.add(xr); hold.add(turn); root.add(hold); root.userData.mk = mk; root.userData.hold36 = hold; root.userData.turn36 = turn;
       hold.position.copy(from ?? d.pos); hold.userData.spin36 = spin; hold.userData.born36 = from && !prev ? 0 : 1;   // on part de l'endroit où l'objet était posé
       this.scene.add(root); this.ghost = root;
     }
