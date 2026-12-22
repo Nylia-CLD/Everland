@@ -651,6 +651,15 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Mesuré sur les 345 objets : plus aucun objet hors fourchette. Planche : planches/Tailles-objets-avant-apres.jpg.
 - Non testé en jouant : l'aspect dans le musée et dans les mains lors de la « présentation » d'une trouvaille (agrandie ×1,8 comme avant).
 
+## 22/12 — Pelle v2 : gestes revus pour le nouveau modèle (anim-outils)
+- Creuser : on soulève la pelle lame vers le sol (avant : lame vers le ciel), on la plante en biais devant soi, le pied appuie, levier, on jette la motte.
+- Pendant creuser, racler et piquer, la main glisse du milieu du manche jusqu'à la poignée (userData.carry → 0), puis revient : la lame se plante assez loin devant pour se voir de dos (caméra basse). Si un geste est coupé, la main revient au milieu du manche.
+- Vérifié en jeu (caméra basse) : sable, neige, arbre, caillou, mur, chemin, eau ; 0 erreur. Non testé : sons, vrai PC.
+
+## 22/12 — Hache v2 : gestes revus pour le nouveau modèle (PR 54)
+- Élan : la hache est levée derrière l'épaule droite (avant, elle pendait vers le sol).
+- Coup : le modèle tourne pour que le tranchant mène (userData.spin → π/2 pendant le geste, retour à π/4 après). Sans effet sur l'ancienne hache.
+- Vérifié en jeu (caméra basse) avec la hache v2 : arbre, mur, buisson, caillou, eau ; 0 erreur.
 ## 22/12 — boutique meublée + lampadaires du jardin
 - Nouveau game/src/world/shopdeco.ts : dressShop(g, solid) appelé à la fin de shopInterior (interior.ts). Tapis, lambris latéral, fenêtres et appliques (cosyWindow/sconce/panelTex désormais exportés de cosy.ts), fanions muraux, étal de fruits, cagettes (modèles de récoltes produits3d), étagères murales, tableau noir, banc. Objets gênants ajoutés aux zones solides. Tout le décor fixe est fusionné par matériau (bakeStatic) : 116 objets au lieu de 1 138.
 - game.ts cutWalls : ne cache plus que ce qui est collé à un mur (≤ 0,8 m dehors). Avant, le poteau des lampadaires du jardin était pris pour un mur et caché.
@@ -694,3 +703,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 
 ## 22/12 — maison du joueur meublée à l'arrivée
 - cosy.ts starterFurniture : 21 meubles par coins (chambre au fond à gauche, salon au fond à droite, cuisine contre le mur de droite avec coin repas, coin lecture devant à gauche, plantes). Grille 10×10, places ×1,5 pour 15×15. Appliqué seulement à la première entrée (edits['int:'+id] vide), comme avant.
+## 22/12 — l'arrosoir refait (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('can') : nouveau modèle de 34 cm à taille réelle (échelle 1 au lieu de 1,3). Corps bombé émaillé crème (pour ressortir sur l'herbe), bagues dorées, couvercle vert sauge, anse vert sauge avec poignée en bois verni sous la main, long bec vert sauge, pomme dorée percée de trous, grandes fleurs corail sur les flancs, liane autour du pied.
+- Repère inchangé : origine = la main sur l'anse, bec vers +z, toolRest 0.1. userData.spout = sortie de la pomme (0 ; -0,125 ; 0,33), userData.tip = la même.
+- Non testé en jouant : arroser avec le nouvel arrosoir (le geste et l'eau viennent du fil des animations, qui lit userData.spout).
