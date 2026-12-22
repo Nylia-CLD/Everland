@@ -938,7 +938,7 @@ export class Island {
           return 'Éloigne cet objet de la clôture.';
         const q = idx(i + a, j + b),
           c = cell[q];
-        if (c === 'sand') return 'Construction impossible sur le sable.';
+        if (c === 'sand') return 'On ne construit pas sur le sable.';
         if (c !== 'grass') return c === 'cliff' || c === 'ramp' ? 'Pas sur une pente.' : "Pas dans l'eau.";
         if (this.occ[q] === 4 && this.objAt.get(q) !== ignore) return 'Il y a déjà un objet ici.';
         if (this.occ[q] && this.occ[q] !== 4) return 'Quelque chose gêne ici.';

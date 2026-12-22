@@ -880,7 +880,7 @@ function install(g: any) {
       if (!near) return this.ui.toast('Rien ici… cherche les bulles à la surface !');
       near.mesh.removeFromParent(); this.bubbles = this.bubbles.filter((b: any) => b !== near);
       const pool: [string, number][] = [['crevette', 30], ['oursin', 22], ['saint_jacques', 18], ['concombre', 14], ['poulpe', 9], ['hippocampe', 5]]; let r = Math.random() * 100, id = 'crevette'; for (const [x, w] of pool) { r -= w; if (r <= 0) { id = x; break; } }
-      if (!this.give(id)) return this.ui.toast('Ton sac est plein !'); this.persist(); this.showOff(id, `Tu as attrapé : ${itemDef(id).name} !`);
+      if (!this.give(id)) return this.ui.toast('Ton sac est plein.'); this.persist(); this.showOff(id, `Tu as attrapé : ${itemDef(id).name} !`);
     };
     later(DIVE_T - 0.3, finish); setTimeout(finish, DIVE_T * 3000);   // au rythme de l'animation (sécurité : 3× la durée si le jeu est en pause)
   };
