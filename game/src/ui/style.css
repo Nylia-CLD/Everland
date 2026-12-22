@@ -820,3 +820,5 @@ canvas.map { border-radius: 18px; box-shadow: 0 0 0 3px var(--brown), 0 0 0 6px 
 .pt-btn { border: 0; border-radius: 22px; padding: 10px 20px; background: #5fae6e; color: #fff; font: 800 17px 'Baloo 2', sans-serif; cursor: pointer; box-shadow: 0 4px 0 #3f8a4e; }
 .pt-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #3f8a4e; }
 .pt-box { margin-bottom: 14px; }
+/* 22/12 (10.6) : qualité auto */
+.q-auto { margin: -4px 0 10px; font-size: 14px; opacity: .8; }
