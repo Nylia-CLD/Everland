@@ -52,7 +52,10 @@ kbd { box-shadow: 0 1px 4px rgba(60, 40, 20, .2) !important; }
 .clock .date .ico { vertical-align: -2px; }
 /* quand on ne bouge plus : l'heure et la carte prennent la place de l'outil et de l'aide « F menu » */
 .ui > .db.cur, .ui > .menutip { transition: opacity .3s !important; }
-.ui.mm-on > .db.cur, .ui.mm-on > .menutip { opacity: 0 !important; pointer-events: none !important; bottom: 22px !important; }
+.ui.clk-on > .db.cur, .ui.mm-on > .menutip { opacity: 0 !important; pointer-events: none !important; transition: opacity .12s !important; }
+.ui.clk-on > .db.cur { bottom: 22px !important; }
+/* l'heure et la carte n'apparaissent qu'une fois l'outil et « F menu » effacés (plus de chevauchement pendant l'apparition) */
+.clock, .mmap { transition-delay: .12s !important; }
 
 /* ---------- petite carte : rectangle arrondi en bas à droite ---------- */
 .mmap { left: auto !important; right: 26px !important; bottom: 24px !important; width: 236px !important; height: 172px !important; border-radius: 26px !important; padding: 6px !important; background: #fff !important; box-shadow: 0 6px 20px rgba(30, 25, 15, .3) !important; }
@@ -218,3 +221,102 @@ body:has(.ui.mm-on) .pickups { bottom: 214px !important; }
 .ob-stamp.ready { background: #fff; box-shadow: inset 0 0 0 3px var(--ink); opacity: 1; }
 .ob-stamp.ready svg path, .ob-stamp.ready svg circle { fill: var(--tint) !important; }
 @keyframes obGlow { 50% { box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 6px rgba(255, 214, 90, .95); } }
+
+/* =====================================================================
+   SAC EN BULLE (22/12) : forme libre au-dessus du personnage, jeu visible
+   ===================================================================== */
+.ui.bagmode .veil { background: transparent !important; backdrop-filter: none !important; }
+.ui.bagmode .dock, .ui.bagmode .moneybadge, .ui.bagmode > .db.cur, .ui.bagmode > .menutip { opacity: 0 !important; pointer-events: none !important; }
+.bag2 { --cell: 84px; position: absolute; left: 50%; top: max(14px, 5vh); transform: translateX(-50%); z-index: 20; pointer-events: auto; font-family: var(--body); }
+.bag2.hidden { display: none; }
+.b2-wrap { position: relative; padding: 58px 74px 74px; transform-origin: 50% 90%; }
+.bag2.pop .b2-wrap { animation: b2In .42s cubic-bezier(.25, 1.5, .45, 1) both; }
+@keyframes b2In { from { opacity: 0; transform: scale(.55) translateY(60px); } 60% { opacity: 1; } }
+.b2-blob { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 14px 26px rgba(40, 30, 15, .28)); }
+.b2-blob path { fill: #fbf5e4; }
+.b2-grid { position: relative; display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); grid-auto-rows: var(--cell); }
+.slot.b2 { position: relative; display: grid !important; place-items: center; width: var(--cell); height: var(--cell); background: none !important; box-shadow: none !important; border: 0; border-radius: 50% !important; padding: 0 !important; cursor: pointer;
+  transform: translateY(var(--y)); transition: transform .18s cubic-bezier(.3, 1.7, .5, 1) !important; outline: none; }
+.bag2.pop .slot.b2 { animation: b2Item .38s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(120ms + var(--d)); }
+@keyframes b2Item { from { opacity: 0; transform: translateY(calc(var(--y) + 14px)) scale(.4); } }
+.slot.b2 canvas, .slot.b2 img, .slot.b2 .thumb { width: 68px !important; height: 68px !important; filter: drop-shadow(0 3px 2px rgba(60, 40, 20, .25)); pointer-events: none; }
+.slot.b2:not(.empty):hover, .slot.b2:focus-visible { transform: translateY(calc(var(--y) - 5px)) scale(1.14) rotate(-4deg); }
+.slot.b2.empty { cursor: default; }
+.slot.b2.empty::before { content: ''; width: 30px; height: 30px; border-radius: 50%; background: #e8dfc7; position: static !important; transform: none !important; }
+.slot.b2 b { position: absolute; right: 6px; bottom: 6px; min-width: 24px; padding: 1px 7px; border-radius: 999px; background: #fff !important; color: var(--cl-ink) !important; font-weight: 900; font-size: 14px; box-shadow: 0 1px 4px rgba(0, 0, 0, .2) !important; }
+.slot.b2.sel { background: none !important; box-shadow: none !important; }
+.b2-sel { position: absolute; inset: 4px; border-radius: 50%; background: #ffe58a; z-index: -1; animation: b2Sel 1.4s ease-in-out infinite; }
+@keyframes b2Sel { 50% { transform: scale(1.08); background: #ffd65a; } }
+.slot.b2.dim { opacity: .35; }
+/* bulle d'actions sous l'objet choisi */
+.b2-pop { position: absolute; z-index: 5; left: calc(74px + (var(--c) + .5) * var(--cell)); top: calc(58px + (var(--r) + 1) * var(--cell) + 4px); transform: translateX(-50%);
+  min-width: 210px; background: #fff; border-radius: 26px; padding: 12px 14px 12px; box-shadow: 0 10px 28px rgba(40, 30, 15, .3); animation: b2Pop .22s cubic-bezier(.3, 1.6, .5, 1); text-align: center; }
+.b2-pop::before { content: ''; position: absolute; left: 50%; top: -9px; transform: translateX(-50%) rotate(45deg); width: 18px; height: 18px; background: #fff; border-radius: 4px; }
+@keyframes b2Pop { from { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(.85); } }
+.b2-pop h4 { margin: 0; font-size: 19px; font-weight: 900; color: var(--cl-ink); } .b2-pop h4 small { color: var(--cl-ink2); }
+.b2-pop p { margin: 2px 0 8px; font-size: 13px; font-weight: 800; color: var(--cl-ink2); }
+.b2-acts { display: flex; flex-direction: column; gap: 6px; }
+.b2-acts button { border: 0; border-radius: 999px; padding: 8px 16px; font: 900 15px var(--body); color: var(--cl-ink); background: #fff4c8; cursor: pointer; transition: transform .12s, background .12s; }
+.b2-acts button:hover { background: #ffe58a; transform: scale(1.04); }
+.b2-acts button.no { background: #f1ebdc; color: var(--cl-ink2); }
+/* Poufs et garde-robe en pastilles, posées sur le bord de la bulle */
+.b2-foot { position: absolute; left: 70px; bottom: -6px; display: flex; align-items: center; gap: 12px; }
+.b2-money { display: inline-flex; align-items: center; gap: 8px; background: #b3a548; color: #fff; border-radius: 999px; padding: 8px 26px 8px 12px; box-shadow: 0 0 0 4px #fbf5e4, 0 6px 14px rgba(40, 30, 15, .25); }
+.b2-money b { font-size: 24px; font-weight: 900; }
+.b2-round { width: 62px; height: 62px; border-radius: 50%; border: 0; background: #3fa6a0; display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 4px #fbf5e4, 0 6px 14px rgba(40, 30, 15, .25); transition: transform .15s cubic-bezier(.3, 1.6, .5, 1); }
+.b2-round:hover { transform: scale(1.1) rotate(-6deg); }
+.b2-count { font-weight: 900; color: var(--cl-ink2); background: #fbf5e4; border-radius: 999px; padding: 4px 12px; }
+.b2-label { position: absolute; left: 90px; top: 18px; font-weight: 900; font-size: 18px; color: #fff; background: #ef8a6b; border-radius: 999px; padding: 4px 16px; }
+.b2-x { position: absolute; right: 40px; top: 22px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #ef7b6a; display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 4px #fbf5e4, 0 4px 10px rgba(0, 0, 0, .2); transition: transform .15s; }
+.b2-x .ico { stroke: #fff !important; } .b2-x:hover { transform: scale(1.1) rotate(8deg); }
+@media (max-width: 1000px) { .bag2 { --cell: 64px; } .slot.b2 canvas, .slot.b2 img, .slot.b2 .thumb { width: 52px !important; height: 52px !important; } .b2-wrap { padding: 44px 40px 64px; } .b2-pop { left: calc(40px + (var(--c) + .5) * var(--cell)); top: calc(44px + (var(--r) + 1) * var(--cell) + 4px); } }
+.bag2 { --cell: 76px; top: 8px; }
+.b2-wrap { padding: 46px 70px 66px; }
+.b2-pop { left: calc(70px + (var(--c) + .5) * var(--cell)); top: calc(46px + (var(--r) + 1) * var(--cell) + 4px); }
+.slot.b2 canvas, .slot.b2 img, .slot.b2 .thumb { width: 64px !important; height: 64px !important; }
+.b2-x { background: #fff; top: 14px; }
+
+/* =====================================================================
+   TÉLÉPHONE : 9 grandes applis par page, dessins pleins, nom en haut
+   ===================================================================== */
+.win.phone { width: min(400px, 92vw) !important; height: min(640px, 88vh) !important; animation: phIn .38s cubic-bezier(.25, 1.5, .45, 1); }
+@keyframes phIn { from { opacity: 0; transform: translate(-50%, -50%) translateY(80px) rotate(-4deg) scale(.8); } }
+.apps.flat.big { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 18px 12px !important; padding: 10px 8px 4px; }
+.apps.flat.big button { animation: phApp .34s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(80ms + var(--d)); }
+@keyframes phApp { from { opacity: 0; transform: scale(.5); } }
+.apps.flat.big span { display: none !important; }
+.apps.flat.big i { width: 96px !important; height: 96px !important; border-radius: 34px !important; transition: transform .2s cubic-bezier(.3, 1.7, .5, 1) !important; }
+.apps.flat.big i .ico.app { width: 68px !important; height: 68px !important; }
+.apps.flat.big button:hover i, .apps.flat.big button:focus-visible i { transform: scale(1.16) rotate(-3deg) !important; box-shadow: 0 10px 20px rgba(40, 30, 15, .22) !important; }
+/* dessins « pleins à plat » : plus de contour noir, des traits dans une teinte plus foncée de l'appli */
+.apps.flat.big .ico.app * { stroke: color-mix(in srgb, var(--ac) 55%, #2a1c10) !important; }
+.dock .db .db-ic .ico.app * { stroke: color-mix(in srgb, var(--ac) 55%, #2a1c10) !important; }
+.ph-dots { display: flex; justify-content: center; gap: 10px; margin-top: auto; padding: 8px 0 2px; }
+.ph-dots button { width: 12px; height: 12px; border-radius: 50%; border: 0; background: #e2d8bf; cursor: pointer; padding: 0; transition: transform .15s; }
+.ph-dots button.on { background: #3fa6a0; transform: scale(1.25); }
+.ph-top .ph-title { min-height: 1.2em; transition: color .15s; }
+/* téléphone : le jeu reste net derrière, sans la colonne de menu */
+.ui:has(> .win.phone:not(.hidden)) .veil { background: rgba(30, 20, 10, .08) !important; backdrop-filter: none !important; }
+.ui:has(> .win.phone:not(.hidden)) .dock, .ui:has(> .win.phone:not(.hidden)) .moneybadge, .ui:has(> .win.phone:not(.hidden)) > .db.cur, .ui:has(> .win.phone:not(.hidden)) > .menutip { opacity: 0 !important; pointer-events: none !important; }
+.win.phone { left: max(220px, 32%) !important; }
+@media (max-width: 760px) { .win.phone { left: 50% !important; } }
+
+/* =====================================================================
+   ÉTABLI : onglets de catégories, cartes à motif, marques, animation
+   ===================================================================== */
+.cr-tabs { display: flex; gap: 8px; justify-content: center; margin: -4px 0 14px; }
+.cr-tabs button { border: 0; border-radius: 999px; padding: 7px 16px; font: 900 15px var(--body); color: var(--cl-ink2); background: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(60, 40, 20, .1); transition: transform .15s, background .15s; }
+.cr-tabs button small { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: #f1ebdc; color: var(--cl-ink2); font-size: 12px; }
+.cr-tabs button:hover { transform: translateY(-2px); }
+.cr-tabs button.on { background: #f0a33a; color: #fff; } .cr-tabs button.on small { background: rgba(255, 255, 255, .35); color: #fff; }
+.cr-cell { opacity: 1 !important; background: #fff6d2 radial-gradient(#f3dc8c 2px, transparent 2.5px) 0 0 / 16px 16px !important; box-shadow: 0 3px 0 #ecd9a2, 0 4px 10px rgba(60, 40, 20, .08) !important; animation: phApp .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+.cr-cell:not(.ok) canvas, .cr-cell:not(.ok) img, .cr-cell:not(.ok) .thumb { filter: saturate(.55) brightness(1.04); }
+.cr-cell:not(.ok)::after { content: ''; position: absolute; right: 8px; bottom: 8px; width: 12px; height: 12px; border-radius: 50%; background: #e9dcc0; box-shadow: 0 0 0 2px #fff; }
+.cr-cell.sel { background-color: #ffe58a !important; box-shadow: 0 0 0 4px #fff, 0 0 0 7px #f0a33a !important; transform: translateY(-2px) scale(1.04); }
+.cr-cell:hover { transform: translateY(-3px) rotate(-2deg) !important; }
+.cr-sheet { background: #fff radial-gradient(#f6eedb 1.6px, transparent 2px) 0 0 / 16px 16px !important; }
+.cr-big { animation: phApp .3s cubic-bezier(.3, 1.6, .5, 1); }
+.cr-big.made { animation: crMade .45s ease-in-out; }
+@keyframes crMade { 30% { transform: scale(1.25) rotate(-8deg); } 60% { transform: scale(.9) rotate(6deg); } }
+.craft2 { height: min(54vh, 440px) !important; }
+.win.phone { height: min(560px, 86vh) !important; }

@@ -16,6 +16,13 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (0 h 40) — interface, 2e passe écran par écran (« pas suffisant ») — branche claude/interface-claire-… (PR 33)
+- Sac refait en BULLE (`ui.ts` invWin, aussi pour Vendre et Dons au musée) : grande bulle de forme libre au-dessus du personnage, le jeu reste net derrière (pas de flou, menu de gauche caché), gros objets posés sur des rangées légèrement courbes, petits ronds pour les places vides, objet choisi entouré d'un rond jaune qui respire, bulle d'actions juste sous l'objet (Utiliser / Jeter / Fermer), Poufs en pastille olive et bouton garde-robe rond posés sur le bord. Animation d'ouverture (la bulle « pop », les objets arrivent un par un), survol qui grossit et penche, sons.
+- Téléphone : 9 grandes applis par page (2 pages, points en bas, molette), sans texte sous les applis : le nom de l'appli survolée s'affiche en haut à la place de « Mon téléphone ». Dessins pleins à plat (traits dans une teinte plus foncée de l'appli, plus de contour noir). Téléphone posé à gauche, jeu net derrière, menu caché. Animation d'arrivée et des applis.
+- Établi : onglets de catégories (Tout, Maison, Jardin, Ruches et miel, avec le nombre), cartes jaunes à pois, coche verte si on peut fabriquer, petit rond gris sinon, sélection cerclée d'orange, objet qui saute quand on le fabrique.
+- Correctif : l'heure apparaissait sous le bouton Outils dans les intérieurs (la carte y est éteinte, donc l'outil ne s'effaçait pas). Maintenant l'outil s'efface dès que l'heure s'affiche, et l'heure et la carte attendent que l'outil et « F menu » soient effacés.
+- Vérifié : captures (sac, sac + objet choisi, téléphone p.1 et p.2, établi, établi catégorie, immobile), bots 4 profils : 0 erreur JS.
+
 ## 22/12 (nuit) — interface « claire » d'après les 5 captures de référence de la créatrice
 Elle a envoyé 5 captures d'un jeu d'île cosy (en jeu, téléphone, fabrication, objectifs, sac) : « je veux exactement ça et même mieux », « quelque chose de terminé ». Repris : la clarté, les formes, la mise en page, les pictogrammes à plat. Pas repris : leurs dessins, logos ou éléments de marque.
 - `game/src/ui/theme-clair.css` (nouveau, chargé après theme-ile.css) : panneaux crème unis aux coins très arrondis, plus de pois ni de coutures ni de rubans ; une seule police ronde (Nunito) ; titres simples centrés ; boutons à plat.
