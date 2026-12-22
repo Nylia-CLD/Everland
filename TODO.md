@@ -439,7 +439,7 @@ Sur main c18537d (PR 53), du plus gênant au moins gênant :
 - [ ] 🟠 Arrosoir (-0,20 m), canne, perche passent dans le sol quand on les tient
 - [ ] 🟠 Même grand arbre en pot au centre de chaque intérieur, il cache le perso
 - [ ] 🟠 Maison du joueur presque vide à l'arrivée
-- [ ] 🟠 Mains nues : on saute quand Action ne trouve rien, sans son, pareil sur toutes les matières ; tableau outil × matière (examen-matieres)
+- [ ] 🟠 Une réponse par matière manque (examen-matieres) : mains nues = petit saut sans son partout ; pelle = mêmes mottes sur sable, chemin posé et herbe ; hache = coup dans le vide sans son sur herbe/sable/chemin/fleur, rien sur le mur ; filet et arrosoir identiques partout (on arrose la mer) ; canne refuse de lancer face à la mer depuis la plage (à vérifier)
 - [ ] 🟠 Poteau du panneau du camping et feuillages au premier plan cachent le perso
 - [ ] 🟡 Bulle « Objectif » et Poufs toujours affichés ; boîte de dialogue très haute ; neige avec taches vertes à l'arrivée ; arbres vus à travers les murs du camping
 - [ ] 🟡 Habitants qui ne répondent pas toujours à Action juste à côté (à vérifier)
