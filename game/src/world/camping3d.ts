@@ -1,8 +1,9 @@
 // Camping (22/12) : chalet de rondins de la réception, arche d'entrée et clôture de corde.
 import * as THREE from 'three';
-import { M, box, cyl, rbox } from './props';
+import { M, bakeStatic, box, cyl, rbox } from './props';
 import { GLASS, flowerRow, shrub, sign, windowPane } from './deco';
 import { wallMat } from './house2';
+import { hingeDoor } from './portes';
 
 const jit = (n: number) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
 /** rondin couché ou debout entre deux points, avec ses deux bouts sciés plus clairs */
@@ -50,8 +51,9 @@ export function receptionCamping() {
   // fenêtre ronde du pignon et pagaies croisées
   const oy = yT + 0.62; const ro = cyl(sombre, 0, 0, 0, 0.36, 0.08, 0.36, 28); ro.rotation.x = Math.PI / 2; ro.position.set(0, oy, F + 0.09); const fo = cyl(I(0x4a6a80, 0.9), 0, 0, 0, 0.29, 0.02, 0.29, 28); fo.rotation.x = Math.PI / 2; fo.position.set(0, oy, F + 0.125); const vi = new THREE.Mesh(new THREE.CircleGeometry(0.29, 28), GLASS); vi.position.set(0, oy, F + 0.145); g.add(ro, fo, vi, box(sombre, 0, oy, F + 0.15, 0.04, 0.58, 0.03), box(sombre, 0, oy, F + 0.157, 0.58, 0.04, 0.03));
   // porte de planches à pentures, imposte vitrée, marche et paillasson
-  const zd = F + r; g.add(box(sombre, 0, y0 + 0.86, zd - 0.02, 1.12, 1.74, 0.12)); for (let k = 0; k < 5; k++) g.add(box(k % 2 ? I(0x4f7d56, 0.75) : I(0x588760, 0.75), -0.36 + k * 0.18, y0 + 0.8, zd + 0.045, 0.17, 1.56, 0.06));
-  for (const y of [0.35, 1.02]) g.add(box(fer, -0.12, y0 + y, zd + 0.082, 0.62, 0.055, 0.02)); const po = windowPane(0.42, 0.34, 0x6b4229); po.position.set(0, y0 + 1.32, zd + 0.05); g.add(po); const bt = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), I(0xe0b050, 0.35)); bt.position.set(0.32, y0 + 0.74, zd + 0.11); g.add(bt);
+  const zd = F + r; g.add(box(sombre, 0, y0 + 0.86, zd - 0.02, 1.12, 1.74, 0.12)); g.add(box(I(0x3f6746, 0.75), 0, y0 + 0.8, zd + 0.032, 0.9, 1.56, 0.02)); for (let k = 0; k < 5; k++) g.add(box(k % 2 ? I(0x4f7d56, 0.75) : I(0x588760, 0.75), -0.36 + k * 0.18, y0 + 0.8, zd + 0.045, 0.17, 1.56, 0.06));
+  for (const y of [0.35, 1.02]) g.add(box(fer, -0.12, y0 + y, zd + 0.082, 0.62, 0.055, 0.02)); const po = windowPane(0.42, 0.34, 0x6b4229); for (const c of [...po.children]) { c.position.add(V(0, y0 + 1.32, zd + 0.05)); g.add(c); } const bt = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), I(0xe0b050, 0.35)); bt.position.set(0.32, y0 + 0.74, zd + 0.11); g.add(bt);
+  { const p = hingeDoor(g, { x0: -0.47, x1: 0.47, y0: y0, y1: y0 + 1.62, zMin: zd + 0.01, zBack: zd + 0.043, hinge: 'g' }); if (p) bakeStatic(p); }   // la porte s'ouvre vraiment (portes.ts)
   g.add(rbox(I(0xc3b8a6, 0.9), 0, 0, F + 1.2, 1.5, 0.11, 0.42, 0.04), box(I(0xc79a5c, 0.95), 0, 0.235, F + 0.62, 0.86, 0.025, 0.46), box(I(0x55794c, 0.95), 0, 0.243, F + 0.62, 0.7, 0.025, 0.32));
   // fenêtres à volets et jardinières sur les quatre faces
   const fen = (x: number, z: number, ry: number, seed: number) => { const w = new THREE.Group(); const p = windowPane(0.62, 0.72, 0x6b4229); p.position.set(0, y0 + 1.16, r); w.add(box(sombre, 0, y0 + 1.16, r - 0.05, 0.84, 0.94, 0.16), p);
