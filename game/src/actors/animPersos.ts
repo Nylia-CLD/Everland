@@ -332,6 +332,7 @@ function install(g: any) {
     if (!A.swim && !A.sit && !lying && !S.dive && (!A.action || A.action === 'fish')) locomotion(T, S, dt);
     // robe : la jupe suit le corps avec un peu de retard (balancement, s'envole un peu en courant)
     skirtSway(T, S, dt);
+    elbows(T, S, dt);
     // regard : la tête suit les personnages proches
     lookAround(T, S, dt, !A.action && !S.speak && !S.dive && !lying);
     // parler (habitants, personnel, joueur) ou écouter
@@ -413,7 +414,7 @@ function install(g: any) {
   const EAT_T = 2.5, BITES = [0.62, 1.08, 1.54];
   function eatPose(T: any, S: any, e: any, dt: number) {
     const t = e.t, up = sm(t / 0.28) * (1 - sm((t - 1.75) / 0.25)), pat = bump(t, 1.9, EAT_T);
-    put(T, 'armL.rx', -2.05, up); put(T, 'armR.rx', -2.05, up); put(T, 'armL.rz', 0.42, up); put(T, 'armR.rz', -0.42, up);
+    put(T, 'armL.rx', -1.7, up); put(T, 'armR.rx', -1.7, up); put(T, 'armL.rz', 0.38, up); put(T, 'armR.rz', -0.38, up);
     put(T, 'armL.rx', -0.55, pat); put(T, 'armR.rx', -0.55, pat); put(T, 'armL.rz', 0.5, pat); put(T, 'armR.rz', -0.5, pat);   // petite tape sur le ventre
     add(T, 'body.py', Math.abs(Math.sin((t - 1.9) * 12)) * 0.02 * pat);
     let bite = 0; for (const b of BITES) bite += bump(t, b - 0.08, b + 0.2);
@@ -428,6 +429,52 @@ function install(g: any) {
       if (e.bites === BITES.length) { try { T.setMood && T.setMood('happy', 1.4); } catch { /* */ } heart(T.root.position.clone().add(new THREE.Vector3(0, 1.15, 0))); }
     }
     if (e.m) { const left = 1 - e.bites / BITES.length; const s0 = sm(t / 0.25) * (left > 0 ? 0.35 + 0.65 * left : 0); e.m.scale.setScalar(Math.max(0.001, s0)); e.m.rotation.y = Math.sin(t * 2) * 0.3; }
+  }
+  // ---------- coudes ----------
+  // Les bras étaient d'un seul bloc. On transforme chaque bras en maillage « à os » (deux os : épaule et coude),
+  // sans toucher aux modèles : le poids de chaque sommet dépend de sa hauteur dans le bras (fondu sur 5 cm au coude).
+  // La main (et l'outil) suit l'avant-bras. Coude à 0 = exactement l'ancien bras.
+  const ELB_V = new THREE.Vector3(), ELB_M = new THREE.Matrix4();
+  function rigArm(T: any, arm: any) {
+    if (!arm.__elb) {
+      arm.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(arm.matrixWorld).invert();
+      const bb = new THREE.Box3(); arm.traverse((o: any) => { if (o.isMesh && !isUnder(o, T.hand)) { const b2 = new THREE.Box3().setFromObject(o).applyMatrix4(inv); bb.union(b2); } });
+      if (bb.isEmpty() || bb.min.y > -0.08) return null;
+      const yE = bb.min.y * 0.5; const b0 = new THREE.Bone(), b1 = new THREE.Bone(); b1.position.set(0, yE, 0); b0.add(b1); arm.add(b0);
+      arm.__elb = { b0, b1, yE, sk: new THREE.Skeleton([b0, b1]), cur: 0 };
+      if (arm === T.armR && T.hand && T.hand.parent === arm) { arm.remove(T.hand); T.hand.position.y -= yE; b1.add(T.hand); }
+    }
+    const E = arm.__elb; arm.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(arm.matrixWorld).invert();
+    const todo: any[] = []; arm.traverse((o: any) => { if (o.isMesh && !o.isSkinnedMesh && !o.__elbDone && !isUnder(o, T.hand) && !isUnder(o, E.b0)) todo.push(o); });
+    for (const m of todo) {
+      m.__elbDone = true; const bb = new THREE.Box3().setFromObject(m).applyMatrix4(inv); if (bb.min.y > E.yE + 0.02) continue;   // manche courte : reste sur l'épaule
+      const geo = m.geometry.clone(), P = geo.attributes.position, n = P.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+      ELB_M.multiplyMatrices(inv, m.matrixWorld);
+      for (let i = 0; i < n; i++) { ELB_V.fromBufferAttribute(P, i).applyMatrix4(ELB_M); const w = sm((E.yE + 0.025 - ELB_V.y) / 0.05); si[i * 4 + 1] = 1; sw[i * 4] = 1 - w; sw[i * 4 + 1] = w; }
+      geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+      const sk = new THREE.SkinnedMesh(geo, m.material); sk.position.copy(m.position); sk.quaternion.copy(m.quaternion); sk.scale.copy(m.scale); sk.castShadow = m.castShadow; sk.receiveShadow = m.receiveShadow; sk.visible = m.visible; sk.name = m.name; sk.__elbDone = true;
+      const par = m.parent; const idx = par.children.indexOf(m); par.children[idx] = sk; sk.parent = par; m.parent = null;
+      // les listes du jouet (habits, combinaison) gardent la bonne référence
+      for (const L of [T.outfitParts, T.wet, T.accParts]) if (L) { const k = L.indexOf(m); if (k >= 0) L[k] = sk; }
+      par.updateMatrixWorld(true); const b1r = E.b1.rotation.x; E.b1.rotation.x = 0; E.b0.updateMatrixWorld(true); sk.bind(E.sk); E.b1.rotation.x = b1r;
+    }
+    return E;
+  }
+  function isUnder(o: any, p: any) { for (let q = o; q; q = q.parent) if (q === p) return true; return false; }
+  function elbows(T: any, S: any, dt: number) {
+    S.elbT = (S.elbT || 0) - dt; if (S.elbT <= 0) { S.elbT = 1; try { rigArm(T, T.armL); rigArm(T, T.armR); } catch (e) { console.error('[anim-persos] coudes', e); T.armL.__elb = T.armL.__elb || { off: true }; } }
+    const A = T.anim, k = clamp(S.spd), run = clamp((S.spd - 1.0) / 0.4), w = T.walkPhase || 0, sw = Math.sin(w);
+    const tool = T.tool && T.tool !== 'none';
+    let tL = 0.12 + 0.03 * Math.sin(S.time * 1.3), tR = tL;
+    if (k > 0.02 && !A.swim && !A.sit) { tL = 0.2 + 0.25 * k + 1.1 * run + 0.18 * k * Math.max(0, -sw); tR = 0.2 + 0.25 * k + 1.1 * run + 0.18 * k * Math.max(0, sw); }
+    if (A.sit) { tL = tR = 0.55; }
+    if (A.swim) { tL = 0.35 + 0.3 * Math.max(0, Math.sin(w)); tR = 0.35 + 0.3 * Math.max(0, -Math.sin(w)); }
+    if (S.eat) { const u = sm(S.eat.t / 0.28) * (1 - sm((S.eat.t - 1.75) / 0.25)); tL = tR = mix(tL, 1.3, u); }
+    if (A.action === 'wave') tR = 0.7;
+    if (A.action && A.action !== 'wave' && A.action !== 'fish') { tR = 0; if (A.action !== 'jump') tL = 0; }   // gestes d'outils : bras droit tendu comme prévu par leurs animations
+    if (tool) tR = A.action ? 0 : Math.min(tR, 0.35);
+    for (const [arm, t] of [[T.armL, tL], [T.armR, tR]] as any) { const E = arm.__elb; if (!E || E.off) continue;
+      E.cur += (t - E.cur) * (1 - Math.exp(-dt * (A.action ? 18 : 9))); E.b1.rotation.x = -E.cur; }
   }
   // ---------- robe ----------
   function skirtSway(T: any, S: any, dt: number) {

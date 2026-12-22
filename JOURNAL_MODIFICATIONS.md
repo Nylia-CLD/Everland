@@ -464,4 +464,5 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/world/portes.ts (nouveau) : hingeDoor(g, rect) regroupe le battant (et ce qui est posé dessus) dans un pivot nommé « porte » (les objets nommés ne sont pas fusionnés par bakeStatic) + fond chaud « porte_fond ». Appelé dans house2.ts (maisons), deco.ts maison26, townHall2 (mairie, 2 battants), shopFront (boutique, 2 battants).
 - game/src/actors/toy.ts : robe, ourlet remonté de 0,01 à 0,065, maillage nommé « jupe » (T.__jupe).
 - GIF : animations/films_persos/s_sols.mjs, s_portes.mjs, s_manger.mjs.
+- Coudes : rigArm() transforme au vol les maillages du bras (modèle Blender ou sculpté, manches longues, combinaison) en SkinnedMesh à 2 os, poids selon la hauteur (fondu 5 cm) ; T.hand est rattachée à l'os du coude ; elbows() règle le pli (0 pendant les gestes d'outils, pour ne pas changer leurs animations). Revérifié toutes les secondes (habits changés).
 - Non vérifié en jouant pour de vrai : le son des pas au casque, les portes des maisons d'habitants (filmé : boutique et mairie).

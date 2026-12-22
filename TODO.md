@@ -324,7 +324,7 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] 6.3 Portes : le battant pivote vraiment sur ses charnières quand on s'en approche ou qu'on entre/sort, avec un fond chaud derrière (maisons, mairie double porte, boutique double porte vitrée).
 - [ ] 6.3 Portes du musée (modèle Blender B_musee : porte non séparée), du camping, de l'aéroport : à faire.
 - [x] 6.5 Robe : ourlet remonté, on voit les jambes marcher ; la jupe se balance et s'envole un peu en courant.
-- [ ] 6.5 Coudes : les bras sont d'un bloc (modèles Blender des membres) : à faire.
+- [x] 6.5 Coudes : chaque bras devient un maillage à deux os (épaule, coude), la main et l'outil suivent l'avant-bras. Coudes pliés en courant (bras qui pompent), un peu en marchant, assis, en mangeant, en saluant ; tendus pendant les gestes d'outils.
 - [x] 6.6 Manger : il n'y avait aucune animation. On porte l'aliment à la bouche à deux mains, trois bouchées (il rétrécit), miettes, cœur, petite tape sur le ventre.
 - [ ] 6.6 Montrer un objet, émotions à la caméra du jeu : à revoir.
 - [ ] 6.4 Nage, plongée, combinaison : revérifier en vitesse réelle et vus par l'autre joueur.
