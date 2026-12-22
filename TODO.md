@@ -567,3 +567,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Mains nues : réponse par matière au lieu du saut identique sans son
 - [x] Revérifié : pelle sur le sable = grains et son sable (le son terre du jeu est coupé) ; hache dans le vide = fouettement (sons hors g.sfx, maintenant dans window.__aoSndLog)
 - [x] Arrosoir : pose de port avant-bras relevé (demande du fil des modèles)
+
+## 22/12 — Étape 8.6 : styles
+- [x] 10 objets de style refaits (rétro, bois et fer, zen, nautique)
+- [x] 14 nouveaux objets (zen, féerie, rétro, nautique, espace, château)

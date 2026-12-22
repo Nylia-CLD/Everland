@@ -241,8 +241,7 @@ for (const [mdl, name, icon, price, w, h] of GARDEN) OBJECTS.push(D('g' + mdl.sl
 export const objDef = (id: string) => OBJECTS.find((o) => o.id === id);
 // 22/12 — étape 8.4 : meubles du salon refaits (bois verni, tissus doux, touches dorées) ; mêmes ids, mêmes cases
 import { MEUBLES, MEUBLES_NOUVEAUX } from './meubles3d';
-for (const o of OBJECTS) if (MEUBLES[o.id]) o.make = MEUBLES[o.id];
-for (const [id, name, price, make] of MEUBLES_NOUVEAUX) OBJECTS.push(D(id, name, '🪴', price, 1, 1, make, 'in'));
+// (le remplacement des modèles se fait en fin de fichier, après tous les OBJECTS.push)
 // --- objets ajoutés dans le HTML (21/12) ---
 for (const [id, title, icon, w, col] of [
   ['banc_rondins', 'Banc en rondins et lin', '🪑', 2],
@@ -1056,3 +1055,6 @@ export function maison26(g, tier, color, style = 3, hab?: LookMaison) {
   if (hab) hab.details(home);
   return home;
 }
+// 22/12 — meubles refaits (meubles3d.ts) : appliqué ici, après tous les ajouts au catalogue
+for (const o of OBJECTS) if (MEUBLES[o.id]) o.make = MEUBLES[o.id];
+for (const [id, name, price, make, icon, w, h, where] of MEUBLES_NOUVEAUX) OBJECTS.push(D(id, name, icon ?? '🪴', price, w ?? 1, h ?? 1, make, where ?? 'in'));
