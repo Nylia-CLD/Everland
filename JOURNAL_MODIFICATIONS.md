@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (19 h) — contrôle de stabilité du jeu assemblé (après PR 77)
+- Tests relancés sur main : dialogues, 292 changements d'outil, 445 chutes d'objets, collisions, objets flottants (île, bâtiments, 6 îles de voyage), pentes et grille : aucune erreur.
+- Corrigé (`world/shopdeco.ts`) : panneaux de l'aéroport décrochés du poteau et flèche à l'envers au dos (`signpost`, maintenant de vraies planches en flèche), tablette de la boîte à idées de la mairie qui flottait à 9 cm, porte-parapluies de la boutique qu'on traversait.
+- Reste : l'entrée du musée prend 0,6 à 0,8 s sous l'écran noir (machine de test sans carte graphique).
+
 ## 22/12 (19 h) — lumières du soir et de la nuit (3.4 et 3.5, branche claude/project-thread-goumd8)
 - Avant : une tache claire posée au sol devant les portes et 8 vraies lumières au plus ; les murs, arbres et personnages restaient sombres. Nouveau `game/src/world/lueurs.ts` : toutes les lampes de l'île (lampadaires posés, lanternes, fenêtres) sont écrites dans une carte de lumière vue du dessus, que chaque matériau lit une fois. Tout ce qui est près d'une lampe s'éclaire en doré, et le coût ne dépend plus du nombre de lampes. Les PointLight des lampes posées restent éteintes (`light.intensity` sert toujours de marche/arrêt). `lightPool` et `island.pools` sont supprimés.
 - `island.lueurs()` donne la liste des lampes ; ajouter un bâtiment lumineux = une ligne dedans. `lueurs.ts` doit rester le premier import de `main.ts`.
