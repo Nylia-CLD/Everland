@@ -158,7 +158,7 @@ function toolMeshBase(kind: string): THREE.Group {
       put(leafS(0.024, 0.085), 0, 0.875, 0); put(leafS(0.019, 0.065), -0.01, 0.875, 0.8); put(leafS(0.019, 0.065), 0.01, 0.875, -0.8);
       for (const sx of [-1, 1]) { const pts: [number, number, number][] = []; for (let k = 0; k <= 10; k++) { const t = k / 10, x = sx * (0.018 + t * 0.07), y = 0.868 - Math.sin(t * Math.PI) * 0.02 + t * 0.012; pts.push([x, y, zAt(x, y) + 0.0015]); } g.add(taper(Cr, pts, 0.0055, 0.002, 20, 5)); } }
     g.userData.tip = new THREE.Vector3(0, 1.053, 0.018);
-    g.userData.carry = 0.44;   // tenue au repos : la main serre le manche à 44 cm de la poignée (au-dessus de la liane), lame devant
+    g.userData.carry = 0.38;   // 0,44 avant : la poignée en D frôlait le sol pendant les petits gestes d'attente   // tenue au repos : la main serre le manche à 44 cm de la poignée (au-dessus de la liane), lame devant
   }
   else if (kind === 'shovel_old') { stick(0.6); const grip = cyl(Wd, 0.012, 0.09); grip.rotation.z = Math.PI / 2; grip.position.y = -0.08; g.add(grip); const blade = ell(M, 0, 0.62, 0, 0.075, 0.1, 0.018, true); g.add(blade); const neck = cyl(M, 0.02, 0.06); neck.position.y = 0.52; g.add(neck); }
   else if (kind === 'axe_pierre') {   // hache de pierre : manche fendu au sommet, silex taillé à facettes serré par une lanière de cuir croisée
@@ -304,6 +304,7 @@ function toolMeshBase(kind: string): THREE.Group {
       for (const y of [-0.095, 0.095]) { const b2 = torus(Au, 0.0245, 0.003); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); } }
     for (const y of [-0.35, 1.15]) { const e = cyl(Sg, 0.027, 0.05, 0.027, 14); e.position.y = y; g.add(e); g.add(ell(Sg, 0, y + Math.sign(y) * 0.026, 0, 0.027, 0.012, 0.027)); const b2 = torus(Au, 0.0275, 0.003); b2.rotation.x = Math.PI / 2; b2.position.y = y - Math.sign(y) * 0.025; g.add(b2); }
     g.userData.tip = new THREE.Vector3(0, 1.18, 0);
+    g.userData.carry = -0.18;   // la main tient la perche 18 cm plus près du bout arrière : celui-ci ne rentre plus dans le sol
   }
   else if (kind === 'can') {   // arrosoir tenu par l'anse (origine = main) : le corps pend sous la main, le bec part vers l'avant (+z)
     const C = gloss(0x58b8e8, 0.35), C2 = gloss(0x3f98c8, 0.4); const body = cyl(C, 0.085, 0.15, 0.075, 24); body.position.set(0, -0.2, 0); g.add(body);

@@ -671,3 +671,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/actors/toy.ts, toolMeshBase('ladder') : montants en bois verni légèrement resserrés en haut, 6 barreaux plus foncés cerclés d'or, patins vert sauge, embouts dorés, petite fleur crème sur le dernier barreau, liane sur un montant. Même taille et même repère qu'avant.
 - toolMeshBase('pole') : bambou verni couleur naturelle, nœuds vert sauge cerclés d'or avec une petite feuille, poignée en tissu crème au niveau de la main, embouts vert sauge. Même longueur (1,5 m) et même repère.
 - Non fait : l'échelle posée contre une falaise (autre modèle, game.ladders), à refaire ensuite dans le même style.
+
+## 22/12 — perche et pelle : ne passent plus dans le sol
+- Perche : le bout arrière rentrait de 11 cm dans le sol (relevé par les bots). userData.carry = -0,18 : la main tient la perche plus près de l'arrière. Mesuré : +8 cm.
+- Pelle : la poignée en D descendait à -4 cm pendant les petits gestes d'attente. carry 0,44 → 0,38. Mesuré : +5 cm au repos.

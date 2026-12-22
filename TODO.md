@@ -454,3 +454,4 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prise en main inchangée, vérifiée en jeu
 - [ ] L'échelle posée contre une falaise utilise un autre modèle (game.ladders) : à refaire dans le même style
 - [ ] Animations (poser l'échelle, sauter à la perche) : fil « Animer les outils et les récoltes »
+- [x] Perche (-11 cm) et pelle (-4 cm) qui passaient dans le sol : mesurées à +8 et +5 cm
