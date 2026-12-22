@@ -81,17 +81,13 @@ export class UI {
     // petite carte : même règle que l'heure (seulement dehors, sur l'île)
     this.minimap.el.classList.toggle('show', showClock);
     if (showClock) this.minimap.draw(this.g, performance.now());
-<<<<<<< HEAD
-    this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off'));
+    this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off')); this.root.classList.toggle('clk-on', showClock);
     // 9.1 : objectif du moment — visible à l'arrêt (comme l'heure), et 7 s quand il change
     { const g: any = this.g, goal = !this.blocking() && !g.placing && !g.deco ? g.goal38?.() : null, txt = goal?.text ?? '';
       if (!this.goalEl) { this.goalEl = h('div', 'goal38', '<small>Objectif</small><b></b>'); this.root.append(this.goalEl); }
       if (txt && txt !== this.goalTxt) { const first = !this.goalTxt; this.goalTxt = txt; this.goalEl.querySelector('b')!.textContent = txt; if (!first) { this.goalT = 7; this.goalEl.classList.remove('new'); void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.g.sfx.play('blip'); } }
       this.goalT = Math.max(0, this.goalT - dt);
       this.goalEl.classList.toggle('show', !!txt && (showClock || this.goalT > 0) && !(g.settings as any)?.hideGoal); }
-=======
-    this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off')); this.root.classList.toggle('clk-on', showClock);
->>>>>>> origin/main
     const s = this.g.save; if (!s) return;
     if (this.lastMoney >= 0 && s.money !== this.lastMoney) { this.moneyT = 3.2; const b = this.hud.querySelector('.moneybadge'); b?.classList.remove('bump'); void (b as HTMLElement)?.offsetWidth; b?.classList.add('bump'); }
     this.lastMoney = s.money; this.moneyT = Math.max(0, this.moneyT - dt);
