@@ -1535,12 +1535,12 @@ export function museumInterior(museum) {
     ['discobole', UP + 7, -1.2, 0.5, 0],
     ['penseur', UP + 23.5, -1.2, -0.6, 0],
     ['buste', UP + 5, 5.4, 0.4, 0],
-    ['louve', UP + 12, 5.2, Math.PI, 0],
+    ['louve', UP + 12, 5.2, Math.PI / 2 + 0.35, 0],
     ['moai', UP + 26.3, -4.8, -0.6, 0],
     ['olmeque', UP + 26.3, 4.6, -2.3, 0],
     ['guerrier', UP + 3.8, -4.6, 0.5, 0],
-    ['nefertiti', UP + 18.5, 5.4, Math.PI, 0],
-    ['dogu', UP + 22.5, 5.4, Math.PI, 0],
+    ['nefertiti', UP + 18.5, 5.4, -0.25, 0],
+    ['dogu', UP + 22.5, 5.4, -0.3, 0],
   ];
   for (const [nm, x, z, ry, y] of stat) {
     if (!hasModel('STA_' + nm)) continue;

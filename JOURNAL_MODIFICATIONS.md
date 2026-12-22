@@ -3,6 +3,21 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (soir) — aéroport dehors (7.5) et objets d'extérieur (8.5, branche claude/project-thread-goumd8)
+- Aéroport (`world/airport.ts`, `props.ts seaplane()`, `deco.ts rails()/boardwalk2()`) : toit voûté, verrière, tour de contrôle, hydravion et garde-corps de corde refaits. Planche Decor-12-aeroport.jpg.
+- `world/jardin3d.ts` (table `JARDIN`) : 6 nains, 2 flamants, 4 fontaines, 3 panneaux (celui de la carte dessine la vraie île), brouette, jardinière, boîte aux lettres, buisson fleuri, 3 feux, 2 barbecues.
+- `world/loisirs3d.ts` (table `LOISIRS`) : 8 clôtures et grilles, 2 tentes, 2 tabourets, 2 ponts, distributeur, carrousel, grande roue. Chaque entrée remplace le modèle du même id à la fin de `deco.ts` ; ids, prix et tailles inchangés.
+- Clôtures : `userData.bord` = largeur exacte de la case, les poteaux voisins se confondent (avant : deux poteaux côte à côte à chaque raccord).
+- Toiles fines : la matière `OMBRE` (copie invisible un peu en dedans) fait l'ombre ; sinon la toile se raye de sa propre ombre.
+- `game/utiles.ts` (nouveau) : la brouette se pousse (Espace), se charge comme un coffre et garde son chargement ; on met jusqu'à 4 plats ou fruits sur une table dehors (`edits['table:'+id]`), on se sert et on mange, debout ou assis.
+- Bug corrigé : ranger un coffre plein dans le sac faisait perdre son contenu, car seul l'objet était repris et pas ce qu'il y avait dedans. Le jeu demande maintenant de le vider d'abord.
+- Manèges : `userData.siege` donne la vraie place assise ; feux, manèges, distributeur, tente et pont en fer éclairent la nuit (`ECLAIRE` dans `island.ts`).
+- Vérifié sur l'île TEST par script : pousser, buter contre un obstacle, poser, ranger pleine puis vide, dresser, se servir, ranger la table, s'asseoir, monter sur le carrousel et la roue ; de jour, de nuit, sous la neige. Planches Decor-13 et Decor-14. Pas vérifié : au clavier par une vraie personne, à deux joueurs, tables à l'intérieur des maisons (elles gardent l'ancien fonctionnement), fluidité sur une vraie carte graphique.
+## 22/12 (19 h 45) — chutes d'objets au ralenti quand l'image rame
+- **Cause** : le temps du jeu est limité à 0,05 s par image. À 2 images par seconde, une chute durait plus de 15 s : les bots mesuraient des objets encore en train de tomber (lait, tulipes « à 11-15 cm »). Une fois arrivés, ils touchaient bien le sol.
+- **Correctif** : `updateDrops` reçoit le vrai temps écoulé (0,5 s au plus par image) et `pickups.js` le découpe en petits pas de 0,05 s.
+- **Mesuré** : 96 chutes à 2 images par seconde, toutes au sol en 3 s (avant : 0 sur 72 au bout de 10 s).
+
 ## 22/12 (19 h) — contrôle de stabilité du jeu assemblé (après PR 77)
 - Tests relancés sur main : dialogues, 292 changements d'outil, 445 chutes d'objets, collisions, objets flottants (île, bâtiments, 6 îles de voyage), pentes et grille : aucune erreur.
 - Corrigé (`world/shopdeco.ts`) : panneaux de l'aéroport décrochés du poteau et flèche à l'envers au dos (`signpost`, maintenant de vraies planches en flèche), tablette de la boîte à idées de la mairie qui flottait à 9 cm, porte-parapluies de la boutique qu'on traversait.
@@ -118,6 +133,14 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Ne plus modifier les HTML à la main ni par scripts de remplacement : modifier `game/src/`, puis reconstruire.
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
+
+## 22/12 (soir) — à deux : objets tombés partagés, horloge commune
+- `Game.duoDrops` enveloppe `Island.prototype.drop` : sur l'île de la maison et à deux, chaque objet tombé reçoit une clé `<joueur>:<n>` et part aux autres (`net.emote({drop})`) ; `remoteDrop` le recrée chez eux.
+  Ramassage : `collectDrops` demande `net.op('pick')` → `Game.pickOp` chez l'hôte (le premier gagne), puis `emote({pick})` retire l'objet partout.
+  Arbre secoué par l'autre : `island.ts` retire seulement les fruits de l'arbre (les vrais fruits arrivent en objets partagés) ; `__shookLocal` évite de le faire pour soi.
+- `net.ts setClock` : l'invitée remplace `Date` par une version décalée sur l'horloge de l'hôte (message `welcome.now`, puis `ping`/`pong` toutes les 30 s ; corrigé seulement au-delà de 3 s).
+- Tests : `bots/duo/duo.mjs` (10/10) et `duo2.mjs` (10/10).
+Pas vérifié : deux vrais PC, fuseaux horaires différents (le jour du jeu suit la date locale).
 
 ## 22/12 : feuille de route 9.9, fêtes et surprises (branche claude/roadmap-9-9)
 - Une fête par saison, à date fixe (vraie date) : fleurs le 20 avril, port le 21 juillet, récoltes le 31 octobre, lumières le 24 décembre (game.ts FEST40).
@@ -904,3 +927,15 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Nouveau game/src/game/meubles89.ts : utiliserMeuble (appelé dans action() en intérieur), restaurerMeubles (après chaque construction de l'intérieur), musiqueMeuble. État dans save.meubles89['maison:x:z'].
 - meubles3d.ts : parties mobiles (mobile() : pivot nommé porte/tiroir, userData.mobile89 et live) et cachées (hidden() : dedans, flammes) ; frigo, commodes, cuisinière refaits avec porte/tiroir ; nouveaux radio() et phono() (f_radio, f_phono dans MEUBLES_NOUVEAUX).
 - son/objets.ts : objets à userData.muet89 ignorés, radio/tourne-disque → air de boîte à musique ; son/musique.ts : la musique de fond se tait quand une radio joue.
+## 22/12 — Étape 8.6 : styles (meubles3d.ts)
+- Refaits (ids gardés) : banc en rondins et lin (vrais rondins à écorce et cernes, coussins de lin), banquette et table rétro cerise (vinyle brillant, côtes crème, joncs chromés, formica, milk-shake), commode/armoire/table chêne et fer (cadre en fer, poignées coquille, charnières, plateau au fil du bois), lanterne en papier (papier washi lumineux à croisillons), clôture de bambou (nœuds, liens de corde), horloge marine (hublot en laiton, cadran en chiffres romains, cordage), tonneau du port (douelles, cerclages, cordage enroulé).
+- Nouveaux (14) : zen (coussin et bol de thé, bonsaï cerisier), féerie (chaise croissant de lune, lampe étoile, fauteuil pêche), rétro (tabouret de comptoir, juke-box), nautique (barre de navire, ancre sur socle), espace (lampe soucoupe, fusée jouet), château (trône, chandelier en fer, bannière). Les sièges ont chaise/fauteuil/tabouret dans leur id pour que la joueuse puisse s'y asseoir.
+- deco.ts : le remplacement des modèles se fait maintenant en fin de fichier (les objets f_ile_ étaient ajoutés après l'ancien emplacement).
+- « Chrome » volontairement non métallique : sans reflet d'environnement, un vrai métal paraît noir.
+- Vérifié en jeu (posés dans la maison, assise sur la chaise lune et le trône). Planches : planches/Styles-refaits-avant-apres.jpg, Styles-nouveaux-objets.jpg, Styles-en-jeu.jpg.
+
+## 22/12 — statues du musée jugées pièce par pièce (7.4)
+- interior.ts (liste stat) : louve, nefertiti, dogu ne tournent plus le dos aux visiteurs (ry PI → face à la salle et à la caméra).
+- blender/statues2.py : nefertiti() et guerrier() refaits ; game/public/statues.glb régénéré (bpy 5.3 via pip, mêmes autres statues, compression gltf-transform meshopt comme pack.sh).
+- Astuce : `pip install bpy` marche dans le conteneur (pas besoin de Blender) ; lien /home/claude/blender → dépôt/blender pour les chemins des scripts.
+- Squelettes (9) et autres statues : vérifiés en photo, gardés.

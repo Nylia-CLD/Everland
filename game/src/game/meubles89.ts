@@ -7,10 +7,10 @@
 // L'état (allumé, ouvert) est gardé dans la sauvegarde : save.meubles89['maison:x:z'].
 import * as THREE from 'three';
 
-const LAMPE = /^f_lamp|lampe|lanterne|bougie/;
+const LAMPE = /^f_lamp|lampe|lanterne|bougie|etoile|soucoupe|chandelier/;
 const OUVRIR = /^f_fridge|^f_cabinet/;
 const FEUX = /^f_stove/;
-const MUSIQUE = /^f_radio|^f_phono/;
+const MUSIQUE = /^f_radio|^f_phono|jukebox/;
 const SIEGE = /banc|tabouret|chaise|chair|canape|sofa|couch|fauteuil|armchair|stool|bench|(^|_)lit|bed/;
 
 type Etat = { on?: boolean; open?: boolean };
@@ -69,7 +69,7 @@ export function utiliserMeuble(g: any): boolean {
   const m = meubleDevant(g); if (!m) return false; const f = m.userData.furn, id: string = f.id; const E = etats(g), k = cle(g, f), e = (E[k] ??= {});
   const fin = (msg: string, son = 'pop', geste = 'raise') => { g.player.act?.(geste); g.sfx.play(son); g.ui.toast(msg); g.persist(); return true; };
   if (LAMPE.test(id)) { e.on = e.on === false; eclairer(m, e.on); return fin(e.on ? 'Lampe allumée' : 'Lampe éteinte', 'tick'); }
-  if (MUSIQUE.test(id)) { e.on = !e.on; jouer(m, e.on); return fin(e.on ? (/phono/.test(id) ? 'Le disque tourne…' : 'La radio joue un petit air…') : 'Musique arrêtée', 'tick'); }
+  if (MUSIQUE.test(id)) { e.on = !e.on; jouer(m, e.on); return fin(e.on ? (/phono/.test(id) ? 'Le disque tourne…' : /jukebox/.test(id) ? 'Le juke-box joue un petit air…' : 'La radio joue un petit air…') : 'Musique arrêtée', 'tick'); }
   if (FEUX.test(id)) {   // 1er appui : les feux ; 2e : le four s'ouvre ; 3e : tout se referme et s'éteint
     if (!e.on && !e.open) { e.on = true; feux(m, true); return fin('Les feux sont allumés', 'tick'); }
     if (e.on && !e.open) { e.open = true; bouger(m, true); return fin('Le four est ouvert : la tarte est presque cuite', 'door'); }

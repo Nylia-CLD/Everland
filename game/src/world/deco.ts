@@ -241,8 +241,7 @@ for (const [mdl, name, icon, price, w, h] of GARDEN) OBJECTS.push(D('g' + mdl.sl
 export const objDef = (id: string) => OBJECTS.find((o) => o.id === id);
 // 22/12 — étape 8.4 : meubles du salon refaits (bois verni, tissus doux, touches dorées) ; mêmes ids, mêmes cases
 import { MEUBLES, MEUBLES_NOUVEAUX } from './meubles3d';
-for (const o of OBJECTS) if (MEUBLES[o.id]) o.make = MEUBLES[o.id];
-for (const [id, name, price, make] of MEUBLES_NOUVEAUX) OBJECTS.push(D(id, name, '🪴', price, 1, 1, make, 'in'));
+// (le remplacement des modèles se fait en fin de fichier, après tous les OBJECTS.push)
 // --- objets ajoutés dans le HTML (21/12) ---
 for (const [id, title, icon, w, col] of [
   ['banc_rondins', 'Banc en rondins et lin', '🪑', 2],
@@ -613,21 +612,23 @@ export function planks(w: number, d: number) {
   return g;
 }
 /** garde-corps en corde autour d'un ponton (ouvertures : [côté, position]) */
+/** cordage qui pend un peu entre deux points */
+export function corde(g: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3, mou = 0.09, r = 0.024) { const m = a.clone().lerp(b, 0.5); m.y -= mou * 2; const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 10, r, 7), M(0xe8d8b0, 0.9)); o.castShadow = true; g.add(o); }
+/** poteau de ponton : bois rond, tête bombée, deux tours de corde */
+export function poteau(g: THREE.Object3D, x: number, z: number, h = 0.78) { const b = M(0x8a5a36, 0.8); g.add(cyl(b, x, 0.05, z, 0.068, h, 0.062, 10), sph(M(0xa8744a, 0.8), x, 0.05 + h, z, 0.075, 0.045, 0.075)); for (const y of [0, 0.045]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.02, 6, 14), M(0xe8d8b0, 0.9)); t.rotation.x = Math.PI / 2; t.position.set(x, h - 0.15 + y, z); g.add(t); } }
+/** garde-corps en corde autour d'un ponton ; gaps = [côté (-1 fond, 1 devant), milieu du passage] */
 export function rails(g: THREE.Group, w: number, d: number, gaps: [number, number][] = []) {
-  const post = M(0x8a5a36, 0.8), rope = M(0xe8d8b0, 0.9);
   const side = (x0: number, z0: number, x1: number, z1: number, gap?: number) => {
-    const len = Math.hypot(x1 - x0, z1 - z0); const n = Math.round(len / 1.6);
-    for (let k = 0; k <= n; k++) { const t = k / n; const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; if (gap !== undefined && Math.abs(t * len - gap) < 1.2) continue; g.add(cyl(post, x, 0.06, z, 0.06, 0.75, 0.06, 6)); }
-    for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n; const xm = x0 + (x1 - x0) * (t0 + t1) / 2, zm = z0 + (z1 - z0) * (t0 + t1) / 2; if (gap !== undefined && Math.abs((t0 + t1) / 2 * len - gap) < 1.6) continue; const c = cyl(rope, 0, 0, 0, 0.025, len / n, 0.025, 5); c.rotation.z = Math.PI / 2; c.rotation.y = -Math.atan2(z1 - z0, x1 - x0); c.position.set(xm, 0.62, zm); g.add(c); }
+    const len = Math.hypot(x1 - x0, z1 - z0), P = (s: number) => new THREE.Vector3(x0 + ((x1 - x0) * s) / len, 0.7, z0 + ((z1 - z0) * s) / len);
+    for (const [a, b] of gap === undefined ? [[0, len]] : [[0, gap - 1.05], [gap + 1.05, len]]) { if (b - a < 0.3) continue; const n = Math.max(1, Math.round((b - a) / 1.6)); for (let k = 0; k <= n; k++) { const p = P(a + ((b - a) * k) / n); poteau(g, p.x, p.z); if (k) { const q = P(a + ((b - a) * (k - 1)) / n); corde(g, q, p); q.y = p.y = 0.4; corde(g, q, p, 0.06, 0.018); } } }
   };
-  const gp = (s: number) => gaps.find((q) => q[0] === s)?.[1];
-  side(-w / 2, -d / 2, w / 2, -d / 2, gp(-1) !== undefined ? gp(-1)! + w / 2 : undefined); side(-w / 2, d / 2, w / 2, d / 2, gp(1) !== undefined ? gp(1)! + w / 2 : undefined); side(-w / 2, -d / 2, -w / 2, d / 2); side(w / 2, -d / 2, w / 2, d / 2);
+  const gp = (s: number) => gaps.find((q) => q[0] === s)?.[1], m = (s: number) => (gp(s) === undefined ? undefined : gp(s)! + w / 2), x = w / 2 - 0.1, z = d / 2 - 0.1;
+  side(-x, -z, x, -z, m(-1)); side(-x, z, x, z, m(1)); side(-x, -z, -x, z); side(x, -z, x, z);
 }
 export function boardwalk2(len: number) {
   const g = new THREE.Group(); const p = planks(1.9, len); p.rotation.y = 0; p.position.z = len / 2; g.add(p);
-  for (let z = 0.4; z < len; z += 1.8) for (const s of [-1, 1]) g.add(cyl(M(0x8a5a36, 0.9), s * 0.92, -1.7, z, 0.1, 1.75, 0.1, 8));
-  const post = M(0x8a5a36, 0.8), rope = M(0xe8d8b0, 0.9);
-  for (const s of [-1, 1]) { for (let z = 0; z <= len; z += 1.6) g.add(cyl(post, s * 0.95, 0.06, z, 0.05, 0.7, 0.05, 6)); const c = cyl(rope, 0, 0, 0, 0.025, len, 0.025, 5); c.rotation.x = Math.PI / 2; c.position.set(s * 0.95, 0.6, len / 2); g.add(c); }
+  for (let z = 0.4; z < len; z += 1.8) for (const s of [-1, 1]) g.add(cyl(M(0x8a5a36, 0.9), s * 0.82, -1.7, z, 0.1, 1.75, 0.1, 10));
+  const n = Math.max(1, Math.round(len / 1.6)); for (const s of [-1, 1]) for (let k = 0; k <= n; k++) { const z = (len * k) / n; poteau(g, s * 0.93, z, 0.72); if (k) corde(g, new THREE.Vector3(s * 0.93, 0.64, z - len / n), new THREE.Vector3(s * 0.93, 0.64, z)); }
   g.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }
@@ -1056,3 +1057,10 @@ export function maison26(g, tier, color, style = 3, hab?: LookMaison) {
   if (hab) hab.details(home);
   return home;
 }
+// 22/12 — meubles refaits (meubles3d.ts) : appliqué ici, après tous les ajouts au catalogue
+for (const o of OBJECTS) if (MEUBLES[o.id]) o.make = MEUBLES[o.id];
+for (const [id, name, price, make, icon, w, h, where] of MEUBLES_NOUVEAUX) OBJECTS.push(D(id, name, icon ?? '🪴', price, w ?? 1, h ?? 1, make, where ?? 'in'));
+// objets de jardin refaits (22/12) : le nouveau modèle remplace l'ancien, l'id, le prix et la taille ne changent pas
+import { JARDIN } from './jardin3d';
+import { LOISIRS } from './loisirs3d';
+for (const o of OBJECTS) { const f = JARDIN[o.id] ?? LOISIRS[o.id]; if (f) o.make = (() => { const m = f(); return m.userData.bord ? m : fitCells(m, o.w, o.h); }) as any; }

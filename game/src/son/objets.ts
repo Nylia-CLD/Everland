@@ -9,7 +9,7 @@ type Son = 'horloge' | 'fontaine' | 'abeilles' | 'mijote' | 'popcorn' | 'manege'
 /** id de l'objet → son, volume tout près, distance où il disparaît (m) */
 const REGLES: [RegExp, Son, number, number][] = [
   [/horloge|^aiguille/, 'horloge', 0.3, 5], [/fontaine|^jetW$/, 'fontaine', 0.5, 9], [/^o_ruche/, 'abeilles', 0.22, 5], [/four26|f_stove|^stove|kettle/, 'mijote', 0.28, 4.5],
-  [/^o_pop$/, 'popcorn', 0.4, 7], [/manege|roue22/, 'manege', 0.4, 14], [/o_snack|fridge/, 'ronron', 0.14, 3.5], [/^f_radio|^f_phono/, 'manege', 0.4, 9], [/^swim\d*$/, 'aquarium', 0.3, 7],
+  [/^o_pop$/, 'popcorn', 0.4, 7], [/manege|roue22/, 'manege', 0.4, 14], [/o_snack|fridge/, 'ronron', 0.14, 3.5], [/^f_radio|^f_phono|jukebox/, 'manege', 0.4, 9], [/^swim\d*$/, 'aquarium', 0.3, 7],
 ];
 const FEU_DEDANS: [RegExp, Son, number, number] = [/^flame/, 'feu', 0.55, 7];   // dehors, chef.ts s'occupe des feux (allumés ou éteints)
 

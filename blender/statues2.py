@@ -236,25 +236,49 @@ def olmeque():
 
 # ---------------------------------------------------------------- guerrier en terre cuite (armure à plaquettes)
 def guerrier():
-    J = base_joints(1.8); J['elL'] = V(-0.25, -0.12, 1.12); J['haL'] = V(-0.08, -0.22, 1.08); J['elR'] = V(0.24, -0.02, 1.13); J['haR'] = V(0.22, -0.12, 0.92)
+    """soldat debout au garde-à-vous : cuirasse à plaquettes rivetées (devant, dos, épaulières), tunique courte
+    évasée jusqu'aux genoux, pantalon et jambières, chignon noué sur le côté, visage sculpté finement"""
+    J = base_joints(1.8)
+    J['elL'] = V(-0.27, 0.0, 1.14); J['haL'] = V(-0.28, -0.03, 0.9)                                        # bras gauche le long du corps, poing fermé
+    J['elR'] = V(0.26, 0.02, 1.15); J['haR'] = V(0.24, -0.2, 1.08)                                         # avant-bras droit tendu (tenait une lance)
     P = body(J, curls=False, fists=(True, True))
-    P += drape(0.38, 1.0, 0.24, 0.2, n=16)                                                                  # tunique jusqu'aux genoux
-    for r in range(6):
-        for k in range(9): a = -1.2 + k * 0.3; P.append(box((math.sin(a) * 0.2, -math.cos(a) * 0.16, 1.0 + r * 0.075), (0.065, 0.02, 0.06), mat('tmp', (1, 1, 1)), 0.005))   # plaquettes d'armure
-    P += [E(V(0.04, 0.02, 1.74), (0.05, 0.05, 0.045), sub=2)]                                               # chignon de côté
-    for sx in (-1, 1): P.append(cyl((sx * 0.1, 0, 0.38), (sx * 0.1, 0, 0.12), 0.06, 0.055, 12))             # jambières
-    return finish('STA_guerrier', P, terracotta(), ph=0.3)
+    P += drape(0.58, 1.0, 0.27, 0.21, n=18)                                                                 # tunique courte, évasée
+    P.append(E(V(0, 0, 1.0), (0.22, 0.16, 0.035), sub=2))                                                   # ceinture
+    for sx in (-1, 1):
+        P.append(cyl((sx * 0.1, 0, 0.6), (sx * 0.1, 0, 0.14), 0.07, 0.06, 12))                              # pantalon bouffant
+        for r in range(3): P.append(cyl((sx * 0.1, 0, 0.14 + r * 0.08), (sx * 0.1, 0, 0.18 + r * 0.08), 0.066, 0.066, 12))   # bandes des jambières
+    P += [E(V(0.04, 0.02, 1.76), (0.05, 0.05, 0.045), sub=2)]                                               # chignon de côté
+    m = mat('tmp', (1, 1, 1)); A = []
+    for r in range(6):                                                                                      # cuirasse : 6 rangs de plaquettes tout autour
+        z = 1.05 + r * 0.068; rx = 0.215 + 0.012 * math.sin(r / 5 * math.pi); ry = 0.16 + 0.01 * math.sin(r / 5 * math.pi)
+        for k in range(16):
+            a = k / 16 * 2 * math.pi + (r % 2) * 0.2
+            o = box((0, 0, 0), (0.07, 0.03, 0.06), m, 0.006); o.rotation_euler = (0, 0, a); o.location = (math.sin(a) * rx, -math.cos(a) * ry, z); A.append(o)   # (le biseau fixe l'origine à 0 : tourner puis placer)
+            if k % 2 == 0: A.append(sphere((math.sin(a) * (rx + 0.016), -math.cos(a) * (ry + 0.016), z + 0.018), 0.008, sub=1))   # rivets
+    for sx, sd in ((-1, 'L'), (1, 'R')):                                                                    # épaulières à plaquettes
+        for r in range(3): A.append(E(J['sh' + sd] + V(sx * 0.03, 0, 0.03 - r * 0.045), (0.08 - r * 0.004, 0.075, 0.022), sub=2))
+    armor = paint(fuse(A, voxel=0.006, smooth=3, name='STA_guerrier_a', target=9000), terracotta())
+    HF = head(J['head'], curls=False)
+    return finish('STA_guerrier', P, terracotta(), ph=0.3, extra=[armor], headf=HF)
 
 # ---------------------------------------------------------------- Néfertiti (buste peint, couronne bleue)
 def nefertiti():
-    HF = head(V(0, 0, 0.5), female=True, curls=False); P = [cyl((0, 0.025, 0.22), (0, 0.0, 0.45), 0.05, 0.043, 16),   # cou gracile mais plus court
-         E(V(0, 0.01, 0.13), (0.26, 0.11, 0.11)), E(V(0, 0.015, 0.23), (0.15, 0.075, 0.055)), cyl((0, 0.01, 0.0), (0, 0.01, 0.07), 0.2, 0.17, 28)]   # épaules larges, trapèzes, piédouche
-    crown = cyl((0, 0.02, 0.555), (0, 0.075, 0.76), 0.088, 0.118, 24)
-    ext = [paint(crown, mat('lapis', (0.15, 0.3, 0.62), 0.4)), paint(cyl((0, 0.058, 0.6), (0, 0.062, 0.63), 0.103, 0.103, 24), mat('or', (0.85, 0.65, 0.25), 0.3, 0.7)),
-           paint(cyl((0, 0.075, 0.76), (0, 0.078, 0.77), 0.12, 0.12, 24), mat('or', (0.85, 0.65, 0.25), 0.3, 0.7))]
-    for k, cc in enumerate([(0.25, 0.55, 0.45), (0.85, 0.6, 0.25), (0.7, 0.25, 0.2), (0.25, 0.55, 0.45)]):   # grand collier à rangs colorés
-        z = 0.225 - k * 0.017; fz = math.sqrt(max(0.0, 1 - ((z - 0.13) / 0.11) ** 2)); ext.append(paint(E(V(0, 0.005, z), (max(0.26 * fz, 0.15 * 0.9) + 0.012, max(0.11 * fz, 0.075) + 0.01, 0.01), sub=2), mat('col%d' % k, cc, 0.5)))
-    for sx in (-1, 1): ext.append(paint(E(V(sx * 0.034, -0.083, 0.512), (0.011, 0.004, 0.006), sub=1), mat('khol', (0.08, 0.07, 0.07), 0.4)))   # khôl
+    """buste coupé droit sous la poitrine (pas de piédouche), épaules étroites et tombantes, long cou incliné,
+    haute couronne plate bleue cerclée d'or, grand collier peint visible seulement sur le devant"""
+    HF = head(V(0, -0.01, 0.5), female=True, curls=False)
+    P = [cyl((0, 0.03, 0.2), (0, -0.005, 0.45), 0.048, 0.042, 16),                                   # long cou penché vers l'avant
+         E(V(0, 0.015, 0.155), (0.2, 0.085, 0.07)),                                                   # épaules tombantes
+         E(V(0, -0.005, 0.1), (0.155, 0.08, 0.075)),                                                  # poitrine
+         E(V(0, 0.02, 0.205), (0.11, 0.06, 0.045)),                                                   # trapèzes
+         box((0, 0.012, 0.035), (0.36, 0.17, 0.07), None, 0.012)]                                     # coupe droite du buste
+    crown = cyl((0, 0.03, 0.555), (0, 0.085, 0.77), 0.09, 0.122, 24)
+    gold = mat('or', (0.85, 0.65, 0.25), 0.3, 0.7)
+    ext = [paint(crown, mat('lapis', (0.15, 0.3, 0.62), 0.4)), paint(cyl((0, 0.06, 0.61), (0, 0.065, 0.635), 0.106, 0.106, 24), gold),
+           paint(cyl((0, 0.085, 0.77), (0, 0.088, 0.78), 0.124, 0.124, 24), gold),
+           paint(E(V(0, -0.028, 0.66), (0.018, 0.012, 0.03), sub=1), gold)]                            # uræus au front de la couronne
+    for k, cc in enumerate([(0.25, 0.55, 0.45), (0.85, 0.6, 0.25), (0.7, 0.25, 0.2), (0.25, 0.55, 0.45), (0.85, 0.6, 0.25)]):   # collier : rangs en arc sur la poitrine
+        ext.append(paint(E(V(0, -0.03, 0.2 - k * 0.018), (0.17 - k * 0.012, 0.062, 0.011), sub=2), mat('col%d' % k, cc, 0.5)))
+    for sx in (-1, 1): ext.append(paint(E(V(sx * 0.034, -0.092, 0.512), (0.011, 0.004, 0.006), sub=1), mat('khol', (0.08, 0.07, 0.07), 0.4)))   # khôl
     return finish('STA_nefertiti', P, mat('peau', (0.72, 0.52, 0.38), 0.6), ph=1.05, pw=0.45, extra=ext, scale=1.6, voxel=0.0065, smooth=10, headf=HF)
 
 # ---------------------------------------------------------------- dogū (yeux en grains de café, terre cuite)
