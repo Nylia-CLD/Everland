@@ -9,7 +9,7 @@ const GRASS: Record<Season, [number, number, number, number]> = {
   automne: [0x9cc85a, 0xbcca62, 0x84b450, 0xd0c060], hiver: [0x74b06a, 0x86bc74, 0x649e62, 0x98c884],
 };
 const col = (h: number) => new THREE.Color(h);
-export type Ground = 'normal' | 'snow' | 'dark' | 'tropical';
+export type Ground = 'normal' | 'snow' | 'dark' | 'tropical' | 'foret';
 
 /** eau : mailles de lumière et filets de cascade, partagés par la mer, les rivières et les chutes */
 export const WATER_GLSL = `
@@ -127,7 +127,8 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
   const F = (FINE = fineBanks()), NV = NX * NY + F.n; const pos = new Float32Array(NV * 3), colors = new Float32Array(NV * 3);
   let g = GRASS[season];
   if (ground === 'snow') g = GRASS.hiver;
-  if (ground === 'tropical') g = [0x5cc85a, 0x7ad868, 0x48b44a, 0x8ae070];
+  if (ground === 'tropical') g = [0x86c452, 0x9cd060, 0x70b44c, 0xaed86c];
+  if (ground === 'foret') g = [0x5c9e58, 0x6eac5e, 0x4a8a50, 0x86b468];
   if (ground === 'dark') g = [0x7aa85a, 0x8ab868, 0x6a9a4e, 0x96b070];
   const snowy = season === 'hiver' || ground === 'snow';
   const sand = col(ground === 'tropical' ? 0xfff0c4 : 0xf6e2a8), sandWet = col(0xdcc08a), cliffA = col(ground === 'dark' ? 0x7a5a4a : snowy ? 0xb08c70 : 0xcfa074), cliffB = col(ground === 'dark' ? 0x4a3630 : snowy ? 0x7c6252 : 0x99704e), cliffC = col(0xb88a5a);
@@ -167,15 +168,18 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
   const geo = new THREE.BufferGeometry(); TERR_GEO = geo; ORIG_COL = colors.slice(); PAT_ARR = new Float32Array(NV * 2); PAT_C2 = new Float32Array(NV * 3); repaintAllPaths(colors); fineColors(colors, 0, 0, W, H);
   geo.setAttribute('pat', new THREE.BufferAttribute(PAT_ARR, 2)); geo.setAttribute('patc', new THREE.BufferAttribute(PAT_C2, 3));
   geo.setAttribute('info', new THREE.BufferAttribute(info, 2));
+  // paroi qui tombe droit dans la mer : pas d'herbe au pied des étages (avant : un trait vert au milieu de la falaise)
+  const mer = new Float32Array(NV); for (let j = 4; j < NY - 4; j++) for (let i = 4; i < NX - 4; i++) { const k = j * NX + i; if (hG[k] < 0.3) continue; let lo = 9; for (const [a, b] of [[4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [-3, 3], [3, -3], [-3, -3]]) { const q = k + b * NX + a; if (mG[q] < 0.05) lo = Math.min(lo, hG[q]); } if (lo < -0.05) mer[k] = 1; }
+  geo.setAttribute('mer', new THREE.BufferAttribute(mer, 1));
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.setIndex(new THREE.BufferAttribute(index, 1)); geo.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0 });
   const det = detailTex();
   mat.onBeforeCompile = (sh) => {
     // sols des chemins : vrais motifs (pavés, briques, dalles, planches, gravier, chevrons, pierre de taille) avec joints
-    sh.vertexShader = sh.vertexShader.replace('#include <color_pars_vertex>', '#include <color_pars_vertex>\nattribute vec2 pat; attribute vec3 patc; attribute vec2 info; varying vec2 vPat; varying vec3 vPatC; varying vec2 vInfo;').replace('#include <color_vertex>', '#include <color_vertex>\nvPat = pat; vPatC = patc; vInfo = info;');
+    sh.vertexShader = sh.vertexShader.replace('#include <color_pars_vertex>', '#include <color_pars_vertex>\nattribute vec2 pat; attribute vec3 patc; attribute vec2 info; attribute float mer; varying float vMer; varying vec2 vPat; varying vec3 vPatC; varying vec2 vInfo;').replace('#include <color_vertex>', '#include <color_vertex>\nvPat = pat; vPatC = patc; vMer = mer; vInfo = info;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_pars_fragment>', `#include <color_pars_fragment>
-      varying vec2 vPat; varying vec3 vPatC; varying vec2 vInfo;
+      varying vec2 vPat; varying vec3 vPatC; varying vec2 vInfo; varying float vMer;
       float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       vec2 h22(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
       // voronoï : x = distance au joint, y = identifiant de la pierre
@@ -233,7 +237,7 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
       float hz = mix(vWP.x, vWP.z, step(0.5, sx)); float hz2 = vWP.x * 0.7 + vWP.z * 0.7;
       float inl = step(0.54, vWP.y) * (1.0 - smoothstep(0.08, 0.3, vInfo.x));
       float lip = 0.80 - 0.10 * abs(sin(hz2 * 4.7 + sin(hz2 * 1.9) * 1.3)) - 0.05 * abs(sin(hz2 * 11.3 + 1.7));   // rebord d'herbe qui retombe en festons
-      float foot = 0.05 + 0.05 * abs(sin(hz2 * 6.1 + sin(hz2 * 2.3)));
+      float foot = 0.05 + 0.05 * abs(sin(hz2 * 6.1 + sin(hz2 * 2.3))); foot = mix(foot, -0.1, step(0.4, vMer) * step(vWN.y, 0.8));
       float aa = max(fwidth(fl), 0.004);
       float rock = inl * smoothstep(foot - aa, foot + aa, ff) * (1.0 - smoothstep(lip - aa, lip + aa, ff));
       float bank = smoothstep(0.02, 0.10, vInfo.y);                                                   // berges : terre
@@ -420,21 +424,8 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
         if (vWm.y > 0.01) { float st = streaks(vec2(fp.x + fp.y * 0.35, vSeaP.y), seaT); vec3 fc = mix(vec3(0.42, 0.76, 0.88), vec3(1.0), st); diffuseColor.rgb = mix(diffuseColor.rgb, fc, vWm.y); }`);
   };
   const fm = new THREE.Mesh(wg, fresh); fm.renderOrder = 1; fm.userData.noAO = true; group.add(fm);
-  // pieds de cascade : écume et bruine
-  const foamBalls: THREE.Mesh[] = []; const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, transparent: true, opacity: 0.9 }); const ballGeo = new THREE.SphereGeometry(0.2, 10, 8);
-  for (const r of rivers) {
-    let prev: { x: number; z: number; y: number } | null = null;
-    for (let n = 0; n < r.pts.length - 1; n++) for (let t = 0; t < 1; t += 0.2) {
-      const u = r.pts[n][0] + (r.pts[n + 1][0] - r.pts[n][0]) * t, v = r.pts[n][1] + (r.pts[n + 1][1] - r.pts[n][1]) * t;
-      const x = OX + u, z = -(OY + v); const gi = Math.round(u * S), gj = Math.round(v * S); if (gi < 1 || gj < 1 || gi >= NX - 1 || gj >= NY - 1) continue;
-      const y = wG[gj * NX + gi];
-      if (prev && prev.y - y > 0.35 && y > SEA_Y + 0.3) for (let s = 0; s < 7; s++) { const b = new THREE.Mesh(ballGeo, ballMat); b.position.set(x + (Math.random() - 0.5) * r.w * 1.6, y + 0.05, z + (Math.random() - 0.5) * 0.9); b.scale.set(1, 0.55, 1); b.userData.ph = Math.random() * 6; group.add(b); foamBalls.push(b); }
-      prev = { x, z, y };
-    }
-  }
   return { group, animate: (t: number) => {
     tex.offset.set(t * 0.004, t * 0.006); seaT.value = t; foamMat.opacity = 0.55 + Math.sin(t * 1.3) * 0.3;
-    for (const b of foamBalls) { const s = 0.8 + Math.sin(t * 6 + b.userData.ph) * 0.25; b.scale.set(s, s * 0.55, s); }
   } };
 }
 

@@ -450,6 +450,24 @@ body:has(.loading) .pickups, body:has(.creator2) .pickups, body:has(.screen.pick
 .ph-body .plist > div { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 6px 0; border-radius: 999px; background: color-mix(in srgb, var(--ac) 12%, #fff); font-weight: 800; color: var(--cl-ink); }
 .ph-body .plist > div span { margin-left: auto; font-size: 12px; color: var(--cl-ink2); }
 .ph-body .plist .pl-ava { width: 30px; height: 30px; object-fit: contain; }
+
+/* Boîte de dialogue plus basse et plus large (22/12, retour des bots : « très haute ») */
+.dialog { padding: 26px 48px 18px !important; min-height: 0 !important; width: min(860px, 94vw) !important; bottom: 22px !important; }
+.dialog p { font-size: 20px !important; line-height: 1.4 !important; min-height: 2.8em !important; }
+.dialog .nx { bottom: 14px !important; right: 30px !important; }
+@media (max-width: 700px) { .dialog { padding: 32px 20px 14px !important; bottom: 14px !important; } .dialog p { font-size: 16px !important; } }
+@media (max-height: 560px) { .dialog p { font-size: 16px !important; min-height: 2.6em !important; } .dialog { padding: 20px 34px 12px !important; } }
+@media (max-width: 700px) { .dialog .who { font-size: 16px !important; padding: 4px 16px 6px !important; top: -18px !important; left: 24px !important; } }
+/* Demandes (téléphone) : une carte par habitant avec son portrait, l'objet voulu et la paie */
+.jb-list { display: flex; flex-direction: column; gap: 8px; }
+.jb { display: grid; grid-template-columns: 44px 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 8px 12px; border-radius: 24px; background: color-mix(in srgb, var(--ac) 12%, #fff) radial-gradient(color-mix(in srgb, var(--ac) 24%, #fff) 1.6px, transparent 2px) 0 0 / 14px 14px; box-shadow: 0 2px 0 color-mix(in srgb, var(--ac) 28%, #eadcc0); }
+.jb-ava { grid-row: 1 / 3; width: 44px; height: 44px; object-fit: contain; }
+.jb-t { display: flex; align-items: baseline; gap: 6px; } .jb-t b { font-weight: 900; color: var(--cl-ink); } .jb-t small { color: var(--cl-ink2); font-weight: 800; font-size: 12px; }
+.jb-it { grid-column: 2; display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 13px; color: var(--cl-ink); }
+.jb-it canvas, .jb-it .thumb, .jb-it img { width: 26px !important; height: 26px !important; }
+.jb-it i { font-style: normal; margin-left: 4px; padding: 0 7px; border-radius: 999px; background: #fff; font-weight: 900; }
+.jb-pay, .jb-ok { grid-column: 3; grid-row: 1 / 3; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: #fff3c4; color: #8a6a1a; font-weight: 900; font-size: 13px; }
+.jb-ok { background: #dff2d6; color: #3f8a33; } .jb.done { opacity: .75; }
 /* Habitants (amitié) et Courrier (22/12) */
 .am-c { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; cursor: pointer; } .am-c.loin img { filter: grayscale(.7) opacity(.55); }
 .ph-body .cards .card.hab .am-c img { width: 74px; height: 74px; margin: 0; } .am-coeurs { display: inline-flex; gap: 1px; }
@@ -468,6 +486,15 @@ body:has(.loading) .pickups, body:has(.creator2) .pickups, body:has(.screen.pick
 .am-signe { display: flex; align-items: center; justify-content: flex-end; gap: 6px; } .am-signe img { width: 54px; height: 54px; }
 .am-don { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 20px; padding: 8px 14px; margin-top: 10px; font-weight: 800; color: var(--cl-ink); } .am-don .thumb { width: 50px; height: 50px; } .am-don .btn { margin-left: auto; } .am-don small { margin-left: auto; color: var(--cl-ink2); }
 .am-vide { text-align: center; padding: 60px 20px; color: var(--cl-ink); } .am-point { position: absolute; top: 2px; right: 6px; min-width: 22px; height: 22px; border-radius: 22px; background: #f0604f; color: #fff; font: 900 13px/22px var(--body); text-align: center; }
+/* Menus de l'anniversaire (Habitants) : pastilles arrondies avec une petite flèche dessinée, comme les autres boutons */
+.am-moi { flex-wrap: wrap; padding: 8px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ac) 12%, #fff); }
+.am-moi select { -webkit-appearance: none; appearance: none; cursor: pointer; border-radius: 999px !important; padding: 6px 30px 6px 14px !important; box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--ac) 40%, #eadcc0), 0 2px 0 color-mix(in srgb, var(--ac) 30%, #eadcc0);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%234a3b2e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center / 11px 8px !important; outline: none; }
+.am-moi select:hover, .am-moi select:focus { box-shadow: inset 0 0 0 3px var(--ac), 0 2px 0 color-mix(in srgb, var(--ac) 40%, #eadcc0); }
+.am-vide-ic { display: grid; place-items: center; width: 120px; height: 120px; margin: 10px auto 14px; border-radius: 40px; background: color-mix(in srgb, var(--ac) 22%, #fff); animation: amFlot 3s ease-in-out infinite; } @keyframes amFlot { 50% { transform: translateY(-6px) rotate(-3deg); } }
+/* Chaque fenêtre s'ouvre avec un petit rebond (une seule fois, pas à chaque rafraîchissement) */
+.win.win-in:not(.phone) { animation: winIn .32s cubic-bezier(.3, 1.5, .55, 1) both; }
+@keyframes winIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.88); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 
 /* 9.5 repas en cours */
 .buff40 { position: absolute; left: 104px; top: 30px; padding: 5px 13px; border-radius: 999px; background: #fff3c4; color: var(--cl-ink); font-weight: 900; font-size: 14px; box-shadow: 0 2px 8px rgba(30, 25, 15, .16); pointer-events: none; opacity: 0; transition: opacity .3s, top .3s; z-index: 3; }
