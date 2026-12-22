@@ -300,10 +300,11 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
 - [x] (à valider) Rochers et souches
 - [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
-- [ ] Camping : façade et clôture
+- [x] (à valider) Camping : chalet de rondins (réception), arche, clôture de corde (planches/Decor-6-camping.jpg)
+- [x] Embouchure des rivières : carré blanc et ligne nette dans l'eau retirés
 - [x] (à valider) Pluie, neige qui tombe, arc-en-ciel, sol mouillé (planches/Decor-5-meteo.jpg)
 - [ ] Météo : sons de pluie (fil des sons, lire window.__pluie / window.__neige), habitants sous la pluie (parapluies)
-- [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
+- [x] (à valider) Escaliers de pierre, échelles, clôtures de bois et bords des chemins refaits (planches/Decor-7-escaliers-chemins.jpg) ; ponts de pierre gardés tels quels
 - [x] (à valider) Squelette de cerf de la place refait
 - [x] Traits blancs sur le ponton de l'aéroport (trouvés par les bots) : retirés
 ## Message du 22/12 (1 h) — caméra
@@ -370,7 +371,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Bruit de porte (il était muet)
 - [x] 2.3 Musiques : variante matin, jour, soir, nuit par saison, plus boutique, musée, mairie, aéroport — à juger à l'oreille
 - [x] 2.4 Boutons, fenêtres et gestes qui étaient muets (saut, s'asseoir, saluer, nager…)
-- [ ] 2.4 suite : objets posés (radio, piano, horloge…) et recherche des actions muettes par les bots
+- [x] 2.4 suite : horloge, fontaines, ruches, cuisine, pop-corn, manège, grande roue, distributeur, frigo, aquariums du musée, feu de l'accueil du camping
+- [ ] Radio, piano et instruments : leur donner un son quand leurs modèles existeront (8.7)
+- [ ] Recherche des actions encore muettes par les bots
 - [x] 2.5 Petites voix des habitants par personnalité — à juger à l'oreille
 - [ ] 2.6 Réglages séparés : musique, ambiance et bruitages sont faits ; volumes à juger par la créatrice
 - [x] Pluie : le son suit la météo de l'île (essai avec window.__meteo = 'pluie')
