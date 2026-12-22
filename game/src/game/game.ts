@@ -15,6 +15,7 @@ import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, wa
 import { CAMPEURS } from '../actors/habitants3d';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
 import * as P from '../world/props';
+import { estTable } from './utiles';
 import { balloon, M, bridge, museumBuilding, tent, itemMesh } from '../world/props';
 import * as D from '../world/deco';
 import { mayorTent3 } from '../world/tent';
@@ -24,7 +25,7 @@ import { Post, skyDome, TONE } from './post';
 import { gameTime } from '../core/clock';
 import { loadModels } from '../world/models';
 import { starterFurniture } from '../world/cosy';
-import { INT_ORIGIN, Interior, houseInterior, mairieInterior, shopInterior, museumInterior, airportInterior, tentInterior, campReceptionInterior, woodify, addFurn } from '../world/interior';
+import { INT_ORIGIN, Interior, houseInterior, rhabiller, mairieInterior, shopInterior, museumInterior, airportInterior, tentInterior, campReceptionInterior, woodify, addFurn } from '../world/interior';
 import { Net, Peer } from '../core/net';
 import { animalModel, animateAnimal } from '../world/animals';
 import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, hourOk, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, MUSEUM_IDS, ACCS, rarity, cultures25, plats26 } from '../core/data';
@@ -302,6 +303,7 @@ export class Game {
       return;
     }
     if (!k.startsWith('shared:') && ((this.edits[k] = v), this.where === 'home')) {
+      this.interior?.kind === 'house' && 'style:' + this.interior.id === k && rhabiller(this.interior, v as any);   // papier peint choisi au catalogue : visible tout de suite
       if (k.startsWith('int:')) {
         this.interior && 'int:' + this.interior.id === k && this.refreshInterior();
         return;
@@ -2142,6 +2144,7 @@ export class Game {
       ) {
         const m = s[best];
         return this.ui.say('', `${itemDef(m.id).name}`, null, 'smile', [
+          ...(estTable(m.id) ? [['Mettre le couvert, manger', () => (this as any).menuTable((this as any).tableDedans(m))] as [string, () => void]] : []),
           [
             'Tourner',
             () => {
@@ -2155,6 +2158,7 @@ export class Game {
             () => {
               const l = [...(this.edits['int:' + b.id] ?? [])]; const at = this.furnIndex(l, { orig: JSON.stringify(m) });
               if (at < 0) return this.ui.toast('Ce meuble a déjà été déplacé par quelqu\'un d\'autre.');
+              if (!(this as any).libereTable(m)) return;
               if (this.give(m.id)) { l.splice(at, 1); this.net.edit('int:' + b.id, l); }
             },
           ],

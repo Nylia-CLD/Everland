@@ -55,7 +55,7 @@ export class SonIle {
     if (I.kind === 'mairie' && Math.abs(lx) < 1 && Math.abs(lz - 0.9) < 1) return 'tapis';
     if (I.kind !== 'house') return 'bois';
     const style = g.edits?.['style:' + g.interiorBld?.id], genre = style?.floor != null ? FLOORINGS[style.floor]?.[4] : 0;
-    return genre === 'moquette' ? 'tapis' : genre === 'damier' || genre === 'carreaux' || genre === 'tomettes' ? 'pierre' : 'bois';
+    return genre === 'moquette' ? 'tapis' : ['damier', 'carreaux', 'tomettes', 'dalles', 'ciment', 'terrazzo'].includes(genre as string) ? 'pierre' : 'bois';
   }
 
   jouerPas(ev: EvPas) {
