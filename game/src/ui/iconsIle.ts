@@ -83,3 +83,15 @@ export function setIcon(k: string, size = 26): string {
   };
   return `<svg class="setico" viewBox="0 0 48 48" width="${size}" height="${size}">${d[k] ?? ''}</svg>`;
 }
+
+/** Vignette d'un motif de sol (couleurs réelles du chemin), pour l'appli Construire (22/12). */
+export function pathIcon(c1: number, c2: number, pat = 0, size = 72): string {
+  const S = '#4a3b2e', a = '#' + c1.toString(16).padStart(6, '0'), b = '#' + c2.toString(16).padStart(6, '0');
+  let inner = '';
+  if (pat === 1) inner = [[10, 12], [30, 10], [18, 28], [38, 28], [10, 44], [30, 44]].map(([x, y]) => `<rect x="${x}" y="${y}" width="17" height="13" rx="6" fill="${a}" stroke="${b}" stroke-width="2.5"/>`).join('');
+  else if (pat === 2 || pat === 6) inner = [[8, 10, 22], [32, 10, 24], [8, 26, 10], [20, 26, 22], [44, 26, 12], [8, 42, 22], [32, 42, 24]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="13" rx="3" fill="${a}" stroke="${b}" stroke-width="2.5"/>`).join('');
+  else if (pat === 4) inner = [10, 25, 40].map((y) => `<rect x="8" y="${y}" width="48" height="13" rx="4" fill="${a}" stroke="${b}" stroke-width="2.5"/><line x1="${y + 4}" y1="${y + 3}" x2="${y + 4}" y2="${y + 10}" stroke="${b}" stroke-width="2"/>`).join('');
+  else if (pat === 3 || pat === 7) inner = [[8, 8, 22, 22], [32, 8, 24, 16], [32, 26, 24, 30], [8, 32, 22, 24]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${a}" stroke="${b}" stroke-width="2.5"/>`).join('');
+  else inner = `<rect x="8" y="8" width="48" height="48" rx="14" fill="${a}"/>` + [[18, 18], [40, 16], [28, 30], [16, 42], [44, 40], [34, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${b}"/>`).join('');
+  return `<svg class="upico" viewBox="0 0 64 64" width="${size}" height="${size}"><rect x="2" y="2" width="60" height="60" rx="20" fill="#fff" stroke="${S}" stroke-width="2.5"/>${inner}</svg>`;
+}

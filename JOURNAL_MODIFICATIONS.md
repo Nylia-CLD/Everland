@@ -478,3 +478,10 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Réglages : pictogrammes plats dessinés (setIcon) à la place des icônes peintes dans les onglets.
 - Vérifiés sans changement : roue des outils, jauge de pêche, choix des dialogues. Captures : /mnt/project-files/interface/v7/.
 - Écrans d'accueil : plus aucun bouton du jeu (téléphone, outil, « F menu ») par-dessus le chargement, la création du perso et le choix de l'île ; titre « Choisis ton île ! » propre (plus de contour baveux).
+
+## 22/12 7 h — applis du téléphone
+- Garde-robe : vraies vignettes 3D de TON perso habillé (tenues, accessoires) au lieu de simples mots (lookThumb dans thumbs.ts, mis en cache).
+- Habitants : portrait de chaque habitant, cœurs d'amitié en rose.
+- Encyclopédie : silhouette grise de la bestiole pas encore attrapée au lieu de « ? ».
+- Construire : grandes vignettes dessinées de chaque motif de sol (pathIcon, vraies couleurs du chemin : terre, pavés, briques, planches…) et de la clôture.
+- Captures : /mnt/project-files/interface/v7/ (cap_D_g1, g2, hab, enc, bt).
