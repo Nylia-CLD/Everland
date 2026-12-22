@@ -23,11 +23,43 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Vérifié : dehors jour et nuit, assis sur un banc, en marche, en dialogue, dans mairie, boutique, musée, aéroport ; tests des dialogues (TEST, jeu, touches, vieilles sauvegardes) sans erreur ; bots dialogues, bâtiments, absurde : 0 erreur JavaScript. Pas vérifié : à deux joueurs, sur une vraie carte graphique, camping et marchands un par un en jeu (vus en planche).
 - Les 2 HTML ne sont pas reconstruits dans cette branche, c'est l'intégrateur qui le fait.
 
+## 22/12 — jardin autour des intérieurs (branche claude/project-thread-5xw19h)
+- Nouveau `game/src/world/abords.ts` : `abords(g, w, d, {hgt, sides, back, doorX, skin, centre, pins, seed})`. Retire la pelouse simple de `room()` (désormais dans un groupe `lawn32`) et pose autour de la pièce : herbe texturée (grande, pour ne plus voir le noir), parement de pierre extérieur, allée de dalles, placette (fontaine ou feu de camp), lanternes, bancs, lampadaires, massifs de fleurs, buissons, haie, 2 rangées d'arbres (`natureTree`, modèles inchangés). Rien de solide.
+- Branché dans : `shopInterior`, `mairieInterior` (pas la tente de la mairie), `museumInterior` (devant le rez-de-chaussée, à la place de la dalle 0x254751 ; les pelouses des sous-salles sont masquées), `airportInterior`, `tentInterior` et `campReceptionInterior` (sapins, feu, rondins, sans pierre), `houseInterior`.
+- Vérifié sur l'île TEST : captures de chaque intérieur, caméra droite et tournée, aucune erreur JS. Pas mesuré : images par seconde sur son PC (beaucoup d'arbres en plus dans chaque intérieur).
+
 ## 21/12 (13 h) — intérieurs des maisons chaleureux (branche claude/project-thread-5xw19h)
 - Nouveau fichier `game/src/world/cosy.ts` : `cosyRoom(g, w, d, graine, {art})` habille toutes les pièces de maison (joueur 10×10 / 15×15 et habitants) : lambris, cimaise, plinthes, colombages (poteaux d'angle + sablières, rien au plafond), fenêtres (vue jardin, nuit étoilée si 19 h 30 → 5 h 30 ; `window.__forceHour` respecté), rideaux à plis + embrasses, appliques, lumière chaude, taches de soleil, tableau, paillasson. Aucun solide ajouté : `refreshInterior` vide `I.solids`, donc tout ce décor est volontairement non bloquant.
 - `starterFurniture(w, d)` : 9 meubles de départ sur des centres de cases. `game.ts` `enter()` les pose via `net.edit('int:'+id)` seulement pour sa propre maison, chez soi, quand `int:` n'existe pas encore (une maison déjà meublée ou vidée n'est pas touchée).
 - `interior.ts` `houseInterior` : les 2 petits carrés bleus sont remplacés par `cosyRoom`.
 - Vérifié sur l'île TEST : captures maison 10×10 jour/nuit, caméra tournée, maison d'habitant 7×7 ; aucune erreur JS. Pas vérifié : à deux joueurs (les meubles de départ passent par le même chemin que les meubles posés).
+
+## 22/12 (6 h) — sons de l'île : bruits de pas et ambiance (branche claude/project-thread-yl6f8t)
+Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demandé par le jeu mais n'existait pas (`play('door')` sans cas dans `sfx.ts`, donc muet).
+- Nouveau dossier `game/src/son/`. Tout est calculé par le code, aucun fichier audio, marche hors ligne.
+  - `dsp.ts` : outils (bruit, filtres, résonances, grains, mise au bon volume). Fonctions pures, utilisables dans Node.
+  - `pas.ts` : 10 sols (herbe, sable, sable mouillé, neige, terre, gravier, pierre, bois, tapis, eau) × 6 variantes, jamais deux fois la même d'affilée.
+  - `ambiance.ts` : boucles (mer, vent, feuilles, rivière, cascade, grillons, feu, pluie), vagues une par une, chants (merle, mésange, moineau, coucou, tourterelle, goéland, chouette, grenouille).
+  - `chef.ts` : règle tout selon le lieu, l'heure, la saison ; distance et côté gauche/droite ; étouffé dans les bâtiments, plus discret pendant un dialogue, coupé si l'onglet est caché.
+  - `index.ts` : `window.__son` (journal des sons joués, pour les tests) et `window.__sonPas`.
+- **Dépendance** : les pas sont déclenchés par `animPersos.ts` de la branche claude/project-thread-hb333j (événement au contact du pied). Tant qu'elle n'est pas dans main, les pas restent muets ; l'ambiance marche sans elle.
+- Branchements pour les autres fils : `window.__vent` (0 à 1) commande le vent entendu ; `window.__pluie` (0 à 1) fait entendre la pluie et taire les oiseaux. Absents = brise automatique, pas de pluie.
+- Musique (même PR) : l'ancien générateur au hasard de `sfx.ts` est remplacé. `partitions.ts` = 8 airs écrits pour le jeu (4 saisons, boutique, musée, mairie, aéroport), chaque saison jouée autrement le matin, le jour, le soir et la nuit ; `instruments.ts` = guitare, piano doux, boîte à musique, marimba, ocarina, nappe, basse, shaker ; `musique.ts` choisit l'air, fond de l'un à l'autre et laisse 14 à 34 s de silence entre deux tours. `sfx.startMusic()` existe toujours. Vérifié dans le jeu : chaque moment, chaque bâtiment, silence, tour suivant, coupure. `window.__neige` (0 à 1) étouffe l'ambiance.
+- Boutons et gestes (`gestes.ts`) : clic, survol, ouverture et fermeture des fenêtres, curseurs, saut et réception, saluer, ramasser, s'asseoir, se lever, changer d'outil, nager, grimper. Joués seulement si le jeu n'a pas déjà un son pour l'action (`sfx.dernier`). Sons « pièces », « clic » et « cran » de `sfx.ts` adoucis (ils étaient en onde carrée, aigres).
+- Voix (`voix.ts`) : babil par personnage (hauteur, taille de bouche, souffle, rythme), une syllabe suit les lettres affichées, monte sur une question, se tait dès qu'on passe la réplique. `sfx.babble(texte, _, nom)` : sans nom (pont, panneau), pas de voix. Réglage des personnages : table PERSOS.
+- Vérifié dans le jeu : `essai_gestes.mjs` (sac, téléphone, réglages, saut, assise, dialogue, réplique passée), sans erreur. Pas essayé : clavier tactile, nage, échelle.
+- Réglages : Paramètres → Son → nouveau curseur « Ambiance (vagues, vent, oiseaux) » (`settings.amb`, 70 par défaut).
+- Bruit de porte ajouté dans `core/sfx.ts`.
+- Vérifié (vrai jeu, île TEST, avec la branche des animations fusionnée) : bons sons à la plage, rivière, cascade, forêt, nuit d'été et d'hiver ; pas sur neige, sable, sable mouillé et parquet ; tapis reconnu ; aucune erreur. Outils : `animations/films_sons/`.
+- Pas vérifié : le rendu à l'oreille (personne ici ne peut écouter), les vrais haut-parleurs, à deux joueurs. La pluie de l'île (`meteo.ts`) déclenche bien son son, essayé après fusion de main.
+## 22/12 (1 h 30) — analyse des jeux de référence (branche claude/project-thread-ydl14u)
+- Nouveau `conception/REGLES_COSY.md` : règles concrètes pour tous les fils (modèles, outils par matière, son, vie, lumière, caméra, interface, habitants, économie) et ordre de priorité. Analyse complète : lien en tête du fichier.
+- `TODO.md` : 10 chantiers ajoutés dans l'ordre. Aucun code du jeu modifié.
+- Constat vérifié dans le code de main : pas de bruit de pas ni d'ambiance, pas de vent dans les arbres ni de pluie, une seule musique par saison, prix de vente fixes, fabrication depuis le sac seulement. Captures faites en hiver sans carte graphique ; son non écouté.
+
+## 22/12 (1 h 50) — feuille de route jusqu'à l'accès anticipé (branche claude/project-thread-ydl14u)
+- Nouveau `conception/FEUILLE_DE_ROUTE.md` : 11 étapes (0 à 10), une centaine d'éléments avec critère « Fini quand » et état, conditions de l'accès anticipé, choix à ne jamais casser, suite après l'accès anticipé, et tableau qui relie chaque demande de la créatrice aux lignes. Copie dans /mnt/project-files/conception/. Aucun code du jeu modifié.
+- Les états viennent du suivi des fils et de TODO.md, pas d'un nouvel essai en jeu.
 
 ## Où est la version à jour (important) — CHANGÉ le 21/12 à 5 h
 - **Le code source à jour est maintenant dans `game/`** (Vite + TypeScript + three.js). Les 2 HTML à la racine sont **construits depuis ce source** :
@@ -36,6 +68,22 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (nuit) — 9.1 savoir quoi faire ensuite (branche claude/roadmap-9-1)
+`game/src/game/game.ts` : nextGoal38 / goal38 = objectif du moment en quelques mots (parler à Mme Brindille, poser la maison, la mairie, la boutique, le musée, les parcelles, le camping, puis compléter le musée). La flèche jaune montre Mme Brindille quand il faut lui parler. questSummary sans emoji.
+`game/src/ui/ui.ts` + `theme-clair.css` : étiquette « Objectif » en haut à gauche, visible quand on s'arrête (comme l'heure) et 7 s quand l'objectif change (petit rebond + son).
+Testé (Playwright, état de partie simulé) : les 5 premières étapes donnent le bon texte, l'étiquette apparaît au changement. Pas testé : une vraie partie neuve de bout en bout.
+## 22/12 (6 h 30) — collisions (feuille de route 0.3)
+- Mesuré tous les 10 cm dehors, 5 cm dedans, en comparant où l'on peut marcher à ce qui se voit entre chevilles et tête. On ne traverse que l'herbe, les fleurs et le potager (voulu).
+- `game/src/world/solidBox.ts` (nouveau) : un meuble ou un objet posé bloque sur ce qui se voit à hauteur du corps, plus sur la taille de ses cases (`addFurn`, `blocked22`). Un parasol ne bloque que par son pied, un tapis jamais, on passe sous une arche.
+- Murs invisibles retirés : bande de 35 à 80 cm devant les vitrines et insectes du musée, tour de la réception du camping.
+
+## 22/12 (6 h) — gels en entrant dans les bâtiments (feuille de route 0.2 et 0.7)
+- Cause : pour poser chapeaux et accessoires, `Toy.surfaceDist` lançait des rayons contre tous les triangles de la tête. Entrer chez Rosalie figeait le jeu 5,7 s, l'aéroport 2,5 s, la boutique 1,4 s (mesuré dans le cloud, sans carte graphique).
+- `game/src/actors/headGrid.ts` (nouveau) : triangles rangés par direction une seule fois par tête ; résultat identique au rayon three.js (14 espèces × 60 directions, 0 écart). Rosalie : 0,02 s.
+- `main.ts` : les têtes sculptées des commerçants et du visiteur sont préparées pendant l'écran de chargement (« Réveil des habitants »).
+- `game.ts` `enter()` : la pièce se construit une fois l'écran noir, plus devant la porte. `keepPrograms()` : les réglages graphiques déjà préparés ne sont plus jetés en quittant une pièce (0 à refaire au 2e passage, 7 avant à la boutique).
+- Reste : le musée demande 0,3 à 0,6 s, caché par l'écran noir. Pas testé sur une vraie carte graphique, ni 30 minutes d'affilée.
+- Outils : 292 changements au hasard en pleine action, 0 erreur, jamais bloqué.
 ## 22/12 — météo : pluie, neige qui tombe, arc-en-ciel (branche claude/project-thread-goumd8, PR 41)
 - Nouveau `game/src/world/meteo.ts`. `prevision(saison, ms)` : temps calculé depuis la date et l'heure réelles (rien à synchroniser à deux joueurs) ; au plus une averse de 35 à 85 min par tranche de 3 h, début et fin progressifs. Part du temps sur 60 jours simulés : printemps 10 %, été 6 %, automne 12 %, hiver (neige) 17 %. Purement décoratif, aucun effet sur le jeu.
 - Classe `Meteo` : gouttes / flocons calculés par la carte graphique autour du joueur (1 dessin), éclaboussures au sol (1 dessin). Cachés dans les bâtiments.
@@ -46,6 +94,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 ## 22/12 (nuit) — 9.2 construire et aménager, revérifié avec la caméra basse (branche claude/roadmap-9-2)
 `game/src/game/game.ts` : l'objet porté a un léger reflet visible à travers le personnage (sinon caché par sa tête avec la nouvelle caméra) ; l'anneau doré et les cases ne sont plus dessinés par-dessus tout (l'anneau d'un banc derrière une statue apparaissait sur la statue).
 Revérifié sur le main du 22/12 : prendre, tourner, poser, refus (non de la tête + son), Échap, tapis dans la maison, aperçu des rampes et ponts. Aucune erreur console.
+## 22/12 (nuit) — 9.3 fabrication confortable (branche claude/roadmap-9-3)
+`game/src/game/game.ts` : méthodes *37 (myChests37, inChests37, craftMax37, craftMany37). `craft()` garde son nom et passe par craftMany37.
+L'établi compte les matériaux du sac **et** des coffres de l'île que la joueuse peut ouvrir (les siens, ceux partagés, coffre du couple). On prend d'abord dans le sac, puis dans les coffres (via net.op 'chest' : à deux, l'hôte tranche). Si un coffre a changé entre-temps ou si le sac est plein, tout est remis : rien n'est perdu ni dupliqué. Refus avec non de la tête.
+`game/src/ui/ui.ts` (openCraft) + `theme-clair.css` : « dont N au coffre » sous chaque matériau, quantité − / + / Max, bouton « Fabriquer ×N ».
+Testé (Playwright) : 10 bois + 1 fer au sac, 20 bois + 3 fer au coffre → Max 4, 4 coffres fabriqués, coffre ramené à 6 bois, refus quand il manque. Pas testé : à deux en ligne.
 
 ## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
 - `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.
@@ -545,3 +598,27 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Réglages : pictogrammes plats dessinés (setIcon) à la place des icônes peintes dans les onglets.
 - Vérifiés sans changement : roue des outils, jauge de pêche, choix des dialogues. Captures : /mnt/project-files/interface/v7/.
 - Écrans d'accueil : plus aucun bouton du jeu (téléphone, outil, « F menu ») par-dessus le chargement, la création du perso et le choix de l'île ; titre « Choisis ton île ! » propre (plus de contour baveux).
+## 22/12 — jardin des intérieurs : nuit et légèreté (game/src/world/abords.ts)
+- Nuit : si l'heure du jeu est entre 19 h 30 et 5 h 30 (isNight de cosy.ts), les matériaux du jardin sont copiés et assombris en bleu nuit ; les lumières (lanternes, lampadaires) gardent leur lueur. Avant, le jardin restait en plein jour car les intérieurs sont toujours éclairés comme à 13 h.
+- Légèreté : buissons et arbres passent par un registre `place()` puis un InstancedMesh par pièce de modèle (version basse du LOD des arbres, 3 variantes par espèce). Espacement un peu plus large. Mesure boutique : 783 objets / 452 k triangles (avant 1 398 / 1,59 M).
+- État : PR 45 (jardin autour des intérieurs) + ces commits. Suite de l'étape 7 : meubler les pièces qui paraissent vides (boutique, mairie, musée, aéroport, camping, maisons d'habitants).
+## 22/12 (nuit) — animations des personnages, passe « niveau AAA » (fil « Animer les personnages et la plongée », feuille de route 6.1 à 6.6)
+- Mesure : animations/films_persos/saccades.mjs joue une session (repos, marche, arrêt, course, virage, demi-tour, parler, porte, banc, nage, plongée) à 60 images/s avec horloge virtuelle et repère les images où la tête, une main, un pied, le corps, la caméra ou la rotation sautent beaucoup plus loin que les voisines.
+- game/src/actors/animPersos.ts :
+  - SOLS : surfaceAt(x, z, y) (chemins posés, ponts occ 2, intérieurs, sable / sable mouillé selon la hauteur, eau de mer et de rivière, neige en hiver) ; footfall() à chaque pied posé (phase de marche) : traces (réserve de 70 décalques, texture de patte), poussière, mottes, brins, gouttes, ronds ; bruit de pas synthétisé (stepSound) sauf si window.__sonPas existe ; événement window 'pas' { sol, pied, course, vitesse, volume, role, x, z, toy }. Interface promise au fil du son : ne pas la changer sans le prévenir.
+  - Démarche : rebond inversé (bas au contact, haut au passage), écrasement au contact ; fondu du penché marche → course ; pas plus hauts dans l'eau, la neige, le sable.
+  - Particules : matériaux en réserve (freeMat) au lieu de dispose() (évite une recompilation de shader à chaque nouvelle particule).
+  - glideRoot(..., fromRy) : se retourne pendant le petit saut en s'asseyant / se levant (joueur et habitants sur les bancs). Joueur immobile tourné d'un coup par le jeu → rotation lissée.
+  - Écouter : pose fondue (S.lw). Entrer : les pas s'éteignent en douceur.
+  - Robe : skirtSway() (ressort autour de la taille). Manger : useItem enveloppé, startEat / eatPose (aliment à la bouche via itemMesh, 3 bouchées, miettes, cœur, tape sur le ventre).
+  - Portes : doorBrain() ouvre la porte quand le joueur s'en approche en marchant vers elle, pendant l'entrée et la sortie (b.__dHold), puis la referme ; stepDoors() anime les pivots.
+- game/src/world/portes.ts (nouveau) : hingeDoor(g, rect) regroupe le battant (et ce qui est posé dessus) dans un pivot nommé « porte » (les objets nommés ne sont pas fusionnés par bakeStatic) + fond chaud « porte_fond ». Appelé dans house2.ts (maisons), deco.ts maison26, townHall2 (mairie, 2 battants), shopFront (boutique, 2 battants).
+- game/src/actors/toy.ts : robe, ourlet remonté de 0,01 à 0,065, maillage nommé « jupe » (T.__jupe).
+- GIF : animations/films_persos/s_sols.mjs, s_portes.mjs, s_manger.mjs.
+- Coudes : rigArm() transforme au vol les maillages du bras (modèle Blender ou sculpté, manches longues, combinaison) en SkinnedMesh à 2 os, poids selon la hauteur (fondu 5 cm) ; T.hand est rattachée à l'os du coude ; elbows() règle le pli (0 pendant les gestes d'outils, pour ne pas changer leurs animations). Revérifié toutes les secondes (habits changés).
+- Non vérifié en jouant pour de vrai : le son des pas au casque, les portes des maisons d'habitants (filmé : boutique et mairie).
+## 22/12 — tailles des objets au sol et en main harmonisées
+- Cause : chaque objet garde la taille de son modèle, sans règle commune. Certains sortaient minuscules (ammonite 17 cm, framboise 19 cm), d'autres géants (buisson 1,35 m, branche 84 cm, ruche 80 cm).
+- game/src/world/props.ts : itemMesh passe maintenant toujours par itemFit. En plus de la table ITEM_SIZE (tailles exactes), une fourchette par famille (KIND_FIT) ramène le côté le plus long entre un minimum et un maximum : fossiles 40-55 cm, fruits 28-45, fleurs 40-52, coquillages 24-48, matériaux, nourriture, divers 24-50. Les meubles, poissons et insectes ne changent pas.
+- Mesuré sur les 345 objets : plus aucun objet hors fourchette. Planche : planches/Tailles-objets-avant-apres.jpg.
+- Non testé en jouant : l'aspect dans le musée et dans les mains lors de la « présentation » d'une trouvaille (agrandie ×1,8 comme avant).

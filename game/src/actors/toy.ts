@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { headHit } from './headGrid';
 import { SPECIES_BY_ID, Species } from '../core/data';
 import { hasModel, rawModel } from '../world/models';
 import { HAB_FACE, HAB_POSE, hasHab, habPart } from './habitants3d';
@@ -430,8 +431,9 @@ export class Toy {
     else if (kind === 'dress') {
       top(0.2, 0.47, T); sleeves(0.05, T); collar(T2, 0.1, 0.445, 0.014);
       // jupe évasée avec un ourlet ondulé (forme pleine, douce)
-      const skirt = (x: number, y: number, z: number) => { const t = (0.26 - y) / 0.26; const r = Math.hypot(x, z * 1.1) - (0.2 + Math.max(0, t) * 0.11 + 0.012 * Math.sin(Math.atan2(z, x) * 9) * Math.max(0, t)); return smaxF(smaxF(r, y - 0.26, 0.03), 0.01 - y, 0.03); };
-      add(this.body, new THREE.Mesh(shellGeo('skirt', skirt, [-0.4, -0.02, -0.4], [0.4, 0.3, 0.4], 0.011), T));
+      // ourlet remonté (0,065 au lieu de 0,01) : on voit enfin les jambes marcher sous la robe
+      const skirt = (x: number, y: number, z: number) => { const t = (0.26 - y) / 0.2; const r = Math.hypot(x, z * 1.1) - (0.2 + Math.max(0, t) * 0.11 + 0.012 * Math.sin(Math.atan2(z, x) * 9) * Math.max(0, t)); return smaxF(smaxF(r, y - 0.26, 0.03), 0.065 - y, 0.025); };
+      const jupe = new THREE.Mesh(shellGeo('skirt2', skirt, [-0.4, 0.03, -0.4], [0.4, 0.3, 0.4], 0.011), T); jupe.name = 'jupe'; add(this.body, jupe); (this as any).__jupe = jupe;
       for (const y of [0.38, 0.31]) button(0, y);
       const belt = (x: number, y: number, z: number) => smaxF(TS(x, y, z) - 0.026, Math.abs(y - 0.235) - 0.02, 0.006); add(this.body, new THREE.Mesh(shellGeo(`belt:${sh}`, belt, torsoB, torsoT, 0.011), T2));   // ceinture ruban
     }
@@ -450,11 +452,9 @@ export class Toy {
     else { top(0.12, 0.47, T); sleeves(0.07, T); }
   }
   /** distance de la surface de la tête depuis son centre, dans la direction d (repère de la tête) : par le vrai maillage */
-  private headRay = new THREE.Raycaster();
   surfaceDist(d: THREE.Vector3) {
     if (!this.headMesh) return Math.sqrt(1 / ((d.x / 0.37) ** 2 + (d.y / 0.33) ** 2 + (d.z / 0.34) ** 2));
-    this.headRay.set(new THREE.Vector3(0, 0, 0), d.clone().normalize()); this.headRay.far = 2; const h = this.headRay.intersectObject(this.headMesh, false)[0];
-    return h ? h.distance : 0.35;
+    return headHit(this.headMesh.geometry, d) ?? 0.35;
   }
   /** couvre-chef vraiment enfilé : on l'enfonce sur le crâne, la face intérieure épouse la tête (plus d'espace qui flotte),
    *  et on découpe de vrais trous là où passent les oreilles */
