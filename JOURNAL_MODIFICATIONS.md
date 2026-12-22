@@ -20,6 +20,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `game.ts` `camObsUpdate` : une boîte par morceau haut (mur > 1,8 m, ou toit au-dessus de 1,8 m), au lieu d'une boîte pour tout le bâtiment.
 - `camWall` (vue V) : rapprochement en douceur (dt×12) au lieu d'un saut.
 - `updateSilhouette` : `silMat.visible` seulement si un Raycaster vers le personnage (0,35 et 0,9 m) touche un bâtiment à moins de 25 m ; jamais à l'intérieur.
+## 22/12 (nuit) — 9.1 savoir quoi faire ensuite (branche claude/roadmap-9-1)
+`game/src/game/game.ts` : nextGoal38 / goal38 = objectif du moment en quelques mots (parler à Mme Brindille, poser la maison, la mairie, la boutique, le musée, les parcelles, le camping, puis compléter le musée). La flèche jaune montre Mme Brindille quand il faut lui parler. questSummary sans emoji.
+`game/src/ui/ui.ts` + `theme-clair.css` : étiquette « Objectif » en haut à gauche, visible quand on s'arrête (comme l'heure) et 7 s quand l'objectif change (petit rebond + son).
+Testé (Playwright, état de partie simulé) : les 5 premières étapes donnent le bon texte, l'étiquette apparaît au changement. Pas testé : une vraie partie neuve de bout en bout.
 ## 22/12 — météo : pluie, neige qui tombe, arc-en-ciel (branche claude/project-thread-goumd8, PR 41)
 - Nouveau `game/src/world/meteo.ts`. `prevision(saison, ms)` : temps calculé depuis la date et l'heure réelles (rien à synchroniser à deux joueurs) ; au plus une averse de 35 à 85 min par tranche de 3 h, début et fin progressifs. Part du temps sur 60 jours simulés : printemps 10 %, été 6 %, automne 12 %, hiver (neige) 17 %. Purement décoratif, aucun effet sur le jeu.
 - Classe `Meteo` : gouttes / flocons calculés par la carte graphique autour du joueur (1 dessin), éclaboussures au sol (1 dessin). Cachés dans les bâtiments.
@@ -30,6 +34,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 ## 22/12 (nuit) — 9.2 construire et aménager, revérifié avec la caméra basse (branche claude/roadmap-9-2)
 `game/src/game/game.ts` : l'objet porté a un léger reflet visible à travers le personnage (sinon caché par sa tête avec la nouvelle caméra) ; l'anneau doré et les cases ne sont plus dessinés par-dessus tout (l'anneau d'un banc derrière une statue apparaissait sur la statue).
 Revérifié sur le main du 22/12 : prendre, tourner, poser, refus (non de la tête + son), Échap, tapis dans la maison, aperçu des rampes et ponts. Aucune erreur console.
+## 22/12 (nuit) — 9.3 fabrication confortable (branche claude/roadmap-9-3)
+`game/src/game/game.ts` : méthodes *37 (myChests37, inChests37, craftMax37, craftMany37). `craft()` garde son nom et passe par craftMany37.
+L'établi compte les matériaux du sac **et** des coffres de l'île que la joueuse peut ouvrir (les siens, ceux partagés, coffre du couple). On prend d'abord dans le sac, puis dans les coffres (via net.op 'chest' : à deux, l'hôte tranche). Si un coffre a changé entre-temps ou si le sac est plein, tout est remis : rien n'est perdu ni dupliqué. Refus avec non de la tête.
+`game/src/ui/ui.ts` (openCraft) + `theme-clair.css` : « dont N au coffre » sous chaque matériau, quantité − / + / Max, bouton « Fabriquer ×N ».
+Testé (Playwright) : 10 bois + 1 fer au sac, 20 bois + 3 fer au coffre → Max 4, 4 coffres fabriqués, coffre ramené à 6 bois, refus quand il manque. Pas testé : à deux en ligne.
 
 ## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
 - `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.

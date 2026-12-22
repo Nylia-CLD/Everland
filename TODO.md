@@ -337,6 +337,9 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] Vue V (derrière l'épaule) collée au personnage devant la mairie et qui saute : la caméra ne tient plus compte que des murs et toits (plus des jardinières, lanternes, perrons), et se rapproche en douceur. Elle reste proche quand un vrai mur est juste derrière, c'est normal.
 - [x] Silhouette blanche trop fréquente (feuillage, aéroport sans rien devant) : elle n'apparaît plus que si un bâtiment cache vraiment le personnage (vrai lancer de rayon). Vérifié : arbre devant = non, devant l'aéroport = non, derrière la mairie = oui.
 - [x] Vide noir dans les coins de pièce : réglé par le fil « Remplir le vide autour des intérieurs » (PR 45, jardin autour des intérieurs).
+## 22/12 — feuille de route 9.1
+- [x] Objectif du moment affiché (court), flèche vers Mme Brindille quand il faut lui parler.
+- [ ] Vérifier sur une vraie partie neuve de bout en bout.
 ## 22/12 — outils un par un (message du 22/12 0 h 19) : 1. la pelle
 - [x] Planche du modèle (planches/Pelle-1-planche.png) puis modèle 3D (style vert sauge, bois, or, fleur, liane) et prise en main : portée par le milieu du manche, lame devant (planches/Pelle-avant-apres.jpg)
 - [ ] Animations de la pelle sur chaque sol (terre, sable, neige, chemin, mur, arbre, caillou, eau) : fil « Animer les outils et les récoltes »
@@ -344,3 +347,5 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] Trouvailles des bots à vérifier : outils dans la tête, tailles (coquillages, ammonite, graines, branche, buisson, sac de Poufs), objets enfoncés (tentes, feu de veillée, grande roue, distributeur, clôture de corde)
 ## 22/12 — feuille de route 9.2
 - [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.
+## 22/12 — feuille de route 9.3
+- [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).

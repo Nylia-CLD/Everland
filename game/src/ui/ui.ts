@@ -81,14 +81,24 @@ export class UI {
     // petite carte : même règle que l'heure (seulement dehors, sur l'île)
     this.minimap.el.classList.toggle('show', showClock);
     if (showClock) this.minimap.draw(this.g, performance.now());
+<<<<<<< HEAD
+    this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off'));
+    // 9.1 : objectif du moment — visible à l'arrêt (comme l'heure), et 7 s quand il change
+    { const g: any = this.g, goal = !this.blocking() && !g.placing && !g.deco ? g.goal38?.() : null, txt = goal?.text ?? '';
+      if (!this.goalEl) { this.goalEl = h('div', 'goal38', '<small>Objectif</small><b></b>'); this.root.append(this.goalEl); }
+      if (txt && txt !== this.goalTxt) { const first = !this.goalTxt; this.goalTxt = txt; this.goalEl.querySelector('b')!.textContent = txt; if (!first) { this.goalT = 7; this.goalEl.classList.remove('new'); void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.g.sfx.play('blip'); } }
+      this.goalT = Math.max(0, this.goalT - dt);
+      this.goalEl.classList.toggle('show', !!txt && (showClock || this.goalT > 0) && !(g.settings as any)?.hideGoal); }
+=======
     this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off')); this.root.classList.toggle('clk-on', showClock);
+>>>>>>> origin/main
     const s = this.g.save; if (!s) return;
     if (this.lastMoney >= 0 && s.money !== this.lastMoney) { this.moneyT = 3.2; const b = this.hud.querySelector('.moneybadge'); b?.classList.remove('bump'); void (b as HTMLElement)?.offsetWidth; b?.classList.add('bump'); }
     this.lastMoney = s.money; this.moneyT = Math.max(0, this.moneyT - dt);
     const need = this.moneyT > 0 || ['sell', 'shop', 'upgrades', 'seeds', 'accs'].includes(this.panelKind) || this.moneyHold || (this.g as any).interiorBld?.kind === 'boutique' || !!(this.g.settings as any).moneyAlways || (this.dialogOpen && /Poufs|Acheter|Vendre|Payer|prix/i.test(this.fullText + (this.dialog.querySelector('.choices')?.textContent ?? '')));
     this.hud.classList.toggle('show-money', need);
   }
-  moneyHold = false;
+  moneyHold = false; goalEl: HTMLElement | null = null; goalTxt = ''; goalT = 0;
   private hudHtml = '';
   toggleMenu(on?: boolean) { this.root.classList.toggle('menu-open', on ?? !this.root.classList.contains('menu-open')); }
   refresh() {
@@ -395,22 +405,28 @@ export class UI {
   }
   openCraft() {
     // établi façon fiche (22/12) : grille d'objets à gauche, fiche de la recette choisie à droite avec ses ingrédients
-    const g = this.g; let sel = 0; let cat = 'tout';
+    // 9.3 (22/12) : on compte aussi ce qu'il y a dans les coffres de l'île, et on peut fabriquer plusieurs à la fois ; onglets par famille (interface 2e version)
+    const g: any = this.g; let sel = 0, qty = 1; let cat = 'tout';
     const CATS: [string, string, (id: string) => boolean][] = [['tout', 'Tout', () => true], ['maison', 'Maison', (id) => id.startsWith('f_')], ['jardin', 'Jardin', (id) => id.startsWith('o_') && !/ruche|miel/.test(id)], ['miel', 'Ruches et miel', (id) => /ruche|miel/.test(id)]];
     const draw = () => {
-      const can = (r: typeof RECIPES[number]) => r.needs.every(([id, n]) => g.count(id) >= n);
+      const max = (r: typeof RECIPES[number]) => g.craftMax37(r) as number;
       const inCat = CATS.find((c) => c[0] === cat)![2];
-      if (!inCat(RECIPES[sel].out)) sel = Math.max(0, RECIPES.findIndex((q) => inCat(q.out)));
-      const r = RECIPES[sel]; const d = itemDef(r.out); const ok = can(r);
+      if (!inCat(RECIPES[sel].out)) { sel = Math.max(0, RECIPES.findIndex((q) => inCat(q.out))); qty = 1; }
+      const r = RECIPES[sel]; const d = itemDef(r.out); const mx = max(r); qty = Math.max(1, Math.min(qty, Math.max(1, mx))); const ok = mx >= qty;
       const tabs = `<nav class="cr-tabs">${CATS.map(([k, l, f]) => `<button data-cat="${k}" class="${k === cat ? 'on' : ''}">${l} <small>${RECIPES.filter((q) => f(q.out)).length}</small></button>`).join('')}</nav>`;
-      const cells = RECIPES.map((q, k) => !inCat(q.out) ? '' : `<button class="cr-cell${k === sel ? ' sel' : ''}${can(q) ? ' ok' : ''}" data-k="${k}" title="${esc(itemDef(q.out).name)}">${thumb(q.out)}${can(q) ? '<i class="cr-ok"></i>' : ''}</button>`).join('');
-      const needs = r.needs.map(([id, n]) => { const have = g.count(id); return `<div class="cr-need${have >= n ? ' ok' : ''}">${thumb(id)}<span>${esc(itemDef(id).name)}</span><i></i><b>${Math.min(have, 999)} / ${n}</b></div>`; }).join('');
-      const side = `<div class="cr-sheet"><div class="cr-big">${thumb(r.out, 'big')}</div><h4>${esc(d.name)}${(r.n ?? 1) > 1 ? ' ×' + r.n : ''}</h4><p class="small">Il te faut :</p><div class="cr-needs">${needs}</div><button class="btn" data-craft ${ok ? '' : 'disabled'}>${ok ? 'Fabriquer' : 'Il manque des matériaux'}</button></div>`;
-      this.open('craft', 'Établi', 'hammer', `${tabs}<div class="craft2"><div class="cr-grid">${cells}</div>${side}</div>`, { cls: 'wide craftwin', foot: `<span class="small">Matériaux : bois, branches, pierres, argile, fer, herbes… ramasse-les sur l'île !</span> <button class="btn soft sm" data-skins>${icon('star', 18)} Personnaliser mes outils</button>` });
+      const cells = RECIPES.map((q, k) => !inCat(q.out) ? '' : `<button class="cr-cell${k === sel ? ' sel' : ''}${max(q) ? ' ok' : ''}" data-k="${k}" title="${esc(itemDef(q.out).name)}">${thumb(q.out)}${max(q) ? '<i class="cr-ok"></i>' : ''}</button>`).join('');
+      const needs = r.needs.map(([id, n]) => { const bag = g.count(id), ch = g.inChests37(id), have = bag + ch, want = n * qty;
+        return `<div class="cr-need${have >= want ? ' ok' : ''}">${thumb(id)}<span>${esc(itemDef(id).name)}${ch ? `<small class="cr-ch">dont ${Math.min(ch, 999)} au coffre</small>` : ''}</span><i></i><b>${Math.min(have, 999)} / ${want}</b></div>`; }).join('');
+      const per = r.n ?? 1;
+      const qrow = mx > 1 ? `<div class="cr-qty"><button class="cr-q" data-q="-1" ${qty <= 1 ? 'disabled' : ''}>−</button><span>${qty}</span><button class="cr-q" data-q="1" ${qty >= mx ? 'disabled' : ''}>+</button><button class="cr-q cr-max" data-q="max" ${qty >= mx ? 'disabled' : ''}>Max (${mx})</button></div>` : '';
+      const label = !mx ? 'Il manque des matériaux' : 'Fabriquer' + (qty * per > 1 ? ' ×' + qty * per : '');
+      const side = `<div class="cr-sheet"><div class="cr-big">${thumb(r.out, 'big')}</div><h4>${esc(d.name)}${per > 1 ? ' ×' + per : ''}</h4><p class="small">Il te faut :</p><div class="cr-needs">${needs}</div>${qrow}<button class="btn" data-craft ${ok ? '' : 'disabled'}>${label}</button></div>`;
+      this.open('craft', 'Établi', 'hammer', `${tabs}<div class="craft2"><div class="cr-grid">${cells}</div>${side}</div>`, { cls: 'wide craftwin', foot: `<span class="small">Les matériaux de ton sac et de tes coffres comptent. Bois, branches, pierres, argile, fer, herbes : ramasse-les sur l'île !</span> <button class="btn soft sm" data-skins>${icon('star', 18)} Personnaliser mes outils</button>` });
       fillThumbs(this.panel);
-      this.panel.querySelectorAll<HTMLElement>('.cr-cell').forEach((b) => (b.onclick = () => { sel = +b.dataset.k!; this.g.sfx.play('blip'); draw(); }));
+      this.panel.querySelectorAll<HTMLElement>('.cr-cell').forEach((b) => (b.onclick = () => { if (sel !== +b.dataset.k!) qty = 1; sel = +b.dataset.k!; this.g.sfx.play('blip'); draw(); }));
       this.panel.querySelectorAll<HTMLElement>('[data-cat]').forEach((b) => (b.onclick = () => { cat = b.dataset.cat!; this.g.sfx.play('blip'); draw(); }));
-      const c = this.panel.querySelector<HTMLButtonElement>('[data-craft]'); if (c) c.onclick = () => { if (g.craft(r)) { this.panel.querySelector('.cr-big')?.classList.add('made'); setTimeout(draw, 450); } };
+      this.panel.querySelectorAll<HTMLButtonElement>('.cr-q').forEach((b) => (b.onclick = () => { const v = b.dataset.q!; qty = v === 'max' ? mx : qty + +v; this.g.sfx.play('tick'); draw(); }));
+      const c = this.panel.querySelector<HTMLButtonElement>('[data-craft]'); if (c) c.onclick = async () => { c.disabled = true; await g.craftMany37(r, qty); qty = 1; if (this.panelKind === 'craft') draw(); };
       const b = this.panel.querySelector<HTMLElement>('[data-skins]'); if (b) b.onclick = () => this.openToolSkins();
     };
     this.rerender = draw; draw();

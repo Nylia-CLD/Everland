@@ -1273,11 +1273,57 @@ export class Game {
       key = st.key.startsWith('house:') && c && c.includes(this.net.me) ? 'couple' : st.key;
     return (this.sfx.play('door'), this.ui.openChest(key), true);
   }
-  craft(r: { out: string; n?: number; needs: [string, number][] }) {
-    if (r.needs.some(([id, n]) => this.count(id) < n)) { this.ui.toast('Il manque des matériaux.'); return false; }
-    for (const [id, n] of r.needs) this.take(id, n);
-    if (!this.give(r.out, r.n ?? 1)) { for (const [id, n] of r.needs) this.give(id, n); this.ui.toast('Ton sac est plein !'); return false; }
-    this.sfx.play('fanfare'); this.player.act('raise'); this.ui.toast(`Tu as fabriqué : ${itemDef(r.out).name}${(r.n ?? 1) > 1 ? ' ×' + r.n : ''} ✨`); this.persist(); this.ui.refresh(); return true;
+  craft(r: { out: string; n?: number; needs: [string, number][] }) { void this.craftMany37(r, 1); return true; }
+  // ---------- 9.3 fabrication confortable (22/12) : on fabrique avec le sac ET les coffres de l'île, plusieurs à la fois ----------
+  /** coffres de l'île que je peux utiliser (les miens, ceux partagés avec moi, le coffre du couple) */
+  myChests37(): string[] {
+    if (this.where !== 'home') return [];
+    const sh: any = this.shared, all = Object.keys(sh.chests ?? {}), c = sh.couple;
+    return all.filter((key) => {
+      if (key === 'couple') return !!c && c.includes(this.net.me);
+      if (key.startsWith('obj:')) { const id = key.slice(4); return this.island?.objs.has(id) && this.allowed(this.edits[key]?.by); }
+      if (key.startsWith('house:')) { const b = this.island?.buildings.find((x) => x.id === key.slice(6)); return !!b && this.allowed(b.owner); }
+      return false;
+    });
+  }
+  /** combien de cet objet il y a dans mes coffres */
+  inChests37(id: string) { let n = 0; for (const k of this.myChests37()) for (const e of this.chestItems(k)) if (e.id === id) n += e.n; return n; }
+  /** combien de fois on peut fabriquer cette recette avec le sac + les coffres */
+  craftMax37(r: { needs: [string, number][] }) { return Math.max(0, Math.min(...r.needs.map(([id, n]) => Math.floor((this.count(id) + this.inChests37(id)) / n)))); }
+  crafting37 = false;
+  /** fabriquer « times » fois : on prend d'abord dans le sac, puis dans les coffres ; rien n'est perdu si ça échoue */
+  async craftMany37(r: { out: string; n?: number; needs: [string, number][] }, times: number): Promise<boolean> {
+    if (this.crafting37) return false; times = Math.max(1, Math.floor(times));
+    if (this.craftMax37(r) < times) { this.refuse('Il manque des matériaux.'); return false; }
+    const total = (r.n ?? 1) * times;
+    this.crafting37 = true;
+    const fromBag: [string, number][] = [], fromChest: { key: string; id: string; n: number }[] = [];
+    try {
+      // 1. ce qui vient du sac, ce qui viendra des coffres
+      for (const [id, per] of r.needs) {
+        let need = per * times; const b = Math.min(need, this.count(id)); if (b) fromBag.push([id, b]); need -= b;
+        for (const key of this.myChests37()) { if (need <= 0) break; const e = this.chestItems(key).find((x) => x.id === id); if (!e) continue; const k = Math.min(need, e.n); fromChest.push({ key, id, n: k }); need -= k; }
+      }
+      // 2. le sac doit pouvoir recevoir le résultat une fois les matériaux du sac utilisés
+      for (const [id, n] of fromBag) this.take(id, n);
+      if (!this.bagRoom(Array(total).fill(r.out))) { for (const [id, n] of fromBag) this.give(id, n); this.refuse('Ton sac est plein : fais de la place avant de fabriquer.'); return false; }
+      // 3. on retire des coffres (à deux, c'est l'île de l'hôte qui tranche) ; si quelqu'un a pris entre-temps, on remet tout
+      const got: { key: string; id: string; n: number }[] = [];
+      let short = false;
+      for (const c of fromChest) { const g = +(await this.net.op('chest', { key: c.key, id: c.id, n: -c.n })) || 0; if (g) got.push({ key: c.key, id: c.id, n: g }); if (g < c.n) { short = true; break; } }
+      if (short) {
+        for (const c of got) await this.net.op('chest', { key: c.key, id: c.id, n: c.n });
+        for (const [id, n] of fromBag) this.give(id, n);
+        this.refuse(this.net.mode === 'guest' && !this.net.online ? 'Pas de connexion avec ton amie : les coffres sont fermés.' : 'Un coffre vient de changer : réessaie.'); return false;
+      }
+      // 4. le résultat, par piles de 30 au plus
+      let left = total; const d = itemDef(r.out), stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
+      while (left > 0) { const k = stack ? Math.min(30, left) : 1; if (!this.give(r.out, k)) break; left -= k; }
+      this.sfx.play('fanfare'); this.player.act('raise');
+      const fromC = fromChest.length ? ' (avec ce qu\'il y avait dans tes coffres)' : '';
+      this.ui.toast(`Tu as fabriqué : ${d.name}${total > 1 ? ' ×' + total : ''}${fromC}`);
+      this.persist(); this.ui.refresh(); return true;
+    } finally { this.crafting37 = false; }
   }
   chestItems(key: string): { id: string; n: number }[] { const sh: any = this.shared; sh.chests = sh.chests ?? {}; return sh.chests[key] ?? (sh.chests[key] = []); }
   /** coffre : dépôt (n > 0) ou retrait (n < 0). Tranché par l'île (chez celle qui héberge quand on joue à deux) :
@@ -2100,6 +2146,31 @@ export class Game {
     }
   }
   // ---------- la mairie : demandes du maire, plans de construction ----------
+  // ---------- 9.1 (22/12) : toujours savoir quoi faire ensuite — un objectif court, affiché quand on s'arrête ----------
+  /** l'objectif du moment, en quelques mots ; talk = il faut parler à Mme Brindille (la flèche jaune la montre) */
+  nextGoal38(): { text: string; talk?: boolean } | null {
+    if (!this.save || !this.island || this.where !== 'home') return null;
+    const q = this.shared.quest, me = this.net.me, house = this.island.buildings.some((b) => b.kind === 'house' && b.owner === me), nb = this.villagersIn().length;
+    if (!house && !this.count('plan_maison') && !this.save.housePlan) return { text: 'Va parler à Mme Brindille', talk: true };
+    if (!house && this.count('plan_maison')) return { text: 'Pose ta maison : ouvre ton sac et utilise le plan' };
+    if (!this.built('mairie')) return this.count('plan_mairie') ? { text: 'Pose la mairie (le plan est dans ton sac)' } : q.mairieGiven ? { text: 'Pose la mairie' } : { text: 'Va voir Mme Brindille', talk: true };
+    if (!this.built('boutique') && q.boutiqueGiven) return { text: this.count('plan_boutique') ? 'Pose la boutique (le plan est dans ton sac)' : 'Pose la boutique' };
+    if (!this.built('musee')) {
+      if (q.museeGiven) return { text: this.count('plan_musee') ? 'Pose le musée (le plan est dans ton sac)' : 'Pose le musée' };
+      const have = new Set(this.save.inv.filter((s) => itemDef(s.id).museum && !q.musee.includes(s.id)).map((s) => s.id)).size;
+      if (q.musee.length + have >= 4 || have > 0) return { text: `Apporte tes trouvailles à Mme Brindille (${q.musee.length}/4)`, talk: true };
+      return { text: `Musée : trouve des poissons, insectes ou fossiles (${q.musee.length}/4)` };
+    }
+    if (!q.parcelsGiven) return { text: 'Parle à Mme Brindille : des habitants veulent venir', talk: true };
+    if (nb < 3) return { text: `Pose les parcelles des nouveaux habitants (${nb}/3)` };
+    if (!this.built('camping')) return q.campingGiven ? { text: 'Pose le camping' } : { text: 'Parle à Mme Brindille du camping', talk: true };
+    const all = new Set([...ITEMS.filter((x) => x.museum).map((x) => x.id), ...FISH.map((x) => x.id), ...BUGS.map((x) => x.id)]).size, got = Object.keys(this.shared.museum).length;
+    if (got < all) return { text: `Musée : ${got} trouvailles sur ${all}. Cherche-en une nouvelle` };
+    return { text: 'Ton île est à toi : décore-la comme tu l\u2019aimes' };
+  }
+  private g38: { t: number; v: { text: string; talk?: boolean } | null } = { t: -9, v: null };
+  /** même chose, recalculé au plus deux fois par seconde */
+  goal38() { if (this.t - this.g38.t > 0.5 || this.t < this.g38.t) this.g38 = { t: this.t, v: this.nextGoal38() }; return this.g38.v; }
   questSummary() {
     const q = this.shared.quest; const lines: string[] = [];
     if (!this.built('mairie')) lines.push(q.mairieGiven ? (this.count('plan_mairie') ? '🏛️ Poser la mairie (plan dans le sac).' : '🏛️ Poser la mairie.') : '🏛️ Récupérer les plans auprès de Mme Brindille.');
@@ -2109,7 +2180,7 @@ export class Game {
     else if (q.parcelsGiven && this.villagersIn().length < 3) lines.push(`🏡 Poser les parcelles (${this.villagersIn().length}/3 habitants installés).`);
     else if (this.villagersIn().length >= 3 && !this.built('camping')) lines.push(q.campingGiven ? '⛺ Poser le camping.' : '⛺ Camping : parler à Mme Brindille.');
     if (!lines.length) lines.push('✨ L\'île grandit ! Ponts, chemins et parcelles à la mairie.');
-    return lines.join(' ');
+    return lines.join(' ').replace(/(?:[\u2600-\u27BF\u{1F000}-\u{1FAFF}]\uFE0F?\s*)/gu, '');   // aucun emoji dans l'interface
   }
   /** façade (briques, bois, pierre, crépi) puis couleur du toit de sa maison : 5 000 Poufs */
   renovateHouse(id, toy) {
@@ -2931,7 +3002,7 @@ export class Game {
   /** flèche jaune qui sautille au-dessus de Mme Brindille tant qu'on n'a pas récupéré le plan de sa maison */
   updateGuide(dt: number) {
     let at: THREE.Vector3 | null = null;
-    if (this.where === 'home' && !this.interior && this.save && !this.save.housePlan && !this.count('plan_maison') && !this.island.buildings.some((b) => b.kind === 'house' && b.owner === this.net.me)) {
+    if (this.where === 'home' && !this.interior && this.save && ((!this.save.housePlan && !this.count('plan_maison') && !this.island.buildings.some((b) => b.kind === 'house' && b.owner === this.net.me)) || this.goal38()?.talk)) {
       if (this.mayorOut) at = this.mayorOut.toy.root.position.clone().add(new THREE.Vector3(0, 2.1, 0));
       else { const t = this.island.buildings.find((b) => b.kind === 'mairie' || b.kind === 'tente'); if (t) at = t.door.clone().add(new THREE.Vector3(0, 2.4, 0)); }
     }
