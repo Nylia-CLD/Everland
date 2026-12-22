@@ -5,6 +5,7 @@ import { Amitie } from './amitie';
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
 import { METEO, Meteo } from '../world/meteo';
+import { Lueurs } from '../world/lueurs';
 import { DetailsVivants } from '../world/details3d';
 import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
@@ -27,7 +28,7 @@ import { animalModel, animateAnimal } from '../world/animals';
 import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, hourOk, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, MUSEUM_IDS, ACCS, rarity, cultures25, plats26 } from '../core/data';
 import type { UI } from '../ui/ui';
 import { Sfx } from '../core/sfx';
-import { GLASS, bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
+import { GLASS, VITRE, bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
 import { sst } from '../ui/mapart';
 
 export interface Save {
@@ -3754,16 +3755,12 @@ export class Game {
       }
     }
     const dark = Math.max(0, Math.min(1, (night - 0.3) * 2));
-    for (const l of this.island.lamps) { const q = (l as any).pool; if (q) { q.material.opacity = l.light.intensity > 0 ? dark * 0.8 : 0; q.visible = q.material.opacity > 0.01; } }
-    for (const q of this.island.pools) { (q.material as THREE.MeshBasicMaterial).opacity = dark * 0.75; q.visible = dark > 0.01; }
-    // performances : seules les 8 lampes allumées les plus proches éclairent vraiment (les autres gardent leur lueur).
-    // Chaque vraie lumière coûte sur chaque pixel, et en changer le nombre fait recalculer tous les matériaux.
-    const P0 = this.pos, lit = this.island.lamps.filter((l) => l.light.intensity > 0);
-    lit.sort((a, b) => a.light.position.distanceToSquared(P0) - b.light.position.distanceToSquared(P0));
-    const keep = new Set(lit.slice(0, 8));
-    for (const l of this.island.lamps) l.light.visible = keep.has(l);
+    // toutes les lampes sont lues dans une seule carte de lumière (lueurs.ts) : plus aucune vraie lumière à calculer dehors
+    if (!this.lueurs) { this.lueurs = new Lueurs(); this.scene.add(this.lueurs.group); }
+    for (const l of this.island.lamps) l.light.visible = false;
+    const o = toWorld(0, H - 1); this.lueurs.update(this.t, dark, () => this.island.lueurs(), this.island.cleLueurs(), o.x - 0.5, o.z - 0.5, W, H);
   }
-  meteo?: Meteo; details?: DetailsVivants;
+  lueurs?: Lueurs; meteo?: Meteo; details?: DetailsVivants;
   /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
   updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
     if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
@@ -3787,6 +3784,7 @@ export class Game {
       gold = Math.min(1, Math.exp(-Math.pow((h - 6.2) / 1, 2)) + Math.exp(-Math.pow((h - 17.8) / 1, 2))),
       night = 1 - day,
       C = (x) => new THREE.Color(x);
+    if (this.interior) this.lueurs?.eteindre();
     if (this.interior)
       ((this.sun.intensity = 0.9),
         (this.hemi.intensity = 1.1),
@@ -3796,31 +3794,32 @@ export class Game {
         (this.renderer.toneMappingExposure = 1.35),
         this.post && (this.post.grade.uniforms.night.value = 0));
     else {
-      ((this.sun.intensity = 0.62 + 1.78 * day * (1 - gold * 0.3)),
-        (this.hemi.intensity = 1.5 - 0.35 * day),
-        this.sun.color.copy(C(11846911).lerp(C(16773336), day)).lerp(C(16752736), gold * 0.85),
-        this.hemi.color.copy(C(0x9bafe0).lerp(C(0xdcecff), day)).lerp(C(16765104), gold * 0.5),
-        this.hemi.groundColor.copy(C(0x3c4a70).lerp(C(0xa8c48c), day)));
+      ((this.sun.intensity = 0.62 + 1.78 * day * (1 - gold * 0.3) + 1.15 * gold * (1 - 0.55 * day)),
+        (this.hemi.intensity = 1.6 - 0.45 * day + 0.12 * gold),
+        this.sun.color.copy(C(11846911).lerp(C(16773336), day)).lerp(C(0xffa566), gold * 0.9),
+        this.hemi.color.copy(C(0x8fa8f0).lerp(C(0xdcecff), day)).lerp(C(0xf2b4cc), gold * 0.72),
+        this.hemi.groundColor.copy(C(0x46568c).lerp(C(0xa8c48c), day)).lerp(C(0xc89a90), gold * 0.5));
       const winter = this.island.season === 'hiver' || this.theme?.ground === 'snow',
         hor = C(2897254)
           .lerp(C(winter ? 0xd3ecfa : 0xb9e6fb), day)
-          .lerp(C(16756858), gold * 0.8),
+          .lerp(C(0xffb48a), gold * 0.85),
         top = C(923192)
           .lerp(C(winter ? 0x5fb0ea : 0x3f9cec), day)
-          .lerp(C(8029900), gold * 0.6);
+          .lerp(C(0x9a86d8), gold * 0.7);
       (this.scene.background.copy((hor as any)), this.scene.fog.color.copy(hor));
       const u = this.sky.material.uniforms;
       (u.hor.value.copy(hor),
         u.top.value.copy(top),
-        u.lit.value.copy(C(0x6f7fae).lerp(C(0xffffff), day)).lerp(C(0xffd9b0), gold * 0.8),
-        u.shade.value.copy(C(0x2c3a68).lerp(C(0xb4d2f0), day)).lerp(C(0xc888a8), gold * 0.75),
+        u.lit.value.copy(C(0x6f7fae).lerp(C(0xffffff), day)).lerp(C(0xffd2b0), gold * 0.85),
+        u.shade.value.copy(C(0x2c3a68).lerp(C(0xb4d2f0), day)).lerp(C(0xdc8aa8), gold * 0.8),
         (u.night.value = night),
         (u.t.value = this.t),
         (this.renderer.toneMappingExposure = 1.3),
         this.updateMeteo(day, hor, top, u),
         this.updateLamps(night),
         (GLASS.emissiveIntensity = 0.12 + 1.1 * night),
-        this.post && (this.post.grade.uniforms.night.value = 0.39 * night));
+        (VITRE.emissiveIntensity = 0.38 + 0.75 * night),
+        this.post && (this.post.grade.uniforms.night.value = 0.5 * night * (1 - 0.7 * gold)));
     }
     if (this.interior?.kind === 'musee') {
       this.hemi.intensity = Math.max(1.05, this.hemi.intensity);

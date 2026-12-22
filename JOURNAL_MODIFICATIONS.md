@@ -3,6 +3,12 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (19 h) — lumières du soir et de la nuit (3.4 et 3.5, branche claude/project-thread-goumd8)
+- Avant : une tache claire posée au sol devant les portes et 8 vraies lumières au plus ; les murs, arbres et personnages restaient sombres. Nouveau `game/src/world/lueurs.ts` : toutes les lampes de l'île (lampadaires posés, lanternes, fenêtres) sont écrites dans une carte de lumière vue du dessus, que chaque matériau lit une fois. Tout ce qui est près d'une lampe s'éclaire en doré, et le coût ne dépend plus du nombre de lampes. Les PointLight des lampes posées restent éteintes (`light.intensity` sert toujours de marche/arrêt). `lightPool` et `island.pools` sont supprimés.
+- `island.lueurs()` donne la liste des lampes ; ajouter un bâtiment lumineux = une ligne dedans. `lueurs.ts` doit rester le premier import de `main.ts`.
+- Aube et crépuscule rose et or, nuit plus bleue et plus lisible (`updateLight` dans `game.ts`), fenêtres des maisons plus vives la nuit (`VITRE` dans `deco.ts`).
+- Vu à 6 h, 7 h, 18 h, 19 h, 21 h, 22 h et 23 h, en été et en hiver, devant tous les bâtiments. Planche : planches/Decor-11-soir-nuit.jpg. Pas vérifié : fluidité sur une vraie carte graphique, allumer et éteindre un lampadaire à la main.
+
 ## 22/12 (15 h 30) — façades des maisons des habitants (7.8, branche claude/project-thread-goumd8)
 - Avant : toutes les maisons d'habitants étaient identiques (crépi beige), seul le toit changeait. Nouveau `game/src/world/maisonsHab.ts` : `LOOKS[id]` décrit la maison de chacun des 10 habitants (matière et couleur des murs, toit, hauteur du pignon, porte, volets, fleurs, forme de la fenêtre du haut, enseigne, objets devant, boîte aux lettres). `maison26()` (`deco.ts`) prend ce descriptif en 5e paramètre ; sans lui, rien ne change (maison de la joueuse).
 - Collisions (`island.ts`) : murs fixes dans `wallRect` pour ces maisons, boîte aux lettres solide. Outil de test : `window.__maison(id)`.
