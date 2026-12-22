@@ -16,6 +16,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (minuit) — correctif : crash des dialogues
+- Cause : le filtre anti-emoji ajouté dans ui.say() (PR 29) faisait text.replace(). Certains habitants passent une LISTE de phrases (« Comment ça va ? », « Raconte-moi un secret », petits boulots) : replace n'existe pas sur une liste, le jeu plantait.
+- Correctif (game/src/ui/ui.ts) : une liste donne une phrase tirée au hasard ; tout texte passe par String() avant le filtre.
+- Vérifié : say() avec une liste et avec un texte, 0 erreur.
+
 ## 21/12 (matin) — interface « île vivante », 2e partie : roue, téléphone, création du perso, choix de l'île (branche claude/project-thread-ds3top)
 - `game/src/ui/theme-ile.css` (suite) : roue des outils en disque crème à pois avec couture, outils en pastilles blanches qui « poppent », numéros en pastilles corail, outil en main entouré de vert ; téléphone corail à pois, écran crème à pois avec couture, titres de rubriques verts avec pointillés, applis en tuiles colorées à pois, Catalogue/Touches côte à côte ; fenêtre Gestes ; création du personnage (titre en ruban corail, onglets verts, cases sélectionnées en jaune à pois cerclées de corail, grand bouton jaune rayé, carte de confirmation) ; choix de l'île (fond mer à pois, ruban « Agence Brindille », cartes blanches).
 - Bug corrigé (choix de l'île) : 6 îles sont proposées mais seules 2 s'affichaient en grand, les 4 autres étaient écrasées en petits carrés de 20 px en haut (cause : grille à 2 colonnes « auto » + cartes à proportion fixe). Maintenant grille 3 × 2, les 6 îles sont visibles.

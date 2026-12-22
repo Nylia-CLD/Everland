@@ -135,12 +135,12 @@ export class UI {
   }
   setHint(t: string) {
     if (this.g.settings && !this.g.settings.hints && !t.startsWith('✋') && !t.startsWith('✅')) t = '';   // par défaut : aucune bulle « Espace : … » à l'approche des objets
-    t = noEmoji(t); const m = t.match(/^Espace\s*:?\s*(.*)$/i);
+    t = noEmoji(String(t ?? '')); const m = t.match(/^Espace\s*:?\s*(.*)$/i);
     this.hintEl.innerHTML = m ? `<kbd>Espace</kbd>${esc(m[1])}` : esc(t); this.hintEl.classList.toggle('hidden', !t);
   }
   toast(t: string, big = false) {
     // alertes discrètes : sans émoji décoratif au début, jamais en « grosse » alerte (21/12)
-    t = noEmoji(String(t));
+    t = noEmoji(String(t ?? ''));
     const e = h('div', 'toast'); e.textContent = t; this.toasts.append(e);
     setTimeout(() => e.classList.add('out'), big ? 2800 : 2100); setTimeout(() => e.remove(), big ? 3200 : 2500);
     while (this.toasts.children.length > 3) this.toasts.firstChild!.remove();
@@ -164,7 +164,9 @@ export class UI {
   }
 
   // ---------- dialogues ----------
-  say(name: string, text: string, toy: Toy | null, mood: Mood = 'smile', choices?: [string, () => void][]) { text = noEmoji(text); choices = choices?.map(([l, f]) => [noEmoji(l), f]); this.queue.push({ name, text, toy, mood, choices }); if (!this.dialogOpen) this.next(); }
+  say(name: string, text: string, toy: Toy | null, mood: Mood = 'smile', choices?: [string, () => void][]) { // certains habitants passent une liste de phrases : on en tire une au hasard (avant : plantage du jeu)
+    if (Array.isArray(text)) text = (text as any)[Math.floor(Math.random() * (text as any).length)] ?? '';
+    text = noEmoji(String(text ?? '')); choices = choices?.map(([l, f]) => [noEmoji(String(l ?? '')), f]); this.queue.push({ name, text, toy, mood, choices }); if (!this.dialogOpen) this.next(); }
   private next() {
     const q = this.queue.shift();
     if (!q) { this.dialog.classList.add('hidden'); this.dialogOpen = false; this.root.classList.remove('talking'); if (this.talkingTo) this.talkingTo.setMood('smile'); this.talkingTo = null; return; }
