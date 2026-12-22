@@ -272,3 +272,9 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 ## Message du 22/12 (1 h) — caméra
 - [x] « La caméra est mal gérée, elle bloque mes mouvements de caméra à cause des nombreux obstacles. » (22/12 : les arbres ne déplacent plus la caméra ; dès qu'elle tourne ou zoome, l'aide s'efface et ne revient que 2,5 s après ; aide plus douce et limitée ; caméra V : se rapproche seulement devant un mur de bâtiment, sans changer d'angle ni passer au-dessus de la tête. À juger en jouant)
 - [x] « Dans la boutique (et sûrement tous les bâtiments), quand je monte en haut de l'écran, les modèles 3D en bas de l'écran disparaissent petit à petit et sont coupés. » (22/12 : la caméra coupait tout ce qui était à plus de 2,55 m devant le personnage, pour cacher les murs. Maintenant rien n'est coupé, seuls les murs du côté de la caméra sont cachés. Vérifié en captures : boutique, aéroport, mairie, camping, maison ; le musée a sa propre caméra et n'était pas touché)
+## Message du 22/12 1h04 — « le jeu bugue énormément, les animations ne sont pas assez bien faites, les objets en main pas beaux »
+- [x] Gestes testés en jouant pour de vrai (clavier, caméra du jeu) : la caméra est presque au-dessus, la grosse tête cachait la hache levée au-dessus de l'épaule
+- [x] Hache refaite en grand balayage horizontal (élan sur le côté, coup dans le tronc), lisible de haut
+- [x] Pelle, filet vérifiés en caméra du jeu : lame, trou et coup de filet bien visibles ; retour à la marche sans à-coup
+- [ ] Modèles des outils en main : refaits dans le fil « Refaire les modèles 3D ratés » (les gestes s'adaptent tout seuls à la forme du modèle)
+- [ ] Bugs généraux du jeu : autres fils (bots, intégrateur)
