@@ -92,14 +92,15 @@ let PAT_ARR: Float32Array | null = null, PAT_C2: Float32Array = new Float32Array
 function paintRegion(col: Float32Array, i0: number, j0: number, i1: number, j1: number) {
   if (!ORIG_COL) return; const tmp = new THREE.Color();
   for (let gj = Math.max(0, j0 * S); gj <= Math.min(NY - 1, j1 * S); gj++) for (let gi = Math.max(0, i0 * S); gi <= Math.min(NX - 1, i1 * S); gi++) {
-    const u = gi / S, v = gj / S, k = gj * NX + gi, p = k * 3; let w = 0, best: { c: THREE.Color; c2: THREE.Color; pat?: number } | null = null;
+    const u = gi / S, v = gj / S, k = gj * NX + gi, p = k * 3; let w = 0, best: { c: THREE.Color; c2: THREE.Color; pat?: number } | null = null, pres = best, dm = 9;
     const n = fbm(u * 1.9 + 3.1, v * 1.9 - 7.3);
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const ci = Math.floor(u) + a, cj = Math.floor(v) + b; const P2 = PAINT.get(ci + ',' + cj); if (!P2) continue;
       const d = Math.hypot(u - (ci + 0.5), v - (cj + 0.5)) - 0.5;   /* disques qui se fondent : bords arrondis et irréguliers, jamais de carrés */
-      const ww = 1 - THREE.MathUtils.smoothstep(d, -0.05 + 0.25 * n, 0.35 + 0.4 * n); if (ww > w) { w = ww; best = P2; } }
+      const ww = 1 - THREE.MathUtils.smoothstep(d, -0.05 + 0.25 * n, 0.35 + 0.4 * n); if (ww > w) { w = ww; best = P2; } if (d < dm) { dm = d; pres = P2; } }
     tmp.setRGB(ORIG_COL[p], ORIG_COL[p + 1], ORIG_COL[p + 2]);
-    if (best && w > 0) { const pt = best.pat ?? 0; const n2 = fbm(u * 6.0, v * 6.0); const pc = pt ? best.c.clone() : best.c.clone().lerp(best.c2, THREE.MathUtils.smoothstep(n2, 0.4, 0.7)); pc.multiplyScalar(0.92 + 0.12 * n); tmp.lerp(pc, Math.min(1, w)); }
-    if (PAT_ARR) { PAT_ARR[k * 2] = best && w > 0 ? (best.pat ?? 0) : 0; PAT_ARR[k * 2 + 1] = best ? Math.min(1, w) : 0; if (best && best.pat) { PAT_C2[k * 3] = best.c2.r; PAT_C2[k * 3 + 1] = best.c2.g; PAT_C2[k * 3 + 2] = best.c2.b; } }
+    if (best && w > 0) { const pt = best.pat ?? 0; const n2 = fbm(u * 6.0, v * 6.0); const pc = pt ? best.c.clone() : best.c.clone().lerp(best.c2, THREE.MathUtils.smoothstep(n2, 0.4, 0.7)); pc.multiplyScalar(0.92 + 0.12 * n); tmp.lerp(pc, pt ? THREE.MathUtils.smoothstep(w, 0.36, 0.5) : Math.min(1, w)); }
+    if (PAT_ARR) { const q = best ?? pres; PAT_ARR[k * 2] = q?.pat ?? 0;   // le motif déborde sous l'herbe voisine : le bord reste net
+      PAT_ARR[k * 2 + 1] = best ? Math.min(1, w) : 0; if (q && q.pat) { PAT_C2[k * 3] = q.c2.r; PAT_C2[k * 3 + 1] = q.c2.g; PAT_C2[k * 3 + 2] = q.c2.b; } }
     col[p] = tmp.r; col[p + 1] = tmp.g; col[p + 2] = tmp.b; }
 }
 function repaintAllPaths(col: Float32Array) { for (const q of PAINT.values()) paintRegion(col, q.i - 1, q.j - 1, q.i + 2, q.j + 2); }
@@ -187,14 +188,19 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
         if (k < 3.5) { vec2 v = vor(p * 1.5, 0.95); return vec2(1.0 - smoothstep(0.03, 0.09, v.x), v.y); }                      // dalles irrégulières
         if (k < 4.5) { vec2 q = p * vec2(1.2, 5.0); q.x += h21(vec2(0.0, floor(q.y))) * 3.0; vec2 f = fract(q); float m = min(min(f.x, 1.0 - f.x) * 0.25, min(f.y, 1.0 - f.y)); return vec2(1.0 - smoothstep(0.015, 0.05, m), h21(floor(q))); }   // planches
         if (k < 5.5) { vec2 v = vor(p * 14.0, 1.0); return vec2((1.0 - smoothstep(0.05, 0.2, v.x)) * 0.7, v.y); }               // gravier
-        if (k < 6.5) { vec2 q = p * 5.0; float b = floor(q.x + q.y); vec2 r = mod(floor(q), 2.0); float dir = mod(floor(q.x) + floor(q.y), 2.0); vec2 f = fract(vec2(dir > 0.5 ? q.x * 0.5 + q.y * 0.5 : q.x * 0.5 - q.y * 0.5, dir > 0.5 ? q.y : q.x)); float m = min(min(f.x, 1.0 - f.x), min(fract(q.x), 1.0 - fract(q.x)) * 0.0 + min(fract(q.y), 1.0 - fract(q.y)) * 0.6 + 0.4 * min(f.y, 1.0 - f.y)); return vec2(1.0 - smoothstep(0.03, 0.09, m), h21(floor(q) + b)); }   // chevrons
+        if (k < 6.5) { vec2 q = mat2(0.7071, 0.7071, -0.7071, 0.7071) * p * 6.0; vec2 c = floor(q), f = q - c; float m = mod(c.x - c.y, 4.0); bool ho = m < 1.5;   // chevrons : briques couchées et debout, deux cases chacune
+          vec2 org = ho ? vec2(c.x - step(0.5, m), c.y) : vec2(c.x, c.y - step(m, 2.5)); vec2 b = ho ? vec2(f.x + step(0.5, m), f.y) : vec2(f.y + step(m, 2.5), f.x);
+          float d = min(min(b.x, 2.0 - b.x), min(b.y, 1.0 - b.y)); return vec2(1.0 - smoothstep(0.03, 0.11, d), h21(org + (ho ? 0.0 : 31.0))); }
         vec2 q = p * vec2(1.6, 2.6); q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5; vec2 f = fract(q); float m = min(min(f.x, 1.0 - f.x) * 0.6, min(f.y, 1.0 - f.y)); return vec2(1.0 - smoothstep(0.02, 0.06, m), h21(floor(q)));   // pierre de taille
       }`).replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
-      { float pk = floor(vPat.x + 0.5); float pw = smoothstep(0.3, 0.75, vPat.y);
+      { float pk = floor(vPat.x + 0.5); float aw = fwidth(vPat.y) * 0.9 + 0.012; float we = vPat.y + (h21(floor(vWP.xz * 5.0)) - 0.5) * 0.07; float pw = smoothstep(0.5 - aw, 0.5 + aw, we);
         if (pk > 0.5 && pw > 0.001) { vec2 pt = pattern(pk, vWP.xz); vec3 base = diffuseColor.rgb;
           vec3 stone = mix(base, vPatC, smoothstep(0.35, 1.0, pt.y) * 0.85) * (0.9 + 0.18 * pt.y);
-          vec3 joint = base * 0.45;
-          diffuseColor.rgb = mix(base, mix(stone, joint, pt.x), pw); } }`);
+          vec3 joint = base * 0.45; vec3 sol = mix(stone, joint, pt.x);
+          // bordure de petites pierres (ou planche de rive) au bord du chemin et entre deux sols différents
+          float rive = max(1.0 - smoothstep(0.74, 0.74 + 2.0 * aw, we), smoothstep(0.03, 0.08, abs(vPat.x - pk)));
+          if (rive > 0.01) { vec2 bv = vor(vWP.xz * 4.6, 0.7); vec3 bc = vPatC * (0.95 + 0.4 * bv.y); if (pk > 3.5 && pk < 4.5) { bv.x = 1.0; bc = vPatC * 0.8; } sol = mix(sol, mix(vPatC * 0.5, bc, smoothstep(0.05, 0.14, bv.x)), rive); }
+          diffuseColor.rgb = mix(base * mix(1.0, 0.8, smoothstep(0.3, 0.5, we)), sol, pw); } }`);
     sh.uniforms.tDet = { value: det }; sh.uniforms.tTuft = { value: tuftTex() }; sh.uniforms.mouille = METEO.mouille; sh.uniforms.pluie = METEO.pluie; sh.uniforms.cielM = METEO.ciel; sh.uniforms.tpsM = WIND.t; sh.uniforms.tSem = { value: semisTex(season) }; sh.uniforms.snow = { value: season === 'hiver' ? 1 : 0 }; sh.uniforms.grid = GRID_U; sh.uniforms.rkA = { value: new THREE.Vector3(cliffA.r, cliffA.g, cliffA.b) }; sh.uniforms.rkB = { value: new THREE.Vector3(cliffB.r, cliffB.g, cliffB.b) }; sh.uniforms.rkS = { value: snowCliff ? 1 : 0 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D tDet; uniform float snow; uniform float grid; uniform vec3 rkA; uniform vec3 rkB; uniform float rkS; uniform sampler2D tTuft; uniform sampler2D tSem; uniform float mouille; uniform float tpsM; uniform vec3 cielM; float vFlaq = 0.0; float vMou = 0.0; float vRock = 0.0; float vLip = 0.0; float sTuft = 0.0;\n' + RONDS_GLSL + CLIFF_GLSL)

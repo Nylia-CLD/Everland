@@ -6,6 +6,7 @@ import * as D from './deco';
 import { wallMat } from './house2';
 import { WATER_GLSL, snowRoof } from './terrain';
 import { METEO } from './meteo';
+import { clotureBois, echelle, escalier } from './rampes3d';
 import { archeCamping, piquet, receptionCamping } from './camping3d';
 import { WIND, brise, windy } from './vent';
 import * as N from './nature';
@@ -835,9 +836,6 @@ export class Island {
         let group = p.mesh;
         group.clear();
         group.rotation.y = 0;
-        const wood = M(0xab7143),
-          post = M(0x875031);
-        group.add(cyl(post, 0, 0, 0, 0.074, 0.72, 0.074, 8), cyl(wood, 0, 0.72, 0, 0.083, 0.045, 0.083, 8));
         let sides = [
           [1, 0],
           [-1, 0],
@@ -855,7 +853,7 @@ export class Island {
                   [1, 0],
                   [-1, 0],
                 ];
-        for (let [x, y] of sides) for (let z of [0.23, 0.52]) group.add(box(wood, x * 0.25, z, y * 0.25, x ? 0.51 : 0.075, 0.099, y ? 0.51 : 0.075));
+        clotureBois(group, sides);
       }
     }
     if (type === 'plant') {
@@ -1629,66 +1627,7 @@ blocked22(x, z) {
 export { def, freshAt };
 
 // --- aperçu des plans (lot 35, PR 1) : rampe plus jolie ---
-export function rampDeco35(n) {
-  /* rampe plus jolie (lot 35) : marches de pierre arrondies plus nombreuses, légèrement irrégulières, avec bordures de pierre des deux côtés */
-  const grp = new THREE.Group(),
-    du = n.u1 - n.u0,
-    dv = n.v1 - n.v0,
-    len = Math.hypot(du, dv),
-    yaw = Math.atan2(du, -dv),
-    count = Math.max(4, Math.round(len / 0.42)),
-    au = du / len,
-    av = dv / len,
-    pu = -av,
-    pv = au;
-  const stones = [M(13221806, 0.85), M(12432032, 0.85), M(13945528, 0.85), M(11971232, 0.9)],
-    kerb = M(9867904, 0.92),
-    step = len / count;
-  for (let l = 0; l < count; l++) {
-    const h = (l + 0.5) / count,
-      u = n.u0 + du * h,
-      v = n.v0 + dv * h,
-      p = toWorld(u - 0.5, v - 0.5),
-      y = heightAt(p.x, p.z),
-      jit = (((l * 7919) % 13) - 6) / 150;
-    const slab = rbox(stones[(l * 5) % 4], p.x, y - 0.04, p.z, n.w * 0.84, 0.13, step * 0.88, 0.045);
-    slab.rotation.y = yaw + jit;
-    slab.castShadow = slab.receiveShadow = true;
-    grp.add(slab);
-    for (const side of [-1, 1]) {
-      const ku = u + pu * side * (n.w / 2 - 0.04),
-        kv = v + pv * side * (n.w / 2 - 0.04),
-        kp = toWorld(ku - 0.5, kv - 0.5),
-        ky = heightAt(kp.x, kp.z),
-        curb = rbox(kerb, kp.x, ky + 0.01, kp.z, 0.17, 0.2, step * 0.97, 0.035);
-      curb.rotation.y = yaw;
-      curb.castShadow = curb.receiveShadow = true;
-      grp.add(curb);
-    }
-  }
-  return grp;
-}
+export function rampDeco35(n) { return escalier(n); }
 
 /** échelle en bois (lot 35) : deux montants, un barreau tous les ~28 cm selon la hauteur, chevilles et patins en fer. rbox : y = bas de la pièce. */
-export function ladder35(height: number) {
-  const grp = new THREE.Group(),
-    rail = M(9067051, 0.82),
-    rung = M(11039818, 0.75),
-    iron = M(4868682, 0.5),
-    count = Math.max(5, Math.round(height / 0.28));
-  for (const side of [-1, 1]) {
-    const r = rbox(rail, side * 0.23, 0, 0, 0.075, height, 0.06, 0.02);
-    r.castShadow = true;
-    grp.add(r);
-    grp.add(rbox(iron, side * 0.23, 0, 0, 0.1, 0.06, 0.08, 0.015));
-  }
-  for (let k = 0; k < count; k++) {
-    const y = ((k + 0.7) * height) / (count + 0.4),
-      b = rbox(rung, 0, y - 0.022, 0, 0.52, 0.045, 0.05, 0.018);
-    b.rotation.y = (((k * 37) % 5) - 2) * 0.012;
-    b.castShadow = true;
-    grp.add(b);
-    for (const side of [-1, 1]) grp.add(rbox(iron, side * 0.23, y - 0.015, 0.032, 0.03, 0.03, 0.012, 0.006));
-  }
-  return grp;
-}
+export function ladder35(height: number) { return echelle(height); }

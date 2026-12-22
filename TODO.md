@@ -304,7 +304,7 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] Embouchure des rivières : carré blanc et ligne nette dans l'eau retirés
 - [x] (à valider) Pluie, neige qui tombe, arc-en-ciel, sol mouillé (planches/Decor-5-meteo.jpg)
 - [ ] Météo : sons de pluie (fil des sons, lire window.__pluie / window.__neige), habitants sous la pluie (parapluies)
-- [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
+- [x] (à valider) Escaliers de pierre, échelles, clôtures de bois et bords des chemins refaits (planches/Decor-7-escaliers-chemins.jpg) ; ponts de pierre gardés tels quels
 - [x] (à valider) Squelette de cerf de la place refait
 - [x] Traits blancs sur le ponton de l'aéroport (trouvés par les bots) : retirés
 ## Message du 22/12 (1 h) — caméra

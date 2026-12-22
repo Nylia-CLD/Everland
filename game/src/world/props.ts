@@ -143,7 +143,7 @@ export const PATHS: Record<string, { name: string; color: number; color2: number
   terre: { name: 'Terre', color: 0xc49a68, color2: 0xae8456 }, sable: { name: 'Sable', color: 0xf2dca4, color2: 0xe6cc8e }, herbe_sombre: { name: 'Herbe foncée', color: 0x4e9a3e, color2: 0x5aa84a },
   gravier: { name: 'Gravier', color: 0xc8c0b0, color2: 0x9a9284, pat: 5 },
   paves: { name: 'Pavés gris', color: 0xb4b2b0, color2: 0x8e8c8a, pat: 1 }, paves_ocre: { name: 'Pavés ocre', color: 0xd2b48a, color2: 0xb09068, pat: 1 },
-  briques: { name: 'Briques', color: 0xc8705a, color2: 0xa45a48, pat: 2 }, briques_chevrons: { name: 'Briques en chevrons', color: 0xc07a5e, color2: 0x9a5c46, pat: 6 },
+  briques: { name: 'Briques', color: 0xcb8a6e, color2: 0xad6b54, pat: 2 }, briques_chevrons: { name: 'Briques en chevrons', color: 0xc9977a, color2: 0xa9715a, pat: 6 },
   dalles_pierre: { name: 'Dalles de pierre', color: 0xc8c0ae, color2: 0xa8a090, pat: 3 }, dalles_ardoise: { name: 'Dalles d\'ardoise', color: 0x7a8088, color2: 0x5e646c, pat: 3 },
   pierre_moussue: { name: 'Pierre moussue', color: 0xaaa898, color2: 0x7a9a5a, pat: 3 }, pierre_taillee: { name: 'Pierre de taille', color: 0xdcd2bc, color2: 0xc4b89e, pat: 7 },
   dalles: { name: 'Planches', color: 0xc8925a, color2: 0xa47444, pat: 4 },
