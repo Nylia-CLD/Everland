@@ -254,7 +254,7 @@ const HOURS40: Record<string, [number, number]> = {
   abeille: [7, 18], bourdon: [6, 19], xylocope: [8, 17], cigale: [9, 18], libellule: [8, 18], anax: [8, 18], demoiselle: [7, 19], aeschne: [9, 17], sphinxcolibri: [7, 12], cicindele: [10, 16], cetoine: [9, 17],
   scarabeedore: [16, 22], luciolebleue: [20, 4], papillonneige: [10, 15],
 };
-for (const c of [...FISH, ...BUGS]) if (HOURS40[c.id]) c.hours = HOURS40[c.id];
+for (const c of [...FISH, ...BUGS]) if (HOURS40[c.id] && !c.only) c.hours = HOURS40[c.id];   // 9.8 : sur leur île de voyage, les bestioles exclusives sont là à toute heure
 /** la bestiole sort-elle à cette heure du jeu ? */
 export function hourOk(c: Critter, h: number) { if (!c.hours) return true; const [a, b] = c.hours; return a <= b ? h >= a && h < b : h >= a || h < b; }
 /** « 6 h – 19 h » pour l'encyclopédie */
@@ -297,13 +297,13 @@ export const ACCS: { id: string; name: string; price: number }[] = [
 export const PATTERNS: [string, string][] = [['uni', 'Uni'], ['rayures', 'Rayures'], ['pois', 'Pois'], ['vichy', 'Vichy'], ['fleurs', 'Fleurs'], ['coeurs', 'Cœurs']];
 
 // ---------- îles à thème (voyages en hydravion) ----------
-export interface Theme { id: string; name: string; icon: string; desc: string; trees: string[]; ground?: 'snow' | 'dark' | 'normal' | 'tropical'; hill: boolean; pond: boolean; river: boolean; specials: [string, number][]; dig: string[] }
+export interface Theme { id: string; name: string; icon: string; desc: string; trees: string[]; ground?: 'snow' | 'dark' | 'normal' | 'tropical' | 'foret'; hill: boolean; pond: boolean; river: boolean; specials: [string, number][]; dig: string[] }
 export const THEMES: Theme[] = [
   { id: 'bambou', name: 'L\'île aux bambous', icon: '🎋', desc: 'Des forêts de bambous, des pousses à déterrer et des phasmes.', trees: ['bamboo', 'bamboo', 'round'], hill: true, pond: true, river: false, specials: [['bamboo', 40], ['shoot', 10]], dig: ['pousse', 'pousse', 'fossile'] },
   { id: 'tropicale', name: 'L\'île tropicale', icon: '🌴', desc: 'Cocotiers, bananes, poissons-clowns et scarabées dorés.', trees: ['palm', 'palm', 'banana'], ground: 'tropical', hill: false, pond: false, river: true, specials: [['coconut', 8]], dig: ['nacre', 'cadeau'] },
-  { id: 'fleurs', name: 'L\'île aux fleurs', icon: '🌹', desc: 'Des fleurs rares de toutes les couleurs et des morphos bleus.', trees: ['cherry', 'round'], hill: false, pond: true, river: true, specials: [['rareflower', 50]], dig: ['fossile'] },
+  { id: 'fleurs', name: 'L\'île aux fleurs', icon: '🌹', desc: 'Des fleurs rares de toutes les couleurs et des morphos bleus.', trees: ['cherry', 'cherry', 'round'], hill: false, pond: true, river: true, specials: [['rareflower', 50]], dig: ['fossile'] },
   { id: 'fossiles', name: 'L\'île aux fossiles', icon: '🦕', desc: 'Des étoiles partout : crânes, œufs et griffes de dinosaures.', trees: ['pine', 'round'], ground: 'dark', hill: true, pond: false, river: true, specials: [['rock', 10]], dig: ['crane', 'oeuf', 'plume', 'trilobite', 'ammonite', 'dent', 'fossile'] },
-  { id: 'champignons', name: 'L\'île aux champignons', icon: '🍄', desc: 'Une forêt mystérieuse pleine de champignons et de lucioles bleues.', trees: ['pine', 'round', 'pine'], hill: true, pond: true, river: false, specials: [['mushroom', 30]], dig: ['fossile', 'champi_rare'] },
+  { id: 'champignons', name: 'L\'île aux champignons', icon: '🍄', desc: 'Une forêt mystérieuse pleine de champignons et de lucioles bleues.', trees: ['pine', 'round', 'pine'], ground: 'foret', hill: true, pond: true, river: false, specials: [['mushroom', 30]], dig: ['fossile', 'champi_rare'] },
   { id: 'givree', name: 'L\'île givrée', icon: '❄️', desc: 'Neige toute l\'année, cristaux de glace et ombles arctiques.', trees: ['pine', 'pine'], ground: 'snow', hill: true, pond: false, river: true, specials: [['crystal', 16], ['snowflake', 10]], dig: ['cristal', 'fossile'] },
 ];
 
