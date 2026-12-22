@@ -495,3 +495,8 @@ body:has(.loading) .pickups, body:has(.creator2) .pickups, body:has(.screen.pick
 /* Chaque fenêtre s'ouvre avec un petit rebond (une seule fois, pas à chaque rafraîchissement) */
 .win.win-in:not(.phone) { animation: winIn .32s cubic-bezier(.3, 1.5, .55, 1) both; }
 @keyframes winIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.88); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+/* 9.5 repas en cours */
+.buff40 { position: absolute; left: 104px; top: 30px; padding: 5px 13px; border-radius: 999px; background: #fff3c4; color: var(--cl-ink); font-weight: 900; font-size: 14px; box-shadow: 0 2px 8px rgba(30, 25, 15, .16); pointer-events: none; opacity: 0; transition: opacity .3s, top .3s; z-index: 3; }
+.buff40.show { opacity: 1; } .buff40.low { top: 98px; }
+@media (max-width: 760px) { .buff40 { left: 84px; top: 22px; font-size: 13px; } .buff40.low { top: 82px; } }

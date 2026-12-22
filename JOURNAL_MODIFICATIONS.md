@@ -31,6 +31,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `game.isHome(id)` répond maintenant selon ce qu'on voit (habitant rentré par sa porte). Branché dans `main.ts` après `animPersos.ts`.
 - Mesuré : 6 habitants, 2 min 30 de marche à travers l'île, 0 position dans un obstacle, distance minimale entre deux personnes 62 cm, environ 0,5 ms par image. Vu en jeu à 3 h, 8 h, 12 h 30, 16 h, 19 h 30, 22 h. Tests des dialogues sans erreur. Pas vérifié : à deux joueurs, sur l'île neuve avec les 10 habitants.
 
+## 22/12 (14 h) — caméra : vrais rayons au lieu de boîtes (branche claude/project-thread-jpuch8)
+- `game.ts` `camHit(from,to)` : Raycaster sur les bâtiments à moins de 20 m de leur boîte (`camNear`, refait toutes les 0,5 s), dans les deux sens (faces simples), sols/pontons ignorés (normale verticale près des pieds), objets transparents ignorés.
+- `camWall` (V) : distance = premier mur − 0,3 m (plus de minimum qui passait à travers). `camClear` : mêmes rayons une image sur trois, montée dt×3.
+- `updateSilhouette` : visibilité par `camHit` ; renderOrder 1000 aussi pour les maillages animés (plus de tache de l'outil sur la tête).
+
 ## 22/12 (6 h) — nouveaux modèles des habitants (feuille de route 6.7, branche claude/project-thread-v6fc3b)
 - 26 personnages remodelés d'après la planche 12 : 10 habitants, 4 membres du personnel, 4 visiteurs, 3 marchands, 4 campeurs, le pilote. Tête plus petite, vrais bras et jambes, vêtements modelés, tissus et pelage peints.
 - `blender/habitants.py` (générateur) et `blender/habitants_pack.sh` (assemble et compresse, ~40 s ; on peut ne refaire que certains ids) → `game/public/habitants.glb` (3,5 Mo ; chaque HTML passe d'environ 35 à 41 Mo).
@@ -81,6 +86,22 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Ne plus modifier les HTML à la main ni par scripts de remplacement : modifier `game/src/`, puis reconstruire.
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
+
+## 22/12 — 9.6 économie de base (branche claude/roadmap-9-6, par-dessus 9.5)
+`game/src/game/game.ts` : dayMult40 (prix du jour par famille, ×0,85 à ×1,2, mêmes chiffres pour les deux joueuses car tirés de la date), featured40 (article du jour ×1,5), sellPrice40 utilisé par la vente, marketNews40 annoncé par Bastien et en titre de la fenêtre de vente.
+Équilibre vérifié sur le papier : /mnt/project-files/conception/economie-9-6.md (pêche ≈ ×3,8 le potager seul, depuis que les poissons rares sont vraiment rares). Commandes d'habitants : fil des habitants (PR 65).
+
+## 22/12 — 9.5 potager vérifié, plats utiles (branche claude/roadmap-9-5, par-dessus 9.4)
+Récolte vérifiée de bout en bout (Playwright) : semer une tomate, la laisser mûrir (pousse pendant qu'on joue, tick de 15 s), Espace = 3 tomates, la case se libère.
+`game/src/game/game.ts` : manger un plat cuisiné donne un effet de 8 minutes (save.buff40) — poisson ou citron : pêche facile (zone de la jauge +30 %) ; fruits : chance (raretés deux fois plus fréquentes) ; légumes, pain, brochette : course rapide (+20 %). Le carnet de cuisine dit l'effet de chaque recette. pickRare40/rareW40 : poissons tirés selon leur rareté (avant : tous aussi fréquents), insectes pareil.
+`game/src/ui/ui.ts` + `theme-clair.css` : petit rappel « Course rapide · 7 min » en haut à gauche.
+
+## 22/12 — 9.4 raretés par heure, don au musée qui fait plaisir (branche claude/roadmap-9-4)
+`game/src/core/data.ts` : champ `hours` sur les bestioles (table HOURS40, heure du jeu, peut passer minuit), `hourOk`, `hoursLabel`. 41 poissons et insectes ont maintenant des heures de sortie (thon le matin, espadon le soir, papillons le jour, luciole bleue la nuit…).
+`game/src/game/game.ts` : apparition, insectes surprises et départ des bestioles tiennent compte de l'heure. `donateLine40` : Prof. Mottie dit où et quand on trouve la bestiole, où en est le musée (N sur 107), offre un billet d'avion tous les 10 dons et trois pour une collection complète (poissons, insectes, fossiles) ; le personnage saute de joie.
+`game/src/ui/ui.ts` : l'encyclopédie affiche les heures et ne marque « en ce moment » que si l'heure convient.
+Difficulté de la pêche : jauge de l'autre fil (PR 2, 62) gardée telle quelle.
+Testé (Playwright) : don d'un thon au 10e don → texte + billet ; fossile ; apparition sans erreur.
 
 ## 22/12 (11 h 30) — objets qui flottent, tailles, pentes (feuille de route 0.4, 0.5, 0.6)
 - **Flottants** (recherche automatique par petits cubes de 6 cm reliés au sol ; île TEST, 6 bâtiments, 6 îles de voyage) : banc de la boutique, sachets, pots, caisse, sacs à dos et combinaison dans la boutique, écrans de l'aéroport, lanternes du camping (pendues dans le vide, maintenant sur les poteaux), chapeaux des piliers de pont (`lowCaps`), bâche de l'étal de miel (`honeyStall`), flocon.
@@ -714,6 +735,10 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — accueil du camping
 - shopdeco.ts : dressCampReception(g, solid) dans campReceptionInterior. Tapis, tas de bûches, sac et duvets, pagaies, appliques. Les lanternes pendues au plafond (x ±2,5) sont supprimées (règle de la créatrice : rien au plafond).
 - Suite : maisons d'habitants.
+
+## 22/12 — maisons d'habitants personnalisées
+- Nouveau game/src/world/villagerdeco.ts : dressVillager(g, push, villager, w, d), appelé dans houseInterior pour les habitants. Un thème par habitant (THEMES), placé sur 3 places libres (devant droite A, devant gauche B, fond milieu C), plus un décor mural à gauche et un objet sur la petite table. Rien au plafond, objets gênants solides.
+- Étape 7 terminée pour tous les bâtiments (boutique, mairie, musée, aéroport, camping, maisons). Suite possible : 2e passe de détails et bots testeurs.
 ## 22/12 — la canne à pêche refaite (modèle et prise en main)
 - Cause du défaut : l'ancienne canne (1,43 m une fois agrandie ×1,3) était tenue comme les autres outils (toolRest 1.3), donc presque à l'horizontale, et traînait au sol devant le personnage.
 - game/src/actors/toy.ts, toolMeshBase('rod') : nouveau modèle de 1,4 m à taille réelle (échelle 1). Poignée en liège, talon doré, moulinet vert sauge et or (fleur crème sur le flanc, manivelle à bouton crème), brin en bois verni qui ploie vers +z, 6 anneaux dorés, fil crème du moulinet au bout, liane à 3 feuilles. userData.tip = bout du brin.
@@ -725,6 +750,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Boîte de dialogue plus basse et plus large (texte 20 px, marges réduites) ; sur téléphone, le nom ne recouvre plus la première ligne.
 - Appli Demandes : une carte par habitant avec son portrait, l'objet voulu (vignette + quantité) et la paie en pastille.
 - Captures : /mnt/project-files/interface/v8/.
+## 22/12 — maison du joueur meublée à l'arrivée
+- cosy.ts starterFurniture : 21 meubles par coins (chambre au fond à gauche, salon au fond à droite, cuisine contre le mur de droite avec coin repas, coin lecture devant à gauche, plantes). Grille 10×10, places ×1,5 pour 15×15. Appliqué seulement à la première entrée (edits['int:'+id] vide), comme avant.
 ## 22/12 — l'arrosoir refait (modèle et prise en main)
 - game/src/actors/toy.ts, toolMeshBase('can') : nouveau modèle de 34 cm à taille réelle (échelle 1 au lieu de 1,3). Corps bombé émaillé crème (pour ressortir sur l'herbe), bagues dorées, couvercle vert sauge, anse vert sauge avec poignée en bois verni sous la main, long bec vert sauge, pomme dorée percée de trous, grandes fleurs corail sur les flancs, liane autour du pied.
 - Repère inchangé : origine = la main sur l'anse, bec vers +z, toolRest 0.1. userData.spout = sortie de la pomme (0 ; -0,125 ; 0,33), userData.tip = la même.

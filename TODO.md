@@ -456,11 +456,14 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Musée, grand hall : cordons dorés le long du tapis rouge, ammonite sur colonne, banquette ronde avec plante, urne « Merci pour vos dons », plan du musée sur chevalet, présentoir à dépliants, 2 tableaux au fond. (vérifié en capture)
 - [x] Aéroport : rose des vents au sol, chariot chargé de valises, pile de valises près de l'entrée, poteau indicateur des îles, 3 affiches de voyage, lambris sur les côtés. (vérifié en capture)
 - [x] Camping, accueil : tapis à rayures, tas de bûches, sac à dos et duvets roulés, pagaies croisées au mur, appliques. Les 2 lanternes pendues au plafond sont retirées (règle : rien au plafond). (vérifié en capture)
+- [x] Maisons d'habitants : chaque habitant a son coin à lui. Mochi : buffet de bonbons, gâteau, frigo. Balun : coin sieste avec coussins et ourson, lune et étoiles au mur. Caramel : coffre à jouets avec boîte à ressort, cadeaux. Praline : filet à papillons, cadres de papillons. Noisette : bureau d'étude avec globe, ammonite, tableau de formules. Rosalie : coiffeuse et roses, tapis botanique, guirlande de cœurs. Gaston : gramophone, porte-manteau avec haut-de-forme, horloge. Pistache : bonsaï, thé et coussin de méditation. Oscar : tonneau, tapis marin, cannes à pêche et poisson trophée. Pâquerette : établi à semis, arrosoir, cactus. (vérifié en capture pour les 6 habitants présents sur l'île test)
 - [ ] Maisons d'habitants : à meubler un par un, chacune selon son habitant.
 ## 22/12 — outils un par un : 4. la canne à pêche
 - [x] Modèle 3D refait dans la famille de la pelle (poignée en liège, moulinet vert sauge et or avec fleur crème, brin en bois verni qui ploie, anneaux dorés, fil crème) (planches/Canne-avant-apres.jpg)
 - [x] Prise en main : avant, la canne traînait au sol devant le personnage ; maintenant tenue relevée (toolRest 1.05), le bout ploie vers l'avant
 - [ ] Animations de la canne (lancer, attendre, ferrer, rater) : fil « Animer les outils et les récoltes »
+- [x] Bots (revue 22/12) : « grand arbre en pot au milieu de chaque intérieur » et « arbres vus à travers les murs du camping » = le bug des feuillages du jardin empilés au centre (troncs seuls dehors), corrigé dans la PR 57. Revérifié sur mairie, boutique, camping.
+- [x] Bots (revue 22/12) : maison du joueur presque vide à l'arrivée → 21 meubles de départ rangés par coins (chambre, salon, cuisine et coin repas, coin lecture, plantes), maison normale et agrandie. (vérifié en capture ; ne change que les maisons neuves, pas les sauvegardes déjà meublées)
 
 ## 22/12 — outils un par un : 5. l'arrosoir
 - [x] Modèle 3D refait dans la famille de la pelle (corps émaillé crème pour ressortir sur l'herbe, couvercle et bec vert sauge, anse avec poignée en bois, pomme dorée percée, fleurs corail, liane) (planches/Arrosoir-avant-apres.jpg)
@@ -477,3 +480,24 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prise en main inchangée, vérifiée en jeu
 - [ ] L'échelle posée contre une falaise utilise un autre modèle (game.ladders) : à refaire dans le même style
 - [ ] Animations (poser l'échelle, sauter à la perche) : fil « Animer les outils et les récoltes »
+
+## 22/12 — feuille de route 9.4
+- [x] Raretés par heure (41 bestioles) et par saison, heures dans l'encyclopédie.
+- [x] Don au musée : petit mot sur la trouvaille, progression, billets d'avion aux paliers.
+- [ ] Difficulté de pêche et d'insectes : à juger en jouant (jauge de pêche gardée).
+
+## 22/12 — feuille de route 9.5
+- [x] Récolte du potager vérifiée de bout en bout.
+- [x] Plats utiles : pêche facile, chance, course rapide (8 min), affichés dans le carnet.
+- [x] Poissons rares vraiment rares (tirage selon la rareté).
+## 22/12 (14 h) — caméra, 2e série des bots (bots/rapports/2026-12-22-REVUE.md)
+- [x] Vue V collée au mur du musée, écran gris : la caméra teste maintenant les vrais murs (lancer de rayon dans les deux sens) et reste devant le mur, même tout près.
+- [x] Grand toit plat entre la caméra et le personnage près de la mairie : vue normale, la caméra passe au-dessus (vrais rayons, monte un peu plus vite).
+- [x] Caméra qui saute quand on tourne : mesuré sur maison, mairie, camping, boutique, aéroport ; après la première image, chaque pas suit la souris (pas plus que l'arc normal).
+- [x] Silhouette crème sans obstacle sur le ponton : les sols et pontons ne comptent plus. Tache crème sur la tête quand l'outil passe derrière : tout le corps est dessiné après la silhouette.
+- [ ] Feuillages au premier plan qui cachent le personnage : laissé tel quel, car la caméra ne doit pas bouger à cause des arbres (sa règle du 22/12). À reparler avec elle si ça la gêne.
+
+## 22/12 — feuille de route 9.6
+- [x] Prix qui varient un peu chaque jour + article du jour annoncé par Bastien.
+- [x] Équilibre des métiers vérifié sur le papier (écart max ≈ ×3,8).
+- [ ] Commandes d'habitants : PR 65 (fil des habitants).

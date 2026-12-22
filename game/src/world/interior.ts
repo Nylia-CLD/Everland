@@ -16,6 +16,7 @@ import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
 import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception } from './shopdeco';
 import { abords } from './abords';
+import { dressVillager } from './villagerdeco';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
 export const INT_ORIGIN = new THREE.Vector3(3000, 0, 3000);
@@ -149,6 +150,7 @@ export function houseInterior(id, big, furn, villager, style) {
   cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager });
   // jardin de la maison tout autour (herbe, allée, fleurs, buissons, arbres) au lieu du vide
   abords(g, w, d, { seed: [...String(id)].reduce((v, x) => (v * 17 + x.charCodeAt(0)) >>> 0, 3) % 997 + 1 });
+  if (villager) dressVillager(g, (x0, x1, z0, z1) => I.solids.push({ x0, x1, z0, z1 }), villager, w, d);
   if (villager) {
     let seed = [...String(villager)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 73);
     let palette = ['#5b9290', '#986056', '#7a7296', '#497561', '#c88949'],
