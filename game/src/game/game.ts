@@ -553,16 +553,8 @@ export class Game {
       if ((e.target as any)?.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
       if ((this.keys.add(k), !!this.started)) {
-        if (
-          k === ' ' &&
-          !this.ui.dialogOpen &&
-          !this.interior &&
-          this.save.tool === 'slingshot' &&
-          !this.ui.blocking() &&
-          !this.busy &&
-          !this.island.drops.some((d) => Math.hypot(d.mesh.position.x - this.pos.x, d.mesh.position.z - this.pos.z) < 1.8)
-        ) {
-          (e.preventDefault(), !e.repeat && !this.aim && this.startAim());
+        if (k === ' ' && this.slingReady()) {
+          (e.preventDefault(), !e.repeat && this.startAim());
           return;
         }
         if (k === ' ' || k === 'e' || k === 'enter') {
@@ -596,20 +588,8 @@ export class Game {
           }
         }
         (k === 'c' && this.ui.toggleEmotes(), k === 'f' && this.ui.toggleMenu());
-        if (k === 'v' && this.interior) {
-          this.roomYaw29 = (this.roomYaw29 || 0) + Math.PI;
-          return;
-        }
-        (k === 'v' &&
-          // 22/12 : nouvelle vue par défaut « bas » (caméra basse derrière le personnage, on voit le ciel et l'horizon) ;
-          // l'ancienne vue haute reste dans le cycle de la touche V.
-          ((this.camMode = this.camMode === 'bas' ? 'iso' : this.camMode === 'iso' ? 'tps' : this.camMode === 'tps' ? 'fps' : 'bas'),
-          (this.camMode === 'tps' || this.camMode === 'fps') && (this.camYaw = this.facing + Math.PI),
-          (this.camPitch = 0),
-          this.ui.toast(
-            { bas: 'Vue normale', iso: 'Vue de haut', tps: 'Vue derrière l\'épaule', fps: 'Vue à la première personne (glisse la souris pour regarder)' }[this.camMode],
-          )),
-          k >= '1' && k <= '9' && this.setTool(TOOLS[+k - 1]?.id ?? 'none'),
+        if (k === 'v') { this.cycleCam(); return; }
+        (k >= '1' && k <= '9' && this.setTool(TOOLS[+k - 1]?.id ?? 'none'),
           k === 'm' && this.toggleDeco(),
           k === 'g' && !this.interior && (this.placing || this.deco) && this.toggleTopView(),
           k === 'h' && !this.interior && (this.placing || this.deco) && this.toggleGrid(),
@@ -659,6 +639,7 @@ export class Game {
           ((this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
         }),
         this.canvas.addEventListener('contextmenu', (e) => e.preventDefault()));
+      this.bindTouchCam();
     }
     this.canvas.addEventListener(
       'wheel',
@@ -677,6 +658,53 @@ export class Game {
       },
       { passive: true },
     );
+  }
+  /** lance-pierre en main et rien à ramasser tout près : Espace (ou A au doigt) maintenu = viser, relâché = tirer */
+  slingReady() {
+    return !this.ui.dialogOpen && !this.interior && this.save.tool === 'slingshot' && !this.ui.blocking() && !this.busy && !this.aim &&
+      !this.island.drops.some((d) => Math.hypot(d.mesh.position.x - this.pos.x, d.mesh.position.z - this.pos.z) < 1.8);
+  }
+  /** touche V (ou bouton « Vue » au doigt) : change de vue ; dans une maison, fait le tour de la pièce */
+  cycleCam() {
+    if (this.interior) { this.roomYaw29 = (this.roomYaw29 || 0) + Math.PI; return; }
+    // 22/12 : vue par défaut « bas » (caméra basse derrière le personnage, on voit le ciel et l'horizon) ; l'ancienne vue haute reste dans le cycle.
+    this.camMode = this.camMode === 'bas' ? 'iso' : this.camMode === 'iso' ? 'tps' : this.camMode === 'tps' ? 'fps' : 'bas';
+    (this.camMode === 'tps' || this.camMode === 'fps') && (this.camYaw = this.facing + Math.PI);
+    this.camPitch = 0;
+    const doigt = matchMedia('(pointer: coarse)').matches;
+    this.ui.toast({ bas: 'Vue normale', iso: 'Vue de haut', tps: 'Vue derrière l\'épaule', fps: doigt ? 'Vue à la première personne (glisse le doigt pour regarder)' : 'Vue à la première personne (glisse la souris pour regarder)' }[this.camMode]);
+  }
+  /** 10.7 (22/12) : caméra au doigt. Un doigt qui glisse sur l'écran tourne la caméra (comme la souris), deux doigts pincent pour zoomer.
+   *  Le joystick et les boutons sont des éléments à part : leurs doigts n'arrivent jamais ici. */
+  bindTouchCam() {
+    const pts = new Map<number, { x: number; y: number }>(); let pinch0 = 0, dist0 = 0;
+    const gap = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    const zoomRef = () => (this.interior ? this.roomZoom29 || 1 : this.topView ? this.topH : this.camDist);
+    this.canvas.style.touchAction = 'none';
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || this.ui.blocking()) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) { pinch0 = gap(); dist0 = zoomRef(); }
+    });
+    addEventListener('pointermove', (e) => {
+      const P = pts.get(e.pointerId); if (!P || e.pointerType !== 'touch') return;
+      const dx = e.clientX - P.x, dy = e.clientY - P.y; P.x = e.clientX; P.y = e.clientY;
+      if (this.ui.blocking()) return;
+      if (pts.size >= 2) {
+        const k = pinch0 / Math.max(20, gap()); // doigts qui s'écartent → k < 1 → on se rapproche
+        if (this.interior) this.roomZoom29 = Math.min(1.28, Math.max(0.69, dist0 * k));
+        else if (this.topView) this.topH = Math.max(12, Math.min(80, dist0 * k));
+        else { this.camDist = Math.max(8, Math.min(24, dist0 * k)); this.camH = this.camDist * 0.52; }
+        return;
+      }
+      if (this.aim) { this.aim.yaw -= dx * 0.006; this.aim.pitch = Math.max(0.15, Math.min(1.35, this.aim.pitch - dy * 0.006)); return; }
+      if (this.topView && !this.interior) return;
+      if (this.interior) { this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.008; return; }
+      this.camYaw -= dx * 0.008;
+      if (this.camMode === 'fps') this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.006));
+    });
+    const up = (e: PointerEvent) => { if (pts.delete(e.pointerId) && pts.size === 2) { pinch0 = gap(); dist0 = zoomRef(); } };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }
   /** outil tenu + variante de couleur choisie à l'établi (« axe#3 ») */
   toolKey(id = this.save.tool) { const v = ((this.save as any).toolSkin ?? {})[id] | 0; return v && id !== 'none' ? id + '#' + v : id; }

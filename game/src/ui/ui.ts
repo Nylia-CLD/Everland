@@ -146,7 +146,16 @@ export class UI {
   curBtn: HTMLElement | null = null;
   buildJoystick() {
     const pad = h('div', 'joy'), knob = h('div', 'knob'); pad.append(knob); this.root.append(pad);
-    const act = h('button', 'actbtn', 'A'); act.onclick = () => (this.dialogOpen ? this.advance() : this.g.action()); this.root.append(act);
+    // 10.7 (22/12) : au doigt, A se comporte comme Espace : appui = action (ou viser avec le lance-pierre), relâché = tirer
+    this.root.classList.add('tactile');
+    const act = h('button', 'actbtn', 'A'); act.setAttribute('aria-label', 'Action');
+    act.addEventListener('pointerdown', (e) => { e.preventDefault(); const g: any = this.g; if (this.dialogOpen) this.advance(); else if (g.slingReady?.()) g.startAim(); else g.action(); });
+    const relache = () => { const g: any = this.g; if (g.aim) g.releaseAim(); };
+    act.addEventListener('pointerup', relache); act.addEventListener('pointercancel', relache); act.addEventListener('contextmenu', (e) => e.preventDefault());
+    this.root.append(act);
+    // bouton « Vue » : la touche V (change de vue dehors, fait le tour de la pièce dedans)
+    const vue = h('button', 'vuebtn', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vue</span>`);
+    vue.setAttribute('aria-label', 'Changer de vue'); vue.onclick = (e) => { e.stopPropagation(); (this.g as any).cycleCam(); }; this.root.append(vue);
     let id = -1, cx = 0, cy = 0;
     pad.addEventListener('pointerdown', (e) => { id = e.pointerId; pad.setPointerCapture(id); const r = pad.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; this.g.joy.on = true; });
     pad.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; let dx = (e.clientX - cx) / 50, dy = (e.clientY - cy) / 50; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } this.g.joy.x = dx; this.g.joy.y = dy; knob.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; });
