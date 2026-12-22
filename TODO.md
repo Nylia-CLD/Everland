@@ -572,16 +572,42 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Mains nues : réponse par matière au lieu du saut identique sans son
 - [x] Revérifié : pelle sur le sable = grains et son sable (le son terre du jeu est coupé) ; hache dans le vide = fouettement (sons hors g.sfx, maintenant dans window.__aoSndLog)
 - [x] Arrosoir : pose de port avant-bras relevé (demande du fil des modèles)
+- [x] 8.9 Meubles qu'on utilise (bouton d'action devant le meuble, dans la maison) : lampes qu'on allume/éteint ; frigo qui s'ouvre (vraie porte, intérieur rempli) ; commodes et petits meubles dont le tiroir du haut glisse (linge plié dedans) ; cuisinière : 1er appui les feux (flammes bleues + mijotage), 2e le four s'ouvre (tarte sur la grille), 3e tout s'éteint ; nouveaux objets Radio en bois et Tourne-disque qui jouent un petit air (le disque tourne, le cadran s'éclaire, la musique de fond se tait) ; chaises, canapés, lits : s'asseoir aussi avec le bouton. État gardé dans la sauvegarde. Les tables (couvert, repas) sont au fil « Embellir le décor ».
 
 ## 22/12 — Étape 8.6 : styles
 - [x] 10 objets de style refaits (rétro, bois et fer, zen, nautique)
 - [x] 14 nouveaux objets (zen, féerie, rétro, nautique, espace, château)
 
+## 22/12 — Étape 8.7 : saisons et fêtes
+- [x] 4 objets refaits (cadeaux, ourson, livres, champignon)
+- [x] 22 nouveaux objets (saisons, Noël, Halloween, peluches, instruments, tableaux, café, mariage)
+- [ ] Prochain : 8.1 et 8.2 de la feuille de route (répartition du coordinateur)
+
 ## 22/12 (soir) — étape 10 à deux (fil « Rendre le jeu jouable à deux »)
 - [x] Objets tombés (fruits, branches, minerais, cadeaux de ballon) visibles des deux côtés ; un seul joueur peut ramasser chacun
 - [x] Horloge commune : l'invitée suit l'heure de l'hôte (heure du jeu, météo, saisons, habitants, fêtes, marchands identiques même si un PC n'est pas à l'heure)
 - [x] 10.2 Liberté : l'une dans un menu ou un bâtiment, l'autre joue normalement (vérifié à deux navigateurs)
-- [ ] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte
+- [x] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte (même case : l'hôte refuse le second objet qui revient dans le sac ; même arbre : fruits une seule fois)
 - [ ] 10.3 Coupure et retour (reconnexion vérifiée ; voyages à revoir)
 - [ ] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île
+## 22/12 (soir) — feuille de route 10.8 : ménage du code et poids du jeu
+- [x] Fichier du jeu : 41,7 Mo → 25,7 Mo. Les modèles 3D sont compressés sans perte (gzip) dans la page et décompressés au chargement ; les squelettes du musée (skel.glb, 5,3 → 2 Mo) passent au même format compressé que les autres modèles. Musée vérifié avant/après : identique.
+- [x] Code mort : genac.ts (prototype d'île) et mapdraw.ts (ancienne carte) sortis dans game/archives/ ; bugMeshOld et shellOld (anciens modèles jamais appelés) supprimés.
+- [ ] Possible plus tard : nature.glb pourrait gagner 1,3 Mo, pas fait car il contient les arbres (règle : ne pas toucher aux arbres).
+
+## 22/12 (soir) — caméra : défauts vus par les bots (contrôle de 17 h 30)
+- [x] Toit plat du musée entre la caméra et le personnage sur la place (photo 10) : l'aide ne se coupe plus que sur un vrai geste (souris, molette, doigt) ; avant, toute caméra posée par le jeu ou un test la coupait. Crans de secours plus hauts (jusqu'à presque au-dessus de la tête), puis sous l'auvent si rien ne marche ; dégagement en temps réel. Capture : /mnt/project-files/camera/place-toit-avant-apres.jpg
+- [x] Après une téléportation, la caméra se pose tout de suite (elle glissait plusieurs secondes à travers le décor).
+- [x] Vue à la première personne pendant un dialogue : se tourne vers l'habitant.
+- [x] Fausses alertes des bots (scénario en vue à la première personne, sauts mesurés pendant le glissement) : script corrigé par le fil des bots.
+
+## 22/12 (soir) — feuille de route 10.7 : téléphone (en cours)
+- [x] Caméra au doigt : glisser un doigt pour tourner, pincer pour zoomer (dehors, dedans, vue de dessus).
+- [x] Bouton A = Espace (lance-pierre : maintenir pour viser, relâcher pour tirer) ; bouton Vue (touche V) ; bouton Outils toujours visible.
+- [x] Heure et carte remontées en haut à droite au doigt (elles étaient sous le joystick et le bouton A) ; A caché pendant un dialogue (on touche la bulle).
+- [x] Écran bas (téléphone couché) : le nom ne recouvre plus la 1re ligne du dialogue.
+- [ ] Pêche et construction au doigt à vérifier.
+- [x] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île (téléphone, Joueurs : « Peut modifier l'île » / « Visite seulement »)
 - [x] 7.4 Musée, statues jugées une par une (photos de près) : Louve, Néfertiti et Dogū tournaient le dos aux visiteurs (tournés vers le mur) → retournés ; Néfertiti refaite (buste étroit coupé droit au lieu d'épaules rondes en forme de pot, collier peint seulement sur le devant, uræus sur la couronne) ; Guerrier en terre cuite refait (il ressemblait à une femme en robe longue : cuirasse à plaquettes rivetées tout autour, épaulières, tunique courte, pantalon, jambières, visage sculpté, bras le long du corps et avant-bras tendu). Les 9 squelettes et les 9 autres statues ressemblent à leur modèle : gardés.
+- [x] 7.3 Musée, tunnel du grand large : reflets d'eau qui ondulent sur le sol du tunnel, colonnes de bulles qui montent des récifs, bassin côté caméra moins haut (on voit enfin la joueuse et le tunnel à travers, au lieu d'un mur d'algues).
+- [x] 7.1 Boutique, vrais vêtements : les 5 mannequins à vendre et les 3 de la vitrine portaient tous la même veste recolorée. Ce sont maintenant des bustes de couturière (lin crème, pied en bois) qui portent le vrai vêtement du jeu, celui que la joueuse aura sur elle : sweat à capuche, chemise à fleurs, yukata avec obi, manteau à double boutonnage, ciré ; vitrine : robe à pois, yukata, manteau.

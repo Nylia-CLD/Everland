@@ -19,6 +19,7 @@ import { abords } from './abords';
 import { solTex, murTex, rugosite, type SolKind, type MurKind } from './matieres';
 import { tapisHabitant } from './tapis3d';
 import { dressVillager } from './villagerdeco';
+import { Toy } from '../actors/toy';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
 export const INT_ORIGIN = new THREE.Vector3(3000, 0, 3000);
@@ -542,10 +543,9 @@ export function shopInterior(daily, seeds) {
   {
     for (let k = 0; k < 3; k++) {
       let z = -10.15 + k * 1.58,
-        cl = (mannequin20 as any)(k);
-      cl.scale.setScalar(1.6);
-      cl.position.set(z, 1.74, -0.82);
-      g.add(cl, cyl(woodS, z, 0.15, -0.82, 0.044, 1.58), sph(M(0xe4c191), z, 1.99, -0.82, 0.177), cyl(woodS, z, 0.14, -0.82, 0.33, 0.06));
+        cl = dressForm(['dress', 'kimono', 'coat'][k], 1.5);   // vitrine : robe à pois, yukata, manteau
+      cl.position.set(z, 0.17, -0.82);
+      g.add(cl);
     }
     g.add(
       rbox(woodS, -8.56, 0, -0.82, 4.84, 0.165, 1.18, 0.042),
@@ -558,12 +558,8 @@ export function shopInterior(daily, seeds) {
       const x = -10.6 + (n % 6) * 0.85,
         xx = 3.8 + Math.floor(n / 6) * 1.1,
         man = new THREE.Group();
-      (man.add(cyl(M(9067062), 0, 0.02, 0, 0.18, 0.04, 0.2, 12)), man.add(cyl(M(9067062), 0, 0, 0, 0.03, 0.55, 0.03, 6)));
-      const body = mannequin20(n, (o as any).color ?? [15761266, 7913200, 16765024][n % 3]);
-      ((body.position.y = 1.05),
-        man.add(sph(M(15918804, 0.7), 0, 1.14, 0, 0.11)),
-        man.add(body),
-        man.position.set(x, 0, xx),
+      man.add(dressForm(o.id));   // le vrai vêtement, pas une veste recolorée
+      ((man.position.set(x, 0, xx)),
         g.add(man),
         I.solids.push({ x0: x - 0.2, x1: x + 0.2, z0: xx - 0.2, z1: xx + 0.2 }),
         I.spots.push({ x: x, z: xx + 0.5, r: 0.35, kind: 'outfit', id: o.id, label: `${o.name} — ${o.price} Poufs` }));
@@ -2186,6 +2182,27 @@ export function wrapM(name: string) {
 }
 
 // --- ajouts reportés depuis le HTML (21/12) ---
+/** buste de couturière qui porte le VRAI vêtement du jeu (le même que sur la joueuse) : corps en lin crème,
+ *  sans tête ni jambes, sur un pied en bois (7.1). Origine au sol. */
+const FORM_COL: Record<string, [number, number, string]> = {
+  hoodie: [0x6aa3d2, 0xf2e4c8, 'uni'], hawaii: [0xf07f72, 0xfff3d6, 'fleurs'], kimono: [0x3c4f86, 0xf2c0c8, 'fleurs'], coat: [0xb0443a, 0x5a3a2a, 'uni'],
+  raincoat: [0xf2c43a, 0xffffff, 'uni'], dress: [0x86a874, 0xffffff, 'pois'], sweater: [0xeab345, 0xf2e4c8, 'uni'], tshirt: [0x9ccbe0, 0xffffff, 'rayures'], overalls: [0x5a7fb0, 0xf0705f, 'uni'],
+};
+export function dressForm(kind: string, scale = 1.25) {
+  const g = new THREE.Group(), [c1, c2, pat] = FORM_COL[kind] ?? [0xc04b48, 0xffffff, 'uni'];
+  const t = new Toy({ species: 'panda' }); const skin = new Set<THREE.Object3D>(); t.root.traverse((o) => skin.add(o));
+  t.addOutfit(kind, c1, c2, pat);
+  const linen = M(0xeadbc0, 0.85), woodF = M(0xaf7847, 0.5);
+  t.head.visible = false; t.legL.visible = false; t.legR.visible = false; t.tail.visible = false;
+  t.root.traverse((o: any) => { if (o.isMesh && skin.has(o)) o.material = linen; });
+  t.root.scale.setScalar(scale); t.root.position.y = 0.62; g.add(t.root);
+  const top = 0.62 + 0.5 * scale;
+  g.add(cyl(woodF, 0, top - 0.02, 0, 0.035, 0.05), sph(woodF, 0, top + 0.04, 0, 0.04));                 // bouchon du cou
+  g.add(cyl(woodF, 0, 0.04, 0, 0.022, 0.62 + 0.16 * scale), cyl(woodF, 0, 0.0, 0, 0.17, 0.045, 0.2, 14));   // pied
+  for (const a of [0, 2.1, 4.2]) { const l = cyl(woodF, Math.sin(a) * 0.1, 0.03, Math.cos(a) * 0.1, 0.014, 0.05); g.add(l); }
+  g.userData.form71 = kind; return g;
+}
+
 export function mannequin20(k, color) {
   const obj = new THREE.Group(),
     fabric = M(color ?? [0xc04b48, 0x35857d, 0xeabf62, 0x536aa0][k % 4]),
@@ -2323,7 +2340,14 @@ export function tunnel20(e, c, r, stock) {
     );
     c(tx - 5, tx + 5, z - 2.27, z + 2.27);
     if (side === 1) {
-      e.add(box(steel, -26.7, 0.013, 0, 10, 0.024, 3.28));
+      // sol du tunnel : reflets d'eau (caustiques) qui ondulent, comme la lumière qui traverse les bassins
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128; const cx = cv.getContext('2d')!;
+      cx.fillStyle = '#000'; cx.fillRect(0, 0, 128, 128); cx.strokeStyle = 'rgba(140,230,240,0.9)'; cx.lineWidth = 1.5;
+      const rr = (k: number) => ((Math.sin(k * 91.7) * 43758.5) % 1 + 1) % 1;
+      for (let k = 0; k < 26; k++) { const x0 = rr(k) * 128, y0 = rr(k + 50) * 128, rad = 10 + rr(k + 99) * 16; for (const dx of [-128, 0, 128]) for (const dy of [-128, 0, 128]) { cx.beginPath(); for (let a = 0; a <= 6.3; a += 0.45) { const q = rad * (0.75 + 0.25 * Math.sin(a * 3 + k)); a === 0 ? cx.moveTo(x0 + dx + Math.cos(a) * q, y0 + dy + Math.sin(a) * q) : cx.lineTo(x0 + dx + Math.cos(a) * q, y0 + dy + Math.sin(a) * q); } cx.closePath(); cx.stroke(); } }
+      const caus = new THREE.CanvasTexture(cv); caus.wrapS = caus.wrapT = THREE.RepeatWrapping; caus.repeat.set(3.4, 1.1);
+      const floorM = new THREE.MeshStandardMaterial({ color: 0x24445a, roughness: 0.34, emissive: 0x3aa8b8, emissiveMap: caus, emissiveIntensity: 0.26 });
+      e.add(box(floorM, -26.7, 0.013, 0, 10, 0.024, 3.28)); r.caustics20 = caus;
       for (let q of [-1, 1]) e.add(box(light, -26.7, 0.03, q * 1.41, 10, 0.012, 0.08));
       let pane = sign('Belvédère · Retour au hall', 2.4);
       pane.rotation.y = Math.PI / 2;
@@ -2334,7 +2358,7 @@ export function tunnel20(e, c, r, stock) {
     let reef = new THREE.Group();
     reef26(reef, tx, 0, 9.87, side < 0, true);
     reef.position.set(0, -0.65, side * 4.8);
-    reef.scale.y = 1.39;
+    reef.scale.y = side === 1 ? 1 : 1.39;   // bassin côté caméra plus bas : on voit le tunnel et la joueuse à travers
     e.add(reef);
   }
   e.add(box(water, tx, 4.01, 0, 9.96, 1.46, 3.34));
@@ -2366,13 +2390,20 @@ export function tunnel20(e, c, r, stock) {
   }
   let sharks = [shark20(1.1), shark20(0.93)];
   e.add(...sharks);
-  r.animate20 = (t) =>
+  // colonnes de bulles qui montent du récif (petites perles blanches opaques)
+  const bubM = M(0xe8fbff, 0.15, { emissive: 0x3a8a98 }), bubbles: THREE.Mesh[] = [];
+  for (const [bx, bz] of [[tx - 3.6, -4.6], [tx + 1.2, -3.4], [tx + 3.9, 4.9], [tx - 1.5, 3.6]])
+    for (let q = 0; q < 7; q++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035 + (q % 3) * 0.012, 8, 6), bubM); b.userData.b20 = { x: bx, z: bz, ph: q / 7 }; bubbles.push(b); e.add(b); }
+  r.animate20 = (t) => {
+    if (r.caustics20) { r.caustics20.offset.set(t * 0.03, Math.sin(t * 0.4) * 0.05); }
+    for (const b of bubbles) { const B = b.userData.b20, u = (t * 0.16 + B.ph) % 1; b.position.set(B.x + Math.sin(t * 2 + B.ph * 9) * 0.05, 0.4 + u * 4.2, B.z); }
     sharks.forEach((v, k) => {
       let a = t * 0.228 + k * Math.PI;
       v.position.set(tx + 3.03 * Math.sin(a), 3.91 + 0.1 * Math.sin(a * 2), 4.56 * Math.cos(a));
       v.rotation.y = Math.atan2(3.03 * Math.cos(a), -4.56 * Math.sin(a));
       v.rotation.z = 0.074 * Math.sin(a);
     });
+  };
   r.animate20(0);
   r.spots.push({ x: -22.3, z: 0, r: 0.84, kind: 'exhibit', label: 'Requins du tunnel · Résidents du bassin marin' });
 }
