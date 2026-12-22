@@ -14,7 +14,7 @@ import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, 
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
-import { dressShop, dressMairie } from './shopdeco';
+import { dressShop, dressMairie, dressMuseumHall } from './shopdeco';
 import { abords } from './abords';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
@@ -809,6 +809,7 @@ export function museumInterior(museum) {
     const pl = pottedPalm();
     (pl.position.set(x, 0, z), g.add(pl), block(x - 0.35, x + 0.35, z - 0.35, z + 0.35));
   }
+  dressMuseumHall(g, block);
   for (const x of [-3.5, 3.5]) {
     const l = new THREE.PointLight(16773336, 8, 12, 1.6);
     (l.position.set(x, 4.2, 1), g.add(l));

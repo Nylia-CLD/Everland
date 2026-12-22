@@ -637,3 +637,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — mairie meublée
 - shopdeco.ts : dressMairie(g, solid) appelé à la fin de mairieInterior (pas la tente). Chemin, coin d'attente (f_armchair_pillows ×2, f_table_small, service à thé), présentoir à dépliants, boîte à idées « Vos idées », horloge murale, 2 tableaux (painting exporté de cosy.ts), appliques. Décor fusionné (bakeStatic).
 - Suite : accueil du musée, aéroport, camping, maisons d'habitants.
+
+## 22/12 — accueil du musée
+- shopdeco.ts : dressMuseumHall(g, block), appelé dans museumInterior après les plantes du hall. Poteaux et cordons de velours (zones solides fines, l'entrée du tapis reste libre), ammonite sur colonne, banquette ronde, urne à dons, chevalet « Musée » (aquarium à gauche, insectes à droite, fossiles à l'étage), présentoir, 2 tableaux. Décor fusionné.
+- Suite : aéroport, camping, maisons d'habitants.

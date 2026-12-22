@@ -431,4 +431,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Jardin des intérieurs : les lampadaires n'avaient que leur tête (la caméra prenait leur poteau pour un mur et le cachait). (vérifié en capture)
 - [x] Jardin des intérieurs : les arbres n'avaient que leur tronc ; tous les feuillages s'empilaient au milieu de la pièce (en mairie, un gros buisson cachait le bureau du maire). Cause : le vent des feuillages (vent.ts) ignorait la position de chaque arbre dessiné en série. (vérifié en capture)
 - [x] Mairie : chemin d'entrée, coin d'attente (2 fauteuils, petite table, service à thé, tapis), présentoir à dépliants, boîte à idées, horloge, 2 photos encadrées, appliques. (vérifié en capture)
-- [ ] Musée (accueil), aéroport, camping, maisons d'habitants : à meubler un par un.
+- [x] Musée, grand hall : cordons dorés le long du tapis rouge, ammonite sur colonne, banquette ronde avec plante, urne « Merci pour vos dons », plan du musée sur chevalet, présentoir à dépliants, 2 tableaux au fond. (vérifié en capture)
+- [ ] Aéroport, camping, maisons d'habitants : à meubler un par un.

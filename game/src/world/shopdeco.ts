@@ -672,3 +672,173 @@ export function dressMairie(g: THREE.Group, solid: Solid) {
   bakeStatic(out);
   return out;
 }
+
+/** poteau doré de cordon de musée */
+function stanchion() {
+  const g = new THREE.Group(),
+    gold = M(0xd4aa50, 0.3, { metalness: 0.7 });
+  g.add(cyl(gold, 0, 0, 0, 0.16, 0.04, 0.18, 18));
+  g.add(cyl(gold, 0, 0.04, 0, 0.03, 0.86, 0.03, 10));
+  g.add(sph(gold, 0, 0.94, 0, 0.055));
+  return g;
+}
+/** cordon de velours en feston entre deux poteaux (le long de z) */
+function velvetRope(len: number) {
+  const pts: THREE.Vector3[] = [];
+  for (let k = 0; k <= 12; k++) {
+    const t = k / 12;
+    pts.push(new THREE.Vector3(0, 0.88 - Math.sin(t * Math.PI) * 0.14, t * len));
+  }
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.032, 8), M(0xb8282e, 0.6));
+  m.castShadow = true;
+  return m;
+}
+/** ammonite sur colonne, avec plaque */
+function ammonitePedestal() {
+  const g = new THREE.Group(),
+    marble = M(0xf2ece0, 0.45),
+    dark = M(0x4a3a2e, 0.6);
+  g.add(rbox(marble, 0, 0, 0, 0.7, 0.12, 0.7, 0.03));
+  g.add(cyl(marble, 0, 0.12, 0, 0.24, 0.82, 0.24, 20));
+  g.add(rbox(marble, 0, 0.94, 0, 0.64, 0.1, 0.64, 0.03));
+  g.add(rbox(dark, 0, 1.04, 0, 0.5, 0.05, 0.4, 0.02));
+  const pts: THREE.Vector3[] = [];
+  for (let k = 0; k <= 80; k++) {
+    const a = (k / 80) * Math.PI * 5.2,
+      r = 0.02 + 0.0105 * a;
+    pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const geo = new THREE.TubeGeometry(curve, 120, 0.034, 8);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  // la coquille s'épaissit vers l'extérieur
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i),
+      y = pos.getY(i),
+      d = Math.hypot(x, y);
+    pos.setZ(i, pos.getZ(i) * (0.6 + d * 3.2));
+  }
+  geo.computeVertexNormals();
+  const am = new THREE.Mesh(geo, M(0xc89a62, 0.55));
+  am.position.set(0, 1.27, 0);
+  am.castShadow = true;
+  g.add(am);
+  g.add(box(dark, 0, 1.1, 0.02, 0.06, 0.08, 0.06));
+  const cv = document.createElement('canvas');
+  cv.width = 160;
+  cv.height = 48;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#d8b25a';
+  c.fillRect(0, 0, 160, 48);
+  c.fillStyle = '#3a2a1a';
+  c.font = 'bold 20px Georgia, serif';
+  c.textAlign = 'center';
+  c.fillText('Ammonite', 80, 30);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const pl = box(new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, metalness: 0.3 }), 0, 0.72, 0.245, 0.3, 0.09, 0.012);
+  g.add(pl);
+  return g;
+}
+/** banquette ronde capitonnée avec une grande plante au centre */
+function roundBench() {
+  const g = new THREE.Group(),
+    velvet = M(0x2e6a5a, 0.9),
+    wd = woodD();
+  g.add(cyl(wd, 0, 0, 0, 1.0, 0.12, 1.02, 32));
+  g.add(cyl(velvet, 0, 0.12, 0, 0.98, 0.3, 0.98, 32));
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    g.add(sph(M(0x1f4a3e, 0.8), Math.cos(a) * 0.7, 0.425, Math.sin(a) * 0.7, 0.025, 0.01, 0.025));
+  }
+  g.add(cyl(M(0xf2ece0, 0.5), 0, 0.42, 0, 0.42, 0.42, 0.46, 24));
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2,
+      leaf = sph(M(k % 2 ? 0x5a9a3a : 0x6aae46, 0.8), Math.cos(a) * 0.28, 1.15 + (k % 3) * 0.12, Math.sin(a) * 0.28, 0.2, 0.32, 0.12);
+    leaf.rotation.set(Math.sin(a) * 0.6, -a, Math.cos(a) * 0.6);
+    g.add(leaf);
+  }
+  g.add(cyl(M(0x6a8a3a, 0.8), 0, 0.84, 0, 0.04, 0.4, 0.05, 8));
+  g.add(sph(M(0x5a9a3a, 0.8), 0, 1.45, 0, 0.22, 0.28, 0.22));
+  return g;
+}
+/** urne à dons en bois et laiton */
+function donationBox() {
+  const g = new THREE.Group(),
+    brass = M(0xd4aa50, 0.3, { metalness: 0.7 });
+  g.add(rbox(woodD(), 0, 0, 0, 0.44, 0.9, 0.44, 0.03));
+  g.add(rbox(M(0xa9744a, 0.7), 0, 0.9, 0, 0.5, 0.06, 0.5, 0.02));
+  g.add(box(brass, 0, 0.935, 0, 0.22, 0.01, 0.04));
+  g.add(box(M(0x2a1a10, 0.6), 0, 0.94, 0, 0.18, 0.005, 0.015));
+  const cv = document.createElement('canvas');
+  cv.width = 128;
+  cv.height = 64;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#d8b25a';
+  c.fillRect(0, 0, 128, 64);
+  c.strokeStyle = '#7a5a2a';
+  c.lineWidth = 4;
+  c.strokeRect(4, 4, 120, 56);
+  c.fillStyle = '#3a2a1a';
+  c.font = 'bold 22px Georgia, serif';
+  c.textAlign = 'center';
+  c.fillText('Merci', 64, 30);
+  c.font = '14px Georgia, serif';
+  c.fillText('pour vos dons', 64, 50);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  g.add(box(new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, metalness: 0.3 }), 0, 0.62, 0.225, 0.3, 0.15, 0.01));
+  return g;
+}
+
+/** habille le grand hall du musée (14 × 14, centré) : cordons, ammonite, banquette, urne, plan, présentoir, tableaux */
+export function dressMuseumHall(g: THREE.Group, block: Solid) {
+  const out = new THREE.Group();
+  out.name = 'museeDeco';
+  g.add(out);
+  for (const sx of [-1, 1]) {
+    const x = sx * 1.55,
+      zs = [1.0, 2.25, 3.5];
+    for (const z of zs) {
+      const p = stanchion();
+      p.position.set(x, 0, z);
+      out.add(p);
+    }
+    for (let k = 0; k < zs.length - 1; k++) {
+      const r = velvetRope(zs[k + 1] - zs[k]);
+      r.position.set(x, 0, zs[k]);
+      out.add(r);
+    }
+    block(x - 0.12, x + 0.12, zs[0] - 0.12, zs[zs.length - 1] + 0.12);
+  }
+  const am = ammonitePedestal();
+  am.position.set(-4.4, 0, 2.6);
+  out.add(am);
+  block(-4.8, -4.0, 2.2, 3.0);
+  const rb = roundBench();
+  rb.position.set(4.4, 0, 2.6);
+  out.add(rb);
+  block(3.35, 5.45, 1.55, 3.65);
+  const db = donationBox();
+  db.position.set(-4.4, 0, 0.2);
+  out.add(db);
+  block(-4.65, -4.15, -0.05, 0.45);
+  const pl = easel(['Musée', 'Aquarium : à gauche', 'Insectes : à droite', 'Fossiles : étage']);
+  pl.position.set(2.7, 0, 5.4);
+  pl.rotation.y = -0.3;
+  out.add(pl);
+  block(2.3, 3.1, 5.1, 5.7);
+  const br = brochureRack();
+  br.position.set(-3.4, 0, -6.98);
+  out.add(br);
+  for (const [x, sd] of [
+    [-4.9, 12],
+    [4.4, 17],
+  ]) {
+    const p = painting(sd, 1.7, 1.15);
+    p.position.set(x, 2.75, -6.98);
+    out.add(p);
+  }
+  bakeStatic(out);
+  return out;
+}
