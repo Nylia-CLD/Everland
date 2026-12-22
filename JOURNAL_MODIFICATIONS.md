@@ -984,3 +984,5 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 
 ## 22/12 — tunnel du musée (7.3)
 - interior.ts tunnel20 : sol à caustiques animées (CanvasTexture en emissiveMap, décalée dans animate20), 4 colonnes de bulles opaques animées, récif du bassin côté caméra (side 1) à l'échelle 1 au lieu de 1,39.
+## 22/12 — boutique : vrais vêtements (7.1)
+- interior.ts : nouveau dressForm(kind) (Toy panda sans tête ni jambes, peau en lin, toy.addOutfit du vrai vêtement, couleurs FORM_COL) ; remplace mannequin20 pour les tenues à vendre et la vitrine (mannequin20 gardé, plus utilisé ici).
