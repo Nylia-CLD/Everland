@@ -996,3 +996,4 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — mairie : note de l'île (7.2)
 - game.ts : noteIle() (critères sur island.things, objs, lamps, habitants ; meilleure note dans save.note72), ajoutée au menu du panneau. interior.ts : 4 étiquettes sur le panneau mural (Projets, Défi du jour, Note de l'île, Fêtes). Pas de caractère étoile : le filtre anti-emoji l'efface, on écrit « 4 étoiles sur 5 ».
 - Perche : à l'atterrissage elle est déjà ramenée en main (avant : elle disparaissait quelques images entre la fin du saut et le retour en main).
+- Échelle (modèle PR 66) : vérifiée en jeu avec la caméra basse, pose contre la falaise puis montée ; rien à corriger. Non testé : la reprise avec X.
