@@ -340,3 +340,10 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] Trouvailles des bots à vérifier : outils dans la tête, tailles (coquillages, ammonite, graines, branche, buisson, sac de Poufs), objets enfoncés (tentes, feu de veillée, grande roue, distributeur, clôture de corde)
 ## 22/12 — feuille de route 9.2
 - [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.
+
+## 22/12 — outils un par un : 2. la hache
+- [x] Modèle 3D refait dans la famille de la pelle (bois verni, vert sauge, or, fleur crème, liane), fer agrandi pour se lire vu de haut (planches/Hache-avant-apres.jpg)
+- [x] Prise en main : fer tourné de 45° autour du manche (essayé 0°, 45°, 90°, de profil, de face et de dos)
+- [ ] Planche ChatGPT de la hache (fil « Créer les planches d'objets avec ChatGPT », quand le navigateur sera disponible) : adapter le modèle si besoin
+- [ ] Animations de la hache par matière (arbre, souche, caillou, mur, sol) : fil « Animer les outils et les récoltes »
+- [ ] Vu de face (personnage tourné vers la caméra), la hache reste peu visible : à revoir avec le geste de repos

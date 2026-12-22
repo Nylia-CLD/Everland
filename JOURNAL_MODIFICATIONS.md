@@ -525,3 +525,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Réglages : pictogrammes plats dessinés (setIcon) à la place des icônes peintes dans les onglets.
 - Vérifiés sans changement : roue des outils, jauge de pêche, choix des dialogues. Captures : /mnt/project-files/interface/v7/.
 - Écrans d'accueil : plus aucun bouton du jeu (téléphone, outil, « F menu ») par-dessus le chargement, la création du perso et le choix de l'île ; titre « Choisis ton île ! » propre (plus de contour baveux).
+
+## 22/12 — la hache refaite (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('axe') : nouveau modèle de 0,78 m à taille réelle (échelle de la main 1 au lieu de 1,3). Manche galbé en bois verni, poignée en cuir vert sauge avec coutures, liane, fer en un seul volume lissé (talon arrondi, œil, lame évasée en barbe), fil doré au tranchant, petite fleur crème sur chaque face.
+- Prise en main : userData.spin = 45° (setTool tourne le modèle autour du manche). userData.tip = bout du tranchant. toolRest inchangé (1.3), donc les gestes actuels du fil des animations restent dans la même direction.
+- Avant/après en jeu de profil, de face et de dos : planches/Hache-avant-apres.jpg.
+- Non testé en jouant : couper un arbre avec la nouvelle hache (le geste vient du fil des animations).
