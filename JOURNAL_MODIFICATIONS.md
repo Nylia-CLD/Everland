@@ -879,3 +879,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - NOUVEAU : 3 plantes d'intérieur au catalogue (f_plante_monstera, f_plante_caoutchouc, f_plante_palmier, 1 case, intérieur).
 - Les icônes du catalogue sont rendues depuis les modèles (ui/thumbs.ts) : elles suivent toutes seules.
 - Planches : planches/Meubles-deco-plantes-avant-apres.jpg, Meubles-deco-en-jeu.jpg. La lampe de chevet et le tabouret gardent leur modèle déjà refait (decoMesh).
+
+## 22/12 — collections du musée vérifiées (7.4)
+- Contrôle : toutes les bestioles (FISH + BUGS, 61 en test) données au musée → une seule étiquette chacune, habitat correct (bassin Océan / Eau douce / aile des insectes / jardin aux papillons).
+- data.ts : id 'lune' renommé « Lampris » (avant : 2e « Poisson-lune ») ; id 'rhinoceros' renommé « Dynaste Hercule » (avant : 2e « Scarabée rhinocéros »). creatures3d.ts : nouveau modèle lampris() pour C.lune.
+- Reste 7.4 : squelettes, statues, tableaux.
