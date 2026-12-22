@@ -805,3 +805,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/world/props.ts : ITEM_SIZE des fruits d'arbre (citron, pomme, orange, poire, pêche, cerise, coco, banane) ramené à 0,24-0,26 (× 1,3 au sol = 31-34 cm). Nouvelle constante FRUIT_SIZE = 0,31 m.
 - game/src/world/island.ts, addTree : chaque fruit accroché à l'arbre est mis à FRUIT_SIZE en taille visible, quelle que soit l'échelle de l'arbre (la forme des arbres ne change pas).
 - Mesuré en secouant 7 arbres : 28 à 31 cm dans l'arbre, 30 à 36 cm au sol (avant 51-65 et 51-73).
+## 22/12 — outils qui passaient dans le sol au repos (relevé par les bots)
+- Ces correctifs avaient été poussés sur les PR 63 et 66 juste après leur fusion : ils sont remis ici.
+- Arrosoir : la main du personnage n'est qu'à ~19 cm du sol, et l'arrosoir pendait 36 cm dessous (-20 cm dans le sol). Anse en demi-cercle plus basse, corps remonté de 7 cm, affiché à 0,72 dans la main. Mesuré : +5 cm.
+- Perche : userData.carry = -0,18 (avant -11 cm, mesuré +8 cm). Pelle : carry 0,38 au lieu de 0,44 (avant -4 cm pendant les gestes d'attente, mesuré +5 cm).
+- Canne : toolRest 1.05 (tenue relevée), la ligne de la PR 62 qui manquait dans main.

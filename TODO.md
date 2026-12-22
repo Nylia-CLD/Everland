@@ -525,3 +525,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Commandes d'habitants : PR 65 (fil des habitants).
 ## 22/12 — taille des fruits (bots : « énormes », 51 à 89 cm)
 - [x] Fruits d'arbre ramenés à 30-35 cm, la même taille dans l'arbre, au sol et en main (taille choisie le 22/12 : intermédiaire, ronds et lisibles) (planches/Fruits-taille-avant-apres.jpg)
+## 22/12 — outils qui passaient dans le sol au repos
+- [x] Arrosoir (-20 cm → +5), perche (-11 → +8), pelle (-4 → +5), canne tenue relevée
+- [ ] Pose de port de l'arrosoir avec l'avant-bras relevé (fil des animations), puis le remettre plus grand
