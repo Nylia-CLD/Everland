@@ -87,7 +87,7 @@ function lepido(g: THREE.Group, look: any, kind: string) {
 }
 
 export function bugMesh3(look: { shape?: string; c: number; c2?: number; c3?: number }) {
-  const id = look.id ?? BUGS.find((b) => b.look.shape === look.shape && b.look.c === look.c && b.look.c2 === look.c2)?.id ?? '';
+  const id = (look as any).id ?? BUGS.find((b) => b.look.shape === look.shape && b.look.c === look.c && b.look.c2 === look.c2)?.id ?? '';
   { const m = marinMesh(id) ?? insecteMesh(id); if (m) return m; }   // crabes (marins3d.ts), insectes (insectes3d.ts)
   const g = new THREE.Group(); const sh = look.shape ?? 'butterfly'; const c1 = look.c, c2 = look.c2 ?? 0x222222;
   const K = mat(0x1c1820, 0.5);
