@@ -602,3 +602,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/world/props.ts : itemMesh passe maintenant toujours par itemFit. En plus de la table ITEM_SIZE (tailles exactes), une fourchette par famille (KIND_FIT) ramène le côté le plus long entre un minimum et un maximum : fossiles 40-55 cm, fruits 28-45, fleurs 40-52, coquillages 24-48, matériaux, nourriture, divers 24-50. Les meubles, poissons et insectes ne changent pas.
 - Mesuré sur les 345 objets : plus aucun objet hors fourchette. Planche : planches/Tailles-objets-avant-apres.jpg.
 - Non testé en jouant : l'aspect dans le musée et dans les mains lors de la « présentation » d'une trouvaille (agrandie ×1,8 comme avant).
+
+## 22/12 — boutique meublée + lampadaires du jardin
+- Nouveau game/src/world/shopdeco.ts : dressShop(g, solid) appelé à la fin de shopInterior (interior.ts). Tapis, lambris latéral, fenêtres et appliques (cosyWindow/sconce/panelTex désormais exportés de cosy.ts), fanions muraux, étal de fruits, cagettes (modèles de récoltes produits3d), étagères murales, tableau noir, banc. Objets gênants ajoutés aux zones solides. Tout le décor fixe est fusionné par matériau (bakeStatic) : 116 objets au lieu de 1 138.
+- game.ts cutWalls : ne cache plus que ce qui est collé à un mur (≤ 0,8 m dehors). Avant, le poteau des lampadaires du jardin était pris pour un mur et caché.
+- Suite : mairie, puis musée, aéroport, camping, maisons d'habitants.
