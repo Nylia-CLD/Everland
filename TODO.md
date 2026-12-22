@@ -485,6 +485,12 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] L'échelle posée contre une falaise utilise un autre modèle (game.ladders) : à refaire dans le même style
 - [ ] Animations (poser l'échelle, sauter à la perche) : fil « Animer les outils et les récoltes »
 
+## 22/12 (14 h) — caméra, 2e série des bots (bots/rapports/2026-12-22-REVUE.md)
+- [x] Vue V collée au mur du musée, écran gris : la caméra teste maintenant les vrais murs (lancer de rayon dans les deux sens) et reste devant le mur, même tout près.
+- [x] Grand toit plat entre la caméra et le personnage près de la mairie : vue normale, la caméra passe au-dessus (vrais rayons, monte un peu plus vite).
+- [x] Caméra qui saute quand on tourne : mesuré sur maison, mairie, camping, boutique, aéroport ; après la première image, chaque pas suit la souris (pas plus que l'arc normal).
+- [x] Silhouette crème sans obstacle sur le ponton : les sols et pontons ne comptent plus. Tache crème sur la tête quand l'outil passe derrière : tout le corps est dessiné après la silhouette.
+- [ ] Feuillages au premier plan qui cachent le personnage : laissé tel quel, car la caméra ne doit pas bouger à cause des arbres (sa règle du 22/12). À reparler avec elle si ça la gêne.
 ## 22/12 — feuille de route 9.4
 - [x] Raretés par heure (41 bestioles) et par saison, heures dans l'encyclopédie.
 - [x] Don au musée : petit mot sur la trouvaille, progression, billets d'avion aux paliers.
