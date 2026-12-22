@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { itemMesh } from '../world/props';
-import { toolMesh } from '../actors/toy';
+import { toolMesh, Toy } from '../actors/toy';
 import { drawSprite } from '../world/spriteobj';
 import { itemDef, FISH, BUGS } from '../core/data';
 
@@ -93,3 +93,16 @@ function planIcon(id: string, cls: string) {
   return `<svg viewBox="0 0 64 64" class="thumb ${cls}" aria-label="Plan"><rect x="7" y="9" width="50" height="46" rx="5" fill="#32699d"/><path d="M11 13h42M11 51h42" stroke="#5b8fc0" stroke-width="1" stroke-dasharray="2 3"/><path d="${d}" fill="none" stroke="#fff4cc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="7" width="7" height="50" rx="3" fill="#b9e5ed"/></svg>`;
 }
 export const thumb = (id: string, cls = '') => id.startsWith('plan_') ? planIcon(id, cls) : `<canvas class="thumb ${cls}" data-id="${id}" width="${SIZE}" height="${SIZE}"></canvas>`;
+
+
+/** Vignette du personnage avec une tenue / un accessoire (garde-robe du téléphone, 22/12). Mise en cache par clé. */
+const lookCache = new Map<string, string>();
+export function lookThumb(L: any, headOnly = false): string {
+  const k = JSON.stringify(L) + headOnly; const hit = lookCache.get(k); if (hit) return hit;
+  if (!R) setup();
+  const t = new Toy(L); t.update(0.016); t.root.rotation.y = -0.35; scene.add(t.root);
+  const c2 = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
+  if (headOnly) { c2.position.set(0.3, 0.95, 1.55); c2.lookAt(0, 0.7, 0); } else { c2.position.set(0.35, 0.75, 2.6); c2.lookAt(0, 0.45, 0); }
+  R!.setSize(160, 160, false); R!.render(scene, c2); const url = R!.domElement.toDataURL('image/png'); R!.setSize(SIZE, SIZE, false);
+  scene.remove(t.root); lookCache.set(k, url); return url;
+}
