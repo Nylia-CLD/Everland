@@ -27,6 +27,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `interior.ts` `houseInterior` : les 2 petits carrés bleus sont remplacés par `cosyRoom`.
 - Vérifié sur l'île TEST : captures maison 10×10 jour/nuit, caméra tournée, maison d'habitant 7×7 ; aucune erreur JS. Pas vérifié : à deux joueurs (les meubles de départ passent par le même chemin que les meubles posés).
 
+## 22/12 (11 h) — objets qui font un son
+- Nouveau `game/src/son/objets.ts` : horloge, fontaines (les 4 modèles, avant une seule), ruches (le jour, hors hiver et pluie), cuisine et bouilloire, pop-corn, manège et grande roue (petite valse écrite pour le jeu), distributeur et frigo, aquariums du musée, feu à l'accueil du camping. Le son grandit en s'approchant. Ajouter un objet = une ligne dans REGLES.
+- Vérifié avec `animations/films_sons/essai_objets.mjs` : chaque objet posé puis retiré, musée, aéroport, camping, sans erreur. Pas vérifié : à l'oreille ; frigo, bouilloire et grande roue pas essayés un par un.
+
 ## 22/12 (6 h) — sons de l'île : bruits de pas et ambiance (branche claude/project-thread-yl6f8t)
 Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demandé par le jeu mais n'existait pas (`play('door')` sans cas dans `sfx.ts`, donc muet).
 - Nouveau dossier `game/src/son/`. Tout est calculé par le code, aucun fichier audio, marche hors ligne.
@@ -92,6 +96,18 @@ Testé (Playwright, état de partie simulé) : les 5 premières étapes donnent 
 - `game.ts` `enter()` : la pièce se construit une fois l'écran noir, plus devant la porte. `keepPrograms()` : les réglages graphiques déjà préparés ne sont plus jetés en quittant une pièce (0 à refaire au 2e passage, 7 avant à la boutique).
 - Reste : le musée demande 0,3 à 0,6 s, caché par l'écran noir. Pas testé sur une vraie carte graphique, ni 30 minutes d'affilée.
 - Outils : 292 changements au hasard en pleine action, 0 erreur, jamais bloqué.
+## 22/12 — escaliers, échelles, clôtures, chemins (branche claude/project-thread-goumd8, PR 60)
+- Nouveau `game/src/world/rampes3d.ts` : `escalier()` (marches pleines, murets, bornes), `echelle()`, `clotureBois()`. `rampDeco35` et `ladder35` gardent leur nom et les appellent. Collisions et pentes inchangées.
+- Chemins (`terrain.ts`) : bords nets et bordure de petites pierres (avant : bords flous), y compris entre deux sols différents ; vrai motif de briques en chevrons ; briques moins rouges. Terre et sable gardent un bord fondu.
+- Vérifié : tsc, construction, captures été et hiver, 9 sols côte à côte, montée d'une rampe sans blocage (calcul). PAS vérifié : poser les objets à la main en jouant, fluidité sur une vraie carte graphique.
+
+## 22/12 — camping et embouchure des rivières (branche claude/project-thread-goumd8)
+- Nouveau `game/src/world/camping3d.ts` : `receptionCamping()` (chalet de rondins fini sur ses quatre faces, remplace `campReception` d'island.ts), `archeCamping()`, `piquet()`, `lanterne()`, `rondin()`. L'emplacement, les collisions, la porte et les réglages (taille, style) du camping ne changent pas. Clôture et arche fondues en quelques objets (`bakeStatic`).
+- `snowRoof` (terrain.ts) : une matière marquée `userData.abri` (sous un toit) ne reçoit pas de neige.
+- Embouchures : un carré blanc apparaissait car le fond y est plat, donc toute la zone passait en même temps pour « le bord du sable ». La carte de profondeur a maintenant un 2e canal qui y fait apparaître la mer en fondu.
+- Panneaux (`sign`) : coins noirs retirés.
+- Vérifié : tsc, construction, captures été/hiver, jour/nuit, quatre faces. PAS vérifié : entrer dans la réception en jouant, fluidité sur une vraie carte graphique, styles 2 et 3 de clôture.
+
 ## 22/12 — météo : pluie, neige qui tombe, arc-en-ciel (branche claude/project-thread-goumd8, PR 41)
 - Nouveau `game/src/world/meteo.ts`. `prevision(saison, ms)` : temps calculé depuis la date et l'heure réelles (rien à synchroniser à deux joueurs) ; au plus une averse de 35 à 85 min par tranche de 3 h, début et fin progressifs. Part du temps sur 60 jours simulés : printemps 10 %, été 6 %, automne 12 %, hiver (neige) 17 %. Purement décoratif, aucun effet sur le jeu.
 - Classe `Meteo` : gouttes / flocons calculés par la carte graphique autour du joueur (1 dessin), éclaboussures au sol (1 dessin). Cachés dans les bâtiments.
@@ -640,6 +656,15 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Mesuré sur les 345 objets : plus aucun objet hors fourchette. Planche : planches/Tailles-objets-avant-apres.jpg.
 - Non testé en jouant : l'aspect dans le musée et dans les mains lors de la « présentation » d'une trouvaille (agrandie ×1,8 comme avant).
 
+## 22/12 — Pelle v2 : gestes revus pour le nouveau modèle (anim-outils)
+- Creuser : on soulève la pelle lame vers le sol (avant : lame vers le ciel), on la plante en biais devant soi, le pied appuie, levier, on jette la motte.
+- Pendant creuser, racler et piquer, la main glisse du milieu du manche jusqu'à la poignée (userData.carry → 0), puis revient : la lame se plante assez loin devant pour se voir de dos (caméra basse). Si un geste est coupé, la main revient au milieu du manche.
+- Vérifié en jeu (caméra basse) : sable, neige, arbre, caillou, mur, chemin, eau ; 0 erreur. Non testé : sons, vrai PC.
+
+## 22/12 — Hache v2 : gestes revus pour le nouveau modèle (PR 54)
+- Élan : la hache est levée derrière l'épaule droite (avant, elle pendait vers le sol).
+- Coup : le modèle tourne pour que le tranchant mène (userData.spin → π/2 pendant le geste, retour à π/4 après). Sans effet sur l'ancienne hache.
+- Vérifié en jeu (caméra basse) avec la hache v2 : arbre, mur, buisson, caillou, eau ; 0 erreur.
 ## 22/12 — boutique meublée + lampadaires du jardin
 - Nouveau game/src/world/shopdeco.ts : dressShop(g, solid) appelé à la fin de shopInterior (interior.ts). Tapis, lambris latéral, fenêtres et appliques (cosyWindow/sconce/panelTex désormais exportés de cosy.ts), fanions muraux, étal de fruits, cagettes (modèles de récoltes produits3d), étagères murales, tableau noir, banc. Objets gênants ajoutés aux zones solides. Tout le décor fixe est fusionné par matériau (bakeStatic) : 116 objets au lieu de 1 138.
 - game.ts cutWalls : ne cache plus que ce qui est collé à un mur (≤ 0,8 m dehors). Avant, le poteau des lampadaires du jardin était pris pour un mur et caché.
@@ -655,3 +680,31 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Repère : poche vers +z (au repos +z regarde le sol), ouverture vers -z, userData.tip = centre du cerceau (0 ; 1,01 ; 0). toolRest inchangé (1.3).
 - Avant/après en jeu de profil, de face et de dos : planches/Filet-avant-apres.jpg.
 - Non testé en jouant : attraper un insecte avec le nouveau filet (le geste vient du fil des animations).
+
+## 22/12 — mairie meublée
+- shopdeco.ts : dressMairie(g, solid) appelé à la fin de mairieInterior (pas la tente). Chemin, coin d'attente (f_armchair_pillows ×2, f_table_small, service à thé), présentoir à dépliants, boîte à idées « Vos idées », horloge murale, 2 tableaux (painting exporté de cosy.ts), appliques. Décor fusionné (bakeStatic).
+- Suite : accueil du musée, aéroport, camping, maisons d'habitants.
+
+## 22/12 — accueil du musée
+- shopdeco.ts : dressMuseumHall(g, block), appelé dans museumInterior après les plantes du hall. Poteaux et cordons de velours (zones solides fines, l'entrée du tapis reste libre), ammonite sur colonne, banquette ronde, urne à dons, chevalet « Musée » (aquarium à gauche, insectes à droite, fossiles à l'étage), présentoir, 2 tableaux. Décor fusionné.
+- Suite : aéroport, camping, maisons d'habitants.
+
+## 22/12 — aéroport habillé
+- shopdeco.ts : dressAirport(rk, solid) appelé avec abords dans airportInterior. Rose des vents au sol, chariot à bagages, pile de valises, poteau indicateur (Île Fleurie, Mystère, Tropicale, Maison), 3 affiches de voyage sur les murs latéraux, lambris. Décor fusionné.
+- Suite : camping, maisons d'habitants.
+
+## 22/12 — accueil du camping
+- shopdeco.ts : dressCampReception(g, solid) dans campReceptionInterior. Tapis, tas de bûches, sac et duvets, pagaies, appliques. Les lanternes pendues au plafond (x ±2,5) sont supprimées (règle de la créatrice : rien au plafond).
+- Suite : maisons d'habitants.
+## 22/12 — la canne à pêche refaite (modèle et prise en main)
+- Cause du défaut : l'ancienne canne (1,43 m une fois agrandie ×1,3) était tenue comme les autres outils (toolRest 1.3), donc presque à l'horizontale, et traînait au sol devant le personnage.
+- game/src/actors/toy.ts, toolMeshBase('rod') : nouveau modèle de 1,4 m à taille réelle (échelle 1). Poignée en liège, talon doré, moulinet vert sauge et or (fleur crème sur le flanc, manivelle à bouton crème), brin en bois verni qui ploie vers +z, 6 anneaux dorés, fil crème du moulinet au bout, liane à 3 feuilles. userData.tip = bout du brin.
+- setTool : toolRest 1.05 pour la canne (tenue un peu relevée). Le fil des animations compense déjà un toolRest différent (designRest).
+- Non testé en jouant : lancer et ferrer avec la nouvelle canne (gestes du fil des animations ; le bouchon reste celui du jeu, props.ts bobber).
+## 22/12 — l'arrosoir refait (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('can') : nouveau modèle de 34 cm à taille réelle (échelle 1 au lieu de 1,3). Corps bombé émaillé crème (pour ressortir sur l'herbe), bagues dorées, couvercle vert sauge, anse vert sauge avec poignée en bois verni sous la main, long bec vert sauge, pomme dorée percée de trous, grandes fleurs corail sur les flancs, liane autour du pied.
+- Repère inchangé : origine = la main sur l'anse, bec vers +z, toolRest 0.1. userData.spout = sortie de la pomme (0 ; -0,125 ; 0,33), userData.tip = la même.
+- Non testé en jouant : arroser avec le nouvel arrosoir (le geste et l'eau viennent du fil des animations, qui lit userData.spout).
+## 22/12 — le lance-pierre refait (modèle)
+- game/src/actors/toy.ts, toolMeshBase('slingshot') : fourche en Y en bois verni, poignée en cuir vert sauge avec coutures crème, bagues et embouts dorés, petite fleur crème au creux de la fourche, liane, élastique corail, pochette en cuir crème tirée vers -z. Échelle 1,3 gardée (petit outil, exagéré pour se lire).
+- userData.tip = la pochette (0 ; 0,185 ; -0,074) dans le repère du modèle.
