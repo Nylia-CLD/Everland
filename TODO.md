@@ -313,5 +313,5 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 
 ## 22/12 — tailles des objets (trouvailles des bots)
 - [x] Objets ramassés de tailles incohérentes : ammonite 17 cm, framboise 19 cm, branche 84 cm, ruche 80 cm, crevette 79 cm, buisson 1,35 m (plus grand que le personnage). Corrigé : fourchette de taille par famille (planches/Tailles-objets-avant-apres.jpg)
-- [ ] Objets enfoncés dans le sol : tentes, feu de veillée, grande roue, distributeur, clôture de corde
+- [x] Objets enfoncés dans le sol (tentes, feu de veillée, grande roue, distributeur, clôture de corde) : vérifié, NON reproduit. Mesuré sur les 148 objets à poser : seuls ces objets descendent de 3 à 6 cm sous le sol, et c'est voulu (pierres du feu à moitié enterrées, piquets de tente et de clôture plantés, socle de la grande roue). Posés en jeu, ils sont bien sur le sol (planches/Objets-poses-au-sol-verif.jpg). À revoir si la créatrice en voit un enfoncé : noter lequel et où.
 - [ ] Outils qui traversent la tête (filet, hache trop petite) : traités outil par outil, après la pelle
