@@ -3,6 +3,22 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
+- Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
+- Le code source est dans game/ ; les HTML se reconstruisent avec `cd game && npm install && npm run build && node scripts_single.mjs`. Ne jamais modifier les HTML à la main.
+- Intégré dans main depuis le 21/12 (PR 4 à 109, une par une, contrôlées après chaque fusion) :
+  - Interface : style « île vivante » clair, téléphone à 9 applis, sac en bulle, établi à onglets (avec les coffres et la fabrication en plusieurs exemplaires), objectifs à tampons, étiquette « Objectif », téléphone utilisable au doigt.
+  - Caméra : vue basse derrière le personnage (vue haute sur V), plus de blocages ni d'écran gris près du musée, silhouette derrière les bâtiments.
+  - Décor : lumière, ciel, falaises, herbe, eau, neige, météo (pluie, neige, arc-en-ciel), vent, lune, fumée, mouettes, cascades, crépuscule et lueurs des lampes.
+  - Intérieurs : maisons chaleureuses, boutique, mairie, musée, aéroport, réception du camping meublés, jardin autour de chaque intérieur, coin personnel de chaque habitant, papiers peints, sols, tapis, rideaux, meubles qu'on utilise.
+  - Modèles 3D refaits : récoltes, objets du sac, fleurs (vraie espèce), meubles (salon, chambre, cuisine, déco, fête), outils (pelle, hache, filet, canne, arrosoir, lance-pierre, échelle, perche), poissons, insectes, statues du musée, 26 habitants.
+  - Personnages : animations (pas selon le sol, portes qui s'ouvrent, manger, coudes, émotions), paroles et amitié des habitants, vie quotidienne.
+  - Jeu : pêche à jauge, réactions de la pelle et des mains nues selon la matière, raretés par heure, plats utiles, prix et article du jour, marchands, îles de voyage, une fête par saison et un événement chaque samedi, Note de l'île, défi du jour.
+  - Sons : pas, ambiance, musiques, voix, boutons, objets qui font un son.
+  - Stabilité : plus d'objets qui flottent, tailles identiques au sol et en main, chutes posées au sol, plus d'arrêt en entrant dans les bâtiments, dialogues qui ne bloquent plus, sauvegarde exportable et importable.
+  - Jeu à deux sans serveur (code de 5 lettres) : objets tombés partagés, horloge commune, droits des visiteurs.
+- Pas vérifié en jouant pour de vrai : les sensations (caméra, sons, fluidité sur une vraie carte graphique) et une vraie partie à deux après toutes ces fusions. Les tests automatiques (démarrage, actions, 389 objets avec un modèle, aucune erreur JS) passent.
+
 ## 22/12 (soir) — étape 8.8 : papiers peints, sols et tapis (branche claude/project-thread-goumd8)
 - Nouveau `world/matieres.ts` : 12 motifs de mur et 10 de sol, peints en 512 pixels et raccordés (avant : 64 pixels, le parquet ressemblait à des briques et les « parquets tressés » sortaient en moquette car ce motif n'existait pas dans le code). 12 papiers peints et 8 sols en plus au catalogue. Ajouter toujours à la FIN des listes `WALLPAPERS` et `FLOORINGS` : le numéro est enregistré dans les maisons.
 - Toutes les pièces en profitent (boutique, mairie, musée, habitants), car `room()` prend ces matières.
@@ -1007,3 +1023,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — rideaux au choix (7.7)
 - cosy.ts : CURTAIN_CHOICES, rideauMat (matière nommée « rideau »), recolorerRideaux ; cosyRoom accepte opts.curtain. interior.ts houseInterior : couleur prise dans style.curtain (maison de la joueuse seulement). game.ts : recoloration immédiate quand le style change. ui.ts : cartes « Rideaux · … » dans l'onglet Murs, sols, rideaux.
 - ui.ts / style.css : onglet Murs, sols, rideaux en 3 × 2, cartes « mur » (vignette .wallprev en bandeau, flex 0 0 auto : avant, écrasée à 0 px).
+
+## 22/12 (nuit) — intégration des PR 98 à 109 (fil intégrateur)
+- Fusionnées une par une, HTML reconstruits et copiés dans /mnt/project-files/jeu/ : 98 (jeu de 42 à 26 Mo, toit de la place, début du téléphone au doigt), 99 (plats, papiers peints, tapis), 100 (meubles utilisables), 101 (jeu à deux : droits), 102 (objets de fête), 103 (tunnel du musée), 104 (mannequins de la boutique), 105 (Note de l'île), 106 (téléphone au doigt), 107 (objets du sac refaits), 109 (vraies fleurs cueillies), 108 (rideaux).
+- Aucun conflit de code dans cette série. Contrôles après chaque fusion : tsc, build, démarrage, 5 actions, 389/389 objets avec un modèle, aucune erreur JS.
