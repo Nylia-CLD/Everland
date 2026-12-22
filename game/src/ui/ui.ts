@@ -68,12 +68,14 @@ export class UI {
     const html = `<div class="ck-ic ${gt.phase}">${icon(ph, 30)}</div><div class="ck-txt"><div class="time">${fmtHour(gt.h)}</div><div class="date">${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]} · ${icon(SEASON_ICON[se], 15)} ${SEASON_LABEL[se]}</div><div class="phase">${PHASE_LABEL[gt.phase]}</div></div>`;
     if (html !== this.clockHtml) { this.clockHtml = html; this.clock.innerHTML = html; }
   }
-  private clockHtml = ''; private idleT = 0; private moneyT = 0; private lastMoney = -1;
+  private clockHtml = ''; private idleT = 0; private moneyT = 0; private lastMoney = -1; private hudLast = 0;
   /** appelé à chaque image : l'horloge n'apparaît que quand on ne bouge plus, l'argent seulement quand il sert */
   topBtn!: HTMLElement;
   rotBtn!: HTMLElement;   // lot 35 : tourner la rampe / le pont (téléphone, sans touche R)
   setTopView(on: boolean) { this.topBtn.classList.toggle('on', on); this.topBtn.querySelector('span')!.textContent = on ? 'Vue normale' : 'Vue de dessus'; }
   tickHud(dt: number, moving: boolean) {
+    // minuteries de l'interface en temps réel (le dt du jeu est plafonné quand les images ralentissent : la bulle Objectif et les Poufs restaient affichés bien trop longtemps)
+    { const now = performance.now(); dt = Math.min(3, Math.max(0, (now - (this.hudLast || now)) / 1000)); this.hudLast = now; }
     { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.rotBtn.classList.toggle('hidden', !(((g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior) || (g.carry && g.carry.type !== 'bld')) && !this.blocking())); }
     this.idleT = moving || this.blocking() ? 0 : this.idleT + dt;
     const showClock = this.idleT > 1.4 || (!!(this.g.settings as any).clockAlways && !this.blocking());
@@ -87,7 +89,7 @@ export class UI {
       if (!this.goalEl) { this.goalEl = h('div', 'goal38', '<small>Objectif</small><b></b>'); this.root.append(this.goalEl); }
       if (txt && txt !== this.goalTxt) { const first = !this.goalTxt; this.goalTxt = txt; this.goalEl.querySelector('b')!.textContent = txt; if (!first) { this.goalT = 7; this.goalEl.classList.remove('new'); void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.g.sfx.play('blip'); } }
       this.goalT = Math.max(0, this.goalT - dt);
-      this.goalEl.classList.toggle('show', !!txt && (showClock || this.goalT > 0) && !(g.settings as any)?.hideGoal); }
+      this.goalEl.classList.toggle('show', !!txt && (this.idleT > 4 || this.goalT > 0) && !(g.settings as any)?.hideGoal); }
     const s = this.g.save; if (!s) return;
     if (this.lastMoney >= 0 && s.money !== this.lastMoney) { this.moneyT = 3.2; const b = this.hud.querySelector('.moneybadge'); b?.classList.remove('bump'); void (b as HTMLElement)?.offsetWidth; b?.classList.add('bump'); }
     this.lastMoney = s.money; this.moneyT = Math.max(0, this.moneyT - dt);
@@ -501,7 +503,7 @@ export class UI {
     if (app === 'carte') { this.pageCount = 1; frame('Carte de l\'île', `<canvas class="map" width="${W * 6}" height="${H * 6}"></canvas><p class="small center">Toi en corail · ta maison en jaune · tes amis en orange</p>`); this.drawMap(this.panel.querySelector('canvas')!); return; }
     if (app === 'demandes') { this.pageCount = 1; const jobs = g.jobs();
       frame('Demandes', `<div class="note"><b>Mme Brindille</b><p>${esc(g.questSummary())}</p></div>
-        <h4 class="ph-h">Petits boulots du jour</h4>${jobs.length ? `<div class="plist">${jobs.map((j) => `<div>${thumb(j.id)}<b>${esc(j.v.name)}</b><span>${esc(itemDef(j.id).name)} ×${j.n} · ${j.pay} Poufs</span>${j.done ? `<span class="tag">${icon('check', 14)} fait</span>` : ''}</div>`).join('')}</div>` : '<p class="small">Quand des habitants vivront sur l\'île, ils te proposeront des petits boulots payés en Poufs.</p>'}`); return; }
+        <h4 class="ph-h">Petits boulots du jour</h4>${jobs.length ? `<div class="jb-list">${jobs.map((j) => `<div class="jb ${j.done ? 'done' : ''}">${PORTRAITS[j.v.species] ? `<img class="jb-ava" src="${PORTRAITS[j.v.species]}" alt="">` : ''}<div class="jb-t"><b>${esc(j.v.name)}</b><small>voudrait</small></div><div class="jb-it">${thumb(j.id)}<span>${esc(itemDef(j.id).name)}<i>×${j.n}</i></span></div>${j.done ? `<span class="jb-ok">${icon('check', 14)} Fait</span>` : `<span class="jb-pay">${icon('coin', 16)}${money(j.pay)}</span>`}</div>`).join('')}</div>` : '<p class="small">Quand des habitants vivront sur l\'île, ils te proposeront des petits boulots payés en Poufs.</p>'}`); return; }
     if (app === 'joueurs') {
       this.pageCount = 1; const sh: any = g.shared; const names: Record<string, string> = { ...(sh.names ?? {}) }; for (const [id, r] of g.remotes) names[id] = r.name;
       const others = Object.keys(names).filter((id) => id !== g.net.me); const mine: string[] = (sh.perms ?? {})[g.net.me] ?? [];

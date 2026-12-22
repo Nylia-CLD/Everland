@@ -687,3 +687,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/actors/toy.ts, toolMeshBase('rod') : nouveau modèle de 1,4 m à taille réelle (échelle 1). Poignée en liège, talon doré, moulinet vert sauge et or (fleur crème sur le flanc, manivelle à bouton crème), brin en bois verni qui ploie vers +z, 6 anneaux dorés, fil crème du moulinet au bout, liane à 3 feuilles. userData.tip = bout du brin.
 - setTool : toolRest 1.05 pour la canne (tenue un peu relevée). Le fil des animations compense déjà un toolRest différent (designRest).
 - Non testé en jouant : lancer et ferrer avec la nouvelle canne (gestes du fil des animations ; le bouchon reste celui du jeu, props.ts bobber).
+
+## 22/12 14 h — interface : reprise (bulle Objectif, Poufs, dialogue, Demandes)
+- ui.ts tickHud : les minuteries de l'interface (heure, bulle Objectif, Poufs) comptent en temps réel. Avant, elles suivaient le temps du jeu, plafonné quand les images ralentissent : sur un ordinateur lent (et chez les bots), la bulle Objectif et les Poufs restaient affichés bien plus longtemps que prévu. La bulle Objectif n'apparaît plus qu'après 4 s d'arrêt (ou 7 s quand l'objectif change).
+- Boîte de dialogue plus basse et plus large (texte 20 px, marges réduites) ; sur téléphone, le nom ne recouvre plus la première ligne.
+- Appli Demandes : une carte par habitant avec son portrait, l'objet voulu (vignette + quantité) et la paie en pastille.
+- Captures : /mnt/project-files/interface/v8/.
