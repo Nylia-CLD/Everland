@@ -137,6 +137,11 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Tableau au mur du fond (les habitants gardent le leur), paillasson tissé à franges à l'entrée. (vérifié en capture)
 - [x] Maison neuve du joueur : 9 meubles de départ posés sur des cases entières (lit, chevet, lampadaire, fauteuil, étagère, tapis, table, chaise, plante), déplaçables et rangeables. (vérifié en capture)
 - [ ] À voir avec elle : couleur des rideaux (tirée au hasard par maison), choix des rideaux dans le catalogue plus tard.
+### Autour des intérieurs (22/12 : « trop de décor vide autour des bâtiments quand on est dedans »)
+- [x] Boutique, mairie, musée (devant tout le rez-de-chaussée), aéroport, maisons (joueuse et habitants) : vrai jardin autour de la pièce au lieu de la pelouse plate vert vif et du noir : herbe texturée, parement de pierre sur l'extérieur des murs, allée de dalles, placette avec fontaine, lanternes, bancs, lampadaires, massifs de fleurs, buissons, deux rangées d'arbres. (vérifié en capture, caméra droite et tournée)
+- [x] Camping (réception et tente) : sapins, feu de camp au milieu de la placette, bancs en rondins, pas de pierre sur les murs en rondins. (vérifié en capture)
+- [x] La nuit, le jardin autour des intérieurs restait éclairé comme le jour → la nuit (19 h 30 à 5 h 30), herbe, arbres, dalles et pierres passent en bleu nuit sombre, les lanternes restent allumées. (vérifié en capture à 22 h)
+- [x] Arbres et buissons du jardin allégés : dessinés en série (instanciés) avec la version simple de l'arbre. Boutique : 783 objets / 452 000 triangles au lieu de 1 398 / 1,59 million.
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
@@ -330,8 +335,62 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] Outils un par un, en commençant par la pelle : planche de référence, modèle 3D, tenue en main, animations par surface (terre, sable, mur, arbre, cailloux…). Jeu « comme ACNH surtout, un peu Minecraft, Palia, Dinkum ».
 - [ ] Bots : trouver beaucoup plus de choses à améliorer, vraiment tout.
 
+## Message du 22/12 (1 h 22) — « un style plus cozy et vivant qui donne envie », analyse des jeux de référence
+Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui en sort, dans l'ordre :
+- [x] Analyse complète d'Animal Crossing New Horizons, Minecraft, Palia, Dinkum, comparée à notre jeu
+- [ ] 1. Pelle : une réponse (geste, effet, son) par matière : terre, herbe, sable, neige, chemin, mur, arbre, caillou (fils modèles et animations)
+- [ ] 2. Bruits de pas selon le sol ; ambiance : vagues, rivière, vent, oiseaux le jour, grillons la nuit
+- [ ] 3. Vent dans les feuillages, l'herbe et les fleurs ; feuilles qui volent ; pluie douce et arc-en-ciel
+- [ ] 4. Nuit plus chaude : flaques de lumière sous les lanternes et devant les fenêtres ; soir rose et or
+- [ ] 5. Sol moins vide (touffes, petites fleurs, coquillages, bords de chemin) ; neige qui ne fait plus de taches
+- [ ] 6. Caméra par défaut plus basse et plus proche : comparaison avant/après à lui montrer
+- [ ] 7. Autres outils, un par un, avec la même méthode que la pelle
+- [ ] 8. Habitants : une passion visible chacun, emploi du temps, souvenirs, au moins 30 phrases propres (3 aujourd'hui)
+- [ ] 9. Fabriquer depuis les coffres et plusieurs objets à la fois
+- [ ] 10. Premier métier d'habitant avec un étal, puis prix qui bougent doucement
+- [ ] Musique : variantes matin, jour, soir, nuit
+- [ ] Interface (vu en capture après la PR 33) : bouton Outils par-dessus l'heure et bouton F par-dessus la carte, à vérifier
+
+## Message du 22/12 (1 h 34) : ne pas s'arrêter avant l'« accès anticipé »
+- [x] Feuille de route complète, dans l'ordre, avec un critère de fin pour chaque élément : conception/FEUILLE_DE_ROUTE.md
+- [ ] Dérouler la feuille de route, un élément à la fois par fil, et refaire même ce qui était déjà fait s'il n'est pas au niveau
+- [ ] Décor vide autour des bâtiments quand on est dedans (étape 7)
+- [ ] Qualité « AAA », visuel digne d'un prix du meilleur design : c'est la porte de sortie de la feuille de route
+
 ## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
 - [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
+
+## 22/12 (6 h) — caméra, trouvailles des bots
+- [x] Vue V (derrière l'épaule) collée au personnage devant la mairie et qui saute : la caméra ne tient plus compte que des murs et toits (plus des jardinières, lanternes, perrons), et se rapproche en douceur. Elle reste proche quand un vrai mur est juste derrière, c'est normal.
+- [x] Silhouette blanche trop fréquente (feuillage, aéroport sans rien devant) : elle n'apparaît plus que si un bâtiment cache vraiment le personnage (vrai lancer de rayon). Vérifié : arbre devant = non, devant l'aéroport = non, derrière la mairie = oui.
+- [x] Vide noir dans les coins de pièce : réglé par le fil « Remplir le vide autour des intérieurs » (PR 45, jardin autour des intérieurs).
+## Sons de l'île (22/12, étape 2 de la feuille de route)
+- [x] 2.1 Bruits de pas selon le sol — à juger à l'oreille par la créatrice (les pas demandent la branche des animations de personnages)
+- [x] 2.2 Ambiance : mer, vagues, rivière, cascade, vent, oiseaux le jour, grillons la nuit — à juger à l'oreille
+- [x] Bruit de porte (il était muet)
+- [x] 2.3 Musiques : variante matin, jour, soir, nuit par saison, plus boutique, musée, mairie, aéroport — à juger à l'oreille
+- [x] 2.4 Boutons, fenêtres et gestes qui étaient muets (saut, s'asseoir, saluer, nager…)
+- [ ] 2.4 suite : objets posés (radio, piano, horloge…) et recherche des actions muettes par les bots
+- [x] 2.5 Petites voix des habitants par personnalité — à juger à l'oreille
+- [ ] 2.6 Réglages séparés : musique, ambiance et bruitages sont faits ; volumes à juger par la créatrice
+- [x] Pluie : le son suit la météo de l'île (essai avec window.__meteo = 'pluie')
+
+## 22/12 — feuille de route 9.1
+- [x] Objectif du moment affiché (court), flèche vers Mme Brindille quand il faut lui parler.
+- [ ] Vérifier sur une vraie partie neuve de bout en bout.
+## 22/12 (6 h) — stabilité (feuille de route, étape 0)
+- [x] Gels en entrant dans les bâtiments : Rosalie 5,7 s → 0,02 s, aéroport, boutique (0.2)
+- [x] Changer d'outil en pleine action : 292 essais au hasard sans erreur (0.7)
+- [ ] Musée : 0,3 à 0,6 s de préparation, cachée par l'écran noir (à alléger si ça se sent)
+- [ ] 30 minutes de jeu d'affilée sans arrêt de plus d'une demi-seconde, à mesurer sur un vrai PC
+## Habitants vivants (22/12) — feuille de route 6.7 à 6.11 (fil « Rendre les habitants vivants »)
+- [x] 6.7 Modèles des 10 habitants, du personnel, des visiteurs, marchands, campeurs et du pilote refaits d'après la planche 12 (26 personnages, même niveau).
+- [x] 6.8 Déplacements : ils cherchent leur chemin, contournent les obstacles et les gens, passent les ponts, préfèrent les chemins posés.
+- [x] 6.9 Vie quotidienne : matin, midi, soir, nuit ; 14 occupations, goûts et heures de lever propres à chacun.
+- [ ] 6.10 Paroles : au moins 40 phrases propres à chacun, jamais deux fois la même dans une journée.
+- [ ] 6.11 Amitié : petites demandes, cadeaux, lettres, souvenirs, anniversaires.
+- À voir (6.5 / 6.12) : le personnage joueur garde l'ancien style à grosse tête, il jure un peu à côté des nouveaux habitants.
+- À décider : une journée du jeu dure 6 h réelles dans `core/clock.ts` (now / 360000) alors que CONTEXTE_PROJET.md dit 60 min. Pas modifié.
 
 ## 22/12 — outils un par un (message du 22/12 0 h 19) : 1. la pelle
 - [x] Planche du modèle (planches/Pelle-1-planche.png) puis modèle 3D (style vert sauge, bois, or, fleur, liane) et prise en main : portée par le milieu du manche, lame devant (planches/Pelle-avant-apres.jpg)
@@ -340,6 +399,33 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] Trouvailles des bots à vérifier : outils dans la tête, tailles (coquillages, ammonite, graines, branche, buisson, sac de Poufs), objets enfoncés (tentes, feu de veillée, grande roue, distributeur, clôture de corde)
 ## 22/12 — feuille de route 9.2
 - [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.
+## 22/12 — feuille de route 9.3
+- [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).
+- [x] Collisions : murs invisibles du musée et du camping retirés, meubles bloquants là où on les voit (0.3)
+## Message du 22/12 (1 h 04 à 1 h 34) — « le jeu bugue énormément, les animations ne sont pas assez bien faites » (fil « Animer les personnages et la plongée », feuille de route 6.1 à 6.6)
+- [x] Vérifier si mes enveloppes talkTo / UI.next peuvent causer le crash des dialogues : 6 habitants, toutes les répliques et choix, Échap pendant la frappe : aucune erreur (info envoyée au fil du crash).
+- [x] Mesurer les saccades image par image (détecteur 60 images/s : animations/films_persos/saccades.mjs) : 13 trouvées au départ.
+- [x] Saccade à l'arrêt et en passant de la marche à la course (le corps se penchait d'un coup).
+- [x] S'asseoir face au banc : demi-tour instantané (les mains sautaient de 40 cm). Se lever, fin de dialogue : rotation d'un coup. Tout lissé.
+- [x] Fin de l'entrée dans un bâtiment : jambes figées d'un coup à 0,75 s.
+- [x] Écouter un habitant : pose des mains qui clignotait à chaque choix de réponse.
+- [x] 6.1 Pas adaptés au sol : herbe, sable sec, sable mouillé, neige, terre, gravier, pierre, bois (ponts, planches, intérieurs), eau peu profonde. Traces de pattes (sable, neige, terre), poussière, mottes de neige, brins d'herbe, éclaboussures et ronds dans l'eau, bruit de pas. Genoux plus hauts dans l'eau et la neige.
+- [x] 6.1 Rebond de la démarche inversé : on descend quand le pied se pose et on remonte au passage (avant : effet « flottant »).
+- [x] Particules : plus de matériaux jetés (chaque nouvelle particule recompilait le shader = petit gel).
+- [x] Bruits de pas accordés avec le fil « Donner vie au son de l'île » : événement « pas » et window.__sonPas.
+- [x] 6.3 Portes : le battant pivote vraiment sur ses charnières quand on s'en approche ou qu'on entre/sort, avec un fond chaud derrière (maisons, mairie double porte, boutique double porte vitrée).
+- [ ] 6.3 Portes du musée (modèle Blender B_musee : porte non séparée), du camping, de l'aéroport : à faire.
+- [x] 6.5 Robe : ourlet remonté, on voit les jambes marcher ; la jupe se balance et s'envole un peu en courant.
+- [x] 6.5 Coudes : chaque bras devient un maillage à deux os (épaule, coude), la main et l'outil suivent l'avant-bras. Coudes pliés en courant (bras qui pompent), un peu en marchant, assis, en mangeant, en saluant ; tendus pendant les gestes d'outils.
+- [x] 6.6 Manger : il n'y avait aucune animation. On porte l'aliment à la bouche à deux mains, trois bouchées (il rétrécit), miettes, cœur, petite tape sur le ventre.
+- [ ] 6.6 Montrer un objet, émotions à la caméra du jeu : à revoir.
+- [ ] 6.4 Nage, plongée, combinaison : revérifier en vitesse réelle et vus par l'autre joueur.
+- [ ] Tapis à l'intérieur (sol 'tapis' pour le son des pas) : quand le fil du son aura sa détection.
+## 22/12 — tailles des objets (trouvailles des bots)
+- [x] Objets ramassés de tailles incohérentes : ammonite 17 cm, framboise 19 cm, branche 84 cm, ruche 80 cm, crevette 79 cm, buisson 1,35 m (plus grand que le personnage). Corrigé : fourchette de taille par famille (planches/Tailles-objets-avant-apres.jpg)
+- [x] Objets enfoncés dans le sol (tentes, feu de veillée, grande roue, distributeur, clôture de corde) : vérifié, NON reproduit. Mesuré sur les 148 objets à poser : seuls ces objets descendent de 3 à 6 cm sous le sol, et c'est voulu (pierres du feu à moitié enterrées, piquets de tente et de clôture plantés, socle de la grande roue). Posés en jeu, ils sont bien sur le sol (planches/Objets-poses-au-sol-verif.jpg). À revoir si la créatrice en voit un enfoncé : noter lequel et où.
+- [ ] Outils qui traversent la tête (filet, hache trop petite) : traités outil par outil, après la pelle
+
 
 ## 21/12 — bots testeurs automatiques (dossier `bots/`)
 - [x] Système de bots qui jouent tout seuls dans un navigateur sans fenêtre et écrivent un rapport (bots/LISEZMOI.md)

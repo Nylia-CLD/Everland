@@ -69,11 +69,11 @@ export const STAFF = {
   musee: { name: 'Prof. Mottie', species: 'mole' },
 };
 // visiteurs du camping selon la saison
-export const VISITORS: Record<Season, { name: string; species: string; line: string }> = {
-  printemps: { name: 'Églantine', species: 'deer', line: 'Je fais le tour des îles fleuries. La vôtre est ravissante !' },
-  ete: { name: 'Flamenca', species: 'flamingo', line: 'Quelle chaleur ! Je suis venue bronzer sur votre plage.' },
-  automne: { name: 'Noyer', species: 'squirrel', line: 'Je cherche des glands… et des amis !' },
-  hiver: { name: 'Sapinou', species: 'reindeer', line: 'Brrr ! Il fait meilleur ici que chez moi, au pôle.' },
+export const VISITORS: Record<Season, { name: string; species: string; hab: string; line: string }> = {
+  printemps: { name: 'Églantine', species: 'deer', hab: 'eglantine', line: 'Je fais le tour des îles fleuries. La vôtre est ravissante !' },
+  ete: { name: 'Flamenca', species: 'flamingo', hab: 'flamenca', line: 'Quelle chaleur ! Je suis venue bronzer sur votre plage.' },
+  automne: { name: 'Noyer', species: 'squirrel', hab: 'noyer', line: 'Je cherche des glands… et des amis !' },
+  hiver: { name: 'Sapinou', species: 'reindeer', hab: 'sapinou', line: 'Brrr ! Il fait meilleur ici que chez moi, au pôle.' },
 };
 
 // ---------- objets ----------

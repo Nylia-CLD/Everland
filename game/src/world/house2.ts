@@ -2,6 +2,7 @@
 // relief (bumpMap), colombages, fenêtres à volets et jardinières, porte en planches, toit de tuiles ou d'ardoises,
 // cheminée, perron en pierre, lanterne, boîte aux lettres, fleurs et buissons de l'île.
 import * as THREE from 'three';
+import { hingeDoor } from './portes';
 import { M, roofMat, sph } from './props';
 import { mailbox, flowerRow, shrub } from './deco';
 
@@ -143,6 +144,7 @@ export function house2(roofColor, facade, seed = 0) {
     win.position.set(0, 1.245, F + zz);
     g.add(win);
   }
+  hingeDoor(g, { x0: -0.4, x1: 0.4, y0: 0.27, y1: 1.62, zMin: F + 0.05, zBack: F + 0.085, hinge: 'g' });   // la porte s'ouvre vraiment (portes.ts)
   const shutC = [5937802, 4879016, 12081738, 6982218, 15786176][Math.floor(R() * 5)],
     windowAt = (s, len, uv, ry, shutters, z) => {
       const w = new THREE.Group();

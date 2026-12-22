@@ -1,0 +1,15 @@
+// Vérifie dans le vrai jeu : boutons, fenêtres, gestes, voix ; et qu'aucun son n'est doublé.
+import { chromium } from 'playwright';
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+const p = await b.newPage({ viewport: { width: 1000, height: 650 } }), err = []; p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') err.push(m.text().slice(0, 200)); });
+await p.goto('file://' + process.argv[2]); await p.waitForFunction(() => window.__game?.started && __game.island?.buildings?.length > 3, null, { timeout: 100000 });
+await p.evaluate(() => { const g = __game; g.setSetting('quality', 'basse'); g.post = null; g.renderer.render = () => {}; window.__forceHour = 12; g.ui.closeDialog(); const J = (window.__jeu = []), o = g.sfx.play; g.sfx.play = function (n) { J.push(n); return o.call(this, n); }; }); await p.mouse.click(500, 300); await p.waitForTimeout(1500);
+const faire = async (nom, f, a, ms = 450) => { await p.evaluate(() => { __son.journal = __son.journal.filter(() => false); __jeu.length = 0; }); const r = await (typeof f === 'string' ? p.keyboard.press(f) : p.evaluate(f, a)); await p.waitForTimeout(ms); console.log(nom.padEnd(26), await p.evaluate(() => ({ son: __son.journal.filter((j) => /geste|voix/.test(j.n)).map((j) => j.n).join(' '), jeu: __jeu.join(' ') })), r ?? ''); };
+await faire('sac (I)', 'i'); await faire('fermer (Échap)', 'Escape'); await faire('téléphone (T)', 't');
+await faire('clic sur une appli', () => { const x = document.querySelector('.win button, .phone button, [data-app]'); x?.click(); return x?.textContent?.slice(0, 20); }); await faire('fermer', () => { __game.ui.closeAll(); });
+await faire('curseur de volume', () => { __game.ui.openSettings('son'); const i = document.querySelector('input[type=range]'); i.dispatchEvent(new Event('input', { bubbles: true })); }); await faire('fermer', () => { __game.ui.closeAll(); });
+await faire('sauter', () => { __game.player.act('jump'); }, null, 900); await faire('saluer', () => { __game.player.act('wave'); }); await faire('geste avec son du jeu', () => { __game.player.act('pickup'); __game.sfx.play('pop'); });
+await faire('s\'asseoir', () => { __game.seat = { old: __game.pos.clone() }; }, null, 200); await faire('se lever', () => { __game.seat = null; }, null, 200);
+await faire('dialogue Praline', () => { const g = __game, n = g.npcs.find((n) => n.name === 'Praline' || n.id === 'praline') ?? g.npcs[0]; g.ui.say('Praline', 'Coucou coucou ! Tu veux être mon amie pour toujours ?', n.toy); }, null, 1500);
+await faire('réplique passée', () => { __game.ui.advance(); }, null, 700); await faire('fin', () => { __game.ui.closeDialog(); }); await faire('panneau (sans voix)', () => { __game.ui.say('Pont', 'Récupérer le pont en kit ?', null); }, null, 700); await p.evaluate(() => __game.ui.closeDialog());
+console.log('erreurs', err.length, err.slice(0, 3)); await b.close();
