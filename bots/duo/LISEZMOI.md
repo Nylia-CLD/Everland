@@ -6,3 +6,4 @@
    Petite fenêtre (480×320) obligatoire : deux jeux 3D sans carte graphique tournent à ~3 images/s.
 5. `node duo3.mjs` : même case, même arbre, même maison en même temps (10.1).
 6. `node duo4.mjs` : autorisations « Visite seulement » / « Peut modifier l'île » (10.4).
+8. `node duo6.mjs` : nouveautés du 22/12 à deux (lampe allumée/éteinte, rideaux, note de l'île, don au musée vu tout de suite).

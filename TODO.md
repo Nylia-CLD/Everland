@@ -626,3 +626,10 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Noix de coco, œufs de dino refaits
 - [x] 7.7 Maison, rideaux au choix : 12 couleurs (vieux rose gratuit, puis bleu lin, moutarde, sauge, lavande, abricot, crème, corail, bleu nuit, vert forêt, bordeaux, gris perle) dans le catalogue du téléphone, onglet « Murs, sols, rideaux ». La couleur change tout de suite si on est dans la maison, et reste après être ressorti.
 - [x] Catalogue « Murs, sols, rideaux » : les vignettes de couleur ne s'affichaient pas (les cartes, en grille 3 × 3, étaient trop basses et la vignette s'écrasait à 0 px). Grille 3 × 2 et vignette en bandeau : on voit chaque papier peint, sol et rideau.
+
+## 22/12 (nuit) — nouveautés du soir vérifiées à deux (fil « Rendre le jeu jouable à deux »)
+- [x] Meubles qu'on allume ou ouvre (PR 100) : l'état était dans la sauvegarde de chacune, l'autre ne voyait pas la lampe allumée. Maintenant partagé sur l'île.
+- [x] Note de l'île (PR 105) : la récompense était donnée à chacune ; maintenant une seule fois pour l'île.
+- [x] Musée : un don de l'autre ne se voyait pas tout de suite à deux (seulement dans Claude). Corrigé.
+- [x] Couvert, papiers peints, sols, rideaux (PR 99, 108) : déjà partagés, vérifié.
+- [x] Pêche et filet avec les nouveaux modèles (PR 111) : seuls les modèles changent, rien à partager.
