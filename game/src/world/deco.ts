@@ -240,8 +240,9 @@ function flowerBed(id: string) {
 for (const [mdl, name, icon, price, w, h] of GARDEN) OBJECTS.push(D('g' + mdl.slice(1).toLowerCase(), name, icon, price, w, h, () => fitCells(BEDS[mdl] ? flowerBed(mdl) : rawModel(mdl), w, h), 'out'));
 export const objDef = (id: string) => OBJECTS.find((o) => o.id === id);
 // 22/12 — étape 8.4 : meubles du salon refaits (bois verni, tissus doux, touches dorées) ; mêmes ids, mêmes cases
-import { MEUBLES } from './meubles3d';
+import { MEUBLES, MEUBLES_NOUVEAUX } from './meubles3d';
 for (const o of OBJECTS) if (MEUBLES[o.id]) o.make = MEUBLES[o.id];
+for (const [id, name, price, make] of MEUBLES_NOUVEAUX) OBJECTS.push(D(id, name, '🪴', price, 1, 1, make, 'in'));
 // --- objets ajoutés dans le HTML (21/12) ---
 for (const [id, title, icon, w, col] of [
   ['banc_rondins', 'Banc en rondins et lin', '🪑', 2],

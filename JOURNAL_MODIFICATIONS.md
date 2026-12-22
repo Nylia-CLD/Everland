@@ -881,3 +881,25 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — écran de vol (7.5)
 - ui.ts fade(cb, text, vol) : nouveau mode vol (ciel en dégradé, 3 nuages, avion en SVG). L'animation reste en pause pendant le chargement de l'île et démarre ensuite (classe go), écran gardé 2,4 s. style.css : .fade.vol, @keyframes vol22 / nuage22.
 - game.ts travel : textes sans emoji (« En route vers … », « Retour à la maison… »), mode vol activé. Aller-retour testé.
+## 22/12 — Étape 8.4, lot 4 : luminaire, tableaux, étagères, tapis, livres, plantes (meubles3d.ts)
+- Lampadaire de salon : pied tourné sur trépied, abat-jour plissé crème légèrement lumineux, liserés corail, tirette dorée (pas de vraie lampe : chaque lumière ajoutée recompile toutes les matières et fige le jeu).
+- « Grand tableau » = chevalet avec un paysage peint (île, mer, maisonnette) et pots de peinture ; « Cadre photo » = cadre doré avec photo de deux amis et fleur.
+- Pile de livres reliés (pages, filets dorés, marque-page, tasse posée dessus) ; étagères basses garnies de livres de couleurs, plante et bocal de bonbons.
+- Tapis tressé ovale (anneaux crème, corail, sauge, miel) et tapis rayé à franges.
+- Cactus côtelés à épines crème et fleur rose dans des pots en terre cuite peints.
+- NOUVEAU : 3 plantes d'intérieur au catalogue (f_plante_monstera, f_plante_caoutchouc, f_plante_palmier, 1 case, intérieur).
+- Les icônes du catalogue sont rendues depuis les modèles (ui/thumbs.ts) : elles suivent toutes seules.
+- Planches : planches/Meubles-deco-plantes-avant-apres.jpg, Meubles-deco-en-jeu.jpg. La lampe de chevet et le tabouret gardent leur modèle déjà refait (decoMesh).
+
+## 22/12 — collections du musée vérifiées (7.4)
+- Contrôle : toutes les bestioles (FISH + BUGS, 61 en test) données au musée → une seule étiquette chacune, habitat correct (bassin Océan / Eau douce / aile des insectes / jardin aux papillons).
+- data.ts : id 'lune' renommé « Lampris » (avant : 2e « Poisson-lune ») ; id 'rhinoceros' renommé « Dynaste Hercule » (avant : 2e « Scarabée rhinocéros »). creatures3d.ts : nouveau modèle lampris() pour C.lune.
+- Reste 7.4 : squelettes, statues, tableaux.
+
+## 22/12 (journée) — intégration des PR 35 à 90 (fil intégrateur)
+- Fusionnées dans main, une par une, HTML reconstruits et copiés dans /mnt/project-files/jeu/ après chaque fusion : 35, 38, 39, 48, 40, 41, 42, 43, 44, 45, 47, 49, 46, 36, 50, 51, 52, 53, 57, 54, 56, 58, 55, 60, 61, 62, 63, 59, 64, 66, 65, 67, 68, 69, 70, 72, 74, 77, 78, 73, 75, 76, 80, 79, 81, 82, 83, 84, 86, 85, 89, 87, 88, 90. Fermées car déjà dans main : 29, 32, 43. La 71 a été fermée par son fil (doublon de la 73).
+- Contrôles après chaque fusion : tsc, build, démarrage de jeu.html, 5 actions, 345/345 objets avec un modèle, aucune erreur JS. La pose d'un plan de maison dans la vue basse (PR 38) a été vérifiée : aperçu visible, fenêtre « On construit ici ? », plan consommé.
+- Conflits réglés à la main : établi (onglets de l'interface 2e version + coffres et quantité de la 9.3) ; marqueurs de conflit déjà committés dans la branche de la PR 44 (ui.ts, theme-clair.css), retirés en gardant les deux côtés ; ligne de taille des outils dans toy.ts (garde shovel, axe, net, rod, can) ; lanternes de la réception du camping (appliques murales de la PR 61 gardées) ; CSS ajoutés des deux côtés gardés.
+- Incident : un push de main avec des marqueurs restants dans ui.ts (fusion PR 44), corrigé quelques minutes après (16cd91c). Le dossier du jeu n'a jamais reçu cette version cassée. Garde-fou ajouté : la fusion s'arrête s'il reste un marqueur dans game/src.
+- « 6 habitants au lieu de 7 » : rien ne manque, l'île TEST a 6 maisons d'habitants ; le 7e compté avant était un campeur de passage (campeur_test_tente1), présent ou non selon le moment.
+- Non vérifié en jouant pour de vrai : sensations de la caméra, sons, jeu à deux après toutes ces fusions.

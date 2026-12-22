@@ -560,3 +560,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Plantes d'intérieur (cactus)
 - [ ] Icônes du catalogue à refaire d'après les nouveaux modèles
 - [x] 7.5 Aéroport, vols : aller et retour vérifiés de bout en bout (départ, arrivée sur l'île de voyage, retour devant l'aéroport). L'écran noir avec un emoji avion est remplacé par un ciel, des nuages et un petit avion dessiné qui traverse l'écran (il part une fois l'île chargée).
+- [x] Luminaires, cadres, étagères, tapis, livres (lot 4)
+- [x] Plantes d'intérieur : cactus refaits + 3 nouvelles (monstera, caoutchouc, palmier)
+- [x] Icônes du catalogue : rendues depuis les modèles, rien à faire
+- [x] 7.4 Musée, collections (contrôle automatique des 61 bestioles données) : chacune a exactement une vitrine et une étiquette, au bon endroit (poissons de mer dans le bassin Océan, de rivière et d'étang dans Eau douce, insectes dans l'aile des insectes ou le jardin aux papillons). Deux noms en double corrigés : le 2e « Poisson-lune » (id lune) devient « Lampris » (poisson-lune royal) avec son propre modèle (corps ovale bleu-rose à pois blancs, nageoires rouges) ; le 2e « Scarabée rhinocéros » (id rhinoceros) devient « Dynaste Hercule » (élytres olive, cornes noires). Les ids ne changent pas (sauvegardes intactes).
+- [x] 7.4 suite : étage du musée contrôlé : 31 pièces (squelettes, fossiles, 3 tableaux, 12 statues), chacune avec une seule étiquette, pas de doublon.
+- [ ] 7.4 : justesse anatomique des squelettes et ressemblance des statues à leur modèle réel : à juger à l'œil, pièce par pièce (non fait).
