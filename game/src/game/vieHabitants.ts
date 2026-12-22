@@ -13,6 +13,7 @@ import { itemDef } from '../core/data';
 import { waterAt } from '../world/map';
 import { METEO } from '../world/meteo';
 import * as P from '../world/props';
+import { chapeauFete, estFete } from './amitie';
 
 export type Act = 'maison' | 'dormir' | 'jardin' | 'peche' | 'filet' | 'banc' | 'lire' | 'gouter' | 'sieste' | 'balade' | 'discute' | 'mer' | 'etoiles' | 'chante';
 type Gouts = Partial<Record<Act, number>>;
@@ -49,7 +50,7 @@ let memo = { cle: '', plan: new Map<string, { act: Act; avec: string[] }>() };
 /** qui fait quoi en ce moment, pour tous les habitants installés */
 export function programme(vids: string[], creneau = Math.floor(Date.now() / CRENEAU), h = heure(), pluie = METEO.pluie.value > 0.3) {
   const m = momentDe(h), nuit = h >= 20 || h < 4.5, ids = [...vids].filter((v) => RYTHME[v]).sort();
-  const cle = [creneau, m, nuit, pluie, ids, ids.map((v) => +dort(v, h)).join('')].join('|');
+  const cle = [creneau, m, nuit, pluie, ids, ids.map((v) => +dort(v, h)).join(''), ids.find((v) => estFete(v)) ?? '', h >= 11 && h < 20.5].join('|');
   if (memo.cle === cle) return memo.plan;
   const plan = new Map<string, { act: Act; avec: string[] }>(), bavards: string[] = [];
   for (const v of ids) {
@@ -67,6 +68,12 @@ export function programme(vids: string[], creneau = Math.floor(Date.now() / CREN
     for (const [a, k] of L) if ((x -= k) <= 0) { act = a; break; }
     if (act === 'discute') bavards.push(v);
     plan.set(v, { act, avec: [] });
+  }
+  // anniversaire : dans l'après-midi et en soirée, on se retrouve devant chez l'habitant fêté
+  const roi = ids.find((v) => estFete(v) && plan.get(v)!.act !== 'dormir');
+  if (roi && h >= 11 && h < 20.5 && !pluie) {
+    const amis = ids.filter((v) => v !== roi && plan.get(v)!.act !== 'dormir').sort((a, b) => hash(a + creneau) - hash(b + creneau)).slice(0, 4), G = [roi, ...amis];
+    if (G.length > 1) for (const v of G) { plan.set(v, { act: 'discute', avec: G }); const k = bavards.indexOf(v); if (k >= 0) bavards.splice(k, 1); }
   }
   // on se retrouve à deux ou à trois ; tout seul, on va se promener
   const r = alea('groupe' + creneau); bavards.sort((a, b) => hash(a + creneau) - hash(b + creneau));
@@ -179,7 +186,7 @@ export class Vie {
         // même lieu pour tout le groupe : près de chez le premier, en rond
         const G: string[] = V.avec, chef = this.g.npcs.find((x: any) => x.id === G[0]); if (!chef) break;
         const q = this.autour(n, alea('rdv' + V.creneau + G[0]), 3, 9, chef.home); if (!q) break;
-        const a = (G.indexOf(n.id) / G.length) * 6.283 + 0.6, d = G.length > 2 ? 0.72 : 0.6, s = this.pres(n, q.x + Math.cos(a) * d, q.z + Math.sin(a) * d, 0.5);
+        const a = (G.indexOf(n.id) / G.length) * 6.283 + 0.6, d = G.length > 3 ? 1.05 : G.length > 2 ? 0.72 : 0.6, s = this.pres(n, q.x + Math.cos(a) * d, q.z + Math.sin(a) * d, 0.5);
         if (s) return { p: s, ry: Math.atan2(q.x - s.x, q.z - s.z) };
         break;
       }
@@ -190,12 +197,26 @@ export class Vie {
 
   // ---- entrer, sortir ----
   private seuil(n: any) { const b = this.maison(n.id); return b ? this.g.chemins.proche(b.door.x, b.door.z + 0.3, 1.6) : null; }
-  private rentrer(n: any) { const V = n.vie; this.ranger(n); V.dedans = true; V.phase = 'fait'; n.target = null; n.nav = null; n.toy.root.visible = false; }
+  private rentrer(n: any) { const V = n.vie; this.ranger(n); V.dedans = true; V.porte = null; V.phase = 'fait'; n.target = null; n.nav = null; n.toy.root.visible = false; }
   private sortir(n: any) {
     const V = n.vie, s = this.seuil(n); if (!s) return;
     // ne sort pas à travers quelqu'un qui attend devant la porte
     if (this.g.where === 'home' && !this.g.interior && this.g.pos.distanceTo(s) < 0.7) return;
-    V.dedans = false; n.toy.root.position.copy(s); n.toy.root.rotation.y = 0; n.toy.root.visible = !this.g.interior; n.toy.anim.sit = false; V.phase = ''; V.pause = 1.2;
+    V.dedans = false; n.toy.root.position.copy(s); n.toy.root.rotation.y = 0; n.toy.root.visible = !this.g.interior; n.toy.anim.sit = false; V.phase = ''; V.pause = 0.5;
+    // la porte s'ouvre et on avance depuis le seuil
+    const b = this.maison(n.id); if (b && Math.abs(s.x - b.door.x) < 0.8) { b.__dHold = 1.5; V.porte = { t: 0, de: b.door.clone().add(new THREE.Vector3(0, 0, -1)).setY(s.y), a: s, sort: true }; n.toy.root.position.copy(V.porte.de); }
+  }
+
+  /** ouvre la porte et entre */
+  private passer(n: any, s: THREE.Vector3 | null) {
+    const b = this.maison(n.id), p = n.toy.root.position; if (!b || !s || Math.abs(p.x - b.door.x) > 1 || p.z < b.door.z - 0.3) return this.rentrer(n);
+    b.__dHold = 1.5; n.vie.porte = { t: 0, de: p.clone(), a: b.door.clone().add(new THREE.Vector3(0, 0, -1)).setY(p.y), sort: false };
+  }
+  private franchir(n: any, dt: number) {
+    const V = n.vie, D = V.porte, T = n.toy; D.t += dt; const u = Math.min(1, Math.max(0, (D.t - 0.35) / 1.1));
+    tourner(T, D.sort ? 0 : Math.atan2(D.a.x - D.de.x, D.a.z - D.de.z), dt * 1.6); T.root.position.lerpVectors(D.de, D.a, u); { const v = D.sort ? 1 - u : u; T.root.position.y += 0.19 * THREE.MathUtils.smoothstep(v, 0.22, 0.5); }   // les marches du perron T.anim.speed = u > 0 && u < 1 ? 0.45 : 0;
+    T.update(dt); this.pose(n, dt);
+    if (u >= 1) { V.porte = null; if (!D.sort) this.rentrer(n); }
   }
 
   /** nouvelle occupation si l'heure a tourné */
@@ -224,6 +245,7 @@ export class Vie {
         if (d !== V.dedans || n.target) { if (n.toy.root.position.distanceTo(g.pos) > 16 && !(s && g.pos.distanceTo(s) < 10)) d ? this.rentrer(n) : this.poser(n); }
         n.toy.root.visible = !V.dedans;
       }
+      const fete = estFete(n.id); if (fete !== !!n.vie.chapeau) { if (fete) n.toy.head.add((n.vie.chapeau = chapeauFete(0.27))); else { n.vie.chapeau.removeFromParent(); n.vie.chapeau = null; } }
       if (n.vie.dedans) { this.maj(n); if (!DEDANS(n.vie.act)) this.sortir(n); }
     }
     if (!loin) this.absent = false;
@@ -240,6 +262,7 @@ export class Vie {
     const T = n.toy, V = n.vie, g = this.g;
     if (!T.root.visible) return;
     if (g.ui.talkingTo === T) { T.anim.speed = 0; if (V.ligne) this.fil(n, dt); T.update(dt); this.pose(n, dt); return; }
+    if (V.porte) return this.franchir(n, dt);
     this.maj(n);
     if (V.pause > 0 && !n.__bench) { V.pause -= dt; T.anim.speed = 0; T.update(dt); this.pose(n, dt); return; }
     if (n.__bench) {   // en route vers un banc, ou assis dessus (animPersos.ts)
@@ -249,7 +272,7 @@ export class Vie {
     if (DEDANS(V.act)) {
       const s = this.seuil(n), d = s ? T.root.position.distanceTo(s) : 0;
       if (V.phase !== 'va') { V.phase = 'va'; V.rate = 0; n.target = s; }
-      else if (!n.target) { if (d < 0.8 || !s || V.rate >= 3) return this.rentrer(n); V.rate++; n.target = s; }
+      else if (!n.target) { if (d < 0.8 || !s || V.rate >= 3) return this.passer(n, s); V.rate++; n.target = s; }
     } else if (V.phase === '') {
       if ((V.act === 'banc' || V.act === 'lire') && API()?.goBench(n, 16)) { T.update(dt); return; }
       const s = this.choisir(n);

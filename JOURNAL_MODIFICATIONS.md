@@ -3,6 +3,16 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (14 h) — amitié avec les habitants (6.11, branche claude/project-thread-v6fc3b)
+- Textes dans `core/amis.ts` (fiche par habitant : anniversaire, goûts, demandes, lettres…), fonctionnement dans `game/amitie.ts` (`game.amitie`), écrans dans `ui/amis.ts`.
+- Une demande par jour et par habitant : apporter un objet, porter un mot à un autre, retrouver un baluchon égaré (posé seulement là où on peut aller). Aucun délai, aucune punition.
+- Un cadeau par jour et par habitant : adoré, aimé ou neutre ; les goûts découverts restent notés. Un cadeau adoré ramène une lettre le lendemain.
+- 6 paliers d'amitié (0, 3, 8, 16, 28, 45 points) ; les anciennes sauvegardes gardent leurs points (`save.friends`). Les secrets s'ouvrent au premier cœur.
+- Appli « Courrier » (lettres, cadeaux joints) et appli « Habitants » refaite (portraits, cœurs, goûts, souvenirs, son propre anniversaire à choisir).
+- Anniversaires : chapeau de fête, amis réunis devant la maison de 11 h à 20 h 30. Essai : `window.__jour = +new Date(2027, 1, 14)` (Mochi).
+- Les habitants sortent et rentrent par la porte ouverte, au lieu d'apparaître devant.
+- Vérifié : demandes, cadeaux, 40 jours de courrier, sac plein, vieille sauvegarde, dialogues (0 erreur), 4 bots (0 erreur). Pas vérifié : à deux, 10 habitants à la fois, vraie carte graphique.
+
 ## 22/12 (11 h 30) — paroles des habitants (6.10, branche claude/project-thread-v6fc3b)
 - Avant : 3 phrases par habitant, tirées au hasard, plus 3 réponses identiques pour tous : on entendait vite deux fois la même chose.
 - `game/src/core/paroles.ts` : 51 ou 52 phrases par habitant, une par ligne, avec leurs conditions (format expliqué en tête du fichier). Pour en ajouter : une ligne de plus à la fin de la liste de l'habitant.
