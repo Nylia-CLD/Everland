@@ -943,3 +943,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - blender/statues2.py : nefertiti() et guerrier() refaits ; game/public/statues.glb régénéré (bpy 5.3 via pip, mêmes autres statues, compression gltf-transform meshopt comme pack.sh).
 - Astuce : `pip install bpy` marche dans le conteneur (pas besoin de Blender) ; lien /home/claude/blender → dépôt/blender pour les chemins des scripts.
 - Squelettes (9) et autres statues : vérifiés en photo, gardés.
+
+## 23/12 — 10.7 téléphone au doigt, partie interface (sur la base de la PR 98 : caméra au doigt, A, Outils, Vue)
+- theme-clair.css, bloc « 10.7 TÉLÉPHONE : fenêtres entières au doigt » : téléphone couché (écran de moins de 460 px de haut), les fenêtres et le téléphone rapetissent pour tenir en entier (établi, coffre, projets, réglages, 9 applis visibles), la roue des outils est plus petite et la combinaison passe à droite de la roue. Téléphone debout : réglages en colonne avec les choix côte à côte, titres jamais sous la croix, roue plus petite. Au doigt, chaque bouton fait au moins 44 px et les touches de clavier ne sont plus affichées.
+- ui.ts : bouton « Annuler » au doigt pendant une pose, un déplacement ou l'aménagement (remplace la touche Échap).
+- Jauge de pêche remontée au-dessus des pouces, avec « Garde le doigt appuyé pour tirer ». La barre « Construction · Terminer » ne recouvre plus le bouton téléphone.
+- Captures : /mnt/project-files/telephone/interface-debout-apres.jpg et interface-couche-apres.jpg.

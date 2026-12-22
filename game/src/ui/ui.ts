@@ -74,12 +74,12 @@ export class UI {
   private clockHtml = ''; private idleT = 0; private moneyT = 0; private lastMoney = -1; private hudLast = 0;
   /** appelé à chaque image : l'horloge n'apparaît que quand on ne bouge plus, l'argent seulement quand il sert */
   topBtn!: HTMLElement;
-  rotBtn!: HTMLElement;   // lot 35 : tourner la rampe / le pont (téléphone, sans touche R)
+  rotBtn!: HTMLElement; annulBtn!: HTMLElement;   // lot 35 : tourner la rampe / le pont (téléphone, sans touche R)
   setTopView(on: boolean) { this.topBtn.classList.toggle('on', on); this.topBtn.querySelector('span')!.textContent = on ? 'Vue normale' : 'Vue de dessus'; }
   tickHud(dt: number, moving: boolean) {
     // minuteries de l'interface en temps réel (le dt du jeu est plafonné quand les images ralentissent : la bulle Objectif et les Poufs restaient affichés bien trop longtemps)
     { const now = performance.now(); dt = Math.min(3, Math.max(0, (now - (this.hudLast || now)) / 1000)); this.hudLast = now; }
-    { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.rotBtn.classList.toggle('hidden', !(((g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior) || (g.carry && g.carry.type !== 'bld')) && !this.blocking())); }
+    { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.annulBtn.classList.toggle('hidden', !((g.placing || g.carry || g.deco) && !this.blocking() && this.root.classList.contains('tactile'))); this.rotBtn.classList.toggle('hidden', !(((g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior) || (g.carry && g.carry.type !== 'bld')) && !this.blocking())); }
     this.idleT = moving || this.blocking() ? 0 : this.idleT + dt;
     const showClock = this.idleT > 1.4 || (!!(this.g.settings as any).clockAlways && !this.blocking());
     this.clock.classList.toggle('show', showClock);
@@ -138,6 +138,8 @@ export class UI {
     const cur = h('button', 'db cur', ''); cur.onclick = () => this.toggleWheel(); this.root.append(cur); this.curBtn = cur;
     const tip = h('button', 'menutip', `<kbd>F</kbd> menu`); tip.onclick = () => this.toggleMenu(); this.root.append(tip);
     this.topBtn = h('button', 'topbtn hidden', `${icon('map', 30)}<span>Vue de dessus</span><kbd>G</kbd>`); this.topBtn.onclick = () => (this.g as any).toggleTopView(); this.root.append(this.topBtn);
+    // 10.7 : au doigt, pas de touche Échap pour annuler une pose ou un déplacement
+    this.annulBtn = h('button', 'topbtn annulbtn hidden', `${icon('close', 28)}<span>Annuler</span>`); this.annulBtn.onclick = () => { const g: any = this.g; if (g.placing) g.cancelPlacing(); else if (g.carry) g.cancelCarry36?.(); else if (g.deco) g.toggleDeco(); }; this.root.append(this.annulBtn);
     this.rotBtn = h('button', 'topbtn rotbtn hidden', `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>Tourner</span><kbd>R</kbd>`);
     this.rotBtn.onclick = (e) => { e.stopPropagation(); const g: any = this.g; g.carry ? g.rotCarry36?.() : g.rotPlan35?.(); };
     this.rotBtn.oncontextmenu = (e) => { e.preventDefault(); const g: any = this.g; g.carry ? g.rotCarry36?.(true) : g.rotPlan35?.(true); };
