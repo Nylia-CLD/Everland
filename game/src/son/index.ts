@@ -1,9 +1,11 @@
 // Les sons de l'île. Ce module ne modifie pas le jeu : il écoute ce qui s'y passe.
 //  - ambiance (mer, rivières, vent, oiseaux, grillons…) : voir chef.ts et ambiance.ts.
+//  - musique : voir musique.ts, partitions.ts (les airs) et instruments.ts.
 //  - bruits de pas : animPersos.ts appelle window.__sonPas(ev) au moment exact où un pied touche le sol.
 import * as THREE from 'three';
 import { INT_ORIGIN, FLOORINGS } from '../world/interior';
 import { ChefAmbiance } from './chef';
+import { Musicien } from './musique';
 import { rendrePas, SOLS, VARIANTES, type Sol } from './pas';
 
 export interface EvPas { sol: string; pied: 'gauche' | 'droit'; course: boolean; vitesse: number; volume: number; role: string; x: number; z: number }
@@ -14,9 +16,10 @@ export class SonIle {
   private dernier: Record<string, number> = {};
   /** ce qui a été joué récemment, pour les tests */
   journal: { n: string; v: number; pan: number; t: number }[] = [];
-  ambiance: ChefAmbiance;
+  ambiance: ChefAmbiance; musique: Musicien;
   constructor(public g: any) {
     this.ambiance = new ChefAmbiance(g, (x, z) => this.cote(x, z), (n, v, p) => this.noter(n, v, p));
+    this.musique = new Musicien(g, (n, v) => this.noter(n, v));
     (window as any).__sonPas = (ev: EvPas) => this.jouerPas(ev);
     this.preparer();
   }

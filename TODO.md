@@ -315,7 +315,7 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] 2.1 Bruits de pas selon le sol — à juger à l'oreille par la créatrice (les pas demandent la branche des animations de personnages)
 - [x] 2.2 Ambiance : mer, vagues, rivière, cascade, vent, oiseaux le jour, grillons la nuit — à juger à l'oreille
 - [x] Bruit de porte (il était muet)
-- [ ] 2.3 Musiques : variante matin, jour, soir, nuit par saison, plus boutique, musée, mairie, aéroport
+- [x] 2.3 Musiques : variante matin, jour, soir, nuit par saison, plus boutique, musée, mairie, aéroport — à juger à l'oreille
 - [ ] 2.4 Actions, objets et boutons encore muets
 - [ ] 2.5 Petites voix des habitants par personnalité
 - [ ] 2.6 Réglages séparés : musique, ambiance et bruitages sont faits ; volumes à juger par la créatrice

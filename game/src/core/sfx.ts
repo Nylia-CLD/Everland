@@ -1,12 +1,12 @@
 // Bruitages synthétisés (aucun fichier) + petites voix « charabia » des habitants.
 export class Sfx {
-  ctx: AudioContext | null = null; master!: GainNode; musicBus!: GainNode; ambBus!: GainNode; on = true; music = true; sfxVol = 0.8; musVol = 0.6; ambVol = 0.7; private mt = 0; private musicTimer: any = null;
+  ctx: AudioContext | null = null; master!: GainNode; musicBus!: GainNode; ambBus!: GainNode; on = true; music = true; sfxVol = 0.8; musVol = 0.6; ambVol = 0.7;
   ensure() {
     if (this.ctx) return this.ctx;
     try { this.ctx = new AudioContext(); const comp = this.ctx.createDynamicsCompressor(); this.master = this.ctx.createGain(); this.master.gain.value = 0.5; this.master.connect(comp).connect(this.ctx.destination); this.musicBus = this.ctx.createGain(); this.musicBus.connect(comp); this.ambBus = this.ctx.createGain(); this.ambBus.connect(comp); this.setVolumes(); } catch { this.ctx = null; }
     return this.ctx;
   }
-  setVolumes() { if (!this.ctx) return; this.master.gain.value = 0.6 * this.sfxVol; this.musicBus.gain.value = 1.0 * this.musVol; this.ambBus.gain.value = 1.2 * this.ambVol; }
+  setVolumes() { if (!this.ctx) return; this.master.gain.value = 0.6 * this.sfxVol; this.musicBus.gain.value = 0.6 * this.musVol; this.ambBus.gain.value = 1.2 * this.ambVol; }
   tone(f: number, d: number, type: OscillatorType = 'sine', v = 0.2, slide = 0, delay = 0, bus?: GainNode) {
     const c = this.ensure(); if (!c || !this.on) return; if (!Number.isFinite(f) || !Number.isFinite(slide) || !Number.isFinite(v)) return;
     const o = c.createOscillator(), g = c.createGain(); const t = c.currentTime + delay;
@@ -48,51 +48,7 @@ export class Sfx {
     let t = 0; const letters = text.replace(/[^a-zA-Zéèàùâêîôûç]/g, '').slice(0, 40);
     for (const ch of letters) { const f = pitch * (0.85 + ((ch.charCodeAt(0) * 37) % 30) / 100); this.tone(f, 0.05, 'triangle', 0.07, -f * 0.2, t); t += 0.055; }
   }
-  /** musique douce générée : nappes d'accords lentes, basse ronde et petite boîte à musique, filtrée + écho */
-  private fx: AudioNode | null = null;
-  private pad(f: number, t: number, d: number, v: number) {
-    const c = this.ctx!; for (const [type, det, k] of [['sine', 0, 1], ['triangle', 6, 0.35], ['sine', -5, 0.6]] as const) {
-      const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; o.detune.value = det;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + d * 0.35); g.gain.setValueAtTime(v * k, t + d * 0.6); g.gain.linearRampToValueAtTime(0, t + d);
-      o.connect(g).connect(this.fx!); o.start(t); o.stop(t + d + 0.05); }
-  }
-  private bell(f: number, t: number, v: number) {
-    const c = this.ctx!; for (const [m, k, dd] of [[1, 1, 1.8], [2, 0.25, 0.7], [3, 0.08, 0.4]] as const) {
-      const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f * m;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0005, t + dd);
-      o.connect(g).connect(this.fx!); o.start(t); o.stop(t + dd + 0.05); }
-  }
-  startMusic(season: string) {
-    if (this.musicTimer || !this.ensure()) return;
-    const c = this.ctx!;
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.3;
-    const dl = c.createDelay(1); dl.delayTime.value = 0.43; const fb = c.createGain(); fb.gain.value = 0.32; const wet = c.createGain(); wet.gain.value = 0.28;
-    lp.connect(this.musicBus); lp.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(this.musicBus); this.fx = lp;
-    const PROG: Record<string, number[][]> = {
-      printemps: [[0, 4, 7, 11], [9, 12, 16, 19], [5, 9, 12, 16], [7, 11, 14, 17]],
-      ete: [[0, 4, 7, 9], [5, 9, 12, 16], [9, 12, 16, 19], [7, 11, 14, 17]],
-      automne: [[9, 12, 16, 19], [5, 9, 12, 16], [0, 4, 7, 11], [7, 11, 14, 17]],
-      hiver: [[0, 4, 7, 11], [5, 9, 12, 16], [2, 5, 9, 12], [7, 11, 14, 17]],
-    };
-    const prog = PROG[season] ?? PROG.printemps; const key = season === 'hiver' ? 2 : season === 'automne' ? -3 : season === 'ete' ? 0 : 5;
-    const hz = (n: number) => 261.63 * Math.pow(2, (n + key) / 12);
-    const PENTA = [0, 2, 4, 7, 9];
-    const beat = 0.9; let step = 0; let last = 12;
-    const tick = () => {
-      if (!this.music || !this.on || !this.ctx) { step++; return; }
-      const t = this.ctx.currentTime + 0.05; const bar = Math.floor(step / 4) % prog.length, b = step % 4; const ch = prog[bar];
-      if (b === 0) { for (const n of ch) this.pad(hz(n - 12), t, beat * 4.4, 0.011); this.bell(hz(ch[0] - 24), t, 0.045); }
-      if (b === 2 && Math.random() < 0.5) this.bell(hz(ch[0] - 24 + 7), t, 0.03);
-      // mélodie : pas conjoints sur la pentatonique, notes de l'accord sur les temps forts, des silences
-      if (Math.random() < (b === 0 ? 0.85 : 0.5)) {
-        const cand: number[] = []; for (let o = 12; o <= 24; o += 12) for (const p2 of PENTA) cand.push(o + p2);
-        const near = cand.filter((n) => Math.abs(n - last) <= 4 && (b !== 0 || ch.some((x) => (x - n) % 12 === 0)));
-        const n = (near.length ? near : cand)[Math.floor(Math.random() * (near.length || cand.length))]; last = n;
-        this.bell(hz(n), t, 0.028);
-        if (Math.random() < 0.25) { const n2 = cand[Math.max(0, cand.indexOf(n) - 1)]; this.bell(hz(n2), t + beat / 2, 0.02); last = n2; }
-      }
-      step++;
-    };
-    this.musicTimer = setInterval(tick, beat * 1000);
-  }
+  /** autorise la musique (appelé au premier clic). L'air est choisi par son/musique.ts selon la saison, l'heure et le lieu. */
+  musiqueOn = false;
+  startMusic(_season?: string) { if (this.ensure()) this.musiqueOn = true; }
 }
