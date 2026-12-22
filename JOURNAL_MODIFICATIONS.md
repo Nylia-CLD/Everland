@@ -3,6 +3,17 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (soir) — aéroport dehors (7.5) et objets d'extérieur (8.5, branche claude/project-thread-goumd8)
+- Aéroport (`world/airport.ts`, `props.ts seaplane()`, `deco.ts rails()/boardwalk2()`) : toit voûté, verrière, tour de contrôle, hydravion et garde-corps de corde refaits. Planche Decor-12-aeroport.jpg.
+- `world/jardin3d.ts` (table `JARDIN`) : 6 nains, 2 flamants, 4 fontaines, 3 panneaux (celui de la carte dessine la vraie île), brouette, jardinière, boîte aux lettres, buisson fleuri, 3 feux, 2 barbecues.
+- `world/loisirs3d.ts` (table `LOISIRS`) : 8 clôtures et grilles, 2 tentes, 2 tabourets, 2 ponts, distributeur, carrousel, grande roue. Chaque entrée remplace le modèle du même id à la fin de `deco.ts` ; ids, prix et tailles inchangés.
+- Clôtures : `userData.bord` = largeur exacte de la case, les poteaux voisins se confondent (avant : deux poteaux côte à côte à chaque raccord).
+- Toiles fines : la matière `OMBRE` (copie invisible un peu en dedans) fait l'ombre ; sinon la toile se raye de sa propre ombre.
+- `game/utiles.ts` (nouveau) : la brouette se pousse (Espace), se charge comme un coffre et garde son chargement ; on met jusqu'à 4 plats ou fruits sur une table dehors (`edits['table:'+id]`), on se sert et on mange, debout ou assis.
+- Bug corrigé : ranger un coffre plein dans le sac faisait perdre son contenu, car seul l'objet était repris et pas ce qu'il y avait dedans. Le jeu demande maintenant de le vider d'abord.
+- Manèges : `userData.siege` donne la vraie place assise ; feux, manèges, distributeur, tente et pont en fer éclairent la nuit (`ECLAIRE` dans `island.ts`).
+- Vérifié sur l'île TEST par script : pousser, buter contre un obstacle, poser, ranger pleine puis vide, dresser, se servir, ranger la table, s'asseoir, monter sur le carrousel et la roue ; de jour, de nuit, sous la neige. Planches Decor-13 et Decor-14. Pas vérifié : au clavier par une vraie personne, à deux joueurs, tables à l'intérieur des maisons (elles gardent l'ancien fonctionnement), fluidité sur une vraie carte graphique.
+
 ## 22/12 (19 h) — contrôle de stabilité du jeu assemblé (après PR 77)
 - Tests relancés sur main : dialogues, 292 changements d'outil, 445 chutes d'objets, collisions, objets flottants (île, bâtiments, 6 îles de voyage), pentes et grille : aucune erreur.
 - Corrigé (`world/shopdeco.ts`) : panneaux de l'aéroport décrochés du poteau et flèche à l'envers au dos (`signpost`, maintenant de vraies planches en flèche), tablette de la boîte à idées de la mairie qui flottait à 9 cm, porte-parapluies de la boutique qu'on traversait.

@@ -77,7 +77,7 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Plus tard, hôtel avec dix chambres à thème et missions de décoration rémunérées.
 ## Suivi après le potager et la galerie
 - [ ] Tester deux clients indépendants, les autorisations de l’île et les objets synchronisés, les départs et retours complets en avion ainsi que toutes les saisons.
-- [ ] Vérifier toutes les espèces d’insectes, les cartels et l’exactitude des fossiles, nouvelles sculptures et peintures. Améliorer les interactions du mobilier, la brouette, les tables et les variantes de pont et rampe.
+- [ ] Vérifier toutes les espèces d’insectes, les cartels et l’exactitude des fossiles, nouvelles sculptures et peintures. Améliorer les interactions du mobilier, la brouette, les tables et les variantes de pont et rampe. (22/12 : brouette à pousser et à charger, tables d'extérieur à dresser, ponts décoratifs refaits : fait, à valider.)
 - [ ] Contrôler les fenêtres de la mairie selon la distance et les clôtures après agrandissement du camping. Développer davantage les choix de drapeaux et la décoration libre du chalet.
 - [ ] Affiner l’emploi du temps des marchands, la nouveauté du stock selon la collection, les visiteurs sur plusieurs jours et les îles rares. Mesurer les performances sur GPU et valider sur plusieurs résolutions.
 
@@ -291,6 +291,10 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Fossile : l'objet sort du trou en tournant (terre et étincelles) et vole jusqu'aux mains
 - [x] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
+- [x] (à valider) Aéroport vu de dehors : toit, verrière, tour, hydravion, ponton (7.5).
+- [x] (à valider) Objets d'extérieur refaits : jardin, clôtures, tentes, ponts, panneaux, manèges (8.5).
+- [ ] Dresser aussi les tables à l'intérieur des maisons.
+- [ ] Les 26 plats cuisinés n'ont pas encore de modèle 3D : ils s'affichent comme un cube bleu en main et sur une table.
 Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
 - [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
 - [x] (à valider) Vent dans les feuillages, fleurs, buissons et herbes ; halos de lumière la nuit sous les lampes et devant les portes
