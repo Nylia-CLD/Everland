@@ -602,3 +602,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Écran bas (téléphone couché) : le nom ne recouvre plus la 1re ligne du dialogue.
 - [ ] Pêche et construction au doigt à vérifier.
 - [x] 7.4 Musée, statues jugées une par une (photos de près) : Louve, Néfertiti et Dogū tournaient le dos aux visiteurs (tournés vers le mur) → retournés ; Néfertiti refaite (buste étroit coupé droit au lieu d'épaules rondes en forme de pot, collier peint seulement sur le devant, uræus sur la couronne) ; Guerrier en terre cuite refait (il ressemblait à une femme en robe longue : cuirasse à plaquettes rivetées tout autour, épaulières, tunique courte, pantalon, jambières, visage sculpté, bras le long du corps et avant-bras tendu). Les 9 squelettes et les 9 autres statues ressemblent à leur modèle : gardés.
+
+## 22/12 (nuit) — feuille de route 3.2 et 3.3
+- [x] 3.2 : silhouette derrière le feuillage qui cache tout le personnage ; caméra jamais sous la mer (aéroport) ; aide anti-toit active pendant la rotation (mairie, boutique). Relevé 56 endroits × 8 vues : 5 cas cachés sans silhouette sur ~450.
+- [x] 3.3 : examen des intérieurs des bots, 0 objet coupé, pas de bande noire (6 bâtiments × 5 endroits).
+- [ ] Gels à l'entrée des bâtiments en test sans carte graphique (1,5 à 3,5 s, musée 15 s pour entrer) : à mesurer sur son PC (fil stabilité).
+- [ ] Lampadaire qui couvre un quart de l'écran en vue épaule près du musée (mineur).
