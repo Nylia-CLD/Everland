@@ -286,3 +286,7 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Sac : bulle crème souple, objets sans cases, ronds pour les places vides.
 - [x] Crash des dialogues (liste de phrases) : corrigé, PR 30.
 - [ ] À juger par la créatrice : carte en bas à droite (avant elle aimait la ronde en bas à gauche).
+## 22/12 — citrons minuscules en tombant (message du 22/12 0 h 13)
+- [x] Les citrons qui tombent de l'arbre faisaient 3 cm au sol. Corrigé : même taille que les autres fruits (planches/Citron-tombe-avant-apres.jpg)
+- [x] Tailles des objets refaits (sac, sol, main) alignées sur les anciens objets : melon, chou, coquillages, minerais… n'ont plus l'air minuscules
+- [ ] À vérifier en jouant : secouer un citronnier, ramasser, poser au sol
