@@ -34,8 +34,14 @@ Elle a envoyé 5 captures d'un jeu d'île cosy (en jeu, téléphone, fabrication
 - Sac : grande bulle souple, objets posés sans cases, petits ronds pour les places vides, sélection en rond jaune.
 - Établi refait (`ui.ts` openCraft) : grille d'objets à gauche (coche verte si fabricable), fiche à droite avec les ingrédients « Bois ---- 0 / 6 » et le bouton Fabriquer. Avant : cartes trop serrées, bouton coupé.
 - Plus d'emoji non plus dans le contenu des fenêtres et du téléphone (stripEmoji).
+- Nouvel écran Objectifs (appli « Objectifs » du téléphone, `game/src/ui/objectifs.ts`) : 8 cartes pastel (poissons, insectes, musée, amitié, bâtiments, habitants, Poufs, sac), 4 tampons chacune, calculés depuis ce que le jeu suit déjà ; un tampon atteint brille, on le touche pour gagner 300 / 800 / 2 000 / 5 000 Poufs (save.stamps).
 - Vérifié : tsc, build, captures (en jeu immobile, téléphone, demandes, catalogue, encyclo, habitants, sac, établi, pause, paramètres, menu, roue, dialogue), bots.
 - Pas vérifié : sur son PC, sur téléphone, à deux.
+
+## 22/12 (minuit) — correctif : crash des dialogues
+- Protection seulement (ce n'est PAS la cause prouvée du crash signalé, étudié dans un autre fil) : le filtre anti-emoji de ui.say() plantait si on lui passait une liste au lieu d'un texte. Les appels du jeu passent bien une seule phrase.
+- Correctif (game/src/ui/ui.ts) : une liste donne une phrase tirée au hasard ; tout texte passe par String() avant le filtre.
+- Vérifié : say() avec une liste et avec un texte, 0 erreur.
 
 ## 21/12 (matin) — interface « île vivante », 2e partie : roue, téléphone, création du perso, choix de l'île (branche claude/project-thread-ds3top)
 - `game/src/ui/theme-ile.css` (suite) : roue des outils en disque crème à pois avec couture, outils en pastilles blanches qui « poppent », numéros en pastilles corail, outil en main entouré de vert ; téléphone corail à pois, écran crème à pois avec couture, titres de rubriques verts avec pointillés, applis en tuiles colorées à pois, Catalogue/Touches côte à côte ; fenêtre Gestes ; création du personnage (titre en ruban corail, onglets verts, cases sélectionnées en jaune à pois cerclées de corail, grand bouton jaune rayé, carte de confirmation) ; choix de l'île (fond mer à pois, ruban « Agence Brindille », cartes blanches).
