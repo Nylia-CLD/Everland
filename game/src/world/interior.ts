@@ -14,7 +14,7 @@ import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, 
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
-import { dressShop } from './shopdeco';
+import { dressShop, dressMairie } from './shopdeco';
 import { abords } from './abords';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
@@ -379,6 +379,7 @@ export function mairieInterior(tent = false, flag22 = 0) {
     (pl.position.set(k, 0, W), pl.scale.setScalar(0.8), g.add(pl), solid(k - 0.3, k + 0.3, W - 0.3, W + 0.3));
   }
   const sg = sign('Bienvenue à la mairie !', 2.2);
+  dressMairie(g, solid);
   return (sg.position.set(0, 3.22, -3.84), g.add(sg), abords(g, 11, 8, { hgt: 3.3, seed: 3 }), I);
 }
 function tentRoom() { const g = new THREE.Group(); const f = new THREE.Mesh(new THREE.BoxGeometry(7, 0.2, 6), P.M(0x9a7a5a, 0.9)); f.position.y = -0.1; f.receiveShadow = true; g.add(f); const t = new THREE.Mesh(new THREE.ConeGeometry(5, 3.6, 8, 1, true), P.M(0x5ab48a, 0.8, { side: THREE.BackSide })); t.position.y = 1.8; g.add(t); const l = new THREE.PointLight(0xffe0b0, 12, 12, 1.6); l.position.set(0, 2.6, 0); g.add(l); const mat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.03, 0.6), P.M(0xc8925a, 0.9)); mat.position.set(0, 0.015, 2.7); g.add(mat); return g; }

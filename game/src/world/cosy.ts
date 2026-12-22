@@ -217,7 +217,7 @@ export function sconce() {
 }
 
 /** tableau encadré : paysage d'île doux */
-function painting(seed: number, w: number, h: number) {
+export function painting(seed: number, w: number, h: number) {
   const cv = document.createElement('canvas');
   cv.width = 192;
   cv.height = 144;

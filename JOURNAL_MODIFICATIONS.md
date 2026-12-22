@@ -608,3 +608,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game.ts cutWalls : ne cache plus que ce qui est collé à un mur (≤ 0,8 m dehors). Avant, le poteau des lampadaires du jardin était pris pour un mur et caché.
 - Suite : mairie, puis musée, aéroport, camping, maisons d'habitants.
 - vent.ts : le balancement au vent tient compte de instanceMatrix (USE_INSTANCING). Sans ça, les feuillages des arbres instanciés du jardin (abords.ts) étaient tous dessinés au même endroit, au milieu de la pièce, et les arbres n'avaient que leur tronc.
+
+## 22/12 — mairie meublée
+- shopdeco.ts : dressMairie(g, solid) appelé à la fin de mairieInterior (pas la tente). Chemin, coin d'attente (f_armchair_pillows ×2, f_table_small, service à thé), présentoir à dépliants, boîte à idées « Vos idées », horloge murale, 2 tableaux (painting exporté de cosy.ts), appliques. Décor fusionné (bakeStatic).
+- Suite : accueil du musée, aéroport, camping, maisons d'habitants.

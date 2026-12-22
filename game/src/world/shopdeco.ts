@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { M, box, cyl, rbox, sph, bench } from './props';
 import { produceMesh } from './produits3d';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { panelTex, cosyWindow, sconce } from './cosy';
+import { panelTex, cosyWindow, sconce, painting } from './cosy';
+import { objDef } from './deco';
 
 // Boutique habitée (22/12, étape 7 « pièces qui paraissent vides ») : tapis, lambris, fenêtres,
 // fanions le long des murs (rien au plafond), étal de fruits et légumes, cagettes, étagères
@@ -489,4 +490,185 @@ function bakeStatic(root: THREE.Group) {
     m.castShadow = m.receiveShadow = true;
     root.add(m);
   }
+}
+
+/** horloge murale ronde (le groupe regarde vers +z) */
+function wallClock() {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#fbf4e2';
+  c.beginPath();
+  c.arc(64, 64, 62, 0, 7);
+  c.fill();
+  c.fillStyle = '#5a3e26';
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    c.beginPath();
+    c.arc(64 + Math.sin(a) * 50, 64 - Math.cos(a) * 50, k % 3 ? 2.5 : 4.5, 0, 7);
+    c.fill();
+  }
+  c.strokeStyle = '#3a2a1a';
+  c.lineCap = 'round';
+  c.lineWidth = 6;
+  c.beginPath();
+  c.moveTo(64, 64);
+  c.lineTo(64 + 26, 64 - 14);
+  c.stroke();
+  c.lineWidth = 4;
+  c.beginPath();
+  c.moveTo(64, 64);
+  c.lineTo(64 - 6, 64 - 42);
+  c.stroke();
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const g = new THREE.Group();
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 8, 32), M(0x7a5133, 0.5));
+  rim.position.z = 0.04;
+  g.add(rim);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
+  face.position.z = 0.035;
+  g.add(face);
+  g.add(sph(M(0xc79a4a, 0.3, { metalness: 0.6 }), 0, 0, 0.05, 0.025));
+  return g;
+}
+
+/** présentoir à dépliants contre un mur (regarde vers +z) */
+function brochureRack() {
+  const g = new THREE.Group(),
+    wd = woodD();
+  g.add(box(wd, 0, 0.7, 0.02, 0.62, 1.4, 0.04));
+  for (const sx of [-1, 1]) g.add(box(wd, sx * 0.3, 0.7, 0.12, 0.03, 1.4, 0.22));
+  const cols = [0x78bef0, 0xf07f72, 0x8ad08a, 0xffd060, 0xc8a0f0, 0xf4a6c0];
+  for (let row = 0; row < 4; row++) {
+    const y = 0.32 + row * 0.3;
+    g.add(box(M(0xa9744a, 0.75), 0, y - 0.1, 0.17, 0.58, 0.02, 0.12));
+    g.add(box(M(0xa9744a, 0.75), 0, y - 0.04, 0.225, 0.58, 0.1, 0.012));
+    for (let k = 0; k < 3; k++) {
+      const b = box(M(cols[(row * 3 + k) % cols.length], 0.85), -0.18 + k * 0.18, y + 0.02, 0.16, 0.15, 0.22, 0.012);
+      b.rotation.x = -0.18;
+      g.add(b);
+      g.add(box(M(0xffffff, 0.9), -0.18 + k * 0.18, y + 0.07, 0.168, 0.11, 0.04, 0.004));
+    }
+  }
+  return g;
+}
+
+/** boîte à idées sur pied, avec fente et petit cahier */
+function ideaBox() {
+  const g = new THREE.Group();
+  g.add(cyl(woodD(), 0, 0, 0, 0.2, 0.04, 0.22, 14));
+  g.add(cyl(woodD(), 0, 0, 0, 0.04, 0.95, 0.04, 8));
+  g.add(rbox(M(0xd8604a, 0.6), 0, 0.95, 0, 0.42, 0.34, 0.32, 0.04));
+  g.add(box(M(0x3a2a1a, 0.6), 0, 1.24, 0.03, 0.2, 0.012, 0.03));
+  const roofL = box(M(0x9a3a2a, 0.6), 0, 1.33, 0, 0.5, 0.04, 0.4);
+  g.add(roofL);
+  g.add(box(M(0xfff6e0, 0.8), 0, 1.1, 0.165, 0.28, 0.12, 0.004));
+  const cv = document.createElement('canvas');
+  cv.width = 128;
+  cv.height = 48;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#fff6e0';
+  c.fillRect(0, 0, 128, 48);
+  c.fillStyle = '#7a3a2a';
+  c.font = 'bold 22px Nunito, sans-serif';
+  c.textAlign = 'center';
+  c.fillText('Vos idées', 64, 32);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  g.add(box(new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), 0, 1.04, 0.163, 0.3, 0.11, 0.006));
+  // crayon attaché et carnet sur la tablette
+  g.add(box(M(0xa9744a, 0.75), 0, 0.72, 0.2, 0.36, 0.03, 0.14));
+  g.add(box(M(0xf4eee0, 0.9), -0.06, 0.745, 0.2, 0.14, 0.02, 0.1));
+  const pen = cyl(M(0xffd060, 0.6), 0.1, 0.75, 0.2, 0.008, 0.14, 0.008, 6);
+  pen.rotation.z = Math.PI / 2;
+  g.add(pen);
+  return g;
+}
+
+/** service à thé sur un plateau */
+function teaSet() {
+  const g = new THREE.Group(),
+    porc = M(0xfbf6ec, 0.35),
+    blue = M(0x6a9ac8, 0.4);
+  g.add(rbox(M(0x9a6a43, 0.6), 0, 0, 0, 0.42, 0.02, 0.3, 0.01));
+  g.add(sph(porc, 0, 0.09, 0, 0.08, 0.07, 0.08));
+  g.add(cyl(blue, 0, 0.085, 0, 0.081, 0.015, 0.081, 16));
+  g.add(sph(porc, 0, 0.16, 0, 0.025));
+  const sp = cyl(porc, 0.08, 0.06, 0, 0.012, 0.09, 0.02, 6);
+  sp.rotation.z = -0.9;
+  g.add(sp);
+  for (const [x, z] of [
+    [-0.14, 0.08],
+    [0.14, 0.08],
+  ]) {
+    g.add(cyl(porc, x, 0.02, z, 0.045, 0.006, 0.045, 14));
+    g.add(cyl(porc, x, 0.025, z, 0.03, 0.05, 0.035, 12));
+    g.add(cyl(M(0x9a5a2a, 0.3), x, 0.068, z, 0.031, 0.004, 0.031, 12));
+  }
+  return g;
+}
+
+/** habille la mairie 11 × 8 : chemin, coin d'attente, présentoir, boîte à idées, horloge, photos, appliques */
+export function dressMairie(g: THREE.Group, solid: Solid) {
+  const out = new THREE.Group();
+  out.name = 'mairieDeco';
+  g.add(out);
+  const run = rug(1.3, 1.9, 0xe8d2b0, 0x2e6a5a, 0x7aa890, 'rayures');
+  run.position.set(0, 0.011, 3.0);
+  out.add(run);
+  // coin d'attente à droite devant : deux fauteuils, petite table, thé
+  const furn = (id: string, x: number, z: number, ry: number) => {
+    const od = objDef(id);
+    if (!od) return;
+    const m = od.make();
+    m.position.set(x, 0, z);
+    m.rotation.y = ry;
+    out.add(m);
+  };
+  const wr = rug(2.8, 1.8, 0xf0e0c8, 0xb05a4a, 0xd89a7a, 'losanges');
+  wr.position.set(3.2, 0.011, 2.65);
+  out.add(wr);
+  furn('f_armchair_pillows', 2.25, 2.65, Math.PI / 2);
+  furn('f_armchair_pillows', 4.15, 2.65, -Math.PI / 2);
+  furn('f_table_small', 3.2, 2.65, 0);
+  const ts = teaSet();
+  ts.position.set(3.2, 0.52, 2.65);
+  out.add(ts);
+  solid(1.8, 4.6, 2.15, 3.15);
+  // présentoir à dépliants contre le mur de droite, derrière le coin d'attente
+  const br = brochureRack();
+  br.rotation.y = -Math.PI / 2;
+  br.position.set(5.47, 0, 2.55);
+  out.add(br);
+  // boîte à idées à gauche de l'entrée
+  const ib = ideaBox();
+  ib.position.set(-2.6, 0, 3.2);
+  out.add(ib);
+  solid(-2.85, -2.35, 2.95, 3.45);
+  // horloge et photos encadrées au-dessus du lambris
+  const ck = wallClock();
+  ck.rotation.y = -Math.PI / 2;
+  ck.position.set(5.47, 2.35, 2.55);
+  out.add(ck);
+  for (const [z, sd] of [
+    [-2.2, 5],
+    [-0.9, 9],
+  ]) {
+    const p = painting(sd, 0.9, 0.7);
+    p.rotation.y = Math.PI / 2;
+    p.position.set(-5.47, 2.05, z);
+    out.add(p);
+  }
+  for (const [s, z] of [
+    [-1, 0.6],
+    [1, -0.2],
+  ] as const) {
+    const sc = sconce();
+    sc.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2;
+    sc.position.set(s * 5.47, 2.15, z);
+    out.add(sc);
+  }
+  bakeStatic(out);
+  return out;
 }
