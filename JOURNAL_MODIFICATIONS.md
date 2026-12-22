@@ -845,3 +845,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Lits : tête de lit haute à panneau en relief et petits clous dorés, montants tournés à pommeaux dorés, pied à barreaux, édredon matelassé (carreaux + coutures), drap replié, oreillers. Le « Grand lit jaune » et le « Lit simple jaune » sont enfin jaunes (ils étaient bleus).
 - Commodes et petits meubles : caisson foncé, tiroirs clairs à panneau en relief, gros boutons dorés, pieds boules ; les versions « décorées » portent un vase de fleurs, un cadre photo et une pile de livres.
 - Vérifié en jeu : la joueuse se couche sur le grand lit. Planches : planches/Meubles-chambre-avant-apres.jpg, Meubles-chambre-en-jeu.jpg.
+
+## 22/12 — Mains nues : une réponse par matière (relevé des bots)
+- Avant : Action sans outil et sans rien à prendre = petit saut identique partout, sans son.
+- Maintenant (game.ts appelle game.bareTouch, défini dans animations/anim_outils.js) : mur, arbre ou rocher = le bras sort et tapote deux fois (toc mat et poussière, ou toc plus sourd et gravillons) ; sable = on s'accroupit et on tâte, grains qui s'écoulent ; neige = poudre blanche ; herbe/terre = brins froissés ; chemin = toc léger ; eau = clapotis et gouttes.
+- Les sons d'anim_outils sont notés dans window.__aoSndLog (ils ne passent pas par g.sfx : les bots ne les voyaient pas).
+- Vérifié en jeu (caméra basse) : mur, caillou, eau, chemin, sable ; 0 erreur. Non testé : sons, vrai PC. Vu de dos, l'accroupissement reste discret.

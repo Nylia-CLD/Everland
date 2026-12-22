@@ -553,3 +553,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Luminaires, cadres, étagères, tapis, livres
 - [ ] Plantes d'intérieur (cactus)
 - [ ] Icônes du catalogue à refaire d'après les nouveaux modèles
+
+## Relevé des bots du 22/12 (mains nues)
+- [x] Mains nues : réponse par matière au lieu du saut identique sans son
+- [ ] Revérifier sur main actuel : pelle sur le sable, hache dans le vide (tableau des bots fait avant la PR 59)
+- [ ] Arrosoir : pose de port avant-bras relevé (demande du fil des modèles)
