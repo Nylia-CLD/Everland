@@ -308,24 +308,90 @@ function toolMeshBase(kind: string): THREE.Group {
       g.add(ell(Sg, 0, HC - 0.055, 0.328, 0.012, 0.012, 0.012)); }
     g.userData.tip = new THREE.Vector3(0, HC, 0);
   }
-  else if (kind === 'ladder') { for (const x of [-0.08, 0.08]) { const r = cyl(W, 0.015, 0.85); r.position.set(x, 0.34, 0); g.add(r); } for (let k = 0; k < 6; k++) { const st = cyl(Wd, 0.011, 0.17); st.rotation.z = Math.PI / 2; st.position.y = -0.02 + k * 0.15; g.add(st); } }
-  else if (kind === 'pole') {   // perche en bambou vert tendre avec nœuds et embouts caoutchouc
-    g.add(taper(plush(0xa8c870, 0.6), [[0, -0.35, 0], [0, 0.4, 0], [0, 1.15, 0]], 0.022, 0.018, 30, 10));
-    for (let k = 0; k < 7; k++) { const n = cyl(plush(0x84a454, 0.6), 0.024 - k * 0.0006, 0.016); n.position.y = -0.2 + k * 0.22; g.add(n); }
-    for (const y of [-0.35, 1.15]) { const e = cyl(plush(0xe0675c, 0.8), 0.026, 0.05); e.position.y = y; g.add(e); }
+  else if (kind === 'ladder') {   // 22/12 — échelle refaite, même famille que la pelle (bois verni, vert sauge, or, fleur crème, liane) ; 0,9 m portée à la main
+    const Wv = varnish(TOOL_COLORS.wood), WvD = varnish(0xa8703e, 0.45), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
+    for (const x of [-0.085, 0.085]) { g.add(taper(Wv, [[x, -0.06, 0], [x * 0.97, 0.36, 0], [x * 0.93, 0.78, 0]], 0.017, 0.015, 16, 10));                     // montants, un peu resserrés en haut
+      const foot = cyl(Sg, 0.02, 0.04, 0.018, 12); foot.position.set(x, -0.075, 0); g.add(foot);                                                                 // patins vert sauge
+      g.add(ell(Au, x * 0.93, 0.79, 0, 0.017, 0.012, 0.017)); }                                                                                                    // embouts dorés
+    for (let k = 0; k < 6; k++) { const y = 0.0 + k * 0.14, w = 0.085 * (1 - (y + 0.06) / 0.84 * 0.07);
+      const st = cyl(WvD, 0.012, w * 2, 0.012, 10); st.rotation.z = Math.PI / 2; st.position.y = y; g.add(st);
+      for (const sx of [-1, 1]) { const b2 = torus(Au, 0.0175, 0.0035); b2.rotation.x = Math.PI / 2; b2.position.set(sx * w, y, 0); g.add(b2); } }
+    { const f = new THREE.Group(); f.position.set(0, 0.70 + 0.012, 0.014); f.scale.setScalar(1.3);                                                            // petite fleur crème sur le dernier barreau
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0, 0.009, 0.009, 0.0035)); }
+      f.add(ell(Au, 0, 0, 0.003, 0.005, 0.005, 0.004)); g.add(f);
+      const vp: [number, number, number][] = []; for (let k = 0; k <= 30; k++) { const t = k / 30, a = t * Math.PI * 7; vp.push([-0.085 * (1 - t * 0.07) + Math.sin(a) * 0.02, 0.05 + t * 0.6, Math.cos(a) * 0.02]); }
+      g.add(taper(Lf, vp, 0.004, 0.003, 90, 6));
+      for (const k of [4, 11, 18, 25]) { const [x, y, z] = vp[k]; const l = ell(k % 2 ? LfD : Lf, x - 0.012, y + 0.004, z + 0.008, 0.017, 0.007, 0.0035); l.rotation.z = 0.6; g.add(l); } }
+    g.userData.tip = new THREE.Vector3(0, 0.79, 0);
   }
-  else if (kind === 'can') {   // arrosoir tenu par l'anse (origine = main) : le corps pend sous la main, le bec part vers l'avant (+z)
-    const C = gloss(0x58b8e8, 0.35), C2 = gloss(0x3f98c8, 0.4); const body = cyl(C, 0.085, 0.15, 0.075, 24); body.position.set(0, -0.2, 0); g.add(body);
-    const lid = cyl(C2, 0.078, 0.012, 0.078, 24); lid.position.set(0, -0.122, 0); g.add(lid); const rim = torus(C, 0.08, 0.009); rim.rotation.x = Math.PI / 2; rim.position.y = -0.125; g.add(rim);
-    g.add(taper(C, [[0, -0.12, -0.06], [0, -0.01, -0.03], [0, 0.0, 0.02], [0, -0.06, 0.07]], 0.011, 0.011, 16, 8));   // anse en arc au-dessus
-    g.add(taper(C, [[0, -0.24, 0.07], [0, -0.17, 0.16], [0, -0.11, 0.23]], 0.017, 0.011, 12, 8));                     // bec
-    const rose = cyl(C2, 0.03, 0.02, 0.014, 16); rose.position.set(0, -0.1, 0.245); rose.rotation.x = 1.0; g.add(rose); g.userData.spout = new THREE.Vector3(0, -0.09, 0.26);
+  else if (kind === 'pole') {   // 22/12 — perche refaite : bambou verni, nœuds vert sauge cerclés d'or, poignée crème au milieu, embouts vert sauge ; 1,5 m
+    const Bb = varnish(0xd8c27a, 0.4), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.6), Lf = varnish(0x7fa856, 0.5);
+    g.add(taper(Bb, [[0, -0.35, 0], [0, 0.4, 0], [0, 1.15, 0]], 0.022, 0.0185, 30, 14));
+    for (let k = 0; k < 7; k++) { const y = -0.2 + k * 0.22; if (Math.abs(y) < 0.08) continue; const r = 0.0235 - k * 0.0006;
+      const n = cyl(Sg, r, 0.014, r, 14); n.position.y = y; g.add(n); for (const dy of [-0.009, 0.009]) { const b2 = torus(Au, r, 0.0022); b2.rotation.x = Math.PI / 2; b2.position.y = y + dy; g.add(b2); }
+      const l = ell(Lf, 0.024, y + 0.02, 0, 0.004, 0.022, 0.009); l.rotation.z = -0.4; g.add(l); }                                                                       // petite feuille qui pousse au nœud
+    { const grip = taper(Cr, [[0, -0.09, 0], [0, 0.0, 0], [0, 0.09, 0]], 0.0245, 0.0245, 8, 14); g.add(grip);                                                     // poignée en tissu crème, croisillons
+      for (let k = 0; k < 7; k++) { const b2 = torus(varnish(0xe0d0ae, 0.7), 0.0245, 0.0022); b2.rotation.x = Math.PI / 2 + (k % 2 ? 0.25 : -0.25); b2.position.y = -0.075 + k * 0.025; g.add(b2); }
+      for (const y of [-0.095, 0.095]) { const b2 = torus(Au, 0.0245, 0.003); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); } }
+    for (const y of [-0.35, 1.15]) { const e = cyl(Sg, 0.027, 0.05, 0.027, 14); e.position.y = y; g.add(e); g.add(ell(Sg, 0, y + Math.sign(y) * 0.026, 0, 0.027, 0.012, 0.027)); const b2 = torus(Au, 0.0275, 0.003); b2.rotation.x = Math.PI / 2; b2.position.y = y - Math.sign(y) * 0.025; g.add(b2); }
+    g.userData.tip = new THREE.Vector3(0, 1.18, 0);
   }
-  else if (kind === 'slingshot') {   // lance-pierre : fourche en Y d'une seule branche, élastique rouge, pochette en cuir
-    const WS = plush(0xa8744a, 0.7); g.add(taper(WS, [[0, -0.08, 0], [0, 0.04, 0], [0, 0.11, 0]], 0.018, 0.017, 10, 10));
-    for (const sx of [-1, 1]) g.add(taper(WS, [[0, 0.1, 0], [sx * 0.035, 0.15, 0], [sx * 0.052, 0.21, 0]], 0.015, 0.012, 12, 8));
-    const RB = plush(0xe0504a, 0.6); for (const sx of [-1, 1]) g.add(taper(RB, [[sx * 0.052, 0.2, 0], [sx * 0.03, 0.2, -0.04], [sx * 0.012, 0.2, -0.07]], 0.005, 0.005, 8, 6));
-    const pouch = ell(plush(0x7a5232, 0.8), 0, 0.2, -0.075, 0.028, 0.016, 0.012, true); g.add(pouch);
+  else if (kind === 'can') {   // 22/12 — arrosoir refait, même famille que la pelle (vert sauge, or, bois verni, fleur, liane), corps émaillé crème pour ressortir sur l'herbe ; 34 cm de haut, échelle 1
+    // tenu par l'anse du dessus (origine = la main sur la poignée en bois) : le corps pend sous la main, le bec part vers l'avant (+z)
+    const Wv = varnish(TOOL_COLORS.wood), Sg = satin(0xf1e3c6, 0.35), SgD = satin(0x6f8f5e, 0.45), Sp = satin(0x8fb27a, 0.4), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
+    const Y0 = -0.36, Y1 = -0.13;   // bas et haut du corps
+    { // corps bombé (tour de potier), bagues dorées en haut et en bas
+      const prof: THREE.Vector2[] = []; for (let k = 0; k <= 16; k++) { const t = k / 16, y = Y0 + t * (Y1 - Y0); prof.push(new THREE.Vector2(0.108 + Math.sin(t * Math.PI) * 0.014 - Math.pow(t, 6) * 0.03, y)); }
+      prof.unshift(new THREE.Vector2(0, Y0)); prof.push(new THREE.Vector2(0.075, Y1 + 0.004));
+      g.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 40), Sg));
+      for (const [y, r] of [[Y0 + 0.01, 0.11], [Y1 - 0.012, 0.094]]) { const b2 = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0055, 8, 40), Au); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); }
+      const lid = cyl(Sp, 0.072, 0.018, 0.078, 32); lid.position.y = Y1 + 0.01; g.add(lid); g.add(ell(Sp, 0, Y1 + 0.022, 0, 0.06, 0.02, 0.06)); g.add(ell(Au, 0, Y1 + 0.045, 0, 0.012, 0.01, 0.012)); }
+    { // anse : arc vert sauge foncé de l'arrière à l'avant du couvercle, poignée en bois verni sous la main
+      const arc: [number, number, number][] = [[0, Y1 + 0.01, -0.07], [0, -0.06, -0.075], [0, -0.012, -0.045], [0, 0.0, 0], [0, -0.012, 0.045], [0, -0.06, 0.075], [0, Y1 + 0.01, 0.07]];
+      g.add(taper(SgD, arc, 0.0095, 0.0095, 40, 8));
+      const grip = cyl(Wv, 0.016, 0.075, 0.016, 14); grip.rotation.x = Math.PI / 2; g.add(grip);
+      for (const z of [-0.04, 0.04]) { const b2 = torus(Au, 0.0165, 0.0035); b2.position.z = z; g.add(b2); } }
+    { // bec : long, qui monte vers l'avant, pomme dorée percée de trous
+      g.add(taper(Sp, [[0, Y0 + 0.05, 0.1], [0, -0.27, 0.19], [0, -0.2, 0.26], [0, -0.15, 0.3]], 0.024, 0.012, 24, 12));
+      g.add(taper(Au, [[0, Y0 + 0.06, 0.118], [0, Y0 + 0.09, 0.125]], 0.026, 0.026, 2, 12));
+      const rose = cyl(Au, 0.022, 0.026, 0.036, 20); rose.position.set(0, -0.14, 0.31); rose.rotation.x = 0.85; g.add(rose);
+      { const nrm = new THREE.Vector3(0, Math.cos(0.85), Math.sin(0.85)), up = new THREE.Vector3(1, 0, 0), side = new THREE.Vector3().crossVectors(nrm, up), HM = varnish(0x5a4418, 0.8);
+        for (let k = 0; k < 9; k++) { const a = (k / 8) * Math.PI * 2, r = k === 8 ? 0 : 0.021; const q = rose.position.clone().addScaledVector(nrm, 0.018).addScaledVector(up, Math.cos(a) * r).addScaledVector(side, Math.sin(a) * r); g.add(ell(HM, q.x, q.y, q.z, 0.0035, 0.0035, 0.0035)); } }
+      g.userData.spout = new THREE.Vector3(0, -0.125, 0.33); }
+    { // grande fleur crème et feuilles sur chaque flanc, liane qui fait le tour
+      for (const sx of [-1, 1]) { const f = new THREE.Group(); f.position.set(sx * 0.121, -0.25, 0); f.rotation.y = sx * Math.PI / 2; f.scale.setScalar(2.2);
+        for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(varnish(0xf07f72, 0.5), Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0, 0.009, 0.009, 0.0035)); }
+        f.add(ell(Au, 0, 0, 0.003, 0.005, 0.005, 0.004)); g.add(f);
+        for (const sz of [-1, 1]) { const l = ell(sz > 0 ? Lf : LfD, sx * 0.119, -0.27 - sz * 0.012, sz * 0.05, 0.004, 0.011, 0.022); l.rotation.x = sz * 0.6; g.add(l); } }
+      const vp: [number, number, number][] = []; for (let k = 0; k <= 40; k++) { const a = (k / 40) * Math.PI * 2; vp.push([Math.sin(a) * 0.123, Y0 + 0.045 + Math.sin(a * 3) * 0.012, Math.cos(a) * 0.123]); }
+      g.add(taper(Lf, vp, 0.0035, 0.0035, 80, 6)); }
+    g.userData.tip = g.userData.spout.clone();
+  }
+  else if (kind === 'slingshot') {   // 22/12 — lance-pierre refait, même famille que la pelle (bois verni, vert sauge, or, fleur crème, liane) ; 26 cm, échelle 1
+    // origine = la main (sur la poignée) ; fourche vers +y ; élastique tiré vers -z (vers le personnage), on vise vers +z
+    const Wv = varnish(TOOL_COLORS.wood), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
+    // fourche en Y d'une seule pièce de bois verni, branches qui s'écartent puis se redressent
+    g.add(taper(Wv, [[0, -0.09, 0], [0, 0.0, 0.002], [0, 0.07, 0], [0, 0.095, 0]], 0.019, 0.018, 14, 12));
+    for (const sx of [-1, 1]) g.add(taper(Wv, [[0, 0.085, 0], [sx * 0.03, 0.115, 0], [sx * 0.055, 0.15, 0], [sx * 0.06, 0.19, 0]], 0.016, 0.012, 16, 10));
+    for (const sx of [-1, 1]) { const cap = ell(Au, sx * 0.06, 0.196, 0, 0.0135, 0.01, 0.0135); g.add(cap); const b2 = torus(Au, 0.0125, 0.003); b2.rotation.x = Math.PI / 2; b2.position.set(sx * 0.06, 0.178, 0); g.add(b2); }
+    g.add(ell(Au, 0, -0.098, 0, 0.02, 0.012, 0.02));
+    { // poignée en cuir vert sauge, coutures crème
+      g.add(taper(Sg, [[0, -0.085, 0], [0, -0.02, 0.001], [0, 0.05, 0.001]], 0.0215, 0.0205, 8, 12));
+      for (const y of [-0.084, 0.049]) { const b2 = torus(Au, 0.021, 0.0032); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); }
+      for (let k = 0; k < 4; k++) g.add(ell(Cr, 0, -0.065 + k * 0.032, 0.0215, 0.0035, 0.0065, 0.0022)); }
+    { // petite fleur crème au creux de la fourche, liane qui monte sur une branche
+      const f = new THREE.Group(); f.position.set(0, 0.098, 0.018); f.scale.setScalar(1.25);
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0, 0.009, 0.009, 0.0035)); }
+      f.add(ell(Au, 0, 0, 0.003, 0.005, 0.005, 0.004)); g.add(f);
+      const vp: [number, number, number][] = []; for (let k = 0; k <= 14; k++) { const t = k / 14, a = t * Math.PI * 2.2; vp.push([-0.012 - t * 0.045 + Math.sin(a) * 0.012, 0.1 + t * 0.075, Math.cos(a) * 0.014]); }
+      g.add(taper(Lf, vp, 0.0035, 0.0025, 30, 6));
+      for (const [k, d] of [[5, Lf], [11, LfD]] as [number, THREE.Material][]) { const [x, y, z] = vp[k]; const l = ell(d, x - 0.008, y + 0.004, z + 0.006, 0.013, 0.006, 0.0032); l.rotation.z = 0.7; g.add(l); } }
+    { // élastique corail et pochette en cuir crème, tirés un peu vers l'arrière
+      const RB = varnish(0xf07f72, 0.5);
+      for (const sx of [-1, 1]) g.add(taper(RB, [[sx * 0.06, 0.188, 0], [sx * 0.04, 0.186, -0.04], [sx * 0.016, 0.185, -0.07]], 0.0045, 0.004, 10, 6));
+      const pouch = ell(varnish(0xe6cf9e, 0.7), 0, 0.185, -0.074, 0.026, 0.015, 0.011); g.add(pouch);
+      g.add(ell(Au, 0, 0.185, -0.074, 0.007, 0.007, 0.012)); }
+    g.userData.tip = new THREE.Vector3(0, 0.185, -0.074);
   }
   else if (kind === 'slingshot_old') { stick(0.18, 0.016, Wd); for (const s of [-1, 1]) { const f = cyl(Wd, 0.013, 0.12); f.position.set(s * 0.035, 0.15, 0); f.rotation.z = -s * 0.45; g.add(f); } const band = cyl(gloss(0xf05a5a), 0.006, 0.12); band.rotation.z = Math.PI / 2; band.position.y = 0.2; g.add(band); }
   return g;
@@ -732,7 +798,7 @@ export class Toy {
     // 22/12 : pelle portée par le milieu du manche, lame devant légèrement relevée, poignée en D derrière (visible depuis la caméra de jeu)
     { const t = this.toolSlot.children[0]; if (t && t.userData.carry) { t.position.y = -t.userData.carry; } if (t && t.userData.spin) t.rotation.y = t.userData.spin; }
     if (kind === 'shovel') this.toolRest = 1.75;
-    this.toolSlot.rotation.set(this.toolRest, 0, kind === 'can' ? 0 : -0.22); this.toolSlot.position.set(0.05, 0, 0); this.toolSlot.scale.setScalar(kind === 'ladder' || kind === 'pole' || kind === 'shovel' || kind === 'axe' || kind === 'net' || kind === 'rod' ? 1 : 1.3);   // pelle : modèle à taille réelle (1,05 m)
+    this.toolSlot.rotation.set(this.toolRest, 0, kind === 'can' ? 0 : -0.22); this.toolSlot.position.set(0.05, 0, 0); this.toolSlot.scale.setScalar(kind === 'ladder' || kind === 'pole' || kind === 'shovel' || kind === 'axe' || kind === 'net' || kind === 'rod' || kind === 'can' ? 1 : 1.3);   // pelle : modèle à taille réelle (1,05 m)
   }
 
   // ---------- émotions ----------
