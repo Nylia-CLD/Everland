@@ -429,6 +429,10 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - `window.__aoPoses` / `window.__aoR` exposés pour régler les poses dans les tests (figer une pose : `player.__ao = {name, t, hold}`).
 - GIF « jeu-*.gif » (caméra du jeu) dans /mnt/project-files/animations/gif/.
 
+### 22/12 — pelle : une réponse par surface (tableau de conception/REGLES_COSY.md)
+- `animations/anim_outils.js` : `digSurface()` classe la case visée (rock, stump, tree, water, path, snow, sand, dirt, wall). Gestes `jab` (arbre, mur : élan, coup de face, rebond) et `scrape` (chemin posé). Effets et sons par matière (`sandy`, `snowy`, `scrape`, `toc`, `nope`). Trou dans le sable recoloré couleur sable (`sandTint`, aussi au chargement).
+- `designRest()` : les gestes gardent la même direction d'outil si un nouveau modèle change `toolRest`. `gripLeft` : avec `userData.carry` (outil tenu au milieu du manche), la main gauche prend la poignée.
+- Testé en caméra du jeu (vraies touches) : terre, sable, arbre, mur, chemin, caillou, eau. Neige non testée (île d'été).
 ## 22/12 — décor de l'île, 1re livraison (fil « Embellir le décor de l'île »)
 Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres non retouchés (validés).
 - Couleurs (game/src/game/post.ts) : le rendu ACES grisait le ciel et noircissait toits et feuillages → tons « neutres » (Khronos PBR Neutral), réunis avec l'étalonnage en une seule passe. Exposition réglée dehors et dedans dans updateLight (game.ts).
@@ -451,3 +455,5 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 (nuit) — intégration des PR 31 à 34 (fil intégrateur)
 - PR 31 (geste de la hache visible depuis la caméra), PR 32 (caméra qui ne bloque plus, meubles plus coupés dans les bâtiments), PR 33 (interface refaite d'après les captures, contient la protection de la PR 30 contre le crash des dialogues, cause pas encore trouvée), PR 34 (citrons minuscules en tombant, tailles des objets alignées) : fusionnées dans main une par une. HTML reconstruits depuis game/ à chaque fois (conflits HTML jamais résolus à la main), journal et TODO fusionnés en gardant les deux côtés.
 - Après chaque fusion : tsc, build, tests act/cmp/load/items OK (345/345 objets ont un modèle, aucune erreur JS), et copie des 2 HTML dans /mnt/project-files/jeu/ (là où la créatrice télécharge le jeu).
+- Fossile (endroit 'dig:') : terre + étincelles à 0,52 s ; `showOff` enveloppé : l'objet part du trou, monte en arc en tournant et grossit jusqu'aux mains (`player.__rise`, 0,5 s).
+- Neige : même règle que le sol (`season === 'hiver'` ou thème neige) ; trou en neige tassée, poudre blanche en creusant et en rebouchant. Hache : mur (toc, poussière, rebond), buisson (feuilles, froissement), eau (non de la tête).
