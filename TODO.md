@@ -275,3 +275,9 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Pelle, filet vérifiés en caméra du jeu : lame, trou et coup de filet bien visibles ; retour à la marche sans à-coup
 - [ ] Modèles des outils en main : refaits dans le fil « Refaire les modèles 3D ratés » (les gestes s'adaptent tout seuls à la forme du modèle)
 - [ ] Bugs généraux du jeu : autres fils (bots, intégrateur)
+
+## Message du 22/12 1h19 — un outil à la fois, en commençant par la pelle (une animation par surface)
+- [x] Pelle : la surface touchée est reconnue (terre/herbe, sable, neige, chemin posé, eau, souche, arbre, caillou, mur)
+- [x] Terre : mottes + brins d'herbe, croc sourd ; sable : grains clairs, souffle, trou couleur sable ; neige : poudre blanche, crissement
+- [x] Chemin posé : la lame racle, éclats de la couleur du sol ; mur : rebond, poussière, toc mat ; arbre : tronc qui tremble, feuilles, toc de bois ; caillou : étincelles, tintement ; eau : « non » de la tête
+- [ ] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu

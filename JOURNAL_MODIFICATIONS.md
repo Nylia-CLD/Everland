@@ -397,3 +397,8 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - Essai en conditions de jeu (Chromium, vraies touches clavier, caméra d'origine) : la caméra est presque à la verticale ; un geste vertical (hache levée au-dessus de l'épaule) est caché par la tête. `chop` refait en balayage horizontal (élan sur le côté `by` +1,1, hache à l'horizontale, frappe en `'in'`, rebond). Pelle et filet : lisibles tels quels.
 - `window.__aoPoses` / `window.__aoR` exposés pour régler les poses dans les tests (figer une pose : `player.__ao = {name, t, hold}`).
 - GIF « jeu-*.gif » (caméra du jeu) dans /mnt/project-files/animations/gif/.
+
+### 22/12 — pelle : une réponse par surface (tableau de conception/REGLES_COSY.md)
+- `animations/anim_outils.js` : `digSurface()` classe la case visée (rock, stump, tree, water, path, snow, sand, dirt, wall). Gestes `jab` (arbre, mur : élan, coup de face, rebond) et `scrape` (chemin posé). Effets et sons par matière (`sandy`, `snowy`, `scrape`, `toc`, `nope`). Trou dans le sable recoloré couleur sable (`sandTint`, aussi au chargement).
+- `designRest()` : les gestes gardent la même direction d'outil si un nouveau modèle change `toolRest`. `gripLeft` : avec `userData.carry` (outil tenu au milieu du manche), la main gauche prend la poignée.
+- Testé en caméra du jeu (vraies touches) : terre, sable, arbre, mur, chemin, caillou, eau. Neige non testée (île d'été).
