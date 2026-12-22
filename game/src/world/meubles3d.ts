@@ -66,6 +66,15 @@ class Kit {
   }
 }
 
+/** partie mobile (8.9) : un pivot nommé (« porte », « tiroir »…) qui garde ses pièces à part pour pouvoir bouger.
+ *  userData.live : bakeStatic ne la fusionne pas ; userData.mobile89 : ce que fait l'action (tourne autour d'un axe ou glisse). */
+function mobile(g: THREE.Group, K: Kit, name: string, pivot: [number, number, number], move: { axis?: 'x' | 'y'; angle?: number; slide?: number }) {
+  const inner = K.build(); inner.position.set(-pivot[0], -pivot[1], -pivot[2]);
+  const p = new THREE.Group(); p.name = name; p.position.set(...pivot); p.add(inner); p.userData.live = true; p.userData.mobile89 = move; g.add(p); return p;
+}
+/** pièces visibles seulement quand c'est ouvert / allumé (intérieur du frigo, flammes…) */
+function hidden(g: THREE.Group, K: Kit, name: string) { const o = K.build(); o.name = name; o.visible = false; o.userData.live = true; g.add(o); return o; }
+
 // pied tourné classique (bulbe + collier), hauteur h
 const legProf = (h: number, r: number): [number, number][] => [[0, 0], [r * 0.7, 0], [r * 0.75, h * 0.08], [r * 0.6, h * 0.2], [r * 1.05, h * 0.45], [r * 0.7, h * 0.66], [r * 0.95, h * 0.8], [r * 0.95, h * 0.92], [r * 1.15, h * 0.95], [r * 1.15, h], [0, h]];
 const bunProf = (h: number, r: number): [number, number][] => [[0, 0], [r * 0.7, 0], [r, h * 0.35], [r * 0.9, h * 0.7], [r * 1.1, h * 0.85], [r * 1.1, h], [0, h]];
@@ -252,11 +261,18 @@ function drawers(W: number, H: number, D: number, n: number, deco: 'none' | 'big
   K.box(W1, W + 0.04, 0.04, D + 0.04, 0, H - 0.02, 0, 0.015);                                            // plateau
   K.box(W1, W + 0.01, 0.025, D + 0.01, 0, FT + 0.012, 0, 0.01);                                          // plinthe
   const cols = W > 0.9 ? 2 : 1, hh = (H - FT - 0.1) / n;
+  const TD = new Kit();   // tiroir du haut (à gauche) : il s'ouvre (8.9)
   for (let r = 0; r < n; r++) for (let c = 0; c < cols; c++) {
-    const dw = W / cols - 0.05, x = -W / 2 + (c + 0.5) * W / cols, y = FT + 0.04 + (r + 0.5) * hh;
-    K.box(W3, dw, hh - 0.025, 0.03, x, y, D / 2, 0.012);                                                 // façade de tiroir
-    K.box(W1, dw - 0.06, hh - 0.075, 0.012, x, y, D / 2 + 0.016, 0.005);                                  // panneau en relief
-    K.ball(Au, 0.024, x, y, D / 2 + 0.034, 1, 1, 0.7); K.cyl(Au, 0.01, 0.02, x, y, D / 2 + 0.022, 0.01, Math.PI / 2);
+    const dw = W / cols - 0.05, x = -W / 2 + (c + 0.5) * W / cols, y = FT + 0.04 + (r + 0.5) * hh, Q = r === n - 1 && c === 0 ? TD : K;
+    Q.box(W3, dw, hh - 0.025, 0.03, x, y, D / 2, 0.012);                                                 // façade de tiroir
+    Q.box(W1, dw - 0.06, hh - 0.075, 0.012, x, y, D / 2 + 0.016, 0.005);                                  // panneau en relief
+    Q.ball(Au, 0.024, x, y, D / 2 + 0.034, 1, 1, 0.7); Q.cyl(Au, 0.01, 0.02, x, y, D / 2 + 0.022, 0.01, Math.PI / 2);
+    if (Q === TD) {                                                                                     // caisse du tiroir + linge plié dedans
+      const L = D - 0.1, bh = hh - 0.05, z0 = D / 2 - 0.015 - L / 2, Wi = wood(0xe3c296);
+      TD.box(Wi, dw - 0.03, 0.015, L, x, y - bh / 2 + 0.008, z0, 0.004); for (const sx of [-1, 1]) TD.box(Wi, 0.015, bh, L, x + sx * (dw / 2 - 0.022), y, z0, 0.004);
+      TD.box(Wi, dw - 0.03, bh, 0.015, x, y, z0 - L / 2, 0.004);
+      [0x9ccbe0, 0xf2e4c8, 0xf07f72].forEach((cc, k) => TD.box(quilt(cc), Math.min(0.26, dw * 0.42), 0.03, 0.2, x + (k - 1) * Math.min(0.17, dw * 0.28), y - bh / 2 + 0.03 + (k % 2) * 0.01, z0 + 0.05, 0.012));
+    }
   }
   if (deco !== 'none') {                                                                                // petite scène posée dessus
     const top = H, Cr = fabric(0xf2e4c8), Lf = fabric(0x7fa856), Co = fabric(0xf07f72);
@@ -270,7 +286,7 @@ function drawers(W: number, H: number, D: number, n: number, deco: 'none' | 'big
     K.ball(Lf, 0.03, px, top + 0.07, -0.02, 1.2, 0.5, 0.3);
     if (deco === 'big') { const bx = 0.0; [0x6f8f5e, 0xf07f72, 0xd4a636].forEach((c, k) => K.box(fabric(c), 0.18 - k * 0.02, 0.035, 0.12, bx, top + 0.018 + k * 0.036, 0.02, 0.006, 0, k * 0.15)); }
   }
-  return K.build();
+  const g = K.build(); mobile(g, TD, 'tiroir', [0, 0, 0], { slide: D * 0.55 }); return g;
 }
 
 
@@ -333,27 +349,51 @@ function stove() {
     for (let k = 0; k < 4; k++) K.box(Fe, 0.17, 0.008, 0.012, x, KH + 0.04, z - 0.02, 0.003, 0, k * Math.PI / 4); }
   // façade : 4 boutons dorés, porte de four à hublot, poignée barre
   for (let k = 0; k < 4; k++) { K.cyl(Au, 0.022, 0.025, -0.27 + k * 0.18, KH - 0.06, KD / 2 - 0.02, 0.026, Math.PI / 2); }
-  K.box(SgD, KW - 0.1, KH - 0.22, 0.02, 0, 0.07 + (KH - 0.22) / 2, KD / 2 - 0.03, 0.02);
-  K.box(G, KW - 0.36, KH - 0.34, 0.02, 0, 0.09 + (KH - 0.34) / 2, KD / 2 - 0.02, 0.02);
-  K.cyl(Au, 0.012, KW - 0.2, 0, KH - 0.14, KD / 2 + 0.02, 0.012, 0, 0, Math.PI / 2); for (const sx of [-1, 1]) K.cyl(Au, 0.01, 0.03, sx * (KW / 2 - 0.12), KH - 0.14, KD / 2 + 0.003, 0.01, Math.PI / 2);
-  return K.build();
+  // porte du four : charnière en bas, elle s'abaisse (8.9) ; derrière, le four sombre avec une tarte sur la grille
+  const P = new Kit(), y0 = 0.07, y1 = 0.07 + (KH - 0.22);
+  K.box(enamel(0x2a2422), KW - 0.16, y1 - y0 - 0.04, 0.012, 0, (y0 + y1) / 2, KD / 2 - 0.035, 0.01);
+  const Tt = new Kit();   // grille sortie avec la tarte : visible seulement four ouvert (le caisson est plein derrière la porte)
+  Tt.box(Fe, KW - 0.24, 0.008, 0.2, 0, y0 + 0.11, KD / 2 + 0.06, 0.002); for (const sx of [-1, 1]) Tt.box(Fe, 0.01, 0.01, 0.2, sx * (KW / 2 - 0.13), y0 + 0.11, KD / 2 + 0.06, 0.002);
+  Tt.cyl(wood(0xd9a46c, 0.6), 0.09, 0.035, 0, y0 + 0.13, KD / 2 + 0.06, 0.1, 0, 0, 0, 20); Tt.cyl(enamel(0xb0443a), 0.078, 0.01, 0, y0 + 0.15, KD / 2 + 0.06, 0.078, 0, 0, 0, 20);
+  for (let k = 0; k < 6; k++) Tt.box(wood(0xe0b070, 0.6), 0.15, 0.008, 0.012, 0, y0 + 0.157, KD / 2 + 0.06, 0.003, 0, k * Math.PI / 6);   // croisillons de pâte
+  P.box(SgD, KW - 0.1, y1 - y0, 0.02, 0, (y0 + y1) / 2, KD / 2 - 0.03 + 0.012, 0.02);
+  P.box(G, KW - 0.36, KH - 0.34, 0.02, 0, 0.09 + (KH - 0.34) / 2, KD / 2 - 0.02 + 0.012, 0.02);
+  P.cyl(Au, 0.012, KW - 0.2, 0, KH - 0.14, KD / 2 + 0.02 + 0.012, 0.012, 0, 0, Math.PI / 2); for (const sx of [-1, 1]) P.cyl(Au, 0.01, 0.03, sx * (KW / 2 - 0.12), KH - 0.14, KD / 2 + 0.003 + 0.012, 0.01, Math.PI / 2);
+  const g = K.build(); mobile(g, P, 'porte', [0, y0, KD / 2 - 0.02], { axis: 'x', angle: 1.35 }); hidden(g, Tt, 'dedans');
+  const F = new Kit(), flame = new THREE.MeshStandardMaterial({ color: 0x6aa8ff, emissive: 0x3a7cff, emissiveIntensity: 1.4, roughness: 0.6 });
+  for (const [x, z] of [[-0.19, -0.1], [0.19, -0.1], [-0.19, 0.13], [0.19, 0.13]]) for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; F.add(new THREE.ConeGeometry(0.008, 0.03, 6), flame, x + Math.sin(a) * 0.04, KH + 0.05, z - 0.02 + Math.cos(a) * 0.04); }
+  hidden(g, F, 'flammes'); return g;
 }
 function fridge() {
-  const K = new Kit(), Cr = enamel(0xf2e4c8), Sg = enamel(0x86a874), Au = gold(), Co = enamel(0xf07f72), Lf = enamel(0x7fa856), Y = enamel(0xeab345);
+  let g0: THREE.Group; const K = new Kit(), Cr = enamel(0xf2e4c8), Sg = enamel(0x86a874), Au = gold(), Co = enamel(0xf07f72), Lf = enamel(0x7fa856), Y = enamel(0xeab345);
   const W = 0.7, H = 1.2, D = 0.58;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.turned(Au, bunProf(0.04, 0.022), sx * (W / 2 - 0.06), 0, sz * (D / 2 - 0.07));
-  K.box(Cr, W, H - 0.04, D, 0, 0.04 + (H - 0.04) / 2, 0, 0.12);                                               // corps aux angles très arrondis
-  K.box(Sg, W - 0.14, 0.025, 0.02, 0, 0.04 + (H - 0.04) * 0.7, D / 2 - 0.002, 0.01);                       // séparation congélateur
+  // caisse (un peu moins profonde) : sa face avant devient l'intérieur blanc du frigo quand la porte est ouverte (8.9)
+  const DB = D - 0.08, zb = -0.04;
+  K.box(Cr, W, H - 0.04, DB, 0, 0.04 + (H - 0.04) / 2, zb, 0.1);                                             // corps aux angles très arrondis
   K.box(Sg, W - 0.1, 0.05, D - 0.1, 0, 0.03, 0, 0.02);                                                  // bandeau bas sauge
-  for (const [y0, y1] of [[0.13, 0.84], [0.88, H - 0.06]]) { K.cyl(Au, 0.014, (y1 - y0) * 0.5, W / 2 - 0.08, (y0 + y1) / 2, D / 2 + 0.035, 0.014);   // poignées dorées
-    for (const yy of [(y0 + y1) / 2 - (y1 - y0) * 0.25, (y0 + y1) / 2 + (y1 - y0) * 0.25]) K.cyl(Au, 0.009, 0.035, W / 2 - 0.08, yy, D / 2 + 0.016, 0.009, Math.PI / 2); }
-  K.ring(Au, 0.05, 0.008, 0, H - 0.18, D / 2 + 0.005, 0); K.ball(Sg, 0.045, 0, H - 0.18, D / 2 - 0.01, 1, 1, 0.4);   // petit écusson
+  const In = new Kit(), Wh = new THREE.MeshStandardMaterial({ color: 0xf4fbff, emissive: 0xdff2ff, emissiveIntensity: 0.35, roughness: 0.5 }), Gl = enamel(0xcfe6ee), zf = zb + DB / 2;
+  In.box(Wh, W - 0.1, 0.96, 0.006, 0, 0.6, zf + 0.004, 0.004);
+  for (const y of [0.36, 0.6, 0.84]) In.box(Gl, W - 0.12, 0.012, 0.05, 0, y, zf + 0.03, 0.004);              // clayettes
+  In.cyl(enamel(0xf6efe0), 0.03, 0.18, -0.18, 0.46, zf + 0.04, 0.03); In.cyl(Co, 0.031, 0.02, -0.18, 0.56, zf + 0.04, 0.031);       // bouteille de lait
+  In.box(Y, 0.12, 0.06, 0.06, 0.06, 0.4, zf + 0.04, 0.02); In.ball(Co, 0.035, 0.2, 0.405, zf + 0.04); In.ball(Lf, 0.03, 0.14, 0.64, zf + 0.04);   // fromage, tomate, pomme verte
+  In.cyl(enamel(0xe8d2a8), 0.06, 0.07, -0.1, 0.65, zf + 0.04, 0.065); In.cyl(Co, 0.062, 0.012, -0.1, 0.69, zf + 0.04, 0.062);          // pot de confiture
+  In.box(enamel(0xf2c0c8), 0.18, 0.08, 0.06, 0.05, 0.9, zf + 0.04, 0.03);                                     // gâteau
+  hidden(g0 = K.build(), In, 'dedans');
+  // porte : charnière à gauche, s'ouvre vers la gauche ; aimants et poignées dessus
+  const P = new Kit(), zd = zf + 0.04;
+  P.box(Cr, W, H - 0.1, 0.08, 0, 0.07 + (H - 0.1) / 2, zd, 0.06);
+  P.box(Sg, W - 0.14, 0.025, 0.02, 0, 0.04 + (H - 0.04) * 0.7, zd + 0.04, 0.01);                          // séparation congélateur
+  for (const [y0, y1] of [[0.13, 0.84], [0.88, H - 0.06]]) { P.cyl(Au, 0.014, (y1 - y0) * 0.5, W / 2 - 0.08, (y0 + y1) / 2, D / 2 + 0.035, 0.014);   // poignées dorées
+    for (const yy of [(y0 + y1) / 2 - (y1 - y0) * 0.25, (y0 + y1) / 2 + (y1 - y0) * 0.25]) P.cyl(Au, 0.009, 0.035, W / 2 - 0.08, yy, D / 2 + 0.016, 0.009, Math.PI / 2); }
+  P.ring(Au, 0.05, 0.008, 0, H - 0.18, D / 2 + 0.005, 0); P.ball(Sg, 0.045, 0, H - 0.18, D / 2 - 0.01, 1, 1, 0.4);   // petit écusson
   // aimants : fleur corail, feuille, citron, et un dessin d'enfant
-  for (let k = 0; k < 5; k++) { const a = k * 1.2566; K.ball(Co, 0.022, -0.12 + Math.sin(a) * 0.024, 0.66 + Math.cos(a) * 0.024, D / 2 + 0.008, 1, 1, 0.3); } K.ball(Y, 0.014, -0.12, 0.66, D / 2 + 0.014, 1, 1, 0.5);
-  K.ball(Lf, 0.03, 0.02, 0.55, D / 2 + 0.006, 1.4, 0.7, 0.25); K.ball(Y, 0.026, -0.08, 0.46, D / 2 + 0.006, 1.3, 1, 0.3);
-  K.box(enamel(0xfdf8ec), 0.13, 0.16, 0.006, -0.02, 0.32, D / 2 + 0.005, 0.003, 0, 0, 0.1); K.ball(Co, 0.02, -0.02, 0.41, D / 2 + 0.012, 1, 1, 0.4);
-  K.ball(fabric(0x6aa3d2), 0.022, -0.04, 0.31, D / 2 + 0.01, 1.4, 0.6, 0.15); K.ball(Y, 0.02, 0.01, 0.35, D / 2 + 0.01, 1, 1, 0.15);
-  return K.build();
+  for (let k = 0; k < 5; k++) { const a = k * 1.2566; P.ball(Co, 0.022, -0.12 + Math.sin(a) * 0.024, 0.66 + Math.cos(a) * 0.024, D / 2 + 0.008, 1, 1, 0.3); } P.ball(Y, 0.014, -0.12, 0.66, D / 2 + 0.014, 1, 1, 0.5);
+  P.ball(Lf, 0.03, 0.02, 0.55, D / 2 + 0.006, 1.4, 0.7, 0.25); P.ball(Y, 0.026, -0.08, 0.46, D / 2 + 0.006, 1.3, 1, 0.3);
+  P.box(enamel(0xfdf8ec), 0.13, 0.16, 0.006, -0.02, 0.32, D / 2 + 0.005, 0.003, 0, 0, 0.1); P.ball(Co, 0.02, -0.02, 0.41, D / 2 + 0.012, 1, 1, 0.4);
+  P.ball(fabric(0x6aa3d2), 0.022, -0.04, 0.31, D / 2 + 0.01, 1.4, 0.6, 0.15); P.ball(Y, 0.02, 0.01, 0.35, D / 2 + 0.01, 1, 1, 0.15);
+  mobile(g0, P, 'porte', [-W / 2 + 0.03, 0, zd], { axis: 'y', angle: -1.9 });
+  return g0;
 }
 function kettle() {
   const K = new Kit(), Co = enamel(0xf07f72), Cr = enamel(0xf6efe0), Au = gold(), W1 = wood(0xa8703e);
@@ -551,6 +591,45 @@ function parlorPalm() {
   return K.build();
 }
 
+// =====================================================================
+// MUSIQUE (8.9) — objets qu'on fait jouer
+// =====================================================================
+/** radio de grand-mère en bois : dessus en arc, toile beige derrière une découpe en bois, cadran qui s'éclaire */
+function radio() {
+  const K = new Kit(), W1 = wood(0x9a6436), W2 = wood(0xc48c56), Au = gold(), T = fabric(0xe8d6b0), W = 0.5, H = 0.42, D = 0.24;
+  const prof = new THREE.Shape(); prof.moveTo(-W / 2, 0); prof.lineTo(W / 2, 0); prof.lineTo(W / 2, H * 0.62); prof.absarc(0, H * 0.62, W / 2, 0, Math.PI, false); prof.lineTo(-W / 2, 0);
+  const caisse = new THREE.ExtrudeGeometry(prof, { depth: D, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3, curveSegments: 24 }); caisse.translate(0, 0, -D / 2);
+  K.add(caisse, W1, 0, 0.04, 0, 0, 0, 0, 1, (H + 0.05) / (H * 0.62 + W / 2), 1);
+  K.box(W2, W + 0.05, 0.04, D + 0.05, 0, 0.02, 0, 0.012);                                                   // socle
+  const tissu = new THREE.Shape(); tissu.moveTo(-0.17, 0); tissu.lineTo(0.17, 0); tissu.lineTo(0.17, 0.12); tissu.absarc(0, 0.12, 0.17, 0, Math.PI, false); tissu.lineTo(-0.17, 0);
+  K.add(new THREE.ShapeGeometry(tissu, 20), T, 0, 0.17, D / 2 + 0.016);                                      // toile du haut-parleur
+  for (let k = -2; k <= 2; k++) K.box(W2, 0.022, 0.24 - Math.abs(k) * 0.03, 0.02, k * 0.06, 0.17 + (0.24 - Math.abs(k) * 0.03) / 2, D / 2 + 0.022, 0.006);   // découpe en bois devant la toile
+  K.ring(W2, 0.17, 0.012, 0, 0.29, D / 2 + 0.02, 0, Math.PI, 0);
+  for (const sx of [-1, 1]) { K.cyl(Au, 0.028, 0.03, sx * 0.17, 0.1, D / 2 + 0.03, 0.03, Math.PI / 2); K.cyl(W1, 0.018, 0.02, sx * 0.17, 0.1, D / 2 + 0.05, 0.018, Math.PI / 2); }   // 2 boutons
+  K.box(Au, 0.16, 0.06, 0.012, 0, 0.1, D / 2 + 0.017, 0.01);
+  const g = K.build(), C = new Kit(), dial = new THREE.MeshStandardMaterial({ color: 0xf3dfa8, emissive: 0xffb84a, emissiveIntensity: 0, roughness: 0.4 });
+  C.box(dial, 0.14, 0.045, 0.01, 0, 0.1, D / 2 + 0.022, 0.006); C.box(new THREE.MeshStandardMaterial({ color: 0xb0443a }), 0.006, 0.04, 0.012, -0.02, 0.1, D / 2 + 0.025, 0.002);
+  const c = C.build(); c.name = 'cadran'; c.userData.live = true; g.add(c);
+  return g;
+}
+/** tourne-disque dans sa mallette : disque noir à étiquette corail qui tourne quand il joue, bras doré */
+function phono() {
+  const K = new Kit(), W1 = wood(0xc48c56), W2 = wood(0x9a6436), Au = gold(), Fe = iron(), W = 0.5, D = 0.4, H = 0.14;
+  K.box(W2, W, H, D, 0, H / 2, 0, 0.03); K.box(fabric(0x86a874), W - 0.05, 0.01, D - 0.05, 0, H + 0.002, 0, 0.004);   // mallette, feutre sauge
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.ball(Au, 0.014, sx * (W / 2 - 0.02), H, sz * (D / 2 - 0.02));
+  K.box(W1, W, 0.3, 0.025, 0, H + 0.15, -D / 2 - 0.005, 0.02, -0.25);                                           // couvercle ouvert derrière
+  K.cyl(Fe, 0.16, 0.012, -0.06, H + 0.012, 0, 0.16, 0, 0, 0, 32);                                              // plateau
+  K.cyl(Au, 0.022, 0.03, 0.17, H + 0.015, -0.12, 0.026); K.tube(Au, [[0.17, H + 0.04, -0.12], [0.18, H + 0.045, 0.02], [0.08, H + 0.04, 0.1]], 0.006);   // bras
+  K.box(Fe, 0.03, 0.015, 0.04, 0.075, H + 0.033, 0.1, 0.004, 0, 0.6);
+  K.cyl(Au, 0.015, 0.02, 0.19, H + 0.01, 0.15, 0.015); K.cyl(Au, 0.015, 0.02, 0.15, H + 0.01, 0.15, 0.015);       // boutons
+  const g = K.build(), Dk = new Kit(), noir = new THREE.MeshPhysicalMaterial({ color: 0x1c1a1c, roughness: 0.25, clearcoat: 1 });
+  Dk.cyl(noir, 0.15, 0.006, 0, 0, 0, 0.15, 0, 0, 0, 40); for (const r of [0.07, 0.1, 0.13]) Dk.ring(enamel(0x2e2a2e), r, 0.0015, 0, 0.0035, 0, Math.PI / 2);
+  Dk.cyl(enamel(0xf07f72), 0.05, 0.008, 0, 0, 0, 0.05, 0, 0, 0, 24); Dk.box(enamel(0xf2e4c8), 0.05, 0.009, 0.012, 0.0, 0, 0.025, 0.002);   // étiquette (avec un repère pour voir tourner)
+  Dk.cyl(Au, 0.006, 0.02, 0, 0.008, 0, 0.006);
+  const d = Dk.build(); d.name = 'disque'; d.position.set(-0.06, H + 0.022, 0); d.userData.live = true; g.add(d);
+  return g;
+}
+
 /** remplace les modèles du catalogue (ids gardés). */
 export const MEUBLES: Record<string, () => THREE.Object3D> = {
   f_couch: () => sofa(1.8, 0x6aa3d2),
@@ -596,4 +675,6 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D][] 
   ['f_plante_monstera', 'Monstera en pot', 1600, monstera],
   ['f_plante_caoutchouc', 'Caoutchouc en pot', 1400, rubberTree],
   ['f_plante_palmier', "Palmier d'appartement", 1500, parlorPalm],
+  ['f_radio', 'Radio en bois', 2400, radio],
+  ['f_phono', 'Tourne-disque', 3600, phono],
 ];

@@ -29,6 +29,7 @@ import { animalModel, animateAnimal } from '../world/animals';
 import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, hourOk, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, MUSEUM_IDS, ACCS, rarity, cultures25, plats26 } from '../core/data';
 import type { UI } from '../ui/ui';
 import { Sfx } from '../core/sfx';
+import { utiliserMeuble, restaurerMeubles } from './meubles89';
 import { GLASS, VITRE, bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
 import { sst } from '../ui/mapart';
 
@@ -810,6 +811,7 @@ export class Game {
     }
     if (this.placing) return this.place();
     if (this.deco && (this.carry || this.decoTarget())) return this.decoAction();
+    if (this.interior && !this.deco && utiliserMeuble(this)) return;   // lampe, frigo, tiroir, cuisinière, radio, siège (8.9)
     // hache en main juste devant un arbre : on coupe, même si un feu de camp ou un objet est posé à côté (avant, l'action allumait/éteignait le feu sans rien dire)
     const axeTree = !this.interior && (this.save.tool === 'axe' || this.save.tool === 'axe_pierre') && this.nearest(['tree'], 1.1);
     if (!axeTree && this.useStation()) return;
@@ -1932,6 +1934,7 @@ export class Game {
       (this.roomZoom29 = 1),
       (this.interior = I),
       (this.interiorBld = b),
+      restaurerMeubles(this),
       I.group.position.copy(INT_ORIGIN),
       this.scene.add(I.group),
       (this.world.visible = false),
@@ -2027,6 +2030,7 @@ export class Game {
   refreshInterior() {
     const I = this.interior, b = this.interiorBld; if (!I || !b || I.kind !== 'house' || b.villager) return;
     I.furnGroup!.clear(); I.solids.length = 0; for (const f of this.edits['int:' + b.id] ?? []) addFurn(I, f);
+    restaurerMeubles(this);
   }
   interiorAction() {
     const I = this.interior,
@@ -5021,6 +5025,7 @@ changeRoom20(part) {
     this.scene.add(room.group);
     this.interior = room;
     this.interiorBld = building;
+    restaurerMeubles(this);
     this.pos.copy(room.spawn).add(INT_ORIGIN);
     this.player.root.position.copy(this.pos);
     this.exitHold = 0;

@@ -899,3 +899,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Les sons d'anim_outils sont notés dans window.__aoSndLog (ils ne passent pas par g.sfx : les bots ne les voyaient pas).
 - Vérifié en jeu (caméra basse) : mur, caillou, eau, chemin, sable ; 0 erreur. Non testé : sons, vrai PC. Vu de dos, l'accroupissement reste discret.
 - Arrosoir porté avant-bras relevé (bras droit à -1,2 rad, l'arrosoir garde son inclinaison) : la main passe d'environ 19 cm à environ 32 cm du sol, pour que le fil des modèles remette l'arrosoir à sa vraie taille. Le geste d'arroser part de cette pose sans à-coup (vérifié en jeu sur le sable).
+
+## 22/12 — meubles qu'on utilise (8.9)
+- Nouveau game/src/game/meubles89.ts : utiliserMeuble (appelé dans action() en intérieur), restaurerMeubles (après chaque construction de l'intérieur), musiqueMeuble. État dans save.meubles89['maison:x:z'].
+- meubles3d.ts : parties mobiles (mobile() : pivot nommé porte/tiroir, userData.mobile89 et live) et cachées (hidden() : dedans, flammes) ; frigo, commodes, cuisinière refaits avec porte/tiroir ; nouveaux radio() et phono() (f_radio, f_phono dans MEUBLES_NOUVEAUX).
+- son/objets.ts : objets à userData.muet89 ignorés, radio/tourne-disque → air de boîte à musique ; son/musique.ts : la musique de fond se tait quand une radio joue.

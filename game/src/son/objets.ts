@@ -9,7 +9,7 @@ type Son = 'horloge' | 'fontaine' | 'abeilles' | 'mijote' | 'popcorn' | 'manege'
 /** id de l'objet → son, volume tout près, distance où il disparaît (m) */
 const REGLES: [RegExp, Son, number, number][] = [
   [/horloge|^aiguille/, 'horloge', 0.3, 5], [/fontaine|^jetW$/, 'fontaine', 0.5, 9], [/^o_ruche/, 'abeilles', 0.22, 5], [/four26|f_stove|^stove|kettle/, 'mijote', 0.28, 4.5],
-  [/^o_pop$/, 'popcorn', 0.4, 7], [/manege|roue22/, 'manege', 0.4, 14], [/o_snack|fridge/, 'ronron', 0.14, 3.5], [/^swim\d*$/, 'aquarium', 0.3, 7],
+  [/^o_pop$/, 'popcorn', 0.4, 7], [/manege|roue22/, 'manege', 0.4, 14], [/o_snack|fridge/, 'ronron', 0.14, 3.5], [/^f_radio|^f_phono/, 'manege', 0.4, 9], [/^swim\d*$/, 'aquarium', 0.3, 7],
 ];
 const FEU_DEDANS: [RegExp, Son, number, number] = [/^flame/, 'feu', 0.55, 7];   // dehors, chef.ts s'occupe des feux (allumés ou éteints)
 
@@ -43,7 +43,8 @@ export class Objets {
 
   private lister() {
     const g = this.g, S: Source[] = (this.sources = []), I = g.interior, p = new THREE.Vector3();
-    const voir = (nom: string, o: THREE.Object3D, regles = REGLES) => { const R = regles.find((q) => q[0].test(nom)); if (R) { o.getWorldPosition(p); S.push({ x: p.x, z: p.z, son: R[1], v: R[2], r: R[3] }); return true; } return false; };
+    const voir = (nom: string, o: THREE.Object3D, regles = REGLES) => { if (o.userData.muet89) return true;   // cuisinière éteinte, radio arrêtée (game/meubles89.ts)
+      const R = regles.find((q) => q[0].test(nom)); if (R) { o.getWorldPosition(p); S.push({ x: p.x, z: p.z, son: R[1], v: R[2], r: R[3] }); return true; } return false; };
     if (I) { const R = [...REGLES, FEU_DEDANS]; const visiter = (o: THREE.Object3D) => { if (voir(String(o.userData.furn?.id ?? o.name ?? ''), o, R)) return; o.children.forEach(visiter); }; I.group.children.forEach((o: THREE.Object3D) => { if (o.name !== 'abords') visiter(o); }); }   // « abords » : le jardin derrière les murs
     else for (const o of g.island.objs.values()) if (o.mesh) voir(o.k, o.mesh);
   }
