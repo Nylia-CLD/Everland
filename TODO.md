@@ -480,3 +480,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — feuille de route 9.8
 - [x] Chaque île de voyage montre ses bestioles exclusives, message d'arrivée avec ce qui manque au musée.
 - [x] Arrivée et retour testés sur les 6 îles (jamais dans l'eau).
+
+## Feuille de route 9.9 Fêtes et surprises (22/12, branche claude/roadmap-9-9)
+- [x] Une fête par saison (fleurs, port, récoltes, lumières) avec décor, cadeau de Mme Brindille et compte à rebours dans la gazette.
+- [x] Un petit événement chaque samedi (pêche, insectes, fleurs à tour de rôle) avec récompense.
+- [ ] Plus tard : stands et mini-jeux propres à chaque fête, habitants qui viennent sur la place pendant la fête.
