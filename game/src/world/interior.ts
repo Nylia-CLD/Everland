@@ -349,9 +349,9 @@ export function mairieInterior(tent = false, flag22 = 0) {
     g.add(rbox(M(15761266, 0.8), -3.25, 0.42, 0.75, 0.28, 0.02, 0.2, 0.01)));
   const board = rbox(M(0x24584f), 0, 0, 0, 0.09, 1.38, 1.86, 0.04);
   (board.position.set(-5.35, 0.88, 2.6), g.add(board));
-  for (let k = 0; k < 3; k++) {
-    const pst = sign(['Projets', 'Concours', 'Fêtes'][k], 0.62);
-    ((pst.rotation.y = Math.PI / 2), pst.position.set(-5.265, 1.99 - k * 0.405, 2.6), pst.scale.setScalar(1.7), g.add(pst));
+  for (let k = 0; k < 4; k++) {   // les 4 rubriques du panneau (mêmes que le menu)
+    const pst = sign(['Projets', 'Défi du jour', 'Note de l’île', 'Fêtes'][k], 0.62);
+    ((pst.rotation.y = Math.PI / 2), pst.position.set(-5.265, 2.03 - k * 0.32, 2.6), pst.scale.setScalar(1.45), g.add(pst));
   }
   I.spots.push({ x: -4.6, z: 2.6, r: 1, kind: 'board', label: "Panneau d'affichage" });
   {
