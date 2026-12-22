@@ -37,6 +37,51 @@ const CLIFF_GLSL = `
     return vec3(base, ve, st); }
 `;
 
+// ---------- berges fines ----------
+// La grille du sol a un point tous les 25 cm : trop peu pour une berge de 80 cm, qui sortait en escalier. Les cases de berge
+// sont redécoupées en FN x FN avec une courbe lisse (Catmull-Rom) de la présence d'eau. Affichage seulement : hG, mG et la grille du jeu ne changent pas.
+const FN = 4;
+const cr = (a: number, b: number, c: number, d: number, t: number) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+function smoothM(fx: number, fy: number) {
+  const x = Math.min(NX - 2, Math.floor(fx)), y = Math.min(NY - 2, Math.floor(fy)), tx = fx - x, ty = fy - y; const q = [0, 0, 0, 0];
+  const at = (i: number, j: number) => mG[Math.max(0, Math.min(NY - 1, j)) * NX + Math.max(0, Math.min(NX - 1, i))];
+  for (let b = 0; b < 4; b++) q[b] = cr(at(x - 1, y + b - 1), at(x, y + b - 1), at(x + 1, y + b - 1), at(x + 2, y + b - 1), tx);
+  return Math.max(0, Math.min(1, cr(q[0], q[1], q[2], q[3], ty)));
+}
+interface Fine { n: number; fx: number[]; fy: number[]; m: number[]; cells: Uint8Array; id: Map<number, number>; tiles: Map<number, number[]> }
+let FINE: Fine | null = null;
+const fineKey = (i: number, j: number, a: number, b: number) => (j * FN + b) * ((NX - 1) * FN + 1) + i * FN + a;
+/** cases (i,j de la grille fine du sol) traversées par une berge, et leurs points supplémentaires */
+function fineBanks(): Fine {
+  const F: Fine = { n: 0, fx: [], fy: [], m: [], cells: new Uint8Array(NX * NY), id: new Map(), tiles: new Map() };
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
+    const k = j * NX + i, a = mG[k], b = mG[k + 1], c = mG[k + NX], d = mG[k + NX + 1], hi = Math.max(a, b, c, d), lo = Math.min(a, b, c, d); if (hi < 0.002 || lo > 0.998) continue;
+    F.cells[k] = 1;
+    for (let q = 0; q <= FN; q++) for (let p = 0; p <= FN; p++) { if ((p === 0 || p === FN) && (q === 0 || q === FN)) continue;
+      const key = fineKey(i, j, p, q); if (F.id.has(key)) continue; const fx = i + p / FN, fy = j + q / FN; F.id.set(key, F.n); F.fx.push(fx); F.fy.push(fy); F.m.push(smoothM(fx, fy));
+      const t = Math.floor(fy / S) * W + Math.floor(fx / S); let L = F.tiles.get(t); if (!L) F.tiles.set(t, L = []); L.push(F.n); F.n++; }
+  }
+  return F;
+}
+/** les FN x FN petits carrés d'une case de berge ; `corner` donne le numéro d'un point de la grille, `extra` celui d'un point ajouté */
+function fineQuads(F: Fine, i: number, j: number, corner: (k: number) => number, extra: (n: number) => number, out: (a: number, b: number, c: number, d: number) => void) {
+  const v = (p: number, q: number) => (p % FN === 0 && q % FN === 0 ? corner((j + q / FN) * NX + i + p / FN) : extra(F.id.get(fineKey(i, j, p, q))!));
+  for (let q = 0; q < FN; q++) for (let p = 0; p < FN; p++) out(v(p, q), v(p + 1, q), v(p, q + 1), v(p + 1, q + 1));
+}
+/** valeur d'un tableau de la grille (n composantes) au point fractionnaire (fx, fy) */
+function bilin(arr: ArrayLike<number>, n: number, c: number, fx: number, fy: number) {
+  const x = Math.min(NX - 2, Math.floor(fx)), y = Math.min(NY - 2, Math.floor(fy)), tx = fx - x, ty = fy - y, k = (y * NX + x) * n + c;
+  return (arr[k] * (1 - tx) + arr[k + n] * tx) * (1 - ty) + (arr[k + NX * n] * (1 - tx) + arr[k + (NX + 1) * n] * tx) * ty;
+}
+const fineH = (F: Fine, e: number) => bilin(hG, 1, 0, F.fx[e], F.fy[e]) + 0.62 * (bilin(mG, 1, 0, F.fx[e], F.fy[e]) - F.m[e]);
+/** recopie couleurs et motifs du sol sur les points ajoutés des tuiles i0..i1, j0..j1 */
+function fineColors(col: Float32Array, i0: number, j0: number, i1: number, j1: number) {
+  const F = FINE; if (!F || !PAT_ARR) return;
+  for (let j = Math.max(0, j0); j <= Math.min(H, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(W, i1); i++) for (const e of F.tiles.get(j * W + i) ?? []) {
+    const k = NX * NY + e, x = F.fx[e], y = F.fy[e], near = Math.round(y) * NX + Math.round(x);
+    for (let c = 0; c < 3; c++) { col[k * 3 + c] = bilin(col, 3, c, x, y); PAT_C2[k * 3 + c] = PAT_C2[near * 3 + c]; }
+    PAT_ARR[k * 2] = PAT_ARR[near * 2]; PAT_ARR[k * 2 + 1] = bilin(PAT_ARR, 2, 1, x, y); }
+}
 let TERR_GEO: THREE.BufferGeometry | null = null; let ORIG_COL: Float32Array | null = null;
 /** chemins « peints » dans le sol : la terre / le sable remplacent l'herbe avec un bord irrégulier et doux, sans carrés */
 const PAINT = new Map<string, { i: number; j: number; c: THREE.Color; c2: THREE.Color; pat?: number }>();
@@ -58,7 +103,7 @@ function repaintAllPaths(col: Float32Array) { for (const q of PAINT.values()) pa
 export function paintPath(i: number, j: number, color: number | null, color2?: number, pat = 0) {
   const key = i + ',' + j; if (color === null) PAINT.delete(key); else PAINT.set(key, { i, j, c: new THREE.Color(color), c2: new THREE.Color(color2 ?? color), pat });
   const ca = TERR_GEO?.attributes.color as THREE.BufferAttribute | undefined; if (!ca) return;
-  paintRegion(ca.array as Float32Array, i - 1, j - 1, i + 2, j + 2); ca.needsUpdate = true; (TERR_GEO!.attributes.pat as THREE.BufferAttribute).needsUpdate = true; (TERR_GEO!.attributes.patc as THREE.BufferAttribute).needsUpdate = true;
+  paintRegion(ca.array as Float32Array, i - 1, j - 1, i + 2, j + 2); fineColors(ca.array as Float32Array, i - 2, j - 2, i + 2, j + 2); ca.needsUpdate = true; (TERR_GEO!.attributes.pat as THREE.BufferAttribute).needsUpdate = true; (TERR_GEO!.attributes.patc as THREE.BufferAttribute).needsUpdate = true;
 }
 /** aplanit le sol sous un bâtiment (rectangle monde x0..x1, z0..z1) à la hauteur y, avec un raccord doux sur 'margin' mètres */
 export function flattenTerrain(x0: number, z0: number, x1: number, z1: number, y: number, margin = 1.2) {
@@ -69,12 +114,13 @@ export function flattenTerrain(x0: number, z0: number, x1: number, z1: number, y
     const x = OX + gi / S, z = -(OY + gj / S); const dx = Math.max(0, x0 - x, x - x1), dz = Math.max(0, z0 - z, z - z1); const d = Math.hypot(dx, dz); if (d > margin) continue;
     const w = d <= 0 ? 1 : 1 - THREE.MathUtils.smoothstep(d, 0, margin); const k = gj * NX + gi; if (mG[k] > 0.3 && d > 0) continue;   // on ne touche pas aux falaises voisines
     hG[k] = hG[k] + (y - hG[k]) * w; if (pos) pos.setY(k, hG[k]); n++; }
+  if (pos && FINE) for (let e = 0; e < FINE.n; e++) if (FINE.fx[e] >= gi0 - 1 && FINE.fx[e] <= gi1 + 1 && FINE.fy[e] >= gj0 - 1 && FINE.fy[e] <= gj1 + 1) pos.setY(NX * NY + e, fineH(FINE, e));
   if (pos && n) { pos.needsUpdate = true; TERR_GEO!.computeVertexNormals(); }
 }
 
 /** sol lisse : une grille de 3 points par mètre, couleurs fondues (herbe, sable mouillé, falaises à strates) */
 export function buildTerrain(season: Season, ground: Ground = 'normal') {
-  const pos = new Float32Array(NX * NY * 3), colors = new Float32Array(NX * NY * 3);
+  const F = (FINE = fineBanks()), NV = NX * NY + F.n; const pos = new Float32Array(NV * 3), colors = new Float32Array(NV * 3);
   let g = GRASS[season];
   if (ground === 'snow') g = GRASS.hiver;
   if (ground === 'tropical') g = [0x5cc85a, 0x7ad868, 0x48b44a, 0x8ae070];
@@ -84,7 +130,7 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
   const bed = col(0x7aa898), deep = col(0x2a7cac), lagoon = col(0x6ad0c8), dirt = col(0xb89060);
   const tmp = new THREE.Color(), gc = [col(g[0]), col(g[1]), col(g[2]), col(g[3])];
   const snowCliff = ground === 'snow'; void cliffC;
-  const info = new Float32Array(NX * NY * 2);   // x : rampe, y : eau douce (pour le shader)
+  const info = new Float32Array(NV * 2);   // x : rampe, y : eau douce (pour le shader)
   for (let gj = 0; gj < NY; gj++) for (let gi = 0; gi < NX; gi++) {
     const k = gj * NX + gi, x = OX + gi / S, z = -(OY + gj / S), h = hG[k], d = dG[k];
     const p = k * 3; pos[p] = x; pos[p + 1] = h; pos[p + 2] = z;
@@ -107,9 +153,13 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
     if (mG[k] > 0.05) tmp.lerp(bed, THREE.MathUtils.smoothstep(mG[k], 0.2, 0.7));
     colors[p] = tmp.r; colors[p + 1] = tmp.g; colors[p + 2] = tmp.b; info[k * 2] = rG[k]; info[k * 2 + 1] = mG[k];
   }
-  const index = new Uint32Array((NX - 1) * (NY - 1) * 6); let q = 0;
-  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i; if (Math.abs(hG[a] - hG[a + NX + 1]) <= Math.abs(hG[a + 1] - hG[a + NX])) { index[q++] = a; index[q++] = a + NX + 1; index[q++] = a + NX; index[q++] = a; index[q++] = a + 1; index[q++] = a + NX + 1; } else { index[q++] = a; index[q++] = a + 1; index[q++] = a + NX; index[q++] = a + 1; index[q++] = a + NX + 1; index[q++] = a + NX; } }
-  const geo = new THREE.BufferGeometry(); TERR_GEO = geo; ORIG_COL = colors.slice(); PAT_ARR = new Float32Array(NX * NY * 2); PAT_C2 = new Float32Array(NX * NY * 3); repaintAllPaths(colors);
+  for (let e = 0; e < F.n; e++) { const k = NX * NY + e; pos[k * 3] = OX + F.fx[e] / S; pos[k * 3 + 1] = fineH(F, e); pos[k * 3 + 2] = -(OY + F.fy[e] / S); info[k * 2] = bilin(rG, 1, 0, F.fx[e], F.fy[e]); info[k * 2 + 1] = F.m[e]; }
+  let nb = 0; for (let k = 0; k < NX * NY; k++) nb += F.cells[k];
+  const index = new Uint32Array(((NX - 1) * (NY - 1) + nb * (FN * FN - 1)) * 6); let q = 0;
+  // carré a b / c d, coupé dans le sens de la pente la plus douce : la diagonale suit le bord au lieu de le hacher
+  const quad = (a: number, b: number, c: number, d: number) => { if (Math.abs(pos[a * 3 + 1] - pos[d * 3 + 1]) <= Math.abs(pos[b * 3 + 1] - pos[c * 3 + 1])) { index[q++] = a; index[q++] = d; index[q++] = c; index[q++] = a; index[q++] = b; index[q++] = d; } else { index[q++] = a; index[q++] = b; index[q++] = c; index[q++] = b; index[q++] = d; index[q++] = c; } };
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i; if (F.cells[a]) fineQuads(F, i, j, (k) => k, (n) => NX * NY + n, quad); else quad(a, a + 1, a + NX, a + NX + 1); }
+  const geo = new THREE.BufferGeometry(); TERR_GEO = geo; ORIG_COL = colors.slice(); PAT_ARR = new Float32Array(NV * 2); PAT_C2 = new Float32Array(NV * 3); repaintAllPaths(colors); fineColors(colors, 0, 0, W, H);
   geo.setAttribute('pat', new THREE.BufferAttribute(PAT_ARR, 2)); geo.setAttribute('patc', new THREE.BufferAttribute(PAT_C2, 3));
   geo.setAttribute('info', new THREE.BufferAttribute(info, 2));
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -286,19 +336,24 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
   // eau douce : même grille que le sol, surface qui suit la rivière et descend en cascade
   const wm: number[] = []; const wpos: number[] = [], wcol: number[] = [], widx: number[] = []; const wmap = new Int32Array(NX * NY).fill(-1);
   const tmp = new THREE.Color(), edgeC = new THREE.Color(winter ? 0x8ccfe0 : 0x7fdce0), deepC = new THREE.Color(winter ? 0x3a90b8 : 0x2f9ccb);
+  const F = FINE ?? fineBanks(), wfine = new Int32Array(F.n).fill(-1);
+  const put = (x: number, y: number, mm: number, wy: number, fall: number) => {
+    tmp.copy(edgeC).lerp(deepC, THREE.MathUtils.smoothstep(mm, 0.45, 0.95)); wm.push(mm, fall); wpos.push(OX + x / S, Math.max(wy, SEA_Y - 0.005), -(OY + y / S));
+    wcol.push(tmp.r, tmp.g, tmp.b, Math.min(1, mm * 2.2) * THREE.MathUtils.smoothstep(wy, SEA_Y + 0.04, SEA_Y + 0.4)); return wpos.length / 3 - 1; };
   const wv = (k: number) => {
     if (wmap[k] >= 0) return wmap[k]; const gi = k % NX, gj = Math.floor(k / NX);
     const sl = gi > 0 && gj > 0 && gi < NX - 1 && gj < NY - 1 ? Math.max(Math.abs(wG[k + 1] - wG[k - 1]), Math.abs(wG[k + NX] - wG[k - NX])) * S / 2 : 0;
     // rivière lisible : bords clairs, milieu profond, liseré d'écume, cascade blanche
-    const mm = mG[k]; tmp.copy(edgeC).lerp(deepC, THREE.MathUtils.smoothstep(mm, 0.45, 0.95));
-    wm.push(mm, THREE.MathUtils.smoothstep(sl, 0.35, 0.9) * THREE.MathUtils.smoothstep(wG[k], SEA_Y + 0.3, SEA_Y + 0.6));   // x : largeur d'eau (0 bord, 1 milieu), y : cascade (pas à l'embouchure)
-    wpos.push(OX + gi / S, Math.max(wG[k], SEA_Y - 0.005), -(OY + gj / S)); const al = Math.min(1, mG[k] * 2.2) * THREE.MathUtils.smoothstep(wG[k], SEA_Y + 0.04, SEA_Y + 0.4); wcol.push(tmp.r, tmp.g, tmp.b, al); wmap[k] = wpos.length / 3 - 1; return wmap[k];
+    // x : largeur d'eau (0 bord, 1 milieu), y : cascade (pas à l'embouchure)
+    wmap[k] = put(gi, gj, mG[k], wG[k], THREE.MathUtils.smoothstep(sl, 0.35, 0.9) * THREE.MathUtils.smoothstep(wG[k], SEA_Y + 0.3, SEA_Y + 0.6)); return wmap[k];
   };
   for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
     const ks = [j * NX + i, j * NX + i + 1, (j + 1) * NX + i, (j + 1) * NX + i + 1];
     if (!ks.some((k) => mG[k] > 0.02)) continue;
     if (ks.every((k) => wG[k] < SEA_Y - 0.05)) continue;
-    const v = ks.map(wv); widx.push(v[0], v[1], v[2], v[1], v[3], v[2]);
+    const v = ks.map(wv); if (!F.cells[ks[0]]) { widx.push(v[0], v[1], v[2], v[1], v[3], v[2]); continue; }
+    fineQuads(F, i, j, wv, (e) => { if (wfine[e] < 0) { const tx = F.fx[e] - i, ty = F.fy[e] - j, w4 = [(1 - tx) * (1 - ty), tx * (1 - ty), (1 - tx) * ty, tx * ty]; let fall = 0; w4.forEach((w, n) => (fall += w * wm[v[n] * 2 + 1])); wfine[e] = put(F.fx[e], F.fy[e], F.m[e], bilin(wG, 1, 0, F.fx[e], F.fy[e]), fall); } return wfine[e]; },
+      (a, b, c, d) => { if (Math.abs(wm[a * 2] - wm[d * 2]) <= Math.abs(wm[b * 2] - wm[c * 2])) widx.push(a, d, c, a, b, d); else widx.push(a, b, c, b, d, c); });
   }
   const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wpos, 3)); wg.setAttribute('color', new THREE.Float32BufferAttribute(wcol, 4)); wg.setIndex(widx);
   const uv: number[] = []; for (let n = 0; n < wpos.length; n += 3) uv.push(wpos[n], wpos[n + 2]); wg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); wg.computeVertexNormals();
