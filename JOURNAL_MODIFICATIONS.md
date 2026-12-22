@@ -44,6 +44,18 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 `game/src/game/game.ts` : nextGoal38 / goal38 = objectif du moment en quelques mots (parler à Mme Brindille, poser la maison, la mairie, la boutique, le musée, les parcelles, le camping, puis compléter le musée). La flèche jaune montre Mme Brindille quand il faut lui parler. questSummary sans emoji.
 `game/src/ui/ui.ts` + `theme-clair.css` : étiquette « Objectif » en haut à gauche, visible quand on s'arrête (comme l'heure) et 7 s quand l'objectif change (petit rebond + son).
 Testé (Playwright, état de partie simulé) : les 5 premières étapes donnent le bon texte, l'étiquette apparaît au changement. Pas testé : une vraie partie neuve de bout en bout.
+## 22/12 (6 h 30) — collisions (feuille de route 0.3)
+- Mesuré tous les 10 cm dehors, 5 cm dedans, en comparant où l'on peut marcher à ce qui se voit entre chevilles et tête. On ne traverse que l'herbe, les fleurs et le potager (voulu).
+- `game/src/world/solidBox.ts` (nouveau) : un meuble ou un objet posé bloque sur ce qui se voit à hauteur du corps, plus sur la taille de ses cases (`addFurn`, `blocked22`). Un parasol ne bloque que par son pied, un tapis jamais, on passe sous une arche.
+- Murs invisibles retirés : bande de 35 à 80 cm devant les vitrines et insectes du musée, tour de la réception du camping.
+
+## 22/12 (6 h) — gels en entrant dans les bâtiments (feuille de route 0.2 et 0.7)
+- Cause : pour poser chapeaux et accessoires, `Toy.surfaceDist` lançait des rayons contre tous les triangles de la tête. Entrer chez Rosalie figeait le jeu 5,7 s, l'aéroport 2,5 s, la boutique 1,4 s (mesuré dans le cloud, sans carte graphique).
+- `game/src/actors/headGrid.ts` (nouveau) : triangles rangés par direction une seule fois par tête ; résultat identique au rayon three.js (14 espèces × 60 directions, 0 écart). Rosalie : 0,02 s.
+- `main.ts` : les têtes sculptées des commerçants et du visiteur sont préparées pendant l'écran de chargement (« Réveil des habitants »).
+- `game.ts` `enter()` : la pièce se construit une fois l'écran noir, plus devant la porte. `keepPrograms()` : les réglages graphiques déjà préparés ne sont plus jetés en quittant une pièce (0 à refaire au 2e passage, 7 avant à la boutique).
+- Reste : le musée demande 0,3 à 0,6 s, caché par l'écran noir. Pas testé sur une vraie carte graphique, ni 30 minutes d'affilée.
+- Outils : 292 changements au hasard en pleine action, 0 erreur, jamais bloqué.
 ## 22/12 — météo : pluie, neige qui tombe, arc-en-ciel (branche claude/project-thread-goumd8, PR 41)
 - Nouveau `game/src/world/meteo.ts`. `prevision(saison, ms)` : temps calculé depuis la date et l'heure réelles (rien à synchroniser à deux joueurs) ; au plus une averse de 35 à 85 min par tranche de 3 h, début et fin progressifs. Part du temps sur 60 jours simulés : printemps 10 %, été 6 %, automne 12 %, hiver (neige) 17 %. Purement décoratif, aucun effet sur le jeu.
 - Classe `Meteo` : gouttes / flocons calculés par la carte graphique autour du joueur (1 dessin), éclaboussures au sol (1 dessin). Cachés dans les bâtiments.
