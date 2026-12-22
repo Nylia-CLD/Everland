@@ -306,3 +306,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] 10. Premier métier d'habitant avec un étal, puis prix qui bougent doucement
 - [ ] Musique : variantes matin, jour, soir, nuit
 - [ ] Interface (vu en capture après la PR 33) : bouton Outils par-dessus l'heure et bouton F par-dessus la carte, à vérifier
+
+## Message du 22/12 (1 h 34) : ne pas s'arrêter avant l'« accès anticipé »
+- [x] Feuille de route complète, dans l'ordre, avec un critère de fin pour chaque élément : conception/FEUILLE_DE_ROUTE.md
+- [ ] Dérouler la feuille de route, un élément à la fois par fil, et refaire même ce qui était déjà fait s'il n'est pas au niveau
+- [ ] Décor vide autour des bâtiments quand on est dedans (étape 7)
+- [ ] Qualité « AAA », visuel digne d'un prix du meilleur design : c'est la porte de sortie de la feuille de route

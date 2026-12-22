@@ -14,6 +14,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `TODO.md` : 10 chantiers ajoutés dans l'ordre. Aucun code du jeu modifié.
 - Constat vérifié dans le code de main : pas de bruit de pas ni d'ambiance, pas de vent dans les arbres ni de pluie, une seule musique par saison, prix de vente fixes, fabrication depuis le sac seulement. Captures faites en hiver sans carte graphique ; son non écouté.
 
+## 22/12 (1 h 50) — feuille de route jusqu'à l'accès anticipé (branche claude/project-thread-ydl14u)
+- Nouveau `conception/FEUILLE_DE_ROUTE.md` : 11 étapes (0 à 10), une centaine d'éléments avec critère « Fini quand » et état, conditions de l'accès anticipé, choix à ne jamais casser, suite après l'accès anticipé, et tableau qui relie chaque demande de la créatrice aux lignes. Copie dans /mnt/project-files/conception/. Aucun code du jeu modifié.
+- Les états viennent du suivi des fils et de TODO.md, pas d'un nouvel essai en jeu.
+
 ## Où est la version à jour (important) — CHANGÉ le 21/12 à 5 h
 - **Le code source à jour est maintenant dans `game/`** (Vite + TypeScript + three.js). Les 2 HTML à la racine sont **construits depuis ce source** :
   `cd game && npm install && npm run build && node scripts_single.mjs` (écrit les 2 HTML à la racine ; `OUT=/autre/dossier` pour écrire ailleurs).
