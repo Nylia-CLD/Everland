@@ -17,6 +17,7 @@ import { RECIPES } from '../world/craft';
 import './style.css';
 import './theme-ile.css';
 import './theme-clair.css';
+import { appAmis } from './amis';
 import { ileIcon, appIcon, appColor, upIcon, setIcon, pathIcon } from './iconsIle';
 // AUCUN emoji dans l'interface (demande de la créatrice, 21/12) : on les retire de tout texte affiché
 // (alertes, indices, dialogues, choix), où qu'ils soient dans la phrase.
@@ -483,12 +484,12 @@ export class UI {
       this.pageCount = 1; apps.push(['relief', 'map', 'Paysage', '#418777']);
       const sections: [string, number[]][] = [['Mon quotidien', [0, 2, 9, 1, 11]], ['Mon île', [5, 8, 12, 6]], ['Collections et amis', [3, 4, 7, 10]]];
       if (g.interiorBld?.kind === 'house' && !g.interiorBld.villager && g.has('pieces20')) { apps.push(['pieces20', 'house', 'Pièces', '#97633e']); sections.unshift(['Ma maison', [13]]); }
-      const ORDER = ['carte', 'demandes', 'objectifs', 'garde', 'catalogue', 'projets', 'amis', 'encyclo', 'musee', 'amenager', 'relief', 'joueurs', 'reglages', 'catalogue22', 'keys22', 'pieces20'];
-      const LBL: Record<string, string> = { catalogue22: 'Tout le catalogue', keys22: 'Touches' };
+      const ORDER = ['carte', 'demandes', 'objectifs', 'garde', 'catalogue', 'projets', 'amis', 'courrier', 'encyclo', 'musee', 'amenager', 'relief', 'joueurs', 'reglages', 'catalogue22', 'keys22', 'pieces20'];
+      const LBL: Record<string, string> = { courrier: 'Courrier', catalogue22: 'Tout le catalogue', keys22: 'Touches' };
       const all = ORDER.map((k) => apps.find((a) => a[0] === k) ?? (LBL[k] ? [k, '', LBL[k], ''] : null)).filter(Boolean) as string[][];
       const PER = 9; this.pageCount = Math.ceil(all.length / PER); this.page = Math.min(this.page, this.pageCount - 1);
       const pg = all.slice(this.page * PER, this.page * PER + PER);
-      frame('Mon téléphone', `<div class="apps flat big">${pg.map(([key, , label], n) => `<button data-app="${key}" data-label="${esc(label)}" style="--ac:${appColor(key)};--d:${n * 30}ms"><i style="background:${appColor(key)}">${appIcon(key, 60)}</i><span>${label}</span></button>`).join('')}</div><div class="ph-dots">${Array.from({ length: this.pageCount }, (_, k) => `<button data-pg="${k}" class="${k === this.page ? 'on' : ''}" aria-label="Page ${k + 1}"></button>`).join('')}</div>`);
+      frame('Mon téléphone', `<div class="apps flat big">${pg.map(([key, , label], n) => `<button data-app="${key}" data-label="${esc(label)}" style="--ac:${appColor(key)};--d:${n * 30}ms"><i style="position:relative;background:${appColor(key)}">${appIcon(key, 60)}${key === 'courrier' && g.amitie.nonLues() ? `<em class="am-point">${g.amitie.nonLues()}</em>` : ''}</i><span>${label}</span></button>`).join('')}</div><div class="ph-dots">${Array.from({ length: this.pageCount }, (_, k) => `<button data-pg="${k}" class="${k === this.page ? 'on' : ''}" aria-label="Page ${k + 1}"></button>`).join('')}</div>`);
       const tt = this.panel.querySelector<HTMLElement>('.ph-title')!;
       this.panel.querySelectorAll<HTMLElement>('[data-label]').forEach((b) => { b.onmouseenter = () => { tt.textContent = b.dataset.label!; this.g.sfx.play('blip'); }; b.onmouseleave = () => (tt.textContent = 'Mon téléphone'); });
       this.panel.querySelectorAll<HTMLElement>('[data-pg]').forEach((b) => (b.onclick = () => { this.page = +b.dataset.pg!; this.g.sfx.play('blip'); this.openPhoneApp('', 'pg'); }));
@@ -569,7 +570,7 @@ export class UI {
       frame(`Catalogue · ${list.length} objets`, nav + `<p class="small">Touche un objet pour le commander.</p>` + p.html); p.bind();
       this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); fillThumbs(this.panel); return;
     }
-    if (app === 'amis') { const p = paged(VILLAGERS.map((v) => { const f = s.friends[v.id] ?? 0; return { cls: 'hab', html: `${PORTRAITS[v.species] ? `<img src="${PORTRAITS[v.species]}" alt="">` : ''}<div class="ctitle">${esc(v.name)}</div><small>${esc(SPECIES_BY_ID[v.species].label)} · ${esc(v.trait)}</small><div class="hearts">${'♥'.repeat(Math.min(5, f))}<span>${'♥'.repeat(Math.max(0, 5 - f))}</span></div>` }; }), 2, 3); frame('Habitants', p.html); p.bind(); return; }
+    if (app === 'amis' || app === 'courrier') return appAmis(this, app, sub, { frame, paged, retour: () => this.openPhoneApp(app, 'x') });
     if (app === 'garde') {
       const L = s.look; const tab = (this as any).gTab ?? 'tenue'; const o: any[] = [...(L.outfit ?? ['none', 0x78bef0, 0xffffff, 'uni'])];
       const upd = (f: (o: any[]) => void) => { const L2 = { ...s.look }; const oo: any[] = [...(L2.outfit ?? ['tshirt', 0x78bef0, 0xffffff, 'uni'])]; while (oo.length < 4) oo.push(oo.length === 2 ? 0xffffff : 'uni'); f(oo); (L2 as any).outfit = oo[0] === 'none' ? undefined : oo; g.setLook(L2); this.openPhoneApp('garde', 'x'); };

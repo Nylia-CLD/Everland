@@ -8,6 +8,7 @@ import { model, rawModel, hasModel } from './models';
 import { deerStatue } from './skeleton';
 import { house2, FACADES, wallMat } from './house2';
 import { hingeDoor } from './portes';
+import { bakeStatic } from './props';
 import { natureTree, natureRock, weedTuft, natureBush, flowerClump, digSpot, atelierIle } from './nature';
 import type { Season } from '../core/data';
 
@@ -436,12 +437,13 @@ export function museeFacade(g: THREE.Object3D) {
   const Z = 2.47; g.add(box(woodD, 0, 1.56, Z - 0.03, 1.9, 2.2, 0.05), box(trim, 0, 2.12, Z + 0.04, 1.9, 0.09, 0.09));
   const top = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.42), GLASS); top.position.set(0, 2.39, Z + 0.012); g.add(top); for (let k = -2; k <= 2; k++) g.add(box(wood, k * 0.36, 2.39, Z + 0.03, 0.035, 0.44, 0.04)); g.add(box(wood, 0, 2.61, Z + 0.03, 1.9, 0.05, 0.05));
   for (const s of [-1, 1]) {
-    const x = s * 0.465; g.add(rbox(wood, x, 0.49, Z + 0.025, 0.9, 1.58, 0.06, 0.02));
+    const x = s * 0.465; g.add(box(wood, x, 1.28, Z + 0.035, 0.93, 1.62, 0.02), rbox(wood, x, 0.49, Z + 0.025, 0.9, 1.58, 0.06, 0.02));
     const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.82), GLASS); pane.position.set(x, 1.5, Z + 0.085); g.add(pane);
     for (const [a, b, w, h] of [[0, 1.93, 0.66, 0.05], [0, 1.07, 0.66, 0.05], [-0.305, 1.5, 0.05, 0.86], [0.305, 1.5, 0.05, 0.86], [0, 1.5, 0.03, 0.82], [0, 1.5, 0.56, 0.03]]) g.add(box(woodD, x + a, b, Z + 0.088, w, h, 0.03));
     g.add(rbox(woodD, x, 0.6, Z + 0.052, 0.62, 0.36, 0.03, 0.015), rbox(wood, x, 0.65, Z + 0.064, 0.5, 0.26, 0.03, 0.015));
     g.add(cyl(brass, s * 0.085, 1.16, Z + 0.12, 0.018, 0.42, 0.018, 10), sph(brass, s * 0.085, 1.18, Z + 0.09, 0.028), sph(brass, s * 0.085, 1.56, Z + 0.09, 0.028));
   }
+  for (const s of [-1, 1]) { const p = hingeDoor(g, { x0: s < 0 ? -0.935 : 0, x1: s < 0 ? 0 : 0.935, y0: 0.46, y1: 2.11, zMin: Z - 0.025, zBack: Z + 0.02, hinge: s < 0 ? 'g' : 'd' }); if (p) bakeStatic(p); }   // double porte vitrée qui s'ouvre
   // le toit du porche rejoint le grand toit (avant : un vide derrière le fronton)
   const tri = new THREE.Shape(); tri.moveTo(-2.56, 3.86); tri.lineTo(2.56, 3.86); tri.lineTo(0, 4.985); tri.lineTo(-2.56, 3.86);
   const link = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 2.5, bevelEnabled: false }), M(0x6bb4a5, 0.55)); link.position.z = 0.46; link.castShadow = link.receiveShadow = true; g.add(link);

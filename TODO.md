@@ -289,14 +289,16 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Terre : mottes + brins d'herbe, croc sourd ; sable : grains clairs, souffle, trou couleur sable ; neige : poudre blanche, crissement
 - [x] Chemin posé : la lame racle, éclats de la couleur du sol ; mur : rebond, poussière, toc mat ; arbre : tronc qui tremble, feuilles, toc de bois ; caillou : étincelles, tintement ; eau : « non » de la tête
 - [x] Fossile : l'objet sort du trou en tournant (terre et étincelles) et vole jusqu'aux mains
-- [ ] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
+- [x] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
 Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
 - [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
 - [x] (à valider) Vent dans les feuillages, fleurs, buissons et herbes ; halos de lumière la nuit sous les lampes et devant les portes
 - [x] (à valider) Fleurs (8 espèces) et mauvaises herbes (4) remodelées (planches/Decor-2-fleurs.jpg)
 - [x] (à valider) Berges des rivières et étangs : bords lisses
-- [ ] Buissons
+- [x] Buissons : gardés tels quels (elle les aime)
+- [x] (à valider) Lune à sa vraie phase, fumée des cheminées, mouettes au loin, pétales / graines / feuilles au vent (planches/Decor-8-vie-portes.jpg)
+- [ ] Vérifier les quatre saisons au même niveau, puis 8 îles différentes (falaises, eau)
 - [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
 - [x] (à valider) Rochers et souches
 - [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
@@ -361,6 +363,17 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
 - [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
 
+## Habitants vivants (22/12) — feuille de route 6.7 à 6.11 (fil « Rendre les habitants vivants »)
+- [x] 6.7 Modèles des 10 habitants, du personnel, des visiteurs, marchands, campeurs et du pilote refaits d'après la planche 12 (26 personnages, même niveau).
+- [x] 6.8 Déplacements : ils cherchent leur chemin, contournent les obstacles et les gens, passent les ponts, préfèrent les chemins posés.
+- [x] 6.9 Vie quotidienne : matin, midi, soir, nuit ; 14 occupations, goûts et heures de lever propres à chacun.
+- [x] 6.10 Paroles : 51 ou 52 phrases propres à chacun des 10 habitants, liées à l'heure, la météo, la saison, ce qu'ils font et ce qu'on a fait ; jamais deux fois la même dans une journée.
+- [x] 6.11 Amitié : une petite demande par jour et par habitant (objet, mot à porter, objet égaré), un cadeau par jour avec goûts à découvrir, lettres, souvenirs, anniversaires fêtés sur l'île (applis « Habitants » et « Courrier »).
+- [ ] À régler plus tard : une journée du jeu dure 6 h réelles, alors que la description du projet dit 60 min (choix de la créatrice).
+- [ ] Non vérifié : amitié en jeu à deux, île avec les 10 habitants à la fois, fluidité sur une vraie carte graphique.
+- À voir (6.5 / 6.12) : le personnage joueur garde l'ancien style à grosse tête, il jure un peu à côté des nouveaux habitants.
+- À décider : une journée du jeu dure 6 h réelles dans `core/clock.ts` (now / 360000) alors que CONTEXTE_PROJET.md dit 60 min. Pas modifié.
+
 ## 22/12 (6 h) — caméra, trouvailles des bots
 - [x] Vue V (derrière l'épaule) collée au personnage devant la mairie et qui saute : la caméra ne tient plus compte que des murs et toits (plus des jardinières, lanternes, perrons), et se rapproche en douceur. Elle reste proche quand un vrai mur est juste derrière, c'est normal.
 - [x] Silhouette blanche trop fréquente (feuillage, aéroport sans rien devant) : elle n'apparaît plus que si un bâtiment cache vraiment le personnage (vrai lancer de rayon). Vérifié : arbre devant = non, devant l'aéroport = non, derrière la mairie = oui.
@@ -386,15 +399,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Changer d'outil en pleine action : 292 essais au hasard sans erreur (0.7)
 - [ ] Musée : 0,3 à 0,6 s de préparation, cachée par l'écran noir (à alléger si ça se sent)
 - [ ] 30 minutes de jeu d'affilée sans arrêt de plus d'une demi-seconde, à mesurer sur un vrai PC
-## Habitants vivants (22/12) — feuille de route 6.7 à 6.11 (fil « Rendre les habitants vivants »)
-- [x] 6.7 Modèles des 10 habitants, du personnel, des visiteurs, marchands, campeurs et du pilote refaits d'après la planche 12 (26 personnages, même niveau).
-- [x] 6.8 Déplacements : ils cherchent leur chemin, contournent les obstacles et les gens, passent les ponts, préfèrent les chemins posés.
-- [x] 6.9 Vie quotidienne : matin, midi, soir, nuit ; 14 occupations, goûts et heures de lever propres à chacun.
-- [ ] 6.10 Paroles : au moins 40 phrases propres à chacun, jamais deux fois la même dans une journée.
-- [ ] 6.11 Amitié : petites demandes, cadeaux, lettres, souvenirs, anniversaires.
-- À voir (6.5 / 6.12) : le personnage joueur garde l'ancien style à grosse tête, il jure un peu à côté des nouveaux habitants.
-- À décider : une journée du jeu dure 6 h réelles dans `core/clock.ts` (now / 360000) alors que CONTEXTE_PROJET.md dit 60 min. Pas modifié.
-
 ## 22/12 — outils un par un (message du 22/12 0 h 19) : 1. la pelle
 - [x] Planche du modèle (planches/Pelle-1-planche.png) puis modèle 3D (style vert sauge, bois, or, fleur, liane) et prise en main : portée par le milieu du manche, lame devant (planches/Pelle-avant-apres.jpg)
 - [ ] Animations de la pelle sur chaque sol (terre, sable, neige, chemin, mur, arbre, caillou, eau) : fil « Animer les outils et les récoltes »
@@ -421,7 +425,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Particules : plus de matériaux jetés (chaque nouvelle particule recompilait le shader = petit gel).
 - [x] Bruits de pas accordés avec le fil « Donner vie au son de l'île » : événement « pas » et window.__sonPas.
 - [x] 6.3 Portes : le battant pivote vraiment sur ses charnières quand on s'en approche ou qu'on entre/sort, avec un fond chaud derrière (maisons, mairie double porte, boutique double porte vitrée).
-- [ ] 6.3 Portes du musée (modèle Blender B_musee : porte non séparée), du camping, de l'aéroport : à faire.
+- [x] (à valider) 6.3 Portes du musée, de l'aéroport (doubles) et de la réception du camping : battants séparés, elles s'ouvrent comme les autres.
 - [x] 6.5 Robe : ourlet remonté, on voit les jambes marcher ; la jupe se balance et s'envole un peu en courant.
 - [x] 6.5 Coudes : chaque bras devient un maillage à deux os (épaule, coude), la main et l'outil suivent l'avant-bras. Coudes pliés en courant (bras qui pompent), un peu en marchant, assis, en mangeant, en saluant ; tendus pendant les gestes d'outils.
 - [x] 6.6 Manger : il n'y avait aucune animation. On porte l'aliment à la bouche à deux mains, trois bouchées (il rétrécit), miettes, cœur, petite tape sur le ventre.
@@ -452,11 +456,30 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Musée, grand hall : cordons dorés le long du tapis rouge, ammonite sur colonne, banquette ronde avec plante, urne « Merci pour vos dons », plan du musée sur chevalet, présentoir à dépliants, 2 tableaux au fond. (vérifié en capture)
 - [x] Aéroport : rose des vents au sol, chariot chargé de valises, pile de valises près de l'entrée, poteau indicateur des îles, 3 affiches de voyage, lambris sur les côtés. (vérifié en capture)
 - [x] Camping, accueil : tapis à rayures, tas de bûches, sac à dos et duvets roulés, pagaies croisées au mur, appliques. Les 2 lanternes pendues au plafond sont retirées (règle : rien au plafond). (vérifié en capture)
+- [x] Maisons d'habitants : chaque habitant a son coin à lui. Mochi : buffet de bonbons, gâteau, frigo. Balun : coin sieste avec coussins et ourson, lune et étoiles au mur. Caramel : coffre à jouets avec boîte à ressort, cadeaux. Praline : filet à papillons, cadres de papillons. Noisette : bureau d'étude avec globe, ammonite, tableau de formules. Rosalie : coiffeuse et roses, tapis botanique, guirlande de cœurs. Gaston : gramophone, porte-manteau avec haut-de-forme, horloge. Pistache : bonsaï, thé et coussin de méditation. Oscar : tonneau, tapis marin, cannes à pêche et poisson trophée. Pâquerette : établi à semis, arrosoir, cactus. (vérifié en capture pour les 6 habitants présents sur l'île test)
 - [ ] Maisons d'habitants : à meubler un par un, chacune selon son habitant.
 ## 22/12 — outils un par un : 4. la canne à pêche
 - [x] Modèle 3D refait dans la famille de la pelle (poignée en liège, moulinet vert sauge et or avec fleur crème, brin en bois verni qui ploie, anneaux dorés, fil crème) (planches/Canne-avant-apres.jpg)
 - [x] Prise en main : avant, la canne traînait au sol devant le personnage ; maintenant tenue relevée (toolRest 1.05), le bout ploie vers l'avant
 - [ ] Animations de la canne (lancer, attendre, ferrer, rater) : fil « Animer les outils et les récoltes »
+- [x] Bots (revue 22/12) : « grand arbre en pot au milieu de chaque intérieur » et « arbres vus à travers les murs du camping » = le bug des feuillages du jardin empilés au centre (troncs seuls dehors), corrigé dans la PR 57. Revérifié sur mairie, boutique, camping.
+- [x] Bots (revue 22/12) : maison du joueur presque vide à l'arrivée → 21 meubles de départ rangés par coins (chambre, salon, cuisine et coin repas, coin lecture, plantes), maison normale et agrandie. (vérifié en capture ; ne change que les maisons neuves, pas les sauvegardes déjà meublées)
+
+## 22/12 — outils un par un : 5. l'arrosoir
+- [x] Modèle 3D refait dans la famille de la pelle (corps émaillé crème pour ressortir sur l'herbe, couvercle et bec vert sauge, anse avec poignée en bois, pomme dorée percée, fleurs corail, liane) (planches/Arrosoir-avant-apres.jpg)
+- [x] Prise en main vérifiée en jeu de profil, de face et de dos (tenu par l'anse, le corps pend)
+- [ ] Animations de l'arrosoir (arroser une fleur, un arbre, un sol sec, vide) : fil « Animer les outils et les récoltes »
+
+## 22/12 — outils un par un : 6. le lance-pierre
+- [x] Modèle 3D refait dans la famille de la pelle (fourche en bois verni, poignée en cuir vert sauge, embouts dorés, fleur crème, liane, élastique corail, pochette crème) (planches/Lance-pierre-avant-apres.jpg)
+- [x] Prise en main vérifiée en jeu (inchangée : petit outil tenu dans la main, échelle 1,3)
+- [ ] Animations du lance-pierre (viser, tirer un ballon, rater) : fil « Animer les outils et les récoltes »
+
+## 22/12 — outils un par un : 7. l'échelle et 8. la perche
+- [x] Échelle refaite (montants en bois verni, barreaux cerclés d'or, patins vert sauge, fleur crème, liane) ; perche refaite (bambou verni, nœuds vert sauge cerclés d'or avec petites feuilles, poignée crème, embouts vert sauge) (planches/Echelle-perche-avant-apres.jpg)
+- [x] Prise en main inchangée, vérifiée en jeu
+- [ ] L'échelle posée contre une falaise utilise un autre modèle (game.ladders) : à refaire dans le même style
+- [ ] Animations (poser l'échelle, sauter à la perche) : fil « Animer les outils et les récoltes »
 
 ## 22/12 — feuille de route 9.4
 - [x] Raretés par heure (41 bestioles) et par saison, heures dans l'encyclopédie.
@@ -476,3 +499,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — feuille de route 9.7
 - [x] Marchands à jour fixe, programme chez Mme Brindille, stock tourné vers ce qui manque.
 - [x] Visiteuse de passage trois jours (mercredi à vendredi) avec une demande et un cadeau.
+## 22/12 (14 h) — caméra, 2e série des bots (bots/rapports/2026-12-22-REVUE.md)
+- [x] Vue V collée au mur du musée, écran gris : la caméra teste maintenant les vrais murs (lancer de rayon dans les deux sens) et reste devant le mur, même tout près.
+- [x] Grand toit plat entre la caméra et le personnage près de la mairie : vue normale, la caméra passe au-dessus (vrais rayons, monte un peu plus vite).
+- [x] Caméra qui saute quand on tourne : mesuré sur maison, mairie, camping, boutique, aéroport ; après la première image, chaque pas suit la souris (pas plus que l'arc normal).
+- [x] Silhouette crème sans obstacle sur le ponton : les sols et pontons ne comptent plus. Tache crème sur la tête quand l'outil passe derrière : tout le corps est dessiné après la silhouette.
+- [ ] Feuillages au premier plan qui cachent le personnage : laissé tel quel, car la caméra ne doit pas bouger à cause des arbres (sa règle du 22/12). À reparler avec elle si ça la gêne.
