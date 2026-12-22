@@ -1337,7 +1337,7 @@ export class Game {
       fid = money ? 'sac_poufs' : fid0;
     // les fruits qui pendent dans l'arbre tombent eux-mêmes, depuis leur vraie place (21/12)
     const FG = tree.mesh.getObjectByName('fruits'), FL: { m: THREE.Object3D; p: THREE.Vector3 }[] = [];
-    if (FG) { tree.mesh.updateMatrixWorld(true); for (const q of [...FG.children]) FL.push({ m: q, p: q.getWorldPosition(new THREE.Vector3()) }); FG.name = 'fruits_tombent'; }
+    if (FG) { tree.mesh.updateMatrixWorld(true); for (const q of [...FG.children]) { const sz = new THREE.Box3().setFromObject(q).getSize(new THREE.Vector3()); FL.push({ m: q, p: q.getWorldPosition(new THREE.Vector3()), s: Math.max(sz.x, sz.y, sz.z) } as any); } FG.name = 'fruits_tombent'; }
     const n = money ? 3 : Math.max(3, Math.min(8, FL.length));
     this.doEdit(key, money ? 'fini' : today());
     for (let k = 0; k < n; k++) {
@@ -1349,7 +1349,8 @@ export class Game {
         if (real) F.m.removeFromParent();
         this.island.drop(fid, from, to);
         const D: any = this.island.drops[this.island.drops.length - 1];
-        if (D) { D.fall = 1; if (real) D.mesh.scale.copy(F.m.getWorldScale(new THREE.Vector3())); }
+        if (D) { D.fall = 1; if (real && (F as any).s > 1e-3) { // 22/12 : même taille visible que dans l'arbre (avant : on copiait l'échelle brute, le citron devenait minuscule)
+          D.mesh.updateMatrixWorld(true); const sz = new THREE.Box3().setFromObject(D.mesh).getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); if (m > 1e-4) D.mesh.scale.multiplyScalar((F as any).s / m); } }
       }, 180 + k * 170 + Math.random() * 90);
     }
     if (FG) setTimeout(() => { for (const q of FL.slice(n)) q.m.removeFromParent(); FG.children.length || FG.removeFromParent(); }, 180 + n * 170 + 200);
