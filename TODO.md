@@ -344,7 +344,9 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] Bruit de porte (il était muet)
 - [x] 2.3 Musiques : variante matin, jour, soir, nuit par saison, plus boutique, musée, mairie, aéroport — à juger à l'oreille
 - [x] 2.4 Boutons, fenêtres et gestes qui étaient muets (saut, s'asseoir, saluer, nager…)
-- [ ] 2.4 suite : objets posés (radio, piano, horloge…) et recherche des actions muettes par les bots
+- [x] 2.4 suite : horloge, fontaines, ruches, cuisine, pop-corn, manège, grande roue, distributeur, frigo, aquariums du musée, feu de l'accueil du camping
+- [ ] Radio, piano et instruments : leur donner un son quand leurs modèles existeront (8.7)
+- [ ] Recherche des actions encore muettes par les bots
 - [x] 2.5 Petites voix des habitants par personnalité — à juger à l'oreille
 - [ ] 2.6 Réglages séparés : musique, ambiance et bruitages sont faits ; volumes à juger par la créatrice
 - [x] Pluie : le son suit la météo de l'île (essai avec window.__meteo = 'pluie')
