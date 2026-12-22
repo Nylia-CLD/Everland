@@ -355,8 +355,8 @@
       applyPose(toy, o, w); toy.body.position.y += -0.1 * Math.sin(land * Math.PI);
     }
     function aimPose(toy, t, pitch) {   // tenir le lance-pierre à bout de bras, tirer l'élastique
-      var pull = seg(t, 0.1, 0.55), lift = (pitch - 0.4) * 0.7, aR = -1.5 - lift;
-      applyPose(toy, { aR: aR, aL: aR + 0.35 + 0.3 * pull, aRz: 0.05, aLz: -0.15 - 0.2 * pull, bx: -0.05 - 0.1 * pull - lift * 0.15, by: -0.15 * pull, hx: -lift * 0.5 }, seg(t, 0, 0.15));
+      var pull = seg(t, 0.1, 0.55), lift = (pitch - 0.4) * 0.6, aR = Math.max(-2.85, -2.15 - lift);   // bras levés au-dessus de la tête : le lance-pierre se voit de dos (la grosse tête le cachait)
+      applyPose(toy, { aR: aR, aL: aR + 0.35 + 0.3 * pull, aRz: 0.4, aLz: -0.15 - 0.2 * pull, bx: -0.05 - 0.1 * pull - lift * 0.15, by: -0.15 * pull, hx: -lift * 0.5 }, seg(t, 0, 0.15));
       toy.toolSlot.rotation.x = -aR; toy.toolSlot.rotation.z = 0;   // fourche droite vers le ciel quel que soit l'angle du bras
       var info = toolInfo(toy); if (!info) return;   // la main gauche tient la pochette et tire vers la poitrine
       toy.root.updateMatrixWorld(true);
@@ -386,9 +386,6 @@
         if (Rz.t >= 0.5) { this.held.scale.copy(Rz.s); this.held.position.set(0, this.held.position.y, 0.05); this.__rise = null; }
       } else if (Rz) this.__rise = null;
       var S = this.__ao;
-      if (!S && String(this.tool || '').indexOf('can') === 0 && this.toolSlot) {   // arrosoir porté avant-bras relevé : il ne traîne plus au sol, on garde le balancement de la marche
-        var sw = this.armR.rotation.x + 0.35; this.armR.rotation.x = -1.2 + sw * 0.35; this.toolSlot.rotation.x = this.toolRest - this.armR.rotation.x - 0.35 + 0.0;
-      }
       if (!S) { var t0 = this.toolSlot && this.toolSlot.children[0]; if (t0 && t0.userData.carry && t0.position.y !== -t0.userData.carry) t0.position.y = -t0.userData.carry; return; }   // geste interrompu : la main revient au milieu du manche
       if (S.hold > 0) S.hold -= dt; else S.t += dt;   // petit arrêt au moment du choc (hitStop)
       try {
@@ -410,6 +407,17 @@
       } catch (e) { this.__ao = null; console.error('[anim-outils]', e); }
     };
 
+    // ARROSOIR PORTÉ : avant-bras relevé, et le bras compense le rebond du corps pour que la main reste à ~40 cm du sol.
+    // Posé en tout dernier (après l'animation des persos, qui fait rebondir le corps) : on enveloppe Toy.update une fois tout chargé.
+    function canCarry(toy) {
+      if (toy.__ao || String(toy.tool || '').indexOf('can') !== 0 || !toy.toolSlot || !toy.root.parent) return;
+      toy.armR.rotation.x = -1.3;
+      toy.root.updateMatrixWorld(true);
+      var hw = toy.hand.getWorldPosition(new V3()), dy = 0.42 - (hw.y - hAt(hw.x, hw.z));
+      toy.armR.rotation.x -= clamp(dy / 0.2, -0.3, 0.7);
+      toy.toolSlot.rotation.x = toy.toolRest - toy.armR.rotation.x - 0.35;   // l'arrosoir garde son inclinaison
+    }
+    setTimeout(function () { var u = PROTO.update; PROTO.update = function (dt) { u.call(this, dt); try { canCarry(this); } catch (e) { } }; }, 1500);
     var GP = Object.getPrototypeOf(g), IP = Object.getPrototypeOf(g.island);
     var origShowOff = GP.showOff;
     if (origShowOff) GP.showOff = function () {

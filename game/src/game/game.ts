@@ -4191,7 +4191,7 @@ export class Game {
   aimDir() { const A = this.aim!; return new THREE.Vector3(Math.sin(A.yaw) * Math.cos(A.pitch), Math.sin(A.pitch), Math.cos(A.yaw) * Math.cos(A.pitch)); }
   /** lance-pierre : on garde Espace appuyé → la caméra regarde le ciel avec un viseur ; on relâche → tir */
   startAim() {
-    let yaw = this.facing, pitch = 0.75; const b = this.balloon; if (b) { const dx = b.mesh.position.x - this.pos.x, dz = b.mesh.position.z - this.pos.z; yaw = Math.atan2(dx, dz); pitch = Math.max(0.15, Math.min(1.3, Math.atan2(b.mesh.position.y + 0.6 - this.pos.y - 1.5, Math.hypot(dx, dz)))); }
+    let yaw = this.facing, pitch = 0.45; const b = this.balloon; if (b) { const dx = b.mesh.position.x - this.pos.x, dz = b.mesh.position.z - this.pos.z; yaw = Math.atan2(dx, dz); pitch = Math.max(0.15, Math.min(1.3, Math.atan2(b.mesh.position.y + 0.6 - this.pos.y - 1.5, Math.hypot(dx, dz)))); }
     const el = document.createElement('div'); el.className = 'viseur'; el.innerHTML = '<div class="vc"></div><div class="vt">Flèches / ZQSD : viser · relâche Espace : tirer</div>'; document.body.appendChild(el);
     this.aim = { yaw, pitch, el }; this.player.act('raise'); this.ui.setHint('');
   }
@@ -4419,11 +4419,20 @@ export class Game {
     this.side22 = 0;
     this.view22 = false;
     if (this.aim && this.player) {
-      const d = this.aimDir(),
-        eye = new THREE.Vector3(target.x - Math.sin(this.aim.yaw) * 1.6, target.y + 1.5, target.z - Math.cos(this.aim.yaw) * 1.6);
-      (this.camera.position.lerp(eye, Math.min(1, dt * 8)), this.camera.lookAt(eye.x + d.x * 20, eye.y + d.y * 20, eye.z + d.z * 20));
+      // 22/12 : caméra derrière l'épaule droite, plus large et plus basse : on voit la tête, les bras levés, le lance-pierre et l'élastique,
+      // et le viseur est posé là où partira la pierre (projection du point visé), au lieu d'une caméra qui ne montre que le ciel ;
+      // la caméra monte moins que le tir (lp) : le perso reste dans l'image, le viseur aussi
+      const A = this.aim, d = this.aimDir(), sy = Math.sin(A.yaw), cy = Math.cos(A.yaw),
+        eye = new THREE.Vector3(target.x - sy * 3.6 + cy * 1.0, target.y + 1.6, target.z - cy * 3.6 - sy * 1.0),
+        lp = Math.max(A.pitch * 0.15, A.pitch - 0.45), look = new THREE.Vector3(Math.sin(A.yaw) * Math.cos(lp), Math.sin(lp), Math.cos(A.yaw) * Math.cos(lp)),
+        cam = this.camera;
+      cam.position.lerp(eye, Math.min(1, dt * 8)); cam.lookAt(target.x + look.x * 8, target.y + 0.9 + look.y * 8, target.z + look.z * 8);   // regard vers un point 8 m devant le perso : on le voit de trois quarts dos, bras et lance-pierre compris
+      if (Math.abs(cam.fov - 58) > 0.05) { cam.fov += (58 - cam.fov) * Math.min(1, dt * 8); cam.updateProjectionMatrix(); }
+      const hit = new THREE.Vector3(target.x, target.y + 1.25, target.z).addScaledVector(d, 22).project(cam), vc = A.el.querySelector('.vc') as HTMLElement | null;
+      if (vc && hit.z < 1) { vc.style.left = ((hit.x + 1) * 50).toFixed(2) + '%'; vc.style.top = ((1 - hit.y) * 50).toFixed(2) + '%'; }
       return;
     }
+    if (Math.abs(this.camera.fov - 38) > 0.05) { this.camera.fov += (38 - this.camera.fov) * Math.min(1, dt * 6); this.camera.updateProjectionMatrix(); }
     const mode = this.interior ? 'iso' : this.camMode;
     if ((this.player && (this.player.root.visible = mode !== 'fps'), mode === 'tps')) {
       const want = new THREE.Vector3(target.x + Math.sin(this.camYaw) * 6.2, target.y + 2.7, target.z + Math.cos(this.camYaw) * 6.2),

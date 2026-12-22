@@ -900,3 +900,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Vérifié en jeu (caméra basse) : mur, caillou, eau, chemin, sable ; 0 erreur. Non testé : sons, vrai PC. Vu de dos, l'accroupissement reste discret.
 - Arrosoir porté avant-bras relevé (bras droit à -1,2 rad, l'arrosoir garde son inclinaison) : la main passe d'environ 19 cm à environ 32 cm du sol, pour que le fil des modèles remette l'arrosoir à sa vraie taille. Le geste d'arroser part de cette pose sans à-coup (vérifié en jeu sur le sable).
 - Mains nues (suite) : au sol, le perso plie nettement les genoux (le corps descend de 27 cm) au lieu de se pencher en avant : l'accroupissement se lit de dos.
+
+## 22/12 soir — Lance-pierre : caméra de visée ; arrosoir porté plus haut
+- Lance-pierre (game.ts, updateCamera branche « aim ») : la caméra regardait le ciel depuis 1,5 m au-dessus de la tête, le perso et le lance-pierre étaient hors de l'écran. Maintenant : caméra de trois quarts dos (3,6 m derrière, 1 m sur le côté, 1,6 m de haut, champ élargi à 58° pendant la visée puis retour à 38°), elle monte moins que le tir, et le viseur est placé chaque image sur le point visé (projection). Visée de départ 0,45 rad au lieu de 0,75 quand aucun ballon n'est là.
+- Pose de visée (anim_outils aimPose) : bras plus levés et écartés, le lance-pierre dépasse de la tête vu de dos.
+- Arrosoir porté : posé après l'animation des persos (qui fait rebondir le corps) ; le bras compense le rebond, la main reste entre 0,39 et 0,40 m du sol en marchant (avant : 0,25 à 0,31 m). L'arrosoir peut reprendre l'échelle 1.
+- Non vérifié à l'œil : la position du viseur à l'écran (les films masquent l'interface). Non testé : souris, vrai PC.
