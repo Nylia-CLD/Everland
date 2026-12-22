@@ -386,3 +386,8 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] 6.6 Montrer un objet, émotions à la caméra du jeu : à revoir.
 - [ ] 6.4 Nage, plongée, combinaison : revérifier en vitesse réelle et vus par l'autre joueur.
 - [ ] Tapis à l'intérieur (sol 'tapis' pour le son des pas) : quand le fil du son aura sa détection.
+
+## 22/12 — outils un par un : 3. le filet
+- [x] Modèle 3D refait dans la famille de la pelle (cerceau vert sauge à perles dorées, ourlet, fourche dorée, fleur crème, poche en tulle qui pend) (planches/Filet-avant-apres.jpg)
+- [x] Prise en main vérifiée en jeu de profil, de face et de dos : le manche ne traverse plus la tête au repos
+- [ ] Animations du filet (attraper au sol, en l'air, sur un arbre, rater) : fil « Animer les outils et les récoltes »

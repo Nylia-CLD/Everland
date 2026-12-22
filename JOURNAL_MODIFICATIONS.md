@@ -589,3 +589,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - GIF : animations/films_persos/s_sols.mjs, s_portes.mjs, s_manger.mjs.
 - Coudes : rigArm() transforme au vol les maillages du bras (modèle Blender ou sculpté, manches longues, combinaison) en SkinnedMesh à 2 os, poids selon la hauteur (fondu 5 cm) ; T.hand est rattachée à l'os du coude ; elbows() règle le pli (0 pendant les gestes d'outils, pour ne pas changer leurs animations). Revérifié toutes les secondes (habits changés).
 - Non vérifié en jouant pour de vrai : le son des pas au casque, les portes des maisons d'habitants (filmé : boutique et mairie).
+
+## 22/12 — le filet refait (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('net') : nouveau modèle de 1,18 m à taille réelle (échelle de la main 1 au lieu de 1,3). Manche en bois verni, poignée en cuir vert sauge, liane, douille et fourche dorée, cerceau vert sauge de 34 cm avec ourlet et perles dorées, petite fleur crème, poche en tulle (motif de mailles et voile léger) qui pend vers le sol au repos.
+- Repère : poche vers +z (au repos +z regarde le sol), ouverture vers -z, userData.tip = centre du cerceau (0 ; 1,01 ; 0). toolRest inchangé (1.3).
+- Avant/après en jeu de profil, de face et de dos : planches/Filet-avant-apres.jpg.
+- Non testé en jouant : attraper un insecte avec le nouveau filet (le geste vient du fil des animations).
