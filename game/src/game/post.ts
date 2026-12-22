@@ -11,6 +11,21 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
  *  là où ACES grisait le ciel et noircissait les toits et les feuillages. */
 const NEUTRAL = `vec3 neutralTM(vec3 c){float x=min(c.r,min(c.g,c.b));float o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));
   const float s=.76;if(p<s)return c;float d=1.-s;float n=1.-d*d/(p+d-s);c*=n/p;float g=1.-1./(.15*(p-n)+1.);return mix(c,vec3(n),g);}`;
+// ombres portées : 16 lectures voisines pondérées selon la position exacte dans la case de la carte d'ombre. Les 17 lectures d'origine étaient
+// comparées sans adoucir entre deux cases, ce qui dessinait des marches et des hachures sur les murs clairs.
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(/#if defined\( SHADOWMAP_TYPE_PCF \)[\s\S]*?#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \)/, `#if defined( SHADOWMAP_TYPE_PCF )
+			vec2 shP = shadowCoord.xy * shadowMapSize - 0.5, shF = fract( shP ), shB = ( floor( shP ) + 0.5 ) / shadowMapSize, shT = 1.0 / shadowMapSize;
+			vec4 shX = vec4( 1.0 - shF.x, 1.0, 1.0, shF.x ), shY = vec4( 1.0 - shF.y, 1.0, 1.0, shF.y ); shadow = 0.0;
+			for ( int j = 0; j < 4; j ++ ) {
+				float shR = float( j ) - 1.0;
+				shadow += shY[ j ] * dot( shX, vec4(
+					texture2DCompare( shadowMap, shB + shT * vec2( -1.0, shR ), shadowCoord.z ), texture2DCompare( shadowMap, shB + shT * vec2( 0.0, shR ), shadowCoord.z ),
+					texture2DCompare( shadowMap, shB + shT * vec2( 1.0, shR ), shadowCoord.z ), texture2DCompare( shadowMap, shB + shT * vec2( 2.0, shR ), shadowCoord.z ) ) );
+			}
+			shadow /= 9.0;
+		#elif defined( SHADOWMAP_TYPE_PCF_SOFT )`);
+// lumière rasante : une paroi presque parallèle au soleil passe en douceur à l'ombre (sinon l'ombre portée y dessine des hachures)
+THREE.ShaderChunk.lights_physical_pars_fragment = THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\n\tvec3 irradiance', 'float dotNL = dot( geometryNormal, directLight.direction ); dotNL = saturate( dotNL ) * smoothstep( 0.04, 0.24, dotNL );\n\n\tvec3 irradiance');
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', NEUTRAL + ' vec3 CustomToneMapping( vec3 color ) { return neutralTM( color * toneMappingExposure ); }');
 export const TONE = THREE.CustomToneMapping;
 
@@ -52,14 +67,14 @@ export class Post {
 export function skyDome() {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x3f9be8) }, hor: { value: new THREE.Color(0xc4e9fb) }, lit: { value: new THREE.Color(0xffffff) }, shade: { value: new THREE.Color(0xb9d3ee) }, t: { value: 0 }, night: { value: 0 } },
+    uniforms: { top: { value: new THREE.Color(0x3f9be8) }, hor: { value: new THREE.Color(0xc4e9fb) }, lit: { value: new THREE.Color(0xffffff) }, shade: { value: new THREE.Color(0xb9d3ee) }, t: { value: 0 }, night: { value: 0 }, couv: { value: 0 }, arc: { value: 0 } },
     vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform vec3 top,hor,lit,shade;uniform float t,night;varying vec3 vP;
+    fragmentShader: `uniform vec3 top,hor,lit,shade;uniform float t,night,couv,arc;varying vec3 vP;
     float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*43.7);}
     float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     // boules serrées : le contour bosselé d'un cumulus
     float puff(vec2 p){vec2 i=floor(p),f=fract(p);float m=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y));vec2 c=o+vec2(h(i+o),h(i+o+7.3))*.7+.15-f;m=max(m,1.-length(c)*1.05);}return max(m,0.);}
-    float dens(vec2 p){float b=n(p*.55)*.62+n(p*1.25+4.)*.38;return b*1.02+puff(p*2.1)*.26+puff(p*4.6+3.)*.12-.86;}
+    float dens(vec2 p){float b=n(p*.55)*.62+n(p*1.25+4.)*.38;return b*1.02+puff(p*2.1)*.26+puff(p*4.6+3.)*.12-.86+couv*.42;}
     void main(){vec3 v=normalize(vP);float y=max(v.y,0.);vec3 c=mix(hor,top,pow(y,.48));
     vec2 uv=v.xz/(v.y+.34)*2.1+vec2(t*.006,t*.002);
     float d=dens(uv);float k=smoothstep(0.,.045,d);
@@ -69,6 +84,9 @@ export function skyDome() {
       c=mix(c,cc,k*.96*smoothstep(.015,.1,y));}
     vec2 sp=v.xz/(v.y+.35)*70.;vec2 si=floor(sp);float sh=h(si);float st=step(.965,sh)*(1.-smoothstep(.05,.16,length(fract(sp)-.5)))*night*smoothstep(.05,.3,y)*(1.-k);
     c+=vec3(1.,.97,.9)*st*(.65+.35*sin(t*1.7+sh*400.));
+    // arc-en-ciel pastel après l'averse, au-dessus du nord-est
+    if(arc>.01){float r=acos(clamp(dot(v,normalize(vec3(.35,-.12,-1.))),-1.,1.));float q=(r-.50)/.10;if(q>0.&&q<1.){vec3 ac=clamp(vec3(abs((1.-q)*.82*6.-3.)-1.,2.-abs((1.-q)*.82*6.-2.),2.-abs((1.-q)*.82*6.-4.)),0.,1.);ac=mix(vec3(1.),ac,.72);
+      c=mix(c,ac,arc*.5*smoothstep(0.,.2,q)*smoothstep(1.,.8,q)*smoothstep(-.02,.12,v.y));}}
     gl_FragColor=vec4(c,1.);}`,
   });
   const m = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), mat); m.renderOrder = -10; m.frustumCulled = false;

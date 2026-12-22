@@ -55,7 +55,7 @@ export class Gestes {
   private regarder() {
     const g = this.g, A = this.avant, ui = g.ui; if (!g.started || !g.player || !ui) return;
     // fenêtres : une ouverture et une fermeture, jamais entre deux pages
-    const f = ui.panelKind || (ui.wheel && !ui.wheel.classList.contains('hidden') ? 'roue' : ''); if (!!f !== !!A.fenetre) this.jouer(f ? 'ouvrir' : 'fermer', 80); A.fenetre = f;
+    const f = ui.panelKind || (ui.wheel && !ui.wheel.classList.contains('hidden') ? 'roue' : ''); if (!!f !== !!A.fenetre && performance.now() - (g.sfx.dernier ?? 0) > 100) this.jouer(f ? 'ouvrir' : 'fermer', 80); A.fenetre = f;
     // gestes de la joueuse (le personnage est recréé quand elle change de tenue)
     if (this.suivi !== g.player) { const P = (this.suivi = g.player), acte = P.act; P.act = (a: string) => { const r = acte.call(P, a), n = ACTES[a]; if (n && P === g.player) { this.siMuet(n, 30); if (n === 'saut') A.saut = performance.now() + (a === 'jump' ? 520 : 0); } return r; }; }
     if (A.saut && performance.now() > A.saut) { if (A.saut > 1 && performance.now() - A.saut < 400) this.jouer('recu', 200, 0.8); A.saut = 0; }

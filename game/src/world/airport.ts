@@ -69,6 +69,12 @@ export function airport3() {
       for (let i = 0; i < 4; i++) T.add(box(wood, d * (2.02 + i * 0.164), 1.21, 1.91, 0.068, 2.38, 0.098));
     }
     for (let i = 0; i < 9; i++) T.add(box(wood, i * 0.41 - 1.64, 1.964, 2.32, 0.08, 0.115, 0.85));
+    // côtés et arrière : bandeau de fenêtres, soubassement et lattes de bois comme sur la façade
+    for (const [yaw, d, w, n] of [[Math.PI, 1.9, 5.4, 4], [Math.PI / 2, 2.8, 3.6, 2], [-Math.PI / 2, 2.8, 3.6, 2]]) {
+      const S = new THREE.Group(); S.rotation.y = yaw; T.add(S); S.add(box(teal, 0, 0.2, d, w - 0.1, 0.4, 0.07), box(ivory, 0, 0.43, d + 0.01, w - 0.1, 0.06, 0.09));
+      const step = (w - 0.5) / n; for (let k = 0; k < n; k++) { const x = (k - (n - 1) / 2) * step, ww = step - 0.36; S.add(box(pane, x, 1.4, d, ww, 1.2, 0.05)); for (const e of [-1, 0, 1]) S.add(box(ivory, x + e * ww / 2, 1.4, d + 0.02, e ? 0.07 : 0.04, 1.28, 0.07)); for (const y of [0.78, 1.62, 2.02]) S.add(box(ivory, x, y, d + 0.02, ww + 0.07, y === 1.62 ? 0.04 : 0.07, 0.07)); S.add(box(ivory, x, 0.74, d + 0.07, ww + 0.2, 0.05, 0.16)); }
+      for (let k = 0; k <= n; k++) for (const e of [-0.09, 0, 0.09]) S.add(box(wood, (k - n / 2) * step + e, 1.4, d + 0.01, 0.05, 1.9, 0.07));
+    }
     for (let b of [-5.6, 5.6]) {
       g.add(rbox(teal, b, 0.09, 2.5, 0.75, 0.47, 2, 0.08));
       for (let i = 0; i < 6; i++) {
@@ -76,13 +82,6 @@ export function airport3() {
         rib.position.set(b, 0.54, 1.8 + i * 0.29);
         g.add(rib);
       }
-    }
-    // pointillés : de la porte jusqu'au ponton d'embarquement (avant : ils menaient tout droit dans la rambarde)
-    for (let k = 0; k < 6; k++) {
-      const t = k / 5, x = -0.6 + 1.7 * t * t, z = 2.1 + 3.55 * t, dx = 3.4 * t, dz = 3.55;
-      const d = box(ivory, x, 0.094, z, 0.085, 0.006, 0.36);
-      d.rotation.y = Math.atan2(dx, dz);
-      g.add(d);
     }
   }
   const sb = new THREE.Group();

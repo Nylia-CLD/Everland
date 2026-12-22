@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
+import { METEO, Meteo } from '../world/meteo';
+import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
@@ -1254,11 +1256,57 @@ export class Game {
       key = st.key.startsWith('house:') && c && c.includes(this.net.me) ? 'couple' : st.key;
     return (this.sfx.play('door'), this.ui.openChest(key), true);
   }
-  craft(r: { out: string; n?: number; needs: [string, number][] }) {
-    if (r.needs.some(([id, n]) => this.count(id) < n)) { this.ui.toast('Il manque des matériaux.'); return false; }
-    for (const [id, n] of r.needs) this.take(id, n);
-    if (!this.give(r.out, r.n ?? 1)) { for (const [id, n] of r.needs) this.give(id, n); this.ui.toast('Ton sac est plein !'); return false; }
-    this.sfx.play('fanfare'); this.player.act('raise'); this.ui.toast(`Tu as fabriqué : ${itemDef(r.out).name}${(r.n ?? 1) > 1 ? ' ×' + r.n : ''} ✨`); this.persist(); this.ui.refresh(); return true;
+  craft(r: { out: string; n?: number; needs: [string, number][] }) { void this.craftMany37(r, 1); return true; }
+  // ---------- 9.3 fabrication confortable (22/12) : on fabrique avec le sac ET les coffres de l'île, plusieurs à la fois ----------
+  /** coffres de l'île que je peux utiliser (les miens, ceux partagés avec moi, le coffre du couple) */
+  myChests37(): string[] {
+    if (this.where !== 'home') return [];
+    const sh: any = this.shared, all = Object.keys(sh.chests ?? {}), c = sh.couple;
+    return all.filter((key) => {
+      if (key === 'couple') return !!c && c.includes(this.net.me);
+      if (key.startsWith('obj:')) { const id = key.slice(4); return this.island?.objs.has(id) && this.allowed(this.edits[key]?.by); }
+      if (key.startsWith('house:')) { const b = this.island?.buildings.find((x) => x.id === key.slice(6)); return !!b && this.allowed(b.owner); }
+      return false;
+    });
+  }
+  /** combien de cet objet il y a dans mes coffres */
+  inChests37(id: string) { let n = 0; for (const k of this.myChests37()) for (const e of this.chestItems(k)) if (e.id === id) n += e.n; return n; }
+  /** combien de fois on peut fabriquer cette recette avec le sac + les coffres */
+  craftMax37(r: { needs: [string, number][] }) { return Math.max(0, Math.min(...r.needs.map(([id, n]) => Math.floor((this.count(id) + this.inChests37(id)) / n)))); }
+  crafting37 = false;
+  /** fabriquer « times » fois : on prend d'abord dans le sac, puis dans les coffres ; rien n'est perdu si ça échoue */
+  async craftMany37(r: { out: string; n?: number; needs: [string, number][] }, times: number): Promise<boolean> {
+    if (this.crafting37) return false; times = Math.max(1, Math.floor(times));
+    if (this.craftMax37(r) < times) { this.refuse('Il manque des matériaux.'); return false; }
+    const total = (r.n ?? 1) * times;
+    this.crafting37 = true;
+    const fromBag: [string, number][] = [], fromChest: { key: string; id: string; n: number }[] = [];
+    try {
+      // 1. ce qui vient du sac, ce qui viendra des coffres
+      for (const [id, per] of r.needs) {
+        let need = per * times; const b = Math.min(need, this.count(id)); if (b) fromBag.push([id, b]); need -= b;
+        for (const key of this.myChests37()) { if (need <= 0) break; const e = this.chestItems(key).find((x) => x.id === id); if (!e) continue; const k = Math.min(need, e.n); fromChest.push({ key, id, n: k }); need -= k; }
+      }
+      // 2. le sac doit pouvoir recevoir le résultat une fois les matériaux du sac utilisés
+      for (const [id, n] of fromBag) this.take(id, n);
+      if (!this.bagRoom(Array(total).fill(r.out))) { for (const [id, n] of fromBag) this.give(id, n); this.refuse('Ton sac est plein : fais de la place avant de fabriquer.'); return false; }
+      // 3. on retire des coffres (à deux, c'est l'île de l'hôte qui tranche) ; si quelqu'un a pris entre-temps, on remet tout
+      const got: { key: string; id: string; n: number }[] = [];
+      let short = false;
+      for (const c of fromChest) { const g = +(await this.net.op('chest', { key: c.key, id: c.id, n: -c.n })) || 0; if (g) got.push({ key: c.key, id: c.id, n: g }); if (g < c.n) { short = true; break; } }
+      if (short) {
+        for (const c of got) await this.net.op('chest', { key: c.key, id: c.id, n: c.n });
+        for (const [id, n] of fromBag) this.give(id, n);
+        this.refuse(this.net.mode === 'guest' && !this.net.online ? 'Pas de connexion avec ton amie : les coffres sont fermés.' : 'Un coffre vient de changer : réessaie.'); return false;
+      }
+      // 4. le résultat, par piles de 30 au plus
+      let left = total; const d = itemDef(r.out), stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
+      while (left > 0) { const k = stack ? Math.min(30, left) : 1; if (!this.give(r.out, k)) break; left -= k; }
+      this.sfx.play('fanfare'); this.player.act('raise');
+      const fromC = fromChest.length ? ' (avec ce qu\'il y avait dans tes coffres)' : '';
+      this.ui.toast(`Tu as fabriqué : ${d.name}${total > 1 ? ' ×' + total : ''}${fromC}`);
+      this.persist(); this.ui.refresh(); return true;
+    } finally { this.crafting37 = false; }
   }
   chestItems(key: string): { id: string; n: number }[] { const sh: any = this.shared; sh.chests = sh.chests ?? {}; return sh.chests[key] ?? (sh.chests[key] = []); }
   /** coffre : dépôt (n > 0) ou retrait (n < 0). Tranché par l'île (chez celle qui héberge quand on joue à deux) :
@@ -2081,6 +2129,31 @@ export class Game {
     }
   }
   // ---------- la mairie : demandes du maire, plans de construction ----------
+  // ---------- 9.1 (22/12) : toujours savoir quoi faire ensuite — un objectif court, affiché quand on s'arrête ----------
+  /** l'objectif du moment, en quelques mots ; talk = il faut parler à Mme Brindille (la flèche jaune la montre) */
+  nextGoal38(): { text: string; talk?: boolean } | null {
+    if (!this.save || !this.island || this.where !== 'home') return null;
+    const q = this.shared.quest, me = this.net.me, house = this.island.buildings.some((b) => b.kind === 'house' && b.owner === me), nb = this.villagersIn().length;
+    if (!house && !this.count('plan_maison') && !this.save.housePlan) return { text: 'Va parler à Mme Brindille', talk: true };
+    if (!house && this.count('plan_maison')) return { text: 'Pose ta maison : ouvre ton sac et utilise le plan' };
+    if (!this.built('mairie')) return this.count('plan_mairie') ? { text: 'Pose la mairie (le plan est dans ton sac)' } : q.mairieGiven ? { text: 'Pose la mairie' } : { text: 'Va voir Mme Brindille', talk: true };
+    if (!this.built('boutique') && q.boutiqueGiven) return { text: this.count('plan_boutique') ? 'Pose la boutique (le plan est dans ton sac)' : 'Pose la boutique' };
+    if (!this.built('musee')) {
+      if (q.museeGiven) return { text: this.count('plan_musee') ? 'Pose le musée (le plan est dans ton sac)' : 'Pose le musée' };
+      const have = new Set(this.save.inv.filter((s) => itemDef(s.id).museum && !q.musee.includes(s.id)).map((s) => s.id)).size;
+      if (q.musee.length + have >= 4 || have > 0) return { text: `Apporte tes trouvailles à Mme Brindille (${q.musee.length}/4)`, talk: true };
+      return { text: `Musée : trouve des poissons, insectes ou fossiles (${q.musee.length}/4)` };
+    }
+    if (!q.parcelsGiven) return { text: 'Parle à Mme Brindille : des habitants veulent venir', talk: true };
+    if (nb < 3) return { text: `Pose les parcelles des nouveaux habitants (${nb}/3)` };
+    if (!this.built('camping')) return q.campingGiven ? { text: 'Pose le camping' } : { text: 'Parle à Mme Brindille du camping', talk: true };
+    const all = new Set([...ITEMS.filter((x) => x.museum).map((x) => x.id), ...FISH.map((x) => x.id), ...BUGS.map((x) => x.id)]).size, got = Object.keys(this.shared.museum).length;
+    if (got < all) return { text: `Musée : ${got} trouvailles sur ${all}. Cherche-en une nouvelle` };
+    return { text: 'Ton île est à toi : décore-la comme tu l\u2019aimes' };
+  }
+  private g38: { t: number; v: { text: string; talk?: boolean } | null } = { t: -9, v: null };
+  /** même chose, recalculé au plus deux fois par seconde */
+  goal38() { if (this.t - this.g38.t > 0.5 || this.t < this.g38.t) this.g38 = { t: this.t, v: this.nextGoal38() }; return this.g38.v; }
   questSummary() {
     const q = this.shared.quest; const lines: string[] = [];
     if (!this.built('mairie')) lines.push(q.mairieGiven ? (this.count('plan_mairie') ? '🏛️ Poser la mairie (plan dans le sac).' : '🏛️ Poser la mairie.') : '🏛️ Récupérer les plans auprès de Mme Brindille.');
@@ -2090,7 +2163,7 @@ export class Game {
     else if (q.parcelsGiven && this.villagersIn().length < 3) lines.push(`🏡 Poser les parcelles (${this.villagersIn().length}/3 habitants installés).`);
     else if (this.villagersIn().length >= 3 && !this.built('camping')) lines.push(q.campingGiven ? '⛺ Poser le camping.' : '⛺ Camping : parler à Mme Brindille.');
     if (!lines.length) lines.push('✨ L\'île grandit ! Ponts, chemins et parcelles à la mairie.');
-    return lines.join(' ');
+    return lines.join(' ').replace(/(?:[\u2600-\u27BF\u{1F000}-\u{1FAFF}]\uFE0F?\s*)/gu, '');   // aucun emoji dans l'interface
   }
   /** façade (briques, bois, pierre, crépi) puis couleur du toit de sa maison : 5 000 Poufs */
   renovateHouse(id, toy) {
@@ -2912,7 +2985,7 @@ export class Game {
   /** flèche jaune qui sautille au-dessus de Mme Brindille tant qu'on n'a pas récupéré le plan de sa maison */
   updateGuide(dt: number) {
     let at: THREE.Vector3 | null = null;
-    if (this.where === 'home' && !this.interior && this.save && !this.save.housePlan && !this.count('plan_maison') && !this.island.buildings.some((b) => b.kind === 'house' && b.owner === this.net.me)) {
+    if (this.where === 'home' && !this.interior && this.save && ((!this.save.housePlan && !this.count('plan_maison') && !this.island.buildings.some((b) => b.kind === 'house' && b.owner === this.net.me)) || this.goal38()?.talk)) {
       if (this.mayorOut) at = this.mayorOut.toy.root.position.clone().add(new THREE.Vector3(0, 2.1, 0));
       else { const t = this.island.buildings.find((b) => b.kind === 'mairie' || b.kind === 'tente'); if (t) at = t.door.clone().add(new THREE.Vector3(0, 2.4, 0)); }
     }
@@ -3100,7 +3173,7 @@ export class Game {
     if (!t) { if (this.decoRing) this.decoRing.visible = false; if (this.ringKey36) { this.ringKey36 = ''; if (!this.carry) this.ui.setHint(''); } return; }
     if (!this.decoRing) {
       // anneau doré plus épais, avec un liseré blanc, dessiné par-dessus le sol (21/12 nuit : l'ancien se perdait dans l'herbe)
-      const g = new THREE.Group(), mk = (r0: number, r1: number, c: number, o: number) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); m.renderOrder = 30; return m; };
+      const g = new THREE.Group(), mk = (r0: number, r1: number, c: number, o: number) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide })); m.renderOrder = 30; return m; };
       g.add(mk(0.8, 1, 0xffc93a, 0.9), mk(1, 1.06, 0xffffff, 0.9)); g.rotation.x = -Math.PI / 2; this.decoRing = g as any; this.scene.add(g);
     }
     const b = new THREE.Box3().setFromObject(t.mesh); const c = b.getCenter(new THREE.Vector3()); const s = Math.max(0.55, Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.6);
@@ -3213,7 +3286,7 @@ export class Game {
   /** dalles lumineuses sous l'objet porté (même dessin que l'aperçu des plans) */
   decoTiles36(cells: { x: number; z: number; y: number }[], ok: boolean) {
     if (!this.tileTex35) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; g.fillStyle = 'rgba(255,255,255,.28)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.beginPath(); (g as any).roundRect(5, 5, 54, 54, 12); g.fill(); g.stroke(); this.tileTex35 = new THREE.CanvasTexture(c); }
-    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: this.tileTex35, color: ok ? 0x8fd8ff : 0xff8a80, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false }), geo = new THREE.PlaneGeometry(0.92, 0.92);
+    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: this.tileTex35, color: ok ? 0x8fd8ff : 0xff8a80, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), geo = new THREE.PlaneGeometry(0.92, 0.92);
     for (const c of cells) { const t = new THREE.Mesh(geo, mat); t.rotation.x = -Math.PI / 2; t.position.set(c.x, c.y, c.z); t.renderOrder = 30; grp.add(t); }
     grp.userData.tiles36 = true; return grp;
   }
@@ -3265,7 +3338,10 @@ export class Game {
       this.clearGhost36();
       const base = C.type === 'bld' ? (C.k === 'house' ? D.playerHouse(0xffffff) : C.k === 'mairie' ? D.townHall2() : C.k === 'musee' ? P.museumBuilding() : C.k === 'boutique' ? P.shopBuilding() : P.tent(0xffffff)) : (D.objDef(C.k)?.make() ?? P.furniture(C.k));
       const root = new THREE.Group(), hold = new THREE.Group(), turn = new THREE.Group();
-      turn.add(this.tint36(base, ok)); hold.add(turn); root.add(hold); root.userData.mk = mk; root.userData.hold36 = hold; root.userData.turn36 = turn;
+      turn.add(this.tint36(base, ok));
+      // reflet très léger visible à travers le personnage : avec la caméra basse, l'objet porté est souvent caché par sa tête (22/12)
+      const xr = base.clone(), xm = new THREE.MeshBasicMaterial({ color: ok ? 0xbfe9ff : 0xffb3ab, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false });
+      xr.traverse((o: any) => { if (o.isMesh) { o.material = xm; o.renderOrder = 24; } }); turn.add(xr); hold.add(turn); root.add(hold); root.userData.mk = mk; root.userData.hold36 = hold; root.userData.turn36 = turn;
       hold.position.copy(from ?? d.pos); hold.userData.spin36 = spin; hold.userData.born36 = from && !prev ? 0 : 1;   // on part de l'endroit où l'objet était posé
       this.scene.add(root); this.ghost = root;
     }
@@ -3332,6 +3408,7 @@ export class Game {
       this.safe('anim', () => {
         if (!this.interior) {
           this.water?.animate(this.t);
+          (ICI.x = this.pos.x), (ICI.z = this.pos.z);
           this.island.animate(this.t);
         }
         if (this.where === 'home' && this.fc % 120 === 0 && !this.interior && !this.ui.blocking()) {
@@ -3606,12 +3683,28 @@ export class Game {
         (mt as any).emissive && ((mt as any).emissive.setHex(16760944), ((mt as any).emissiveIntensity = off ? 0 : on ? 2.4 : 0.15));
       }
     }
+    const dark = Math.max(0, Math.min(1, (night - 0.3) * 2));
+    for (const l of this.island.lamps) { const q = (l as any).pool; if (q) { q.material.opacity = l.light.intensity > 0 ? dark * 0.8 : 0; q.visible = q.material.opacity > 0.01; } }
+    for (const q of this.island.pools) { (q.material as THREE.MeshBasicMaterial).opacity = dark * 0.75; q.visible = dark > 0.01; }
     // performances : seules les 8 lampes allumées les plus proches éclairent vraiment (les autres gardent leur lueur).
     // Chaque vraie lumière coûte sur chaque pixel, et en changer le nombre fait recalculer tous les matériaux.
     const P0 = this.pos, lit = this.island.lamps.filter((l) => l.light.intensity > 0);
     lit.sort((a, b) => a.light.position.distanceToSquared(P0) - b.light.position.distanceToSquared(P0));
     const keep = new Set(lit.slice(0, 8));
     for (const l of this.island.lamps) l.light.visible = keep.has(l);
+  }
+  meteo?: Meteo;
+  /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
+  updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
+    if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
+    const ile = this.theme ? (this.theme.ground === 'snow' ? 'hiver' : 'ete') : this.island.season;
+    this.meteo.update(this.t, this.pos, this.camera.position, ile, day, !this.interior);
+    const g = Math.max(METEO.pluie.value, METEO.neige.value * 0.7), m = Math.max(g, METEO.mouille.value * 0.35), C = (x: number) => new THREE.Color(x);
+    u.couv.value = m; u.arc.value = METEO.arc.value;
+    if (m > 0.005) { const nuit = 0.16 + 0.84 * day;
+      hor.lerp(C(0xb4c6d4).multiplyScalar(nuit), g * 0.8); top.lerp(C(0x7f9ab4).multiplyScalar(nuit), g * 0.85); u.hor.value.copy(hor); u.top.value.copy(top); u.lit.value.lerp(C(0xd3dde6).multiplyScalar(nuit), g * 0.8); u.shade.value.lerp(C(0x93a6b8).multiplyScalar(nuit), g * 0.8);
+      (this.scene.background as THREE.Color).copy(hor); this.scene.fog!.color.copy(hor); this.sun.intensity *= 1 - 0.55 * g; this.sun.color.lerp(C(0xdde8f2), g * 0.6); this.hemi.intensity *= 1 + 0.12 * g; }
+    METEO.ciel.value.copy(hor).lerp(top, 0.35);
   }
   updateLight() {
     const h = (window as any).__forceHour ?? (this.alwaysDay || this.interior ? 13 : gameTime().h),
@@ -3653,6 +3746,7 @@ export class Game {
         (u.night.value = night),
         (u.t.value = this.t),
         (this.renderer.toneMappingExposure = 1.3),
+        this.updateMeteo(day, hor, top, u),
         this.updateLamps(night),
         (GLASS.emissiveIntensity = 0.12 + 1.1 * night),
         this.post && (this.post.grade.uniforms.night.value = 0.39 * night));
