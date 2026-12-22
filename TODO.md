@@ -623,3 +623,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Planche de toutes les récoltes et fleurs
 - [x] 60 fleurs cueillies : vraie espèce au lieu de la même marguerite
 - [x] Noix de coco, œufs de dino refaits
+- [x] 7.7 Maison, rideaux au choix : 12 couleurs (vieux rose gratuit, puis bleu lin, moutarde, sauge, lavande, abricot, crème, corail, bleu nuit, vert forêt, bordeaux, gris perle) dans le catalogue du téléphone, onglet « Murs, sols, rideaux ». La couleur change tout de suite si on est dans la maison, et reste après être ressorti.
+- [x] Catalogue « Murs, sols, rideaux » : les vignettes de couleur ne s'affichaient pas (les cartes, en grille 3 × 3, étaient trop basses et la vignette s'écrasait à 0 px). Grille 3 × 2 et vignette en bandeau : on voit chaque papier peint, sol et rideau.

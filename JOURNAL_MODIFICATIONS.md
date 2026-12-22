@@ -1004,3 +1004,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Gros défaut trouvé : les 60 fleurs cueillies (tulipes, roses, cosmos, pensées, anémones, lys, jacinthes, chrysanthèmes, et fleurs rose/jaune/blanche) avaient TOUTES la même marguerite plate dans le sac, en main et posées. Elles prennent maintenant le vrai modèle de leur espèce, celui des fleurs plantées sur l'île (fleurs3d.ts), dans leur couleur.
 - Noix de coco : boule brune lisse → coque à fibres avec ses trois « yeux ». Œufs de dino : galets dans une assiette → nid de brindilles et trois gros œufs mouchetés.
 - Planche : planches/Recoltes-fleurs-avant-apres.jpg. Vérifié : tsc, tests/scen.mjs. Non vérifié : en main en jeu.
+## 22/12 — rideaux au choix (7.7)
+- cosy.ts : CURTAIN_CHOICES, rideauMat (matière nommée « rideau »), recolorerRideaux ; cosyRoom accepte opts.curtain. interior.ts houseInterior : couleur prise dans style.curtain (maison de la joueuse seulement). game.ts : recoloration immédiate quand le style change. ui.ts : cartes « Rideaux · … » dans l'onglet Murs, sols, rideaux.
+- ui.ts / style.css : onglet Murs, sols, rideaux en 3 × 2, cartes « mur » (vignette .wallprev en bandeau, flex 0 0 auto : avant, écrasée à 0 px).
