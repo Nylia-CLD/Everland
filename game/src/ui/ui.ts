@@ -17,7 +17,7 @@ import { RECIPES } from '../world/craft';
 import './style.css';
 import './theme-ile.css';
 import './theme-clair.css';
-import { ileIcon, appIcon, appColor } from './iconsIle';
+import { ileIcon, appIcon, appColor, upIcon, setIcon } from './iconsIle';
 // AUCUN emoji dans l'interface (demande de la créatrice, 21/12) : on les retire de tout texte affiché
 // (alertes, indices, dialogues, choix), où qu'ils soient dans la phrase.
 const stripEmoji = (t: string) => t.replace(/[\u2600-\u2664\u2666-\u26FF\u2700-\u27BF\u2B50\u{1F000}-\u{1FAFF}\uFE0F\u200D]\s?/gu, '');
@@ -309,10 +309,10 @@ export class UI {
     const g = this.g;
     this.listWin('up', where === 'mairie' ? 'Projets de l\'île' : 'Articles spéciaux', where === 'mairie' ? 'museum' : 'star', () => UPGRADES.filter((u) => u.where === where).map((u) => {
       const own = g.has(u.id); const build = own && ['chemins', 'paves', 'briques', 'dalles', 'clotures'].includes(u.id);
-      return { cls: own ? 'own' : '', html: `<div class="ctitle">${esc(u.name)}</div><p class="small">${esc(u.desc)}</p><div class="cfoot">${own ? (build ? '<button class="btn" data-act="build">Poser</button>' : `<span class="tag">${icon('check', 16)} Acquis</span>`) : `<span class="price">${icon('coin', 18)}${money(u.cost)}</span><button class="btn" data-act="buy">Acheter</button>`}</div>`,
+      return { cls: own ? 'own up2' : 'up2', html: `${upIcon(u.id, 64)}<div class="ctitle">${esc(u.name)}</div><p class="small">${esc(u.desc)}</p><div class="cfoot">${own ? (build ? '<button class="btn" data-act="build">Poser</button>' : `<span class="tag">${icon('check', 16)} Acquis</span>`) : `<span class="price">${icon('coin', 18)}${money(u.cost)}</span><button class="btn" data-act="buy">Acheter</button>`}</div>`,
         buy: () => { const m = g.buy(u.id); this.toast(m, true); toy?.setMood('happy', 1.5); this.rerender?.(); },
         build: () => { if (u.id === 'clotures') g.startPlacing('fence', 'bois'); else g.startPlacing('path', u.id === 'chemins' ? 'terre' : u.id); } } as any;
-    }), 220, 150, () => `${icon('coin', 22)}<b>${money(g.save.money)}</b>`);
+    }), 240, 200, () => `${icon('coin', 22)}<b>${money(g.save.money)}</b>`);
   }
   openSeeds() {
     const g = this.g; const seeds = ITEMS.filter((x) => x.id.startsWith('graine_'));
@@ -358,7 +358,7 @@ export class UI {
     if (tab === 'jeu') body = choice('alwaysDay', 'Lumière', [['0', 'Cycle jour / nuit'], ['1', 'Toujours de jour']], S.alwaysDay ? '1' : '0') + choice('clockAlways', 'Heure et date', [['0', 'Quand je m\'arrête'], ['1', 'Toujours']], (S as any).clockAlways ? '1' : '0') + choice('moneyAlways', 'Poufs', [['0', 'Quand c\'est utile'], ['1', 'Toujours']], (S as any).moneyAlways ? '1' : '0') + choice('textSpeed', 'Vitesse du texte', [['1', 'Lente'], ['2', 'Normale'], ['5', 'Rapide']], String(S.textSpeed)) + choice('hints', 'Aides à l\'écran', [['1', 'Affichées'], ['0', 'Cachées']], S.hints ? '1' : '0');
     if (tab === 'commandes') body = `<div class="keys">${[['ZQSD / flèches', 'Se déplacer'], ['Maj', 'Courir'], ['Espace / E', 'Action, parler, entrer'], ['Tab', 'Roue des outils'], ['F', 'Menu rapide'], ['V', 'Changer de vue (dessus, 3e personne, 1re personne)'], ['Glisser la souris', 'Tourner la caméra'], ['R', 'Tourner un objet (45°)'], ['1 à 9', 'Choisir un outil'], ['I', 'Sac'], ['T', 'Téléphone'], ['M', 'Aménager (déplacer les objets)'], ['R', 'Tourner l\'objet porté'], ['X', 'Ranger l\'objet porté'], ['C', 'Gestes et discussion'], ['Échap', 'Menu / fermer'], ['← →', 'Pages des fenêtres']].map(([k, l]) => `<div><kbd>${k}</kbd><span>${l}</span></div>`).join('')}</div>`;
     if (tab === 'partie') body = `<div class="rz-box"><h4>Recommencer à zéro</h4><p>Efface ton personnage, ton sac, tes Poufs et toute l'île, puis te ramène au tout début : choix de l'île et création du personnage.</p><button class="rz-btn" data-reset>Recommencer mon île à zéro…</button></div><p class="rz-ver">${(window as any).__ILE_V__ ?? 'version de développement'}</p>`;
-    this.open('settings', 'Paramètres', 'gear', `<nav class="tabs">${tabs.map(([k, ic, l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${icon(ic, 20)}${l}</button>`).join('')}</nav><div class="sets">${body}</div>`, { cls: 'wide settings' });
+    this.open('settings', 'Paramètres', 'gear', `<nav class="tabs">${tabs.map(([k, , l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${setIcon(k, 26)}${l}</button>`).join('')}</nav><div class="sets">${body}</div>`, { cls: 'wide settings' });
     this.panel.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => (b.onclick = () => this.openSettings(b.dataset.tab!)));
     const rb = this.panel.querySelector<HTMLElement>('[data-reset]'); if (rb) rb.onclick = () => this.confirmReset();
     this.panel.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((r) => (r.oninput = () => { (r.nextElementSibling as HTMLElement).textContent = r.value; g.setSetting(r.dataset.k!, +r.value); }));

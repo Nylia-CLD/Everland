@@ -471,3 +471,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - theme-clair.css : sur téléphone (moins de 700 px de large), heure et carte plus petites sans se chevaucher, sac en bulle compact sous le bouton téléphone, établi sur une colonne (grille puis fiche avec les matériaux visibles), objectifs à tampons qui ne débordent plus. Sur très grand écran (1600 px et plus), toute l'interface est agrandie.
 - ui.ts : le nombre de colonnes du sac dépend maintenant de la largeur de l'écran.
 - Fusion de main dans la branche (conflit TODO.md résolu en gardant les deux côtés), HTML reconstruits. Bots : 0 erreur JS.
+
+## 22/12 6 h 30 — interface : menus des lieux et réglages
+- Projets de la mairie et articles spéciaux : cartes blanches à pois avec une vignette dessinée par projet (upIcon dans iconsIle.ts : chemin, pavés, briques, dalles, clôtures, agrandir, étage, combinaison, sacs), prix en pastille, « Acquis » en vert. Les cases vides de la page ne sont plus des rectangles blancs.
+- Coffre : deux bulles crème (Mon sac / Coffre), cases rondes comme le sac, emplacements vides visibles en petits points (avant : côté coffre invisible), flèches en pastilles jaunes ; une colonne sur téléphone.
+- Réglages : pictogrammes plats dessinés (setIcon) à la place des icônes peintes dans les onglets.
+- Vérifiés sans changement : roue des outils, jauge de pêche, choix des dialogues. Captures : /mnt/project-files/interface/v7/.

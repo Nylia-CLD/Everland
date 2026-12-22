@@ -51,3 +51,35 @@ export function appIcon(key: string, size = 48) {
   const a = APP[key]; if (!a) return '';
   return `<svg class="ico app" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${a[1]}</svg>`;
 }
+
+/** Petites vignettes plates des projets de la mairie et articles de la boutique (22/12). */
+export function upIcon(id: string, size = 64): string {
+  const S = '#4a3b2e';
+  const bg = (c: string) => `<rect x="2" y="2" width="60" height="60" rx="20" fill="${c}"/>`;
+  const draw: Record<string, string> = {
+    chemins: bg('#cfe8c0') + `<path d="M22 62 C26 44 38 38 34 22 C32 14 36 8 40 2 H50 C46 10 44 16 46 24 C50 40 40 48 42 62Z" fill="#c99a62" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="38" cy="44" r="2" fill="#a87a48"/><circle cx="42" cy="28" r="1.8" fill="#a87a48"/><circle cx="36" cy="54" r="1.6" fill="#a87a48"/>`,
+    paves: bg('#e3ecf2') + [[8, 10], [32, 10], [20, 26], [44, 26], [8, 42], [32, 42]].map(([x, y]) => `<rect x="${x}" y="${y}" width="22" height="14" rx="6" fill="#b9c2c9" stroke="${S}" stroke-width="2.5"/>`).join(''),
+    briques: bg('#fbe3e3') + [[6, 10, 24], [32, 10, 26], [6, 26, 12], [20, 26, 24], [46, 26, 12], [6, 42, 24], [32, 42, 26]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="13" rx="4" fill="#e89a9a" stroke="${S}" stroke-width="2.5"/>`).join(''),
+    dalles: bg('#f6ead2') + [10, 24, 38].map((y) => `<rect x="8" y="${y}" width="48" height="12" rx="4" fill="#d9a865" stroke="${S}" stroke-width="2.5"/><line x1="${y + 6}" y1="${y + 2}" x2="${y + 6}" y2="${y + 10}" stroke="${S}" stroke-width="2"/>`).join(''),
+    clotures: bg('#d9efd0') + `<rect x="6" y="26" width="52" height="7" rx="3" fill="#d9a865" stroke="${S}" stroke-width="2.5"/><rect x="6" y="40" width="52" height="7" rx="3" fill="#d9a865" stroke="${S}" stroke-width="2.5"/>` + [12, 28, 44].map((x) => `<path d="M${x} 56 V18 L${x + 4} 12 L${x + 8} 18 V56Z" fill="#e8bd7e" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/>`).join(''),
+    agrandir: bg('#fde9c4') + `<path d="M10 32 L28 16 L46 32 V54 H10Z" fill="#f4c77e" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/><rect x="23" y="38" width="10" height="16" rx="3" fill="#a86f3c" stroke="${S}" stroke-width="2.2"/><circle cx="48" cy="18" r="10" fill="#7cc576" stroke="${S}" stroke-width="2.5"/><path d="M48 12 V24 M42 18 H54" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+    pieces20: bg('#e6e0f7') + `<path d="M12 26 L32 10 L52 26 V56 H12Z" fill="#c9b8ef" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/><line x1="12" y1="40" x2="52" y2="40" stroke="${S}" stroke-width="2.2"/><rect x="18" y="28" width="9" height="8" rx="2" fill="#fff"/><rect x="37" y="28" width="9" height="8" rx="2" fill="#fff"/><rect x="27" y="44" width="10" height="12" rx="3" fill="#8a6cc4" stroke="${S}" stroke-width="2"/>`,
+    combi: bg('#d6eef6') + `<rect x="8" y="22" width="48" height="22" rx="11" fill="#6fb9cc" stroke="${S}" stroke-width="2.5"/><rect x="14" y="27" width="15" height="12" rx="6" fill="#e6f6fb"/><rect x="35" y="27" width="15" height="12" rx="6" fill="#e6f6fb"/><path d="M54 26 C62 28 60 40 54 44 V56" fill="none" stroke="#ef8a6b" stroke-width="4" stroke-linecap="round"/>`,
+    sac30: bg('#fde3d6') + `<path d="M16 26 H48 L52 54 Q52 58 48 58 H16 Q12 58 12 54Z" fill="#f2a07c" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 26 V20 Q32 10 40 20 V26" fill="none" stroke="${S}" stroke-width="2.5"/><rect x="24" y="36" width="16" height="8" rx="4" fill="#fff3ea"/>`,
+    sac40: bg('#fbd9e6') + `<path d="M10 24 H54 L58 56 Q58 60 54 60 H10 Q6 60 6 56Z" fill="#ec8fb3" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 24 V17 Q32 6 42 17 V24" fill="none" stroke="${S}" stroke-width="2.5"/><path d="M32 34 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1Z" fill="#fff4c6" stroke="${S}" stroke-width="1.8" stroke-linejoin="round"/>`,
+  };
+  return `<svg class="upico" viewBox="0 0 64 64" width="${size}" height="${size}">${draw[id] ?? bg('#f1e6d2') + `<circle cx="32" cy="32" r="12" fill="#f4c77e" stroke="${S}" stroke-width="2.5"/>`}</svg>`;
+}
+
+/** Pictogrammes plats des onglets des réglages (22/12). */
+export function setIcon(k: string, size = 26): string {
+  const S = '#4a3b2e', w = 'stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  const d: Record<string, string> = {
+    son: `<path d="M8 19 H15 L25 10 V38 L15 29 H8Z" fill="#f6c453" stroke="${S}" ${w}/><path d="M31 17 Q36 24 31 31 M36 12 Q44 24 36 36" fill="none" stroke="${S}" ${w}/>`,
+    graph: `<rect x="6" y="14" width="36" height="24" rx="8" fill="#8cc7e8" stroke="${S}" ${w}/><circle cx="24" cy="26" r="7" fill="#fff" stroke="${S}" ${w}/><rect x="16" y="9" width="12" height="6" rx="2" fill="#8cc7e8" stroke="${S}" ${w}/>`,
+    jeu: `<circle cx="24" cy="24" r="9" fill="#f6c453" stroke="${S}" ${w}/>` + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const r = (a * Math.PI) / 180; return `<line x1="${24 + Math.cos(r) * 14}" y1="${24 + Math.sin(r) * 14}" x2="${24 + Math.cos(r) * 19}" y2="${24 + Math.sin(r) * 19}" stroke="${S}" ${w}/>`; }).join(''),
+    commandes: `<path d="M12 16 H36 Q44 16 44 28 Q44 38 38 38 Q34 38 31 32 H17 Q14 38 10 38 Q4 38 4 28 Q4 16 12 16Z" fill="#b9a6ea" stroke="${S}" ${w}/><path d="M14 22 V30 M10 26 H18" stroke="${S}" ${w}/><circle cx="32" cy="24" r="2" fill="${S}"/><circle cx="36" cy="28" r="2" fill="${S}"/>`,
+    partie: `<path d="M8 22 L24 9 L40 22 V40 H8Z" fill="#f29a7a" stroke="${S}" ${w}/><rect x="19" y="27" width="10" height="13" rx="3" fill="#fff" stroke="${S}" ${w}/>`,
+  };
+  return `<svg class="setico" viewBox="0 0 48 48" width="${size}" height="${size}">${d[k] ?? ''}</svg>`;
+}
