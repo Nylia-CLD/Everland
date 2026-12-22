@@ -210,7 +210,7 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Voyages : Capitaine Plume flottait au-dessus de l'eau à côté du ponton de l'île visitée → sur la plage
 - [x] Voyages : partir en étant assis·e / en nageant / en déco laissait l'état en cours → remis à zéro au départ
 - [x] Sortie d'un bâtiment : si devant la porte il n'y a pas de sol, on ressort à l'endroit sûr le plus proche (bot coincé dans l'eau sur l'île « bambou »)
-- [ ] Aéroport, plus tard : horloge murale = pendule de table collée au mur (pied visible), à remplacer par une vraie horloge murale
+- [x] Aéroport : horloge murale = pendule de table collée au mur (pied visible) → vraie horloge murale ronde dont les aiguilles suivent l'heure du jeu (même horloge à la mairie). (vérifié en capture)
 
 ## 21/12 (6 h) — jouer à deux sur deux ordinateurs (fil « Rendre le jeu jouable à deux »)
 - [x] Connexion directe entre les deux PC avec un code d'île, sans serveur à gérer (téléphone → Joueurs → « Ouvrir mon île » / « Rejoindre »)
@@ -257,11 +257,11 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Notifications de ramassage écrites par-dessus le menu F. (21/12 : corrigé en parallèle sur main, theme-ile.css)
 - [x] Heure du téléphone différente de l'horloge du jeu. (21/12 : corrigé en parallèle sur main)
 - [x] Grande bande noire en bas de l'écran à l'entrée des intérieurs. (21/12 : muret coupé, herbe et chemin de dalles devant la porte ; vérifié maison, mairie, boutique. Musée et aéroport non vérifiés)
-- [ ] Maison du joueur vide (fenêtres, rideaux, lampe, tapis, lit de départ…)
+- [x] Maison du joueur vide (fenêtres, rideaux, lampe, tapis, lit de départ…) : pièce chaleureuse (PR 27) et 21 meubles de départ (PR 68).
 - [ ] Tentes du camping en pyramides plates
 - [ ] Neige en taches blanches « autocollant »
 - [ ] Trous à fossiles en croix marron
-- [ ] Entrée du musée = rectangle noir
+- [x] Entrée du musée = rectangle noir : revérifié le 22/12, portes en bois visibles.
 - [ ] Toits vus de près = grands aplats
 - [x] Roue des outils (noms longs) et 3 plans avec la même icône : faits sur main.
 - [ ] Herbe à rayures ; accueil du musée caché ; boutique (socles, étiquettes) ; tapis de la mairie plat ; lumière jour/crépuscule/nuit à revérifier
@@ -447,7 +447,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Boutique : grand tapis sous les nouveautés, chemin d'entrée, tapis sous les mannequins, lambris sur les côtés, 2 fenêtres, appliques, fanions le long des murs (rien au plafond), étal de fruits rond, cagettes de légumes avec prix à la craie, étagères murales garnies (bocaux, torchons, bougies, paniers), tableau noir « Bienvenue », banc et porte-parapluies. (vérifié en capture)
 - [x] Jardin des intérieurs : les lampadaires n'avaient que leur tête (la caméra prenait leur poteau pour un mur et le cachait). (vérifié en capture)
 - [x] Jardin des intérieurs : les arbres n'avaient que leur tronc ; tous les feuillages s'empilaient au milieu de la pièce (en mairie, un gros buisson cachait le bureau du maire). Cause : le vent des feuillages (vent.ts) ignorait la position de chaque arbre dessiné en série. (vérifié en capture)
-- [ ] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : à meubler un par un.
+- [x] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : meublés (PR 61, 68).
 ## 22/12 — outils un par un : 2. la hache
 - [x] Modèle 3D refait dans la famille de la pelle (bois verni, vert sauge, or, fleur crème, liane), fer agrandi pour se lire vu de haut (planches/Hache-avant-apres.jpg)
 - [x] Prise en main : fer tourné de 45° autour du manche (essayé 0°, 45°, 90°, de profil, de face et de dos)
@@ -486,6 +486,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prise en main inchangée, vérifiée en jeu
 - [ ] L'échelle posée contre une falaise utilise un autre modèle (game.ladders) : à refaire dans le même style
 - [ ] Animations (poser l'échelle, sauter à la perche) : fil « Animer les outils et les récoltes »
+- [x] 7.2 Mairie, activités : « Défi du jour » sur le panneau d'affichage (apporter quelques objets de l'île, différents chaque jour, contre des Poufs, une fois par jour) et « Idée du jour » dans la boîte à idées. (testé : don accepté, Poufs reçus, défi marqué réussi)
+- [x] 7.3 Musée : volière du jardin aux papillons vérifiée en mouvement (27 papillons qui volent) ; galerie des fossiles éclaircie.
 
 ## 22/12 (14 h) — caméra, 2e série des bots (bots/rapports/2026-12-22-REVUE.md)
 - [x] Vue V collée au mur du musée, écran gris : la caméra teste maintenant les vrais murs (lancer de rayon dans les deux sens) et reste devant le mur, même tout près.
@@ -553,3 +555,4 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Luminaires, cadres, étagères, tapis, livres
 - [ ] Plantes d'intérieur (cactus)
 - [ ] Icônes du catalogue à refaire d'après les nouveaux modèles
+- [x] 7.5 Aéroport, vols : aller et retour vérifiés de bout en bout (départ, arrivée sur l'île de voyage, retour devant l'aéroport). L'écran noir avec un emoji avion est remplacé par un ciel, des nuages et un petit avion dessiné qui traverse l'écran (il part une fois l'île chargée).

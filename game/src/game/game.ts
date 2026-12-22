@@ -2077,7 +2077,7 @@ export class Game {
       if (sp.kind === 'board')
         return this.ui.say('Gazette de l’île', 'Que veux-tu consulter ?', null, 'smile', [
           ['Projets', () => this.ui.say('Projets', this.questSummary(), null, 'smile')],
-          ['Concours', () => this.ui.say('Concours', 'Aucun concours en cours. Défi libre à deux : comparez vos prises du jour !', null, 'happy')],
+          ['Défi du jour', () => this.defiDuJour()],
           [
             'Fêtes',
             () =>
@@ -2646,7 +2646,8 @@ export class Game {
             this.persist(),
             this.ui.refresh());
         },
-        t ? `✈️ En route vers ${t.name}…` : '✈️ Retour à la maison…',
+        t ? `En route vers ${t.name}…` : 'Retour à la maison…',
+        true,
       ));
   }
   // ---------- économie ----------
@@ -4285,6 +4286,30 @@ export class Game {
     this.cursor = hit.clone(); this.cursor.y = y;
   }
   /** Intérieurs : cache les murs (et ce qui est accroché dedans, hors de la pièce) qui sont entre la caméra et la pièce. */
+  /** (22/12, 7.2) activité de la mairie : chaque jour, un défi d'apporter quelques objets de l'île contre des Poufs (une fois par jour) */
+  defiDuJour() {
+    const L: [string, number][] = [['branche', 6], ['bois', 5], ['pierre', 4], ['coquillage', 5], ['pomme', 4], ['orange', 4], ['peche', 4], ['fraise', 6]];
+    const r = rngFrom('defi' + this.seed + today());
+    const [id, n] = L[Math.floor(r() * L.length)];
+    const it = itemDef(id), name = it?.name ?? id, prize = 600 + n * 150;
+    const daily = (this.save.daily ??= {});
+    if (daily.defi22) return this.ui.say('Défi du jour', `Bravo, le défi d'aujourd'hui est réussi ! Reviens demain pour un nouveau défi.`, null, 'happy');
+    const have = this.count(id);
+    const txt = `Aujourd'hui, la mairie a besoin de ${n} × ${name}. Récompense : ${prize.toLocaleString('fr-FR')} Poufs. Tu en as ${have}.`;
+    if (have < n) return this.ui.say('Défi du jour', txt + ' Reviens quand tu les as !', null, 'smile');
+    this.ui.say('Défi du jour', txt, null, 'happy', [
+      ['Donner', () => {
+        if (!this.take(id, n)) return;
+        daily.defi22 = 1;
+        this.save.money += prize;
+        this.sfx.play('coin' as any);
+        this.persist();
+        this.ui.refresh();
+        this.ui.say('Mme Brindille', `Merci beaucoup ! Voici ${prize.toLocaleString('fr-FR')} Poufs. L'île te remercie.`, this.intNpc, 'happy');
+      }],
+      ['Plus tard', () => {}],
+    ]);
+  }
   cutWalls() {
     const I = this.interior; if (!I || !I.group) return;
     if (I.cut22 === undefined) {

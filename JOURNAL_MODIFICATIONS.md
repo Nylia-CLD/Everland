@@ -818,6 +818,17 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/actors/toy.ts, toolMeshBase('ladder') : montants en bois verni légèrement resserrés en haut, 6 barreaux plus foncés cerclés d'or, patins vert sauge, embouts dorés, petite fleur crème sur le dernier barreau, liane sur un montant. Même taille et même repère qu'avant.
 - toolMeshBase('pole') : bambou verni couleur naturelle, nœuds vert sauge cerclés d'or avec une petite feuille, poignée en tissu crème au niveau de la main, embouts vert sauge. Même longueur (1,5 m) et même repère.
 - Non fait : l'échelle posée contre une falaise (autre modèle, game.ladders), à refaire ensuite dans le même style.
+
+## 22/12 — vraie horloge murale (7.5)
+- shopdeco.ts wallClock(r) exporté : cadran avec chiffres, aiguilles réglées sur l'heure du jeu juste avant chaque dessin (onBeforeRender ; window.__forceHour sinon gameTime). userData.live : bakeStatic ne fusionne pas ce qui bouge.
+- Aéroport (interior.ts) : la pendule de table collée au mur (atelierIle('horloge')) est remplacée par wallClock(0.42). La mairie a aussi des aiguilles vivantes.
+
+## 22/12 — galerie des fossiles moins sombre (7.3)
+- interior.ts museumInterior : galerie de l'étage avec murs bleu-vert plus clairs et parquet chaud (avant : sol presque noir). Lumières du plafond de la galerie plus fortes (7 → 12). Socles des squelettes en bois foncé avec un dessus ardoise (avant : noirs).
+
+## 22/12 — activités de la mairie (7.2)
+- game.ts : defiDuJour() remplace l'entrée « Concours » du panneau (Projets / Défi du jour / Fêtes). Objet et quantité tirés chaque jour (rngFrom('defi'+seed+today())), récompense 600 + 150 × quantité, une fois par jour (save.daily.defi22).
+- interior.ts mairieInterior : point « Lire la boîte à idées » (kind 'look') avec une idée d'activité différente chaque jour.
 - 22/12 14 h 45 : fusion de main (PR 65 Courrier/Habitants). Menus de l'anniversaire (Habitants) en pastilles arrondies avec flèche dessinée ; Courrier vide : grande enveloppe dessinée qui flotte doucement.
 - 22/12 15 h : chaque fenêtre s'ouvre avec un petit rebond et un son (une seule fois, pas à chaque rafraîchissement). Textes (5.12, premier passage) : messages en double unifiés et adoucis (« Il te manque quelques Poufs. », « Ton sac est plein. », « Les clôtures se posent sur l'herbe. », « Les plans ne se vendent pas : garde-le pour construire. »…), emojis retirés à la source dans ces messages.
 
@@ -850,3 +861,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Frigo rétro crème aux angles arrondis, poignées dorées, aimants (fleur, feuille, citron, dessin) ; cuisinière émaillée crème et vert sauge à 4 feux en fonte, boutons dorés, four à hublot ; évier-timbre en céramique crème, robinet col de cygne doré, rideau à carreaux dessous ; plan de travail sauge à plan en bois massif avec planche à pain, pot à ustensiles et tomates ; bouilloire émaillée corail sur dessous de plat.
 - Les meubles bas font presque 1 case de large (0,97 m) : alignés, ils se touchent comme une vraie cuisine (avant, 16 cm de vide entre chacun).
 - Planches : planches/Meubles-cuisine-avant-apres.jpg, Meubles-cuisine-en-jeu.jpg.
+
+## 22/12 — écran de vol (7.5)
+- ui.ts fade(cb, text, vol) : nouveau mode vol (ciel en dégradé, 3 nuages, avion en SVG). L'animation reste en pause pendant le chargement de l'île et démarre ensuite (classe go), écran gardé 2,4 s. style.css : .fade.vol, @keyframes vol22 / nuage22.
+- game.ts travel : textes sans emoji (« En route vers … », « Retour à la maison… »), mode vol activé. Aller-retour testé.
