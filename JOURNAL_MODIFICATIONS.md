@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 — jardin autour des intérieurs (branche claude/project-thread-5xw19h)
+- Nouveau `game/src/world/abords.ts` : `abords(g, w, d, {hgt, sides, back, doorX, skin, centre, pins, seed})`. Retire la pelouse simple de `room()` (désormais dans un groupe `lawn32`) et pose autour de la pièce : herbe texturée (grande, pour ne plus voir le noir), parement de pierre extérieur, allée de dalles, placette (fontaine ou feu de camp), lanternes, bancs, lampadaires, massifs de fleurs, buissons, haie, 2 rangées d'arbres (`natureTree`, modèles inchangés). Rien de solide.
+- Branché dans : `shopInterior`, `mairieInterior` (pas la tente de la mairie), `museumInterior` (devant le rez-de-chaussée, à la place de la dalle 0x254751 ; les pelouses des sous-salles sont masquées), `airportInterior`, `tentInterior` et `campReceptionInterior` (sapins, feu, rondins, sans pierre), `houseInterior`.
+- Vérifié sur l'île TEST : captures de chaque intérieur, caméra droite et tournée, aucune erreur JS. Pas mesuré : images par seconde sur son PC (beaucoup d'arbres en plus dans chaque intérieur).
+
 ## 21/12 (13 h) — intérieurs des maisons chaleureux (branche claude/project-thread-5xw19h)
 - Nouveau fichier `game/src/world/cosy.ts` : `cosyRoom(g, w, d, graine, {art})` habille toutes les pièces de maison (joueur 10×10 / 15×15 et habitants) : lambris, cimaise, plinthes, colombages (poteaux d'angle + sablières, rien au plafond), fenêtres (vue jardin, nuit étoilée si 19 h 30 → 5 h 30 ; `window.__forceHour` respecté), rideaux à plis + embrasses, appliques, lumière chaude, taches de soleil, tableau, paillasson. Aucun solide ajouté : `refreshInterior` vide `I.solids`, donc tout ce décor est volontairement non bloquant.
 - `starterFurniture(w, d)` : 9 meubles de départ sur des centres de cases. `game.ts` `enter()` les pose via `net.edit('int:'+id)` seulement pour sa propre maison, chez soi, quand `int:` n'existe pas encore (une maison déjà meublée ou vidée n'est pas touchée).
@@ -553,3 +558,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Réglages : pictogrammes plats dessinés (setIcon) à la place des icônes peintes dans les onglets.
 - Vérifiés sans changement : roue des outils, jauge de pêche, choix des dialogues. Captures : /mnt/project-files/interface/v7/.
 - Écrans d'accueil : plus aucun bouton du jeu (téléphone, outil, « F menu ») par-dessus le chargement, la création du perso et le choix de l'île ; titre « Choisis ton île ! » propre (plus de contour baveux).
+## 22/12 — jardin des intérieurs : nuit et légèreté (game/src/world/abords.ts)
+- Nuit : si l'heure du jeu est entre 19 h 30 et 5 h 30 (isNight de cosy.ts), les matériaux du jardin sont copiés et assombris en bleu nuit ; les lumières (lanternes, lampadaires) gardent leur lueur. Avant, le jardin restait en plein jour car les intérieurs sont toujours éclairés comme à 13 h.
+- Légèreté : buissons et arbres passent par un registre `place()` puis un InstancedMesh par pièce de modèle (version basse du LOD des arbres, 3 variantes par espèce). Espacement un peu plus large. Mesure boutique : 783 objets / 452 k triangles (avant 1 398 / 1,59 M).
+- État : PR 45 (jardin autour des intérieurs) + ces commits. Suite de l'étape 7 : meubler les pièces qui paraissent vides (boutique, mairie, musée, aéroport, camping, maisons d'habitants).
