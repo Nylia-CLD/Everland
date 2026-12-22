@@ -12,12 +12,12 @@ import { W, H, cell, level, idx, toCell, islandSig } from '../world/map';
 import { PATHS } from '../world/props';
 import { icon, TOOL_ICON } from './icons';
 import { gameTime, fmtHour, PHASE_LABEL } from '../core/clock';
-import { thumb, fillThumbs } from './thumbs';
+import { thumb, fillThumbs, lookThumb } from './thumbs';
 import { RECIPES } from '../world/craft';
 import './style.css';
 import './theme-ile.css';
 import './theme-clair.css';
-import { ileIcon, appIcon, appColor, upIcon, setIcon } from './iconsIle';
+import { ileIcon, appIcon, appColor, upIcon, setIcon, pathIcon } from './iconsIle';
 // AUCUN emoji dans l'interface (demande de la créatrice, 21/12) : on les retire de tout texte affiché
 // (alertes, indices, dialogues, choix), où qu'ils soient dans la phrase.
 const stripEmoji = (t: string) => t.replace(/[\u2600-\u2664\u2666-\u26FF\u2700-\u27BF\u2B50\u{1F000}-\u{1FAFF}\uFE0F\u200D]\s?/gu, '');
@@ -514,7 +514,7 @@ export class UI {
             <p><button class="btn sm" data-net="open">Ouvrir mon île à une amie</button></p>
             <p><input class="duo-in" maxlength="8" placeholder="Code de l'île" value="${last}" style="width:9em;text-transform:uppercase"> <button class="btn soft sm" data-net="join">Rejoindre</button></p></div>`;
       frame('Joueurs', `${duo}
-        <div class="plist"><div>${icon('person', 22)}<b>${esc(s.name)}</b><span>toi</span></div>
+        <div class="plist"><div>${PORTRAITS[s.look?.species] ? `<img class="pl-ava" src="${PORTRAITS[s.look.species]}" alt="">` : icon('person', 22)}<b>${esc(s.name)}</b><span>toi</span></div>
         ${others.map((id) => `<div>${icon('people', 22)}<b>${esc(names[id])}</b><span>${g.remotes.has(id) ? 'sur l\'île' : 'absent·e'}${couple?.includes(id) && couple.includes(g.net.me) ? ' · maison commune' : ''}</span><button class="btn ${mine.includes(id) ? '' : 'soft'} sm" data-perm="${id}">${mine.includes(id) ? icon('check', 16) + ' Accès donné' : 'Donner l\'accès'}</button></div>`).join('') || '<p class="small">Personne d\'autre n\'est encore venu sur ton île.</p>'}</div>
         <p class="small">L'accès permet d'entrer chez toi, d'ouvrir tes coffres et de déplacer tes meubles.</p>`);
       this.panel.querySelectorAll<HTMLElement>('[data-net]').forEach((b) => (b.onclick = () => {
@@ -539,11 +539,11 @@ export class UI {
       this.panel.querySelectorAll<HTMLElement>('[data-piece]').forEach((b) => (b.onclick = () => (g as any).changeRoom20(b.dataset.piece)));
       return;
     }
-    if (app === 'projets') { this.pageCount = 1; const can = g.has('chemins'); frame('Construire', can ? `<p class="small">Choisis, puis Espace devant toi.</p><div class="apps">${Object.entries(PATHS).filter(([k]) => k === 'terre' || g.has(k)).map(([k, p]) => `<button data-path="${k}"><i style="background:${hex(p.color)}"></i><span>${p.name}</span></button>`).join('')}${g.has('clotures') ? `<button data-fence="1"><i style="background:#e0c090">${icon('path', 30)}</i><span>Clôture</span></button>` : ''}</div>` : '<div class="note">Débloque le <b>permis de chemins</b> à la mairie pour tracer des chemins !</div>'); this.panel.querySelectorAll<HTMLElement>('[data-path]').forEach((b) => (b.onclick = () => g.startPlacing('path', b.dataset.path!))); this.panel.querySelector<HTMLElement>('[data-fence]')?.addEventListener('click', () => g.startPlacing('fence', 'bois')); return; }
+    if (app === 'projets') { this.pageCount = 1; const can = g.has('chemins'); frame('Construire', can ? `<p class="small bt-h">Choisis un motif, puis appuie sur Espace devant toi.</p><div class="bt-grid">${Object.entries(PATHS).filter(([k]) => k === 'terre' || g.has(k)).map(([k, p]) => `<button class="bt-cell" data-path="${k}">${pathIcon(p.color, p.color2, p.pat ?? 0, 72)}<span>${p.name}</span></button>`).join('')}${g.has('clotures') ? `<button class="bt-cell" data-fence="1">${upIcon('clotures', 72)}<span>Clôture</span></button>` : ''}</div>` : '<div class="note">Débloque le <b>permis de chemins</b> à la mairie pour tracer des chemins !</div>'); this.panel.querySelectorAll<HTMLElement>('[data-path]').forEach((b) => (b.onclick = () => g.startPlacing('path', b.dataset.path!))); this.panel.querySelector<HTMLElement>('[data-fence]')?.addEventListener('click', () => g.startPlacing('fence', 'bois')); return; }
     if (app === 'encyclo' || app === 'musee') {
       const tab = (this as any).encTab ?? 'fish';
       const arr = app === 'musee' ? MUSEUM_IDS.map((id) => ({ id, name: itemDef(id).name, got: !!g.shared.museum[id], sub: g.shared.museum[id] ? 'don de ' + g.shared.museum[id] : '' })) : (tab === 'fish' ? FISH : BUGS).map((c) => ({ id: c.id, name: c.name, got: s.caught.includes(c.id), sub: c.seasons.map((x) => SEASON_LABEL[x].slice(0, 3)).join(' ') + (c.night ? ' · nuit' : '') + ' · ' + rarity(c), now: c.seasons.includes(se) }));
-      const p = paged(arr.map((c: any) => ({ cls: (c.got ? 'got' : '') + (c.now ? ' now' : ''), html: `${c.got ? thumb(c.id) : '<div class="unk">?</div>'}<div class="ctitle">${c.got ? esc(c.name) : '???'}</div><small>${esc(c.sub)}</small>` })), 3, 3);
+      const p = paged(arr.map((c: any) => ({ cls: (c.got ? 'got' : '') + (c.now ? ' now' : ''), html: `${c.got ? thumb(c.id) : `<div class="sil">${thumb(c.id)}</div>`}<div class="ctitle">${c.got ? esc(c.name) : '???'}</div><small>${esc(c.sub)}</small>` })), 3, 3);
       frame(app === 'musee' ? `Musée · ${Object.keys(g.shared.museum).length}/${MUSEUM_IDS.length}` : 'Encyclopédie', (app === 'encyclo' ? `<nav class="tabs small"><button data-et="fish" class="${tab === 'fish' ? 'on' : ''}">Poissons</button><button data-et="bug" class="${tab === 'bug' ? 'on' : ''}">Insectes</button></nav>` : '') + p.html); p.bind();
       this.panel.querySelectorAll<HTMLElement>('[data-et]').forEach((b) => (b.onclick = () => { (this as any).encTab = b.dataset.et; this.page = 0; this.openPhoneApp(app, 'x'); })); return;
     }
@@ -563,15 +563,16 @@ export class UI {
       frame(`Catalogue · ${list.length} objets`, nav + `<p class="small">Touche un objet pour le commander.</p>` + p.html); p.bind();
       this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); fillThumbs(this.panel); return;
     }
-    if (app === 'amis') { const p = paged(VILLAGERS.map((v) => { const f = s.friends[v.id] ?? 0; return { html: `<div class="ctitle">${esc(v.name)}</div><small>${esc(SPECIES_BY_ID[v.species].label)} · ${esc(v.trait)}</small><div class="hearts">${'♥'.repeat(Math.min(5, f))}<span>${'♥'.repeat(Math.max(0, 5 - f))}</span></div>` }; }), 2, 3); frame('Habitants', p.html); p.bind(); return; }
+    if (app === 'amis') { const p = paged(VILLAGERS.map((v) => { const f = s.friends[v.id] ?? 0; return { cls: 'hab', html: `${PORTRAITS[v.species] ? `<img src="${PORTRAITS[v.species]}" alt="">` : ''}<div class="ctitle">${esc(v.name)}</div><small>${esc(SPECIES_BY_ID[v.species].label)} · ${esc(v.trait)}</small><div class="hearts">${'♥'.repeat(Math.min(5, f))}<span>${'♥'.repeat(Math.max(0, 5 - f))}</span></div>` }; }), 2, 3); frame('Habitants', p.html); p.bind(); return; }
     if (app === 'garde') {
       const L = s.look; const tab = (this as any).gTab ?? 'tenue'; const o: any[] = [...(L.outfit ?? ['none', 0x78bef0, 0xffffff, 'uni'])];
       const upd = (f: (o: any[]) => void) => { const L2 = { ...s.look }; const oo: any[] = [...(L2.outfit ?? ['tshirt', 0x78bef0, 0xffffff, 'uni'])]; while (oo.length < 4) oo.push(oo.length === 2 ? 0xffffff : 'uni'); f(oo); (L2 as any).outfit = oo[0] === 'none' ? undefined : oo; g.setLook(L2); this.openPhoneApp('garde', 'x'); };
       let body = `<nav class="tabs small">${[['tenue', 'Tenue'], ['motif', 'Motif'], ['couleurs', 'Couleurs'], ['acc', 'Accessoire']].map(([k, l]) => `<button data-gt="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</nav>`;
-      if (tab === 'tenue') body += `<div class="chips">${OUTFITS.filter((x) => (s.outfits ?? []).includes(x.id)).map((x) => `<button data-of="${x.id}" class="${x.id === (o[0] ?? 'none') ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>`;
+      const LK = (over: any) => ({ species: L.species, ...over });
+      if (tab === 'tenue') body += `<div class="gr-grid">${OUTFITS.filter((x) => (s.outfits ?? []).includes(x.id)).map((x) => `<button data-of="${x.id}" class="gr-cell ${x.id === (o[0] ?? 'none') ? 'on' : ''}">${x.id === 'none' ? '<i class="gr-none"></i>' : `<img src="${lookThumb(LK({ outfit: [x.id, o[1] ?? 0x78bef0, o[2] ?? 0xffffff, o[3] ?? 'uni'], acc: [] }))}" alt="">`}<span>${esc(x.name)}</span></button>`).join('')}</div>`;
       if (tab === 'motif') body += `<div class="chips">${PATTERNS.map(([k, l]) => `<button data-pat="${k}" class="${k === (o[3] ?? 'uni') ? 'on' : ''}">${l}</button>`).join('')}</div>`;
       if (tab === 'couleurs') body += `<p class="small">Couleur principale</p><div class="swatches">${COLORS.map((c) => `<button data-c1="${c}" class="${c === o[1] ? 'on' : ''}" style="background:${hex(c)}"></button>`).join('')}</div><p class="small">Deuxième couleur</p><div class="swatches">${COLORS.map((c) => `<button data-c2="${c}" class="${c === o[2] ? 'on' : ''}" style="background:${hex(c)}"></button>`).join('')}</div>`;
-      if (tab === 'acc') { const A = L.acc?.[0]; body += `<div class="chips"><button data-acc="none" class="${!L.acc?.length ? 'on' : ''}">Aucun</button>${ACCS.filter((a) => (s.accs ?? []).includes(a.id) || ['bow', 'glasses'].includes(a.id)).map((a) => `<button data-acc="${a.id}" class="${A?.[0] === a.id ? 'on' : ''}">${esc(a.name)}</button>`).join('')}</div>`;
+      if (tab === 'acc') { const A = L.acc?.[0]; body += `<div class="gr-grid"><button data-acc="none" class="gr-cell ${!L.acc?.length ? 'on' : ''}"><i class="gr-none"></i><span>Aucun</span></button>${ACCS.filter((a) => (s.accs ?? []).includes(a.id) || ['bow', 'glasses'].includes(a.id)).map((a) => `<button data-acc="${a.id}" class="gr-cell ${A?.[0] === a.id ? 'on' : ''}"><img src="${lookThumb(LK({ outfit: undefined, acc: [[a.id, /glasses/.test(a.id) ? 0x3c322e : (A?.[0] === a.id ? A[1] : (o[1] ?? 0xf0705f))]] }), a.id !== 'scarf')}" alt=""><span>${esc(a.name)}</span></button>`).join('')}</div>`;
         if (A) body += `<p class="small">Couleur de l'accessoire</p><div class="swatches">${[...COLORS, 0x3c322e, 0xd2aa46].map((c) => `<button data-ac="${c}" class="${c === A[1] ? 'on' : ''}" style="background:${hex(c)}"></button>`).join('')}</div>${A[0] === 'scarf' ? `<p class="small">Motif de l'écharpe</p><div class="chips">${PATTERNS.map(([k, l]) => `<button data-apat="${k}" class="${k === (A[2] ?? 'rayures') ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}`;
         body += `<p class="small">D'autres accessoires chez Lison !</p>`; }
       this.pageCount = 1; frame('Garde-robe', body);

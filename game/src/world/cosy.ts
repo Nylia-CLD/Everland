@@ -85,7 +85,7 @@ function gardenView(night = false) {
 }
 
 /** lambris : planches verticales peintes (texture répétée) */
-function panelTex(color: number) {
+export function panelTex(color: number) {
   const cv = document.createElement('canvas');
   cv.width = 64;
   cv.height = 64;
@@ -129,7 +129,7 @@ function matTex() {
 }
 
 /** une fenêtre complète posée contre un mur ; le groupe regarde vers +z (vers la pièce) */
-function cosyWindow(ww: number, wh: number, curtain: number, frame: number, night = false) {
+export function cosyWindow(ww: number, wh: number, curtain: number, frame: number, night = false) {
   const g = new THREE.Group();
   const fm = M(frame, 0.55),
     t = 0.085;
@@ -206,7 +206,7 @@ function softTex() {
 }
 
 /** applique murale : bras en laiton et petite lanterne qui brille (pas de lampe au plafond) */
-function sconce() {
+export function sconce() {
   const g = new THREE.Group();
   const brass = M(0xc79a4a, 0.35, { metalness: 0.6 });
   g.add(box(brass, 0, 0, 0.02, 0.1, 0.18, 0.04));

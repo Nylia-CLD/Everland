@@ -468,7 +468,7 @@ export class Game {
     const pool = BUGS.filter((c) => c.cond === cond && c.seasons.includes(se) && (!c.night || night)); if (!pool.length || Math.random() > 0.14) return;
     const c = pool.find((x) => Math.random() < (x.rare ?? 1)) ?? pool[0]; if (Math.random() > (c.rare ?? 1) + 0.2) return;
     const base = at.clone().add(new THREE.Vector3(0.9, 0, 0.9)); base.y = heightAt(base.x, base.z);
-    const m = P.bugMesh(c.look); this.scene.add(m); this.bugs.push({ mesh: m, c, base, ph: 0, flee: 0, mode: 'sol' });
+    const m = P.bugMesh(c.look); m.scale.multiplyScalar(P.BUG_WORLD); this.scene.add(m); this.bugs.push({ mesh: m, c, base, ph: 0, flee: 0, mode: 'sol' });
     this.ui.toast(cond === 'secoue' ? `Oh ! Quelque chose est tombé de l'arbre…` : `Oh ! Quelque chose est sorti de sous le rocher…`);
   }
   spawnBug(pool: Critter[]) {
@@ -486,7 +486,7 @@ export class Game {
       else if (t === 'grass') { const q = this.island.at(i, j); if (mode === 'air' && things.some((o) => (o.type === 'tree' || o.type === 'rock') && Math.hypot(o.mesh.position.x - q.x, o.mesh.position.z - q.z) < 3.4)) continue; base = q; }   // les insectes volants tournent loin des arbres (ils ne passent plus à travers)
     }
     if (!base) return;
-    const m = P.bugMesh(c.look); this.scene.add(m); this.bugs.push({ mesh: m, c, base, ph: Math.random() * 6, flee: 0, mode });
+    const m = P.bugMesh(c.look); m.scale.multiplyScalar(P.BUG_WORLD); this.scene.add(m); this.bugs.push({ mesh: m, c, base, ph: Math.random() * 6, flee: 0, mode });
   }
   waterCells: Record<string, [number, number][]> | null = null;
   spawnFish(pool: Critter[]) {
@@ -674,8 +674,25 @@ export class Game {
   }
   /** caché derrière un arbre ou une maison : on voit la silhouette du personnage à travers (pas de transparence du décor, refusée).
    *  La silhouette est dessinée juste avant le personnage, seulement là où le décor le cache. */
-  private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0;
+  private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0; private _silRc: THREE.Raycaster | null = null;
   updateSilhouette() {
+    // 22/12 : la silhouette ne s'affiche plus que si un BÂTIMENT cache le personnage (avant : dès qu'un feuillage passait devant,
+    // et parfois sans rien devant). Test toutes les 6 images sur les boîtes des bâtiments (camObs) ; jamais à l'intérieur.
+    if (this.silMat && this.silT % 6 === 0) this.safe('silhouette', () => {
+      let hid = false;
+      if (!this.interior && this.island) {
+        // vrai lancer de rayon sur les bâtiments proches (pas les boîtes : un auvent ou un ponton faisait une boîte trop grande)
+        const c = this.camera.position, rc = (this._silRc ??= new THREE.Raycaster());
+        const groups = this.island.buildings.filter((b: any) => b.group && b.group.position.distanceTo(this.pos) < 25).map((b: any) => b.group);
+        for (const dy of [0.35, 0.9]) {
+          const o = new THREE.Vector3(this.pos.x, this.pos.y + dy, this.pos.z), len = c.distanceTo(o);
+          rc.set(c, o.clone().sub(c).normalize()); rc.far = len - 0.15;
+          const h = rc.intersectObjects(groups, true).find((x: any) => x.object.visible && !x.object.userData.isSil && !(x.object.material?.transparent && (x.object.material.opacity ?? 1) < 0.6));
+          if (h) { hid = true; break; }
+        }
+      }
+      this.silMat!.visible = hid;
+    });
     if ((this.silT = (this.silT + 1) % 30) !== 1 && (this.player.root as any).userData.silOk) return;
     this.silMat ??= new THREE.MeshBasicMaterial({ color: 0xffe7b0, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false });
     this.player.root.traverse((o: any) => {
@@ -1353,7 +1370,9 @@ export class Game {
   /** le personnage brandit sa trouvaille au-dessus de sa tête, puis la range dans sa poche */
   showOff(id: string, text: string, first = false) {
     const def = itemDef(id); const c = [...FISH, ...BUGS].find((x) => x.id === id);
-    const mesh = P.itemMesh(id, def, c?.look, c?.size); mesh.scale.multiplyScalar(1.8); if (def.kind === 'fish') { mesh.rotation.z = Math.PI / 2; mesh.rotation.y = Math.PI / 2; }
+    const mesh = P.worldItem(id, def, c?.look, c?.size); if (def.kind === 'fish') { mesh.rotation.z = Math.PI / 2; mesh.rotation.y = Math.PI / 2; }
+    if (def.kind === 'bug') mesh.rotation.x = 0.95;   // montré de dessus, ailes visibles
+    if (id === 'etoile') mesh.rotation.x = 1.2;
     this.busy = true; this.player.hold(mesh); this.player.act('showoff'); this.player.setMood('happy', 1.8);
     this.sfx.play(def.kind === 'fish' || def.kind === 'bug' || def.kind === 'fossil' ? 'fanfare' : 'pop');
     this.ui.toast(text + (first ? ' (nouveau !)' : ''), true);
@@ -4092,7 +4111,9 @@ export class Game {
         if (!o.isMesh || (I.furnGroup && (o === I.furnGroup || I.furnGroup.getObjectById?.(o.id)))) return;
         bb.setFromObject(o); bb.getCenter(c); bb.getSize(sz); c.sub(INT_ORIGIN);
         if (sz.y < 1.2) return;   // seulement ce qui est haut (murs, piliers) ; pas le sol, l'herbe ni le muret
-        const side = c.x > hw - 0.02 && sz.x < 0.6 ? 'xp' : c.x < -hw + 0.02 && sz.x < 0.6 ? 'xn' : c.z > hd - 0.02 && sz.z < 0.6 ? 'zp' : c.z < -hd + 0.02 && sz.z < 0.6 ? 'zn' : '';
+        // seulement ce qui est collé au mur (≤ 0,8 m dehors) : un lampadaire du jardin plus loin n'est pas un mur
+        const near = (v: number, h: number) => v > h - 0.02 && v < h + 0.8;
+        const side = near(c.x, hw) && sz.x < 0.6 ? 'xp' : near(-c.x, hw) && sz.x < 0.6 ? 'xn' : near(c.z, hd) && sz.z < 0.6 ? 'zp' : near(-c.z, hd) && sz.z < 0.6 ? 'zn' : '';
         side && L.push({ o, side });
       });
       I.cut22 = L;
@@ -4265,13 +4286,21 @@ export class Game {
     const ray = new THREE.Ray(head, want.clone().sub(head).normalize()), hit = new THREE.Vector3(); let best = len;
     for (const b of this.camObs) { if (b.containsPoint(head) || b.distanceToPoint(head) > len) continue; if (ray.intersectBox(b, hit)) best = Math.min(best, hit.distanceTo(head) - 0.3); }
     best = Math.max(1.2, best);
-    this.camWallD = best < this.camWallD ? best : this.camWallD + (best - this.camWallD) * Math.min(1, dt * 2);   // vite devant le mur, doucement en reculant
+    this.camWallD += (best - this.camWallD) * Math.min(1, dt * (best < this.camWallD ? 12 : 2));   // vite devant le mur (sans saut), doucement en reculant
     if (this.camWallD < len) want.copy(head).addScaledVector(ray.direction, this.camWallD);
   }
   camObsUpdate(dt: number) {
     if ((this.camObsT -= dt) <= 0 || this.camObsIsl !== this.island) {
       this.camObsT = 1.5; this.camObsIsl = this.island; const L: THREE.Box3[] = [];
-      for (const b of this.island.buildings) { if (b.kind === 'hydravion') continue; const bb = new THREE.Box3().setFromObject(b.group); bb.min.y += 0.6; L.push(bb); }   // le bas des murs ne compte pas (marches, perrons)
+      // boîte des seuls murs et toit : les éléments bas ou fins devant (jardinières, lanternes, marches, perron) ne comptent plus,
+      // sinon la caméra se collait au personnage devant la porte de la mairie
+      for (const b of this.island.buildings) {
+        if (b.kind === 'hydravion' || !b.group) continue;
+        const base = b.group.position.y, ob = new THREE.Box3(), sz = new THREE.Vector3(); b.group.updateMatrixWorld(true);
+        // une boîte par morceau (mur, toit…) et pas une seule grande boîte : l'aéroport (ponton, auvent, hélice éloignés) faisait une boîte
+        // géante qui « cachait » le personnage debout devant la porte
+        b.group.traverse((o: any) => { if (!o.isMesh || !o.visible) return; ob.setFromObject(o); ob.getSize(sz); if ((sz.y > 1.8 && Math.max(sz.x, sz.z) > 1.2) || (ob.min.y > base + 1.8 && Math.max(sz.x, sz.z) > 1.2)) { const k = ob.clone(); k.min.y = Math.max(k.min.y, base + 0.6); L.push(k); } });
+      }
       this.camObs = L;
     }
   }
