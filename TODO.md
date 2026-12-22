@@ -487,3 +487,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Caméra qui saute quand on tourne : mesuré sur maison, mairie, camping, boutique, aéroport ; après la première image, chaque pas suit la souris (pas plus que l'arc normal).
 - [x] Silhouette crème sans obstacle sur le ponton : les sols et pontons ne comptent plus. Tache crème sur la tête quand l'outil passe derrière : tout le corps est dessiné après la silhouette.
 - [ ] Feuillages au premier plan qui cachent le personnage : laissé tel quel, car la caméra ne doit pas bouger à cause des arbres (sa règle du 22/12). À reparler avec elle si ça la gêne.
+## 22/12 — feuille de route 9.4
+- [x] Raretés par heure (41 bestioles) et par saison, heures dans l'encyclopédie.
+- [x] Don au musée : petit mot sur la trouvaille, progression, billets d'avion aux paliers.
+- [ ] Difficulté de pêche et d'insectes : à juger en jouant (jauge de pêche gardée).
