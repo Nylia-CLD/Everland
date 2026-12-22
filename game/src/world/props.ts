@@ -487,13 +487,15 @@ export function bugMeshOld(look: { shape?: string; c: number; c2?: number; c3?: 
 export function lureBowl(col: number) { const g = new THREE.Group(); g.add(cyl(M(0xf07f72, 0.6), 0, 0, 0, 0.26, 0.12, 0.2, 18)); g.add(cyl(M(0xfff4e0, 0.7), 0, 0.1, 0, 0.23, 0.03, 0.23, 18)); for (let k = 0; k < 10; k++) g.add(sph(M(col, 0.4), Math.cos(k * 2.3) * 0.12, 0.13, Math.sin(k * 2.3) * 0.12, 0.05)); const sp = sph(M(0xffe060, 0.3, { emissive: 0xffc030, emissiveIntensity: 1 }), 0, 0.35, 0, 0.04); sp.name = 'spark'; g.add(sp); return g; }
 /** 22/12 — tailles des objets refaits (objets3d / produits3d) : modélisés à taille réelle, ils paraissaient minuscules
  *  à côté des anciens objets (pomme ~34 cm au sol, style « jouet »). Plus grande dimension visée, en mètres. */
+/** taille visible d'un fruit d'arbre, la même dans l'arbre, au sol et en main (22/12 : avant 53 à 89 cm, aussi gros que la tête) */
+export const FRUIT_SIZE = 0.31;
 const ITEM_SIZE: Record<string, number> = {
-  citron: 0.32, banane: 0.34, popcorn25: 0.27, biscuit25: 0.25, grillade22: 0.36, pierre: 0.28, fer: 0.28, or: 0.28, pepite: 0.24, bois: 0.34,
+  citron: 0.24, banane: 0.26, popcorn25: 0.27, biscuit25: 0.25, grillade22: 0.36, pierre: 0.28, fer: 0.28, or: 0.28, pepite: 0.24, bois: 0.34,
   coquillage: 0.24, saint_jacques: 0.27, nacre: 0.24, argile: 0.27, truffe: 0.24, laine: 0.28, pousse: 0.3, ticket: 0.26, cadeau: 0.28, cristal: 0.3,
   flocon: 0.3, champi_rouge: 0.27, champi_brun: 0.26, champi_rare: 0.26, pousse_poufs: 0.28, sac_poufs: 0.4,
   fraise: 0.26, melon: 0.4, pasteque: 0.48, aubergine: 0.34, poivron: 0.28, radis: 0.3, betterave: 0.34, courgette: 0.38, ble: 0.5, myrtille: 0.24,
   carotte: 0.44, navet: 0.32, chou: 0.36, canne: 0.52,
-  pomme: 0.41, orange: 0.4, poire: 0.44, peche: 0.43, cerise: 0.43, coco: 0.5, framboise: 0.22,   // × 1,3 = la taille du fruit dans l'arbre
+  pomme: 0.24, orange: 0.24, poire: 0.25, peche: 0.24, cerise: 0.24, coco: 0.25, framboise: 0.22,   // 22/12 : × 1,3 au sol = 31-33 cm, la même taille que dans l'arbre (FRUIT_SIZE, island.addTree)
 };
 /** Taille au sol / en main par famille d'objets : [plus petit, plus grand] côté le plus long, en m.
  * Garde un peu de variété (une conque reste plus grande qu'une nacre) mais évite les objets
