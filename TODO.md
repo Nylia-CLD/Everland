@@ -525,3 +525,11 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Commandes d'habitants : PR 65 (fil des habitants).
 ## 22/12 — taille des fruits (bots : « énormes », 51 à 89 cm)
 - [x] Fruits d'arbre ramenés à 30-35 cm, la même taille dans l'arbre, au sol et en main (taille choisie le 22/12 : intermédiaire, ronds et lisibles) (planches/Fruits-taille-avant-apres.jpg)
+
+## 22/12 (soir) — étape 10 à deux (fil « Rendre le jeu jouable à deux »)
+- [x] Objets tombés (fruits, branches, minerais, cadeaux de ballon) visibles des deux côtés ; un seul joueur peut ramasser chacun
+- [x] Horloge commune : l'invitée suit l'heure de l'hôte (heure du jeu, météo, saisons, habitants, fêtes, marchands identiques même si un PC n'est pas à l'heure)
+- [x] 10.2 Liberté : l'une dans un menu ou un bâtiment, l'autre joue normalement (vérifié à deux navigateurs)
+- [ ] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte
+- [ ] 10.3 Coupure et retour (reconnexion vérifiée ; voyages à revoir)
+- [ ] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île

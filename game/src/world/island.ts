@@ -797,7 +797,7 @@ export class Island {
       (type === 'shook' &&
         (v === 'fini' || daysSince(v) < 3) &&
         // les fruits restants tombent (au lieu de disparaître), aussi chez l'autre joueur
-        (window as any).__ileFruitFall?.(this, this.things.get(this.key('tree', si, sj))?.mesh.getObjectByName('fruits')),
+        ((window as any).__ileDuoDrops?.() && (this as any).__shookLocal !== si + ',' + sj ? this.things.get(this.key('tree', si, sj))?.mesh.getObjectByName('fruits')?.removeFromParent() : (window as any).__ileFruitFall?.(this, this.things.get(this.key('tree', si, sj))?.mesh.getObjectByName('fruits'))),   // à deux, ce sont les vrais fruits tombés qui arrivent (objets partagés)
       type === 'picked' && v === today())
     )
       for (const ty of ['shell', 'dig', 'money', 'special']) {

@@ -98,6 +98,14 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (soir) — à deux : objets tombés partagés, horloge commune
+- `Game.duoDrops` enveloppe `Island.prototype.drop` : sur l'île de la maison et à deux, chaque objet tombé reçoit une clé `<joueur>:<n>` et part aux autres (`net.emote({drop})`) ; `remoteDrop` le recrée chez eux.
+  Ramassage : `collectDrops` demande `net.op('pick')` → `Game.pickOp` chez l'hôte (le premier gagne), puis `emote({pick})` retire l'objet partout.
+  Arbre secoué par l'autre : `island.ts` retire seulement les fruits de l'arbre (les vrais fruits arrivent en objets partagés) ; `__shookLocal` évite de le faire pour soi.
+- `net.ts setClock` : l'invitée remplace `Date` par une version décalée sur l'horloge de l'hôte (message `welcome.now`, puis `ping`/`pong` toutes les 30 s ; corrigé seulement au-delà de 3 s).
+- Tests : `bots/duo/duo.mjs` (10/10) et `duo2.mjs` (10/10).
+Pas vérifié : deux vrais PC, fuseaux horaires différents (le jour du jeu suit la date locale).
+
 ## 22/12 : feuille de route 9.9, fêtes et surprises (branche claude/roadmap-9-9)
 - Une fête par saison, à date fixe (vraie date) : fleurs le 20 avril, port le 21 juillet, récoltes le 31 octobre, lumières le 24 décembre (game.ts FEST40).
 - Le jour de la fête : guirlande d'ampoules et fanions autour de la place de la mairie (festDecor40, jamais collée à un bâtiment), message d'accueil, et Mme Brindille offre un cadeau de fête une fois par an (« La fête ! »). Sac plein : elle garde le cadeau.
