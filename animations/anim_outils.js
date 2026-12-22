@@ -688,7 +688,22 @@
       var me = this;
       var rk = this.nearest(['rock'], 1.5); if (rk) { this.player.act('chop'); return this.hitRock(rk); }
       var tree = this.nearest(['tree'], 1.4); this.player.act('chop'); setBusy(700);
-      if (!tree) { setTimeout(function () { snd('swish', 0.25); }, 300); return; }
+      if (!tree) {   // pas d'arbre : la hache répond à ce qu'elle touche (mur, buisson, eau) ou fend l'air
+        var fc = me.frontCell(1), surf = digSurface(me, fc), bush = me.nearest(['bush'], 1.0), f = me.dir();
+        if (surf === 'water') { me.player.act('no'); snd('nope'); return; }
+        setTimeout(function () { snd('swish', 0.25); }, 300);
+        if (surf !== 'wall' && !bush) return;
+        setTimeout(function () {
+          var hit = me.pos.clone().addScaledVector(f, 0.62); hit.y = me.pos.y + 0.5;
+          if (bush) {   // buisson : feuilles qui volent, froissement, le buisson frémit
+            snd('rustle'); burst(hit, 8, { mats: GRASS, geo: GEO.leaf, size: function () { return rnd(0.035, 0.06); }, up0: 0.8, up1: 1.8, sp0: 0.4, sp1: 1.2, bounce: 0 });
+            shakeTree(bush, me.pos, 0.08); return;
+          }
+          snd('toc'); puff(hit, 3, 0xe2dccd, 0.07); hitStop(me.player, 0.07); camShake(0.035);   // mur : toc mat, poussière, la hache rebondit
+          if (me.player.__ao && me.player.__ao.name === 'chop') me.player.act('recoil');
+        }, 400);
+        return;
+      }
       setTimeout(function () { snd('swish', 0.2, 0.12); }, 320);
       setTimeout(function () {
         snd('thock'); hitStop(me.player, 0.07); camShake(0.045);
