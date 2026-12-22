@@ -16,9 +16,11 @@ import { thumb, fillThumbs } from './thumbs';
 import { RECIPES } from '../world/craft';
 import './style.css';
 import './theme-ile.css';
-import { ileIcon } from './iconsIle';
+import './theme-clair.css';
+import { ileIcon, appIcon, appColor } from './iconsIle';
 // AUCUN emoji dans l'interface (demande de la créatrice, 21/12) : on les retire de tout texte affiché
 // (alertes, indices, dialogues, choix), où qu'ils soient dans la phrase.
+const stripEmoji = (t: string) => t.replace(/[\u2600-\u2664\u2666-\u26FF\u2700-\u27BF\u2B50\u{1F000}-\u{1FAFF}\uFE0F\u200D]\s?/gu, '');
 const noEmoji = (t: string) => t.replace(/[\u2600-\u26FF\u2700-\u27BF\u2B50\u2B06\u2934\u2935\u{1F000}-\u{1FAFF}\uFE0F\u200D]/gu, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([!?.,:;)»])/g, (m, c) => (c === '!' || c === '?' || c === ':' || c === ';' || c === '»' ? ' ' + c : c)).trim();
 import { MiniMap } from './minimap';
 
@@ -101,10 +103,10 @@ export class UI {
   }
   buildDock() {
     this.dock.innerHTML = '';
-    const mk = (cls: string, ic: string, key: string, label: string, fn: () => void) => { const b = h('button', 'db ' + cls, `<i class="db-ic">${icon(ic, 30)}</i><span class="db-l">${label}</span>${key ? `<kbd>${key}</kbd>` : ''}`); b.title = label + (key ? ` (${key})` : ''); b.onclick = () => { fn(); }; return b; };
+    const mk = (cls: string, ic: string, key: string, label: string, fn: () => void) => { const APPK: Record<string, string> = { 'c-bag': 'sac', 'c-phone': 'telephone', 'c-prof': 'garde', 'c-friends': 'amis', 'c-deco': 'amenager', 'c-menu': 'reglages' }; const ak = APPK[cls]; const b = h('button', 'db ' + cls, `<i class="db-ic"${ak ? ` style="--ac:${appColor(ak)}"` : ''}>${ak ? appIcon(ak, 40) : icon(ic, 30)}</i><span class="db-l">${label}</span>${key ? `<kbd>${key}</kbd>` : ''}`); b.title = label + (key ? ` (${key})` : ''); b.onclick = () => { fn(); }; return b; };
     const grid = h('div', 'db-grid');
     // gros bouton rond du téléphone en haut à gauche
-    this.dock.insertAdjacentHTML('beforebegin', `<button aria-label="Téléphone (T)" class="tel22" style="position:fixed;left:18px;top:17px;width:62px;height:62px;border:4px solid #fff4d8;border-radius:50%;background:#76c8b3;color:white;box-shadow:0 4px #74563855;cursor:pointer;pointer-events:auto">${icon('phone', 34)}<b style="position:absolute;right:-6px;bottom:-4px;padding:2px 6px;border-radius:9px;color:#68472a;background:#fff2d6">T</b></button>`);
+    this.dock.insertAdjacentHTML('beforebegin', `<button aria-label="Téléphone (T)" class="tel22" style="position:fixed;left:18px;top:17px;width:62px;height:62px;border:4px solid #fff;border-radius:22px;background:${appColor('telephone')};color:white;box-shadow:0 4px 14px rgba(30,25,15,.25);cursor:pointer;pointer-events:auto;display:grid;place-items:center">${appIcon('telephone', 42)}<b style="position:absolute;right:-6px;bottom:-4px;padding:2px 6px;border-radius:9px;color:#68472a;background:#fff2d6">T</b></button>`);
     (this.dock.previousElementSibling as HTMLElement).onclick = () => this.togglePhone();
     this.dock.append(grid);
     grid.append(
@@ -135,12 +137,12 @@ export class UI {
   }
   setHint(t: string) {
     if (this.g.settings && !this.g.settings.hints && !t.startsWith('✋') && !t.startsWith('✅')) t = '';   // par défaut : aucune bulle « Espace : … » à l'approche des objets
-    t = noEmoji(t); const m = t.match(/^Espace\s*:?\s*(.*)$/i);
+    t = noEmoji(String(t ?? '')); const m = t.match(/^Espace\s*:?\s*(.*)$/i);
     this.hintEl.innerHTML = m ? `<kbd>Espace</kbd>${esc(m[1])}` : esc(t); this.hintEl.classList.toggle('hidden', !t);
   }
   toast(t: string, big = false) {
     // alertes discrètes : sans émoji décoratif au début, jamais en « grosse » alerte (21/12)
-    t = noEmoji(String(t));
+    t = noEmoji(String(t ?? ''));
     const e = h('div', 'toast'); e.textContent = t; this.toasts.append(e);
     setTimeout(() => e.classList.add('out'), big ? 2800 : 2100); setTimeout(() => e.remove(), big ? 3200 : 2500);
     while (this.toasts.children.length > 3) this.toasts.firstChild!.remove();
@@ -164,7 +166,9 @@ export class UI {
   }
 
   // ---------- dialogues ----------
-  say(name: string, text: string, toy: Toy | null, mood: Mood = 'smile', choices?: [string, () => void][]) { text = noEmoji(text); choices = choices?.map(([l, f]) => [noEmoji(l), f]); this.queue.push({ name, text, toy, mood, choices }); if (!this.dialogOpen) this.next(); }
+  say(name: string, text: string, toy: Toy | null, mood: Mood = 'smile', choices?: [string, () => void][]) { // protection : si un jour on passe une liste de phrases, on en tire une au hasard
+    if (Array.isArray(text)) text = (text as any)[Math.floor(Math.random() * (text as any).length)] ?? '';
+    text = noEmoji(String(text ?? '')); choices = choices?.map(([l, f]) => [noEmoji(String(l ?? '')), f]); this.queue.push({ name, text, toy, mood, choices }); if (!this.dialogOpen) this.next(); }
   private next() {
     const q = this.queue.shift();
     if (!q) { this.dialog.classList.add('hidden'); this.dialogOpen = false; this.root.classList.remove('talking'); if (this.talkingTo) this.talkingTo.setMood('smile'); this.talkingTo = null; return; }
@@ -184,7 +188,20 @@ export class UI {
     const box = this.dialog.querySelector('.choices')!; box.innerHTML = '';
     if (!choices) return;
     this.dialog.querySelector('.nx')!.classList.add('hidden');
-    choices.forEach(([label, fn], i) => { const b = h('button', i === 0 ? 'sel' : '', esc(label)); b.onclick = (e) => { e.stopPropagation(); this.queue = []; this.next(); fn(); }; b.onmouseenter = () => { this.choiceSel = i; box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('sel', k === i)); }; box.append(b); });
+    choices.forEach(([label, fn], i) => { const b = h('button', i === 0 ? 'sel' : '', esc(label)); b.onclick = (e) => { e.stopPropagation(); this.queue = []; this.next(); this.pickChoice(label, fn); }; b.onmouseenter = () => { this.choiceSel = i; box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('sel', k === i)); }; box.append(b); });
+  }
+  /** une réponse qui échoue ne doit jamais laisser le jeu bloqué : on referme tout et on montre le souci (à envoyer en capture) */
+  private pickChoice(label: string, fn: () => void) {
+    try { fn(); } catch (e: any) { console.error('[dialogue]', label, e); this.closeDialog(); this.toast('Petit souci avec « ' + label + ' » : ' + String(e?.message ?? e).slice(0, 120)); }
+  }
+  /** Échap pendant un dialogue : passe la réplique, ou choisit la réponse « Au revoir / Annuler / Plus tard… » s'il y en a une */
+  escapeDialog() {
+    if (!this.dialogOpen) return;
+    if (this.typing < this.fullText.length) { this.finishTyping?.(); return; }
+    const bs = [...this.dialog.querySelectorAll<HTMLElement>('.choices button')];
+    if (!bs.length) return this.next();
+    const out = bs.reverse().find((b) => /^(au revoir|à plus tard|annuler|fermer|rien|laisser|non\b|plus tard|pas maintenant|peut-être plus tard|finalement non|rester)/i.test(b.textContent ?? ''));
+    if (out) out.click(); else this.closeDialog();
   }
   closeDialog() { this.queue = []; this.next(); }
   finishTyping: (() => void) | null = null;
@@ -198,7 +215,7 @@ export class UI {
   // ---------- fenêtres (sans défilement : pages) ----------
   private open(kind: string, title: string, ic: string, body: string, opts: { foot?: string; cls?: string } = {}) {
     this.panelKind = kind; this.panel.className = 'win ' + (opts.cls ?? '') ; this.veil.classList.remove('hidden'); this.root.classList.add('modal');
-    this.panel.innerHTML = `<header>${icon(ic, 30)}<h3>${esc(title)}</h3><button class="x" aria-label="Fermer">${icon('close', 22)}</button></header><div class="body">${body}</div>${opts.foot !== undefined ? `<footer>${opts.foot}</footer>` : ''}`;
+    this.panel.innerHTML = `<header>${icon(ic, 30)}<h3>${esc(title)}</h3><button class="x" aria-label="Fermer">${icon('close', 22)}</button></header><div class="body">${stripEmoji(body)}</div>${opts.foot !== undefined ? `<footer>${opts.foot}</footer>` : ''}`;
     this.panel.querySelector<HTMLElement>('.x')!.onclick = () => this.closeAll();
     fillThumbs(this.panel);
   }
@@ -221,7 +238,7 @@ export class UI {
   }
 
   // ---------- roue des outils ----------
-  toggleWheel() {
+  toggleWheel() { if (this.dialogOpen) return;
     if (!this.wheel.classList.contains('hidden')) { this.wheel.classList.add('hidden'); return; }
     this.closeAll(); const tools = TOOLS.filter((t) => t.id !== 'none'); const R0 = Math.min(170, innerWidth * 0.3, innerHeight * 0.32);
     const cur = this.g.save.tool;
@@ -234,7 +251,7 @@ export class UI {
   }
 
   // ---------- sac ----------
-  toggleInventory() { if (this.panelKind === 'inv') return this.closeAll(); this.invWin('inv'); }
+  toggleInventory() { if (this.dialogOpen) return; if (this.panelKind === 'inv') return this.closeAll(); this.invWin('inv'); }
   private invWin(mode: 'inv' | 'sell' | 'donate', toy?: Toy) {
     this.page = 0; this.selInv = -1;
     const draw = () => {
@@ -290,7 +307,7 @@ export class UI {
   }
 
   // ---------- gestes ----------
-  toggleEmotes() {
+  toggleEmotes() { if (this.dialogOpen) return;
     if (this.panelKind === 'emotes') return this.closeAll();
     const E = [['coucou', 'coucou', 'Coucou'], ['joie', 'joie', 'Joie'], ['rire', 'rire', 'Rire'], ['amour', 'amour', 'Amour'], ['surprise', 'surprise', 'Surprise'], ['triste', 'triste', 'Triste'], ['colere', 'colere', 'Fâché'], ['dodo', 'dodo', 'Dodo']];
     this.open('emotes', 'Gestes et discussion', 'smile', `<div class="emo">${E.map(([k, i, l]) => `<button data-e="${k}"><i>${ileIcon(i, 48)}</i>${l}</button>`).join('')}</div><form class="chatf"><input maxlength="80" placeholder="Écris un message à ton ami·e…"><button class="btn">Envoyer</button></form>`);
@@ -300,7 +317,7 @@ export class UI {
 
   // ---------- menu pause et paramètres ----------
   escape() { if (this.dialogOpen) return true; if (this.closeAll()) return true; return false; }
-  togglePause() {
+  togglePause() { if (this.dialogOpen) return;
     if (this.panelKind === 'pause') return this.closeAll();
     this.open('pause', 'Pause', 'gear', `<div class="menu">
       <button class="mbtn" data-m="resume">${icon('right', 26)}Reprendre</button>
@@ -347,9 +364,21 @@ export class UI {
 
   // ---------- établi et coffre ----------
   openCraft() {
-    const g = this.g;
-    this.listWin('craft', 'Établi', 'hammer', () => RECIPES.map((r) => { const d = itemDef(r.out); const ok = r.needs.every(([id, n]) => g.count(id) >= n);
-      return { cls: ok ? 'own' : '', html: `<div class="cthumb">${thumb(r.out)}</div><div class="ctitle">${esc(d.name)}${(r.n ?? 1) > 1 ? ' ×' + r.n : ''}</div><div class="needs">${r.needs.map(([id, n]) => `<span class="${g.count(id) >= n ? 'ok' : 'no'}">${esc(itemDef(id).name)} ${g.count(id)}/${n}</span>`).join('')}</div><div class="cfoot"><button class="btn sm" data-act="craft" ${ok ? '' : 'disabled'}>Fabriquer</button></div>`, on: () => { if (g.craft(r)) this.rerender?.(); } }; }), 200, 205, () => `${icon('bag', 20)} <span class="small">Matériaux : bois, branches, pierres, argile, fer, herbes… ramasse-les sur l'île !</span> <button class="btn sm" data-skins>${icon('star', 18)} Personnaliser mes outils</button>`, () => { fillThumbs(this.panel); const b = this.panel.querySelector<HTMLElement>('[data-skins]'); if (b) b.onclick = () => this.openToolSkins(); });
+    // établi façon fiche (22/12) : grille d'objets à gauche, fiche de la recette choisie à droite avec ses ingrédients
+    const g = this.g; let sel = 0;
+    const draw = () => {
+      const can = (r: typeof RECIPES[number]) => r.needs.every(([id, n]) => g.count(id) >= n);
+      const r = RECIPES[sel]; const d = itemDef(r.out); const ok = can(r);
+      const cells = RECIPES.map((q, k) => `<button class="cr-cell${k === sel ? ' sel' : ''}${can(q) ? ' ok' : ''}" data-k="${k}" title="${esc(itemDef(q.out).name)}">${thumb(q.out)}${can(q) ? '<i class="cr-ok"></i>' : ''}</button>`).join('');
+      const needs = r.needs.map(([id, n]) => { const have = g.count(id); return `<div class="cr-need${have >= n ? ' ok' : ''}">${thumb(id)}<span>${esc(itemDef(id).name)}</span><i></i><b>${Math.min(have, 999)} / ${n}</b></div>`; }).join('');
+      const side = `<div class="cr-sheet"><div class="cr-big">${thumb(r.out, 'big')}</div><h4>${esc(d.name)}${(r.n ?? 1) > 1 ? ' ×' + r.n : ''}</h4><p class="small">Il te faut :</p><div class="cr-needs">${needs}</div><button class="btn" data-craft ${ok ? '' : 'disabled'}>${ok ? 'Fabriquer' : 'Il manque des matériaux'}</button></div>`;
+      this.open('craft', 'Établi', 'hammer', `<div class="craft2"><div class="cr-grid">${cells}</div>${side}</div>`, { cls: 'wide craftwin', foot: `<span class="small">Matériaux : bois, branches, pierres, argile, fer, herbes… ramasse-les sur l'île !</span> <button class="btn soft sm" data-skins>${icon('star', 18)} Personnaliser mes outils</button>` });
+      fillThumbs(this.panel);
+      this.panel.querySelectorAll<HTMLElement>('.cr-cell').forEach((b) => (b.onclick = () => { sel = +b.dataset.k!; this.g.sfx.play('blip'); draw(); }));
+      const c = this.panel.querySelector<HTMLButtonElement>('[data-craft]'); if (c) c.onclick = () => { if (g.craft(r)) draw(); };
+      const b = this.panel.querySelector<HTMLElement>('[data-skins]'); if (b) b.onclick = () => this.openToolSkins();
+    };
+    this.rerender = draw; draw();
   }
   /** couleurs des outils : manche, métal et accents (300 Poufs le changement) */
   openToolSkins() {
@@ -377,7 +406,7 @@ export class UI {
   }
 
   // ---------- téléphone ----------
-  togglePhone() { if (this.panelKind.startsWith('phone')) return this.closeAll(); this.openPhoneApp(''); }
+  togglePhone() { if (this.dialogOpen) return; if (this.panelKind.startsWith('phone')) return this.closeAll(); this.openPhoneApp(''); }
   openPhoneApp(app: string, sub = '') {
     const g = this.g, s = g.save, se = seasonOf();
     const apps: [string, string, string, string][] = [['carte', 'map', 'Carte', 'linear-gradient(#93d06e,#6db14e)'], ['demandes', 'list', 'Demandes', 'linear-gradient(#ffd66a,#efb53a)'], ['garde', 'shirt', 'Garde-robe', 'linear-gradient(#f7a0bc,#e57699)'], ['encyclo', 'book', 'Encyclo', 'linear-gradient(#86baf0,#5f98dc)'], ['musee', 'museum', 'Musée', 'linear-gradient(#bda4ee,#9a7fd6)'], ['projets', 'path', 'Construire', 'linear-gradient(#f2b27a,#de8a4e)'], ['amis', 'house', 'Habitants', 'linear-gradient(#f79a8a,#e9705f)'], ['joueurs', 'users', 'Joueurs', 'linear-gradient(#6fd2d0,#3fb1b0)'], ['amenager', 'hammer', 'Aménager', 'linear-gradient(#a7b6cc,#8094b2)'], ['catalogue', 'bag', 'Catalogue', 'linear-gradient(#ffb7d0,#f08aae)'], ['reglages', 'gear', 'Paramètres', 'linear-gradient(#cfa47a,#b0855a)']];
@@ -387,7 +416,7 @@ export class UI {
     const frame = (title: string, body: string) => {
       this.panelKind = 'phone'; this.panel.className = 'win phone'; this.veil.classList.remove('hidden'); this.root.classList.add('modal');
       // même heure que l'horloge du jeu (avant : l'heure du PC, différente)
-      this.panel.innerHTML = `<div class="ph-top"><span>${fmtHour(gameTime().h)}</span><span class="ph-title">${esc(title)}</span><span>●●●</span></div><div class="ph-body">${body}</div><div class="ph-bot">${app ? `<button class="ph-back">${icon('left', 22)} Retour</button>` : ''}<button class="ph-home" aria-label="Fermer"></button></div>`;
+      this.panel.innerHTML = `<div class="ph-top"><span>${fmtHour(gameTime().h)}</span><span class="ph-title">${esc(title)}</span><span>●●●</span></div><div class="ph-body">${stripEmoji(body)}</div><div class="ph-bot">${app ? `<button class="ph-back">${icon('left', 22)} Retour</button>` : ''}<button class="ph-home" aria-label="Fermer"></button></div>`;
       this.panel.querySelector<HTMLElement>('.ph-back')?.addEventListener('click', () => this.openPhoneApp(''));
       this.panel.querySelector<HTMLElement>('.ph-home')!.onclick = () => this.closeAll();
       fillThumbs(this.panel);
@@ -399,7 +428,7 @@ export class UI {
       this.pageCount = 1; apps.push(['relief', 'map', 'Paysage', '#418777']);
       const sections: [string, number[]][] = [['Mon quotidien', [0, 2, 9, 1]], ['Mon île', [5, 8, 11, 6]], ['Collections et amis', [3, 4, 7, 10]]];
       if (g.interiorBld?.kind === 'house' && !g.interiorBld.villager && g.has('pieces20')) { apps.push(['pieces20', 'house', 'Pièces', '#97633e']); sections.unshift(['Ma maison', [12]]); }
-      frame('Mon téléphone', `<div class="ph-quick"><button class="btn" data-app="catalogue22">Catalogue · ${ITEMS.length} objets</button><button class="btn" data-app="keys22">Touches</button></div>` + sections.map(([title, ids]) => `<h4 style="margin:8px 0 5px;text-align:left">${title}</h4><div class="apps" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:5px">${ids.map((k) => { const [key, ic, label, bg] = apps[k]; return `<button data-app="${key}" style="font-size:12px"><i style="width:48px;height:48px;font-size:26px;background:${bg}">${key === 'relief' ? ileIcon('relief', 34) : key === 'amenager' ? ileIcon('chaise', 34) : icon(ic as any, 26)}</i><span>${label}</span></button>`; }).join('')}</div>`).join(''));
+      frame('Mon téléphone', `<div class="apps flat">${[...sections.flatMap(([, ids]) => ids.map((k) => apps[k])), ['catalogue22', '', 'Tout le catalogue', ''], ['keys22', '', 'Touches', '']].map(([key, , label]) => `<button data-app="${key}"><i style="background:${appColor(key)}">${appIcon(key, 50)}</i><span>${label}</span></button>`).join('')}</div>`);
       this.panel.querySelectorAll<HTMLElement>('[data-app]').forEach((b) => (b.onclick = () => this.openPhoneApp(b.dataset.app!))); return;
     }
     if (app === 'keys22') { frame('Commandes', '<p><b>I</b> Sac · <b>Tab</b> Outils · <b>T</b> Téléphone</p><p><b>Espace</b> Interagir, acheter ou s’asseoir</p><p><b>X</b> Ranger le meuble devant soi</p><p><b>M</b> Aménager · <b>Espace</b> Prendre ou poser · <b>R</b> Tourner · <b>Échap</b> Annuler</p><p>En boutique, vise un objet central et appuie sur Espace. Bastien rachète les objets et vend des plans. Lison vend les graines.</p>'); return; }
