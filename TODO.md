@@ -490,3 +490,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Récolte du potager vérifiée de bout en bout.
 - [x] Plats utiles : pêche facile, chance, course rapide (8 min), affichés dans le carnet.
 - [x] Poissons rares vraiment rares (tirage selon la rareté).
+
+## 22/12 — outils qui passaient dans le sol au repos
+- [x] Arrosoir (-20 cm → +5), perche (-11 → +8), pelle (-4 → +5), canne tenue relevée
+- [ ] Pose de port de l'arrosoir avec l'avant-bras relevé (fil des animations), puis le remettre plus grand

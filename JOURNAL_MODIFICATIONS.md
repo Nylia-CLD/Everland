@@ -749,3 +749,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/actors/toy.ts, toolMeshBase('ladder') : montants en bois verni légèrement resserrés en haut, 6 barreaux plus foncés cerclés d'or, patins vert sauge, embouts dorés, petite fleur crème sur le dernier barreau, liane sur un montant. Même taille et même repère qu'avant.
 - toolMeshBase('pole') : bambou verni couleur naturelle, nœuds vert sauge cerclés d'or avec une petite feuille, poignée en tissu crème au niveau de la main, embouts vert sauge. Même longueur (1,5 m) et même repère.
 - Non fait : l'échelle posée contre une falaise (autre modèle, game.ladders), à refaire ensuite dans le même style.
+
+## 22/12 — outils qui passaient dans le sol au repos (relevé par les bots)
+- Ces correctifs avaient été poussés sur les PR 63 et 66 juste après leur fusion : ils sont remis ici.
+- Arrosoir : la main du personnage n'est qu'à ~19 cm du sol, et l'arrosoir pendait 36 cm dessous (-20 cm dans le sol). Anse en demi-cercle plus basse, corps remonté de 7 cm, affiché à 0,72 dans la main. Mesuré : +5 cm.
+- Perche : userData.carry = -0,18 (avant -11 cm, mesuré +8 cm). Pelle : carry 0,38 au lieu de 0,44 (avant -4 cm pendant les gestes d'attente, mesuré +5 cm).
+- Canne : toolRest 1.05 (tenue relevée), la ligne de la PR 62 qui manquait dans main.
