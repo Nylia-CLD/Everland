@@ -21,7 +21,7 @@ import { starterFurniture } from '../world/cosy';
 import { INT_ORIGIN, Interior, houseInterior, mairieInterior, shopInterior, museumInterior, airportInterior, tentInterior, campReceptionInterior, woodify, addFurn } from '../world/interior';
 import { Net, Peer } from '../core/net';
 import { animalModel, animateAnimal } from '../world/animals';
-import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, ACCS, rarity, cultures25, plats26 } from '../core/data';
+import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, hourOk, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, MUSEUM_IDS, ACCS, rarity, cultures25, plats26 } from '../core/data';
 import type { UI } from '../ui/ui';
 import { Sfx } from '../core/sfx';
 import { GLASS, bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
@@ -457,7 +457,7 @@ export class Game {
 
   spawnCritters() {
     const se = seasonOf(), night = this.isNight(), th = this.theme?.id;
-    const okC = (c: Critter) => (th ? (c.only === th || (!c.only && c.seasons.includes(se))) : (!c.only && c.seasons.includes(se))) && (!c.night || night);
+    const okC = (c: Critter) => (th ? (c.only === th || (!c.only && c.seasons.includes(se))) : (!c.only && c.seasons.includes(se))) && (!c.night || night) && hourOk(c, gameTime().h);
     const bugs = BUGS.filter((c) => okC(c) && (!c.cond || c.cond === 'souche'));
     for (let n = 0; n < 18 && bugs.length; n++) this.spawnBug(bugs);
     for (let n = 0; n < 24; n++) this.spawnFish(FISH.filter(okC));
@@ -465,7 +465,7 @@ export class Game {
   /** insectes à dénicher : ils sortent quand on secoue un arbre ou qu'on frappe un rocher (pas à chaque fois) */
   surpriseBug(cond: 'secoue' | 'rocher', at: THREE.Vector3) {
     if (this.where !== 'home' && !this.theme) return; const se = seasonOf(); const night = this.isNight();
-    const pool = BUGS.filter((c) => c.cond === cond && c.seasons.includes(se) && (!c.night || night)); if (!pool.length || Math.random() > 0.14) return;
+    const pool = BUGS.filter((c) => c.cond === cond && c.seasons.includes(se) && (!c.night || night) && hourOk(c, gameTime().h)); if (!pool.length || Math.random() > 0.14) return;
     const c = pool.find((x) => Math.random() < (x.rare ?? 1)) ?? pool[0]; if (Math.random() > (c.rare ?? 1) + 0.2) return;
     const base = at.clone().add(new THREE.Vector3(0.9, 0, 0.9)); base.y = heightAt(base.x, base.z);
     const m = P.bugMesh(c.look); m.scale.multiplyScalar(P.BUG_WORLD); this.scene.add(m); this.bugs.push({ mesh: m, c, base, ph: 0, flee: 0, mode: 'sol' });
@@ -668,7 +668,7 @@ export class Game {
   /** les insectes et poissons qui ne sont plus de leur heure (nuit / jour) ou de leur saison s'en vont tout seuls */
   critterTimeCheck() {
     const se = seasonOf(), night = this.isNight(), th = this.theme?.id;
-    const ok = (c: Critter) => (th ? c.only === th || (!c.only && c.seasons.includes(se)) : !c.only && c.seasons.includes(se)) && (!c.night || night) && !((c as any).day && night);
+    const ok = (c: Critter) => (th ? c.only === th || (!c.only && c.seasons.includes(se)) : !c.only && c.seasons.includes(se)) && (!c.night || night) && !((c as any).day && night) && hourOk(c, gameTime().h);
     for (const b of this.bugs) if (!b.flee && !ok(b.c) && Math.random() < 0.5) b.flee = 0.01;
     for (let n = this.fishSh.length - 1; n >= 0; n--) { const f = this.fishSh[n]; if (ok(f.c) || f === this.fishing?.sh) continue; this.scene.remove(f.mesh); this.fishSh.splice(n, 1); }
   }
@@ -2522,6 +2522,24 @@ export class Game {
     freeGpu(old.group);
     this.interior = I;
   }
+  /** 9.4 (22/12) : un don au musée qui fait plaisir — un petit mot sur la trouvaille, où on en est, et un merci aux paliers */
+  donateLine40(id: string, def: any): string {
+    const got = MUSEUM_IDS.filter((x) => this.shared.museum[x]).length, all = MUSEUM_IDS.length;
+    const c = [...FISH, ...BUGS].find((x) => x.id === id);
+    const WHERE: Record<string, string> = { mer: 'en mer', etang: 'dans les étangs', riviere: 'dans la rivière', air: 'en plein vol', fleur: 'sur les fleurs', eau: 'au bord de l\u2019eau', arbre: 'sur les troncs', sol: 'dans l\u2019herbe', plage: 'sur la plage', rocher: 'sous les rochers', souche: 'sur les vieilles souches' };
+    const SE: Record<string, string> = { printemps: 'au printemps', ete: 'en été', automne: 'en automne', hiver: 'en hiver' };
+    let fact = '';
+    if (c) { const se = c.seasons.length >= 4 ? 'toute l\u2019année' : c.seasons.map((x) => SE[x]).join(' et '); fact = `On le trouve ${WHERE[c.where] ?? 'sur l\u2019île'}, ${se}${c.night ? ', la nuit' : c.hours ? `, entre ${c.hours[0]} h et ${c.hours[1]} h` : ''}${c.rare && c.rare < 0.3 ? ' — et il se montre rarement !' : '.'}`; }
+    else if (def.kind === 'fossil') fact = 'Il a dormi sous la terre pendant des millions d\u2019années.';
+    let line = `Oh ! ${def.name} ! Merveilleux, je l'expose tout de suite. ${fact} Le musée a maintenant ${got} trouvaille${got > 1 ? 's' : ''} sur ${all}.`;
+    // paliers : tous les 10 dons, un billet d'avion pour aller chercher d'autres trésors ; une collection complète, trois
+    const doneFish = FISH.every((x) => this.shared.museum[x.id]), doneBug = BUGS.every((x) => this.shared.museum[x.id]), doneFos = ITEMS.filter((x) => x.kind === 'fossil').every((x) => this.shared.museum[x.id]);
+    const full = c ? (FISH.includes(c) ? doneFish && 'tous les poissons' : doneBug && 'tous les insectes') : def.kind === 'fossil' && doneFos && 'tous les fossiles';
+    if (full) { this.give('ticket', 3); this.sfx.play('fanfare'); line += ` Tu as trouvé ${full} ! Tiens, trois billets d'avion pour te remercier.`; }
+    else if (got % 10 === 0) { this.give('ticket', 1); line += ` ${got} trouvailles, quel beau palier ! Tiens, un billet d'avion pour aller en chercher d'autres.`; }
+    this.player.act('jump'); this.player.setMood?.('happy' as any, 2.5);
+    return line;
+  }
   donate(i: number): string {
     const s = this.save.inv[i]; if (!s) return ''; const def = itemDef(s.id);
     if (!def.museum) return 'Ça, ça ne va pas au musée.';
@@ -2529,7 +2547,7 @@ export class Game {
     this.shared.museum[s.id] = this.save.name; this.pushShared();
     s.n -= 1; if (s.n <= 0) this.save.inv.splice(i, 1); this.ui.refresh(); this.persist(); this.sfx.play('fanfare');
     this.refreshMuseum();
-    return `Oh ! ${def.name} ! Merveilleux, je l'expose tout de suite.`;
+    return this.donateLine40(s.id, def);
   }
   buy(id) {
     const u = UPGRADES.find((x) => x.id === id);
@@ -3676,7 +3694,7 @@ export class Game {
     this.respawnT -= dt;
     if (this.respawnT <= 0) {
       this.respawnT = this.isTwilight() ? 4 : 8; const se = seasonOf(), night = this.isNight(), th = this.theme?.id;
-      const okC = (c: Critter) => (th ? (c.only === th || (!c.only && c.seasons.includes(se))) : (!c.only && c.seasons.includes(se))) && (!c.night || night);
+      const okC = (c: Critter) => (th ? (c.only === th || (!c.only && c.seasons.includes(se))) : (!c.only && c.seasons.includes(se))) && (!c.night || night) && hourOk(c, gameTime().h);
       if (this.fishSh.length < 24) this.spawnFish(FISH.filter(okC));
       if (this.bugs.length < (this.isTwilight() ? 26 : 18)) { const pool = BUGS.filter(okC); if (pool.length) this.spawnBug(pool); }
     }

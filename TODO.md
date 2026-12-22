@@ -457,3 +457,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Modèle 3D refait dans la famille de la pelle (poignée en liège, moulinet vert sauge et or avec fleur crème, brin en bois verni qui ploie, anneaux dorés, fil crème) (planches/Canne-avant-apres.jpg)
 - [x] Prise en main : avant, la canne traînait au sol devant le personnage ; maintenant tenue relevée (toolRest 1.05), le bout ploie vers l'avant
 - [ ] Animations de la canne (lancer, attendre, ferrer, rater) : fil « Animer les outils et les récoltes »
+
+## 22/12 — feuille de route 9.4
+- [x] Raretés par heure (41 bestioles) et par saison, heures dans l'encyclopédie.
+- [x] Don au musée : petit mot sur la trouvaille, progression, billets d'avion aux paliers.
+- [ ] Difficulté de pêche et d'insectes : à juger en jouant (jauge de pêche gardée).
