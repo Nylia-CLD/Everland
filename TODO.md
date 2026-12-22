@@ -140,7 +140,8 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 ### Autour des intérieurs (22/12 : « trop de décor vide autour des bâtiments quand on est dedans »)
 - [x] Boutique, mairie, musée (devant tout le rez-de-chaussée), aéroport, maisons (joueuse et habitants) : vrai jardin autour de la pièce au lieu de la pelouse plate vert vif et du noir : herbe texturée, parement de pierre sur l'extérieur des murs, allée de dalles, placette avec fontaine, lanternes, bancs, lampadaires, massifs de fleurs, buissons, deux rangées d'arbres. (vérifié en capture, caméra droite et tournée)
 - [x] Camping (réception et tente) : sapins, feu de camp au milieu de la placette, bancs en rondins, pas de pierre sur les murs en rondins. (vérifié en capture)
-- [ ] La nuit, les fenêtres des maisons montrent un ciel étoilé mais le jardin autour reste éclairé comme le jour (les intérieurs sont toujours éclairés à 13 h) : à harmoniser avec la lumière (fil décor/lumière).
+- [x] La nuit, le jardin autour des intérieurs restait éclairé comme le jour → la nuit (19 h 30 à 5 h 30), herbe, arbres, dalles et pierres passent en bleu nuit sombre, les lanternes restent allumées. (vérifié en capture à 22 h)
+- [x] Arbres et buissons du jardin allégés : dessinés en série (instanciés) avec la version simple de l'arbre. Boutique : 783 objets / 452 000 triangles au lieu de 1 398 / 1,59 million.
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.

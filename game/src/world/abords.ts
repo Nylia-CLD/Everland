@@ -3,6 +3,7 @@ import { M, box, cyl, rbox } from './props';
 import { natureTree, natureBush, flowerClump } from './nature';
 import { objDef } from './deco';
 import { seasonOf } from '../core/data';
+import { isNight } from './cosy';
 
 // Abords des intérieurs (22/12, « trop de décor vide autour des bâtiments quand on est dedans ») :
 // la caméra voit maintenant autour de la pièce coupée. Au lieu d'une pelouse plate et du noir,
@@ -185,48 +186,95 @@ export function abords(g: THREE.Group, w: number, d: number, opts: AbordsOpts = 
       out.add(f);
     }
   }
-  // --- buissons le long des murs extérieurs, haie basse au fond de la vue
+  // --- arbres et buissons : quelques modèles partagés, dessinés en « instances » (un seul envoi à la carte graphique
+  //     par morceau de modèle) et en version allégée pour les arbres : beaucoup plus léger qu'un modèle complet par arbre.
+  const protos = new Map<string, THREE.Object3D>(),
+    placed = new Map<string, THREE.Matrix4[]>();
+  const up = new THREE.Vector3(0, 1, 0);
+  const place = (key: string, make: () => THREE.Object3D, x: number, z: number, sc: number) => {
+    if (!protos.has(key)) protos.set(key, make());
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(up, r() * 6.28), new THREE.Vector3(sc, sc, sc));
+    (placed.get(key) ?? placed.set(key, []).get(key)!).push(m);
+  };
+  const bush = (seed: number, x: number, z: number, sc = 1) => place('b' + (Math.abs(seed) % 4), () => natureBush(Math.abs(seed) % 4), x, z, sc);
+  // buissons le long des murs extérieurs, haie basse au fond de la vue
   if (sides)
     for (const s of [-1, 1])
-      for (let z = -d / 2 + 0.6, k = 0; z < front; z += 1.5, k++) {
-        const b = natureBush(k * 3 + (s > 0 ? 7 : 0));
-        b.position.set(s * (w / 2 + 0.95), 0, z);
-        b.scale.setScalar(0.85 + r() * 0.25);
-        out.add(b);
+      for (let z = -d / 2 + 0.6, k = 0; z < front; z += 1.9, k++) {
+        bush(k * 3 + (s > 0 ? 7 : 0), s * (w / 2 + 0.95), z, 0.85 + r() * 0.25);
         if (k % 2 === 0) {
           const f = flowerClump(cols[k % cols.length], k * 7 + 3, sp[(k + 2) % sp.length]);
           f.position.set(s * (w / 2 + 1.75), 0, z + 0.7);
           out.add(f);
         }
       }
-  for (let x = -w / 2 - 6; x < w / 2 + 6; x += 1.4) {
+  for (let x = -w / 2 - 6; x < w / 2 + 6; x += 1.8) {
     if (Math.abs(x - dx) < 1.6) continue; // l'allée continue au loin
-    const b = natureBush(Math.floor(x * 7 + 50));
-    b.position.set(x, 0, front + 11.5);
-    out.add(b);
+    bush(Math.floor(x * 7 + 50), x, front + 11.5, 1);
   }
-  // --- ceinture d'arbres qui ferme la vue (derrière, sur les côtés, aux coins de l'allée)
+  // ceinture d'arbres qui ferme la vue (derrière, sur les côtés, aux coins de l'allée) : 3 modèles d'arbres validés, inchangés
   const tree = (x: number, z: number, k: number) => {
-    const t = natureTree(opts.pins ? (k % 3 === 0 ? 'round' : 'pine') : k % 3 === 0 ? 'cherry' : 'round', season, k * 7 + 3);
-    t.position.set(x, 0, z);
-    t.rotation.y = r() * 6;
-    t.scale.setScalar(0.9 + r() * 0.25);
-    out.add(t);
+    const v = k % 3,
+      kind = opts.pins ? (v === 0 ? 'round' : 'pine') : v === 0 ? 'cherry' : 'round';
+    place('t' + kind + v, () => {
+      const t = natureTree(kind, season, v * 7 + 3);
+      // version allégée du modèle quand il en a une (niveau « lo » du LOD)
+      let lod: any = null;
+      t.traverse((o: any) => o.isLOD && !lod && (lod = o));
+      return lod && lod.levels.length > 1 ? lod.levels[lod.levels.length - 1].object : t;
+    }, x, z, 0.9 + r() * 0.25);
   };
   let k = 0;
   // deux rangées décalées : un vrai bois autour, la vue ne tombe plus dans le noir
   if (back)
-    for (const [dz, step] of [[3.2, 3.4], [7.5, 4.6]] as const)
+    for (const [dz, step] of [[3.2, 3.6], [7.5, 5.4]] as const)
       for (let x = -w / 2 - 4 - dz; x <= w / 2 + 4 + dz; x += step) tree(x + (r() - 0.5), -d / 2 - dz - r(), k++);
   if (sides)
     for (const s of [-1, 1])
-      for (const [dx, step] of [[3.6, 3.6], [8, 4.8]] as const)
-        for (let z = -d / 2 - 1; z < front + 12; z += step) tree(s * (w / 2 + dx + r()), z + (r() - 0.5), k++);
+      for (const [off, step] of [[3.6, 3.8], [8, 5.6]] as const)
+        for (let z = -d / 2 - 1; z < front + 12; z += step) tree(s * (w / 2 + off + r()), z + (r() - 0.5), k++);
   if (!sides) for (let x = -w / 2 - 4; x <= w / 2 + 4; x += 5.2) if (Math.abs(x - dx) > 7) tree(x + (r() - 0.5), front + 5 + r() * 2, k++);
   for (const s of [-1, 1]) {
     tree(dx + s * Math.min(w / 2 + 1.5, 8), front + 3.6, k++);
     tree(dx + s * 5.5, front + 13.5, k++);
     tree(dx + s * 9.5, front + 14.5, k++);
+  }
+  for (const [key, list] of placed) {
+    const proto = protos.get(key)!;
+    proto.position.set(0, 0, 0);
+    proto.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(proto.matrixWorld).invert();
+    proto.traverse((o: any) => {
+      if (!o.isMesh || !o.visible) return;
+      const rel = inv.clone().multiply(o.matrixWorld);
+      const im = new THREE.InstancedMesh(o.geometry, o.material, list.length);
+      list.forEach((m, n) => im.setMatrixAt(n, m.clone().multiply(rel)));
+      im.instanceMatrix.needsUpdate = true;
+      im.castShadow = o.castShadow;
+      im.receiveShadow = true;
+      im.computeBoundingSphere();
+      im.name = 'inst_' + key;
+      out.add(im);
+    });
+  }
+  // la nuit, le jardin s'assombrit et bleuit comme dehors (l'intérieur reste éclairé) ; lanternes et lampadaires gardent leur lueur
+  if (isNight()) {
+    const tint = new THREE.Color(0.34, 0.4, 0.62),
+      done = new Map<THREE.Material, THREE.Material>();
+    out.traverse((o: any) => {
+      if (!o.isMesh) return;
+      const one = (m: any) => {
+        if (!m || !m.color) return m;
+        let c = done.get(m);
+        if (!c) {
+          c = m.clone();
+          (c as any).color.multiply(tint);
+          done.set(m, c!);
+        }
+        return c;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+    });
   }
   return out;
 }
