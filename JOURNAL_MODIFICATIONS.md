@@ -972,3 +972,4 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 
 ## 22/12 — rideaux au choix (7.7)
 - cosy.ts : CURTAIN_CHOICES, rideauMat (matière nommée « rideau »), recolorerRideaux ; cosyRoom accepte opts.curtain. interior.ts houseInterior : couleur prise dans style.curtain (maison de la joueuse seulement). game.ts : recoloration immédiate quand le style change. ui.ts : cartes « Rideaux · … » dans l'onglet Murs, sols, rideaux.
+- ui.ts / style.css : onglet Murs, sols, rideaux en 3 × 2, cartes « mur » (vignette .wallprev en bandeau, flex 0 0 auto : avant, écrasée à 0 px).
