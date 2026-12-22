@@ -1332,6 +1332,8 @@ export class Island {
     return new THREE.Vector3(x, heightAt(x, z), z);
   }
   // ---------- déplacements ----------
+  /** y a-t-il un chemin posé à cet endroit ? */
+  pathAt(x: number, z: number) { const { i, j } = toCell(x, z); return this.things.has(this.key('path', i, j)); }
   /** le joueur peut-il se tenir en (x,z) ? (rivières interdites, mer seulement avec combinaison, falaises bloquées) */
   cellAt(x: number, z: number) { const { i, j } = toCell(x, z); return inside(i, j) ? cell[idx(i, j)] : null; }
   /** rectangle réellement occupé par les murs d'un bâtiment (tout ce qui dépasse 30 cm du sol), un peu élargi ; gardé en cache */

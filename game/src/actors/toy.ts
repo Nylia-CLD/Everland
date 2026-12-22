@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { headHit } from './headGrid';
 import { SPECIES_BY_ID, Species } from '../core/data';
 import { hasModel, rawModel } from '../world/models';
+import { HAB_FACE, HAB_POSE, hasHab, habPart } from './habitants3d';
 import { headGeo, torsoGeo, limbGeo, torsoSDF, armSDF, legSDF, clothShell, shellGeo, smax as smaxF, smin as smin2, ellipsoid as ellipsoidF } from './sculptBody';
 
 // Personnage « peluche-figurine » construit en pièces animables. Regarde vers +Z, pieds à y=0, ~1 m de haut.
 export type Mood = 'neutral' | 'smile' | 'happy' | 'talk' | 'surprised' | 'sad' | 'angry' | 'sleepy' | 'love';
-export interface Look { species: string; outfit?: [string, number, number?, string?]; acc?: [string, number?, string?][]; fur?: number; wetsuit?: boolean }
+export interface Look { species: string; outfit?: [string, number, number?, string?]; acc?: [string, number?, string?][]; fur?: number; wetsuit?: boolean; hab?: string }
 
 const matCache = new Map<string, THREE.Material>();
 let fuzzTex: THREE.Texture | null = null;
@@ -272,6 +273,7 @@ export class Toy {
   constructor(public look: Look) {
     { const G = globalThis as any; if (G.__toyTrace) { const k = (new Error().stack || '').split('\n').slice(2, 4).join(' | '); G.__toyTrace[k] = (G.__toyTrace[k] || 0) + 1; } }
     this.sp = SPECIES_BY_ID[look.species] || SPECIES_BY_ID['panda'];
+    if (hasHab(look.hab)) { this.buildHab(look.hab); return; }
     const sp = this.sp, F = plush(look.fur ?? sp.fur), Bm = plush(sp.belly), Bf = plush(sp.bodyFur ?? look.fur ?? sp.fur), L = plush(sp.limbs ?? sp.bodyFur ?? look.fur ?? sp.fur);
     const r = this.root; r.add(this.body);
     // corps sculpté d'une pièce (ventre et motifs dans la surface : rien ne dépasse)
@@ -294,6 +296,43 @@ export class Toy {
     if (sp.extra === 'spines') this.buildSpines((look.acc || []).map((a) => a[0]));
     if (look.wetsuit) this.setWetsuit(true);
     this.setMood('smile');
+  }
+
+  /** groupe entre la racine et le corps : descend le bassin quand un habitant (jambes plus longues) s'assoit */
+  rig: THREE.Group | null = null;
+  /** habitant « peluche » : pièces modélisées et habillées dans Blender (habitants3d.ts), mêmes articulations que les autres personnages */
+  private buildHab(id: string) {
+    const P = HAB_POSE, fc = HAB_FACE[id] ?? HAB_FACE.mochi; this.HY = P.headY;
+    this.rig = new THREE.Group(); this.root.add(this.rig); this.rig.add(this.body);
+    this.body.add(habPart('B', id)!);
+    for (const [g, s] of [[this.legL, -1], [this.legR, 1]] as [THREE.Group, number][]) { g.position.set(s * P.hip[0], P.hip[1], P.hip[2]); g.add(habPart('G', id)!); this.body.add(g); }
+    for (const [g, s] of [[this.armL, -1], [this.armR, 1]] as [THREE.Group, number][]) { g.position.set(s * P.sho[0], P.sho[1], P.sho[2]); const a = habPart('A', id)!; a.scale.x = s; g.add(a); this.body.add(g); }
+    this.hand.position.set(P.hand[0], P.hand[1], P.hand[2]); this.armR.add(this.hand); this.hand.add(this.toolSlot);
+    this.head.position.set(0, this.HY, 0); this.body.add(this.head); const h = habPart('H', id)!; this.head.add(h); h.traverse((m: any) => { if (m.isMesh && m.material.map) this.headMesh = new THREE.Mesh(m.geometry); }); this.head.add(this.face);
+    const t = habPart('T', id); if (t) this.tail.add(t); this.tail.position.set(P.tail[0], P.tail[1], P.tail[2]); this.body.add(this.tail);
+    this.HR = { a: 0.27, b: 0.235, c: 0.232 }; this.buildHabFace(fc); this.setMood('smile');
+  }
+  private buildHabFace(fc: { eye: [number, number, number]; mouth: [number, number]; brow?: number }) {
+    const E = gloss(0x2b1d1a, 0.12), WH = new THREE.MeshBasicMaterial({ color: 0xfffaf4 }), MO = new THREE.MeshStandardMaterial({ color: 0x5a3230, roughness: 0.6 }), BR = plush(0x5e4234);
+    const [ex, ey, er] = fc.eye; this.eyeXY = [ex, ey];
+    // trait courbe posé sur la vraie surface du visage
+    const line = (pts: [number, number][], r: number, mat: THREE.Material, parent: THREE.Object3D) => { const c = new THREE.CatmullRomCurve3(pts.map(([x, y]) => this.facePt(x, y, 0.0015).p)); const m = new THREE.Mesh(new THREE.TubeGeometry(c, 14, r, 6), mat); parent.add(m);
+      for (const q of [pts[0], pts[pts.length - 1]]) { const b = new THREE.Mesh(SPH_LO, mat); b.position.copy(this.facePt(q[0], q[1], 0.0015).p); b.scale.setScalar(r); m.add(b); } return m; };
+    for (const s of [-1, 1]) {
+      this.eyesOpen.push(this.decal(E, s * ex, ey, er, 0.88, 1.12, 0.32, -0.003));
+      this.eyesOpen.push(this.decal(WH, s * ex + er * 0.26, ey + er * 0.42, er * 0.27, 1, 1.1, 0.4, er * 0.24));
+      this.eyesOpen.push(this.decal(WH, s * ex - er * 0.3, ey - er * 0.42, er * 0.13, 1, 1, 0.4, er * 0.24));
+      const arc = (k: number) => [-1, -0.5, 0, 0.5, 1].map((u) => [s * ex + u * er * 0.95, ey + k * er * (1 - u * u) - k * er * 0.4] as [number, number]);
+      this.eyesClosed.push(line(arc(-0.55), 0.0042, E, this.face)); this.eyesHappy.push(line(arc(0.85), 0.0048, E, this.face));
+      this.brows.push(this.decal(BR, s * ex, ey + (fc.brow ?? er * 2.05), er * 0.62, 1.3, 0.3, 0.3, 0.001));
+    }
+    const [my, ms] = fc.mouth, w = 0.03 * ms;
+    const smile = new THREE.Group(); line([[-w, my + 0.004], [-w * 0.55, my - 0.007 * ms], [0, my - 0.0105 * ms], [w * 0.55, my - 0.007 * ms], [w, my + 0.004]], 0.0036, MO, smile); this.face.add(smile); this.mouths.smile = smile;
+    const open = new THREE.Group(); this.decal(MO, 0, my - 0.008, 0.021 * Math.sqrt(ms), 1.1, 0.9, 0.3, 0, open); this.decal(plush(0xf08a88), 0, my - 0.016, 0.0115 * Math.sqrt(ms), 1.2, 0.62, 0.35, 0.0035, open); this.face.add(open); this.mouths.open = open;
+    const o = new THREE.Group(); this.decal(MO, 0, my - 0.008, 0.0145, 0.85, 1.15, 0.3, 0.001, o); this.face.add(o); this.mouths.o = o;
+    const sad = new THREE.Group(); line([[-w * 0.7, my - 0.013], [0, my - 0.003], [w * 0.7, my - 0.013]], 0.0036, MO, sad); this.face.add(sad); this.mouths.sad = sad;
+    this.extras.tear = this.decal(gloss(0x9ad4f5, 0.05), ex + 0.012, ey - er * 1.7, 0.012, 0.8, 1.35, 0.6, 0.004);
+    const angry = new THREE.Group(); for (const s of [-1, 1]) this.decal(plush(0xe8706a, 0.9), s * (ex + 0.05), my + 0.02, 0.03, 1.2, 0.7, 0.2, -0.003, angry); this.face.add(angry); this.extras.angry = angry;
   }
 
   /** point à la surface avant de la tête (repère tête) */
@@ -669,6 +708,7 @@ export class Toy {
       this.body.position.y = -0.42 + Math.sin(performance.now() / 400) * 0.03; this.body.rotation.x = 0.5 * k;
       this.armL.rotation.x = -Math.PI * 0.6 + Math.sin(w) * 1.2 * k; this.armR.rotation.x = -Math.PI * 0.6 - Math.sin(w) * 1.2 * k;
     }
+    if (this.rig) this.rig.position.y += ((A.sit ? -HAB_POSE.sit : 0) - this.rig.position.y) * Math.min(1, dt * 7);
     if (A.sit) { this.legL.rotation.x = this.legR.rotation.x = -1.4; this.body.position.y = -0.1; }
     // actions (geste d'outil, pêche, etc.)
     if (A.action) {
