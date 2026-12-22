@@ -199,7 +199,7 @@ async function examenTailles(page) {
 async function examenOutils(page) {
   const outils = await page.evaluate(() => window.__exam.outils());
   const L = [];
-  await page.evaluate(() => { const g = window.__game, X = window.__exam; X.place(g.pos.x, g.pos.z, 0); });
+  await page.evaluate(() => { const g = window.__game, X = window.__exam; const w = X.zoneLibre(); if (w) X.place(w.x, w.z, 0); else X.place(g.pos.x, g.pos.z, 0); });
   for (const t of outils) {
     const m = await page.evaluate((t) => window.__exam.mesureOutil(t), t); L.push(m);
     if (m.main > 0.12) constat('outils', 'bug', `${t} : la main ne tient pas l'outil (${m.main} m entre la main et l'outil)`);
@@ -234,13 +234,16 @@ async function examenMatieres(page) {
   const grille = {};
   for (const t of outils) for (const c of cibles) {
     await page.evaluate(({ c, t }) => window.__exam.viser(c, t), { c, t }); await wait(500);
-    await page.evaluate(() => window.__exam.debutEv()); await page.keyboard.press('e'); await wait(1400);
+    // le jeu va lentement sans carte graphique : on attend que le geste précédent soit fini
+    await page.waitForFunction(() => !window.__game.busy && !window.__game.moveAnim , null, { timeout: 10000 }).catch(() => {});
+    await page.evaluate(() => window.__exam.debutEv()); await page.keyboard.press('e'); await wait(2500);
     const e = await page.evaluate(() => window.__exam.finEv());
     if (e.dialogue) await finirDialogue(page, { choix: 99 });
     const k = `${t} → ${c.matiere}`; grille[k] = e;
-    const rien = !e.sons.length && !e.gestes.length && !e.messages.length && !e.effets && !e.tombes && !e.change && !e.dialogue;
+    const sonore = e.sons.length || e.audio > 0;
+    const rien = !sonore && !e.gestes.length && !e.messages.length && !e.effets && !e.tombes && !e.change && !e.dialogue;
     if (rien) constat('matieres', 'gene', `Outil « ${t === 'none' ? 'mains nues' : t} » sur ${c.matiere} : aucune réaction (ni geste, ni son, ni effet, ni message)`);
-    else if (!e.sons.length && (e.gestes.length || e.effets)) constat('matieres', 'gene', `Outil « ${t === 'none' ? 'mains nues' : t} » sur ${c.matiere} : geste ou effet mais aucun son`);
+    else if (!sonore && e.gestes.length) constat('matieres', 'gene', `Outil « ${t === 'none' ? 'mains nues' : t} » sur ${c.matiere} : geste ou effet mais aucun son`);
   }
   // matières qui réagissent pareil (ex. pelle : sable = herbe)
   for (const t of outils) {
@@ -249,7 +252,7 @@ async function examenMatieres(page) {
       const sa = sig(a), sb = sig(b); if (sa && sb && sa === sb && sa !== JSON.stringify([[], [], [], false])) constat('matieres', 'gene', `Outil « ${t === 'none' ? 'mains nues' : t} » : ${b} réagit exactement comme ${a} (même son, même geste, même effet)`);
     }
   }
-  mesures['matières (son / geste / message)'] = Object.fromEntries(Object.entries(grille).map(([k, e]) => [k, `sons ${e.sons.join(',') || '—'} · geste ${e.gestes.join(',') || '—'} · effets ${e.effets} · tombés ${e.tombes} · ${e.messages[0] ?? ''}`]));
+  mesures['matières (son / geste / message)'] = Object.fromEntries(Object.entries(grille).map(([k, e]) => [k, `sons ${e.sons.join(',') || '—'} (${e.audio} sons joués) · geste ${e.gestes.join(',') || '—'} · effets ${e.effets} · tombés ${e.tombes} · ${e.messages[0] ?? ''}`]));
 }
 
 // ======================================================================

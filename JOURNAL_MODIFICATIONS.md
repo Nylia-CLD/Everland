@@ -656,3 +656,9 @@ Où en est le projet : le système marche (3 séries d'essai + 1 série de 26 pa
 - 21/12 après-midi : ajout de `bots/comparer.mjs` (avant/après) et `bots/photos.mjs` (37 vues fixes) + critique visuelle écrite par Claude
   dans `rapports/<série>/visuel/CRITIQUE_VISUELLE.md`. Séries 3 (PR 4 à 14) et 4 (jusqu'à la PR 20) faites. Le bot pêcheur gère la jauge.
   Bug trouvé par les bots et corrigé sur main : `tick22` qui faisait planter la touche Action.
+
+## 22/12 — bots : examen « comme une joueuse » (branche claude/project-thread-o6copi)
+- Pourquoi les bots n'avaient rien vu : dessin coupé (aucune erreur d'affichage ni défaut visuel possible), fonctions du jeu appelées directement au lieu du clavier, parties passées à marcher, aucune mesure de taille ni de caméra.
+- `bots/examen.mjs` + `bots/navigateur/examen.js` : jeu affiché (960×540), vrai clavier et souris. Contrôles : dialogues (chaque habitant, chaque réponse, Espace répété, Échap/T/I au milieu, en marchant, outil en main, de nuit, partie neuve), tailles (fruits arbre/sol, tous les objets par famille, vraie chute par island.drop), outils en main (main, tête, visage, sol + photos), outil × matière (son, geste, effet, message), intérieurs (objets coupés par le plan proche, vide noir sur la capture), caméra (tour complet à la souris : sauts, caméra collée, rotation), gels relatifs à la vitesse normale.
+- Pièges : g.setTool sur l'outil déjà en main le range (bascule) ; sans carte graphique le jeu tourne à ~1 image/s, attendre la fin des gestes (g.busy) ; les sons passent aussi par son/*.ts et anim_outils.js, pas seulement sfx.play.
+- Résultats : bots/rapports/2026-12-22-examen*, revue bots/rapports/2026-12-22-REVUE.md, liste dans TODO.md.

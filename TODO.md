@@ -427,6 +427,24 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Outils qui traversent la tête (filet, hache trop petite) : traités outil par outil, après la pelle
 
 
+## 22/12 — examen « comme une joueuse » (bots/examen.mjs, revue : bots/rapports/2026-12-22-REVUE.md)
+Jeu affiché, vrai clavier et vraie souris. Sur la version qu'elle a testée (ecc1db8) il retrouve seul citrons minuscules, objets coupés dans les bâtiments, caméra qui saute, outils mal tenus. Pas le plantage des dialogues (103 dialogues au clavier sans erreur, ancienne et nouvelle version).
+Sur main c18537d (PR 53), du plus gênant au moins gênant :
+- [ ] 🔴 Caméra derrière l'épaule (V) collée au mur du musée : écran entier gris, perso en silhouette, reste ainsi en ouvrant sac/téléphone/menu (rapports/2026-12-22-visuel 41, 50-55)
+- [ ] 🔴 Toit plat immense entre la caméra et le perso sur la place (près de la mairie), silhouette crème (visuel 10-12, examen-3 camera-saut-3)
+- [ ] 🔴 Caméra qui saute en tournant à la souris : maison 3,9 m et ne suit plus la souris, mairie 3,1 m, camping 1,7, boutique 1,4, aéroport 1,2 (examen-3)
+- [ ] 🔴 Silhouette crème sur le ponton de l'aéroport alors que rien ne cache le perso ; tache crème sur la tête quand l'outil passe derrière
+- [ ] 🟠 Fruits énormes (0,43 à 0,60 m, 30-45 % de la taille du perso) ; citron 0,45 m
+- [ ] 🟠 10 objets flottent 10-15 cm après être tombés (brochette, fleurs, graines, navet), 4 à moitié enfoncés (flocon géant, cosmos, anémone, chrysanthème jaune) — à remesurer sur c18537d
+- [ ] 🟠 Arrosoir (-0,20 m), canne, perche passent dans le sol quand on les tient
+- [ ] 🟠 Même grand arbre en pot au centre de chaque intérieur, il cache le perso
+- [ ] 🟠 Maison du joueur presque vide à l'arrivée
+- [ ] 🟠 Mains nues : on saute quand Action ne trouve rien, sans son, pareil sur toutes les matières ; tableau outil × matière (examen-matieres)
+- [ ] 🟠 Poteau du panneau du camping et feuillages au premier plan cachent le perso
+- [ ] 🟡 Bulle « Objectif » et Poufs toujours affichés ; boîte de dialogue très haute ; neige avec taches vertes à l'arrivée ; arbres vus à travers les murs du camping
+- [ ] 🟡 Habitants qui ne répondent pas toujours à Action juste à côté (à vérifier)
+- [ ] Gels : non mesurables ici (pas de carte graphique, ~1 image/s) → à mesurer sur le PC de la créatrice
+
 ## 21/12 — bots testeurs automatiques (dossier `bots/`)
 - [x] Système de bots qui jouent tout seuls dans un navigateur sans fenêtre et écrivent un rapport (bots/LISEZMOI.md)
 - [x] Partie banale **depuis zéro** qui suit l'histoire, avec des goûts différents à chaque bot
@@ -434,7 +452,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Bots « au hasard » et « absurdes » (foncer dans les murs, spammer, entrer/sortir vite, mer sans combinaison…)
 - [x] Détecteurs : murs invisibles, coincé, dans un obstacle, fausses pentes, sous le sol / en l'air, objets flottants ou enterrés, fruits qui apparaissent sans tomber, objets dans l'eau, PNJ dans les murs, joueur caché par la caméra, dialogues cassés ou bloqués, erreurs JS, saccades
 - [x] « Regard de joueur » (cosy, bac à sable, gestion) + récit d'une partie vue par le bot
-- [ ] Réutiliser les bots après chaque correction (série ciblée) et une grosse série de temps en temps
+- [ ] Réutiliser les bots après chaque correction (examen joueur à chaque version, série ciblée, grosse série de temps en temps)
 - [x] Adapter le bot pêcheur au nouveau mini-jeu à jauge
 - [ ] Traiter un par un les problèmes des rapports de bots (dernier : `bots/rapports/2026-12-21-serie4/RAPPORT.md` + `COMPARAISON.md`)
 - [ ] Critique visuelle `bots/rapports/2026-12-21-serie4/visuel/CRITIQUE_VISUELLE.md` : toit qui cache le joueur à l'arrivée (TEST), notifications par-dessus le menu F, heure du téléphone ≠ heure du jeu, maison vide, tentes du camping en pyramides, neige en taches, trous à fossiles en croix, entrée du musée noire, bande noire sous les intérieurs, textes de la roue des outils qui débordent

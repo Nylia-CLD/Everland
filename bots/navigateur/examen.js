@@ -48,7 +48,7 @@
   X.analyse = async (b64) => {
     const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
     const cv = document.createElement('canvas'); cv.width = 64; cv.height = 36; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, 64, 36);
-    const d = cx.getImageData(0, 0, 64, 36).data; let sombre = 0; for (let i = 0; i < d.length; i += 4) if (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] < 40) sombre++;
+    const d = cx.getImageData(0, 0, 64, 36).data; let sombre = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) < 34) sombre++;  // vide : presque noir (les murs sombres du musée ne comptent pas)
     return { sombre: Math.round((sombre / (64 * 36)) * 100) };
   };
   // ---------- boîtes englobantes ----------
@@ -120,6 +120,13 @@
     ids.forEach((id, k) => { const w = M.toWorld(best.i + (k % 8), best.j + Math.floor(k / 8) % 3); const y = hAt(w.x, w.z); try { g.island.drop(id, new V3(w.x, y + 1.6, w.z), new V3(w.x, y + 0.1, w.z), 1); } catch (e) { /* */ } });
     const w0 = M.toWorld(best.i, best.j); X.place(w0.x + 3.5, w0.z + 3.2); return ids.length;
   };
+  /** une grande zone d'herbe sans rien autour (pour les photos de près) */
+  X.zoneLibre = () => {
+    const M = window.__map, occ = new Set([...g.island.things.values()].map((t) => t.i + ',' + t.j));
+    const bat = g.island.buildings.map((b) => b.door);
+    for (let j = 6; j < M.H - 6; j++) for (let i = 6; i < M.W - 6; i++) { let ok = true; for (let a = -4; a <= 4 && ok; a++) for (let b = -4; b <= 4 && ok; b++) { const k = M.idx(i + a, j + b); if (M.cell[k] !== 'grass' || occ.has((i + a) + ',' + (j + b)) || M.level[k] !== M.level[M.idx(i, j)]) ok = false; } if (ok) { const w = M.toWorld(i, j); if (bat.every((d) => !d || Math.hypot(d.x - w.x, d.z - w.z) > 9)) return w; } }
+    return null;
+  };
   X.mesureLaches = () => g.island.drops.map((d) => { const b = X.box(d.mesh); if (!b) return null; const sol = hAt(d.mesh.position.x, d.mesh.position.z); return { id: d.id, taille: r2(maxDim(b)), bas: r2(b.min.y - sol), haut: r2(b.max.y - sol) }; }).filter(Boolean);
   X.viderSol = () => { for (const d of g.island.drops.splice(0)) d.mesh.parent?.remove(d.mesh); };
   /** tous les objets du jeu, construits comme quand ils tombent par terre (itemMesh × 1,3) */
@@ -184,10 +191,12 @@
 
   // ---------- 4. matières : chaque outil sur chaque matière (son, geste, effet, message) ----------
   X.ev = null;
+  // tous les sons du jeu passent par la carte son du navigateur : on compte chaque son qui démarre
+  if (window.AudioScheduledSourceNode && !AudioScheduledSourceNode.prototype.__exam) { const o = AudioScheduledSourceNode.prototype.start; AudioScheduledSourceNode.prototype.start = function (...a) { if (X.ev) X.ev.audio++; return o.apply(this, a); }; AudioScheduledSourceNode.prototype.__exam = 1; }
   const oPlay = g.sfx.play.bind(g.sfx); g.sfx.play = (n, ...r) => { if (X.ev) X.ev.sons.push(n); return oPlay(n, ...r); };
   const oAct = g.player.act.bind(g.player); g.player.act = (n, ...r) => { if (X.ev) X.ev.gestes.push(n); return oAct(n, ...r); };
   const oToast2 = g.ui.toast.bind(g.ui); g.ui.toast = (m, ...r) => { if (X.ev) X.ev.messages.push(String(m).slice(0, 90)); return oToast2(m, ...r); };
-  X.debutEv = () => { X.ev = { sons: [], gestes: [], messages: [], objets0: g.scene.children.length, drops0: g.island.drops.length, things0: g.island.things.size }; };
+  X.debutEv = () => { X.ev = { audio: 0, sons: [], gestes: [], messages: [], objets0: g.scene.children.length, drops0: g.island.drops.length, things0: g.island.things.size }; };
   X.finEv = () => { const e = X.ev; X.ev = null; let maxObj = 0; e.effets = Math.max(0, g.scene.children.length - e.objets0); e.tombes = g.island.drops.length - e.drops0; e.change = g.island.things.size - e.things0; e.dialogue = !!g.ui.dialogOpen; return e; };
   X.cibles = () => {
     const M = window.__map, T = [...g.island.things.values()];
@@ -216,7 +225,8 @@
     if (b && g.island.wallRect) { const r = g.island.wallRect(b); const x0 = r.x0 ?? r.minX ?? r[0], x1 = r.x1 ?? r.maxX ?? r[2], z0 = r.z0 ?? r.minZ ?? r[1], z1 = r.z1 ?? r.maxZ ?? r[3]; if ([x0, x1, z0, z1].every((v) => typeof v === 'number')) L.push({ matiere: 'mur de bâtiment', x: x1 + 0.6, z: (z0 + z1) / 2, cx: x1 - 0.5, cz: (z0 + z1) / 2 }); }
     return L;
   };
-  X.viser = (c, outil) => { X.place(c.x, c.z); const yaw = Math.atan2(c.cx - c.x, c.cz - c.z); g.player.root.rotation.y = yaw; g.facing = yaw; g.setTool ? g.setTool(outil) : g.player.setTool(outil); for (let i = 0; i < 6; i++) g.ui.closeDialog?.(); };
+  X.viser = (c, outil) => { X.place(c.x, c.z); const yaw = Math.atan2(c.cx - c.x, c.cz - c.z); g.player.root.rotation.y = yaw; g.facing = yaw; if (g.save.tool !== outil) { g.setTool ? g.setTool(outil) : g.player.setTool(outil); }  // setTool sur l'outil déjà en main le range (bascule)
+    for (let i = 0; i < 6; i++) g.ui.closeDialog?.(); };
 
   // ---------- 3. caméra autour des obstacles ----------
   X.cam = () => { const c = g.camera.position, t = g.player.root.position; return { yaw: g.camYaw, cx: c.x, cy: c.y, cz: c.z, tx: t.x, ty: t.y, tz: t.z, d: Math.hypot(c.x - t.x, c.z - t.z), h: c.y - t.y, az: Math.atan2(c.x - t.x, c.z - t.z) }; };
