@@ -1,9 +1,12 @@
+import { Chemins } from './chemins';
+import { Vie } from './vieHabitants';
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
 import { METEO, Meteo } from '../world/meteo';
 import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
+import { CAMPEURS } from '../actors/habitants3d';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
 import * as P from '../world/props';
 import { balloon, M, bridge, museumBuilding, tent, itemMesh } from '../world/props';
@@ -69,6 +72,7 @@ export class Game {
   fishing: { state: 'wait' | 'approach' | 'nibble' | 'bite' | 'gone' | 'empty' | 'fight' | 'escaped'; [k: string]: any; t: number; bob: THREE.Object3D; line: THREE.Line; target: THREE.Vector3; sh?: any; nibbles: number } | null = null;
   placing: { kind: 'path' | 'fence' | 'build' | 'furn' | 'plan35'; style?: string; bkind?: string; item?: string; [k: string]: any } | null = null; ghost: THREE.Object3D | null = null; ghostKey = '';
   busy = false; started = false; hint = '';
+  chemins = new Chemins(this); vie = new Vie(this);
   growT = 0; camYaw = 0; camDist = 14; camH = 7.2; camMode: 'bas' | 'iso' | 'tps' | 'fps' = 'bas'; camPitch = 0;
   where: 'home' | 'myst' = 'home'; theme: Theme | null = null; interior: Interior | null = null; interiorBld: Bld | null = null; intNpc: Toy | null = null; outPos = new THREE.Vector3();
   moveAnim: { from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; arc: number } | null = null;
@@ -381,7 +385,7 @@ export class Game {
         .add(new THREE.Vector3(1.6, 0, -4.2));
       // le pilote attend sur la plage, à côté du ponton (avant : à côté de la rambarde, en l'air au-dessus de l'eau)
       p.copy(this.island.standNear(p.x, p.z));
-      const n = new NPC('pilote', 'Capitaine Plume', { species: 'duckling', outfit: ['coat', 4876976, 16777215], acc: [['cap', 4876976]] }, p, [], true);
+      const n = new NPC('pilote', 'Capitaine Plume', { species: 'duckling', outfit: ['coat', 4876976, 16777215], acc: [['cap', 4876976]], hab: 'plume' }, p, [], true);
       (this.npcs.push(n), this.scene.add(n.toy.root));
     }
     yield [0.86, 'Réveil des habitants…'];
@@ -397,12 +401,12 @@ export class Game {
       const old = this.npcs.find((n) => n.id === b.villager); if (old) { old.home = b.door.clone().add(new THREE.Vector3(0.9, 0, 1.4)); old.toy.root.position.copy(old.home); old.target = null; return; }
       const v = VILLAGERS.find((x) => x.id === b.villager); if (!v) return;
       const p = b.door.clone().add(new THREE.Vector3(0.9, 0, 1.4)); p.y = heightAt(p.x, p.z);
-      const n = new NPC(v.id, v.name, { species: v.species, outfit: v.outfit, acc: v.acc }, p, v.phrases); this.npcs.push(n); this.scene.add(n.toy.root);
+      const n = new NPC(v.id, v.name, { species: v.species, outfit: v.outfit, acc: v.acc, hab: v.id }, p, v.phrases); this.npcs.push(n); this.scene.add(n.toy.root);
       n.toy.root.visible = !this.isHome(v.id);
     }
     if (this.started && b.owner === this.net.me) this.ui.toast('Ta maison est construite ! 🏠', true);
   }
-  isHome(vid: string) { const gt = gameTime(); const h = gt.h; if (h >= 21 || h < 6) return true; const block = Math.floor((h * 60) / 90); return (block + hashStr(vid)) % 3 === 0; }
+  isHome(vid: string) { return this.vie.chezLui(vid); }
   newSave(name: string, look: Look): Save { return { name, look, money: 1000, inv: [], tools: TOOLS.map((t) => t.id), tool: 'none', bag: 20, upgrades: [], caught: [], friends: {}, day: today(), daily: {}, created: Date.now(), outfits: ['tshirt', 'dress', 'overalls', 'sweater', 'none'], v: 2 }; }
   start(save: Save) {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
@@ -670,8 +674,25 @@ export class Game {
   }
   /** caché derrière un arbre ou une maison : on voit la silhouette du personnage à travers (pas de transparence du décor, refusée).
    *  La silhouette est dessinée juste avant le personnage, seulement là où le décor le cache. */
-  private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0;
+  private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0; private _silRc: THREE.Raycaster | null = null;
   updateSilhouette() {
+    // 22/12 : la silhouette ne s'affiche plus que si un BÂTIMENT cache le personnage (avant : dès qu'un feuillage passait devant,
+    // et parfois sans rien devant). Test toutes les 6 images sur les boîtes des bâtiments (camObs) ; jamais à l'intérieur.
+    if (this.silMat && this.silT % 6 === 0) this.safe('silhouette', () => {
+      let hid = false;
+      if (!this.interior && this.island) {
+        // vrai lancer de rayon sur les bâtiments proches (pas les boîtes : un auvent ou un ponton faisait une boîte trop grande)
+        const c = this.camera.position, rc = (this._silRc ??= new THREE.Raycaster());
+        const groups = this.island.buildings.filter((b: any) => b.group && b.group.position.distanceTo(this.pos) < 25).map((b: any) => b.group);
+        for (const dy of [0.35, 0.9]) {
+          const o = new THREE.Vector3(this.pos.x, this.pos.y + dy, this.pos.z), len = c.distanceTo(o);
+          rc.set(c, o.clone().sub(c).normalize()); rc.far = len - 0.15;
+          const h = rc.intersectObjects(groups, true).find((x: any) => x.object.visible && !x.object.userData.isSil && !(x.object.material?.transparent && (x.object.material.opacity ?? 1) < 0.6));
+          if (h) { hid = true; break; }
+        }
+      }
+      this.silMat!.visible = hid;
+    });
     if ((this.silT = (this.silT + 1) % 30) !== 1 && (this.player.root as any).userData.silOk) return;
     this.silMat ??= new THREE.MeshBasicMaterial({ color: 0xffe7b0, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false });
     this.player.root.traverse((o: any) => {
@@ -927,10 +948,10 @@ export class Game {
       if (!spot) return;
       const look =
           kind === 'fleuriste'
-            ? { species: 'sheep', outfit: ['dress', 16228540], acc: [['flowercrown']] }
+            ? { species: 'sheep', outfit: ['dress', 16228540], acc: [['flowercrown']], hab: 'capucine' }
             : kind === 'tisserande'
-              ? { species: 'koala', outfit: ['sweater', 6990056, 16774880], acc: [['glasses', 3945006]] }
-              : { species: 'badger', outfit: ['overalls', 16774880, 9071178], acc: [['cap', 8176218]] },
+              ? { species: 'koala', outfit: ['sweater', 6990056, 16774880], acc: [['glasses', 3945006]], hab: 'tissa' }
+              : { species: 'badger', outfit: ['overalls', 16774880, 9071178], acc: [['cap', 8176218]], hab: 'barnabe' },
         name =
           kind === 'navets'
             ? 'Ninon · Navets'
@@ -1656,7 +1677,7 @@ export class Game {
       if (!this.island.canStand(p.x, p.z, o.mesh.position.y + 0.5, false).ok) return;
       p.y = heightAt(p.x, p.z);
       const lines = [LINES[h % LINES.length], LINES[(h >> 2) % LINES.length], `Je m'appelle ${name}. Je campe ici quelques jours !`];
-      const n = new NPC('campeur_' + o.id, name, { species: sp, outfit: ['tshirt', COL[h % COL.length], 0xffffff, ['uni', 'rayures', 'pois'][h % 3]], acc: [['backpack', COL[(h >> 2) % COL.length]]] }, p, lines, true);
+      const n = new NPC('campeur_' + o.id, name, { species: sp, outfit: ['tshirt', COL[h % COL.length], 0xffffff, ['uni', 'rayures', 'pois'][h % 3]], acc: [['backpack', COL[(h >> 2) % COL.length]]], hab: CAMPEURS[k % CAMPEURS.length] }, p, lines, true);
       n.toy.root.rotation.y = a; this.npcs.push(n); this.scene.add(n.toy.root); });
   }
   talkTo(n: NPC) {
@@ -1779,25 +1800,25 @@ export class Game {
       name = '';
     if (
       (I.kind === 'mairie' &&
-        ((look = { species: STAFF.mairie.species, outfit: ['coat', 15757407, 16777215], acc: [['glasses', 3945006]] }), (name = STAFF.mairie.name)),
-      I.kind === 'boutique' && ((look = { species: STAFF.boutique.species, outfit: ['overalls', 6990456, 16777215] }), (name = STAFF.boutique.name)),
-      I.kind === 'musee' && ((look = { species: STAFF.musee.species, outfit: ['sweater', 9071312, 16777215] }), (name = STAFF.musee.name)),
-      I.kind === 'aeroport' && ((look = { species: 'duckling', outfit: ['coat', 4876976, 16777215], acc: [['cap', 4876976]] }), (name = 'Capitaine Plume')),
+        ((look = { species: STAFF.mairie.species, outfit: ['coat', 15757407, 16777215], acc: [['glasses', 3945006]], hab: 'brindille' }), (name = STAFF.mairie.name)),
+      I.kind === 'boutique' && ((look = { species: STAFF.boutique.species, outfit: ['overalls', 6990456, 16777215], hab: 'bastien' }), (name = STAFF.boutique.name)),
+      I.kind === 'musee' && ((look = { species: STAFF.musee.species, outfit: ['sweater', 9071312, 16777215], hab: 'mottie' }), (name = STAFF.musee.name)),
+      I.kind === 'aeroport' && ((look = { species: 'duckling', outfit: ['coat', 4876976, 16777215], acc: [['cap', 4876976]], hab: 'plume' }), (name = 'Capitaine Plume')),
       I.kind === 'camping')
     ) {
       const v = VISITORS[this.island.season];
-      ((look = { species: v.species, acc: [['backpack', 6990456]] }), (name = v.name));
+      ((look = { species: v.species, acc: [['backpack', 6990456]], hab: v.hab }), (name = v.name));
     }
     if (I.kind === 'house' && b.villager) {
       const v = VILLAGERS.find((x) => x.id === b.villager);
-      ((look = { species: v.species, outfit: v.outfit, acc: v.acc }), (name = v.name));
+      ((look = { species: v.species, outfit: v.outfit, acc: v.acc, hab: v.id }), (name = v.name));
     }
     if (look && I.npc) {
       const t = new Toy(look);
       (t.root.position.copy(I.npc).add(INT_ORIGIN), (t.root.userData.name = name), this.scene.add(t.root), (this.intNpc = t), (I.group.userData.npcToy = t));
     }
     if (I.npc2) {
-      const t2 = new Toy({ species: STAFF.boutique2.species, outfit: ['dress', 9097354, 16777215, 'vichy'], acc: [['bow', 15757407]] });
+      const t2 = new Toy({ species: STAFF.boutique2.species, outfit: ['dress', 9097354, 16777215, 'vichy'], acc: [['bow', 15757407]], hab: 'lison' });
       (t2.root.position.copy(I.npc2).add(INT_ORIGIN),
         (t2.root.userData.name = STAFF.boutique2.name),
         I.group.add(t2.root),
@@ -3004,7 +3025,7 @@ export class Game {
   syncMayorOutside() {
     const need = this.where === 'home' && !this.built('tente') && !this.built('mairie');
     if (need && !this.mayorOut) { const st = SPOTS.start; const w = this.island.at(st.i, st.j); const p = this.island.standNear(w.x + 1.6, w.z - 1.2);
-      const n = new NPC('maire_dehors', STAFF.mairie.name, { species: STAFF.mairie.species, outfit: ['coat', 0xf0705f, 0xffffff], acc: [['glasses', 0x3c322e]] } as any, p, [], true); this.npcs.push(n); this.scene.add(n.toy.root); this.mayorOut = n; }
+      const n = new NPC('maire_dehors', STAFF.mairie.name, { species: STAFF.mairie.species, outfit: ['coat', 0xf0705f, 0xffffff], acc: [['glasses', 0x3c322e]], hab: 'brindille' } as any, p, [], true); this.npcs.push(n); this.scene.add(n.toy.root); this.mayorOut = n; }
     if (!need && this.mayorOut) { this.scene.remove(this.mayorOut.toy.root); this.npcs = this.npcs.filter((x) => x !== this.mayorOut); this.mayorOut = null; }
   }
   moveTent() {
@@ -3071,7 +3092,7 @@ export class Game {
         let n = Math.floor(Math.random() * pool.length);
         const ask = () => {
           const c = pool[n % pool.length],
-            T = new Toy({ species: c.species, outfit: c.outfit, acc: c.acc });
+            T = new Toy({ species: c.species, outfit: c.outfit, acc: c.acc, hab: c.id });
           this.ui.say(
             c.name,
             `Bonjour ! Je suis ${c.name}, ${SPECIES_BY_ID[c.species].label.toLowerCase()} ${c.trait}. J'aimerais beaucoup m'installer ici… Tu veux bien de moi ?`,
@@ -3562,6 +3583,8 @@ export class Game {
         }
       });
     } else {
+      this.chemins.tick(dt);
+      this.safe('vie des habitants', () => this.vie.tick());
       for (const n of this.npcs) this.safe('pnj', () => this.updateNPC(n, dt));
       if (
         (this.safe('animaux', () => {
@@ -4055,23 +4078,16 @@ export class Game {
     n.wait -= dt;
     if (!n.target && n.wait <= 0) {
       for (let tries = 0; tries < 8; tries++) {
-        const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 7; const tx = n.home.x + Math.cos(a) * r, tz = n.home.z + Math.sin(a) * r;
-        const ok = this.island.canStand(tx, tz, heightAt(T.root.position.x, T.root.position.z), false); if (ok.ok && !this.roomFor(tx, tz, ok.y, 0.5)) continue;
-        if (ok.ok) { n.target = new THREE.Vector3(tx, ok.y, tz); break; }
+        const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 7;
+        const q = this.chemins.proche(n.home.x + Math.cos(a) * r, n.home.z + Math.sin(a) * r, 0.6);
+        if (q) { n.target = q; break; }
       }
       n.wait = 2 + Math.random() * 5;
       if (Math.random() < 0.25) T.setMood((['happy', 'sleepy', 'surprised', 'love', 'smile'] as Mood[])[Math.floor(Math.random() * 5)], 2);
     }
-    if (n.target) {
-      const p = T.root.position; const dx = n.target.x - p.x, dz = n.target.z - p.z; const d = Math.hypot(dx, dz);
-      if (d < 0.2) { n.target = null; T.anim.speed = 0; }
-      else {
-        const sp = ((n as any).quad ? 0.35 + ((n as any).quad.userData?.stride ?? 0.3) * 1.3 : 1.5) * dt; const nx = p.x + (dx / d) * sp, nz = p.z + (dz / d) * sp;
-        const ok = this.island.canStand(nx, nz, p.y, false); if (ok.ok && !this.roomFor(nx, nz, p.y, 0.4) && this.roomFor(p.x, p.z, p.y, 0.4)) ok.ok = false; if (ok.ok && this.where === 'home' && !this.interior) { const dP = Math.hypot(this.pos.x - nx, this.pos.z - nz); if (dP < 0.62 && dP < Math.hypot(this.pos.x - p.x, this.pos.z - p.z)) ok.ok = false; }
-        if (ok.ok) { const want = Math.atan2(dx, dz); let a = want - T.root.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); T.root.rotation.x = 0; T.root.rotation.z = 0; T.root.rotation.y += a * Math.min(1, dt * 10); if (Math.abs(a) < 0.6) { p.x = nx; p.z = nz; p.y = ok.y; T.anim.speed = 0.5; } else T.anim.speed = 0.15; }
-        else { n.target = null; T.anim.speed = 0; }
-      }
-    }
+    // marche avec recherche de chemin (chemins.ts) : contourne les obstacles et les gens
+    if (n.target) this.chemins.marche(n, dt, (n as any).quad ? 0.35 + ((n as any).quad.userData?.stride ?? 0.3) * 1.3 : 1.5);
+    else T.anim.speed = 0;
     T.update(dt);
   }
   topH = 26;
@@ -4268,13 +4284,21 @@ export class Game {
     const ray = new THREE.Ray(head, want.clone().sub(head).normalize()), hit = new THREE.Vector3(); let best = len;
     for (const b of this.camObs) { if (b.containsPoint(head) || b.distanceToPoint(head) > len) continue; if (ray.intersectBox(b, hit)) best = Math.min(best, hit.distanceTo(head) - 0.3); }
     best = Math.max(1.2, best);
-    this.camWallD = best < this.camWallD ? best : this.camWallD + (best - this.camWallD) * Math.min(1, dt * 2);   // vite devant le mur, doucement en reculant
+    this.camWallD += (best - this.camWallD) * Math.min(1, dt * (best < this.camWallD ? 12 : 2));   // vite devant le mur (sans saut), doucement en reculant
     if (this.camWallD < len) want.copy(head).addScaledVector(ray.direction, this.camWallD);
   }
   camObsUpdate(dt: number) {
     if ((this.camObsT -= dt) <= 0 || this.camObsIsl !== this.island) {
       this.camObsT = 1.5; this.camObsIsl = this.island; const L: THREE.Box3[] = [];
-      for (const b of this.island.buildings) { if (b.kind === 'hydravion') continue; const bb = new THREE.Box3().setFromObject(b.group); bb.min.y += 0.6; L.push(bb); }   // le bas des murs ne compte pas (marches, perrons)
+      // boîte des seuls murs et toit : les éléments bas ou fins devant (jardinières, lanternes, marches, perron) ne comptent plus,
+      // sinon la caméra se collait au personnage devant la porte de la mairie
+      for (const b of this.island.buildings) {
+        if (b.kind === 'hydravion' || !b.group) continue;
+        const base = b.group.position.y, ob = new THREE.Box3(), sz = new THREE.Vector3(); b.group.updateMatrixWorld(true);
+        // une boîte par morceau (mur, toit…) et pas une seule grande boîte : l'aéroport (ponton, auvent, hélice éloignés) faisait une boîte
+        // géante qui « cachait » le personnage debout devant la porte
+        b.group.traverse((o: any) => { if (!o.isMesh || !o.visible) return; ob.setFromObject(o); ob.getSize(sz); if ((sz.y > 1.8 && Math.max(sz.x, sz.z) > 1.2) || (ob.min.y > base + 1.8 && Math.max(sz.x, sz.z) > 1.2)) { const k = ob.clone(); k.min.y = Math.max(k.min.y, base + 0.6); L.push(k); } });
+      }
       this.camObs = L;
     }
   }
