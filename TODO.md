@@ -284,3 +284,11 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Téléphone, sac, roue ou gestes ouverts pendant un dialogue : le jeu restait bloqué
 - [x] Échap ferme ou passe un dialogue
 - [x] Sauvegarde incomplète : parler à un habitant plantait
+## Message du 22/12 minuit — 5 captures de référence (« exactement ça et même mieux », « terminé »)
+- [x] Écran de jeu presque vide : heure et date en blanc sans panneau, petite carte rectangulaire (en bas à droite).
+- [x] Téléphone : grand rectangle crème, applis en carrés de couleur avec pictogrammes à plat.
+- [x] Fabrication : grille d'objets + fiche avec ingrédients.
+- [ ] Objectifs façon cartes à tampons : à faire (pas encore d'écran d'objectifs à tampons dans le jeu).
+- [x] Sac : bulle crème souple, objets sans cases, ronds pour les places vides.
+- [x] Crash des dialogues (liste de phrases) : corrigé, PR 30.
+- [ ] À juger par la créatrice : carte en bas à droite (avant elle aimait la ronde en bas à gauche).

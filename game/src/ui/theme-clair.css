@@ -1,0 +1,190 @@
+/* =====================================================================
+   THÈME « CLAIR » (22/12) — d'après les références de la créatrice :
+   écran de jeu presque vide, heure en blanc sans panneau, petite carte
+   rectangulaire en bas à droite ; panneaux crème unis aux formes très
+   souples ; une seule police ronde (Nunito) ; pictogrammes à plat sur
+   carrés arrondis de couleur vive ; sac sans cases (ronds pour les places
+   vides). Chargé APRÈS theme-ile.css : il le simplifie (moins de pois,
+   plus de coutures ni de rubans). Nos propres dessins, aucun élément de marque.
+   ===================================================================== */
+:root {
+  --title: 'Nunito', system-ui, sans-serif; --body: 'Nunito', system-ui, sans-serif;
+  --cl-cream: #fbf6e7; --cl-cream2: #f3ead2; --cl-ink: #6b5843; --cl-ink2: #a3906f; --cl-dot: #e9dfc6;
+  --cl-shadow: 0 18px 44px rgba(45, 30, 15, .26), 0 3px 8px rgba(45, 30, 15, .12);
+}
+html { font-variation-settings: normal !important; }
+.title, .screen h1, .win header h3, .clock .time, .moneybadge b, .dialog .who, .cr-panel h1.title, .iv-t,
+.c2-top, .pk-bar, .pk-title, .c2-go, .c2-name input, .c2-body h3, .c2-card h2, .ph-title, .ph-body h4, .ph-h, .wheel .wcenter b, .isle-lbl {
+  font-family: 'Nunito', system-ui, sans-serif !important; font-variation-settings: normal !important; font-weight: 900 !important; letter-spacing: 0 !important; }
+
+/* ---------- panneaux : crème uni, formes souples, plus de couture ---------- */
+.win:not(.phone), .c2-panel, .pk-panel, .c2-card { background: var(--cl-cream) !important; box-shadow: var(--cl-shadow) !important; }
+.win:not(.phone) { border-radius: 56px !important; padding: 26px 30px 18px !important; }
+.win:not(.phone)::after, .c2-panel::after, .pk-panel::after { display: none !important; }
+.win header { margin-top: 0 !important; padding: 0 0 14px !important; justify-content: center !important; }
+.win header > .ico, .win header > img.ico { display: none !important; }
+.win header h3 { background: none !important; color: var(--cl-ink) !important; text-shadow: none !important; box-shadow: none !important; transform: none !important; padding: 0 !important; font-size: 30px !important; text-align: center; }
+.win header h3::before, .win header h3::after { display: none !important; }
+.win .x { width: 44px !important; height: 44px !important; background: #fff !important; box-shadow: 0 3px 10px rgba(60, 40, 20, .15) !important; top: 18px !important; right: 20px !important; border-radius: 50% !important; }
+.win .x .ico { stroke: var(--cl-ink2) !important; }
+.win footer { justify-content: center !important; }
+
+/* rubans de titre → titre simple */
+.c2-top, .pk-bar:not(.low) { background: none !important; color: var(--cl-ink) !important; text-shadow: none !important; box-shadow: none !important; transform: none !important; margin: 14px auto 2px !important; padding: 0 !important; font-size: 28px !important; }
+.c2-top::before, .c2-top::after, .pk-bar:not(.low)::before, .pk-bar:not(.low)::after { display: none !important; }
+.c2-leaf, .pk-logo { box-shadow: none !important; background: #8fcf6e !important; }
+.c2-leaf path:first-child { fill: #fff !important; }
+.pk-title { color: var(--cl-ink) !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; font-size: clamp(22px, 3.6vh, 32px) !important; }
+
+/* ---------- boutons : à plat, bien ronds ---------- */
+.btn { border-radius: 999px !important; box-shadow: 0 3px 0 rgba(60, 100, 40, .35) !important; text-shadow: none !important; }
+.btn.soft, .mbtn, .tabs button, .chips button, .pg { box-shadow: 0 2px 8px rgba(60, 40, 20, .12) !important; border-radius: 999px !important; }
+.tabs button.on, .chips button.on, .mbtn:hover, .btn.soft:hover:not(:disabled), .pg:hover:not(:disabled) { background: #ffe58a !important; box-shadow: 0 2px 8px rgba(60, 40, 20, .14) !important; }
+kbd { box-shadow: 0 1px 4px rgba(60, 40, 20, .2) !important; }
+
+/* ---------- heure et date : en blanc, sans panneau ---------- */
+.clock { background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; left: 30px !important; bottom: 24px !important; border-radius: 0 !important; z-index: 2 !important; }
+.ui.mm-on .clock { left: 30px !important; bottom: 24px !important; padding: 0 !important; border-radius: 0 !important; z-index: 2 !important; }
+.clock .ck-ic, .clock .phase { display: none !important; }
+.clock .ck-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.clock .time { font-size: 58px !important; line-height: .95 !important; color: #fff !important; text-shadow: 0 2px 10px rgba(30, 25, 15, .45), 0 1px 2px rgba(30, 25, 15, .35) !important; }
+.clock .date { background: rgba(255, 255, 255, .92); color: var(--cl-ink) !important; border-radius: 999px; padding: 3px 14px 4px; font-weight: 800 !important; font-size: 15px !important; box-shadow: 0 2px 8px rgba(30, 25, 15, .2); }
+.clock .date .ico { vertical-align: -2px; }
+/* quand on ne bouge plus : l'heure et la carte prennent la place de l'outil et de l'aide « F menu » */
+.ui > .db.cur, .ui > .menutip { transition: opacity .3s !important; }
+.ui.mm-on > .db.cur, .ui.mm-on > .menutip { opacity: 0 !important; pointer-events: none !important; bottom: 22px !important; }
+
+/* ---------- petite carte : rectangle arrondi en bas à droite ---------- */
+.mmap { left: auto !important; right: 26px !important; bottom: 24px !important; width: 236px !important; height: 172px !important; border-radius: 26px !important; padding: 6px !important; background: #fff !important; box-shadow: 0 6px 20px rgba(30, 25, 15, .3) !important; }
+.mmap .mm-c { border-radius: 20px !important; object-fit: cover; box-shadow: none !important; }
+.mmap::after { inset: 6px !important; border-radius: 20px !important; box-shadow: inset 0 0 12px rgba(0, 40, 60, .25) !important; }
+.mmap .mm-n { width: 30px !important; height: 30px !important; right: 12px !important; top: 12px !important; font-size: 13px !important; box-shadow: 0 2px 6px rgba(0, 0, 0, .2) !important; background: #fff !important; font-family: var(--body) !important; font-weight: 900; }
+.mmap .mm-me { width: 18px !important; height: 18px !important; }
+/* ramassage : au-dessus de la carte quand elle est affichée */
+body:has(.ui.mm-on) .pickups { bottom: 214px !important; }
+
+/* ---------- argent ---------- */
+.moneybadge { background: rgba(255, 255, 255, .95) !important; box-shadow: 0 4px 14px rgba(30, 25, 15, .2) !important; }
+.moneybadge b { font-weight: 900 !important; }
+
+/* ---------- téléphone : grand rectangle crème, applis à plat ---------- */
+.win.phone { background: var(--cl-cream) !important; border-radius: 64px !important; box-shadow: var(--cl-shadow) !important; padding: 16px 14px 12px !important; width: min(420px, 92vw) !important; }
+.ph-top { color: var(--cl-ink2) !important; text-shadow: none !important; display: grid !important; grid-template-columns: 1fr auto 1fr; grid-template-rows: auto auto; padding: 6px 22px 2px !important; }
+.ph-top > span:first-child { grid-column: 2; grid-row: 1; text-align: center; font-weight: 800; font-size: 15px; color: var(--cl-ink2); }
+.ph-top > span:last-child { grid-column: 3; grid-row: 1; justify-self: end; color: var(--cl-dot); letter-spacing: -1px; }
+.ph-top .ph-title { grid-column: 1 / 4; grid-row: 2; text-align: center; color: var(--cl-ink) !important; text-shadow: none !important; font-size: 30px !important; margin-top: 4px; }
+.ph-body { background: transparent !important; box-shadow: none !important; outline: 0 !important; border-radius: 0 !important; padding: 8px 14px !important; }
+.ph-body h4, .ph-body .ph-h { color: var(--cl-ink2) !important; font-size: 15px !important; }
+.ph-body h4::after, .ph-body .ph-h::after { border-top: 2px solid var(--cl-dot) !important; }
+.apps.flat { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px 6px !important; padding: 4px 6px 10px; }
+.apps.flat button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 !important; }
+.apps.flat i { width: 70px !important; height: 70px !important; border: 0 !important; border-radius: 25px !important; box-shadow: none !important; display: grid !important; place-items: center; filter: none !important; }
+.apps.flat i::before, .apps.flat i::after { display: none !important; }
+.apps.flat i .ico.app { width: 48px !important; height: 48px !important; filter: none !important; }
+.apps.flat button:hover i { transform: translateY(-3px) scale(1.05) !important; box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--cl-dot) !important; }
+.apps.flat span { font-size: 12px !important; line-height: 1.15; color: var(--cl-ink) !important; font-weight: 800 !important; text-align: center; }
+.ph-bot .ph-home { width: 46px !important; height: 46px !important; background: none !important; box-shadow: inset 0 0 0 3px var(--cl-dot) !important; }
+.ph-bot .ph-back { background: #fff !important; box-shadow: 0 2px 8px rgba(60, 40, 20, .14) !important; }
+.ph-bot .ph-back .ico { stroke: var(--cl-ink2) !important; }
+/* listes dans le téléphone (demandes, joueurs…) : cartes pastel */
+.plist div { border-radius: 22px !important; box-shadow: none !important; background: #fff !important; }
+.plist div:nth-child(4n+1) { background: #fde9ec !important; } .plist div:nth-child(4n+2) { background: #e3f4e6 !important; }
+.plist div:nth-child(4n+3) { background: #fff3cf !important; } .plist div:nth-child(4n+4) { background: #e2f0fb !important; }
+
+/* ---------- sac : grande bulle souple, objets posés sans cases ---------- */
+.win.wide:has(.inv) { border-radius: 70px 90px 80px 100px / 80px 70px 100px 76px !important; }
+.inv .slot { background: none !important; box-shadow: none !important; border-radius: 50% !important; transition: transform .14s cubic-bezier(.3, 1.6, .5, 1), background .14s !important; }
+.inv .slot:hover { background: rgba(233, 223, 198, .6) !important; transform: scale(1.08); }
+.inv .slot.empty { position: relative; }
+.inv .slot.empty::before { content: ''; position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: var(--cl-dot); }
+.inv .slot.sel { background: #ffe58a !important; box-shadow: 0 0 0 4px #fff !important; }
+.inv .slot b { background: #fff !important; color: var(--cl-ink) !important; border-radius: 999px !important; box-shadow: 0 1px 4px rgba(0, 0, 0, .18) !important; font-weight: 900 !important; }
+.inv .side { background: #fff !important; box-shadow: none !important; border-radius: 40px !important; }
+.inv .side h4 { color: var(--cl-ink) !important; }
+.win footer:has(.ico) { background: none !important; }
+
+/* ---------- roue des outils : plus simple ---------- */
+.wheel .ring { background: var(--cl-cream) !important; box-shadow: var(--cl-shadow) !important; }
+.wheel .ring::after { display: none !important; }
+.wheel .wt { box-shadow: 0 3px 10px rgba(60, 40, 20, .14) !important; }
+.wheel .wt.on { background: #ffe58a !important; box-shadow: 0 0 0 4px #fff, 0 0 0 7px #8fcf6e !important; }
+.wheel .wcenter { box-shadow: 0 0 0 6px #fff, 0 6px 16px rgba(60, 40, 20, .18) !important; background: #fff !important; }
+
+/* ---------- menu de gauche : carrés de couleur à plat ---------- */
+.emo button, .card, .keys div { box-shadow: 0 2px 8px rgba(60, 40, 20, .1) !important; }
+
+/* ---------- création du personnage / choix de l'île : même simplicité ---------- */
+.c2-panel { border-radius: 56px !important; }
+.c2-tabs button { box-shadow: 0 2px 8px rgba(60, 40, 20, .12) !important; }
+.c2-tabs button.on { background: #8fcf6e !important; box-shadow: none !important; text-shadow: none !important; }
+.c2-grid .cell, .c2-pats button { box-shadow: 0 2px 8px rgba(60, 40, 20, .1) !important; }
+.c2-grid .cell.on, .c2-pats button.on { background: #fff4c8 !important; box-shadow: 0 0 0 4px #ffd34a !important; }
+.c2-go { background: #ffd34a !important; box-shadow: 0 4px 0 #e5b22e !important; text-shadow: none !important; }
+.c2-name { outline: 0 !important; transform: translate(-50%, -10%) !important; box-shadow: var(--cl-shadow) !important; border-radius: 999px !important; }
+.c2-name small { color: var(--cl-ink2) !important; text-transform: none !important; letter-spacing: 0 !important; }
+.screen.picker .isle { box-shadow: 0 4px 16px rgba(60, 40, 20, .16) !important; border-radius: 30px !important; }
+.screen.picker .isle.on { background: #fff4c8 !important; box-shadow: 0 0 0 5px #ffd34a, 0 4px 16px rgba(60, 40, 20, .16) !important; }
+
+/* ---------- dialogue : on garde la forme validée, police ronde ---------- */
+.dialog { background: var(--cl-cream) !important; }
+.dialog::after { display: none !important; }
+
+/* ---------- menu (F) : barre crème, applis à plat ---------- */
+.db-grid { background: var(--cl-cream) !important; box-shadow: var(--cl-shadow) !important; border-radius: 34px !important; }
+.dock .db { background: transparent !important; box-shadow: none !important; padding-top: 2px !important; gap: 3px; }
+.dock .db .db-ic { width: 54px; height: 54px; border-radius: 19px; display: grid !important; place-items: center; transition: transform .16s cubic-bezier(.3, 1.6, .5, 1); }
+.dock .db .db-ic .ico.app { width: 40px !important; height: 40px !important; filter: none !important; }
+.dock .db:hover .db-ic { transform: translateY(-3px) scale(1.06); }
+.dock .db:hover .db-ic .ico { transform: none !important; }
+.dock .db .db-l { color: var(--cl-ink) !important; text-shadow: none !important; font-weight: 800 !important; }
+.dock .db.on { outline: 0 !important; } .dock .db.on .db-ic { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ffd34a; }
+.ui.modal .dock .db .db-ic { width: 46px; height: 46px; border-radius: 16px; } .ui.modal .dock .db .db-ic .ico.app { width: 34px !important; height: 34px !important; }
+.tel22 > b { background: #fff !important; color: var(--cl-ink) !important; }
+
+.dock .db .db-ic { background: var(--ac, #9aa7b4) !important; }
+/* choix du dialogue : pastilles unies */
+.choices button { background: #fff !important; box-shadow: 0 3px 12px rgba(30, 25, 15, .18) !important; }
+.choices button.sel, .choices button:hover { background: #ffe58a !important; box-shadow: 0 3px 12px rgba(30, 25, 15, .2) !important; }
+.ico.app.flat { filter: none !important; }
+.dock .db .db-ic { width: 54px !important; height: 54px !important; border-radius: 19px !important; }
+.ui.modal .dock .db .db-ic { width: 46px !important; height: 46px !important; border-radius: 16px !important; }
+.ui > .db.cur { background: #fff !important; border: 0 !important; box-shadow: 0 4px 14px rgba(30, 25, 15, .25) !important; }
+.ui > .db.cur .db-l, .menutip { background: #fff !important; color: var(--cl-ink) !important; box-shadow: 0 2px 8px rgba(30, 25, 15, .2) !important; border: 0 !important; }
+
+/* ---------- établi : grille d'objets + fiche de recette ---------- */
+.win.craftwin { width: min(1000px, 94vw) !important; }
+.craft2 { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 22px; height: min(58vh, 470px); }
+.cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); grid-auto-rows: 92px; gap: 10px; overflow-y: auto; padding: 4px 8px 8px 4px; align-content: start; }
+.cr-cell { position: relative; border: 0; border-radius: 24px; cursor: pointer; background: #fff linear-gradient(135deg, rgba(255, 229, 138, .25) 25%, transparent 25% 50%, rgba(255, 229, 138, .25) 50% 75%, transparent 75%) 0 0 / 18px 18px;
+  box-shadow: 0 2px 8px rgba(60, 40, 20, .1); display: grid; place-items: center; padding: 8px; transition: transform .14s cubic-bezier(.3, 1.6, .5, 1); opacity: .62; }
+.cr-cell.ok { opacity: 1; }
+.cr-cell canvas, .cr-cell img, .cr-cell .thumb { max-width: 100%; max-height: 100%; }
+.cr-cell:hover { transform: translateY(-3px); opacity: 1; }
+.cr-cell.sel { opacity: 1; box-shadow: 0 0 0 4px #ffd34a, 0 2px 8px rgba(60, 40, 20, .14); background-color: #fff8dc; }
+.cr-ok { position: absolute; right: 7px; bottom: 7px; width: 20px; height: 20px; border-radius: 50%; background: #6cbf5a; box-shadow: 0 0 0 2px #fff; }
+.cr-ok::after { content: ''; position: absolute; left: 6px; top: 3px; width: 5px; height: 9px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.cr-sheet { background: #fff; border-radius: 36px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.cr-big { height: 110px; display: grid; place-items: center; } .cr-big canvas, .cr-big img { max-height: 110px; }
+.cr-sheet h4 { margin: 0; text-align: center; font-size: 21px; font-weight: 900; color: var(--cl-ink); }
+.cr-sheet > p.small { margin: 4px 2px 0; color: var(--cl-ink2); font-weight: 800; }
+.cr-needs { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex: 1; min-height: 0; }
+.cr-need { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--cl-ink); font-size: 15px; }
+.cr-need canvas, .cr-need img, .cr-need .thumb { width: 30px !important; height: 30px !important; flex: none; }
+.cr-need i { flex: 1; border-bottom: 2px dashed var(--cl-dot); margin: 0 2px; }
+.cr-need b { flex: none; min-width: 58px; text-align: center; padding: 2px 10px; border-radius: 999px; background: #fde3df; color: #c4513f; font-weight: 900; }
+.cr-need.ok b { background: #e2f4dc; color: #4b9a3c; }
+.cr-sheet .btn { margin-top: 6px; width: 100%; justify-content: center; }
+.win.craftwin footer { display: flex; align-items: center; justify-content: space-between !important; gap: 12px; padding: 12px 6px 0 !important; }
+@media (max-width: 760px) { .craft2 { grid-template-columns: 1fr; height: auto; } .cr-grid { max-height: 36vh; } }
+/* catalogue : le prix ne doit plus être coupé */
+.ph-body .cards .card { justify-content: center !important; gap: 2px !important; padding: 6px 4px !important; }
+.ph-body .cards .card .cthumb, .ph-body .cards .card canvas.thumb { max-height: 44px; }
+.ph-body .cards .card small { display: inline-flex !important; align-items: center; gap: 3px; } .ph-body .cards .card small .ico { width: 15px !important; height: 15px !important; }
+/* paramètres : onglets à plat */
+.win.settings .tabs button:nth-child(n) { background: #fff !important; box-shadow: 0 2px 8px rgba(60, 40, 20, .1) !important; border-radius: 999px !important; color: var(--cl-ink) !important; }
+.win.settings .tabs button:nth-child(n).on { background: #ffe58a !important; box-shadow: 0 2px 8px rgba(60, 40, 20, .14) !important; }
+.win.settings .tabs button .ico.art { filter: saturate(.85); }
+.set { background: #fff !important; box-shadow: none !important; border-radius: 22px !important; }
+/* roue : pastille corail des numéros plus discrète, combinaison unie */
+.wheel .wt kbd { background: #fff !important; color: var(--cl-ink) !important; box-shadow: 0 1px 5px rgba(0, 0, 0, .18) !important; }
+.wheel .wt[data-suit] { background: #dff1f5 !important; box-shadow: 0 3px 10px rgba(60, 40, 20, .14) !important; }
