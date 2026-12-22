@@ -477,3 +477,4 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Coffre : deux bulles crème (Mon sac / Coffre), cases rondes comme le sac, emplacements vides visibles en petits points (avant : côté coffre invisible), flèches en pastilles jaunes ; une colonne sur téléphone.
 - Réglages : pictogrammes plats dessinés (setIcon) à la place des icônes peintes dans les onglets.
 - Vérifiés sans changement : roue des outils, jauge de pêche, choix des dialogues. Captures : /mnt/project-files/interface/v7/.
+- Écrans d'accueil : plus aucun bouton du jeu (téléphone, outil, « F menu ») par-dessus le chargement, la création du perso et le choix de l'île ; titre « Choisis ton île ! » propre (plus de contour baveux).

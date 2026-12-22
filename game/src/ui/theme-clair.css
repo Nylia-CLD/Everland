@@ -399,3 +399,9 @@ body:has(.ui.mm-on) .pickups { bottom: 214px !important; }
 .win.settings .tabs button .setico { flex: none; padding: 3px; border-radius: 12px; background: #fff; box-shadow: 0 1px 0 #eadcc0; }
 .win.settings .tabs button.on .setico { background: #fff6d8; }
 .win.settings .sets { min-height: 300px; }
+
+/* Écrans d'accueil (22/12) : aucun bouton du jeu par-dessus le chargement, la création du perso ou le choix de l'île */
+body:has(.loading) .ui, body:has(.creator2) .ui, body:has(.screen.picker) .ui,
+body:has(.loading) .pickups, body:has(.creator2) .pickups, body:has(.screen.picker) .pickups { visibility: hidden !important; }
+.screen.picker .pk-title { font-family: var(--body) !important; font-weight: 900 !important; color: var(--cl-ink) !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; paint-order: normal !important; font-variation-settings: normal !important; letter-spacing: 0 !important; }
+.c2-name small, .c2-name label { font-size: 12px !important; font-weight: 800 !important; }
