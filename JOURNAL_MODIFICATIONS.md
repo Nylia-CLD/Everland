@@ -3,6 +3,18 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (soir) — étape 8.8 : papiers peints, sols et tapis (branche claude/project-thread-goumd8)
+- Nouveau `world/matieres.ts` : 12 motifs de mur et 10 de sol, peints en 512 pixels et raccordés (avant : 64 pixels, le parquet ressemblait à des briques et les « parquets tressés » sortaient en moquette car ce motif n'existait pas dans le code). 12 papiers peints et 8 sols en plus au catalogue. Ajouter toujours à la FIN des listes `WALLPAPERS` et `FLOORINGS` : le numéro est enregistré dans les maisons.
+- Toutes les pièces en profitent (boutique, mairie, musée, habitants), car `room()` prend ces matières.
+- Correction : un papier peint choisi au catalogue depuis sa maison ne se voyait qu'après être sorti puis rentré. Il change maintenant tout de suite (`rhabiller`). Les vignettes du catalogue montrent la vraie matière.
+- Nouveau `world/tapis3d.ts` : tapis botanique, patchwork et marin refaits, 3 nouveaux (marguerite, damier fleuri, couloir), tapis des habitants tissés à franges. Bruit de pas « pierre » sur les nouveaux sols durs.
+- Vérifié par captures : 6 maisons, boutique, mairie, musée, 2 habitants, changement en direct. Pas vérifié : au clavier, à deux joueurs, fluidité sur une vraie carte graphique. Planches Matieres-interieurs.jpg et Matieres-en-jeu.jpg.
+
+## 22/12 (soir) — plats cuisinés et tables des maisons (branche claude/project-thread-goumd8)
+- Les plats `plat26_0` à `plat26_17` s'affichaient comme un cube bleu, car aucun modèle n'existait pour eux et le jeu prenait la forme de secours. Nouveau `world/plats3d.ts` : un vrai plat pour chacun, branché à la fin de `deco.ts` (`WORLD_MAKE.plat`), pas dans `props.ts` (import en boucle).
+- `game/utiles.ts` : le couvert se met aussi sur les tables des maisons (clé `table:int:<maison>:<x>:<z>`, liée à la place de la table). Assis sur une chaise devant la table, Espace ouvre le repas. Ranger ou déplacer la table remet les plats dans le sac.
+- Vérifié par script : 4 tables dressées, se servir assis, ranger une table mise. Planche Plats-cuisines.jpg. Pas vérifié : au clavier, à deux joueurs.
+
 ## 22/12 (soir) — aéroport dehors (7.5) et objets d'extérieur (8.5, branche claude/project-thread-goumd8)
 - Aéroport (`world/airport.ts`, `props.ts seaplane()`, `deco.ts rails()/boardwalk2()`) : toit voûté, verrière, tour de contrôle, hydravion et garde-corps de corde refaits. Planche Decor-12-aeroport.jpg.
 - `world/jardin3d.ts` (table `JARDIN`) : 6 nains, 2 flamants, 4 fontaines, 3 panneaux (celui de la carte dessine la vraie île), brouette, jardinière, boîte aux lettres, buisson fleuri, 3 feux, 2 barbecues.
@@ -142,6 +154,13 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Ne plus modifier les HTML à la main ni par scripts de remplacement : modifier `game/src/`, puis reconstruire.
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
+
+## 22/12 (nuit) — à deux : 10.1 mêmes droits sans conflit, 10.4 autorisations
+- `Net.onCheck` (chez l'hôte, avant d'accepter une modif d'invitée) → `Game.checkEdit` : `canPlaceObj` / `canBuild` sur l'île de l'hôte ; refus = message `refused` → l'invitée remet l'état (`cur`) et `Game.editRefused` rend l'objet ou le plan.
+- `dropFruits(tree, claimed)` : à deux, `net.op('pick', 'shook:i,j@jour@ancien')` d'abord ; un seul des deux fait tomber les fruits.
+- Autorisations : `shared.rights[id] = 'visite'` (sinon « ami », tout permis). `Game.visitorOk` : cueillir, ramasser, animaux, petits boulots, sa propre maison. Vérifié chez l'hôte (`checkVisitor`) et dès l'invitée (`Net.onLocalCheck`).
+  Chez l'hôte, `rights` et `perms[hôte]` reçus d'une invitée sont ignorés. Boutons `data-droit` dans l'appli Joueurs (ui.ts).
+- Tests : `bots/duo/duo3.mjs` 4/4, `duo4.mjs` 6/6.
 
 ## 22/12 (soir) — à deux : objets tombés partagés, horloge commune
 - `Game.duoDrops` enveloppe `Island.prototype.drop` : sur l'île de la maison et à deux, chaque objet tombé reçoit une clé `<joueur>:<n>` et part aux autres (`net.emote({drop})`) ; `remoteDrop` le recrée chez eux.
@@ -931,12 +950,22 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Les sons d'anim_outils sont notés dans window.__aoSndLog (ils ne passent pas par g.sfx : les bots ne les voyaient pas).
 - Vérifié en jeu (caméra basse) : mur, caillou, eau, chemin, sable ; 0 erreur. Non testé : sons, vrai PC. Vu de dos, l'accroupissement reste discret.
 - Arrosoir porté avant-bras relevé (bras droit à -1,2 rad, l'arrosoir garde son inclinaison) : la main passe d'environ 19 cm à environ 32 cm du sol, pour que le fil des modèles remette l'arrosoir à sa vraie taille. Le geste d'arroser part de cette pose sans à-coup (vérifié en jeu sur le sable).
+
+## 22/12 — meubles qu'on utilise (8.9)
+- Nouveau game/src/game/meubles89.ts : utiliserMeuble (appelé dans action() en intérieur), restaurerMeubles (après chaque construction de l'intérieur), musiqueMeuble. État dans save.meubles89['maison:x:z'].
+- meubles3d.ts : parties mobiles (mobile() : pivot nommé porte/tiroir, userData.mobile89 et live) et cachées (hidden() : dedans, flammes) ; frigo, commodes, cuisinière refaits avec porte/tiroir ; nouveaux radio() et phono() (f_radio, f_phono dans MEUBLES_NOUVEAUX).
+- son/objets.ts : objets à userData.muet89 ignorés, radio/tourne-disque → air de boîte à musique ; son/musique.ts : la musique de fond se tait quand une radio joue.
 ## 22/12 — Étape 8.6 : styles (meubles3d.ts)
 - Refaits (ids gardés) : banc en rondins et lin (vrais rondins à écorce et cernes, coussins de lin), banquette et table rétro cerise (vinyle brillant, côtes crème, joncs chromés, formica, milk-shake), commode/armoire/table chêne et fer (cadre en fer, poignées coquille, charnières, plateau au fil du bois), lanterne en papier (papier washi lumineux à croisillons), clôture de bambou (nœuds, liens de corde), horloge marine (hublot en laiton, cadran en chiffres romains, cordage), tonneau du port (douelles, cerclages, cordage enroulé).
 - Nouveaux (14) : zen (coussin et bol de thé, bonsaï cerisier), féerie (chaise croissant de lune, lampe étoile, fauteuil pêche), rétro (tabouret de comptoir, juke-box), nautique (barre de navire, ancre sur socle), espace (lampe soucoupe, fusée jouet), château (trône, chandelier en fer, bannière). Les sièges ont chaise/fauteuil/tabouret dans leur id pour que la joueuse puisse s'y asseoir.
 - deco.ts : le remplacement des modèles se fait maintenant en fin de fichier (les objets f_ile_ étaient ajoutés après l'ancien emplacement).
 - « Chrome » volontairement non métallique : sans reflet d'environnement, un vrai métal paraît noir.
 - Vérifié en jeu (posés dans la maison, assise sur la chaise lune et le trône). Planches : planches/Styles-refaits-avant-apres.jpg, Styles-nouveaux-objets.jpg, Styles-en-jeu.jpg.
+
+## 22/12 — Étape 8.7 : saisons, fêtes, peluches, instruments, tableaux (meubles3d.ts)
+- Refaits (ids gardés) : cadeaux de fête (pile de 4 paquets, rubans croisés et nœuds), ourson cannelle (peluche en tricot côtelé, couture, museau, nœud), livres reliés (pile de 5 avec tranches de pages, plume dessus), champignon d'automne (chapeau bombé à pois, pied, mousse et socle de terre).
+- Nouveaux (22) : branche de cerisier en vase, couronnes d'automne et de Noël sur pied, sapin de Noël décoré, boule à neige, couronne de l'Avent, citrouille souriante, épouvantail, peluches lapin/chat/chien/éléphant, guitare, violon, piano droit, accordéon, 4 tableaux sur chevalet (aube, champ fleuri, vague, bouquet), plateau à café, gâteau de mariage.
+- Vérifié en jeu : tous posés dans la maison, 0 erreur. Planches : planches/Fetes-refaits-avant-apres.jpg, Fetes-nouveaux-objets.jpg, Fetes-en-jeu.jpg. Non testé : vrai PC (rendu logiciel ici).
 
 ## 22/12 — statues du musée jugées pièce par pièce (7.4)
 - interior.ts (liste stat) : louve, nefertiti, dogu ne tournent plus le dos aux visiteurs (ry PI → face à la salle et à la caméra).
@@ -949,3 +978,14 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - ui.ts : bouton « Annuler » au doigt pendant une pose, un déplacement ou l'aménagement (remplace la touche Échap).
 - Jauge de pêche remontée au-dessus des pouces, avec « Garde le doigt appuyé pour tirer ». La barre « Construction · Terminer » ne recouvre plus le bouton téléphone.
 - Captures : /mnt/project-files/telephone/interface-debout-apres.jpg et interface-couche-apres.jpg.
+## 22/12 — Noix de coco plus grosse au sol (relevé par les bots, examen 6)
+- Cause 1 : quand un arbre porte moins de 3 fruits, game.dropFruits en fait tomber 3 quand même ; les fruits « en plus » gardaient la taille du sac × 1,3 au lieu de celle des fruits de l'arbre. Corrigé : ils prennent la même taille que les autres.
+- Cause 2 (pas un vrai changement de taille) : en roulant, le fruit penche (jusqu'à 0,7 rad) ; la boîte droite qui l'entoure grossit alors de 15 à 30 % alors que son échelle ne bouge pas (mesuré : échelle 0,979 du début à la fin). Les bots mesurent cette boîte : mieux vaut mesurer le fruit remis droit.
+
+## 22/12 (soir) — intégration des PR 91 à 97 (fil intégrateur)
+- Fusionnées : 91 (mains nues), 88 (derniers textes des habitants), 92 (styles et 14 objets), 93 (aéroport vu de dehors, objets d'extérieur), 94 (jeu à deux : objets tombés partagés), 95 (chutes d'objets sans ralenti), 96 (statues du musée), 97 (taille des fruits tombés). La 80 a été fermée, car elle était déjà dans main.
+- Conflit réglé dans deco.ts (PR 93) : on garde les meubles refaits (meubles3d) et les objets de jardin et de loisirs refaits (jardin3d, loisirs3d).
+- Contrôles après chaque fusion : tsc, build, démarrage, 5 actions, 362/362 objets avec un modèle, aucune erreur JS. Les HTML sont copiés dans /mnt/project-files/jeu/.
+
+## 22/12 — tunnel du musée (7.3)
+- interior.ts tunnel20 : sol à caustiques animées (CanvasTexture en emissiveMap, décalée dans animate20), 4 colonnes de bulles opaques animées, récif du bassin côté caméra (side 1) à l'échelle 1 au lieu de 1,39.

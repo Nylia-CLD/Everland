@@ -293,8 +293,9 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
 - [x] (à valider) Aéroport vu de dehors : toit, verrière, tour, hydravion, ponton (7.5).
 - [x] (à valider) Objets d'extérieur refaits : jardin, clôtures, tentes, ponts, panneaux, manèges (8.5).
-- [ ] Dresser aussi les tables à l'intérieur des maisons.
-- [ ] Les plats cuisinés (plat26_…) n'ont pas de modèle 3D : ils s'affichent comme un cube bleu en main et sur une table.
+- [x] (à valider) Dresser aussi les tables à l'intérieur des maisons, et manger assis sur une chaise.
+- [x] (à valider) 8.8 : papiers peints, parquets, pierre et tapis refaits, visibles dès qu'on les choisit au catalogue.
+- [x] (à valider) Les 18 plats cuisinés ont leur modèle 3D (avant : un cube bleu).
 Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
 - [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
 - [x] (à valider) Vent dans les feuillages, fleurs, buissons et herbes ; halos de lumière la nuit sous les lampes et devant les portes
@@ -571,16 +572,22 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Mains nues : réponse par matière au lieu du saut identique sans son
 - [x] Revérifié : pelle sur le sable = grains et son sable (le son terre du jeu est coupé) ; hache dans le vide = fouettement (sons hors g.sfx, maintenant dans window.__aoSndLog)
 - [x] Arrosoir : pose de port avant-bras relevé (demande du fil des modèles)
+- [x] 8.9 Meubles qu'on utilise (bouton d'action devant le meuble, dans la maison) : lampes qu'on allume/éteint ; frigo qui s'ouvre (vraie porte, intérieur rempli) ; commodes et petits meubles dont le tiroir du haut glisse (linge plié dedans) ; cuisinière : 1er appui les feux (flammes bleues + mijotage), 2e le four s'ouvre (tarte sur la grille), 3e tout s'éteint ; nouveaux objets Radio en bois et Tourne-disque qui jouent un petit air (le disque tourne, le cadran s'éclaire, la musique de fond se tait) ; chaises, canapés, lits : s'asseoir aussi avec le bouton. État gardé dans la sauvegarde. Les tables (couvert, repas) sont au fil « Embellir le décor ».
 
 ## 22/12 — Étape 8.6 : styles
 - [x] 10 objets de style refaits (rétro, bois et fer, zen, nautique)
 - [x] 14 nouveaux objets (zen, féerie, rétro, nautique, espace, château)
 
+## 22/12 — Étape 8.7 : saisons et fêtes
+- [x] 4 objets refaits (cadeaux, ourson, livres, champignon)
+- [x] 22 nouveaux objets (saisons, Noël, Halloween, peluches, instruments, tableaux, café, mariage)
+- [ ] Prochain : 8.1 et 8.2 de la feuille de route (répartition du coordinateur)
+
 ## 22/12 (soir) — étape 10 à deux (fil « Rendre le jeu jouable à deux »)
 - [x] Objets tombés (fruits, branches, minerais, cadeaux de ballon) visibles des deux côtés ; un seul joueur peut ramasser chacun
 - [x] Horloge commune : l'invitée suit l'heure de l'hôte (heure du jeu, météo, saisons, habitants, fêtes, marchands identiques même si un PC n'est pas à l'heure)
 - [x] 10.2 Liberté : l'une dans un menu ou un bâtiment, l'autre joue normalement (vérifié à deux navigateurs)
-- [ ] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte
+- [x] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte (même case : l'hôte refuse le second objet qui revient dans le sac ; même arbre : fruits une seule fois)
 - [ ] 10.3 Coupure et retour (reconnexion vérifiée ; voyages à revoir)
 - [ ] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île
 ## 22/12 (soir) — feuille de route 10.8 : ménage du code et poids du jeu
@@ -600,4 +607,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Heure et carte remontées en haut à droite au doigt (elles étaient sous le joystick et le bouton A) ; A caché pendant un dialogue (on touche la bulle).
 - [x] Écran bas (téléphone couché) : le nom ne recouvre plus la 1re ligne du dialogue.
 - [ ] Pêche et construction au doigt à vérifier.
+- [x] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île (téléphone, Joueurs : « Peut modifier l'île » / « Visite seulement »)
 - [x] 7.4 Musée, statues jugées une par une (photos de près) : Louve, Néfertiti et Dogū tournaient le dos aux visiteurs (tournés vers le mur) → retournés ; Néfertiti refaite (buste étroit coupé droit au lieu d'épaules rondes en forme de pot, collier peint seulement sur le devant, uræus sur la couronne) ; Guerrier en terre cuite refait (il ressemblait à une femme en robe longue : cuirasse à plaquettes rivetées tout autour, épaulières, tunique courte, pantalon, jambières, visage sculpté, bras le long du corps et avant-bras tendu). Les 9 squelettes et les 9 autres statues ressemblent à leur modèle : gardés.
+- [x] 7.3 Musée, tunnel du grand large : reflets d'eau qui ondulent sur le sol du tunnel, colonnes de bulles qui montent des récifs, bassin côté caméra moins haut (on voit enfin la joueuse et le tunnel à travers, au lieu d'un mur d'algues).

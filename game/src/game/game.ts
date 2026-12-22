@@ -15,6 +15,7 @@ import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, wa
 import { CAMPEURS } from '../actors/habitants3d';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
 import * as P from '../world/props';
+import { estTable } from './utiles';
 import { balloon, M, bridge, museumBuilding, tent, itemMesh } from '../world/props';
 import * as D from '../world/deco';
 import { mayorTent3 } from '../world/tent';
@@ -24,12 +25,13 @@ import { Post, skyDome, TONE } from './post';
 import { gameTime } from '../core/clock';
 import { loadModels } from '../world/models';
 import { starterFurniture } from '../world/cosy';
-import { INT_ORIGIN, Interior, houseInterior, mairieInterior, shopInterior, museumInterior, airportInterior, tentInterior, campReceptionInterior, woodify, addFurn } from '../world/interior';
+import { INT_ORIGIN, Interior, houseInterior, rhabiller, mairieInterior, shopInterior, museumInterior, airportInterior, tentInterior, campReceptionInterior, woodify, addFurn } from '../world/interior';
 import { Net, Peer } from '../core/net';
 import { animalModel, animateAnimal } from '../world/animals';
 import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, hourOk, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, MUSEUM_IDS, ACCS, rarity, cultures25, plats26 } from '../core/data';
 import type { UI } from '../ui/ui';
 import { Sfx } from '../core/sfx';
+import { utiliserMeuble, restaurerMeubles } from './meubles89';
 import { GLASS, VITRE, bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
 import { sst } from '../ui/mapart';
 
@@ -228,6 +230,9 @@ export class Game {
       (this.net.onEmote = (from, d) => this.remoteEmote(from, d)),
       (this.net.onOp = (op, a) => (op === 'chest' ? this.chestOp(a) : op === 'pick' ? this.pickOp(a) : null)),
       this.duoDrops(),
+      (this.net.onCheck = (k, v, from) => this.checkEdit(k, v, from)),
+      (this.net.onLocalCheck = (k, v) => this.checkVisitor(k, v, this.net.me)),
+      (this.net.onRefused = (k, v, cur, why) => this.editRefused(k, v, cur, why)),
       (this.net.onStatus = (t, big) => this.ui?.toast(t, !!big)),
       await this.net.init(),
       window.addEventListener('resize', () => this.resize()),
@@ -294,7 +299,8 @@ export class Game {
       const merged = this.mergeShared(this.shared, v);
       const mode = this.net.mode;
       // deux ordinateurs : l'île de celle qui héberge fait foi. Les coffres ne changent que par ses soins (chestOp), jamais par un envoi en bloc.
-      if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; this.setSharedState(merged); this.pushShared(); return; }
+      if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; merged.rights = (this.shared as any).rights ?? {}; if ((this.shared as any).perms?.[this.net.me]) (merged.perms ??= {})[this.net.me] = (this.shared as any).perms[this.net.me];   // droits et accès de l'hôte : seule l'hôte les change
+         this.setSharedState(merged); this.pushShared(); return; }
       this.setSharedState(merged);
       if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); return; }
       if (this.started && JSON.stringify(merged) !== JSON.stringify(v)) this.pushShared();
@@ -302,6 +308,7 @@ export class Game {
       return;
     }
     if (!k.startsWith('shared:') && ((this.edits[k] = v), this.where === 'home')) {
+      this.interior?.kind === 'house' && 'style:' + this.interior.id === k && rhabiller(this.interior, v as any);   // papier peint choisi au catalogue : visible tout de suite
       if (k.startsWith('int:')) {
         this.interior && 'int:' + this.interior.id === k && this.refreshInterior();
         return;
@@ -840,6 +847,7 @@ export class Game {
     }
     if (this.placing) return this.place();
     if (this.deco && (this.carry || this.decoTarget())) return this.decoAction();
+    if (this.interior && !this.deco && utiliserMeuble(this)) return;   // lampe, frigo, tiroir, cuisinière, radio, siège (8.9)
     // hache en main juste devant un arbre : on coupe, même si un feu de camp ou un objet est posé à côté (avant, l'action allumait/éteignait le feu sans rien dire)
     const axeTree = !this.interior && (this.save.tool === 'axe' || this.save.tool === 'axe_pierre') && this.nearest(['tree'], 1.1);
     if (!axeTree && this.useStation()) return;
@@ -1587,11 +1595,13 @@ export class Game {
     else if (Math.random() < 0.3 && this.dailyCount('branch' + tree.i + ',' + tree.j, 1)) { const from = tree.mesh.position.clone().add(new THREE.Vector3(0, 2, 0)); const to = this.front(0.6); to.y = heightAt(to.x, to.z) + 0.1; this.island.drop('branche', from, to); }
   }
   /** fruits : 3 par arbre (2 pour cocos/bananes), qui repoussent en 3 jours ; arbre à poufs : 3 sacs, une seule fois */
-  dropFruits(tree) {
+  dropFruits(tree, claimed = false) {
     if (!tree.data.fruit) return false;
     const key = 'shook:' + tree.i + ',' + tree.j,
       sv = this.island.edits[key];
     if (sv && (sv === 'fini' || daysSince(sv) < 3)) return false;
+    // à deux : si les deux secouent le même arbre au même moment, un seul fait tomber les fruits (sinon ils tombaient en double)
+    if (!claimed && this.where === 'home' && this.duo()) { this.net.op('pick', { k: key + '@' + today() + '@' + (sv ?? '') }).then((ok) => { if (ok !== false) this.dropFruits(tree, true); }); return true; }
     const fid0 = tree.data.fruit,
       money = fid0 === 'pousse_poufs',
       fid = money ? 'sac_poufs' : fid0;
@@ -1609,7 +1619,8 @@ export class Game {
         if (real) F.m.removeFromParent();
         this.island.drop(fid, from, to);
         const D: any = this.island.drops[this.island.drops.length - 1];
-        if (D) { D.fall = 1; if (real && (F as any).s > 1e-3) { // 22/12 : même taille visible que dans l'arbre (avant : on copiait l'échelle brute, le citron devenait minuscule)
+        if (D) { D.fall = 1; if (F && (F as any).s > 1e-3) {   // aussi les fruits « en plus » (arbre qui en porte moins de 3) : avant, ils gardaient la taille du sac × 1,3, plus gros que ceux de l'arbre
+          // 22/12 : même taille visible que dans l'arbre (avant : on copiait l'échelle brute, le citron devenait minuscule)
           D.mesh.updateMatrixWorld(true); const sz = new THREE.Box3().setFromObject(D.mesh).getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); if (m > 1e-4) D.mesh.scale.multiplyScalar((F as any).s / m); } }
       }, 180 + k * 170 + Math.random() * 90);
     }
@@ -1962,6 +1973,7 @@ export class Game {
       (this.roomZoom29 = 1),
       (this.interior = I),
       (this.interiorBld = b),
+      restaurerMeubles(this),
       I.group.position.copy(INT_ORIGIN),
       this.scene.add(I.group),
       (this.world.visible = false),
@@ -2057,6 +2069,7 @@ export class Game {
   refreshInterior() {
     const I = this.interior, b = this.interiorBld; if (!I || !b || I.kind !== 'house' || b.villager) return;
     I.furnGroup!.clear(); I.solids.length = 0; for (const f of this.edits['int:' + b.id] ?? []) addFurn(I, f);
+    restaurerMeubles(this);
   }
   interiorAction() {
     const I = this.interior,
@@ -2141,6 +2154,7 @@ export class Game {
       ) {
         const m = s[best];
         return this.ui.say('', `${itemDef(m.id).name}`, null, 'smile', [
+          ...(estTable(m.id) ? [['Mettre le couvert, manger', () => (this as any).menuTable((this as any).tableDedans(m))] as [string, () => void]] : []),
           [
             'Tourner',
             () => {
@@ -2154,6 +2168,7 @@ export class Game {
             () => {
               const l = [...(this.edits['int:' + b.id] ?? [])]; const at = this.furnIndex(l, { orig: JSON.stringify(m) });
               if (at < 0) return this.ui.toast('Ce meuble a déjà été déplacé par quelqu\'un d\'autre.');
+              if (!(this as any).libereTable(m)) return;
               if (this.give(m.id)) { l.splice(at, 1); this.net.edit('int:' + b.id, l); }
             },
           ],
@@ -3619,6 +3634,35 @@ export class Game {
     }
     for (const [id, r] of this.remotes) if (!seen.has(id)) { this.scene.remove(r.toy.root); r.label.remove(); r.chat?.remove(); this.remotes.delete(id); }
     this.ui.refresh();
+  }
+  /** à deux, chez l'hôte : un objet ou un bâtiment de l'invitée ne doit pas tomber sur ce qui vient d'être posé au même endroit */
+  /** droits sur l'île choisis par l'hôte pour chaque joueuse : 'ami' (tout, par défaut) ou 'visite' (se promener, cueillir, pêcher, mais ne rien construire ni changer) */
+  rightsOf(id: string): 'ami' | 'visite' { return (this.shared as any).rights?.[id] === 'visite' ? 'visite' : 'ami'; }
+  visitorOk(k: string, v: any, from: string) {
+    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
+    if (k.startsWith('int:')) { const b = this.island?.buildings.find((x) => 'int:' + x.id === k); return !!b && b.owner === from; }   // chez soi
+    if (k.startsWith('bld:')) { const cur = this.edits[k]; return (v && v.owner === from && v.kind === 'house') || (!!cur && cur.owner === from && cur.kind === 'house'); }
+    return false;
+  }
+  checkVisitor(k: string, v: any, from: string): string | null {
+    if (this.net.mode === 'claude' || from === this.ownerOfIsland()) return null;
+    return this.rightsOf(from) === 'visite' && !this.visitorOk(k, v, from) ? 'visite' : null;
+  }
+  ownerOfIsland() { return this.net.mode === 'guest' ? '' : this.net.me; }
+  checkEdit(k: string, v: any, from = ''): string | null {
+    if (from && this.checkVisitor(k, v, from)) return 'visite';
+    if (this.where !== 'home' || !this.island || !v || typeof v !== 'object') return null;
+    try {
+      if (k.startsWith('obj:') && v.k != null && v.i != null) return (this.island as any).canPlaceObj(v.k, v.i, v.j, v.r ?? 0, k.slice(4)) || null;
+      if (k.startsWith('bld:') && v.kind && v.i != null && !this.edits[k]) { const sz = BSIZE[v.kind === 'parcel' ? 'house' : v.kind]; if (sz) return this.island.canBuild(v.i, v.j, sz[0], sz[1], k.slice(4)) || null; }
+    } catch { /* en cas de doute, on accepte */ }
+    return null;
+  }
+  editRefused(k: string, v: any, cur: any, why: string) {
+    // l'objet ou le plan revient dans le sac (il avait été posé depuis le sac)
+    if (cur == null && v) { const it = k.startsWith('obj:') ? v.k : k.startsWith('bld:') ? (v.kind === 'house' ? 'plan_maison' : 'plan_' + v.kind) : ''; if (it && itemDef(it).icon !== '❔') this.give(it); }
+    if (why === 'visite') return this.ui.toast(`${this.net.hostName || 'L\'hôte'} t'a mise en mode visite : tu peux te promener, cueillir et pêcher, mais pas modifier son île.`, true);
+    this.ui.toast('Quelqu\'un vient de construire juste là : ' + (why || 'la place est prise') + ' Ton objet est revenu dans ton sac.', true);
   }
   // ---------- objets tombés, à deux : chacune voit les mêmes, et un seul joueur peut ramasser chacun ----------
   dropN = 0; dropFromNet = false; picked = new Set<string>();
@@ -5125,6 +5169,7 @@ changeRoom20(part) {
     this.scene.add(room.group);
     this.interior = room;
     this.interiorBld = building;
+    restaurerMeubles(this);
     this.pos.copy(room.spawn).add(INT_ORIGIN);
     this.player.root.position.copy(this.pos);
     this.exitHold = 0;
