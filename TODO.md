@@ -508,6 +508,11 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — feuille de route 9.8
 - [x] Chaque île de voyage montre ses bestioles exclusives, message d'arrivée avec ce qui manque au musée.
 - [x] Arrivée et retour testés sur les 6 îles (jamais dans l'eau).
+
+## Feuille de route 9.9 Fêtes et surprises (22/12, branche claude/roadmap-9-9)
+- [x] Une fête par saison (fleurs, port, récoltes, lumières) avec décor, cadeau de Mme Brindille et compte à rebours dans la gazette.
+- [x] Un petit événement chaque samedi (pêche, insectes, fleurs à tour de rôle) avec récompense.
+- [ ] Plus tard : stands et mini-jeux propres à chaque fête, habitants qui viennent sur la place pendant la fête.
 ## 22/12 (14 h) — caméra, 2e série des bots (bots/rapports/2026-12-22-REVUE.md)
 - [x] Vue V collée au mur du musée, écran gris : la caméra teste maintenant les vrais murs (lancer de rayon dans les deux sens) et reste devant le mur, même tout près.
 - [x] Grand toit plat entre la caméra et le personnage près de la mairie : vue normale, la caméra passe au-dessus (vrais rayons, monte un peu plus vite).
@@ -519,3 +524,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prix qui varient un peu chaque jour + article du jour annoncé par Bastien.
 - [x] Équilibre des métiers vérifié sur le papier (écart max ≈ ×3,8).
 - [ ] Commandes d'habitants : PR 65 (fil des habitants).
+## 22/12 — taille des fruits (bots : « énormes », 51 à 89 cm)
+- [x] Fruits d'arbre ramenés à 30-35 cm, la même taille dans l'arbre, au sol et en main (taille choisie le 22/12 : intermédiaire, ronds et lisibles) (planches/Fruits-taille-avant-apres.jpg)
+## 22/12 — outils qui passaient dans le sol au repos
+- [x] Arrosoir (-20 cm → +5), perche (-11 → +8), pelle (-4 → +5), canne tenue relevée
+- [ ] Pose de port de l'arrosoir avec l'avant-bras relevé (fil des animations), puis le remettre plus grand

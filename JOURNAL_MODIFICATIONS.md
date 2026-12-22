@@ -103,6 +103,13 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 : feuille de route 9.9, fêtes et surprises (branche claude/roadmap-9-9)
+- Une fête par saison, à date fixe (vraie date) : fleurs le 20 avril, port le 21 juillet, récoltes le 31 octobre, lumières le 24 décembre (game.ts FEST40).
+- Le jour de la fête : guirlande d'ampoules et fanions autour de la place de la mairie (festDecor40, jamais collée à un bâtiment), message d'accueil, et Mme Brindille offre un cadeau de fête une fois par an (« La fête ! »). Sac plein : elle garde le cadeau.
+- Trois jours avant : rappel « Plus que N jours avant… ». La gazette (panneau, onglet Fêtes) donne la prochaine fête et le compte à rebours.
+- Chaque samedi, un petit événement à tour de rôle : tournoi de pêche (5 poissons), chasse aux insectes (5), cueillette de fleurs (8). Compteur à chaque prise, récompense 2 cadeaux et 1 billet d'avion (weekEvent40, eventTick40, save.event40).
+- Testé (date forcée au 24/12 puis samedi) : décor posé, cadeau donné une seule fois, tournoi réussi après 5 prises, aucune erreur.
+
 ## 22/12 — 9.8 îles de voyage (branche claude/roadmap-9-8, par-dessus 9.7)
 `game/src/game/game.ts` : à chaque voyage, chaque bestiole exclusive de l'île se montre au moins une fois (avant : les plus rares pouvaient manquer, fossiles et champignons n'en montraient aucune) ; à l'arrivée, le message dit ce qu'on ne trouve que là et ce qui manque encore au musée (tripNews40) ; Capitaine Plume dit combien de bestioles lointaines manquent (tripMissing40).
 `game/src/core/data.ts` : les bestioles exclusives n'ont pas d'heure de sortie sur leur île.
@@ -797,3 +804,14 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Non fait : l'échelle posée contre une falaise (autre modèle, game.ladders), à refaire ensuite dans le même style.
 - 22/12 14 h 45 : fusion de main (PR 65 Courrier/Habitants). Menus de l'anniversaire (Habitants) en pastilles arrondies avec flèche dessinée ; Courrier vide : grande enveloppe dessinée qui flotte doucement.
 - 22/12 15 h : chaque fenêtre s'ouvre avec un petit rebond et un son (une seule fois, pas à chaque rafraîchissement). Textes (5.12, premier passage) : messages en double unifiés et adoucis (« Il te manque quelques Poufs. », « Ton sac est plein. », « Les clôtures se posent sur l'herbe. », « Les plans ne se vendent pas : garde-le pour construire. »…), emojis retirés à la source dans ces messages.
+
+## 22/12 — taille des fruits : 30 à 35 cm partout
+- Relevé par les bots : 51 à 71 cm dans l'arbre et jusqu'à 89 cm au sol, aussi gros que la tête du personnage.
+- game/src/world/props.ts : ITEM_SIZE des fruits d'arbre (citron, pomme, orange, poire, pêche, cerise, coco, banane) ramené à 0,24-0,26 (× 1,3 au sol = 31-34 cm). Nouvelle constante FRUIT_SIZE = 0,31 m.
+- game/src/world/island.ts, addTree : chaque fruit accroché à l'arbre est mis à FRUIT_SIZE en taille visible, quelle que soit l'échelle de l'arbre (la forme des arbres ne change pas).
+- Mesuré en secouant 7 arbres : 28 à 31 cm dans l'arbre, 30 à 36 cm au sol (avant 51-65 et 51-73).
+## 22/12 — outils qui passaient dans le sol au repos (relevé par les bots)
+- Ces correctifs avaient été poussés sur les PR 63 et 66 juste après leur fusion : ils sont remis ici.
+- Arrosoir : la main du personnage n'est qu'à ~19 cm du sol, et l'arrosoir pendait 36 cm dessous (-20 cm dans le sol). Anse en demi-cercle plus basse, corps remonté de 7 cm, affiché à 0,72 dans la main. Mesuré : +5 cm.
+- Perche : userData.carry = -0,18 (avant -11 cm, mesuré +8 cm). Pelle : carry 0,38 au lieu de 0,44 (avant -4 cm pendant les gestes d'attente, mesuré +5 cm).
+- Canne : toolRest 1.05 (tenue relevée), la ligne de la PR 62 qui manquait dans main.
