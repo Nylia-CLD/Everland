@@ -682,3 +682,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — accueil du camping
 - shopdeco.ts : dressCampReception(g, solid) dans campReceptionInterior. Tapis, tas de bûches, sac et duvets, pagaies, appliques. Les lanternes pendues au plafond (x ±2,5) sont supprimées (règle de la créatrice : rien au plafond).
 - Suite : maisons d'habitants.
+
+## 22/12 — maisons d'habitants personnalisées
+- Nouveau game/src/world/villagerdeco.ts : dressVillager(g, push, villager, w, d), appelé dans houseInterior pour les habitants. Un thème par habitant (THEMES), placé sur 3 places libres (devant droite A, devant gauche B, fond milieu C), plus un décor mural à gauche et un objet sur la petite table. Rien au plafond, objets gênants solides.
+- Étape 7 terminée pour tous les bâtiments (boutique, mairie, musée, aéroport, camping, maisons). Suite possible : 2e passe de détails et bots testeurs.
