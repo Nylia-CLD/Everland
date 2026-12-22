@@ -257,11 +257,11 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Notifications de ramassage écrites par-dessus le menu F. (21/12 : corrigé en parallèle sur main, theme-ile.css)
 - [x] Heure du téléphone différente de l'horloge du jeu. (21/12 : corrigé en parallèle sur main)
 - [x] Grande bande noire en bas de l'écran à l'entrée des intérieurs. (21/12 : muret coupé, herbe et chemin de dalles devant la porte ; vérifié maison, mairie, boutique. Musée et aéroport non vérifiés)
-- [ ] Maison du joueur vide (fenêtres, rideaux, lampe, tapis, lit de départ…)
+- [x] Maison du joueur vide (fenêtres, rideaux, lampe, tapis, lit de départ…) : pièce chaleureuse (PR 27) et 21 meubles de départ (PR 68).
 - [ ] Tentes du camping en pyramides plates
 - [ ] Neige en taches blanches « autocollant »
 - [ ] Trous à fossiles en croix marron
-- [ ] Entrée du musée = rectangle noir
+- [x] Entrée du musée = rectangle noir : revérifié le 22/12, portes en bois visibles.
 - [ ] Toits vus de près = grands aplats
 - [x] Roue des outils (noms longs) et 3 plans avec la même icône : faits sur main.
 - [ ] Herbe à rayures ; accueil du musée caché ; boutique (socles, étiquettes) ; tapis de la mairie plat ; lumière jour/crépuscule/nuit à revérifier
@@ -441,7 +441,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Boutique : grand tapis sous les nouveautés, chemin d'entrée, tapis sous les mannequins, lambris sur les côtés, 2 fenêtres, appliques, fanions le long des murs (rien au plafond), étal de fruits rond, cagettes de légumes avec prix à la craie, étagères murales garnies (bocaux, torchons, bougies, paniers), tableau noir « Bienvenue », banc et porte-parapluies. (vérifié en capture)
 - [x] Jardin des intérieurs : les lampadaires n'avaient que leur tête (la caméra prenait leur poteau pour un mur et le cachait). (vérifié en capture)
 - [x] Jardin des intérieurs : les arbres n'avaient que leur tronc ; tous les feuillages s'empilaient au milieu de la pièce (en mairie, un gros buisson cachait le bureau du maire). Cause : le vent des feuillages (vent.ts) ignorait la position de chaque arbre dessiné en série. (vérifié en capture)
-- [ ] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : à meubler un par un.
+- [x] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : meublés (PR 61, 68).
 ## 22/12 — outils un par un : 2. la hache
 - [x] Modèle 3D refait dans la famille de la pelle (bois verni, vert sauge, or, fleur crème, liane), fer agrandi pour se lire vu de haut (planches/Hache-avant-apres.jpg)
 - [x] Prise en main : fer tourné de 45° autour du manche (essayé 0°, 45°, 90°, de profil, de face et de dos)

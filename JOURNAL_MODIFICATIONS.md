@@ -741,3 +741,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — vraie horloge murale (7.5)
 - shopdeco.ts wallClock(r) exporté : cadran avec chiffres, aiguilles réglées sur l'heure du jeu juste avant chaque dessin (onBeforeRender ; window.__forceHour sinon gameTime). userData.live : bakeStatic ne fusionne pas ce qui bouge.
 - Aéroport (interior.ts) : la pendule de table collée au mur (atelierIle('horloge')) est remplacée par wallClock(0.42). La mairie a aussi des aiguilles vivantes.
+
+## 22/12 — galerie des fossiles moins sombre (7.3)
+- interior.ts museumInterior : galerie de l'étage avec murs bleu-vert plus clairs et parquet chaud (avant : sol presque noir). Lumières du plafond de la galerie plus fortes (7 → 12). Socles des squelettes en bois foncé avec un dessus ardoise (avant : noirs).

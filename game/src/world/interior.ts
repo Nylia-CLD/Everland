@@ -1201,7 +1201,8 @@ export function museumInterior(museum) {
     }
   }
   const startUpper = g.children.length;
-  const gal = room(76, D0, [0x274551, 0x24414f, 'plain'], [0x31464b, 0x354a50], 10, false);
+  // (22/12, 7.3) galerie moins sombre : murs bleu-vert plus clairs, parquet chaud au lieu du sol presque noir
+  const gal = room(76, D0, [0x3d6a76, 0x386270, 'plain'], [0x8a6e52, 0x7a5f46], 10, false);
   ((gal.position.x = UP - 10), g.add(gal));
   {
     const x = UP - 47.9;
@@ -1222,8 +1223,8 @@ export function museumInterior(museum) {
         data: { x: 0, z: z0s + 2.2, txt: 'Rez-de-chaussée', descend: { x: 0, y: yTop, z: zTop - 0.25 } },
       }));
   }
-  const plinthW = M(0x15232b, 0.48),
-    plinthT = M(0x36454b, 0.62),
+  const plinthW = M(0x4a3a2e, 0.55),
+    plinthT = M(0x5a7680, 0.6),
     brass = M(14201434, 0.3, { metalness: 0.6 }),
     big = [
       ['dent', () => wrapM('SKEL_trex'), UP - 15.6, -4, 0, 'Tyrannosaure (grandeur nature, 12 m)'],
@@ -1571,7 +1572,7 @@ export function museumInterior(museum) {
   const ttl2 = sign('Salle des statues', 3.2);
   (ttl2.position.set(UP + 15, 5.25, -6.8), g.add(ttl2));
   for (const x of [44, 54, UP - 18, UP - 10, UP - 2, UP + 8, UP + 15, UP + 22]) {
-    const l = new THREE.PointLight(0xffe6bf, 7, 14, 1.6);
+    const l = new THREE.PointLight(0xffe6bf, 12, 16, 1.5);
     (l.position.set(x, 5.4, 0), g.add(l));
   }
   let zones = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
