@@ -1,3 +1,4 @@
+import { QualiteAuto, carteGraphique, finesse, type Niveau } from './qualite';
 import { Chemins } from './chemins';
 import { Vie } from './vieHabitants';
 import { parole, possibles } from './parler';
@@ -170,9 +171,11 @@ export class Game {
       (this.safeErr = new Set()),
       (this.alwaysDay = false),
       (this.settings = (() => {
-        const d = { music: 60, amb: 70, sfx: 80, quality: 'moyenne', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false };
+        const d = { music: 60, amb: 70, sfx: 80, quality: 'auto', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false };
         try {
           const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') };
+          // 10.6 : l'ancien défaut « moyenne » passe en « auto » une fois (elle peut toujours choisir à la main)
+          s.qualV2 || (s.quality === 'moyenne' && (s.quality = 'auto'), (s.qualV2 = true));
           return (s.hintsV2 || ((s.hints = false), (s.hintsV2 = true)), s);
         } catch {
           return d;
@@ -377,7 +380,7 @@ export class Game {
       ((this.water = buildWater(theme ? 'ete' : season, ground)),
       this.world.add(this.water.group),
       this.world.add(this.island.scene),
-      this.island.decor && (this.island.decor.group.visible = this.settings.quality !== 'basse'),
+      this.island.decor && (this.island.decor.group.visible = this.qEff() !== 'basse'),
       !theme)
     )
       for (const [k, v] of Object.entries(this.edits)) k.startsWith('int:') || this.island.applyEdit(k, v);
@@ -453,7 +456,13 @@ export class Game {
     const L = this.renderer.info.programs; if (!L || L.length === this.keptProg) return; this.keptProg = L.length;
     if (L.length < 400) for (const q of L as any[]) if (!q.kept22) { q.kept22 = true; q.usedTimes++; }
   }
-  resize() { const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post?.setSize(w, h); }
+  /** 10.6 : niveau d'image réellement utilisé (« auto » = celui choisi par la mesure) */
+  qAuto?: QualiteAuto;
+  qEff(): Niveau { const q = this.settings?.quality; if (q === 'basse' || q === 'moyenne' || q === 'haute') return q; return (this.qAuto ??= new QualiteAuto(carteGraphique(this.renderer))).niveau; }
+  qT = 0;
+  /** mesure les vraies images par seconde (pas le dt plafonné du jeu) et ajuste le niveau en « auto » */
+  qTick() { const t = performance.now(), d = this.qT ? (t - this.qT) / 1000 : 0; this.qT = t; if (this.settings.quality !== 'auto' || !this.started || document.hidden) return; if (this.qEff() && this.qAuto!.mesure(d)) this.applySettings(); }
+  resize() { const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight; const pr = finesse(this.qEff(), w, h); this.renderer.getPixelRatio() !== pr && this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post?.setSize(w, h); }
   persist() { if (!this.save) return; if (this.where === 'home' && !this.interior) { this.save.x = this.pos.x; this.save.z = this.pos.z; } this.net.save(this.save); }
   doEdit(k: string, v: any) { if (this.where === 'home') this.net.edit(k, v); else this.island.applyEdit(k, v); }
   built(kind: string) { return this.island && this.where === 'home' ? this.island.buildings.some((b) => b.kind === kind) : !!Object.values(this.edits).find((v: any) => v && v.kind === kind); }
@@ -3805,6 +3814,7 @@ export class Game {
       this.safe('fondu', () => this.fadeOccluders(dt)),
       this.sky.position.copy(this.camera.position),
       this.post ? this.post.render() : this.renderer.render(this.scene, this.camera),
+      this.qTick(),
       this.keepPrograms(),
       this.started &&
         (this.net.sendPresence({
@@ -3855,22 +3865,22 @@ export class Game {
     }
   }
   alwaysDay = false;
-  settings: { music: number; amb: number; sfx: number; quality: string; shadows: boolean; cam: number; alwaysDay: boolean; textSpeed: number; hints: boolean } = (() => { const d = { music: 60, amb: 70, sfx: 80, quality: 'moyenne', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false }; try { const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') }; if (!s.hintsV2) { s.hints = false; s.hintsV2 = true; } return s; } catch { return d; } })();
+  settings: { music: number; amb: number; sfx: number; quality: string; shadows: boolean; cam: number; alwaysDay: boolean; textSpeed: number; hints: boolean } = (() => { const d = { music: 60, amb: 70, sfx: 80, quality: 'auto', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false }; try { const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') }; if (!s.hintsV2) { s.hints = false; s.hintsV2 = true; } return s; } catch { return d; } })();
   setSetting(k: string, v: any) { (this.settings as any)[k] = k === 'shadows' || k === 'alwaysDay' || k === 'hints' || k === 'clockAlways' || k === 'moneyAlways' ? !!v : v; try { localStorage.setItem('ile-reglages', JSON.stringify(this.settings)); } catch { /* */ } this.applySettings(); }
   applySettings() {
     const S = this.settings;
     ((this.sfx.musVol = S.music / 100), (this.sfx.ambVol = S.amb / 100), (this.sfx.sfxVol = S.sfx / 100), this.sfx.setVolumes());
-    const pr = S.quality === 'basse' ? 0.75 : S.quality === 'moyenne' ? 1 : Math.min(2, devicePixelRatio || 1);
-    if ((this.renderer.setPixelRatio(pr), this.resize(), this.sun)) {
+    const Q = this.qEff();
+    if ((this.resize(), this.sun)) {
       this.sun.castShadow = S.shadows;
-      const m = S.quality === 'haute' ? 2048 : S.quality === 'moyenne' ? 1536 : 1024;
+      const m = Q === 'haute' ? 2048 : Q === 'moyenne' ? 1536 : 1024;
       this.sun.shadow.mapSize.x !== m && (this.sun.shadow.mapSize.set(m, m), this.sun.shadow.map?.dispose(), (this.sun.shadow.map = null));
     }
-    (this.island?.decor && (this.island.decor.group.visible = S.quality !== 'basse'),
+    (this.island?.decor && (this.island.decor.group.visible = Q !== 'basse'),
       (this.camDist = S.cam),
       (this.camH = S.cam * 0.52),
       (this.alwaysDay = S.alwaysDay));
-    const key = S.quality;
+    const key = Q;
     key !== this.postKey &&
       ((this.postKey = key), (this.post = key === 'basse' ? null : new Post(this.renderer, this.scene, this.camera, key === 'haute')), this.resize());
   }
