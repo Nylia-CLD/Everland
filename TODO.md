@@ -345,6 +345,11 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 ## 22/12 — feuille de route 9.1
 - [x] Objectif du moment affiché (court), flèche vers Mme Brindille quand il faut lui parler.
 - [ ] Vérifier sur une vraie partie neuve de bout en bout.
+## 22/12 (6 h) — stabilité (feuille de route, étape 0)
+- [x] Gels en entrant dans les bâtiments : Rosalie 5,7 s → 0,02 s, aéroport, boutique (0.2)
+- [x] Changer d'outil en pleine action : 292 essais au hasard sans erreur (0.7)
+- [ ] Musée : 0,3 à 0,6 s de préparation, cachée par l'écran noir (à alléger si ça se sent)
+- [ ] 30 minutes de jeu d'affilée sans arrêt de plus d'une demi-seconde, à mesurer sur un vrai PC
 ## 22/12 — outils un par un (message du 22/12 0 h 19) : 1. la pelle
 - [x] Planche du modèle (planches/Pelle-1-planche.png) puis modèle 3D (style vert sauge, bois, or, fleur, liane) et prise en main : portée par le milieu du manche, lame devant (planches/Pelle-avant-apres.jpg)
 - [ ] Animations de la pelle sur chaque sol (terre, sable, neige, chemin, mur, arbre, caillou, eau) : fil « Animer les outils et les récoltes »
@@ -354,3 +359,23 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.
 ## 22/12 — feuille de route 9.3
 - [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).
+- [x] Collisions : murs invisibles du musée et du camping retirés, meubles bloquants là où on les voit (0.3)
+## Message du 22/12 (1 h 04 à 1 h 34) — « le jeu bugue énormément, les animations ne sont pas assez bien faites » (fil « Animer les personnages et la plongée », feuille de route 6.1 à 6.6)
+- [x] Vérifier si mes enveloppes talkTo / UI.next peuvent causer le crash des dialogues : 6 habitants, toutes les répliques et choix, Échap pendant la frappe : aucune erreur (info envoyée au fil du crash).
+- [x] Mesurer les saccades image par image (détecteur 60 images/s : animations/films_persos/saccades.mjs) : 13 trouvées au départ.
+- [x] Saccade à l'arrêt et en passant de la marche à la course (le corps se penchait d'un coup).
+- [x] S'asseoir face au banc : demi-tour instantané (les mains sautaient de 40 cm). Se lever, fin de dialogue : rotation d'un coup. Tout lissé.
+- [x] Fin de l'entrée dans un bâtiment : jambes figées d'un coup à 0,75 s.
+- [x] Écouter un habitant : pose des mains qui clignotait à chaque choix de réponse.
+- [x] 6.1 Pas adaptés au sol : herbe, sable sec, sable mouillé, neige, terre, gravier, pierre, bois (ponts, planches, intérieurs), eau peu profonde. Traces de pattes (sable, neige, terre), poussière, mottes de neige, brins d'herbe, éclaboussures et ronds dans l'eau, bruit de pas. Genoux plus hauts dans l'eau et la neige.
+- [x] 6.1 Rebond de la démarche inversé : on descend quand le pied se pose et on remonte au passage (avant : effet « flottant »).
+- [x] Particules : plus de matériaux jetés (chaque nouvelle particule recompilait le shader = petit gel).
+- [x] Bruits de pas accordés avec le fil « Donner vie au son de l'île » : événement « pas » et window.__sonPas.
+- [x] 6.3 Portes : le battant pivote vraiment sur ses charnières quand on s'en approche ou qu'on entre/sort, avec un fond chaud derrière (maisons, mairie double porte, boutique double porte vitrée).
+- [ ] 6.3 Portes du musée (modèle Blender B_musee : porte non séparée), du camping, de l'aéroport : à faire.
+- [x] 6.5 Robe : ourlet remonté, on voit les jambes marcher ; la jupe se balance et s'envole un peu en courant.
+- [x] 6.5 Coudes : chaque bras devient un maillage à deux os (épaule, coude), la main et l'outil suivent l'avant-bras. Coudes pliés en courant (bras qui pompent), un peu en marchant, assis, en mangeant, en saluant ; tendus pendant les gestes d'outils.
+- [x] 6.6 Manger : il n'y avait aucune animation. On porte l'aliment à la bouche à deux mains, trois bouchées (il rétrécit), miettes, cœur, petite tape sur le ventre.
+- [ ] 6.6 Montrer un objet, émotions à la caméra du jeu : à revoir.
+- [ ] 6.4 Nage, plongée, combinaison : revérifier en vitesse réelle et vus par l'autre joueur.
+- [ ] Tapis à l'intérieur (sol 'tapis' pour le son des pas) : quand le fil du son aura sa détection.
