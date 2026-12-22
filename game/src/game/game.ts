@@ -1,8 +1,11 @@
 import { Chemins } from './chemins';
 import { Vie } from './vieHabitants';
+import { parole, possibles } from './parler';
+import { Amitie } from './amitie';
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
 import { METEO, Meteo } from '../world/meteo';
+import { DetailsVivants } from '../world/details3d';
 import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
@@ -73,7 +76,7 @@ export class Game {
   fishing: { state: 'wait' | 'approach' | 'nibble' | 'bite' | 'gone' | 'empty' | 'fight' | 'escaped'; [k: string]: any; t: number; bob: THREE.Object3D; line: THREE.Line; target: THREE.Vector3; sh?: any; nibbles: number } | null = null;
   placing: { kind: 'path' | 'fence' | 'build' | 'furn' | 'plan35'; style?: string; bkind?: string; item?: string; [k: string]: any } | null = null; ghost: THREE.Object3D | null = null; ghostKey = '';
   busy = false; started = false; hint = '';
-  chemins = new Chemins(this); vie = new Vie(this);
+  chemins = new Chemins(this); vie = new Vie(this); amitie = new Amitie(this);
   growT = 0; camYaw = 0; camDist = 14; camH = 7.2; camMode: 'bas' | 'iso' | 'tps' | 'fps' = 'bas'; camPitch = 0;
   where: 'home' | 'myst' = 'home'; theme: Theme | null = null; interior: Interior | null = null; interiorBld: Bld | null = null; intNpc: Toy | null = null; outPos = new THREE.Vector3();
   moveAnim: { from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; arc: number } | null = null;
@@ -696,30 +699,24 @@ export class Game {
   }
   /** caché derrière un arbre ou une maison : on voit la silhouette du personnage à travers (pas de transparence du décor, refusée).
    *  La silhouette est dessinée juste avant le personnage, seulement là où le décor le cache. */
-  private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0; private _silRc: THREE.Raycaster | null = null;
+  private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0;
   updateSilhouette() {
     // 22/12 : la silhouette ne s'affiche plus que si un BÂTIMENT cache le personnage (avant : dès qu'un feuillage passait devant,
     // et parfois sans rien devant). Test toutes les 6 images sur les boîtes des bâtiments (camObs) ; jamais à l'intérieur.
     if (this.silMat && this.silT % 6 === 0) this.safe('silhouette', () => {
       let hid = false;
-      if (!this.interior && this.island) {
-        // vrai lancer de rayon sur les bâtiments proches (pas les boîtes : un auvent ou un ponton faisait une boîte trop grande)
-        const c = this.camera.position, rc = (this._silRc ??= new THREE.Raycaster());
-        const groups = this.island.buildings.filter((b: any) => b.group && b.group.position.distanceTo(this.pos) < 25).map((b: any) => b.group);
-        for (const dy of [0.35, 0.9]) {
-          const o = new THREE.Vector3(this.pos.x, this.pos.y + dy, this.pos.z), len = c.distanceTo(o);
-          rc.set(c, o.clone().sub(c).normalize()); rc.far = len - 0.15;
-          const h = rc.intersectObjects(groups, true).find((x: any) => x.object.visible && !x.object.userData.isSil && !(x.object.material?.transparent && (x.object.material.opacity ?? 1) < 0.6));
-          if (h) { hid = true; break; }
-        }
+      if (!this.interior && this.island && this.camNear.length) {
+        const c = this.camera.position;
+        for (const dy of [0.4, 0.95]) { const o = new THREE.Vector3(this.pos.x, this.pos.y + dy, this.pos.z); if (this.camHit(c, o) < c.distanceTo(o) - 0.25) { hid = true; break; } }
       }
       this.silMat!.visible = hid;
     });
     if ((this.silT = (this.silT + 1) % 30) !== 1 && (this.player.root as any).userData.silOk) return;
     this.silMat ??= new THREE.MeshBasicMaterial({ color: 0xffe7b0, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false });
     this.player.root.traverse((o: any) => {
-      if (!o.isMesh || o.userData.isSil || o.userData.sil || o.isSkinnedMesh) return;
-      o.renderOrder = 1000; const m = new THREE.Mesh(o.geometry, this.silMat!); m.userData.isSil = true; m.renderOrder = 999; m.castShadow = m.receiveShadow = false; m.raycast = () => {}; o.add(m); o.userData.sil = m;
+      if (!o.isMesh || o.userData.isSil || o.userData.sil) return;
+      o.renderOrder = 1000;   // tout le corps (même les maillages animés) passe après la silhouette : plus de tache crème sur la tête quand l'outil passe derrière
+      if (o.isSkinnedMesh) return; const m = new THREE.Mesh(o.geometry, this.silMat!); m.userData.isSil = true; m.renderOrder = 999; m.castShadow = m.receiveShadow = false; m.raycast = () => {}; o.add(m); o.userData.sil = m;
     });
     (this.player.root as any).userData.silOk = true;
   }
@@ -1764,24 +1761,28 @@ export class Game {
     if (n.id === 'visiteur40') return this.talkVisitor40(n);
     if (n.id === 'pilote') return this.ui.say('Capitaine Plume', 'Prêt·e à rentrer à la maison ? Pense à remplir ton sac avant !', n.toy, 'smile', [['Rentrer sur notre île', () => this.travel(null)], ['Rester encore un peu', () => {}]]);
     if (n.id.startsWith('campeur_')) { n.toy.talk?.(1.4); return this.ui.say(n.name, n.phrases[Math.floor(Math.random() * n.phrases.length)], n.toy, 'happy'); }
-    const f = (this.save.friends[n.id] ?? 0); if (this.dailyCount('talk' + n.id, 1)) this.save.friends[n.id] = f + 1;
-    const lines = [...n.phrases];
-    const others = this.npcs.filter((o) => !o.staff && o !== n);
-    const pal = others[(n.name.length + new Date().getDate()) % Math.max(1, others.length)];
-    if (pal) lines.push(f > 2 ? `Tu sais, je m'entends super bien avec ${pal.name} en ce moment !` : `${pal.name} m'a parlé de toi, ${this.save.name} !`);
-    lines.push(`Passe chez moi un de ces jours ! Quand je suis à la maison, la porte est ouverte.`);
+    this.converser(n);
+  }
+  /** conversation avec un habitant, dehors ou chez lui (accueil = première phrase imposée) */
+  converser(n: { id: string; name: string; toy: Toy }, accueil?: string) {
+    if (!this.save.friends[n.id]) this.amitie.souvenir(n.id, `Ta première rencontre avec ${n.name}.`);
+    if (this.dailyCount('talk' + n.id, 1)) this.amitie.gagner(n.id, 1);
+    const f = this.save.friends[n.id] ?? 0;
+    const phrase = (this.amitie.maFete() && this.dailyCount('mafete' + n.id, 1) ? `Joyeux anniversaire, ${this.save.name} !` : null) ?? accueil ?? parole(this, n.id);
     n.toy.setMood('happy', 1.2); n.toy.act('wave');
     const say = (t: string, ch?: [string, () => void][], mood: Mood = 'smile') => this.ui.say(n.name, t, n.toy, mood, ch);
     const job = VILLAGERS.some((x) => x.id === n.id) ? this.jobOf(n.id) : null;
     const topics: [string, () => void][] = [
-      ...(job && !job.done ? [[`Petit boulot : ${itemDef(job.id).name} ×${job.n}`, () => { if (this.count(job.id) >= job.n) say(`Oh, tu as ${job.n} ${itemDef(job.id).name.toLowerCase()} pour moi ? Je te donne ${job.pay} Poufs, d'accord ?`, [['Marché conclu !', () => { this.take(job.id, job.n); this.save.money += job.pay; this.doEdit('job:' + n.id + ':' + today(), true); this.save.friends[n.id] = (this.save.friends[n.id] ?? 0) + 1; this.sfx.play('coin'); this.persist(); this.ui.refresh(); say(`Merci mille fois ! Voici tes ${job.pay} Poufs. 💛`, undefined, 'love'); }], ['Finalement non', () => say('Pas de souci !')]]); else { const nm = itemDef(job.id).name.toLowerCase(), have = this.count(job.id), k = 'jobask' + n.id; const asked = this.save.daily[k] ?? 0; this.save.daily[k] = asked + 1;   // la demande complète une seule fois par jour, ensuite des rappels courts et variés
+      ...this.amitie.sujets(n, say),
+      ...(job && !job.done ? [[`Petit boulot : ${itemDef(job.id).name} ×${job.n}`, () => { if (this.count(job.id) >= job.n) say(`Oh, tu as ${job.n} ${itemDef(job.id).name.toLowerCase()} pour moi ? Je te donne ${job.pay} Poufs, d'accord ?`, [['Marché conclu !', () => { this.take(job.id, job.n); this.save.money += job.pay; this.doEdit('job:' + n.id + ':' + today(), true); this.amitie.gagner(n.id, 1); this.sfx.play('coin'); this.persist(); this.ui.refresh(); say(`Merci mille fois ! Voici tes ${job.pay} Poufs. 💛`, undefined, 'love'); }], ['Finalement non', () => say('Pas de souci !')]]); else { const nm = itemDef(job.id).name.toLowerCase(), have = this.count(job.id), k = 'jobask' + n.id; const asked = this.save.daily[k] ?? 0; this.save.daily[k] = asked + 1;   // la demande complète une seule fois par jour, ensuite des rappels courts et variés
           say(!asked ? `Aujourd'hui, j'aurais besoin de ${job.n} × ${nm}. Je paie ${job.pay} Poufs ! Tu en as ${have} pour l'instant.` : [`Toujours partant·e pour mes ${nm} ? Tu en as ${have} sur ${job.n}.`, `Plus que ${Math.max(0, job.n - have)} ${nm} et c'est bon !`, `Je t'attends avec mes ${job.pay} Poufs, pas de presse 😊`][asked % 3]); } }] as [string, () => void]] : []),
-      ['Comment ça va ?', () => say([`Super bien ! Le temps est parfait pour se promener.`, `Un peu fatigué·e… j'ai couru après un papillon toute la matinée !`, `Très bien, surtout depuis que tu es là, ${this.save.name} !`][Math.floor(Math.random() * 3)], undefined, 'happy')],
-      ['Tu as besoin d\'aide ?', () => { const wish = ['un fruit', 'un coquillage', 'du bois', 'une fleur'][(n.name.length + new Date().getDate()) % 4]; say(`Oh, c'est gentil ! J'aurais bien aimé ${wish}… Si tu en trouves un, pense à moi !`, [['Je m\'en occupe !', () => { if (this.dailyCount('aide' + n.id, 1)) this.save.friends[n.id] = (this.save.friends[n.id] ?? 0) + 1; this.persist(); say('Merci, tu es un amour ! 💛', undefined, 'love'); }], ['Peut-être plus tard', () => say('Pas de souci, rien ne presse !')]]); }],
-      ['Raconte-moi un secret', () => say([`Chut… je crois qu'il y a des Poufs cachées là où le sol brille !`, `Il paraît que des ballons cadeaux passent au-dessus de l'île de temps en temps…`, `Mme Brindille fredonne quand elle croit que personne ne l'écoute.`][Math.floor(Math.random() * 3)], undefined, 'happy')],
+...(possibles(this, n.id, 'cava').length ? [['Comment ça va ?', () => say(parole(this, n.id, 'cava') ?? 'Très bien !', undefined, 'happy')]] as [string, () => void][] : []),
+      ...(this.amitie.niveau(n.id) >= 1 && possibles(this, n.id, 'secret').length ? [['Raconte-moi un secret', () => say(parole(this, n.id, 'secret') ?? 'Chut…', undefined, 'happy')]] as [string, () => void][] : []),
       ['À plus tard !', () => say('À bientôt ! 👋')],
     ];
-    say(lines[Math.floor(Math.random() * lines.length)], topics, f >= 3 ? 'love' : 'smile');
+    if (topics.length > 7) { const k = topics.findIndex((t) => t[0] === 'Comment ça va ?'); if (k >= 0) topics.splice(k, 1); }   // la liste reste lisible sur un petit écran
+    // tout a déjà été dit aujourd'hui : pas de phrase répétée, juste un sourire
+    say(phrase ?? `(${n.name} te sourit. Vous vous êtes déjà tout raconté pour aujourd'hui.)`, topics, f >= 16 ? 'love' : 'smile');
   }
   // ---------- entrer dans les bâtiments ----------
   entering = false; exitHold = 0;
@@ -2215,16 +2216,10 @@ export class Game {
       );
     }
     if (kind === 'house' && b.villager) {
-      const v = VILLAGERS.find((x) => x.id === b.villager),
-        fr = this.save.friends[v.id] ?? 0;
-      return this.ui.say(
-        v.name,
-        fr >= 3
-          ? `Oh, ${this.save.name} ! Ça me fait tellement plaisir que tu passes. Fais comme chez toi !`
-          : `Bienvenue chez moi ! C'est petit mais c'est douillet. ${v.phrases[0]}`,
-        toy,
-        fr >= 3 ? 'love' : 'happy',
-      );
+      const v = VILLAGERS.find((x) => x.id === b.villager)!;
+      // l'accueil une fois par jour, ensuite une vraie conversation
+      const bonjour = (this.save.friends[v.id] ?? 0) >= 8 ? `Oh, ${this.save.name} ! Ça me fait tellement plaisir que tu passes. Fais comme chez toi !` : 'Bienvenue chez moi ! C\'est petit, mais c\'est douillet.';
+      return this.converser({ id: v.id, name: v.name, toy: toy! }, this.dailyCount('visite' + v.id, 1) ? bonjour : undefined);
     }
   }
   // ---------- la mairie : demandes du maire, plans de construction ----------
@@ -3698,6 +3693,7 @@ export class Game {
     } else {
       this.chemins.tick(dt);
       this.safe('vie des habitants', () => this.vie.tick());
+      this.safe('amitié', () => this.amitie.tick(dt));
       for (const n of this.npcs) this.safe('pnj', () => this.updateNPC(n, dt));
       if (
         (this.safe('animaux', () => {
@@ -3836,14 +3832,15 @@ export class Game {
     const keep = new Set(lit.slice(0, 8));
     for (const l of this.island.lamps) l.light.visible = keep.has(l);
   }
-  meteo?: Meteo;
+  meteo?: Meteo; details?: DetailsVivants;
   /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
   updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
     if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
     const ile = this.theme ? (this.theme.ground === 'snow' ? 'hiver' : 'ete') : this.island.season;
     this.meteo.update(this.t, this.pos, this.camera.position, ile, day, !this.interior);
+    if (!this.details) { this.details = new DetailsVivants(); this.scene.add(this.details.group); } this.details.update(this.t, this.pos, ile, day, !this.interior, this.island.buildings);
     const g = Math.max(METEO.pluie.value, METEO.neige.value * 0.7), m = Math.max(g, METEO.mouille.value * 0.35), C = (x: number) => new THREE.Color(x);
-    u.couv.value = m; u.arc.value = METEO.arc.value;
+    u.couv.value = m; u.phase.value = ((Date.now() / 86400000 - 10962.76) / 29.530588) % 1; u.arc.value = METEO.arc.value;
     if (m > 0.005) { const nuit = 0.16 + 0.84 * day;
       hor.lerp(C(0xb4c6d4).multiplyScalar(nuit), g * 0.8); top.lerp(C(0x7f9ab4).multiplyScalar(nuit), g * 0.85); u.hor.value.copy(hor); u.top.value.copy(top); u.lit.value.lerp(C(0xd3dde6).multiplyScalar(nuit), g * 0.8); u.shade.value.lerp(C(0x93a6b8).multiplyScalar(nuit), g * 0.8);
       (this.scene.background as THREE.Color).copy(hor); this.scene.fog!.color.copy(hor); this.sun.intensity *= 1 - 0.55 * g; this.sun.color.lerp(C(0xdde8f2), g * 0.6); this.hemi.intensity *= 1 + 0.12 * g; }
@@ -4394,25 +4391,46 @@ export class Game {
     this.camObsUpdate(dt);
     if (this.interior) return;
     const head = new THREE.Vector3(target.x, target.y + 1.1, target.z), len = want.distanceTo(head); if (len < 0.01) return;
-    const ray = new THREE.Ray(head, want.clone().sub(head).normalize()), hit = new THREE.Vector3(); let best = len;
-    for (const b of this.camObs) { if (b.containsPoint(head) || b.distanceToPoint(head) > len) continue; if (ray.intersectBox(b, hit)) best = Math.min(best, hit.distanceTo(head) - 0.3); }
-    best = Math.max(1.2, best);
-    this.camWallD += (best - this.camWallD) * Math.min(1, dt * (best < this.camWallD ? 12 : 2));   // vite devant le mur (sans saut), doucement en reculant
-    if (this.camWallD < len) want.copy(head).addScaledVector(ray.direction, this.camWallD);
+    const dir = want.clone().sub(head).normalize();
+    // 22/12 : vrai lancer de rayon sur les murs (avant : des boîtes, qui rataient les murs du musée → caméra dans le mur, écran gris)
+    const best = Math.max(0.15, Math.min(len, this.camHit(head, want) - 0.3));   // jamais à travers le mur, même s'il est tout près
+    this.camWallD += (best - this.camWallD) * Math.min(1, dt * (best < this.camWallD ? 14 : 2));   // vite devant le mur (sans saut), doucement en reculant
+    this.camWallD = Math.min(this.camWallD, best + 0.05);   // jamais derrière le mur, même pendant le rapprochement
+    if (this.camWallD < len) {
+      want.copy(head).addScaledVector(dir, this.camWallD);
+    }
+  }
+  private camNear: THREE.Object3D[] = []; private _camRc: THREE.Raycaster | null = null;
+  /** distance du point « from » au premier mur ou toit de bâtiment sur le segment vers « to » (Infinity si rien).
+   *  Les sols et terrasses (face tournée vers le haut) ne comptent pas, ni les objets transparents. */
+  camHit(from: THREE.Vector3, to: THREE.Vector3): number {
+    // dans les deux sens : un toit ou un mur fait d'une seule face n'est vu que d'un côté par le rayon
+    const len = from.distanceTo(to), back = this.camHit1(to, from, from.y);
+    return Math.min(this.camHit1(from, to, from.y), back === Infinity ? Infinity : len - back);
+  }
+  private camHit1(from: THREE.Vector3, to: THREE.Vector3, baseY: number): number {
+    if (!this.camNear.length) return Infinity;
+    const rc = (this._camRc ??= new THREE.Raycaster()), len = from.distanceTo(to); if (len < 0.01) return Infinity;
+    rc.set(from, to.clone().sub(from).divideScalar(len)); rc.far = len; rc.near = 0.05;
+    for (const h of rc.intersectObjects(this.camNear, true) as any[]) {
+      const o = h.object; if (!o.visible || o.userData.isSil || !o.isMesh) continue;
+      const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && (m.transparent && (m.opacity ?? 1) < 0.6 || m.visible === false)) continue;
+      if (h.face) { const n = h.face.normal.clone().transformDirection(o.matrixWorld); if (Math.abs(n.y) > 0.75 && h.point.y < baseY + 0.6) continue; }   // sol, ponton, marche
+      return h.distance;
+    }
+    return Infinity;
   }
   camObsUpdate(dt: number) {
     if ((this.camObsT -= dt) <= 0 || this.camObsIsl !== this.island) {
-      this.camObsT = 1.5; this.camObsIsl = this.island; const L: THREE.Box3[] = [];
-      // boîte des seuls murs et toit : les éléments bas ou fins devant (jardinières, lanternes, marches, perron) ne comptent plus,
-      // sinon la caméra se collait au personnage devant la porte de la mairie
-      for (const b of this.island.buildings) {
-        if (b.kind === 'hydravion' || !b.group) continue;
-        const base = b.group.position.y, ob = new THREE.Box3(), sz = new THREE.Vector3(); b.group.updateMatrixWorld(true);
-        // une boîte par morceau (mur, toit…) et pas une seule grande boîte : l'aéroport (ponton, auvent, hélice éloignés) faisait une boîte
-        // géante qui « cachait » le personnage debout devant la porte
-        b.group.traverse((o: any) => { if (!o.isMesh || !o.visible) return; ob.setFromObject(o); ob.getSize(sz); if ((sz.y > 1.8 && Math.max(sz.x, sz.z) > 1.2) || (ob.min.y > base + 1.8 && Math.max(sz.x, sz.z) > 1.2)) { const k = ob.clone(); k.min.y = Math.max(k.min.y, base + 0.6); L.push(k); } });
-      }
-      this.camObs = L;
+      this.camObsT = 0.5; this.camObsIsl = this.island;
+      // bâtiments proches seulement (les rayons ne testent qu'eux)
+      // distance à la boîte du bâtiment (pas à son centre : le musée est très grand)
+      this.camNear = this.island.buildings.filter((b: any) => {
+        if (!b.group || b.kind === 'hydravion') return false;
+        if (!b._cbox || b._cboxG !== b.group || b._cboxN !== b.group.children.length) { b._cbox = new THREE.Box3().setFromObject(b.group); b._cboxG = b.group; b._cboxN = b.group.children.length; }
+        return b._cbox.distanceToPoint(this.pos) < 20;
+      }).map((b: any) => b.group);
+      this.camObs = [];
     }
   }
   /** Vue basse : la caméra ne passe jamais sous le terrain, et une colline entre elle et le personnage la fait monter. */
@@ -4424,19 +4442,19 @@ export class Game {
     }
     want.y = Math.min(need, target.y + 14);
   }
+  private camNeed = 0; private camClearN = 0;
   camClear(target: THREE.Vector3, want: THREE.Vector3, dt: number, rise = 2.5) {
     this.camObsUpdate(dt);
-    let need = 0;
-    if (!this.camManual()) {
-      const head = new THREE.Vector3(target.x, target.y + 0.9, target.z), near = this.camObs.filter((b) => b.distanceToPoint(head) < 16);
-      const ray = new THREE.Ray(), hit = new THREE.Vector3(), cand = new THREE.Vector3();
-      const waist = new THREE.Vector3(target.x, target.y + 0.3, target.z);
-      const cut = (o: THREE.Vector3) => { const len = cand.distanceTo(o); ray.origin.copy(o); ray.direction.copy(cand).sub(o).normalize();
-        for (const b of near) { if (b.containsPoint(o)) continue; if (ray.intersectBox(b, hit) && hit.distanceTo(o) < len) return true; } return false; };
+    if (this.camManual()) this.camNeed = 0;
+    else if (this.camClearN++ % 3 === 0) {   // rayons une image sur trois
+      const head = new THREE.Vector3(target.x, target.y + 0.95, target.z), waist = new THREE.Vector3(target.x, target.y + 0.35, target.z), cand = new THREE.Vector3();
+      const cut = (o: THREE.Vector3) => this.camHit(o, cand) < cand.distanceTo(o) - 0.1;
       const blocked = (f: number) => { cand.set(head.x + (want.x - head.x) * (1 - f), want.y + f * rise, head.z + (want.z - head.z) * (1 - f)); return cut(head) || cut(waist); };
-      for (const f of [0, 0.2, 0.35, 0.5]) { need = f; if (!blocked(f)) break; }
+      let need = 0; for (const f of [0, 0.2, 0.35, 0.5, 0.65]) { need = f; if (!blocked(f)) break; }
+      this.camNeed = need;
     }
-    this.camPull += (need - this.camPull) * Math.min(1, dt * 1.5);   // toujours doux, dans les deux sens
+    const need = this.camNeed;
+    this.camPull += (need - this.camPull) * Math.min(1, dt * (need > this.camPull ? 3 : 1.5));   // doux, un peu plus vite pour dégager la vue
     const f = this.camPull; if (f < 0.01) return;
     want.set(target.x + (want.x - target.x) * (1 - f), want.y + f * rise, target.z + (want.z - target.z) * (1 - f));
   }
@@ -4595,6 +4613,7 @@ prepare26(items, id) {
     this.persist();
     this.ui.refresh();
     this.player.act('raise');
+    this.save.daily['fait:cuisine'] = 1;
     this.ui.toast(itemDef(id).name + ' prêt !' + (n % 2 === 0 && plats26[n / 2] ? ' Nouvelle recette · ' + plats26[n / 2][0] : ''));
   }
 
