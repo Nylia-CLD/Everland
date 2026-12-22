@@ -11,7 +11,11 @@ export const brise = (t: number) => Math.max(0, Math.min(1, WIND.force.value * (
 
 const PARS = '\nattribute float wh; uniform float windT; uniform float windF;';
 const MOVE = `
+  #ifdef USE_INSTANCING
+  vec4 windP = modelMatrix * instanceMatrix * vec4(transformed, 1.0); // arbres dessinés en série (jardin des intérieurs)
+  #else
   vec4 windP = modelMatrix * vec4(transformed, 1.0);
+  #endif
   if (wh > 0.0) {
     // rafales : de longues vagues qui traversent l'île d'ouest en est ; frémissement : petit mouvement propre à chaque feuille
     float gust = 0.55 + 0.45 * sin(windP.x * 0.22 + windP.z * 0.13 - windT * 1.1) * sin(windP.z * 0.09 - windT * 0.37);

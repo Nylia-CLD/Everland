@@ -300,10 +300,11 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
 - [x] (à valider) Rochers et souches
 - [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
-- [ ] Camping : façade et clôture
+- [x] (à valider) Camping : chalet de rondins (réception), arche, clôture de corde (planches/Decor-6-camping.jpg)
+- [x] Embouchure des rivières : carré blanc et ligne nette dans l'eau retirés
 - [x] (à valider) Pluie, neige qui tombe, arc-en-ciel, sol mouillé (planches/Decor-5-meteo.jpg)
 - [ ] Météo : sons de pluie (fil des sons, lire window.__pluie / window.__neige), habitants sous la pluie (parapluies)
-- [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
+- [x] (à valider) Escaliers de pierre, échelles, clôtures de bois et bords des chemins refaits (planches/Decor-7-escaliers-chemins.jpg) ; ponts de pierre gardés tels quels
 - [x] (à valider) Squelette de cerf de la place refait
 - [x] Traits blancs sur le ponton de l'aéroport (trouvés par les bots) : retirés
 ## Message du 22/12 (1 h) — caméra
@@ -370,7 +371,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Bruit de porte (il était muet)
 - [x] 2.3 Musiques : variante matin, jour, soir, nuit par saison, plus boutique, musée, mairie, aéroport — à juger à l'oreille
 - [x] 2.4 Boutons, fenêtres et gestes qui étaient muets (saut, s'asseoir, saluer, nager…)
-- [ ] 2.4 suite : objets posés (radio, piano, horloge…) et recherche des actions muettes par les bots
+- [x] 2.4 suite : horloge, fontaines, ruches, cuisine, pop-corn, manège, grande roue, distributeur, frigo, aquariums du musée, feu de l'accueil du camping
+- [ ] Radio, piano et instruments : leur donner un son quand leurs modèles existeront (8.7)
+- [ ] Recherche des actions encore muettes par les bots
 - [x] 2.5 Petites voix des habitants par personnalité — à juger à l'oreille
 - [ ] 2.6 Réglages séparés : musique, ambiance et bruitages sont faits ; volumes à juger par la créatrice
 - [x] Pluie : le son suit la météo de l'île (essai avec window.__meteo = 'pluie')
@@ -402,6 +405,10 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — feuille de route 9.3
 - [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).
 - [x] Collisions : murs invisibles du musée et du camping retirés, meubles bloquants là où on les voit (0.3)
+- [x] Objets qui flottent : boutique, aéroport, camping, ponts, étal de miel (0.4)
+- [x] Même taille dans l'arbre, au sol et en main ; insectes plus grands (0.5)
+- [x] Bête posée au sol qui devenait un cube bleu
+- [x] Aucune fausse pente ; une seule plante par case ; carré mal peint en haut des falaises (0.6)
 ## Message du 22/12 (1 h 04 à 1 h 34) — « le jeu bugue énormément, les animations ne sont pas assez bien faites » (fil « Animer les personnages et la plongée », feuille de route 6.1 à 6.6)
 - [x] Vérifier si mes enveloppes talkTo / UI.next peuvent causer le crash des dialogues : 6 habitants, toutes les répliques et choix, Échap pendant la frappe : aucune erreur (info envoyée au fil du crash).
 - [x] Mesurer les saccades image par image (détecteur 60 images/s : animations/films_persos/saccades.mjs) : 13 trouvées au départ.
@@ -418,10 +425,26 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] 6.5 Robe : ourlet remonté, on voit les jambes marcher ; la jupe se balance et s'envole un peu en courant.
 - [x] 6.5 Coudes : chaque bras devient un maillage à deux os (épaule, coude), la main et l'outil suivent l'avant-bras. Coudes pliés en courant (bras qui pompent), un peu en marchant, assis, en mangeant, en saluant ; tendus pendant les gestes d'outils.
 - [x] 6.6 Manger : il n'y avait aucune animation. On porte l'aliment à la bouche à deux mains, trois bouchées (il rétrécit), miettes, cœur, petite tape sur le ventre.
-- [ ] 6.6 Montrer un objet, émotions à la caméra du jeu : à revoir.
-- [ ] 6.4 Nage, plongée, combinaison : revérifier en vitesse réelle et vus par l'autre joueur.
+- [x] 6.6 Émotions lisibles de loin : bulle dessinée au-dessus de la tête (surpris « ! », joyeux note de musique, triste traits bleus et goutte, fâché veine rouge, amoureux cœurs, endormi « Z ») + coudes selon l'humeur. Montrer un objet : bras tendus (inchangé).
+- [x] 6.4 Nage et plongée : aucune saccade mesurée à 60 images/s ; la plongée de l'autre joueur passe par l'action 'dive' (déjà relayée).
 - [ ] Tapis à l'intérieur (sol 'tapis' pour le son des pas) : quand le fil du son aura sa détection.
 ## 22/12 — tailles des objets (trouvailles des bots)
 - [x] Objets ramassés de tailles incohérentes : ammonite 17 cm, framboise 19 cm, branche 84 cm, ruche 80 cm, crevette 79 cm, buisson 1,35 m (plus grand que le personnage). Corrigé : fourchette de taille par famille (planches/Tailles-objets-avant-apres.jpg)
 - [x] Objets enfoncés dans le sol (tentes, feu de veillée, grande roue, distributeur, clôture de corde) : vérifié, NON reproduit. Mesuré sur les 148 objets à poser : seuls ces objets descendent de 3 à 6 cm sous le sol, et c'est voulu (pierres du feu à moitié enterrées, piquets de tente et de clôture plantés, socle de la grande roue). Posés en jeu, ils sont bien sur le sol (planches/Objets-poses-au-sol-verif.jpg). À revoir si la créatrice en voit un enfoncé : noter lequel et où.
 - [ ] Outils qui traversent la tête (filet, hache trop petite) : traités outil par outil, après la pelle
+
+### Étape 7 — pièces qui paraissent vides (22/12)
+- [x] Boutique : grand tapis sous les nouveautés, chemin d'entrée, tapis sous les mannequins, lambris sur les côtés, 2 fenêtres, appliques, fanions le long des murs (rien au plafond), étal de fruits rond, cagettes de légumes avec prix à la craie, étagères murales garnies (bocaux, torchons, bougies, paniers), tableau noir « Bienvenue », banc et porte-parapluies. (vérifié en capture)
+- [x] Jardin des intérieurs : les lampadaires n'avaient que leur tête (la caméra prenait leur poteau pour un mur et le cachait). (vérifié en capture)
+- [x] Jardin des intérieurs : les arbres n'avaient que leur tronc ; tous les feuillages s'empilaient au milieu de la pièce (en mairie, un gros buisson cachait le bureau du maire). Cause : le vent des feuillages (vent.ts) ignorait la position de chaque arbre dessiné en série. (vérifié en capture)
+- [ ] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : à meubler un par un.
+## 22/12 — outils un par un : 2. la hache
+- [x] Modèle 3D refait dans la famille de la pelle (bois verni, vert sauge, or, fleur crème, liane), fer agrandi pour se lire vu de haut (planches/Hache-avant-apres.jpg)
+- [x] Prise en main : fer tourné de 45° autour du manche (essayé 0°, 45°, 90°, de profil, de face et de dos)
+- [ ] Planche ChatGPT de la hache (fil « Créer les planches d'objets avec ChatGPT », quand le navigateur sera disponible) : adapter le modèle si besoin
+- [ ] Animations de la hache par matière (arbre, souche, caillou, mur, sol) : fil « Animer les outils et les récoltes »
+- [ ] Vu de face (personnage tourné vers la caméra), la hache reste peu visible : à revoir avec le geste de repos
+## 22/12 — outils un par un : 3. le filet
+- [x] Modèle 3D refait dans la famille de la pelle (cerceau vert sauge à perles dorées, ourlet, fourche dorée, fleur crème, poche en tulle qui pend) (planches/Filet-avant-apres.jpg)
+- [x] Prise en main vérifiée en jeu de profil, de face et de dos : le manche ne traverse plus la tête au repos
+- [ ] Animations du filet (attraper au sol, en l'air, sur un arbre, rater) : fil « Animer les outils et les récoltes »
