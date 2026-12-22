@@ -129,11 +129,11 @@ Fil : « Animer les personnages et la plongée ». Habitants vivants (6.7 à 6.1
 | 6.4 | Nage, plongée, combinaison | Vérifiées en vitesse réelle et vues par l'autre joueur | à revérifier |
 | 6.5 | Corps | Coudes, jambes visibles sous les robes | à faire |
 | 6.6 | Émotions, manger, montrer un objet, réactions aux saisons | Chaque geste lisible à la caméra du jeu | à faire |
-| 6.7 | Modèles des habitants | Repris d'après la planche 12, tous au même niveau | à faire |
-| 6.8 | Déplacements | Ils contournent les obstacles et ne traversent rien | à faire |
-| 6.9 | Vie quotidienne | Une journée différente matin, midi, soir, nuit ; ils se parlent, jardinent, pêchent, s'assoient, rentrent dormir | à faire |
-| 6.10 | Paroles | Au moins 40 phrases propres à chacun, liées à la météo, la saison, l'heure et ce qu'on a fait ; pas deux fois la même dans une journée (Praline comprise) | à faire |
-| 6.11 | Amitié | Petites demandes, cadeaux, lettres, souvenirs, anniversaires | à faire |
+| 6.7 | Modèles des habitants | Repris d'après la planche 12, tous au même niveau | fait (PR 51) |
+| 6.8 | Déplacements | Ils contournent les obstacles et ne traversent rien | fait (PR 51) |
+| 6.9 | Vie quotidienne | Une journée différente matin, midi, soir, nuit ; ils se parlent, jardinent, pêchent, s'assoient, rentrent dormir | fait (PR 51) |
+| 6.10 | Paroles | Au moins 40 phrases propres à chacun, liées à la météo, la saison, l'heure et ce qu'on a fait ; pas deux fois la même dans une journée (Praline comprise) | fait, à intégrer |
+| 6.11 | Amitié | Petites demandes, cadeaux, lettres, souvenirs, anniversaires | fait, à intégrer |
 | 6.12 | Vêtements et accessoires | Vrais vêtements, chapeaux et lunettes bien posés sur chaque tête ; tenues de la planche 9 | à revérifier |
 
 ## Étape 7 — Les bâtiments, un par un, dehors et dedans

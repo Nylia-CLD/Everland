@@ -361,6 +361,17 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
 - [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
 
+## Habitants vivants (22/12) — feuille de route 6.7 à 6.11 (fil « Rendre les habitants vivants »)
+- [x] 6.7 Modèles des 10 habitants, du personnel, des visiteurs, marchands, campeurs et du pilote refaits d'après la planche 12 (26 personnages, même niveau).
+- [x] 6.8 Déplacements : ils cherchent leur chemin, contournent les obstacles et les gens, passent les ponts, préfèrent les chemins posés.
+- [x] 6.9 Vie quotidienne : matin, midi, soir, nuit ; 14 occupations, goûts et heures de lever propres à chacun.
+- [x] 6.10 Paroles : 51 ou 52 phrases propres à chacun des 10 habitants, liées à l'heure, la météo, la saison, ce qu'ils font et ce qu'on a fait ; jamais deux fois la même dans une journée.
+- [x] 6.11 Amitié : une petite demande par jour et par habitant (objet, mot à porter, objet égaré), un cadeau par jour avec goûts à découvrir, lettres, souvenirs, anniversaires fêtés sur l'île (applis « Habitants » et « Courrier »).
+- [ ] À régler plus tard : une journée du jeu dure 6 h réelles, alors que la description du projet dit 60 min (choix de la créatrice).
+- [ ] Non vérifié : amitié en jeu à deux, île avec les 10 habitants à la fois, fluidité sur une vraie carte graphique.
+- À voir (6.5 / 6.12) : le personnage joueur garde l'ancien style à grosse tête, il jure un peu à côté des nouveaux habitants.
+- À décider : une journée du jeu dure 6 h réelles dans `core/clock.ts` (now / 360000) alors que CONTEXTE_PROJET.md dit 60 min. Pas modifié.
+
 ## 22/12 (6 h) — caméra, trouvailles des bots
 - [x] Vue V (derrière l'épaule) collée au personnage devant la mairie et qui saute : la caméra ne tient plus compte que des murs et toits (plus des jardinières, lanternes, perrons), et se rapproche en douceur. Elle reste proche quand un vrai mur est juste derrière, c'est normal.
 - [x] Silhouette blanche trop fréquente (feuillage, aéroport sans rien devant) : elle n'apparaît plus que si un bâtiment cache vraiment le personnage (vrai lancer de rayon). Vérifié : arbre devant = non, devant l'aéroport = non, derrière la mairie = oui.
@@ -386,15 +397,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Changer d'outil en pleine action : 292 essais au hasard sans erreur (0.7)
 - [ ] Musée : 0,3 à 0,6 s de préparation, cachée par l'écran noir (à alléger si ça se sent)
 - [ ] 30 minutes de jeu d'affilée sans arrêt de plus d'une demi-seconde, à mesurer sur un vrai PC
-## Habitants vivants (22/12) — feuille de route 6.7 à 6.11 (fil « Rendre les habitants vivants »)
-- [x] 6.7 Modèles des 10 habitants, du personnel, des visiteurs, marchands, campeurs et du pilote refaits d'après la planche 12 (26 personnages, même niveau).
-- [x] 6.8 Déplacements : ils cherchent leur chemin, contournent les obstacles et les gens, passent les ponts, préfèrent les chemins posés.
-- [x] 6.9 Vie quotidienne : matin, midi, soir, nuit ; 14 occupations, goûts et heures de lever propres à chacun.
-- [ ] 6.10 Paroles : au moins 40 phrases propres à chacun, jamais deux fois la même dans une journée.
-- [ ] 6.11 Amitié : petites demandes, cadeaux, lettres, souvenirs, anniversaires.
-- À voir (6.5 / 6.12) : le personnage joueur garde l'ancien style à grosse tête, il jure un peu à côté des nouveaux habitants.
-- À décider : une journée du jeu dure 6 h réelles dans `core/clock.ts` (now / 360000) alors que CONTEXTE_PROJET.md dit 60 min. Pas modifié.
-
 ## 22/12 — outils un par un (message du 22/12 0 h 19) : 1. la pelle
 - [x] Planche du modèle (planches/Pelle-1-planche.png) puis modèle 3D (style vert sauge, bois, or, fleur, liane) et prise en main : portée par le milieu du manche, lame devant (planches/Pelle-avant-apres.jpg)
 - [ ] Animations de la pelle sur chaque sol (terre, sable, neige, chemin, mur, arbre, caillou, eau) : fil « Animer les outils et les récoltes »

@@ -3,10 +3,27 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (14 h) — amitié avec les habitants (6.11, branche claude/project-thread-v6fc3b)
+- Textes dans `core/amis.ts` (fiche par habitant : anniversaire, goûts, demandes, lettres…), fonctionnement dans `game/amitie.ts` (`game.amitie`), écrans dans `ui/amis.ts`.
+- Une demande par jour et par habitant : apporter un objet, porter un mot à un autre, retrouver un baluchon égaré (posé seulement là où on peut aller). Aucun délai, aucune punition.
+- Un cadeau par jour et par habitant : adoré, aimé ou neutre ; les goûts découverts restent notés. Un cadeau adoré ramène une lettre le lendemain.
+- 6 paliers d'amitié (0, 3, 8, 16, 28, 45 points) ; les anciennes sauvegardes gardent leurs points (`save.friends`). Les secrets s'ouvrent au premier cœur.
+- Appli « Courrier » (lettres, cadeaux joints) et appli « Habitants » refaite (portraits, cœurs, goûts, souvenirs, son propre anniversaire à choisir).
+- Anniversaires : chapeau de fête, amis réunis devant la maison de 11 h à 20 h 30. Essai : `window.__jour = +new Date(2027, 1, 14)` (Mochi).
+- Les habitants sortent et rentrent par la porte ouverte, au lieu d'apparaître devant.
+- Vérifié : demandes, cadeaux, 40 jours de courrier, sac plein, vieille sauvegarde, dialogues (0 erreur), 4 bots (0 erreur). Pas vérifié : à deux, 10 habitants à la fois, vraie carte graphique.
+
+## 22/12 (11 h 30) — paroles des habitants (6.10, branche claude/project-thread-v6fc3b)
+- Avant : 3 phrases par habitant, tirées au hasard, plus 3 réponses identiques pour tous : on entendait vite deux fois la même chose.
+- `game/src/core/paroles.ts` : 51 ou 52 phrases par habitant, une par ligne, avec leurs conditions (format expliqué en tête du fichier). Pour en ajouter : une ligne de plus à la fin de la liste de l'habitant.
+- `game/src/game/parler.ts` : choix de la phrase, mémoire du jour dans `save.dits`, et faits du jour (`save.daily['fait:peche']`…). `game.converser()` : la même conversation dehors et chez l'habitant.
+- Mesuré : 60 bonjours et 5 « Comment ça va ? » par habitant dans une journée, 0 phrase répétée, 24 à 27 phrases différentes chacun ; ensuite il sourit au lieu de se répéter.
+
 ## 22/12 — jardin autour des intérieurs (branche claude/project-thread-5xw19h)
 - Nouveau `game/src/world/abords.ts` : `abords(g, w, d, {hgt, sides, back, doorX, skin, centre, pins, seed})`. Retire la pelouse simple de `room()` (désormais dans un groupe `lawn32`) et pose autour de la pièce : herbe texturée (grande, pour ne plus voir le noir), parement de pierre extérieur, allée de dalles, placette (fontaine ou feu de camp), lanternes, bancs, lampadaires, massifs de fleurs, buissons, haie, 2 rangées d'arbres (`natureTree`, modèles inchangés). Rien de solide.
 - Branché dans : `shopInterior`, `mairieInterior` (pas la tente de la mairie), `museumInterior` (devant le rez-de-chaussée, à la place de la dalle 0x254751 ; les pelouses des sous-salles sont masquées), `airportInterior`, `tentInterior` et `campReceptionInterior` (sapins, feu, rondins, sans pierre), `houseInterior`.
 - Vérifié sur l'île TEST : captures de chaque intérieur, caméra droite et tournée, aucune erreur JS. Pas mesuré : images par seconde sur son PC (beaucoup d'arbres en plus dans chaque intérieur).
+
 ## 22/12 (11 h) — habitants : déplacements et vie quotidienne (6.8 et 6.9, branche claude/project-thread-v6fc3b)
 - Avant : les habitants marchaient en ligne droite vers un point au hasard et s'arrêtaient au premier obstacle ; ils apparaissaient ou disparaissaient toutes les 90 minutes de jeu.
 - `game/src/game/chemins.ts` : recherche de chemin sur une grille de 0,5 m. Pour envoyer quelqu'un : `n.target = point` ; `n.target` redevient null à l'arrivée, `n.navFail` = inaccessible. La carte se refait seule quand un arbre, une clôture, un pont, un meuble ou un bâtiment change.
