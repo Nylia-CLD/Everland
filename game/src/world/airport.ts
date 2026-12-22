@@ -7,6 +7,7 @@ import { sign, rails, flowerRow, shrub } from './deco';
 import { rawModel, hasModel } from './models';
 import { plankTex } from './tent';
 import { flowerClump } from './nature';
+import { hingeDoor } from './portes';
 
 const CREAM = 0xfff6e6, BLUE = 0x3d8fd1, BLUE_D = 0x2a6aa8, CORAL = 0xf0785f, WOOD = 0xb07a4a, WOOD_D = 0x6e4628, GOLD = 0xf6c04a;
 
@@ -65,9 +66,10 @@ export function airport3() {
     }
     T.add(box(teal, 0, 1, 1.89, 1.44, 2, 0.07), rbox(ivory, 0, 2, 2.19, 3.88, 0.129, 1.16, 0.06), box(teal, 0, 1.941, 2.77, 3.8, 0.097, 0.08));
     for (let d of [-1, 1]) {
-      T.add(box(pane, d * 0.34, 1, 1.94, 0.615, 1.86, 0.04), box(ivory, d * 0.089, 1, 1.98, 0.034, 0.46, 0.05), cyl(teal, d * 1.76, 0, 2.56, 0.072, 2.02));
+      T.add(box(pane, d * 0.34, 1, 1.94, 0.615, 1.86, 0.04), box(ivory, d * 0.089, 1, 1.98, 0.034, 0.46, 0.05), box(ivory, d * 0.34, 0.2, 1.968, 0.6, 0.24, 0.02), box(ivory, d * 0.34, 1.9, 1.968, 0.6, 0.05, 0.02), cyl(teal, d * 1.76, 0, 2.56, 0.072, 2.02));
       for (let i = 0; i < 4; i++) T.add(box(wood, d * (2.02 + i * 0.164), 1.21, 1.91, 0.068, 2.38, 0.098));
     }
+    for (const d of [-1, 1]) hingeDoor(T, { x0: d < 0 ? -0.655 : 0.025, x1: d < 0 ? -0.025 : 0.655, y0: 0.05, y1: 1.95, zMin: 1.915, zBack: 1.93, hinge: d < 0 ? 'g' : 'd' });   // double porte vitrée qui s'ouvre
     for (let i = 0; i < 9; i++) T.add(box(wood, i * 0.41 - 1.64, 1.964, 2.32, 0.08, 0.115, 0.85));
     // côtés et arrière : bandeau de fenêtres, soubassement et lattes de bois comme sur la façade
     for (const [yaw, d, w, n] of [[Math.PI, 1.9, 5.4, 4], [Math.PI / 2, 2.8, 3.6, 2], [-Math.PI / 2, 2.8, 3.6, 2]]) {
