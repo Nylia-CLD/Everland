@@ -3,6 +3,12 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (19 h) — lumières du soir et de la nuit (3.4 et 3.5, branche claude/project-thread-goumd8)
+- Avant : une tache claire posée au sol devant les portes et 8 vraies lumières au plus ; les murs, arbres et personnages restaient sombres. Nouveau `game/src/world/lueurs.ts` : toutes les lampes de l'île (lampadaires posés, lanternes, fenêtres) sont écrites dans une carte de lumière vue du dessus, que chaque matériau lit une fois. Tout ce qui est près d'une lampe s'éclaire en doré, et le coût ne dépend plus du nombre de lampes. Les PointLight des lampes posées restent éteintes (`light.intensity` sert toujours de marche/arrêt). `lightPool` et `island.pools` sont supprimés.
+- `island.lueurs()` donne la liste des lampes ; ajouter un bâtiment lumineux = une ligne dedans. `lueurs.ts` doit rester le premier import de `main.ts`.
+- Aube et crépuscule rose et or, nuit plus bleue et plus lisible (`updateLight` dans `game.ts`), fenêtres des maisons plus vives la nuit (`VITRE` dans `deco.ts`).
+- Vu à 6 h, 7 h, 18 h, 19 h, 21 h, 22 h et 23 h, en été et en hiver, devant tous les bâtiments. Planche : planches/Decor-11-soir-nuit.jpg. Pas vérifié : fluidité sur une vraie carte graphique, allumer et éteindre un lampadaire à la main.
+
 ## 22/12 (15 h 30) — façades des maisons des habitants (7.8, branche claude/project-thread-goumd8)
 - Avant : toutes les maisons d'habitants étaient identiques (crépi beige), seul le toit changeait. Nouveau `game/src/world/maisonsHab.ts` : `LOOKS[id]` décrit la maison de chacun des 10 habitants (matière et couleur des murs, toit, hauteur du pignon, porte, volets, fleurs, forme de la fenêtre du haut, enseigne, objets devant, boîte aux lettres). `maison26()` (`deco.ts`) prend ce descriptif en 5e paramètre ; sans lui, rien ne change (maison de la joueuse).
 - Collisions (`island.ts`) : murs fixes dans `wallRect` pour ces maisons, boîte aux lettres solide. Outil de test : `window.__maison(id)`.
@@ -14,6 +20,16 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Falaises de mer (`terrain.ts`, attribut `mer`) : plus de bande verte au milieu de la paroi.
 - Îles de voyage (`buildMystery`, `scatter`) : plus d'arbres, moins de rochers ; bambous en bosquets (une case libre autour de chacun), fleurs rares en massifs d'une couleur, cerisiers en fleurs sur l'île aux fleurs, sol de sous-bois sur l'île aux champignons (`ground: 'foret'`), herbe tropicale moins fluo, plus de fleurs dans la neige de l'île givrée. Mêmes quantités d'objets rares qu'avant.
 - Vu : 4 îles de départ différentes, les 6 îles de voyage, les 4 saisons. Planche : planches/Decor-9-cascades-iles.jpg. Pas vérifié : fluidité sur une vraie carte graphique, île visitée à deux.
+## 22/12 (soir) — 10.6 réglage d'image adapté à l'ordinateur
+- `game/src/game/qualite.ts` (nouveau) : finesse(niveau, w, h) plafonne les pixels calculés ; deviner(carte graphique) ; QualiteAuto.mesure(vrai dt) baisse/remonte, mémorisé dans localStorage `ile-qualite-auto` (par carte graphique).
+- `game.ts` : settings.quality 'auto' par défaut (l'ancien défaut 'moyenne' migre une fois, drapeau qualV2), qEff() remplace S.quality partout, qTick() après chaque rendu, resize() applique finesse().
+- `ui.ts` : bouton Auto + ligne « En ce moment : … (N images par seconde) ».
+
+## 22/12 (soir) — 10.5 exporter / importer sa partie (branche claude/project-thread-jpuch8)
+- `game/src/core/partie.ts` (nouveau) : lirePartie / exporterPartie (fichier ma-petite-ile[-TEST]-date.json, format « petite-ile-a-deux/partie » v1, toutes les clés ile-* sauf ile-moi, ile-heberge, ile-rejoindre) / lireFichier (vérifications, messages simples) / importerPartie (copie ile-secours-avant-import puis remplacement).
+- `ui.ts` : onglet Ma partie, boutons Exporter / Importer, fenêtre de confirmation (personnage, Poufs, date) ; net.wiped=true avant le rechargement pour ne pas réécrire par-dessus.
+- `main.ts` : la version TEST n'efface plus à chaque nouvelle version ; seulement si TEST:__boot est resté « en-cours » (lancement raté), avec copie dans TEST:__secours. main.ts garde getItem/setItem d'origine dans window.__ileRawGet/__ileRawSet.
+
 ## 22/12 (14 h) — amitié avec les habitants (6.11, branche claude/project-thread-v6fc3b)
 - Textes dans `core/amis.ts` (fiche par habitant : anniversaire, goûts, demandes, lettres…), fonctionnement dans `game/amitie.ts` (`game.amitie`), écrans dans `ui/amis.ts`.
 - Une demande par jour et par habitant : apporter un objet, porter un mot à un autre, retrouver un baluchon égaré (posé seulement là où on peut aller). Aucun délai, aucune punition.
@@ -97,6 +113,13 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Ne plus modifier les HTML à la main ni par scripts de remplacement : modifier `game/src/`, puis reconstruire.
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
+
+## 22/12 : feuille de route 9.9, fêtes et surprises (branche claude/roadmap-9-9)
+- Une fête par saison, à date fixe (vraie date) : fleurs le 20 avril, port le 21 juillet, récoltes le 31 octobre, lumières le 24 décembre (game.ts FEST40).
+- Le jour de la fête : guirlande d'ampoules et fanions autour de la place de la mairie (festDecor40, jamais collée à un bâtiment), message d'accueil, et Mme Brindille offre un cadeau de fête une fois par an (« La fête ! »). Sac plein : elle garde le cadeau.
+- Trois jours avant : rappel « Plus que N jours avant… ». La gazette (panneau, onglet Fêtes) donne la prochaine fête et le compte à rebours.
+- Chaque samedi, un petit événement à tour de rôle : tournoi de pêche (5 poissons), chasse aux insectes (5), cueillette de fleurs (8). Compteur à chaque prise, récompense 2 cadeaux et 1 billet d'avion (weekEvent40, eventTick40, save.event40).
+- Testé (date forcée au 24/12 puis samedi) : décor posé, cadeau donné une seule fois, tournoi réussi après 5 prises, aucune erreur.
 
 ## 22/12 — 9.8 îles de voyage (branche claude/roadmap-9-8, par-dessus 9.7)
 `game/src/game/game.ts` : à chaque voyage, chaque bestiole exclusive de l'île se montre au moins une fois (avant : les plus rares pouvaient manquer, fossiles et champignons n'en montraient aucune) ; à l'arrivée, le message dit ce qu'on ne trouve que là et ce qui manque encore au musée (tripNews40) ; Capitaine Plume dit combien de bestioles lointaines manquent (tripMissing40).
@@ -798,3 +821,13 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 
 ## 22/12 19 h 30 — 5.12 textes, deuxième passage
 - Messages plus courts et plus doux, sans emoji ni « Incroyable / Félicitations / Attention » : arrivée d'un habitant, commande livrée, câlins des animaux, maison fermée ou réservée (« demande-lui l'accès »), maison commune, versions différentes du jeu à deux, petits soucis techniques.
+## 22/12 — taille des fruits : 30 à 35 cm partout
+- Relevé par les bots : 51 à 71 cm dans l'arbre et jusqu'à 89 cm au sol, aussi gros que la tête du personnage.
+- game/src/world/props.ts : ITEM_SIZE des fruits d'arbre (citron, pomme, orange, poire, pêche, cerise, coco, banane) ramené à 0,24-0,26 (× 1,3 au sol = 31-34 cm). Nouvelle constante FRUIT_SIZE = 0,31 m.
+- game/src/world/island.ts, addTree : chaque fruit accroché à l'arbre est mis à FRUIT_SIZE en taille visible, quelle que soit l'échelle de l'arbre (la forme des arbres ne change pas).
+- Mesuré en secouant 7 arbres : 28 à 31 cm dans l'arbre, 30 à 36 cm au sol (avant 51-65 et 51-73).
+## 22/12 — outils qui passaient dans le sol au repos (relevé par les bots)
+- Ces correctifs avaient été poussés sur les PR 63 et 66 juste après leur fusion : ils sont remis ici.
+- Arrosoir : la main du personnage n'est qu'à ~19 cm du sol, et l'arrosoir pendait 36 cm dessous (-20 cm dans le sol). Anse en demi-cercle plus basse, corps remonté de 7 cm, affiché à 0,72 dans la main. Mesuré : +5 cm.
+- Perche : userData.carry = -0,18 (avant -11 cm, mesuré +8 cm). Pelle : carry 0,38 au lieu de 0,44 (avant -4 cm pendant les gestes d'attente, mesuré +5 cm).
+- Canne : toolRest 1.05 (tenue relevée), la ligne de la PR 62 qui manquait dans main.

@@ -25,6 +25,8 @@ const stripEmoji = (t: string) => t.replace(/[\u2600-\u2664\u2666-\u26FF\u2700-\
 const noEmoji = (t: string) => t.replace(/[\u2600-\u26FF\u2700-\u27BF\u2B50\u2B06\u2934\u2935\u{1F000}-\u{1FAFF}\uFE0F\u200D]/gu, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([!?.,:;)»])/g, (m, c) => (c === '!' || c === '?' || c === ':' || c === ';' || c === '»' ? ' ' + c : c)).trim();
 import { objectifsHtml, claimStamp } from './objectifs';
 import { MiniMap } from './minimap';
+import { exporterPartie, importerPartie, lireFichier, type Partie } from '../core/partie';
+const estTest = () => !!(window as any).__ileRawGet;
 
 const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const h = (tag: string, cls = '', html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -371,17 +373,32 @@ export class UI {
     const choice = (k: string, label: string, opts: [string, string][], v: string) => `<div class="set"><span>${label}</span><div class="seg">${opts.map(([val, l]) => `<button data-k="${k}" data-v="${val}" class="${String(v) === val ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
     let body = '';
     if (tab === 'son') body = slider('music', 'Musique', S.music) + slider('amb', 'Ambiance (vagues, vent, oiseaux)', S.amb) + slider('sfx', 'Bruitages et voix', S.sfx);
-    if (tab === 'graph') body = choice('quality', 'Qualité', [['basse', 'Basse'], ['moyenne', 'Moyenne'], ['haute', 'Haute']], S.quality) + choice('shadows', 'Ombres', [['1', 'Oui'], ['0', 'Non']], S.shadows ? '1' : '0') + slider('cam', 'Distance de la caméra', S.cam, 8, 24) + choice('fullscreen', 'Plein écran', [['1', 'Activer'], ['0', 'Désactiver']], document.fullscreenElement ? '1' : '0');
+    if (tab === 'graph') body = choice('quality', 'Qualité', [['auto', 'Auto'], ['basse', 'Basse'], ['moyenne', 'Moyenne'], ['haute', 'Haute']], S.quality) + (S.quality === 'auto' ? `<p class="q-auto">Auto s'adapte à ton ordinateur. En ce moment : <b>${({ basse: 'Basse', moyenne: 'Moyenne', haute: 'Haute' } as any)[g.qEff()]}</b>${g.qAuto?.ips ? ` (${Math.round(g.qAuto.ips)} images par seconde)` : ''}.</p>` : '') + choice('shadows', 'Ombres', [['1', 'Oui'], ['0', 'Non']], S.shadows ? '1' : '0') + slider('cam', 'Distance de la caméra', S.cam, 8, 24) + choice('fullscreen', 'Plein écran', [['1', 'Activer'], ['0', 'Désactiver']], document.fullscreenElement ? '1' : '0');
     if (tab === 'jeu') body = choice('alwaysDay', 'Lumière', [['0', 'Cycle jour / nuit'], ['1', 'Toujours de jour']], S.alwaysDay ? '1' : '0') + choice('clockAlways', 'Heure et date', [['0', 'Quand je m\'arrête'], ['1', 'Toujours']], (S as any).clockAlways ? '1' : '0') + choice('moneyAlways', 'Poufs', [['0', 'Quand c\'est utile'], ['1', 'Toujours']], (S as any).moneyAlways ? '1' : '0') + choice('textSpeed', 'Vitesse du texte', [['1', 'Lente'], ['2', 'Normale'], ['5', 'Rapide']], String(S.textSpeed)) + choice('hints', 'Aides à l\'écran', [['1', 'Affichées'], ['0', 'Cachées']], S.hints ? '1' : '0');
     if (tab === 'commandes') body = `<div class="keys">${[['ZQSD / flèches', 'Se déplacer'], ['Maj', 'Courir'], ['Espace / E', 'Action, parler, entrer'], ['Tab', 'Roue des outils'], ['F', 'Menu rapide'], ['V', 'Changer de vue (dessus, 3e personne, 1re personne)'], ['Glisser la souris', 'Tourner la caméra'], ['R', 'Tourner un objet (45°)'], ['1 à 9', 'Choisir un outil'], ['I', 'Sac'], ['T', 'Téléphone'], ['M', 'Aménager (déplacer les objets)'], ['R', 'Tourner l\'objet porté'], ['X', 'Ranger l\'objet porté'], ['C', 'Gestes et discussion'], ['Échap', 'Menu / fermer'], ['← →', 'Pages des fenêtres']].map(([k, l]) => `<div><kbd>${k}</kbd><span>${l}</span></div>`).join('')}</div>`;
-    if (tab === 'partie') body = `<div class="rz-box"><h4>Recommencer à zéro</h4><p>Efface ton personnage, ton sac, tes Poufs et toute l'île, puis te ramène au tout début : choix de l'île et création du personnage.</p><button class="rz-btn" data-reset>Recommencer mon île à zéro…</button></div><p class="rz-ver">${(window as any).__ILE_V__ ?? 'version de développement'}</p>`;
+    if (tab === 'partie') body = `<div class="rz-box pt-box"><h4>Garder ma partie dans un fichier</h4><p>Enregistre ton personnage, ton sac, ta maison et toute l'île dans un petit fichier. Tu pourras la recharger dans une nouvelle version du jeu, un autre navigateur ou un autre ordinateur.</p><div class="pt-btns"><button class="pt-btn" data-export>Exporter ma partie</button><button class="pt-btn" data-import>Importer une partie…</button></div><input type="file" accept=".json,application/json" class="pt-file" hidden></div>` +
+      `<div class="rz-box"><h4>Recommencer à zéro</h4><p>Efface ton personnage, ton sac, tes Poufs et toute l'île, puis te ramène au tout début : choix de l'île et création du personnage.</p><button class="rz-btn" data-reset>Recommencer mon île à zéro…</button></div><p class="rz-ver">${(window as any).__ILE_V__ ?? 'version de développement'}</p>`;
     this.open('settings', 'Paramètres', 'gear', `<nav class="tabs">${tabs.map(([k, , l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${setIcon(k, 26)}${l}</button>`).join('')}</nav><div class="sets">${body}</div>`, { cls: 'wide settings' });
     this.panel.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => (b.onclick = () => this.openSettings(b.dataset.tab!)));
     const rb = this.panel.querySelector<HTMLElement>('[data-reset]'); if (rb) rb.onclick = () => this.confirmReset();
+    const eb = this.panel.querySelector<HTMLElement>('[data-export]'); if (eb) eb.onclick = () => { try { g.persist(); const r = exporterPartie(estTest()); this.toast(`Partie enregistrée dans « ${r.nom} » (dossier Téléchargements).`); } catch (e) { this.toast('L\'export n\'a pas marché.'); } };
+    const ib = this.panel.querySelector<HTMLElement>('[data-import]'), fi = this.panel.querySelector<HTMLInputElement>('.pt-file');
+    if (ib && fi) { ib.onclick = () => fi.click(); fi.onchange = async () => { const f = fi.files?.[0]; if (!f) return; const P = lireFichier(await f.text()); if (typeof P === 'string') { this.toast(P); return; } this.confirmImport(P); }; }
     this.panel.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((r) => (r.oninput = () => { (r.nextElementSibling as HTMLElement).textContent = r.value; g.setSetting(r.dataset.k!, +r.value); }));
     this.panel.querySelectorAll<HTMLElement>('.seg button').forEach((b) => (b.onclick = () => { const k = b.dataset.k!, v = b.dataset.v!; if (k === 'fullscreen') { (v === '1' ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.())?.catch?.(() => {}); setTimeout(() => this.openSettings(tab), 300); return; } g.setSetting(k, k === 'quality' ? v : +v); this.openSettings(tab); }));
   }
 
+  /** recharger une partie depuis un fichier : on montre ce qu'elle contient, on confirme, on garde une copie de secours, on relance */
+  confirmImport(P: Partie) {
+    let nom = '', poufs = ''; try { const sv = JSON.parse(P.cles['ile-save']); nom = sv?.name ?? sv?.nom ?? ''; poufs = sv?.money != null ? Number(sv.money).toLocaleString('fr-FR') : ''; } catch { /* */ }
+    const quand = (() => { try { return new Date(P.date).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }); } catch { return P.date; } })();
+    const m = document.createElement('div'); m.className = 'rz-veil';
+    m.innerHTML = `<div class="rz-card"><h2>Charger cette partie ?</h2><ul>${nom ? `<li>Personnage : <b>${esc(nom)}</b></li>` : ''}${poufs ? `<li>${poufs} Poufs</li>` : ''}<li>Enregistrée le ${esc(quand)}</li>${P.test !== estTest() ? `<li>Elle vient du jeu ${P.test ? 'TEST' : 'normal'} : elle sera chargée ici quand même.</li>` : ''}<li>La partie actuelle est remplacée. Une copie de secours est gardée.</li></ul>
+      <div class="c2-btns"><button class="no">Annuler</button><button class="yes">Charger la partie</button></div></div>`;
+    m.querySelector<HTMLElement>('.no')!.onclick = () => m.remove();
+    m.querySelector<HTMLElement>('.yes')!.onclick = () => { try { (this.g.net as any).wiped = true; importerPartie(P, estTest()); m.innerHTML = '<div class="rz-card"><h2>Partie chargée</h2><p>Le jeu redémarre…</p></div>'; setTimeout(() => location.reload(), 500); } catch { m.remove(); this.toast('Le chargement n\'a pas marché (place insuffisante dans le navigateur ?).'); } };
+    m.addEventListener('keydown', (e) => e.stopPropagation()); document.body.append(m);
+  }
   confirmReset() {
     const g = this.g; const duo = g.net.online;
     const m = document.createElement('div'); m.className = 'rz-veil';
