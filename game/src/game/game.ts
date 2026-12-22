@@ -9,7 +9,7 @@ import * as D from '../world/deco';
 import { mayorTent3 } from '../world/tent';
 import { poufId, isPouf } from '../world/poufs';
 import { merchantStall, VEG } from '../world/garden';
-import { Post, skyDome } from './post';
+import { Post, skyDome, TONE } from './post';
 import { gameTime } from '../core/clock';
 import { loadModels } from '../world/models';
 import { starterFurniture } from '../world/cosy';
@@ -19,7 +19,7 @@ import { animalModel, animateAnimal } from '../world/animals';
 import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, ACCS, rarity, cultures25, plats26 } from '../core/data';
 import type { UI } from '../ui/ui';
 import { Sfx } from '../core/sfx';
-import { bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
+import { GLASS, bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
 import { sst } from '../ui/mapart';
 
 export interface Save {
@@ -67,7 +67,7 @@ export class Game {
   fishing: { state: 'wait' | 'approach' | 'nibble' | 'bite' | 'gone' | 'empty' | 'fight' | 'escaped'; [k: string]: any; t: number; bob: THREE.Object3D; line: THREE.Line; target: THREE.Vector3; sh?: any; nibbles: number } | null = null;
   placing: { kind: 'path' | 'fence' | 'build' | 'furn' | 'plan35'; style?: string; bkind?: string; item?: string; [k: string]: any } | null = null; ghost: THREE.Object3D | null = null; ghostKey = '';
   busy = false; started = false; hint = '';
-  growT = 0; camYaw = 0; camDist = 14; camH = 7.2; camMode: 'iso' | 'tps' | 'fps' = 'iso'; camPitch = 0;
+  growT = 0; camYaw = 0; camDist = 14; camH = 7.2; camMode: 'bas' | 'iso' | 'tps' | 'fps' = 'bas'; camPitch = 0;
   where: 'home' | 'myst' = 'home'; theme: Theme | null = null; interior: Interior | null = null; interiorBld: Bld | null = null; intNpc: Toy | null = null; outPos = new THREE.Vector3();
   moveAnim: { from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; arc: number } | null = null;
   respawnT = 8; homeCheckT = 0; exiting = false; intNpc2: Toy | null = null;
@@ -110,7 +110,7 @@ export class Game {
       (this.camYaw = 0),
       (this.camDist = 14),
       (this.camH = 7.2),
-      (this.camMode = 'iso'),
+      (this.camMode = 'bas'),
       (this.camPitch = 0),
       (this.where = 'home'),
       (this.theme = null),
@@ -176,7 +176,7 @@ export class Game {
       (this.renderer.shadowMap.enabled = true),
       (this.renderer.shadowMap.type = THREE.PCFShadowMap),
       (this.renderer.outputColorSpace = THREE.SRGBColorSpace),
-      (this.renderer.toneMapping = THREE.ACESFilmicToneMapping),
+      (this.renderer.toneMapping = TONE),
       (this.renderer.toneMappingExposure = 1.05),
       (this.camera = new THREE.PerspectiveCamera(38, 1, 0.3, 400)),
       (this.scene.fog = new THREE.Fog(12576501, 45, 120)));
@@ -200,11 +200,11 @@ export class Game {
       (sc.bottom = -22),
       (sc.near = 1),
       (sc.far = 80),
-      (this.sun.shadow.bias = -0.00032),
-      (this.sun.shadow.normalBias = 0.033),
+      (this.sun.shadow.bias = -0.0013),
+      (this.sun.shadow.normalBias = 0.12),
       this.scene.add(this.sun, this.sun.target, this.world, this.sky),
-      (this.sun.shadow.radius = 3),
-      (this.sun.shadow.normalBias = 0.033),
+      (this.sun.shadow.radius = 2.2),
+      (this.sun.shadow.normalBias = 0.12),
       await loadModels('./', (f) => this.ui.loadingProgress?.(f)),
       (this.net.onEdit = (k, v) => this.onEdit(k, v)),
       (this.net.onPeers = (peers) => {
@@ -552,11 +552,13 @@ export class Game {
           return;
         }
         (k === 'v' &&
-          ((this.camMode = this.camMode === 'iso' ? 'tps' : this.camMode === 'tps' ? 'fps' : 'iso'),
-          this.camMode !== 'iso' && (this.camYaw = this.facing + Math.PI),
+          // 22/12 : nouvelle vue par défaut « bas » (caméra basse derrière le personnage, on voit le ciel et l'horizon) ;
+          // l'ancienne vue haute reste dans le cycle de la touche V.
+          ((this.camMode = this.camMode === 'bas' ? 'iso' : this.camMode === 'iso' ? 'tps' : this.camMode === 'tps' ? 'fps' : 'bas'),
+          (this.camMode === 'tps' || this.camMode === 'fps') && (this.camYaw = this.facing + Math.PI),
           (this.camPitch = 0),
           this.ui.toast(
-            { iso: '🎥 Vue de dessus', tps: '🎥 Vue troisième personne', fps: '🎥 Vue première personne (glisse la souris pour regarder)' }[this.camMode],
+            { bas: 'Vue normale', iso: 'Vue de haut', tps: 'Vue derrière l\'épaule', fps: 'Vue à la première personne (glisse la souris pour regarder)' }[this.camMode],
           )),
           k >= '1' && k <= '9' && this.setTool(TOOLS[+k - 1]?.id ?? 'none'),
           k === 'm' && this.toggleDeco(),
@@ -3627,29 +3629,32 @@ export class Game {
         this.sun.color.set(16773336),
         this.hemi.color.set(16777215),
         this.hemi.groundColor.set(10141832),
-        (this.renderer.toneMappingExposure = 1.08),
+        (this.renderer.toneMappingExposure = 1.35),
         this.post && (this.post.grade.uniforms.night.value = 0));
     else {
-      ((this.sun.intensity = 0.54 + 1.46 * day * (1 - gold * 0.35)),
-        (this.hemi.intensity = 1.16 - 0.34 * day),
+      ((this.sun.intensity = 0.62 + 1.78 * day * (1 - gold * 0.3)),
+        (this.hemi.intensity = 1.5 - 0.35 * day),
         this.sun.color.copy(C(11846911).lerp(C(16773336), day)).lerp(C(16752736), gold * 0.85),
-        this.hemi.color.copy(C(0x9bafe0).lerp(C(16777215), day)).lerp(C(16765104), gold * 0.5),
-        this.hemi.groundColor.copy(C(2764880).lerp(C(10141832), day)));
+        this.hemi.color.copy(C(0x9bafe0).lerp(C(0xdcecff), day)).lerp(C(16765104), gold * 0.5),
+        this.hemi.groundColor.copy(C(0x3c4a70).lerp(C(0xa8c48c), day)));
       const winter = this.island.season === 'hiver' || this.theme?.ground === 'snow',
         hor = C(2897254)
-          .lerp(C(winter ? 14478582 : 13496058), day)
+          .lerp(C(winter ? 0xd3ecfa : 0xb9e6fb), day)
           .lerp(C(16756858), gold * 0.8),
         top = C(923192)
-          .lerp(C(winter ? 8175592 : 5945582), day)
+          .lerp(C(winter ? 0x5fb0ea : 0x3f9cec), day)
           .lerp(C(8029900), gold * 0.6);
       (this.scene.background.copy((hor as any)), this.scene.fog.color.copy(hor));
       const u = this.sky.material.uniforms;
       (u.hor.value.copy(hor),
         u.top.value.copy(top),
+        u.lit.value.copy(C(0x6f7fae).lerp(C(0xffffff), day)).lerp(C(0xffd9b0), gold * 0.8),
+        u.shade.value.copy(C(0x2c3a68).lerp(C(0xb4d2f0), day)).lerp(C(0xc888a8), gold * 0.75),
         (u.night.value = night),
         (u.t.value = this.t),
-        (this.renderer.toneMappingExposure = 1.1),
+        (this.renderer.toneMappingExposure = 1.3),
         this.updateLamps(night),
+        (GLASS.emissiveIntensity = 0.12 + 1.1 * night),
         this.post && (this.post.grade.uniforms.night.value = 0.39 * night));
     }
     if (this.interior?.kind === 'musee') {
@@ -4118,21 +4123,23 @@ export class Game {
         this.mouseXY && this.aimTop(this.mouseXY[0], this.mouseXY[1]));
       return;
     }
-    const k = Math.max(1, Math.min(1.9, 1.25 / (innerWidth / innerHeight))),
-      dist = this.interior ? (this.interior.camFull ? 13 : 11) : this.camDist,
-      hgt = this.interior ? (this.interior.camFull ? 7.5 : 5) : this.camH,
+    const low = !this.interior && mode === 'bas',   // vue normale basse : plus loin à l'horizontale, moins haut, on regarde vers l'horizon
+      k = Math.max(1, Math.min(1.9, 1.25 / (innerWidth / innerHeight))),
+      dist = this.interior ? (this.interior.camFull ? 13 : 11) : low ? this.camDist * 0.8 : this.camDist,
+      hgt = this.interior ? (this.interior.camFull ? 7.5 : 5) : low ? this.camDist * 0.26 : this.camH,
       yaw = this.interior ? 0 : this.camYaw,
       cx = target.x + Math.sin(yaw) * dist * 0.62 * k,
       cz = target.z + Math.cos(yaw) * dist * 0.62 * k,
       want = new THREE.Vector3(cx, target.y + hgt * k, cz),
       lead21 = this.interior && !this.interior.camFull ? Math.max(0, target.z - INT_ORIGIN.z - this.interior.d / 2 + 2.42) : 0;
     want.z -= lead21;
-    if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt));
+    if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5));
+    if (low) this.safe('caméra sol', () => this.camGround(target, want));
     (this.interior && !this.interior.camFull && (want.x = INT_ORIGIN.x + (target.x - INT_ORIGIN.x) * 0.6),
       this.camera.position.lerp(want, Math.min(1, dt * 5)),
       this.camera.lookAt(
         this.interior && !this.interior.camFull ? INT_ORIGIN.x + (target.x - INT_ORIGIN.x) * 0.6 : target.x,
-        target.y + 0.6,
+        target.y + (low ? 1.25 : 0.6),
         target.z - (this.interior ? 0.8 : 0) - lead21,
       ));
   }
@@ -4168,7 +4175,16 @@ export class Game {
       this.camObs = L;
     }
   }
-  camClear(target: THREE.Vector3, want: THREE.Vector3, dt: number) {
+  /** Vue basse : la caméra ne passe jamais sous le terrain, et une colline entre elle et le personnage la fait monter. */
+  camGround(target: THREE.Vector3, want: THREE.Vector3) {
+    const hy = target.y + 1.0; let need = want.y;
+    for (let i = 1; i <= 8; i++) {
+      const t = i / 8, x = target.x + (want.x - target.x) * t, z = target.z + (want.z - target.z) * t, g = heightAt(x, z) + (i === 8 ? 1.2 : 0.35);
+      if (g > hy + (want.y - hy) * t) need = Math.max(need, hy + (g - hy) / t);   // hauteur qu'il faut au bout pour que la ligne passe au-dessus du sol ici
+    }
+    want.y = Math.min(need, target.y + 14);
+  }
+  camClear(target: THREE.Vector3, want: THREE.Vector3, dt: number, rise = 2.5) {
     this.camObsUpdate(dt);
     let need = 0;
     if (!this.camManual()) {
@@ -4177,12 +4193,12 @@ export class Game {
       const waist = new THREE.Vector3(target.x, target.y + 0.3, target.z);
       const cut = (o: THREE.Vector3) => { const len = cand.distanceTo(o); ray.origin.copy(o); ray.direction.copy(cand).sub(o).normalize();
         for (const b of near) { if (b.containsPoint(o)) continue; if (ray.intersectBox(b, hit) && hit.distanceTo(o) < len) return true; } return false; };
-      const blocked = (f: number) => { cand.set(head.x + (want.x - head.x) * (1 - f), want.y + f * 2.5, head.z + (want.z - head.z) * (1 - f)); return cut(head) || cut(waist); };
+      const blocked = (f: number) => { cand.set(head.x + (want.x - head.x) * (1 - f), want.y + f * rise, head.z + (want.z - head.z) * (1 - f)); return cut(head) || cut(waist); };
       for (const f of [0, 0.2, 0.35, 0.5]) { need = f; if (!blocked(f)) break; }
     }
     this.camPull += (need - this.camPull) * Math.min(1, dt * 1.5);   // toujours doux, dans les deux sens
     const f = this.camPull; if (f < 0.01) return;
-    want.set(target.x + (want.x - target.x) * (1 - f), want.y + f * 2.5, target.z + (want.z - target.z) * (1 - f));
+    want.set(target.x + (want.x - target.x) * (1 - f), want.y + f * rise, target.z + (want.z - target.z) * (1 - f));
   }
   updateHint() {
     if (this.gridOn && !this.placing && !this.deco) { this.gridOn = false; this.island?.setGrid(this.topView); }   // le quadrillage s'éteint en quittant la construction
