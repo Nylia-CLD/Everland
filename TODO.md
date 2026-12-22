@@ -416,4 +416,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ### Étape 7 — pièces qui paraissent vides (22/12)
 - [x] Boutique : grand tapis sous les nouveautés, chemin d'entrée, tapis sous les mannequins, lambris sur les côtés, 2 fenêtres, appliques, fanions le long des murs (rien au plafond), étal de fruits rond, cagettes de légumes avec prix à la craie, étagères murales garnies (bocaux, torchons, bougies, paniers), tableau noir « Bienvenue », banc et porte-parapluies. (vérifié en capture)
 - [x] Jardin des intérieurs : les lampadaires n'avaient que leur tête (la caméra prenait leur poteau pour un mur et le cachait). (vérifié en capture)
+- [x] Jardin des intérieurs : les arbres n'avaient que leur tronc ; tous les feuillages s'empilaient au milieu de la pièce (en mairie, un gros buisson cachait le bureau du maire). Cause : le vent des feuillages (vent.ts) ignorait la position de chaque arbre dessiné en série. (vérifié en capture)
 - [ ] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : à meubler un par un.
