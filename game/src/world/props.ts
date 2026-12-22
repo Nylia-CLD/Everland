@@ -38,7 +38,7 @@ export function cyl(m: THREE.Material, x: number, y: number, z: number, r: numbe
 const ROOF_TEX = new Map<string, THREE.CanvasTexture>();
 export function roofMat(color: number, kind: 'tuiles' | 'ardoise' = 'tuiles') {
   const key = color + kind; let t = ROOF_TEX.get(key);
-  if (!t) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d')!; const base = new THREE.Color(color);
+  if (!t) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d')!; const base = new THREE.Color(color).convertLinearToSRGB();   // la toile est en sRGB : sans cette conversion les toits sortaient presque noirs
     const col = (k: number) => { const q = base.clone().multiplyScalar(k); return `rgb(${Math.min(255, q.r * 255) | 0},${Math.min(255, q.g * 255) | 0},${Math.min(255, q.b * 255) | 0})`; };
     c.fillStyle = col(0.55); c.fillRect(0, 0, 128, 128);
     const rows = 4, cols = kind === 'tuiles' ? 4 : 3; let n = 0;
@@ -749,6 +749,13 @@ function vegItem(id: string) {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FISH, cultures25 } from '../core/data';
 import { bush, objDef } from './deco';
+/** copie d'une géométrie avec des nombres pleins : les modèles compressés (entiers 16 bits) se déformeraient en étant déplacés */
+function floatGeo(src: THREE.BufferGeometry) {
+  const g = src.clone();
+  for (const n of Object.keys(g.attributes)) { const a = g.attributes[n] as any; if (!a.isInterleavedBufferAttribute && a.array instanceof Float32Array) continue;
+    const k = a.itemSize, f = new Float32Array(a.count * k); for (let i = 0; i < a.count; i++) for (let c = 0; c < k; c++) f[i * k + c] = a.getComponent(i, c); g.setAttribute(n, new THREE.BufferAttribute(f, k)); }
+  return g;
+}
 export function bakeStatic(root: THREE.Object3D) {
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const groups = new Map<THREE.Material, { geos: THREE.BufferGeometry[]; meshes: THREE.Mesh[]; shadow: boolean }>();
@@ -758,7 +765,7 @@ export function bakeStatic(root: THREE.Object3D) {
       const m = c as THREE.Mesh;
       if (m.isMesh && !Array.isArray(m.material) && m.geometry.attributes.position && m.morphTargetInfluences === undefined) {
         const gr = groups.get(m.material) ?? { geos: [], meshes: [], shadow: false }; groups.set(m.material, gr);
-        const g = m.geometry.clone(); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); gr.geos.push(g); gr.meshes.push(m); gr.shadow ||= m.castShadow;
+        const g = floatGeo(m.geometry); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); gr.geos.push(g); gr.meshes.push(m); gr.shadow ||= m.castShadow;
       }
       visit(c);
     }

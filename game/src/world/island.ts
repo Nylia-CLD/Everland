@@ -3,6 +3,7 @@ import { W, H, cell, level, idx, inside, toWorld, toCell, heightAt, isWater, wat
 import * as P from './props';
 import * as D from './deco';
 import { wallMat } from './house2';
+import { WATER_GLSL, snowRoof } from './terrain';
 import * as N from './nature';
 import { blenderModel, flowerClump, natureRock, pebbles } from './nature';
 import { mayorTent3 } from './tent';
@@ -269,8 +270,10 @@ export class Island {
       this.clearFront(i, j, w),
       this.clearSolids(i - 1, j - 1, w + 2, h + 2),
       this.clearSolids(i - 2, j - 2, w + 4, h + 4, ['tree']),
+      g.traverse((o) => { if (/^(FL2?|BU)_/.test(o.name)) o.traverse((c) => { c.name = ''; }); }),   // fleurs et buissons décoratifs : fondus avec le bâtiment (bien moins d'objets à dessiner)
       bakeStatic(g));
     const pos = this.at(i, j, w, h);
+    if (this.season === 'hiver' && !this.theme) snowRoof(g, pos.y);
     (g.position.copy(pos),
       this.scene.add(g),
       this.block(i, j, w, h, 3),
@@ -1415,7 +1418,8 @@ export class Island {
     return null;
   }
   /** cascades : un rideau d'eau strié qui descend + de l'écume ronde au pied, à chaque marche de la rivière */
-  falls: THREE.Texture[] = [];
+  falls: THREE.Mesh[] = [];
+  fallT = { value: 0 };
   addFalls() {
     const found = [];
     for (let j = 1; j < H - 1; j++)
@@ -1443,35 +1447,30 @@ export class Island {
           }
       }
     if (!found.length) return;
-    const tex = (() => {
-      const c = document.createElement('canvas');
-      ((c.width = 64), (c.height = 128));
-      const x = c.getContext('2d'),
-        gr = x.createLinearGradient(0, 0, 64, 0);
-      (gr.addColorStop(0, '#8fd4ee'), gr.addColorStop(0.5, '#b8ecf8'), gr.addColorStop(1, '#8fd4ee'), (x.fillStyle = gr), x.fillRect(0, 0, 64, 128));
-      for (let k = 0; k < 22; k++) {
-        x.fillStyle = `rgba(255,255,255,${0.45 + Math.random() * 0.45})`;
-        const px = Math.random() * 64,
-          w = 2 + Math.random() * 4,
-          y = Math.random() * 128,
-          l = 20 + Math.random() * 50;
-        (x.fillRect(px, y, w, l), x.fillRect(px, y - 128, w, l));
-      }
-      const t = new THREE.CanvasTexture(c);
-      return ((t.wrapS = t.wrapT = THREE.RepeatWrapping), (t.colorSpace = THREE.SRGBColorSpace), t);
-    })();
+    // rideau d'eau : filets blancs qui descendent, mousse en haut et en bas, bords effrangés (dessinés dans le shader)
     const mat = new THREE.MeshStandardMaterial({
-        map: tex,
-        roughness: 0.82,
+        color: 0xffffff,
+        roughness: 0.6,
         emissive: 0x52819b,
-        emissiveIntensity: 0.62,
+        emissiveIntensity: 0.35,
         side: THREE.DoubleSide,
         depthWrite: true,
         polygonOffset: true,
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -2,
-      }),
-      foamM = new THREE.MeshStandardMaterial({ color: 16777215, roughness: 0.9, emissive: 5267568, emissiveIntensity: 0.3 });
+      });
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.seaT = this.fallT; sh.uniforms.tCau = { value: null };   // la chute n'utilise que les filets
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFu; varying vec3 vFp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFu = uv; vFp = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFu; varying vec3 vFp; uniform float seaT;\n' + WATER_GLSL).replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        float ed = 1.0 - abs(vFu.x - 0.5) * 2.0; if (ed < 0.10 * wn2(vec2(vFp.y * 3.0 + seaT * 2.0, 1.0))) discard;
+        float st = streaks(vFp.xy, seaT); float foam = max(smoothstep(0.72, 0.98, vFu.y + 0.12 * wn1(vFp.x * 6.0)), smoothstep(0.34, 0.04, vFu.y - 0.16 * wn2(vec2(vFp.x * 5.0, seaT * 2.2))));
+        diffuseColor.rgb = mix(mix(vec3(0.24, 0.62, 0.80), vec3(0.45, 0.80, 0.90), ed), vec3(1.0), clamp(st * 0.85 + foam * 0.8 + (1.0 - smoothstep(0.0, 0.2, ed)) * 0.5, 0.0, 1.0));`,
+      );
+    };
+    const     foamM = new THREE.MeshStandardMaterial({ color: 16777215, roughness: 0.9, emissive: 5267568, emissiveIntensity: 0.3 });
     for (const f of found) {
       const a = toWorld(f.i, f.j),
         b = toWorld(f.i + f.di, f.j + f.dj),
@@ -1534,18 +1533,14 @@ export class Island {
         p.setZ(q, (1 - u * u) * 0.15 + (1 - v) * 0.35);
       }
       geo.computeVertexNormals();
-      const tex_ = tex.clone(),
-        mat_ = mat.clone();
-      tex_.repeat.set(1.5, Math.max(1, h / 1.2));
-      mat_.map = tex_;
-      this.falls.push(tex_);
-      const m = new THREE.Mesh(geo, mat_);
+      const m = new THREE.Mesh(geo, mat);
+      this.falls.push(m);
       for (let a = 0; a < 13; a++) {
         let dot = cyl(M(0xe4faff), 0, 0, 0, 0.022, 0.13, 0.024, 6);
         dot.userData.fall20 = [(a / 6 - 1) * 0.86, h, a * 0.38197, width];
         m.add(dot);
       }
-      ((m.name = 'cascade'), ((tex_ as any).fall20 = m), m.position.set(ex, bot + h / 2, ez), (m.rotation.y = Math.atan2(fw.x, fw.z)), this.scene.add(m));
+      ((m.name = 'cascade'), m.position.set(ex, bot + h / 2, ez), (m.rotation.y = Math.atan2(fw.x, fw.z)), this.scene.add(m));
       const fwd = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize();
       for (let k = 0; k < 7; k++) {
         const fo = new THREE.Mesh(new THREE.SphereGeometry(0.085 + 0.045 * Math.sin(k * 2) ** 2, 10, 8), foamM),
@@ -1606,9 +1601,9 @@ export class Island {
       if ((sp as any).fires?.length) for (let f of (sp as any).fires) f.visible = !!(this.edits['fire22:' + sp.id] ?? !sp.k.includes('barbecue'));
       if (sp.k.includes('buisson')) sp.mesh.rotation.z = 0.022 * Math.sin(t * 1.35 + sp.i);
     }
-    for (const tx of this.falls) {
-      tx.offset.y = (t * 0.54) % 1;
-      for (let k of (tx as any).fall20?.children || []) {
+    this.fallT.value = t;
+    for (const fall of this.falls) {
+      for (let k of fall.children) {
         let [x, y, a, m] = k.userData.fall20,
           q = (a + t * 1.1) % 1;
         k.position.set((x * m) / 2, y * (0.5 - q), 0.15 * (1 - x * x) + 0.35 * q + 0.033);
