@@ -637,6 +637,13 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 0h30 : deuxième passe de qualité sur l'étape 5 (fil interface)
+- 5.9 Écran de chargement (game/src/main.ts, ui/loading.ts, ui/theme-clair.css) : une seule barre du début à l'arrivée sur l'île (avant : 0 à 100 % puis retour à 0 pour la deuxième partie). Mesuré : 2, 9, 15, 40, 59, 72, 81, 87, 100 %. Style clair : titre Nunito blanc sans gros contour, sous-titre en pastille, astuce au centre au-dessus de la barre, oiseaux qui passent, îlot au loin. Astuce « touches F/Tab » remplacée au doigt par « bouton Outils ».
+- 5.10 Création du perso et choix de l'île (theme-clair.css) : au téléphone, perso en haut et fiche pleine largeur en bas (avant : fiche coupée à droite) ; grille 4 colonnes qui défile ; boutons de confirmation l'un sous l'autre ; choix de l'île en 2 colonnes lisibles. Entrée animée sur PC et téléphone.
+- 5.11 Icônes (ui/thumbs.ts) : les objets plats (plats cuisinés…) sont vus plus d'en haut, sinon on ne voyait qu'une fine ellipse. Planche des 46 nouveaux objets : /mnt/project-files/interface/icones/nouveaux-objets-2e-passe.png.
+- Feuille de route : états de l'étape 5 mis à jour.
+- Pas testé : le son à l'ouverture de l'écran de chargement (le navigateur bloque le son avant le premier clic).
+
 ### 21/12 — Échelle refaite et rotation R reportées dans game/src
 - Désormais on modifie game/src (plus les HTML à la main). Report du lot 35 (3e partie) :
   - `world/island.ts` : `ladder35(hauteur)` (échelle en bois, barreaux tous les ~28 cm).
