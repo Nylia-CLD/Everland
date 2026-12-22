@@ -268,3 +268,10 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Lit : on s'allonge en douceur, on s'endort, « Z » plus visibles (filmé chez Mochi).
 - [ ] Critique restante (à faire) : jambes peu visibles sous les robes ; pas de coudes (bras d'un bloc) ; habitants sans recherche de chemin (marchent tout droit).
 
+
+## Message du 22/12 1h04 — « le jeu bugue énormément, les animations ne sont pas assez bien faites, les objets en main pas beaux »
+- [x] Gestes testés en jouant pour de vrai (clavier, caméra du jeu) : la caméra est presque au-dessus, la grosse tête cachait la hache levée au-dessus de l'épaule
+- [x] Hache refaite en grand balayage horizontal (élan sur le côté, coup dans le tronc), lisible de haut
+- [x] Pelle, filet vérifiés en caméra du jeu : lame, trou et coup de filet bien visibles ; retour à la marche sans à-coup
+- [ ] Modèles des outils en main : refaits dans le fil « Refaire les modèles 3D ratés » (les gestes s'adaptent tout seuls à la forme du modèle)
+- [ ] Bugs généraux du jeu : autres fils (bots, intégrateur)
