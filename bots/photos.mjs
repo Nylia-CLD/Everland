@@ -87,7 +87,10 @@ await calme(p); await place(start.x, start.z);
 // personnage de près, avec un outil
 await ev(p, () => { const g = window.__game; if (g.save.tools.includes('axe')) g.setTool('axe'); g.camDist = 5; g.camH = 2.6; });
 await photo(p, '40-personnage-proche', 'Le personnage de près, hache en main', 2000);
-await p.keyboard.press('v'); await photo(p, '41-camera-3e-personne', 'Caméra troisième personne (V)', 2000); await p.keyboard.press('v'); await p.keyboard.press('v');
+// V fait le tour des vues : normale → de haut (iso) → épaule (tps) → première personne (fps) → normale. On vise l'épaule, puis on revient à la vue normale.
+for (let k = 0; k < 4 && (await p.evaluate(() => window.__game.camMode)) !== 'tps'; k++) { await p.keyboard.press('v'); await p.waitForTimeout(300); }
+await photo(p, '41-camera-3e-personne', 'Caméra derrière l\'épaule (V)', 2000);
+for (let k = 0; k < 4 && (await p.evaluate(() => window.__game.camMode)) !== 'bas'; k++) { await p.keyboard.press('v'); await p.waitForTimeout(300); }
 await ev(p, () => { const g = window.__game; g.camDist = 13; g.camH = 7; });
 
 // interface

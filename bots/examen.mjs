@@ -300,9 +300,10 @@ async function examenCamera(page) {
     if (s.x == null) { // référence : on cherche une case dégagée près du départ
       await page.evaluate(() => { const g = window.__game, X = window.__exam; const b = g.island.buildings.find((q) => q.kind === 'musee'); X.place(b.door.x, b.door.z + 9); });
     }
-    await wait(1500);
+    // on attend que la caméra ait fini de glisser depuis l'endroit précédent (machine lente : 1 à 2 images par seconde)
+    { let a = null; for (let q = 0; q < 30; q++) { await wait(500); const b = await page.evaluate(() => window.__exam.cam()); if (a && Math.hypot(b.cx - a.cx, b.cy - a.cy, b.cz - a.cz) < 0.03) break; a = b; } }
     const pts = []; await page.mouse.move(800, 270); await page.mouse.down(); let mx = 800;
-    for (let k = 0; k < 24; k++) { mx -= 22; if (mx < 120) { await page.mouse.up(); mx = 800; await page.mouse.move(mx, 270); await page.mouse.down(); mx -= 22; } await page.mouse.move(mx, 270); await wait(110); pts.push(await page.evaluate(() => window.__exam.cam())); }
+    for (let k = 0; k < 24; k++) { mx -= 22; if (mx < 120) { await page.mouse.up(); mx = 800; await page.mouse.move(mx, 270); await page.mouse.down(); mx -= 22; } await page.mouse.move(mx, 270); const f0 = await page.evaluate(() => window.__exam.framesJeu); await page.waitForFunction((f) => window.__exam.framesJeu >= f + 3, f0, { timeout: 5000 }).catch(() => {}); pts.push(await page.evaluate(() => window.__exam.cam())); }  // 3 images du jeu entre deux relevés
     await page.mouse.up();
     // tour : 48 pas de ~22 px (≈ 0,13 rad chacun)
     let saut = 0, kSaut = 0; for (let k = 1; k < pts.length; k++) { const j = Math.hypot(pts[k].cx - pts[k - 1].cx, pts[k].cy - pts[k - 1].cy, pts[k].cz - pts[k - 1].cz); if (j > saut) { saut = j; kSaut = k; } }
