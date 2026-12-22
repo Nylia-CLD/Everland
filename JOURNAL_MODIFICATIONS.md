@@ -13,6 +13,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Bug corrigé : ranger un coffre plein dans le sac faisait perdre son contenu, car seul l'objet était repris et pas ce qu'il y avait dedans. Le jeu demande maintenant de le vider d'abord.
 - Manèges : `userData.siege` donne la vraie place assise ; feux, manèges, distributeur, tente et pont en fer éclairent la nuit (`ECLAIRE` dans `island.ts`).
 - Vérifié sur l'île TEST par script : pousser, buter contre un obstacle, poser, ranger pleine puis vide, dresser, se servir, ranger la table, s'asseoir, monter sur le carrousel et la roue ; de jour, de nuit, sous la neige. Planches Decor-13 et Decor-14. Pas vérifié : au clavier par une vraie personne, à deux joueurs, tables à l'intérieur des maisons (elles gardent l'ancien fonctionnement), fluidité sur une vraie carte graphique.
+## 22/12 (19 h 45) — chutes d'objets au ralenti quand l'image rame
+- **Cause** : le temps du jeu est limité à 0,05 s par image. À 2 images par seconde, une chute durait plus de 15 s : les bots mesuraient des objets encore en train de tomber (lait, tulipes « à 11-15 cm »). Une fois arrivés, ils touchaient bien le sol.
+- **Correctif** : `updateDrops` reçoit le vrai temps écoulé (0,5 s au plus par image) et `pickups.js` le découpe en petits pas de 0,05 s.
+- **Mesuré** : 96 chutes à 2 images par seconde, toutes au sol en 3 s (avant : 0 sur 72 au bout de 10 s).
 
 ## 22/12 (19 h) — contrôle de stabilité du jeu assemblé (après PR 77)
 - Tests relancés sur main : dialogues, 292 changements d'outil, 445 chutes d'objets, collisions, objets flottants (île, bâtiments, 6 îles de voyage), pentes et grille : aucune erreur.
@@ -933,3 +937,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - deco.ts : le remplacement des modèles se fait maintenant en fin de fichier (les objets f_ile_ étaient ajoutés après l'ancien emplacement).
 - « Chrome » volontairement non métallique : sans reflet d'environnement, un vrai métal paraît noir.
 - Vérifié en jeu (posés dans la maison, assise sur la chaise lune et le trône). Planches : planches/Styles-refaits-avant-apres.jpg, Styles-nouveaux-objets.jpg, Styles-en-jeu.jpg.
+
+## 22/12 — statues du musée jugées pièce par pièce (7.4)
+- interior.ts (liste stat) : louve, nefertiti, dogu ne tournent plus le dos aux visiteurs (ry PI → face à la salle et à la caméra).
+- blender/statues2.py : nefertiti() et guerrier() refaits ; game/public/statues.glb régénéré (bpy 5.3 via pip, mêmes autres statues, compression gltf-transform meshopt comme pack.sh).
+- Astuce : `pip install bpy` marche dans le conteneur (pas besoin de Blender) ; lien /home/claude/blender → dépôt/blender pour les chemins des scripts.
+- Squelettes (9) et autres statues : vérifiés en photo, gardés.

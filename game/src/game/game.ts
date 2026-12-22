@@ -3665,7 +3665,7 @@ export class Game {
   /** une partie qui plante ne doit pas figer tout le jeu : erreur signalée une fois, le reste continue */
   safe(part: string, f: () => void) { try { f(); } catch (e: any) { const m = part + ' : ' + String(e?.message ?? e); if (!this.safeErr.has(m)) { this.safeErr.add(m); console.error(e); try { this.ui?.toast('Petit souci (' + m.slice(0, 120) + ')'); } catch { /* */ } } } }
   frame() {
-    const dt = Math.min(0.05, this.clock.getDelta());
+    const vrai = this.clock.getDelta(), dt = Math.min(0.05, vrai);
     if (((this.t += dt), !this.island)) {
       this.renderer.render(this.scene, this.camera);
       return;
@@ -3717,7 +3717,7 @@ export class Game {
         this.safe('pêche', () => this.updateFishing(dt)),
         this.interior ||
           this.safe('objets', () => {
-            (this.updateBalloon(dt), this.island.updateDrops(dt), this.collectDrops());
+            (this.updateBalloon(dt), this.island.updateDrops(Math.min(0.5, vrai)), this.collectDrops());
           })),
       this.interior)
     ) {
