@@ -913,6 +913,51 @@ export class Game {
 
   // ---------- surprises du jour : bouteille à la mer, marchand ambulant ----------
   daily: THREE.Object3D[] = []; bottlePos: THREE.Vector3 | null = null; merchant: { npc: NPC; kind: string; stock: string[] } | null = null;
+  // ---------- 9.7 (22/12) : marchands à jour fixe, stock tourné vers ce qui manque, visiteuse de passage trois jours ----------
+  /** emploi du temps des marchands : un par jour de la semaine (dimanche matin : les navets) */
+  static MERCH40 = ['navets', 'fleuriste', 'tisserande', 'colporteur', 'maraicher', 'plans', 'antiquaire'];
+  static MERCH_NAME40: Record<string, string> = { navets: 'Ninon et ses navets (le matin)', fleuriste: 'Capucine la fleuriste', tisserande: 'Mme Laine la tisserande', colporteur: 'Barnabé le colporteur', maraicher: 'Émile et son verger', plans: 'Alix et ses plans', antiquaire: 'Mona et ses œuvres d\u2019art' };
+  scheduleText40() { const J = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']; return [1, 2, 3, 4, 5, 6, 0].map((d) => `${J[d]} : ${(Game as any).MERCH_NAME40[(Game as any).MERCH40[d]]}`).join(' · '); }
+  /** ce que la joueuse possède déjà (sac, maison, île) : les marchands proposent d'abord le reste */
+  owned40() { const s = new Set<string>(this.save.inv.map((x) => x.id)); for (const [k, v] of Object.entries(this.edits)) { if (k.startsWith('int:') && Array.isArray(v)) for (const m of v as any[]) s.add(m.id); if (k.startsWith('obj:') && v && (v as any).k) s.add((v as any).k); } return s; }
+  /** visiteuses : une par semaine, du mercredi au vendredi, près du camping (ou de la mairie) */
+  static VISIT40 = [
+    { id: 'v_ambre', name: 'Ambre la voyageuse', look: { species: 'fox', outfit: ['coat', 0xd98a4a, 0xffffff], acc: [['backpack', 0x6aa060]] }, gift: ['f_pictureframe_standing_A', 'f_lamp_table'] },
+    { id: 'v_pio', name: 'Pio le photographe', look: { species: 'penguin', outfit: ['sweater', 0x4a6ad0, 0xffffff], acc: [['cap', 0xf0c040]] }, gift: ['f_pictureframe_large_A', 'f_book_set'] },
+    { id: 'v_mirabelle', name: 'Mirabelle la botaniste', look: { species: 'hedgehog', outfit: ['dress', 0x8ac06a, 0xffffff], acc: [['flowercrown']] }, gift: ['f_cactus_medium_A', 'f_cactus_small_A'] },
+    { id: 'v_oscar', name: 'Oscar le marin', look: { species: 'otter', outfit: ['overalls', 0x2a4a8a, 0xffffff], acc: [['cap', 0x2a4a8a]] }, gift: ['f_shelf_B_small_decorated', 'f_chair_stool_wood'] },
+  ];
+  visitor40: NPC | null = null;
+  visitInfo40() {
+    const now = new Date(), wd = now.getDay(), day = wd - 3; if (day < 0 || day > 2) return null;
+    const week = Math.floor((Date.now() / 86400000 + 3) / 7), V = (Game as any).VISIT40, v = V[week % V.length], se = seasonOf();
+    const pool = [...FISH, ...BUGS].filter((c) => !c.only && c.seasons.includes(se) && (c.rare ?? 1) >= 0.5 && !c.night).map((c) => c.id).concat(['pomme', 'poire', 'cerise', 'coco']);
+    const want = pool[hashStr(v.id + week) % pool.length], gift = v.gift[week % v.gift.length];
+    const S: any = this.save; if (!S.visit40 || S.visit40.w !== week) S.visit40 = { w: week, met: false, done: false };
+    return { v, day, want, gift, st: S.visit40 };
+  }
+  spawnVisitor40() {
+    if (this.visitor40) { this.visitor40.toy.root.removeFromParent(); this.npcs = this.npcs.filter((n) => n !== this.visitor40); this.visitor40 = null; }
+    if (this.where !== 'home' || !this.island) return; const vi = this.visitInfo40(); if (!vi) return;
+    const hub = this.island.buildings.find((b) => b.kind === 'camping') ?? this.island.buildings.find((b) => b.kind === 'mairie') ?? this.island.buildings.find((b) => b.kind === 'tente'); if (!hub) return;
+    let spot: THREE.Vector3 | null = null;
+    for (const [dx, dz] of [[-3, 3], [3, 3.5], [-6, 4], [6, 4], [0, 7], [-2, 8]]) { const c = toCell(hub.door.x + dx, hub.door.z + dz); if (inside(c.i, c.j) && cell[idx(c.i, c.j)] === 'grass' && !this.island.occ[idx(c.i, c.j)]) { spot = this.island.at(c.i, c.j); break; } }
+    if (!spot) return;
+    const n = new NPC('visiteur40', vi.v.name, vi.v.look as any, spot, [], true); this.npcs.push(n); this.scene.add(n.toy.root); this.visitor40 = n;
+  }
+  talkVisitor40(n: NPC) {
+    const vi = this.visitInfo40(); if (!vi) return this.ui.say(n.name, 'Je dois repartir, mon bateau m\u2019attend !', n.toy, 'smile');
+    const { v, day, want, gift, st } = vi, wn = itemDef(want).name, leave = day === 2 ? 'Je repars demain matin.' : day === 1 ? 'Je reste jusqu\u2019à vendredi.' : 'Je reste trois jours, jusqu\u2019à vendredi.';
+    const say = (t: string, ch?: any, mood: any = 'happy') => this.ui.say(v.name, t, n.toy, mood, ch);
+    if (!st.met) { st.met = true; this.persist(); return say(`Bonjour ! Je suis ${v.name}, de passage sur votre île. ${leave} Tu sais ce qui me ferait plaisir ? Voir de près : ${wn}. Si tu en trouves, apporte-le-moi !`); }
+    if (st.done) return say(day === 2 ? 'Je repars demain matin. Merci pour tout, je penserai à votre île !' : 'Merci encore ! Ton île est vraiment accueillante.', undefined, 'love');
+    if (this.count(want)) return say(`Oh, tu as trouvé : ${wn} ?`, [[`Lui donner ${wn}`, () => {
+      if (!this.bagRoom([gift]) && this.count(want) !== 1) return this.ui.toast('Ton sac est plein : fais une place pour son cadeau.');
+      this.take(want, 1); this.give(gift); st.done = true; this.persist(); this.sfx.play('fanfare'); this.player.act('jump');
+      say(`Merveilleux ! Tiens, c'est pour toi : ${itemDef(gift).name}. Je l'avais dans mon sac depuis le début du voyage.`, undefined, 'love');
+    }], ['Pas tout de suite', () => {}]]);
+    return say(`Toujours pas de ${wn} ? Ce n'est pas grave. ${leave}`, undefined, 'smile');
+  }
   spawnDaily() {
     for (const o of this.daily) o.removeFromParent();
     if (
@@ -922,6 +967,7 @@ export class Game {
       this.where !== 'home')
     )
       return;
+    this.spawnVisitor40();
     const r = rngFrom('jour' + this.seed + today());
     if (!this.edits['bottle:' + today()]) {
       const cand = [];
@@ -939,8 +985,8 @@ export class Game {
       }
     }
     const d = new Date(),
-      kind = d.getDay() === 0 ? 'navets' : ['fleuriste', 'tisserande', 'colporteur', 'maraicher', 'plans', 'antiquaire'][Math.floor(r() * 6)];
-    if (kind === 'navets' ? d.getHours() >= 6 && d.getHours() < 13 : r() < 0.8) {
+      kind = (Game as any).MERCH40[d.getDay()];   // 9.7 : un marchand précis chaque jour (avant : tiré au hasard, absent 1 jour sur 5)
+    if (kind === 'navets' ? d.getHours() >= 6 && d.getHours() < 13 : true) {
       const hub = this.island.buildings.find((b) => b.kind === 'mairie') ?? this.island.buildings.find((b) => b.kind === 'tente');
       if (!hub) return;
       let spot = null;
@@ -1018,9 +1064,10 @@ export class Game {
                           'f_pictureframe_standing_A',
                         ].filter((x) => ITEMS.some((it) => it.id === x))
                       : ['o_lampadaire', 'o_boite', 'o_paves', 'o_haie', 'o_buisson', 'f_cactus_medium_A', 'f_lamp_table', 'graine_carotte'],
+        owned = this.owned40(),
         stock = [...new Set(pool)]
           .filter((x) => ITEMS.some((y) => y.id === x))
-          .map((x) => [x, r() + (this.count(x) ? 2 : 0)])
+          .map((x) => [x, r() + (owned.has(x) ? 2 : 0)])   // 9.7 : ce qu'on n'a pas encore passe devant
           .sort((a, b) => (a[1] as any) - (b[1] as any))
           .slice(0, 5)
           .map((x) => x[0]);
@@ -1704,6 +1751,7 @@ export class Game {
       return this.ui.say(STAFF.mairie.name, 'Et il faut aussi une mairie ! Pour commencer, une simple tente ; on construira un vrai bâtiment plus tard. Où veux-tu qu\'on l\'installe ?', T, 'smile', [['Je choisis l\'endroit', () => this.moveTent()], ['Plus tard', () => this.ui.say(STAFF.mairie.name, 'D\'accord ! Je t\'attends ici : reviens me parler quand tu veux.', T, 'smile')]]);
     }
     if (n.id === 'maire_dehors') { const ch: [string, () => void][] = [['Installer la mairie', () => this.moveTent()]]; if (!this.island.buildings.some((b) => b.owner === this.net.me) && !this.count('plan_maison')) ch.push(['Plan de ma maison', () => { if (this.give('plan_maison')) { this.save.housePlan = true; this.persist(); this.ui.toast('Plan de ta maison reçu !'); } }]); ch.push(['Rien pour l\'instant', () => {}]); return this.ui.say(STAFF.mairie.name, 'Alors, où installe-t-on la mairie ? Choisis l\'endroit, je m\'occupe du reste !', n.toy, 'smile', ch); }
+    if (n.id === 'visiteur40') return this.talkVisitor40(n);
     if (n.id === 'pilote') return this.ui.say('Capitaine Plume', 'Prêt·e à rentrer à la maison ? Pense à remplir ton sac avant !', n.toy, 'smile', [['Rentrer sur notre île', () => this.travel(null)], ['Rester encore un peu', () => {}]]);
     if (n.id.startsWith('campeur_')) { n.toy.talk?.(1.4); return this.ui.say(n.name, n.phrases[Math.floor(Math.random() * n.phrases.length)], n.toy, 'happy'); }
     this.converser(n);
@@ -2429,7 +2477,7 @@ export class Game {
       this.built('boutique') || choices.push(['Vendre (en attendant la boutique)', () => this.ui.openShop('sell', toy)]),
       0);
     const hb = this.island?.buildings.find((b) => b.kind === 'house' && b.owner === me);
-    (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
+    (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), choices.push(['Qui vient sur la place ?', () => say('Chaque jour, un marchand s\'installe près de la mairie. ' + this.scheduleText40() + '. Et du mercredi au vendredi, une visiteuse passe souvent nous voir !', undefined)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
   }
   buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} ajouté à ton sac 📜`, true); }
   questMusee(toy: Toy) {

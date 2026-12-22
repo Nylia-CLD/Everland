@@ -490,6 +490,15 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Récolte du potager vérifiée de bout en bout.
 - [x] Plats utiles : pêche facile, chance, course rapide (8 min), affichés dans le carnet.
 - [x] Poissons rares vraiment rares (tirage selon la rareté).
+
+## 22/12 — feuille de route 9.6
+- [x] Prix qui varient un peu chaque jour + article du jour annoncé par Bastien.
+- [x] Équilibre des métiers vérifié sur le papier (écart max ≈ ×3,8).
+- [ ] Commandes d'habitants : PR 65 (fil des habitants).
+
+## 22/12 — feuille de route 9.7
+- [x] Marchands à jour fixe, programme chez Mme Brindille, stock tourné vers ce qui manque.
+- [x] Visiteuse de passage trois jours (mercredi à vendredi) avec une demande et un cadeau.
 ## 22/12 (14 h) — caméra, 2e série des bots (bots/rapports/2026-12-22-REVUE.md)
 - [x] Vue V collée au mur du musée, écran gris : la caméra teste maintenant les vrais murs (lancer de rayon dans les deux sens) et reste devant le mur, même tout près.
 - [x] Grand toit plat entre la caméra et le personnage près de la mairie : vue normale, la caméra passe au-dessus (vrais rayons, monte un peu plus vite).
