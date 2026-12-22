@@ -1,5 +1,6 @@
 import { rawModel, hasModel } from './models';
 import * as THREE from 'three';
+import { squeletteCerf } from './cerf3d';
 import { M, rbox, cyl, bakeStatic } from './props';
 import { wrapM } from './interior';
 
@@ -148,44 +149,8 @@ export function deerStatue() {
   oct(1.75, 1.7, 0.14, 0, stoneD); oct(1.6, 1.55, 0.34, 0.14, stone); oct(1.62, 1.66, 0.08, 0.48, stoneD); oct(1.5, 1.5, 0.04, 0.56, stone);
   S.g.add(rbox(brass, 0, 0.24, 1.47, 0.7, 0.16, 0.02, 0.01));
   const top = 0.6;
-  if (hasModel('SKEL_cerf')) { const sk = new THREE.Group(); sk.add(wrapM('SKEL_cerf')); sk.scale.setScalar(0.86); sk.rotation.y = -0.35; sk.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(sk); sk.position.set(-(bb.min.x + bb.max.x) / 2, top - bb.min.y, -(bb.min.z + bb.max.z) / 2); S.g.add(sk); /* sabots posés sur le socle, centré */ S.g.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return S.g; }   // vrai squelette de mégacéros (Blender)
-  // colonne : cou relevé, garrot haut (bosse), dos qui descend vers la croupe, queue courte
-  const sp = S.spine([V(-1.15, 1.5 + top, 0), V(-0.9, 1.62 + top, 0), V(-0.3, 1.66 + top, 0), V(0.35, 1.8 + top, 0), V(0.7, 1.95 + top, 0), V(0.95, 2.25 + top, 0), V(1.12, 2.55 + top, 0)], 40,
-    (t) => 0.035 + Math.sin(Math.min(1, t * 1.15) * Math.PI) * 0.04, (t) => (t > 0.45 && t < 0.72 ? 0.2 * Math.sin((t - 0.45) / 0.27 * Math.PI) + 0.06 : 0.05));
-  S.tube([V(-1.15, 1.5 + top, 0), V(-1.32, 1.36 + top, 0), V(-1.38, 1.2 + top, 0)], 0.025);
-  for (let k = 0; k < 13; k++) S.ribs(sp.getPoint(0.3 + k * 0.026), 0.9 - Math.abs(k - 6) * 0.05, 0.022, 0.06);
-  // sternum
-  S.tube([sp.getPoint(0.32).add(V(0, -0.85, 0)), sp.getPoint(0.5).add(V(0.05, -0.95, 0)), sp.getPoint(0.62).add(V(0.05, -0.8, 0))], 0.03);
-  const hip = sp.getPoint(0.1), sho = sp.getPoint(0.6);
-  // bassin et omoplates (plaques osseuses)
-  for (const s2 of [-1, 1]) { S.ball(hip.clone().add(V(0.02, -0.08, s2 * 0.14)), 0.13, S.bone, 1.4, 0.8, 0.45); S.ball(sho.clone().add(V(-0.12, -0.18, s2 * 0.2)), 0.16, S.bone, 0.75, 1.3, 0.25); }
-  const yb = top + 0.02;
-  for (const s2 of [-1, 1]) {
-    const h0 = hip.clone().add(V(0.05, -0.18, s2 * 0.2));   // patte arrière : fémur, tibia, long métatarse, sabot
-    const knee = V(h0.x + 0.22, h0.y - 0.45, s2 * 0.21), hock = V(h0.x - 0.18, yb + 0.55, s2 * 0.2), fet = V(h0.x - 0.12, yb + 0.12, s2 * 0.2);
-    S.limb([h0, knee, hock, fet], 0.05, 0.025); S.ball(fet.clone().add(V(0.06, -0.06, 0)), 0.045, S.bone, 1.6, 0.7, 1); S.cone(hock, V(-0.6, 0.6, 0), 0.03, 0.12, S.bone);
-    const f0 = sho.clone().add(V(-0.08, -0.45, s2 * 0.2));   // patte avant : humérus, radius, canon, sabot
-    const elb = V(f0.x - 0.08, f0.y - 0.3, s2 * 0.21), wri = V(f0.x + 0.02, yb + 0.48, s2 * 0.2), ft = V(f0.x + 0.05, yb + 0.12, s2 * 0.2);
-    S.limb([sho.clone().add(V(-0.05, -0.15, s2 * 0.2)), f0, elb, wri, ft], 0.045, 0.024); S.ball(ft.clone().add(V(0.06, -0.06, 0)), 0.042, S.bone, 1.6, 0.7, 1);
-  }
-  // crâne allongé, orbites, mâchoire inférieure, dents
-  const hd = sp.getPoint(1).add(V(0.18, 0.04, 0));
-  S.ball(hd, 0.13, S.bone, 1.1, 0.95, 0.85); S.ball(hd.clone().add(V(0.22, -0.06, 0)), 0.1, S.bone, 1.6, 0.75, 0.6); S.ball(hd.clone().add(V(0.42, -0.1, 0)), 0.07, S.bone, 1.2, 0.6, 0.55);
-  for (const s2 of [-1, 1]) S.ball(hd.clone().add(V(0.06, 0.03, s2 * 0.1)), 0.04, S.dark);
-  S.tube([hd.clone().add(V(-0.02, -0.1, 0)), hd.clone().add(V(0.25, -0.18, 0)), hd.clone().add(V(0.45, -0.17, 0))], 0.03);
-  S.teeth(hd.clone().add(V(0.2, -0.15, 0)), hd.clone().add(V(0.42, -0.15, 0)), 5, 0.025, 1);
-  // bois palmés : merrain épais vers l'extérieur et l'arrière, andouiller d'œil, grande palme concave à bord dentelé
-  for (const s2 of [-1, 1]) {
-    const b0 = hd.clone().add(V(-0.05, 0.12, s2 * 0.08)); const b1 = b0.clone().add(V(-0.02, 0.12, s2 * 0.3)); const b2 = b1.clone().add(V(-0.12, 0.1, s2 * 0.42));
-    S.tube([b0, b1, b2], 0.04); S.cone(b0.clone().add(V(0.03, 0.04, s2 * 0.06)), V(1, 0.4, s2 * 0.2), 0.025, 0.28, S.bone);   // andouiller d'œil
-    const sh = new THREE.Shape(); sh.moveTo(0, -0.08);
-    const pts: [number, number][] = [[0.25, -0.1], [0.62, 0.02], [0.78, 0.12], [0.98, 0.1], [0.9, 0.24], [1.1, 0.3], [0.98, 0.4], [1.12, 0.52], [0.95, 0.56], [1.0, 0.7], [0.8, 0.68], [0.72, 0.82], [0.55, 0.7], [0.4, 0.62], [0.2, 0.36], [0.05, 0.12]];
-    for (const [x, y] of pts) sh.lineTo(x, y); sh.lineTo(0, -0.08);
-    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.02, bevelSegments: 2, curveSegments: 8 });
-    const pa = geo.attributes.position; for (let k = 0; k < pa.count; k++) { const x = pa.getX(k), y = pa.getY(k); pa.setZ(k, pa.getZ(k) + 0.12 * Math.sin(Math.min(1, x) * Math.PI) * (0.5 + y * 0.5)); }   // palme creusée
-    geo.computeVertexNormals(); const pm = new THREE.Mesh(geo, S.bone); pm.castShadow = true;
-    pm.position.copy(b2); pm.rotation.set(s2 > 0 ? -0.3 : 0.3, s2 > 0 ? Math.PI / 2 + 0.55 : -Math.PI / 2 - 0.55, 0.15); if (s2 < 0) pm.scale.z = -1; S.g.add(pm);
-  }
-  for (const t of [0.12, 0.55]) S.rod(sp.getPoint(t).add(V(0, -0.1, 0)), top);
-  return S.done();
+  // deux tiges de laiton fines tiennent la colonne, comme au musée
+  for (const x of [-0.45, 0.3]) { const h = 1.56 + (x > 0 ? 0.08 : 0); S.g.add(cyl(brass, x * 1.05, top, 0, 0.014, h * 1.05, 0.014, 8)); S.g.add(cyl(brass, x * 1.05, top, 0, 0.06, 0.025, 0.05, 14)); }
+  const sk = squeletteCerf(); sk.scale.setScalar(1.05); sk.position.set(0, top - 0.005, 0); S.g.add(sk);
+  S.g.rotation.y = -0.35; const g = new THREE.Group(); g.add(S.g); return g;
 }
