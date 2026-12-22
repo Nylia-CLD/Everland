@@ -338,28 +338,43 @@ export function boardwalk(len: number) {
   for (const s2 of [-1, 1]) { g.add(box(d, s2 * 0.95, 0.55, len / 2, 0.06, 0.06, len)); for (let i = 0; i <= len; i += 1) g.add(cyl(d, s2 * 0.95, 0, i, 0.04, 0.55, 0.04, 6)); }
   return g;
 }
+/** coque lisse : sections elliptiques [position le long de l'axe z, centre y, demi-largeur, demi-hauteur], sur une plage d'angles (0 = droite, 90° = haut) */
+export function coque(m: THREE.Material, st: [number, number, number, number][], a0 = 0, a1 = Math.PI * 2, plus = 0, seg = 28) {
+  const c = new THREE.CatmullRomCurve3(st.map((q) => new THREE.Vector3(q[1], q[2], q[3])), false, 'centripetal'), z = (u: number) => { const f = u * (st.length - 1), k = Math.min(st.length - 2, Math.floor(f)); return st[k][0] + (st[k + 1][0] - st[k][0]) * (f - k); };
+  const n = (st.length - 1) * 6, P: number[] = [], I: number[] = [], v = new THREE.Vector3();
+  for (let i = 0; i <= n; i++) { const u = i / n; c.getPoint(u, v); for (let k = 0; k <= seg; k++) { const a = a0 + ((a1 - a0) * k) / seg; P.push(Math.cos(a) * (Math.max(0, v.y) + plus), v.x + Math.sin(a) * (Math.max(0, v.z) + plus), z(u)); if (i && k) { const q = i * (seg + 1) + k; I.push(q - seg - 2, q - 1, q, q - seg - 2, q, q - seg - 1); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2)); g.setIndex(I); g.computeVertexNormals();
+  if (st[st.length - 1][0] > st[0][0]) { const x = g.index!.array as any; for (let k = 0; k < x.length; k += 3) { const t = x[k]; x[k] = x[k + 1]; x[k + 1] = t; } g.computeVertexNormals(); }
+  const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o;
+}
+/** hydravion à aile haute (nez vers +z, flotteurs à moitié dans l'eau) : coque lisse, pare-brise, hublots cerclés, hélice à trois pales nommée « prop » */
 export function seaplane(color = 0xf0705f) {
-  // hydravion à aile haute : fuselage, aile posée SUR le fuselage avec haubans, deux flotteurs reliés par des jambes, empennage complet
-  const g = new THREE.Group(); const body = M(0xfffaf0, 0.45), acc = M(color, 0.5), metal = M(0x8a8a96, 0.4, { metalness: 0.4 }), glass = M(0x5a9ad0, 0.15, { metalness: 0.2 });
-  const strut = (a: THREE.Vector3, b: THREE.Vector3, r = 0.035) => { const d = b.clone().sub(a); const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), metal); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); c.castShadow = true; g.add(c); };
-  g.add(sph(body, 0, 1.0, 0, 0.42, 0.44, 1.5)); g.add(sph(acc, 0, 0.86, 0, 0.43, 0.2, 1.48));            // fuselage + ventre coloré
-  g.add(sph(body, 0, 1.08, -1.35, 0.2, 0.26, 0.6));                                                     // queue effilée
-  g.add(sph(glass, 0, 1.22, 0.72, 0.3, 0.2, 0.36));                                                     // pare-brise
-  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) g.add(sph(glass, sx * 0.39, 1.1, 0.25 - k * 0.38, 0.04, 0.1, 0.13));   // hublots
-  // aile haute (posée sur le dessus du fuselage) avec bouts arrondis
-  g.add(rbox(acc, 0, 1.36, 0.05, 4.4, 0.1, 0.85, 0.05)); for (const sx of [-1, 1]) g.add(sph(acc, sx * 2.2, 1.41, 0.05, 0.12, 0.05, 0.42));
-  for (const sx of [-1, 1]) strut(new THREE.Vector3(sx * 0.38, 0.85, 0.1), new THREE.Vector3(sx * 1.5, 1.37, 0.1), 0.03);
-  // empennage : dérive verticale + stabilisateur horizontal, accrochés à la queue
-  const fin = rbox(acc, 0, 1.15, -1.75, 0.08, 0.62, 0.48, 0.04); fin.rotation.x = -0.25; g.add(fin);
-  g.add(rbox(acc, 0, 1.12, -1.7, 1.5, 0.06, 0.38, 0.03));
-  // flotteurs : à moitié dans l'eau, jambes jusqu'au fuselage
-  for (const sx of [-1, 1]) {
-    g.add(sph(body, sx * 0.75, 0.2, 0.05, 0.17, 0.15, 1.3)); g.add(sph(acc, sx * 0.75, 0.24, 1.2, 0.12, 0.1, 0.18));
-    strut(new THREE.Vector3(sx * 0.75, 0.3, 0.55), new THREE.Vector3(sx * 0.28, 0.75, 0.45)); strut(new THREE.Vector3(sx * 0.75, 0.3, -0.45), new THREE.Vector3(sx * 0.28, 0.75, -0.45));
-  }
-  strut(new THREE.Vector3(-0.75, 0.3, 0.55), new THREE.Vector3(0.75, 0.3, 0.55), 0.025); strut(new THREE.Vector3(-0.75, 0.3, -0.45), new THREE.Vector3(0.75, 0.3, -0.45), 0.025);
-  const prop = new THREE.Group(); prop.position.set(0, 1.0, 1.55); prop.name = 'prop'; for (let k = 0; k < 2; k++) { const b = rbox(M(0x4a4a56, 0.5), 0, -0.45, -0.015, 0.09, 0.9, 0.03, 0.02); b.rotation.z = k * Math.PI / 2; prop.add(b); } prop.add(sph(acc, 0, 0, 0.04, 0.12, 0.12, 0.16)); g.add(prop);
-  return g;
+  const g = new THREE.Group(), body = M(0xfffaf0, 0.45), acc = M(color, 0.5), metal = M(0x9aa0aa, 0.4, { metalness: 0.4 }), noir = M(0x3a3e48, 0.5), glass = M(0x3f7ea8, 0.12, { metalness: 0.25, emissive: 0x2a5c80, emissiveIntensity: 0.35 }), or = M(0xf6c04a, 0.4);
+  const strut = (a: number[], b: number[], r = 0.03, m = metal) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 10), m); c.position.copy(A).addScaledVector(d, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); c.castShadow = true; g.add(c); };
+  const F: [number, number, number, number][] = [[-2.1, 1.22, 0.02, 0.03], [-1.95, 1.2, 0.07, 0.1], [-1.4, 1.12, 0.17, 0.21], [-0.7, 1.05, 0.33, 0.36], [0, 1.03, 0.43, 0.45], [0.6, 1.02, 0.43, 0.45], [1.1, 0.99, 0.37, 0.37], [1.4, 0.97, 0.32, 0.32]];
+  g.add(coque(body, F), coque(acc, F, Math.PI * 1.07, Math.PI * 1.93, 0.012), coque(or, F, Math.PI * 1.03, Math.PI * 1.075, 0.014, 4), coque(or, F, Math.PI * 1.925, Math.PI * 1.97, 0.014, 4));
+  // capot du moteur, casserole et hélice
+  g.add(coque(acc, [[1.32, 0.97, 0.335, 0.335], [1.4, 0.97, 0.36, 0.36], [1.56, 0.97, 0.35, 0.35], [1.63, 0.97, 0.29, 0.29]])); const ent = cyl(noir, 0, 0, 0, 0.29, 0.02, 0.29, 28); ent.rotation.x = Math.PI / 2; ent.position.set(0, 0.97, 1.6); g.add(ent);
+  for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; g.add(sph(metal, Math.cos(a) * 0.19, 0.97 + Math.sin(a) * 0.19, 1.615, 0.04, 0.04, 0.02)); }
+  for (const s of [-1, 1]) strut([s * 0.3, 0.76, 1.42], [s * 0.36, 0.7, 1.1], 0.035);
+  // pare-brise (deux vitres) et hublots cerclés
+  const V: [number, number, number, number][] = [[0.22, 1.05, 0.43, 0.47], [0.5, 1.05, 0.42, 0.46], [0.86, 1.02, 0.4, 0.41]]; for (const [a, b] of [[0.17, 0.485], [0.515, 0.83]]) g.add(coque(glass, V, Math.PI * a, Math.PI * b, 0.018, 12)); g.add(coque(body, [[0.18, 1.05, 0.43, 0.47], [0.24, 1.05, 0.43, 0.47]], Math.PI * 0.14, Math.PI * 0.86, 0.03, 16), coque(body, [[0.84, 1.02, 0.4, 0.41], [0.9, 1.015, 0.4, 0.405]], Math.PI * 0.14, Math.PI * 0.86, 0.028, 16));
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const z = -0.02 - k * 0.34, x = [0.43, 0.4, 0.33][k]; const h = new THREE.Group(); h.add(cyl(body, 0, 0, 0, 0.115, 0.03, 0.11, 22), cyl(glass, 0, 0.012, 0, 0.085, 0.03, 0.08, 22)); h.position.set(s * (x - 0.012), 1.14, z); h.rotation.set(0, [0, 0.12, 0.26][k] * s, -s * Math.PI / 2 + s * 0.12); g.add(h); }
+  // aile : profil arrondi, effilée vers les bouts, liseré clair et volets
+  const aile = (m: THREE.Material, w: number, c: number, e: number, x0 = -w, x1 = w, plus = 0) => { const o = coque(m, [[x0, 0, e * 0.35, c * 0.55], [x0 + 0.08, 0, e * 0.8, c * 0.88], [x0 + (x1 - x0) * 0.2, 0, e * 0.95, c * 0.97], [(x0 + x1) / 2, 0, e, c], [x0 + (x1 - x0) * 0.8, 0, e * 0.95, c * 0.97], [x1 - 0.08, 0, e * 0.8, c * 0.88], [x1, 0, e * 0.35, c * 0.55]], 0, Math.PI * 2, plus, 20); const h = new THREE.Group(); h.add(o); return h; };
+  { const a = aile(acc, 2.25, 0.45, 0.075); a.rotation.set(0, Math.PI / 2, Math.PI / 2); a.rotation.set(0, 0, 0); const w = new THREE.Group(); w.add(a); a.rotation.set(0, Math.PI / 2, 0); a.children[0].rotation.z = Math.PI / 2; w.position.set(0, 1.5, 0.12); g.add(w); }
+  for (const s of [-1, 1]) { g.add(rbox(body, s * 1.72, 1.49, 0.12, 0.16, 0.165, 0.86, 0.06)); g.add(box(noir, s * 1.0, 1.565, -0.2, 0.95, 0.006, 0.014)); strut([s * 0.4, 0.86, 0.2], [s * 1.45, 1.45, 0.25]); strut([s * 0.4, 0.86, 0.0], [s * 1.45, 1.45, -0.05]); g.add(sph(M(s < 0 ? 0xe84a4a : 0x5ad08a, 0.3, { emissive: s < 0 ? 0xc02020 : 0x208a50, emissiveIntensity: 0.6 }), s * 2.24, 1.5, 0.16, 0.045)); }
+  g.add(rbox(body, 0, 1.4, 0.1, 0.5, 0.1, 0.66, 0.05));
+  // empennage : dérive avec un cœur, plan horizontal
+  { const s = new THREE.Shape(); s.moveTo(0.42, 0); s.lineTo(-0.2, 0); s.quadraticCurveTo(-0.28, 0.35, -0.24, 0.62); s.quadraticCurveTo(-0.2, 0.74, -0.06, 0.72); s.quadraticCurveTo(0.08, 0.68, 0.14, 0.42); s.quadraticCurveTo(0.2, 0.12, 0.42, 0); const o = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelSize: 0.022, bevelThickness: 0.022, bevelSegments: 3, curveSegments: 10 }), acc); o.rotation.y = -Math.PI / 2; o.position.set(0.025, 1.22, -1.78); o.castShadow = true; g.add(o);
+    for (const k of [-1, 1]) { const h = new THREE.Shape(), r = 0.1; h.moveTo(0, -r); h.bezierCurveTo(-r * 0.5, -r * 0.5, -r * 1.15, 0, -r, r * 0.45); h.bezierCurveTo(-r * 0.9, r, -r * 0.2, r, 0, r * 0.45); h.bezierCurveTo(r * 0.2, r, r * 0.9, r, r, r * 0.45); h.bezierCurveTo(r * 1.15, 0, r * 0.5, -r * 0.5, 0, -r); const c = new THREE.Mesh(new THREE.ExtrudeGeometry(h, { depth: 0.008, bevelEnabled: false }), body); c.position.set(k * 0.05, 1.6, -1.84); c.rotation.y = k * Math.PI / 2; g.add(c); }
+    const e = aile(acc, 0.78, 0.2, 0.04); e.rotation.y = Math.PI / 2; e.children[0].rotation.z = Math.PI / 2; const w = new THREE.Group(); w.add(e); w.position.set(0, 1.24, -1.72); g.add(w); }
+  // flotteurs et jambes
+  for (const s of [-1, 1]) { const f = new THREE.Group(), S: [number, number, number, number][] = [[-1.3, 0.27, 0.03, 0.03], [-1.1, 0.24, 0.1, 0.08], [-0.3, 0.2, 0.17, 0.15], [0.5, 0.2, 0.18, 0.16], [1.1, 0.24, 0.13, 0.12], [1.42, 0.32, 0.02, 0.02]]; f.add(coque(body, S), coque(acc, S, Math.PI * 1.02, Math.PI * 1.98, 0.01)); f.position.x = s * 0.78; g.add(f); g.add(rbox(noir, s * 0.78, 0.335, 0.15, 0.17, 0.02, 0.9, 0.008));
+    strut([s * 0.78, 0.33, 0.6], [s * 0.3, 0.78, 0.5]); strut([s * 0.78, 0.33, -0.45], [s * 0.3, 0.8, -0.4]); strut([s * 0.78, 0.33, 0.6], [s * 0.3, 0.8, -0.4], 0.018); }
+  strut([-0.78, 0.33, 0.6], [0.78, 0.33, 0.6], 0.024); strut([-0.78, 0.33, -0.45], [0.78, 0.33, -0.45], 0.024);
+  const prop = new THREE.Group(); prop.position.set(0, 0.97, 1.68); prop.name = 'prop'; for (let k = 0; k < 3; k++) { const b = new THREE.Group(), l = sph(noir, 0, 0.3, 0, 0.06, 0.3, 0.018); l.rotation.y = 0.35; b.add(l, sph(or, 0, 0.555, 0, 0.034, 0.05, 0.02)); b.rotation.z = (k * Math.PI * 2) / 3; prop.add(b); } prop.add(sph(or, 0, 0, 0.03, 0.09, 0.09, 0.15)); g.add(prop);
+  return bakeStatic(g) as THREE.Group;
 }
 export function airport() {
   // terminal sur pilotis au milieu de l'eau : plateforme 10 × 8, bâtiment, tour, manche à air

@@ -468,15 +468,15 @@ export class UI {
       TOOL_SKINS.forEach((v, i) => (c['s' + i] = () => { if (i === cur) return; if (g.save.money < PRICE) return this.toast(`Il faut ${PRICE} Poufs pour repeindre un outil.`); g.save.money -= PRICE; g.setToolSkin(t.id, i); this.toast(`${t.name.replace(/ \(.*\)/, '')} : ${v.name} !`); this.refresh(); this.rerender?.(); }));
       return c; }), 190, 230, () => `${icon('coin', 22)}<b>${money(g.save.money)}</b> <span class="small">· ${PRICE} Poufs par changement de couleur · aussi au comptoir de la boutique</span>`, () => fillThumbs(this.panel));
   }
-  openChest(key: string) {
+  openChest(key: string, nom = 'Coffre') {
     const g = this.g; let all = false;
     const draw = () => {
       const bag = g.save.inv.filter(Boolean), box = g.chestItems(key);
       const cell = (it: { id: string; n: number }, side: string) => `<button class="slot" data-side="${side}" data-id="${it.id}" title="${esc(itemDef(it.id).name)}">${thumb(it.id)}${it.n > 1 ? `<b class="n">${it.n}</b>` : ''}</button>`;
       const pad = (n: number, max: number) => Array.from({ length: Math.max(0, max - n) }, () => '<div class="slot empty"></div>').join('');
-      this.open('chest', key === 'couple' ? 'Coffre commun' : 'Coffre', 'bag', `<div class="chest"><div><h4>Mon sac</h4><div class="slots mini">${bag.map((it) => cell(it, 'bag')).join('')}${pad(bag.length, 20)}</div></div>
+      this.open('chest', key === 'couple' ? 'Coffre commun' : nom, 'bag', `<div class="chest"><div><h4>Mon sac</h4><div class="slots mini">${bag.map((it) => cell(it, 'bag')).join('')}${pad(bag.length, 20)}</div></div>
         <div class="chest-mid">${icon('right', 26)}${icon('left', 26)}</div>
-        <div><h4>${key === 'couple' ? 'Coffre partagé' : 'Coffre'} <small>${box.length}/40</small></h4><div class="slots mini">${box.slice(0, 20).map((it) => cell(it, 'box')).join('')}${pad(Math.min(20, box.length), 20)}</div></div></div>`,
+        <div><h4>${key === 'couple' ? 'Coffre partagé' : nom} <small>${box.length}/40</small></h4><div class="slots mini">${box.slice(0, 20).map((it) => cell(it, 'box')).join('')}${pad(Math.min(20, box.length), 20)}</div></div></div>`,
         { foot: `<label class="small"><input type="checkbox" ${all ? 'checked' : ''} data-all> Déplacer toute la pile</label> <span class="small">· clique sur un objet pour le ranger ou le reprendre</span>`, cls: 'wide' });
       this.panel.querySelectorAll<HTMLElement>('.slot[data-id]').forEach((b) => (b.onclick = () => { g.chestMove(key, b.dataset.side === 'bag', b.dataset.id!, all); draw(); }));
       this.panel.querySelector<HTMLInputElement>('[data-all]')!.onchange = (e) => { all = (e.target as HTMLInputElement).checked; };
