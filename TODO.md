@@ -291,6 +291,7 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Fossile : l'objet sort du trou en tournant (terre et étincelles) et vole jusqu'aux mains
 - [x] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
+- [x] 8.3 : poissons, insectes, faune marine et fossiles refaits espèce par espèce (planches Creatures-*.jpg), à valider par la créatrice
 - [x] (à valider) Aéroport vu de dehors : toit, verrière, tour, hydravion, ponton (7.5).
 - [x] (à valider) Objets d'extérieur refaits : jardin, clôtures, tentes, ponts, panneaux, manèges (8.5).
 - [x] (à valider) Dresser aussi les tables à l'intérieur des maisons, et manger assis sur une chaise.
@@ -618,3 +619,10 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Refaits : pépite d'or, minerais or/fer, crevette, lait, trèfle, bourse et pièces de Poufs, 8 friandises
 - [ ] Vérifier en main et posés en jeu
 - [ ] Arrosoir à taille réelle : attend une pose de port plus haute (la main descend à 0,25 m en marchant)
+
+## 22/12 — Étape 8.2 : récoltes et fleurs
+- [x] Planche de toutes les récoltes et fleurs
+- [x] 60 fleurs cueillies : vraie espèce au lieu de la même marguerite
+- [x] Noix de coco, œufs de dino refaits
+- [x] 7.7 Maison, rideaux au choix : 12 couleurs (vieux rose gratuit, puis bleu lin, moutarde, sauge, lavande, abricot, crème, corail, bleu nuit, vert forêt, bordeaux, gris perle) dans le catalogue du téléphone, onglet « Murs, sols, rideaux ». La couleur change tout de suite si on est dans la maison, et reste après être ressorti.
+- [x] Catalogue « Murs, sols, rideaux » : les vignettes de couleur ne s'affichaient pas (les cartes, en grille 3 × 3, étaient trop basses et la vignette s'écrasait à 0 px). Grille 3 × 2 et vignette en bandeau : on voit chaque papier peint, sol et rideau.

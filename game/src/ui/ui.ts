@@ -7,6 +7,7 @@ import { Toy, Mood } from '../actors/toy';
 import { TOOL_SKINS } from '../actors/toy';
 import { OBJECTS } from '../world/deco';
 import { WALLPAPERS, FLOORINGS } from '../world/interior';
+import { CURTAIN_CHOICES } from '../world/cosy';
 import { vignette } from '../world/matieres';
 import { ACCS, ITEMS, TOOLS, itemDef, FISH, BUGS, seasonOf, SEASON_LABEL, UPGRADES, VILLAGERS, PLAYABLE, SPECIES_BY_ID, THEMES, Theme, OUTFITS, PATTERNS, MUSEUM_IDS, rarity, hourOk, hoursLabel } from '../core/data';
 import { W, H, cell, level, idx, toCell, islandSig } from '../world/map';
@@ -566,7 +567,7 @@ export class UI {
       this.panel.querySelectorAll<HTMLElement>('[data-net]').forEach((b) => (b.onclick = () => {
         const a = b.dataset.net;
         if (a === 'open') { n.openIsland(); this.openPhoneApp('joueurs', 'x'); }
-        else if (a === 'close') { n.closeIsland(); this.toast('Ton île est fermée : tu joues seul·e.'); setTimeout(() => this.openPhoneApp('joueurs', 'x'), 400); }
+        else if (a === 'close') { n.closeIsland(); this.toast('Ton île est fermée. Tu joues en solo.'); setTimeout(() => this.openPhoneApp('joueurs', 'x'), 400); }
         else if (a === 'join') { const c = (this.panel.querySelector<HTMLInputElement>('.duo-in')?.value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return this.toast('Tape le code donné par ton amie.'); if (c === n.code || c === localStorage.getItem('ile-code')) return this.toast('C\'est le code de ta propre île !'); g.persist(); localStorage.setItem('ile-rejoindre', c); this.toast('On part sur l\'île de ton amie…', true); setTimeout(() => location.reload(), 900); }
         else if (a === 'leave') { g.persist(); n.leaveIsland(); this.toast('Retour sur ton île…', true); setTimeout(() => location.reload(), 900); }
       }));
@@ -595,13 +596,15 @@ export class UI {
     }
     if (app === 'catalogue') {   // tout le mobilier et la déco extérieure, en vignettes 3D ; commande livrée dans le sac
       const tab = (this as any).catTab ?? 'in'; const hx = (c: number) => '#' + c.toString(16).padStart(6, '0');
-      const nav = `<nav class="tabs small"><button data-ct="in" class="${tab === 'in' ? 'on' : ''}">Intérieur</button><button data-ct="out" class="${tab === 'out' ? 'on' : ''}">Extérieur</button><button data-ct="murs" class="${tab === 'murs' ? 'on' : ''}">Murs et sols</button><button data-ct="all" class="${tab === 'all' ? 'on' : ''}">Tout</button></nav>`;
+      const nav = `<nav class="tabs small"><button data-ct="in" class="${tab === 'in' ? 'on' : ''}">Intérieur</button><button data-ct="out" class="${tab === 'out' ? 'on' : ''}">Extérieur</button><button data-ct="murs" class="${tab === 'murs' ? 'on' : ''}">Murs, sols, rideaux</button><button data-ct="all" class="${tab === 'all' ? 'on' : ''}">Tout</button></nav>`;
       if (tab === 'murs') {
         const hb = g.island?.buildings.find((b: any) => b.kind === 'house' && b.owner === g.net.me); const st = hb ? (g.edits['style:' + hb.id] ?? {}) : {};
         const pick = (patch: any, price: number, nm: string) => { if (!hb) return this.toast('Il te faut d\'abord ta maison !'); if (g.save.money < price) return this.toast('Il te manque quelques Poufs.'); g.save.money -= price; g.net.edit('style:' + hb.id, { ...(g.edits['style:' + hb.id] ?? {}), ...patch }); this.refresh(); g.persist(); this.toast(`${nm} posé chez toi !`); this.openPhoneApp('catalogue', 'x'); };
         const cards = [...WALLPAPERS.map((w, k) => ({ cls: st.wall === k || (st.wall == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(false, w[1], w[2], w[3])}) center/cover"></div><div class="ctitle">Mur · ${esc((w[0] as any))}</div><small>${w[4] ? money((w[4] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ wall: k }, (w[4] as any), 'Papier peint ' + w[0]) })),
-          ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(true, f[1], f[2], f[4])}) center/cover"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) }))];
-        const p = paged(cards as any, 3, 3); frame('Catalogue · murs et sols', nav + '<p class="small">Touche pour l\'appliquer chez toi.</p>' + p.html); p.bind();
+          ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(true, f[1], f[2], f[4])}) center/cover"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) })),
+          ...CURTAIN_CHOICES.map(([nm, c, pr], k) => ({ cls: st.curtain === k ? 'own' : '', get html() { const h = '#' + c.toString(16).padStart(6, '0'); return `<div class="wallprev" style="background:repeating-linear-gradient(90deg, ${h} 0 9px, rgba(0,0,0,0.12) 9px 11px, ${h} 11px 18px), ${h}"></div><div class="ctitle">Rideaux · ${esc(nm)}</div><small>${pr ? money(pr) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ curtain: k }, pr, 'Rideaux ' + nm) }))];
+        cards.forEach((c: any) => (c.cls = 'mur ' + c.cls));   // cartes plus hautes (3 × 2) : la vignette de couleur a la place de s'afficher
+        const p = paged(cards as any, 3, 2); frame('Catalogue · murs, sols et rideaux', nav + '<p class="small">Touche pour l\'appliquer chez toi.</p>' + p.html); p.bind();
         this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); return;
       }
       const list = OBJECTS.filter((o) => tab === 'in' ? /^f_/.test(o.id) || !o.outdoor : tab === 'out' ? o.outdoor && !/^f_/.test(o.id) : true).filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i);

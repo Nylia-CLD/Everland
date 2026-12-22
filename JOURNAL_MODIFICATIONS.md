@@ -3,6 +3,30 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
+- Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
+- Le code source est dans game/ ; les HTML se reconstruisent avec `cd game && npm install && npm run build && node scripts_single.mjs`. Ne jamais modifier les HTML à la main.
+- Intégré dans main depuis le 21/12 (PR 4 à 109, une par une, contrôlées après chaque fusion) :
+  - Interface : style « île vivante » clair, téléphone à 9 applis, sac en bulle, établi à onglets (avec les coffres et la fabrication en plusieurs exemplaires), objectifs à tampons, étiquette « Objectif », téléphone utilisable au doigt.
+  - Caméra : vue basse derrière le personnage (vue haute sur V), plus de blocages ni d'écran gris près du musée, silhouette derrière les bâtiments.
+  - Décor : lumière, ciel, falaises, herbe, eau, neige, météo (pluie, neige, arc-en-ciel), vent, lune, fumée, mouettes, cascades, crépuscule et lueurs des lampes.
+  - Intérieurs : maisons chaleureuses, boutique, mairie, musée, aéroport, réception du camping meublés, jardin autour de chaque intérieur, coin personnel de chaque habitant, papiers peints, sols, tapis, rideaux, meubles qu'on utilise.
+  - Modèles 3D refaits : récoltes, objets du sac, fleurs (vraie espèce), meubles (salon, chambre, cuisine, déco, fête), outils (pelle, hache, filet, canne, arrosoir, lance-pierre, échelle, perche), poissons, insectes, statues du musée, 26 habitants.
+  - Personnages : animations (pas selon le sol, portes qui s'ouvrent, manger, coudes, émotions), paroles et amitié des habitants, vie quotidienne.
+  - Jeu : pêche à jauge, réactions de la pelle et des mains nues selon la matière, raretés par heure, plats utiles, prix et article du jour, marchands, îles de voyage, une fête par saison et un événement chaque samedi, Note de l'île, défi du jour.
+  - Sons : pas, ambiance, musiques, voix, boutons, objets qui font un son.
+  - Stabilité : plus d'objets qui flottent, tailles identiques au sol et en main, chutes posées au sol, plus d'arrêt en entrant dans les bâtiments, dialogues qui ne bloquent plus, sauvegarde exportable et importable.
+  - Jeu à deux sans serveur (code de 5 lettres) : objets tombés partagés, horloge commune, droits des visiteurs.
+- Pas vérifié en jouant pour de vrai : les sensations (caméra, sons, fluidité sur une vraie carte graphique) et une vraie partie à deux après toutes ces fusions. Les tests automatiques (démarrage, actions, 389 objets avec un modèle, aucune erreur JS) passent.
+## 22/12 (nuit) — étape 8.3 : poissons, insectes, faune marine et fossiles (branche claude/project-thread-goumd8)
+- Un modèle par espèce, en code : `world/poissons3d.ts` (26 poissons, et la classe `Geo` qui sert à tous), `world/marins3d.ts` (19 bêtes de mer et crabes), `world/insectes3d.ts` (55 insectes et petites bêtes), `world/fossiles3d.ts` (7 fossiles). Formes et matières partagées entre les exemplaires ; 95 créatures et 7 fossiles = 867 000 triangles si tout est affiché une fois.
+- Conventions : tête vers +z, pattes à y = 0, ailes qui battent nommées `wl` et `wr`.
+- Bug : la « Griffe de raptor » (id `plume`) montrait une plume, car le modèle suivait l'ancien id et pas le nom. C'est une griffe.
+- Bug : l'aurore et la piéride avaient le même modèle, car le modèle était retrouvé par ses couleurs, identiques. Chaque `look` porte maintenant l'id de l'espèce (`data.ts`).
+- Bug : la cigale était dans le tronc et les papillons dans les fleurs, car la distance était fixe quelle que soit la taille de l'arbre ou de la fleur. La vraie surface est mesurée. Sur un tronc : tête en haut ; posés, les papillons ouvrent et ferment les ailes doucement.
+- Images du sac : escargot, scorpion, mante, fourmi, chenille et bernards de trois quarts ; fossiles vus de plus haut.
+- Vérifié par captures : chaque modèle, les 107 images du sac, aquariums, tunnel, terrariums et vitrines du musée, quelques insectes sur l'île. Au clavier : poser un plat sur une table, se servir, manger. Filet essayé avec la touche Espace (machaon attrapé, montré, rangé). Saut du poisson et présentation lancés par script (thon, carpe). Pas vérifié : la jauge de pêche (code inchangé), à deux joueurs, fluidité sur une vraie carte graphique. Planches Creatures-*.jpg.
+
 ## 22/12 (soir) — étape 8.8 : papiers peints, sols et tapis (branche claude/project-thread-goumd8)
 - Nouveau `world/matieres.ts` : 12 motifs de mur et 10 de sol, peints en 512 pixels et raccordés (avant : 64 pixels, le parquet ressemblait à des briques et les « parquets tressés » sortaient en moquette car ce motif n'existait pas dans le code). 12 papiers peints et 8 sols en plus au catalogue. Ajouter toujours à la FIN des listes `WALLPAPERS` et `FLOORINGS` : le numéro est enregistré dans les maisons.
 - Toutes les pièces en profitent (boutique, mairie, musée, habitants), car `room()` prend ces matières.
@@ -615,6 +639,16 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 0h45 : textes (5.12, petite étape)
+- 10 messages réécrits plus courts et plus chaleureux, sans emoji (game/game.ts, ui/ui.ts) : pont, rampe, maison, tente de Mme Brindille, travaux, visites d'animaux, île fermée, kit de rampe, objet à vendre, fin d'aménagement.
+
+### 23/12 0h30 : deuxième passe de qualité sur l'étape 5 (fil interface)
+- 5.9 Écran de chargement (game/src/main.ts, ui/loading.ts, ui/theme-clair.css) : une seule barre du début à l'arrivée sur l'île (avant : 0 à 100 % puis retour à 0 pour la deuxième partie). Mesuré : 2, 9, 15, 40, 59, 72, 81, 87, 100 %. Style clair : titre Nunito blanc sans gros contour, sous-titre en pastille, astuce au centre au-dessus de la barre, oiseaux qui passent, îlot au loin. Astuce « touches F/Tab » remplacée au doigt par « bouton Outils ».
+- 5.10 Création du perso et choix de l'île (theme-clair.css) : au téléphone, perso en haut et fiche pleine largeur en bas (avant : fiche coupée à droite) ; grille 4 colonnes qui défile ; boutons de confirmation l'un sous l'autre ; choix de l'île en 2 colonnes lisibles. Entrée animée sur PC et téléphone.
+- 5.11 Icônes (ui/thumbs.ts) : les objets plats (plats cuisinés…) sont vus plus d'en haut, sinon on ne voyait qu'une fine ellipse. Planche des 46 nouveaux objets : /mnt/project-files/interface/icones/nouveaux-objets-2e-passe.png.
+- Feuille de route : états de l'étape 5 mis à jour.
+- Pas testé : le son à l'ouverture de l'écran de chargement (le navigateur bloque le son avant le premier clic).
+
 ### 21/12 — Échelle refaite et rotation R reportées dans game/src
 - Désormais on modifie game/src (plus les HTML à la main). Report du lot 35 (3e partie) :
   - `world/island.ts` : `ladder35(hauteur)` (échelle en bois, barreaux tous les ~28 cm).
@@ -1000,3 +1034,16 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Refaits : pépite d'or (bloc brun-noir à pointes → pépite lisse or chaud), minerais d'or et de fer (paillettes en faux métal brun → or et argent francs), crevette (c'était un poisson rose → vraie crevette en C, queue en éventail, antennes, pattes), bouteille de lait (verre à épaule ronde, capsule, étiquette LAIT), trèfle à quatre feuilles (4 cœurs avec nervure, tige courbe), bourse de Poufs (vraie bourse froncée, cordon noué, écusson cousu, pièces renversées), pièces de Poufs (plus de métal gris foncé : couleurs franches vernies), 8 friandises des animaux (avant : 8 bocaux identiques, étiquette qui flottait à côté → bocal en verre, couvercle en bois et ficelle, étiquette collée autour, contenu propre à chacun : croquettes, bambou et miel, baies, mousse, bonbons poissons, biscuits en os, foin, herbes et fleurs).
 - Cause du « gris/brun foncé » : un matériau métallique sans reflet d'environnement paraît sombre dans ce jeu.
 - Planche : planches/Sac-refaits-avant-apres.jpg. Vérifié : tsc, tests/scen.mjs. Non vérifié : en main et posés en jeu (planche seulement).
+
+## 22/12 — Étape 8.2 : récoltes et fleurs revérifiées (objets3d.ts)
+- Planche de tous les fruits, légumes, champignons, plats simples et fleurs : fruits, légumes et champignons gardés (déjà refaits le 21/12).
+- Gros défaut trouvé : les 60 fleurs cueillies (tulipes, roses, cosmos, pensées, anémones, lys, jacinthes, chrysanthèmes, et fleurs rose/jaune/blanche) avaient TOUTES la même marguerite plate dans le sac, en main et posées. Elles prennent maintenant le vrai modèle de leur espèce, celui des fleurs plantées sur l'île (fleurs3d.ts), dans leur couleur.
+- Noix de coco : boule brune lisse → coque à fibres avec ses trois « yeux ». Œufs de dino : galets dans une assiette → nid de brindilles et trois gros œufs mouchetés.
+- Planche : planches/Recoltes-fleurs-avant-apres.jpg. Vérifié : tsc, tests/scen.mjs. Non vérifié : en main en jeu.
+## 22/12 — rideaux au choix (7.7)
+- cosy.ts : CURTAIN_CHOICES, rideauMat (matière nommée « rideau »), recolorerRideaux ; cosyRoom accepte opts.curtain. interior.ts houseInterior : couleur prise dans style.curtain (maison de la joueuse seulement). game.ts : recoloration immédiate quand le style change. ui.ts : cartes « Rideaux · … » dans l'onglet Murs, sols, rideaux.
+- ui.ts / style.css : onglet Murs, sols, rideaux en 3 × 2, cartes « mur » (vignette .wallprev en bandeau, flex 0 0 auto : avant, écrasée à 0 px).
+
+## 22/12 (nuit) — intégration des PR 98 à 109 (fil intégrateur)
+- Fusionnées une par une, HTML reconstruits et copiés dans /mnt/project-files/jeu/ : 98 (jeu de 42 à 26 Mo, toit de la place, début du téléphone au doigt), 99 (plats, papiers peints, tapis), 100 (meubles utilisables), 101 (jeu à deux : droits), 102 (objets de fête), 103 (tunnel du musée), 104 (mannequins de la boutique), 105 (Note de l'île), 106 (téléphone au doigt), 107 (objets du sac refaits), 109 (vraies fleurs cueillies), 108 (rideaux).
+- Aucun conflit de code dans cette série. Contrôles après chaque fusion : tsc, build, démarrage, 5 actions, 389/389 objets avec un modèle, aucune erreur JS.
