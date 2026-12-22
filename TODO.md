@@ -521,7 +521,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 
 ## 22/12 — Étape 8.4 : meubles d'intérieur (feuille de route)
 - [x] Salon : canapés, fauteuils, chaises, tables (lot 1)
-- [ ] Chambre : lits, commodes, petits meubles
+- [x] Chambre : lits, commodes, petits meubles (lot 2)
 - [ ] Cuisine : frigo, cuisinière, évier, plan de travail, bouilloire
 - [ ] Luminaires, cadres, étagères, tapis, livres
 - [ ] Plantes d'intérieur (cactus)
