@@ -928,3 +928,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - deco.ts : le remplacement des modèles se fait maintenant en fin de fichier (les objets f_ile_ étaient ajoutés après l'ancien emplacement).
 - « Chrome » volontairement non métallique : sans reflet d'environnement, un vrai métal paraît noir.
 - Vérifié en jeu (posés dans la maison, assise sur la chaise lune et le trône). Planches : planches/Styles-refaits-avant-apres.jpg, Styles-nouveaux-objets.jpg, Styles-en-jeu.jpg.
+
+## 22/12 — statues du musée jugées pièce par pièce (7.4)
+- interior.ts (liste stat) : louve, nefertiti, dogu ne tournent plus le dos aux visiteurs (ry PI → face à la salle et à la caméra).
+- blender/statues2.py : nefertiti() et guerrier() refaits ; game/public/statues.glb régénéré (bpy 5.3 via pip, mêmes autres statues, compression gltf-transform meshopt comme pack.sh).
+- Astuce : `pip install bpy` marche dans le conteneur (pas besoin de Blender) ; lien /home/claude/blender → dépôt/blender pour les chemins des scripts.
+- Squelettes (9) et autres statues : vérifiés en photo, gardés.
