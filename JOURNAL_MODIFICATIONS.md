@@ -457,3 +457,10 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Après chaque fusion : tsc, build, tests act/cmp/load/items OK (345/345 objets ont un modèle, aucune erreur JS), et copie des 2 HTML dans /mnt/project-files/jeu/ (là où la créatrice télécharge le jeu).
 - Fossile (endroit 'dig:') : terre + étincelles à 0,52 s ; `showOff` enveloppé : l'objet part du trou, monte en arc en tournant et grossit jusqu'aux mains (`player.__rise`, 0,5 s).
 - Neige : même règle que le sol (`season === 'hiver'` ou thème neige) ; trou en neige tassée, poudre blanche en creusant et en rebouchant. Hache : mur (toc, poussière, rebond), buisson (feuilles, froissement), eau (non de la tête).
+
+## 22/12 — la pelle refaite (planche → modèle → prise en main)
+- Planche : planches/Pelle-1-planche.png (1,05 m pour un personnage de 1,33 m, poignée en D, douille, lame bombée, couleurs, point de prise). Style final repris de la planche de référence interne (vert sauge, bois chaud, or, petite fleur crème, liane, motif de feuille).
+- game/src/actors/toy.ts, toolMeshBase('shovel') : nouveau modèle à taille réelle (échelle de la main 1 au lieu de 1,3). Lame = vraie surface fine bombée avec épaisseur, couleurs dans les sommets (bords usés dorés), bord doré pour ressortir sur l'herbe. Nouveaux matériaux varnish() (bois verni lisse) et satin() (métal satiné) à la place du velours.
+- Prise en main : avant, la pelle était tenue par le bout, en diagonale au-dessus de l'épaule, cachée derrière la grosse tête depuis la caméra. Maintenant : main au milieu du manche (userData.carry = 0.44), toolRest 1.75 → lame devant ~10° au-dessus de l'horizontale. Mesuré en jeu : bout de la lame à 28 cm du sol, poignée à 11 cm, jamais dans le sol. userData.tip = (0, 1.053, 0.018).
+- Le fil des animations a les nouvelles cotes : ses gestes de pelle partent de toolRest + décalage, ils sont à reprendre.
+- Non testé en jouant : marcher en pente avec la pelle, creuser (geste à refaire par le fil des animations).
