@@ -662,8 +662,25 @@ export class Game {
   }
   /** caché derrière un arbre ou une maison : on voit la silhouette du personnage à travers (pas de transparence du décor, refusée).
    *  La silhouette est dessinée juste avant le personnage, seulement là où le décor le cache. */
-  private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0;
+  private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0; private _silRc: THREE.Raycaster | null = null;
   updateSilhouette() {
+    // 22/12 : la silhouette ne s'affiche plus que si un BÂTIMENT cache le personnage (avant : dès qu'un feuillage passait devant,
+    // et parfois sans rien devant). Test toutes les 6 images sur les boîtes des bâtiments (camObs) ; jamais à l'intérieur.
+    if (this.silMat && this.silT % 6 === 0) this.safe('silhouette', () => {
+      let hid = false;
+      if (!this.interior && this.island) {
+        // vrai lancer de rayon sur les bâtiments proches (pas les boîtes : un auvent ou un ponton faisait une boîte trop grande)
+        const c = this.camera.position, rc = (this._silRc ??= new THREE.Raycaster());
+        const groups = this.island.buildings.filter((b: any) => b.group && b.group.position.distanceTo(this.pos) < 25).map((b: any) => b.group);
+        for (const dy of [0.35, 0.9]) {
+          const o = new THREE.Vector3(this.pos.x, this.pos.y + dy, this.pos.z), len = c.distanceTo(o);
+          rc.set(c, o.clone().sub(c).normalize()); rc.far = len - 0.15;
+          const h = rc.intersectObjects(groups, true).find((x: any) => x.object.visible && !x.object.userData.isSil && !(x.object.material?.transparent && (x.object.material.opacity ?? 1) < 0.6));
+          if (h) { hid = true; break; }
+        }
+      }
+      this.silMat!.visible = hid;
+    });
     if ((this.silT = (this.silT + 1) % 30) !== 1 && (this.player.root as any).userData.silOk) return;
     this.silMat ??= new THREE.MeshBasicMaterial({ color: 0xffe7b0, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false });
     this.player.root.traverse((o: any) => {
@@ -4165,13 +4182,21 @@ export class Game {
     const ray = new THREE.Ray(head, want.clone().sub(head).normalize()), hit = new THREE.Vector3(); let best = len;
     for (const b of this.camObs) { if (b.containsPoint(head) || b.distanceToPoint(head) > len) continue; if (ray.intersectBox(b, hit)) best = Math.min(best, hit.distanceTo(head) - 0.3); }
     best = Math.max(1.2, best);
-    this.camWallD = best < this.camWallD ? best : this.camWallD + (best - this.camWallD) * Math.min(1, dt * 2);   // vite devant le mur, doucement en reculant
+    this.camWallD += (best - this.camWallD) * Math.min(1, dt * (best < this.camWallD ? 12 : 2));   // vite devant le mur (sans saut), doucement en reculant
     if (this.camWallD < len) want.copy(head).addScaledVector(ray.direction, this.camWallD);
   }
   camObsUpdate(dt: number) {
     if ((this.camObsT -= dt) <= 0 || this.camObsIsl !== this.island) {
       this.camObsT = 1.5; this.camObsIsl = this.island; const L: THREE.Box3[] = [];
-      for (const b of this.island.buildings) { if (b.kind === 'hydravion') continue; const bb = new THREE.Box3().setFromObject(b.group); bb.min.y += 0.6; L.push(bb); }   // le bas des murs ne compte pas (marches, perrons)
+      // boîte des seuls murs et toit : les éléments bas ou fins devant (jardinières, lanternes, marches, perron) ne comptent plus,
+      // sinon la caméra se collait au personnage devant la porte de la mairie
+      for (const b of this.island.buildings) {
+        if (b.kind === 'hydravion' || !b.group) continue;
+        const base = b.group.position.y, ob = new THREE.Box3(), sz = new THREE.Vector3(); b.group.updateMatrixWorld(true);
+        // une boîte par morceau (mur, toit…) et pas une seule grande boîte : l'aéroport (ponton, auvent, hélice éloignés) faisait une boîte
+        // géante qui « cachait » le personnage debout devant la porte
+        b.group.traverse((o: any) => { if (!o.isMesh || !o.visible) return; ob.setFromObject(o); ob.getSize(sz); if ((sz.y > 1.8 && Math.max(sz.x, sz.z) > 1.2) || (ob.min.y > base + 1.8 && Math.max(sz.x, sz.z) > 1.2)) { const k = ob.clone(); k.min.y = Math.max(k.min.y, base + 0.6); L.push(k); } });
+      }
       this.camObs = L;
     }
   }
