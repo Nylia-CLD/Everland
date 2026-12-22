@@ -995,3 +995,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Kimono : on aurait dit un pull à bande blanche. Il a maintenant un col croisé qui descend jusqu'à l'obi, et un nœud d'obi dans le dos.
 - Nouveau, d'après la planche 9 : chemise à col (pointes de col, patte boutonnée, poche), haut et jupe plissée, béret penché, bob surpiqué. Ils sont en vente avec les autres tenues et accessoires, et les mannequins de la boutique les portent.
 - Planche : planches/Vetements-avant-apres.jpg. Vérifié : tsc, tests/scen.mjs. Non vérifié : achat en boutique, menu « Mon look ».
+
+## 22/12 — Chapeaux d'après la planche planches-chatgpt/chapeaux.png (toy.ts, data.ts)
+- Béret et bob : une fleur crème à cœur doré, avec sa feuille, posée sur le côté (comme sur la planche).
+- Nouveau : capeline (Capeline, 1 700) avec un très large bord souple ondulé, une calotte basse, un ruban de couleur, un grand nœud dans le dos et une fleur.
+- Planche : planches/Chapeaux-planche.jpg. Le chapeau de paille, la casquette et le bonnet sont des modèles Blender : on peut y ajouter la fleur plus tard.
