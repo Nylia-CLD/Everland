@@ -598,3 +598,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Coudes : rigArm() transforme au vol les maillages du bras (modèle Blender ou sculpté, manches longues, combinaison) en SkinnedMesh à 2 os, poids selon la hauteur (fondu 5 cm) ; T.hand est rattachée à l'os du coude ; elbows() règle le pli (0 pendant les gestes d'outils, pour ne pas changer leurs animations). Revérifié toutes les secondes (habits changés).
 - Émotions : emote(T, 'surpris'|'note'|'triste'|'fache'|'goutte') = Sprite au-dessus de la tête (textures dessinées au canvas, sans emoji), lancée au début d'une réplique selon l'humeur ; coudes selon l'humeur dans elbows(). GIF : s_emotions.mjs.
 - Non vérifié en jouant pour de vrai : le son des pas au casque, les portes des maisons d'habitants (filmé : boutique et mairie).
+## 22/12 — tailles des objets au sol et en main harmonisées
+- Cause : chaque objet garde la taille de son modèle, sans règle commune. Certains sortaient minuscules (ammonite 17 cm, framboise 19 cm), d'autres géants (buisson 1,35 m, branche 84 cm, ruche 80 cm).
+- game/src/world/props.ts : itemMesh passe maintenant toujours par itemFit. En plus de la table ITEM_SIZE (tailles exactes), une fourchette par famille (KIND_FIT) ramène le côté le plus long entre un minimum et un maximum : fossiles 40-55 cm, fruits 28-45, fleurs 40-52, coquillages 24-48, matériaux, nourriture, divers 24-50. Les meubles, poissons et insectes ne changent pas.
+- Mesuré sur les 345 objets : plus aucun objet hors fourchette. Planche : planches/Tailles-objets-avant-apres.jpg.
+- Non testé en jouant : l'aspect dans le musée et dans les mains lors de la « présentation » d'une trouvaille (agrandie ×1,8 comme avant).
