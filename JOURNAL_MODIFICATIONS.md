@@ -29,6 +29,14 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
   - Échap ne faisait rien pendant un dialogue : il passe la réplique ou choisit « Au revoir / Annuler / Plus tard » (`escapeDialog`, ui.ts). Il ne valide jamais un achat.
   - Une sauvegarde sans `friends` ou `daily` faisait planter la conversation : champs complétés dans `start()`.
 - Protections : une réponse qui échoue referme le dialogue et affiche le souci (`pickChoice`) ; image coupée par la carte graphique : partie sauvegardée et message ; un appui gardé en mémoire n'agit plus pendant un dialogue.
+## 22/12 (0 h 40) — interface, 2e passe écran par écran (« pas suffisant ») — branche claude/interface-claire-… (PR 33)
+- Sac refait en BULLE (`ui.ts` invWin, aussi pour Vendre et Dons au musée) : grande bulle de forme libre au-dessus du personnage, le jeu reste net derrière (pas de flou, menu de gauche caché), gros objets posés sur des rangées légèrement courbes, petits ronds pour les places vides, objet choisi entouré d'un rond jaune qui respire, bulle d'actions juste sous l'objet (Utiliser / Jeter / Fermer), Poufs en pastille olive et bouton garde-robe rond posés sur le bord. Animation d'ouverture (la bulle « pop », les objets arrivent un par un), survol qui grossit et penche, sons.
+- Téléphone : 9 grandes applis par page (2 pages, points en bas, molette), sans texte sous les applis : le nom de l'appli survolée s'affiche en haut à la place de « Mon téléphone ». Dessins pleins à plat (traits dans une teinte plus foncée de l'appli, plus de contour noir). Téléphone posé à gauche, jeu net derrière, menu caché. Animation d'arrivée et des applis.
+- Établi : onglets de catégories (Tout, Maison, Jardin, Ruches et miel, avec le nombre), cartes jaunes à pois, coche verte si on peut fabriquer, petit rond gris sinon, sélection cerclée d'orange, objet qui saute quand on le fabrique.
+- Sac : 3 rangées de 14 pour un sac de 40 (avant 4 rangées de 10), pour que le personnage reste visible sous la bulle.
+- Applis du téléphone (catalogue, encyclopédie, musée, garde-robe…) : titre et petite pastille dans la couleur de l'appli, cartes à motif teintées, onglets et points de page dans cette couleur.
+- Correctif : l'heure apparaissait sous le bouton Outils dans les intérieurs (la carte y est éteinte, donc l'outil ne s'effaçait pas). Maintenant l'outil s'efface dès que l'heure s'affiche, et l'heure et la carte attendent que l'outil et « F menu » soient effacés.
+- Vérifié : captures (sac, sac + objet choisi, téléphone p.1 et p.2, établi, établi catégorie, immobile), bots 4 profils : 0 erreur JS.
 
 ## 22/12 (nuit) — interface « claire » d'après les 5 captures de référence de la créatrice
 Elle a envoyé 5 captures d'un jeu d'île cosy (en jeu, téléphone, fabrication, objectifs, sac) : « je veux exactement ça et même mieux », « quelque chose de terminé ». Repris : la clarté, les formes, la mise en page, les pictogrammes à plat. Pas repris : leurs dessins, logos ou éléments de marque.
@@ -39,8 +47,14 @@ Elle a envoyé 5 captures d'un jeu d'île cosy (en jeu, téléphone, fabrication
 - Sac : grande bulle souple, objets posés sans cases, petits ronds pour les places vides, sélection en rond jaune.
 - Établi refait (`ui.ts` openCraft) : grille d'objets à gauche (coche verte si fabricable), fiche à droite avec les ingrédients « Bois ---- 0 / 6 » et le bouton Fabriquer. Avant : cartes trop serrées, bouton coupé.
 - Plus d'emoji non plus dans le contenu des fenêtres et du téléphone (stripEmoji).
+- Nouvel écran Objectifs (appli « Objectifs » du téléphone, `game/src/ui/objectifs.ts`) : 8 cartes pastel (poissons, insectes, musée, amitié, bâtiments, habitants, Poufs, sac), 4 tampons chacune, calculés depuis ce que le jeu suit déjà ; un tampon atteint brille, on le touche pour gagner 300 / 800 / 2 000 / 5 000 Poufs (save.stamps).
 - Vérifié : tsc, build, captures (en jeu immobile, téléphone, demandes, catalogue, encyclo, habitants, sac, établi, pause, paramètres, menu, roue, dialogue), bots.
 - Pas vérifié : sur son PC, sur téléphone, à deux.
+
+## 22/12 (minuit) — correctif : crash des dialogues
+- Protection seulement (ce n'est PAS la cause prouvée du crash signalé, étudié dans un autre fil) : le filtre anti-emoji de ui.say() plantait si on lui passait une liste au lieu d'un texte. Les appels du jeu passent bien une seule phrase.
+- Correctif (game/src/ui/ui.ts) : une liste donne une phrase tirée au hasard ; tout texte passe par String() avant le filtre.
+- Vérifié : say() avec une liste et avec un texte, 0 erreur.
 
 ## 21/12 (matin) — interface « île vivante », 2e partie : roue, téléphone, création du perso, choix de l'île (branche claude/project-thread-ds3top)
 - `game/src/ui/theme-ile.css` (suite) : roue des outils en disque crème à pois avec couture, outils en pastilles blanches qui « poppent », numéros en pastilles corail, outil en main entouré de vert ; téléphone corail à pois, écran crème à pois avec couture, titres de rubriques verts avec pointillés, applis en tuiles colorées à pois, Catalogue/Touches côte à côte ; fenêtre Gestes ; création du personnage (titre en ruban corail, onglets verts, cases sélectionnées en jaune à pois cerclées de corail, grand bouton jaune rayé, carte de confirmation) ; choix de l'île (fond mer à pois, ruban « Agence Brindille », cartes blanches).
@@ -464,3 +478,16 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Prise en main : avant, la pelle était tenue par le bout, en diagonale au-dessus de l'épaule, cachée derrière la grosse tête depuis la caméra. Maintenant : main au milieu du manche (userData.carry = 0.44), toolRest 1.75 → lame devant ~10° au-dessus de l'horizontale. Mesuré en jeu : bout de la lame à 28 cm du sol, poignée à 11 cm, jamais dans le sol. userData.tip = (0, 1.053, 0.018).
 - Le fil des animations a les nouvelles cotes : ses gestes de pelle partent de toolRest + décalage, ils sont à reprendre.
 - Non testé en jouant : marcher en pente avec la pelle, creuser (geste à refaire par le fil des animations).
+
+
+## 22/12 6 h — interface : tailles d'écran
+- theme-clair.css : sur téléphone (moins de 700 px de large), heure et carte plus petites sans se chevaucher, sac en bulle compact sous le bouton téléphone, établi sur une colonne (grille puis fiche avec les matériaux visibles), objectifs à tampons qui ne débordent plus. Sur très grand écran (1600 px et plus), toute l'interface est agrandie.
+- ui.ts : le nombre de colonnes du sac dépend maintenant de la largeur de l'écran.
+- Fusion de main dans la branche (conflit TODO.md résolu en gardant les deux côtés), HTML reconstruits. Bots : 0 erreur JS.
+
+## 22/12 6 h 30 — interface : menus des lieux et réglages
+- Projets de la mairie et articles spéciaux : cartes blanches à pois avec une vignette dessinée par projet (upIcon dans iconsIle.ts : chemin, pavés, briques, dalles, clôtures, agrandir, étage, combinaison, sacs), prix en pastille, « Acquis » en vert. Les cases vides de la page ne sont plus des rectangles blancs.
+- Coffre : deux bulles crème (Mon sac / Coffre), cases rondes comme le sac, emplacements vides visibles en petits points (avant : côté coffre invisible), flèches en pastilles jaunes ; une colonne sur téléphone.
+- Réglages : pictogrammes plats dessinés (setIcon) à la place des icônes peintes dans les onglets.
+- Vérifiés sans changement : roue des outils, jauge de pêche, choix des dialogues. Captures : /mnt/project-files/interface/v7/.
+- Écrans d'accueil : plus aucun bouton du jeu (téléphone, outil, « F menu ») par-dessus le chargement, la création du perso et le choix de l'île ; titre « Choisis ton île ! » propre (plus de contour baveux).

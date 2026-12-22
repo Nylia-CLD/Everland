@@ -306,13 +306,21 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] Écran de jeu presque vide : heure et date en blanc sans panneau, petite carte rectangulaire (en bas à droite).
 - [x] Téléphone : grand rectangle crème, applis en carrés de couleur avec pictogrammes à plat.
 - [x] Fabrication : grille d'objets + fiche avec ingrédients.
-- [ ] Objectifs façon cartes à tampons : à faire (pas encore d'écran d'objectifs à tampons dans le jeu).
+- [x] (à valider) Objectifs façon cartes à tampons (appli Objectifs).
 - [x] Sac : bulle crème souple, objets sans cases, ronds pour les places vides.
 - [ ] À juger par la créatrice : carte en bas à droite (avant elle aimait la ronde en bas à gauche).
 ## 22/12 — citrons minuscules en tombant (message du 22/12 0 h 13)
 - [x] Les citrons qui tombent de l'arbre faisaient 3 cm au sol. Corrigé : même taille que les autres fruits (planches/Citron-tombe-avant-apres.jpg)
 - [x] Tailles des objets refaits (sac, sol, main) alignées sur les anciens objets : melon, chou, coquillages, minerais… n'ont plus l'air minuscules
 - [ ] À vérifier en jouant : secouer un citronnier, ramasser, poser au sol
+- [ ] Crash des dialogues : étudié dans un autre fil (PR 30 = simple protection, pas la cause).
+- [ ] À juger par la créatrice : carte en bas à droite (avant elle aimait la ronde en bas à gauche).
+
+## Message du 22/12 0h20 — « pas suffisant, vraiment mauvais », niveau AAA
+- [ ] Interface : un écran à la fois, fini et comparé côte à côte à sa référence avant le suivant : sac (bulle libre au-dessus du perso, gros objets, rangées courbes, jeu non flouté), puis téléphone (9 grandes applis pleines, nom de l'appli choisie en haut, appli qui grossit), puis établi (vrais motifs, onglets, marques), puis objectifs.
+- [ ] Interface vivante : animations d'ouverture, survol, sélection, sons.
+- [ ] Outils un par un, en commençant par la pelle : planche de référence, modèle 3D, tenue en main, animations par surface (terre, sable, mur, arbre, cailloux…). Jeu « comme ACNH surtout, un peu Minecraft, Palia, Dinkum ».
+- [ ] Bots : trouver beaucoup plus de choses à améliorer, vraiment tout.
 
 ## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
 - [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
