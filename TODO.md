@@ -268,3 +268,23 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Lit : on s'allonge en douceur, on s'endort, « Z » plus visibles (filmé chez Mochi).
 - [ ] Critique restante (à faire) : jambes peu visibles sous les robes ; pas de coudes (bras d'un bloc) ; habitants sans recherche de chemin (marchent tout droit).
 
+
+## Message du 22/12 (1 h 04 à 1 h 34) — « le jeu bugue énormément, les animations ne sont pas assez bien faites » (fil « Animer les personnages et la plongée », feuille de route 6.1 à 6.6)
+- [x] Vérifier si mes enveloppes talkTo / UI.next peuvent causer le crash des dialogues : 6 habitants, toutes les répliques et choix, Échap pendant la frappe : aucune erreur (info envoyée au fil du crash).
+- [x] Mesurer les saccades image par image (détecteur 60 images/s : animations/films_persos/saccades.mjs) : 13 trouvées au départ.
+- [x] Saccade à l'arrêt et en passant de la marche à la course (le corps se penchait d'un coup).
+- [x] S'asseoir face au banc : demi-tour instantané (les mains sautaient de 40 cm). Se lever, fin de dialogue : rotation d'un coup. Tout lissé.
+- [x] Fin de l'entrée dans un bâtiment : jambes figées d'un coup à 0,75 s.
+- [x] Écouter un habitant : pose des mains qui clignotait à chaque choix de réponse.
+- [x] 6.1 Pas adaptés au sol : herbe, sable sec, sable mouillé, neige, terre, gravier, pierre, bois (ponts, planches, intérieurs), eau peu profonde. Traces de pattes (sable, neige, terre), poussière, mottes de neige, brins d'herbe, éclaboussures et ronds dans l'eau, bruit de pas. Genoux plus hauts dans l'eau et la neige.
+- [x] 6.1 Rebond de la démarche inversé : on descend quand le pied se pose et on remonte au passage (avant : effet « flottant »).
+- [x] Particules : plus de matériaux jetés (chaque nouvelle particule recompilait le shader = petit gel).
+- [x] Bruits de pas accordés avec le fil « Donner vie au son de l'île » : événement « pas » et window.__sonPas.
+- [x] 6.3 Portes : le battant pivote vraiment sur ses charnières quand on s'en approche ou qu'on entre/sort, avec un fond chaud derrière (maisons, mairie double porte, boutique double porte vitrée).
+- [ ] 6.3 Portes du musée (modèle Blender B_musee : porte non séparée), du camping, de l'aéroport : à faire.
+- [x] 6.5 Robe : ourlet remonté, on voit les jambes marcher ; la jupe se balance et s'envole un peu en courant.
+- [ ] 6.5 Coudes : les bras sont d'un bloc (modèles Blender des membres) : à faire.
+- [x] 6.6 Manger : il n'y avait aucune animation. On porte l'aliment à la bouche à deux mains, trois bouchées (il rétrécit), miettes, cœur, petite tape sur le ventre.
+- [ ] 6.6 Montrer un objet, émotions à la caméra du jeu : à revoir.
+- [ ] 6.4 Nage, plongée, combinaison : revérifier en vitesse réelle et vus par l'autre joueur.
+- [ ] Tapis à l'intérieur (sol 'tapis' pour le son des pas) : quand le fil du son aura sa détection.

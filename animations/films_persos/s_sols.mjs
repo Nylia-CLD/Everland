@@ -15,14 +15,23 @@ const spots = await page.evaluate((want) => {
       const s0 = g.island.canStand(x, z, 0.5, false); if (!s0.ok || s0.swim) continue;
       const sol = A.surfaceAt(x, z, s0.y ?? window.__hAt(x, z)); if (!want.includes(sol) || out[sol]) continue;
       let ok = true; for (let q = 1; q <= 17; q++) { const xx = x + dx * q * 0.75, zz = z + dz * q * 0.75; const s = g.island.canStand(xx, zz, 0.5, false); if (!s.ok || s.swim || A.surfaceAt(xx, zz, s.y ?? window.__hAt(xx, zz)) !== sol) { ok = false; break; } }
+      if (ok && (sol === 'neige' || sol === 'herbe')) { const occ = g.island.occ; for (let q = -2; q <= 19 && ok; q++) for (let a2 = -5; a2 <= 5 && ok; a2++) for (let b2 = -5; b2 <= 5 && ok; b2++) { const xx = x + dx * q * 0.75 + a2, zz = z + dz * q * 0.75 + b2; const ci = Math.floor(xx + 61), cj = Math.floor(-zz + 49); if (ci < 0 || cj < 0 || ci >= 122 || cj >= 110 || (occ[cj * 122 + ci] === 3 || (Math.abs(a2) <= 1 && Math.abs(b2) <= 1 && occ[cj * 122 + ci] !== 0))) ok = false; } }
+      if (ok && (sol === 'neige' || sol === 'herbe')) { (out.__cands ||= []).push({ x, z, face: da }); if (out.__cands.length < 60) continue; }
       if (ok) out[sol] = { x, z, face: da };
     }
   }
   // sols posés : trois bandes parallèles à la ligne d'herbe/neige
-  const base = out.neige || out.herbe;
-  if (base) { const px = Math.cos(base.face), pz = -Math.sin(base.face), dx = Math.sin(base.face), dz = Math.cos(base.face); const M = window.__map;
+  // une base où les 3 bandes parallèles sont sur de l'herbe plate, sans eau ni obstacle, caméra dégagée
+  const M = window.__map, cellOk = (x, z, h0) => { const ci = Math.floor(x + 61), cj = Math.floor(-z + 49); if (ci < 0 || cj < 0 || ci >= 122 || cj >= 110) return false; const k = cj * 122 + ci; return M.cell[k] === 'grass' && g.island.occ[k] === 0 && Math.abs(window.__hAt(x, z) - h0) < 0.35; };
+  let base = null;
+  for (const c of (out.__cands || [])) { const px = Math.cos(c.face), pz = -Math.sin(c.face), dx = Math.sin(c.face), dz = Math.cos(c.face), h0 = window.__hAt(c.x, c.z); let ok = true;
+    for (let off = -3.3; off <= 6.6 && ok; off += 1.1) for (let q = -1; q <= 18 && ok; q++) if (!cellOk(c.x + px * off + dx * q * 0.75, c.z + pz * off + dz * q * 0.75, h0)) ok = false;
+    if (ok) { base = c; break; } }
+  if (base) out.neige = base; else console.log("pas de base dégagée");
+  delete out.__cands;
+  if (base) { const px = Math.cos(base.face), pz = -Math.sin(base.face), dx = Math.sin(base.face), dz = Math.cos(base.face);
     [['pierre', 'paves', 2.2], ['bois', 'dalles', -2.2], ['terre', 'terre', 4.4]].forEach(([sol, kind, off]) => { if (!want.includes(sol)) return; let ok = true;
-      for (let q = -1; q <= 18; q++) { const x = base.x + px * off + dx * q * 0.75, z = base.z + pz * off + dz * q * 0.75; const c = M.toCell(x, z); g.doEdit('path:' + c.i + ',' + c.j, kind); }
+      for (let q = -1; q <= 18; q++) { const x = base.x + px * off + dx * q * 0.75, z = base.z + pz * off + dz * q * 0.75; const c = { i: Math.floor(x + 61), j: Math.floor(-z + 49) }; g.doEdit('path:' + c.i + ',' + c.j, kind); }
       out[sol] = { x: base.x + px * off, z: base.z + pz * off, face: base.face }; }); }
   return out;
 }, want);

@@ -36,6 +36,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { Toy } from './toy';
+import { doorsOf } from '../world/portes';
 import { toCell, cell as CELL, idx as cidx, inside, heightAt, SEA_Y, OX, OY, S as GS, NX, wG, mG } from '../world/map';
 
 const W: any = window as any;
@@ -174,14 +175,14 @@ function install(g: any) {
     grd(32, 40, 15, 13); grd(17, 19, 6.5, 8); grd(32, 13, 6.5, 8); grd(47, 19, 6.5, 8);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const PRINT_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-  const PRINT_COL: Record<string, [number, number]> = { sable: [0xb89a62, 0.5], sable_mouille: [0x8a7048, 0.6], neige: [0x9aaac4, 0.55], terre: [0x7a5a3a, 0.35] };
+  const PRINT_COL: Record<string, [number, number]> = { sable: [0x9a7a48, 0.6], sable_mouille: [0x7a6040, 0.65], neige: [0x8a9ab8, 0.6], terre: [0x6a4a2e, 0.4] };
   const prints: any[] = [];
   function footprint(x: number, z: number, ry: number, kind: string, sc: number) {
     const pc = PRINT_COL[kind]; if (!pc) return;
     let P = prints.length < 70 ? null : prints.reduce((a, b) => (a.t > b.t ? a : b));
     if (!P) { const m = new THREE.Mesh(PRINT_GEO, new THREE.MeshBasicMaterial({ map: PRINT_TEX, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.renderOrder = 2; P = { m, t: 0, life: 9, op: 0 }; prints.push(P); }
     const m = P.m; m.material.color.setHex(pc[0]); P.op = pc[1]; P.t = 0; P.life = kind === 'sable_mouille' ? 6 : 10;
-    m.position.set(x, heightAt(x, z) + 0.012, z); m.rotation.set(0, ry, 0); m.scale.set(0.085 * sc, 1, 0.1 * sc);
+    m.position.set(x, heightAt(x, z) + 0.012, z); m.rotation.set(0, ry, 0); m.scale.set(0.11 * sc, 1, 0.13 * sc);
     if (!m.parent) g.scene.add(m);
   }
   function stepPrints(dt: number) {
@@ -329,14 +330,20 @@ function install(g: any) {
     else if (A.action === 'jump') jumpPose(T, A.actionT);
     // démarche (marche / course) : rebond, dandinement, élan, virages penchés, poussière
     if (!A.swim && !A.sit && !lying && !S.dive && (!A.action || A.action === 'fish')) locomotion(T, S, dt);
+    // robe : la jupe suit le corps avec un peu de retard (balancement, s'envole un peu en courant)
+    skirtSway(T, S, dt);
     // regard : la tête suit les personnages proches
     lookAround(T, S, dt, !A.action && !S.speak && !S.dive && !lying);
     // parler (habitants, personnel, joueur) ou écouter
     if (S.speak) { S.speak.t += dt; if (S.speak.t > S.speak.dur + 0.45) S.speak = null; }
     const talking = g.ui && g.ui.dialogOpen;
     if (S.speak && !A.action && !A.swim && !A.sit && !lying) { speakPose(T, S, S.speak); mode = mode || 'talk'; }
-    else if (isP && talking && g.ui.talkingTo && g.ui.talkingTo !== T && !A.action && !A.swim && !A.sit) listenPose(T, S, t);
+    // écouter : pose fondue (avant : on/off d'un coup, et un clignement à chaque choix de réponse)
+    const lst = !(S.speak && !A.action && !A.swim && !A.sit && !lying) && isP && talking && g.ui.talkingTo && g.ui.talkingTo !== T && !A.action && !A.swim && !A.sit ? 1 : 0;
+    S.lw = (S.lw || 0) + (lst - (S.lw || 0)) * (1 - Math.exp(-dt * (lst ? 7 : 4))); if (S.lw < 0.003) S.lw = 0;
+    if (S.lw > 0 && !A.action && !A.swim && !A.sit) listenPose(T, S, t, S.lw);
     if (S.nod) { S.nod.t += dt; const e = bump(S.nod.t, 0, 0.55); add(T, 'head.rx', 0.22 * e * Math.sin(S.nod.t * 11.4)); if (S.nod.t > 0.6) S.nod = null; }
+    if (S.eat) { S.eat.t += dt; if (!A.swim && !S.dive) { eatPose(T, S, S.eat, dt); mode = mode || 'eat'; } if (S.eat.t > EAT_T) { if (S.eat.m) S.eat.m.removeFromParent(); S.eat = null; } }
     // tenue de plongée enfilée / retirée
     if (S.suit) { S.suit.t += dt; suitPose(T, S.suit); if (S.suit.t > 1.25) S.suit = null; }
     // s'ébrouer en sortant de l'eau
@@ -392,6 +399,49 @@ function install(g: any) {
     const soft = S.sol === 'eau' ? 1 : S.sol === 'neige' ? 0.6 : S.sol === 'sable' ? 0.35 : 0;
     S.soft = (S.soft || 0) + (soft - (S.soft || 0)) * (1 - Math.exp(-dt * 4));
     if (S.soft > 0.01 && k > 0.05) { const lf = S.soft * k; add(T, 'legL.rx', -Math.max(0, -sw) * 0.35 * lf); add(T, 'legR.rx', -Math.max(0, sw) * 0.35 * lf); add(T, 'body.py', 0.012 * lf * Math.abs(Math.cos(w))); add(T, 'armL.rz', -0.12 * lf); add(T, 'armR.rz', 0.12 * lf); }
+  }
+  // ---------- manger ----------
+  function startEat(T: any, id: string) {
+    const S = st(T); if (S.eat && S.eat.m) S.eat.m.removeFromParent();
+    let m = null, col = 0xd9a060;
+    try { m = W.__dbg.itemMesh(id, W.__dbg.itemDef(id)); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()); const k = 0.15 / Math.max(sz.x, sz.y, sz.z, 0.01); m.scale.multiplyScalar(k);
+      const c = bb.getCenter(new THREE.Vector3()).multiplyScalar(k); const w = new THREE.Group(); m.position.sub(c); w.add(m); m.traverse((o: any) => { if (o.isMesh && o.material && o.material.color && col === 0xd9a060) col = o.material.color.getHex(); o.castShadow = false; }); m = w;
+    } catch { m = null; }
+    if (m) { m.position.set(0, T.HY - 0.16, 0.36); m.scale.setScalar(0.001); T.body.add(m); }
+    S.eat = { t: 0, m, col, bites: 0 };
+  }
+  const EAT_T = 2.5, BITES = [0.62, 1.08, 1.54];
+  function eatPose(T: any, S: any, e: any, dt: number) {
+    const t = e.t, up = sm(t / 0.28) * (1 - sm((t - 1.75) / 0.25)), pat = bump(t, 1.9, EAT_T);
+    put(T, 'armL.rx', -2.05, up); put(T, 'armR.rx', -2.05, up); put(T, 'armL.rz', 0.42, up); put(T, 'armR.rz', -0.42, up);
+    put(T, 'armL.rx', -0.55, pat); put(T, 'armR.rx', -0.55, pat); put(T, 'armL.rz', 0.5, pat); put(T, 'armR.rz', -0.5, pat);   // petite tape sur le ventre
+    add(T, 'body.py', Math.abs(Math.sin((t - 1.9) * 12)) * 0.02 * pat);
+    let bite = 0; for (const b of BITES) bite += bump(t, b - 0.08, b + 0.2);
+    add(T, 'head.rx', 0.14 * bite - 0.06 * up); add(T, 'body.rx', 0.05 * bite);
+    add(T, 'head.rz', 0.05 * Math.sin(t * 17) * clamp(bite * 2));   // on mâche
+    while (e.bites < BITES.length && t >= BITES[e.bites]) { e.bites++;
+      try { T.talk && T.talk(0.16); } catch { /* */ }
+      if (S.role === 'player' && g.sfx && g.sfx.tone) { try { g.sfx.tone(520 + e.bites * 60, 0.05, 'triangle', 0.08, -120); g.sfx.noise && g.sfx.noise(0.06, 2200, 0.05); } catch { /* */ } }
+      if (e.m) { const hp = e.m.getWorldPosition(new THREE.Vector3()); const fx = Math.sin(T.root.rotation.y), fz = Math.cos(T.root.rotation.y);
+        const mat = 'crumb' + e.col; if (!baseMat[mat]) baseMat[mat] = new THREE.MeshStandardMaterial({ color: e.col, roughness: 0.8, transparent: true, depthWrite: false });
+        for (let q = 0; q < 5; q++) spawn({ mat, pos: hp.clone(), vel: new THREE.Vector3(fx * rnd(0.2, 0.6) + rnd(-0.4, 0.4), rnd(0.3, 0.9), fz * rnd(0.2, 0.6) + rnd(-0.4, 0.4)), grav: 6, size: rnd(0.012, 0.022), life: 0.6, floorY: T.root.position.y + 0.01 }); }
+      if (e.bites === BITES.length) { try { T.setMood && T.setMood('happy', 1.4); } catch { /* */ } heart(T.root.position.clone().add(new THREE.Vector3(0, 1.15, 0))); }
+    }
+    if (e.m) { const left = 1 - e.bites / BITES.length; const s0 = sm(t / 0.25) * (left > 0 ? 0.35 + 0.65 * left : 0); e.m.scale.setScalar(Math.max(0.001, s0)); e.m.rotation.y = Math.sin(t * 2) * 0.3; }
+  }
+  // ---------- robe ----------
+  function skirtSway(T: any, S: any, dt: number) {
+    const J = T.__jupe; if (!J || J.parent !== T.body) return;
+    const A = T.anim, k = clamp(S.spd), run = clamp((S.spd - 1.0) / 0.4), w = T.walkPhase || 0;
+    const moving = !A.sit && !A.swim && !S.dive;
+    const tz = moving ? -Math.sin(w) * 0.07 * k * (1 - run * 0.4) - clamp(-(S.om || 0) * 0.05, -0.2, 0.2) * 0.8 : 0;
+    const tx = moving ? 0.06 * k + 0.16 * run + clamp(Math.abs(S.acc || 0) * 0.03, 0, 0.1) : A.sit ? -0.12 : 0;
+    const sp = S.jp || (S.jp = { x: 0, z: 0, vx: 0, vz: 0 }); const K = 90, D = 11, h = Math.min(dt, 1 / 30);
+    sp.vx += ((tx - sp.x) * K - sp.vx * D) * h; sp.x += sp.vx * h; sp.vz += ((tz - sp.z) * K - sp.vz * D) * h; sp.z += sp.vz * h;
+    sp.x = clamp(sp.x, -0.3, 0.35); sp.z = clamp(sp.z, -0.3, 0.3);
+    // rotation autour de la taille (y = 0,26), pas autour des pieds
+    const yw = 0.26; J.rotation.set(sp.x, 0, sp.z);
+    J.position.set(yw * Math.sin(sp.z), yw * (1 - Math.cos(sp.z)) + yw * (1 - Math.cos(sp.x)), -yw * Math.sin(sp.x));
   }
   // ---------- regard ----------
   function lookAround(T: any, S: any, dt: number, on: boolean) {
@@ -546,10 +596,10 @@ function install(g: any) {
       add(T, 'head.rx', (0.07 * Math.sin(t * 6.3) * talk + 0.02) * k); add(T, 'head.rz', 0.09 * Math.sin(t * 1.3 + s) * k); add(T, 'body.ry', 0.07 * Math.sin(t * 1.6) * k); add(T, 'body.py', 0.012 * beat * k * talk);
     }
   }
-  function listenPose(T: any, S: any, t: number) {
-    add(T, 'head.rz', 0.08 * Math.sin(t * 0.8)); add(T, 'head.rx', 0.04);
-    put(T, 'armL.rx', 0.2, 0.6); put(T, 'armR.rx', T.tool && T.tool !== 'none' ? get(T, C('armR.rx')) : 0.2, 0.6); put(T, 'armL.rz', 0.08, 0.6); put(T, 'armR.rz', -0.08, 0.6);   // mains dans le dos
-    add(T, 'body.py', 0.006 * Math.sin(t * 2));
+  function listenPose(T: any, S: any, t: number, w = 1) {
+    add(T, 'head.rz', 0.08 * Math.sin(t * 0.8) * w); add(T, 'head.rx', 0.04 * w);
+    put(T, 'armL.rx', 0.2, 0.6 * w); put(T, 'armR.rx', T.tool && T.tool !== 'none' ? get(T, C('armR.rx')) : 0.2, 0.6 * w); put(T, 'armL.rz', 0.08, 0.6 * w); put(T, 'armR.rz', -0.08, 0.6 * w);   // mains dans le dos
+    add(T, 'body.py', 0.006 * Math.sin(t * 2) * w);
   }
 
   // ---------- tenue de plongée, s'ébrouer, portes ----------
@@ -567,7 +617,7 @@ function install(g: any) {
     sh.dt = (sh.dt || 0) - dt; if (sh.dt <= 0 && t < 0.7) { sh.dt = 0.04; const p = T.root.position; for (let n = 0; n < 2; n++) { const a = rnd(0, 6.28); spawn({ mat: 'drop', pos: new THREE.Vector3(p.x, p.y + 0.4, p.z), vel: new THREE.Vector3(Math.cos(a) * 1.8, rnd(0.6, 1.4), Math.sin(a) * 1.8), size: rnd(0.018, 0.03), life: 0.5, floorY: p.y + 0.01 }); } }
   }
   function enterPose(T: any, e: any) {   // on marche vers la porte pendant le fondu
-    const t = e.t, w = t * 13, k = sm(t / 0.12);
+    const t = e.t, w = t * 13, k = sm(t / 0.12) * (1 - sm((t - 0.5) / 0.25));   // les pas s'éteignent en douceur (avant : jambes figées d'un coup à 0,75 s)
     set(T, C('legL.rx'), Math.sin(w) * 0.6 * k); set(T, C('legR.rx'), -Math.sin(w) * 0.6 * k);
     if (!(T.tool && T.tool !== 'none')) set(T, C('armR.rx'), -Math.sin(w) * 0.5 * k);
     set(T, C('armL.rx'), Math.sin(w) * 0.5 * k); add(T, 'body.py', Math.abs(Math.sin(w)) * 0.04 * k); add(T, 'body.rx', 0.08 * k);
@@ -655,6 +705,34 @@ function install(g: any) {
       r.position.copy(p); r.rotation.y = ry; r.rotation.x = rx; R.ap.copy(p); R.ary = ry; R.arx = rx; R.applied = true;
     }
   };
+  // portes qui s'ouvrent (pivots « porte » posés par world/portes.ts)
+  const doorAnims = new Map<any, any>();
+  function swingDoor(b: any, open: boolean, delay = 0, T = 0.34) {
+    if (!b || !b.group) return;
+    for (const p of doorsOf(b.group)) { const prev = doorAnims.get(p); const cur = prev ? prev.val : p.rotation.y / ((p.userData.swing || 1) * 1.45) || 0;
+      const q = { from: cur, to: open ? 1 : 0, t: -delay, T, val: cur };
+      if (prev && delay > 0) { let L = prev; while (L.next) L = L.next; L.next = q; } else doorAnims.set(p, q); }
+  }
+  // la porte s'ouvre quand on s'en approche en marchant vers elle (et pendant l'entrée / la sortie), se referme ensuite
+  function doorBrain(dt: number) {
+    const P = g.player; if (!P || !g.island || !g.island.buildings) return;
+    const R = P.root, sp = (P.__ap && P.__ap.spd) || 0;
+    for (const b of g.island.buildings) {
+      if (!b.group || !b.door) continue;
+      if (b.__hasDoor == null) b.__hasDoor = doorsOf(b.group).length > 0; if (!b.__hasDoor) continue;
+      if (!g.interior && !g.entering) { const dx = b.door.x - R.position.x, dz = b.door.z - R.position.z, d = Math.hypot(dx, dz);
+        if (d < 1.7 && sp > 0.1 && Math.abs(wrapA(Math.atan2(dx, dz) - R.rotation.y)) < 0.9) b.__dHold = Math.max(b.__dHold || 0, 0.9); }
+      b.__dHold = (b.__dHold || 0) - dt; const want = b.__dHold > 0;
+      if (want !== !!b.__dOpen) { b.__dOpen = want; swingDoor(b, want, 0, want ? 0.32 : 0.5); }
+    }
+  }
+  function stepDoors(dt: number) {
+    try { doorBrain(dt); } catch (e) { /* */ }
+    for (const [p, a] of doorAnims) { a.t += dt; if (a.t < 0) continue; const u = clamp(a.t / a.T);
+      const e = a.to > a.from ? 1 - Math.pow(1 - u, 3) + Math.sin(u * Math.PI) * 0.06 : smr(u) - Math.sin(u * Math.PI) * 0.03 * (u > 0.7 ? 1 : 0);
+      a.val = a.from + (a.to - a.from) * e; p.rotation.y = (p.userData.swing || 1) * 1.45 * a.val;
+      if (u >= 1) { if (a.next) { a.next.from = a.val; doorAnims.set(p, a.next); } else doorAnims.delete(p); } }
+  }
   // déplacement de la racine en douceur (s'asseoir, se lever), avec un petit saut
   const glideRoot = (T: any, from: THREE.Vector3, T0: number, hop: number, fromRy?: number) => { const S = st(T);
     // on se retourne pendant le petit saut (avant : demi-tour instantané en s'asseyant face au banc)
@@ -693,7 +771,7 @@ function install(g: any) {
       const now = performance.now(), d = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
       // un personnage retiré de la scène sort de la liste
       for (const T of toys) if (!T.root.parent) toys.delete(T);
-      applyRoots(d); stepParts(d); stepPrints(d);
+      applyRoots(d); stepParts(d); stepPrints(d); stepDoors(d);
       for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= d; if (timers[i].t <= 0) { const f = timers[i].f; timers.splice(i, 1); try { f(); } catch (e) { console.error('[anim-persos]', e); } } }
       greetings(d);
       // arrivée dans un bâtiment / dehors
@@ -730,6 +808,16 @@ function install(g: any) {
   GP.standUp = function () {
     const from = this.player.root.position.clone(), ry0 = this.player.root.rotation.y; const was = !!this.seat; const r = origStand.apply(this, arguments);
     if (was) { glideRoot(this.player, from, 0.38, 0.12, ry0); this.player.__lie = false; }
+    return r;
+  };
+  // manger : on porte l'aliment à la bouche à deux mains, trois bouchées, miettes, on se tapote le ventre
+  const origUse = GP.useItem;
+  GP.useItem = function (i: number) {
+    const s0 = this.save && this.save.inv && this.save.inv[i]; const id = s0 && s0.id; let food = false;
+    try { food = !!(id && W.__dbg && W.__dbg.itemDef(id).kind === 'food'); } catch { /* */ }
+    const n0 = food ? (this.count ? this.count(id) : 0) : 0;
+    const r = origUse.apply(this, arguments);
+    try { if (food && this.player && (!this.count || this.count(id) < n0)) startEat(this.player, id); } catch (e) { console.error('[anim-persos] manger', e); }
     return r;
   };
   // tenue de plongée : pirouette + étincelles
@@ -791,9 +879,13 @@ function install(g: any) {
 
   // entrer / sortir d'un bâtiment : on avance vers la porte pendant le fondu
   const origEnter = GP.enter;
-  GP.enter = function () { const b = !!this.entering; const r = origEnter.apply(this, arguments); if (!b && this.entering && this.player) st(this.player).enter = { t: 0 }; return r; };
+  GP.enter = function (bld: any) { const b = !!this.entering; const r = origEnter.apply(this, arguments);
+    if (!b && this.entering && this.player) { st(this.player).enter = { t: 0 }; this.__porteB = bld; if (bld) bld.__dHold = 2.2; }
+    return r; };
   const origExit = GP.exitInterior;
-  GP.exitInterior = function () { const b = !!this.exiting; const r = origExit.apply(this, arguments); if (!b && this.exiting && this.player) st(this.player).enter = { t: 0 }; return r; };
+  GP.exitInterior = function () { const b = !!this.exiting; const r = origExit.apply(this, arguments);
+    if (!b && this.exiting && this.player) { st(this.player).enter = { t: 0 }; const bld = this.__porteB; if (bld) bld.__dHold = 2.8; }
+    return r; };
   // parler à un habitant : les deux se tournent l'un vers l'autre en douceur (plus de demi-tour instantané)
   const origTalk = GP.talkTo;
   GP.talkTo = function (n: any) {
