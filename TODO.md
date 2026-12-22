@@ -526,3 +526,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Luminaires, cadres, étagères, tapis, livres (lot 4)
 - [x] Plantes d'intérieur : cactus refaits + 3 nouvelles (monstera, caoutchouc, palmier)
 - [x] Icônes du catalogue : rendues depuis les modèles, rien à faire
+
+## 22/12 — Étape 8.6 : styles
+- [x] 10 objets de style refaits (rétro, bois et fer, zen, nautique)
+- [x] 14 nouveaux objets (zen, féerie, rétro, nautique, espace, château)

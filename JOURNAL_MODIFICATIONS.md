@@ -822,3 +822,10 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - NOUVEAU : 3 plantes d'intérieur au catalogue (f_plante_monstera, f_plante_caoutchouc, f_plante_palmier, 1 case, intérieur).
 - Les icônes du catalogue sont rendues depuis les modèles (ui/thumbs.ts) : elles suivent toutes seules.
 - Planches : planches/Meubles-deco-plantes-avant-apres.jpg, Meubles-deco-en-jeu.jpg. La lampe de chevet et le tabouret gardent leur modèle déjà refait (decoMesh).
+
+## 22/12 — Étape 8.6 : styles (meubles3d.ts)
+- Refaits (ids gardés) : banc en rondins et lin (vrais rondins à écorce et cernes, coussins de lin), banquette et table rétro cerise (vinyle brillant, côtes crème, joncs chromés, formica, milk-shake), commode/armoire/table chêne et fer (cadre en fer, poignées coquille, charnières, plateau au fil du bois), lanterne en papier (papier washi lumineux à croisillons), clôture de bambou (nœuds, liens de corde), horloge marine (hublot en laiton, cadran en chiffres romains, cordage), tonneau du port (douelles, cerclages, cordage enroulé).
+- Nouveaux (14) : zen (coussin et bol de thé, bonsaï cerisier), féerie (chaise croissant de lune, lampe étoile, fauteuil pêche), rétro (tabouret de comptoir, juke-box), nautique (barre de navire, ancre sur socle), espace (lampe soucoupe, fusée jouet), château (trône, chandelier en fer, bannière). Les sièges ont chaise/fauteuil/tabouret dans leur id pour que la joueuse puisse s'y asseoir.
+- deco.ts : le remplacement des modèles se fait maintenant en fin de fichier (les objets f_ile_ étaient ajoutés après l'ancien emplacement).
+- « Chrome » volontairement non métallique : sans reflet d'environnement, un vrai métal paraît noir.
+- Vérifié en jeu (posés dans la maison, assise sur la chaise lune et le trône). Planches : planches/Styles-refaits-avant-apres.jpg, Styles-nouveaux-objets.jpg, Styles-en-jeu.jpg.
