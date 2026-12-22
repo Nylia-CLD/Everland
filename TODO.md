@@ -310,3 +310,8 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 
 ## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
 - [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
+
+## 22/12 — tailles des objets (trouvailles des bots)
+- [x] Objets ramassés de tailles incohérentes : ammonite 17 cm, framboise 19 cm, branche 84 cm, ruche 80 cm, crevette 79 cm, buisson 1,35 m (plus grand que le personnage). Corrigé : fourchette de taille par famille (planches/Tailles-objets-avant-apres.jpg)
+- [ ] Objets enfoncés dans le sol : tentes, feu de veillée, grande roue, distributeur, clôture de corde
+- [ ] Outils qui traversent la tête (filet, hache trop petite) : traités outil par outil, après la pelle

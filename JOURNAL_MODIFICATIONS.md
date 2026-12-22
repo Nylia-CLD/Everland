@@ -451,3 +451,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 (nuit) — intégration des PR 31 à 34 (fil intégrateur)
 - PR 31 (geste de la hache visible depuis la caméra), PR 32 (caméra qui ne bloque plus, meubles plus coupés dans les bâtiments), PR 33 (interface refaite d'après les captures, contient la protection de la PR 30 contre le crash des dialogues, cause pas encore trouvée), PR 34 (citrons minuscules en tombant, tailles des objets alignées) : fusionnées dans main une par une. HTML reconstruits depuis game/ à chaque fois (conflits HTML jamais résolus à la main), journal et TODO fusionnés en gardant les deux côtés.
 - Après chaque fusion : tsc, build, tests act/cmp/load/items OK (345/345 objets ont un modèle, aucune erreur JS), et copie des 2 HTML dans /mnt/project-files/jeu/ (là où la créatrice télécharge le jeu).
+
+## 22/12 — tailles des objets au sol et en main harmonisées
+- Cause : chaque objet garde la taille de son modèle, sans règle commune. Certains sortaient minuscules (ammonite 17 cm, framboise 19 cm), d'autres géants (buisson 1,35 m, branche 84 cm, ruche 80 cm).
+- game/src/world/props.ts : itemMesh passe maintenant toujours par itemFit. En plus de la table ITEM_SIZE (tailles exactes), une fourchette par famille (KIND_FIT) ramène le côté le plus long entre un minimum et un maximum : fossiles 40-55 cm, fruits 28-45, fleurs 40-52, coquillages 24-48, matériaux, nourriture, divers 24-50. Les meubles, poissons et insectes ne changent pas.
+- Mesuré sur les 345 objets : plus aucun objet hors fourchette. Planche : planches/Tailles-objets-avant-apres.jpg.
+- Non testé en jouant : l'aspect dans le musée et dans les mains lors de la « présentation » d'une trouvaille (agrandie ×1,8 comme avant).
