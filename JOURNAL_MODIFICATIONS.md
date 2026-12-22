@@ -703,3 +703,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — le lance-pierre refait (modèle)
 - game/src/actors/toy.ts, toolMeshBase('slingshot') : fourche en Y en bois verni, poignée en cuir vert sauge avec coutures crème, bagues et embouts dorés, petite fleur crème au creux de la fourche, liane, élastique corail, pochette en cuir crème tirée vers -z. Échelle 1,3 gardée (petit outil, exagéré pour se lire).
 - userData.tip = la pochette (0 ; 0,185 ; -0,074) dans le repère du modèle.
+## 22/12 — l'échelle et la perche refaites (modèles tenus en main)
+- game/src/actors/toy.ts, toolMeshBase('ladder') : montants en bois verni légèrement resserrés en haut, 6 barreaux plus foncés cerclés d'or, patins vert sauge, embouts dorés, petite fleur crème sur le dernier barreau, liane sur un montant. Même taille et même repère qu'avant.
+- toolMeshBase('pole') : bambou verni couleur naturelle, nœuds vert sauge cerclés d'or avec une petite feuille, poignée en tissu crème au niveau de la main, embouts vert sauge. Même longueur (1,5 m) et même repère.
+- Non fait : l'échelle posée contre une falaise (autre modèle, game.ladders), à refaire ensuite dans le même style.
