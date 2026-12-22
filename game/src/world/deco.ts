@@ -391,21 +391,57 @@ export function windowPane(w: number, h: number, frame = 0xffffff, glassOn = tru
   return g;
 }
 /** habille un mur latéral nu : soubassement de pierre, pans de bois, fenêtres à volets et jardinières fleuries */
-function flancs(g: THREE.Object3D, x: number, zc: number, depth: number, y0: number, h: number, zs: number[], o: { timber: number; shutter: number; k?: number; flowers: number[]; seed?: number }) {
+function flancs(g: THREE.Object3D, x: number, zc: number, depth: number, y0: number, h: number, zs: number[], o: { timber: number; shutter: number; k?: number; flowers: number[]; seed?: number; dos?: { z: number; w: number; zs: number[]; peak?: number; logs: number; ground: number }; cotes?: boolean }) {
   const k = o.k ?? 1, timber = M(o.timber, 0.75), stone = wallMat('pierre', 0xcdbfa8, depth, 0.42 * k), shut = M(o.shutter, 0.7), slat = M(new THREE.Color(o.shutter).multiplyScalar(0.78).getHex(), 0.7), pot = M(0xb8683e, 0.8);
-  for (const s of [-1, 1]) {
-    const w = new THREE.Group(); w.position.set(s * x, 0, zc); w.rotation.y = (s * Math.PI) / 2; g.add(w);
-    w.add(box(stone, 0, y0 + 0.21 * k, 0.015, depth, 0.42 * k, 0.07));
-    w.add(box(timber, 0, y0 + h - 0.08 * k, 0.02, depth, 0.15 * k, 0.07), box(timber, 0, y0 + 0.46 * k, 0.02, depth, 0.09 * k, 0.08));
-    const posts = [-depth / 2 + 0.08 * k, depth / 2 - 0.08 * k]; if (zs.length > 1) posts.push(0);
+  for (const s of [...(o.cotes === false ? [] : [-1, 1]), ...(o.dos ? [0] : [])]) {   // côté gauche, côté droit, puis l'arrière (0)
+    const dos = o.dos && s === 0, W = dos ? o.dos!.w : depth, at = dos ? o.dos!.zs : zs;
+    const w = new THREE.Group(); if (dos) { w.position.set(0, 0, -o.dos!.z); w.rotation.y = Math.PI; } else { w.position.set(s * x, 0, zc); w.rotation.y = (s * Math.PI) / 2; } g.add(w);
+    w.add(box(stone, 0, y0 + 0.21 * k, 0.015, W, 0.42 * k, 0.07));
+    w.add(box(timber, 0, y0 + h - 0.08 * k, 0.02, W, 0.15 * k, 0.07), box(timber, 0, y0 + 0.46 * k, 0.02, W, 0.09 * k, 0.08));
+    const posts = [-W / 2 + 0.08 * k, W / 2 - 0.08 * k]; if (at.length > 1) for (let n = 1; n < at.length; n++) posts.push((at[n - 1] + at[n]) / 2);
     for (const px of posts) w.add(box(timber, px, y0 + h / 2 + 0.2 * k, 0.02, 0.15 * k, h - 0.4 * k, 0.07));
-    zs.forEach((z, n) => {
+    if (dos && o.dos!.peak) { const pk = o.dos!.peak, yb = y0 + h, hw = W * 0.5; w.add(box(timber, 0, yb + pk * 0.42, 0.02, 0.15 * k, pk * 0.84, 0.07));   // pignon : poinçon et deux jambes de force
+      for (const e of [-1, 1]) { const a = Math.atan2(pk * 0.46, hw * 0.42), L = Math.hypot(pk * 0.46, hw * 0.42), b = box(timber, e * hw * 0.21, yb + pk * 0.25, 0.015, L, 0.12 * k, 0.06); b.rotation.z = -e * a + (e < 0 ? 0 : 0); w.add(b); } }
+    at.forEach((z, n) => {
       const cy = y0 + 0.62 * h, ww = 0.8 * k, wh = 0.95 * k; const win = windowPane(ww, wh); win.position.set(z, cy, 0.035); w.add(win);
       for (const e of [-1, 1]) { const sx = z + e * (ww / 2 + 0.22 * k); w.add(box(shut, sx, cy, 0.05, 0.34 * k, wh * 1.1, 0.05)); for (let q = 0; q < 4; q++) w.add(box(slat, sx, cy - wh * 0.36 + q * wh * 0.24, 0.08, 0.27 * k, 0.03 * k, 0.014)); }
       const py = cy - wh / 2 - 0.24 * k; w.add(rbox(pot, z, py, 0.15 * k, ww * 1.25, 0.2 * k, 0.24 * k, 0.03 * k));
       w.add(flowerRow(z - ww * 0.48, z + ww * 0.48, py + 0.2 * k, 0.15 * k, 5, (o.seed ?? 1) * 7 + n * 5 + s, o.flowers, 0.36 * k));
     });
+    if (dos) { // réserve de bûches contre le mur, tonneau et seau
+      const X = o.dos!.logs, bk = M(0x8a5a36, 0.85), end = M(0xe2b985, 0.8), dk = M(0x6b4428, 0.8), r = 0.085 * k, L = 0.34 * k;
+      for (let row = 0; row < 3; row++) for (let q = 0; q < 6 - row; q++) { const lx = X + (q - (5 - row) / 2) * r * 2.05, ly = y0 * o.dos!.ground + r + row * r * 1.78, lz = 0.05 + L / 2; const l = cyl(bk, 0, 0, 0, r, L, r, 10); l.position.set(lx, ly, lz); l.rotation.x = Math.PI / 2; const c = cyl(end, 0, 0, 0, r * 0.84, 0.012, r * 0.84, 10); c.position.set(lx, ly, lz + L / 2 + 0.004); c.rotation.x = Math.PI / 2; w.add(l, c); }
+      const tx = X + (X < 0 ? -1 : 1) * 0.86 * k; w.add(cyl(bk, tx, y0 * o.dos!.ground, 0.25 * k, 0.19 * k, 0.52 * k, 0.19 * k, 14)); for (const y of [0.08, 0.24, 0.42]) w.add(cyl(dk, tx, y0 * o.dos!.ground + y * k, 0.25 * k, 0.2 * k, 0.045 * k, 0.2 * k, 14));
+    }
   }
+}
+/** musée : vraies portes vitrées à la place du rectangle noir, tapis qui descend les marches, côtés et arrière habillés */
+export function museeFacade(g: THREE.Object3D) {
+  // ancien fond noir et bandes de tapis séparées
+  for (const n of ['c003', 'c004', 'c005', 'c006', 'c007']) { const o = g.getObjectByName(n); o?.parent?.remove(o); }
+  const wood = M(0x8c5230, 0.6), woodD = M(0x6b3b22, 0.65), brass = M(0xe0a93c, 0.3, { metalness: 0.55 }), trim = M(0xeae2cb, 0.8), red = M(0xb8262a, 0.9), gold = M(0xe6b94b, 0.6);
+  const Z = 2.47; g.add(box(woodD, 0, 1.56, Z - 0.03, 1.9, 2.2, 0.05), box(trim, 0, 2.12, Z + 0.04, 1.9, 0.09, 0.09));
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.42), GLASS); top.position.set(0, 2.39, Z + 0.012); g.add(top); for (let k = -2; k <= 2; k++) g.add(box(wood, k * 0.36, 2.39, Z + 0.03, 0.035, 0.44, 0.04)); g.add(box(wood, 0, 2.61, Z + 0.03, 1.9, 0.05, 0.05));
+  for (const s of [-1, 1]) {
+    const x = s * 0.465; g.add(rbox(wood, x, 0.49, Z + 0.025, 0.9, 1.58, 0.06, 0.02));
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.82), GLASS); pane.position.set(x, 1.5, Z + 0.085); g.add(pane);
+    for (const [a, b, w, h] of [[0, 1.93, 0.66, 0.05], [0, 1.07, 0.66, 0.05], [-0.305, 1.5, 0.05, 0.86], [0.305, 1.5, 0.05, 0.86], [0, 1.5, 0.03, 0.82], [0, 1.5, 0.56, 0.03]]) g.add(box(woodD, x + a, b, Z + 0.088, w, h, 0.03));
+    g.add(rbox(woodD, x, 0.6, Z + 0.052, 0.62, 0.36, 0.03, 0.015), rbox(wood, x, 0.65, Z + 0.064, 0.5, 0.26, 0.03, 0.015));
+    g.add(cyl(brass, s * 0.085, 1.16, Z + 0.12, 0.018, 0.42, 0.018, 10), sph(brass, s * 0.085, 1.18, Z + 0.09, 0.028), sph(brass, s * 0.085, 1.56, Z + 0.09, 0.028));
+  }
+  // le toit du porche rejoint le grand toit (avant : un vide derrière le fronton)
+  const tri = new THREE.Shape(); tri.moveTo(-2.56, 3.86); tri.lineTo(2.56, 3.86); tri.lineTo(0, 4.985); tri.lineTo(-2.56, 3.86);
+  const link = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 2.5, bevelEnabled: false }), M(0x6bb4a5, 0.55)); link.position.z = 0.46; link.castShadow = link.receiveShadow = true; g.add(link);
+  // tapis rouge d'une seule pièce : dessus et devant de chaque marche, liseré doré
+  const st: [number, number, number, number][] = [[0.484, 2.52, 3.455, 0.4], [0.404, 3.455, 3.645, 0.3], [0.304, 3.645, 4.125, 0.2], [0.204, 4.125, 4.605, 0]];
+  for (const [y, z0, z1, below] of st) for (const [m, x, w, e] of [[red, 0, 1.42, 0], [gold, -0.68, 0.05, 0.004], [gold, 0.68, 0.05, 0.004]] as [THREE.Material, number, number, number][]) { g.add(box(m, x, y + e, (z0 + z1) / 2 + 0.006, w, 0.014, z1 - z0 + 0.012)); g.add(box(m, x, (y + below) / 2, z1 + 0.006 + e, w, y - below, 0.014)); }
+  // côtés et arrière : pilastres et hautes fenêtres encadrées de pierre
+  const wall = (yaw: number, d: number, half: number, zs: number[]) => { const w = new THREE.Group(); w.rotation.y = yaw; g.add(w); const at = (o: THREE.Object3D) => w.add(o);
+    for (const x of [-half + 0.18, half - 0.18, ...zs.slice(1).map((z, i) => (z + zs[i]) / 2)]) { at(rbox(trim, x, 0.36, d + 0.02, 0.36, 3.16, 0.12, 0.02)); at(rbox(trim, x, 0.36, d + 0.03, 0.46, 0.22, 0.16, 0.02)); at(rbox(trim, x, 3.34, d + 0.03, 0.46, 0.16, 0.16, 0.02)); }
+    for (const z of zs) { at(rbox(trim, z, 1.0, d, 1.02, 1.9, 0.09, 0.03)); const p = windowPane(0.78, 1.58); p.position.set(z, 1.98, d + 0.05); at(p); at(rbox(trim, z, 0.94, d + 0.05, 1.16, 0.12, 0.2, 0.03)); at(rbox(trim, z, 2.86, d + 0.04, 1.14, 0.12, 0.16, 0.03)); } };
+  for (const s of [-1, 1]) wall((s * Math.PI) / 2, 3.8, 2.35, [-1.05, 1.05]);
+  wall(Math.PI, 2.65, 3.8, [-2.3, 0, 2.3]);
+  return g;
 }
 export function townHall2() {
   // mairie de village : murs crème, colombages bois, toit ardoise, tour à horloge, perron, volets, jardinières, lanternes
@@ -438,7 +474,7 @@ export function townHall2() {
     for (const sx of [-1, 1]) { const sh = rbox(M(0x5a9a8a, 0.7), x + sx * 0.78, 1.38, F + 0.05, 0.42, 1.25, 0.05, 0.02); g.add(sh); for (let k = 0; k < 4; k++) g.add(box(M(0x4a8a7a, 0.7), x + sx * 0.78, 1.55 + k * 0.28, F + 0.085, 0.36, 0.03, 0.01)); }
     g.add(rbox(M(0xb8683e, 0.8), x, 1.0, F + 0.18, 1.2, 0.26, 0.3, 0.04)); g.add(flowerRow(x - 0.5, x + 0.5, 1.26, F + 0.18, 6, x * 10, [0xff8ab4, 0xffd23a, 0xfbf8f0, 0x8a52d0], 0.42)); }
   for (const x of [-2.5, 2.5]) { const w = windowPane(0.9, 0.9); w.position.set(x, 2.1, -2.58); w.rotation.y = Math.PI; g.add(w); }
-  flancs(g, 3.6, -0.2, 4.6, 0.35, 2.7, [-1.1, 1.1], { timber: 0x7a5236, shutter: 0x5a9a8a, flowers: [0xff8ab4, 0xffd23a, 0xfbf8f0, 0x8a52d0], seed: 3 });
+  flancs(g, 3.655, -0.2, 4.6, 0.35, 2.7, [-1.1, 1.1], { timber: 0x7a5236, shutter: 0x5a9a8a, flowers: [0xff8ab4, 0xffd23a, 0xfbf8f0, 0x8a52d0], seed: 3, dos: { z: 2.555, w: 7.2, zs: [-2.3, 0, 2.3], peak: 1.6, logs: -1.15, ground: 1 } });
   // buissons, bancs, massifs de fleurs devant
   for (const sx of [-1, 1]) { g.add(shrub(sx * 3.6, 0.35, 2.6, 0.75, sx * 7 + 3));
     g.add(rbox(M(0x8a6a4a, 0.8), sx * 2.6, 0.35, 2.72, 1.7, 0.12, 0.42, 0.03)); g.add(box(M(0x4a3020, 0.9), sx * 2.6, 0.47, 2.72, 1.6, 0.02, 0.34)); g.add(flowerRow(sx * 2.6 - 0.7, sx * 2.6 + 0.7, 0.47, 2.72, 6, sx * 13, [0xe0303a, 0xffd23a, 0xfbf8f0, 0xff8ab4], 0.5)); }
@@ -616,7 +652,7 @@ export function shopFront() {
     for (let k = 0; k < 6; k++) g.add(rbox(M(k % 2 ? 0x438476 : 0xffe6be), x - 0.83 + k * 0.33, 2.51, F + 0.917, 0.329, 0.184, 0.076, 0.036));
   }
   g.add(rbox(wood, 0, 3.05, F + 0.08, 2.9, 0.62, 0.12, 0.05));
-  flancs(g, 3.4, 0, 5, 0.25, 2.9, [-1.2, 1.2], { timber: 0x8a5a36, shutter: 0x438476, flowers: [0xffdb70, 0xff9666, 0xffecd4], seed: 5 });
+  flancs(g, 3.455, 0, 5, 0.25, 2.9, [-1.2, 1.2], { timber: 0x8a5a36, shutter: 0x438476, flowers: [0xffdb70, 0xff9666, 0xffecd4], seed: 5, dos: { z: 2.555, w: 6.8, zs: [-2.1, 0, 2.1], peak: 1.7, logs: 1.05, ground: 1 } });
   const sg = sign('Boutique', 2.6);
   (sg.position.set(0, 3.36, F + 0.232), g.add(sg));
   for (const sx of [-1, 1])
@@ -989,7 +1025,7 @@ export function maison26(g, tier, color, style = 3) {
     home.add(sph(M([0xd84337, 0xfadd99, 0x7d9e45][i % 3]), 0.135 * Math.cos(a), 1.115 + 0.135 * Math.sin(a), 1.424, 0.031, 0.034, 0.024));
   }
   home.add(sph(gold, -0.295, 0.823, 1.376, 0.057));
-  if (!tier) flancs(home, 1.355, 0.02, 2.2, 0.1, 1.72, [0], { timber: 0x6d4632, shutter: [0x5b8f86, 0xb0563f, 0x5d7fa8, 0x7d9a52][style % 4], k: 0.74, flowers: [0xffae51, 0xff796f, 0xfff1bf, 0xe55556], seed: 2 + (style % 4) });
+  flancs(home, 1.355, 0.02, 2.2, 0.1, tier ? 2.3 : 1.72, tier ? [] : [0], { dos: { z: 1.135, w: 2 * half, zs: [0], peak, logs: 0.5, ground: 0 }, cotes: !tier, timber: 0x6d4632, shutter: [0x5b8f86, 0xb0563f, 0x5d7fa8, 0x7d9a52][style % 4], k: 0.74, flowers: [0xffae51, 0xff796f, 0xfff1bf, 0xe55556], seed: 2 + (style % 4) });
   for (let k = 0; k < 2; k++) home.add(rbox(stone, 0, k * 0.105, 1.388 - k * 0.09, 1.305 - k * 0.14, 0.111, 0.49, 0.04));
   hingeDoor(home, { x0: -0.43, x1: 0.43, y0: 0.17, y1: 1.62, zMin: 1.25, zBack: 1.264, hinge: 'd' });   // charnières à droite
   return home;

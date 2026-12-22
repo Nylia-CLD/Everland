@@ -100,15 +100,63 @@ export function toolMesh(key: string): THREE.Group {
       else if (V.a >= 0 && TOOL_ACCENTS.has(c)) me.material = sheen ? plush(V.a, r) : gloss(V.a, r); }); }
   return g;
 }
+function varnish(color: number, rough = 0.42) { const key = 'w' + color + rough; let m = matCache.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.45, clearcoatRoughness: 0.35 }); matCache.set(key, m); } return m; }
+function satin(color: number, rough = 0.3) { const key = 's' + color + rough; let m = matCache.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 }); matCache.set(key, m); } return m; }
 function toolMeshBase(kind: string): THREE.Group {
   // outils dessinés pour être reconnaissables ; le manche part de la main (origine) vers +y
   const g = new THREE.Group(); const W = plush(TOOL_COLORS.wood, 0.7), Wd = plush(0x8a5a36, 0.7), M = gloss(TOOL_COLORS.metal, 0.3);
   const stick = (h: number, r = 0.016, mat: THREE.Material = W, y0 = -0.08) => { const s = cyl(mat, r, h); s.position.y = y0 + h / 2; g.add(s); return s; };
-  if (kind === 'shovel') {   // bêche : poignée en T, manche, douille, lame bombée avec nervure (lame vers +y, face vers +z)
-    stick(0.56, 0.017); const grip = taper(Wd, [[-0.055, -0.08, 0], [0, -0.095, 0], [0.055, -0.08, 0]], 0.016, 0.016, 12, 8); g.add(grip);
-    const MB = gloss(0x9aa6b4, 0.32); const sock = cyl(MB, 0.022, 0.08, 0.026); sock.position.y = 0.5; g.add(sock);
-    const out = smoothOutline([[-0.07, 0.54], [-0.078, 0.64], [-0.06, 0.73], [0, 0.8], [0.06, 0.73], [0.078, 0.64], [0.07, 0.54], [0.035, 0.53], [-0.035, 0.53], [-0.07, 0.54]], 40);
-    g.add(plate(MB, out, 0.008, 0.004, 1.6)); const rib = taper(MB, [[0, 0.53, 0.008], [0, 0.66, 0.006], [0, 0.74, 0.003]], 0.008, 0.003, 10, 6); g.add(rib);
+  if (kind === 'shovel') {   // 22/12 — pelle refaite : cotes de planches/Pelle-1-planche.png, style de la planche de référence (vert sauge, bois chaud, or, fleur, liane)
+    // origine = barre de la poignée en D ; manche vers +y ; face avant de la lame vers +z ; 1,05 m
+    const Wv = varnish(TOOL_COLORS.wood), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
+    // poignée en D : barre en bois avec embouts dorés, montants vert sauge
+    { const bar = cyl(Wv, 0.022, 0.1, 0.022, 18); bar.rotation.z = Math.PI / 2; g.add(bar); for (const sx of [-1, 1]) g.add(ell(Au, sx * 0.058, 0, 0, 0.012, 0.016, 0.016)); }
+    for (const sx of [-1, 1]) g.add(taper(Sg, [[sx * 0.058, 0.0, 0], [sx * 0.06, 0.05, 0], [sx * 0.04, 0.1, 0], [sx * 0.016, 0.135, 0]], 0.0145, 0.016, 18, 10));
+    { const coll = cyl(Sg, 0.026, 0.04, 0.03, 20); coll.position.y = 0.15; g.add(coll); for (const a of [0, Math.PI]) g.add(ell(Au, Math.sin(a) * 0.029, 0.15, Math.cos(a) * 0.029, 0.006, 0.006, 0.006)); }
+    { // petite fleur crème à la base de la poignée, sur la face avant
+      const f = new THREE.Group(); f.position.set(0, 0.112, 0.024); f.scale.setScalar(1.6);
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0, 0.009, 0.009, 0.004)); }
+      f.add(ell(Au, 0, 0, 0.003, 0.005, 0.005, 0.004)); g.add(f);
+      for (const sx of [-1, 1]) { const l = ell(Lf, sx * 0.03, 0.1, 0.02, 0.017, 0.007, 0.004); l.rotation.z = sx * 0.6; g.add(l); } }
+    g.add(taper(Wv, [[0, 0.165, 0], [0, 0.42, 0.002], [0, 0.69, 0]], 0.0205, 0.02, 24, 14));                                 // manche Ø 4,1 cm
+    { // liane qui s'enroule sous la main (entre 18 et 34 cm de la poignée), avec 4 feuilles
+      const pts: [number, number, number][] = []; for (let k = 0; k <= 24; k++) { const t = k / 24, a = t * Math.PI * 3.2 + 0.4; pts.push([Math.sin(a) * 0.024, 0.18 + t * 0.16, Math.cos(a) * 0.024]); }
+      g.add(taper(Lf, pts, 0.0055, 0.0035, 60, 6));
+      for (const t of [0.15, 0.4, 0.65, 0.9]) { const a = t * Math.PI * 3.2 + 0.4, y = 0.18 + t * 0.16; const l = ell(t > 0.5 ? LfD : Lf, Math.sin(a) * 0.04, y + 0.006, Math.cos(a) * 0.04, 0.021, 0.009, 0.0045); l.rotation.y = a; l.rotation.z = 0.5; g.add(l); } }
+    { const fer = cyl(Sg, 0.026, 0.11, 0.03, 20); fer.position.y = 0.69; g.add(fer);                                        // bague vert sauge
+      for (const y of [0.655, 0.725]) { const band = torus(Sg, 0.029, 0.005); band.rotation.x = Math.PI / 2; band.position.y = y; g.add(band); }
+      for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + Math.PI / 4; for (const y of [0.668, 0.712]) g.add(ell(Au, Math.sin(a) * 0.0295, y, Math.cos(a) * 0.0295, 0.0055, 0.0055, 0.0055)); } }
+    const half: [number, number][] = [[0, 0.742], [0.07, 0.745], [0.124, 0.752], [0.13, 0.8], [0.129, 0.86], [0.124, 0.92], [0.104, 0.975], [0.062, 1.018], [0.024, 1.046], [0, 1.053]];
+    const hc = new THREE.SplineCurve(half.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(80);
+    const halfW = (y: number) => { for (let k = 1; k < hc.length; k++) if (hc[k].y >= y) { const a = hc[k - 1], b = hc[k], t = (y - a.y) / Math.max(1e-6, b.y - a.y); return a.x + (b.x - a.x) * t; } return 0; };
+    const zAt = (x: number, y: number) => 1.6 * x * x + 0.018 * Math.pow(Math.max(0, (y - 0.8) / 0.253), 2);
+    { // lame vert sauge, vraie surface fine bombée avec épaisseur ; bords usés dorés (couleurs dans les sommets)
+      const NX = 28, NY = 44, y0 = 0.742, y1 = 1.053, T = 0.012, pos: number[] = [], col: number[] = [], idx: number[] = [];
+      const cS = new THREE.Color(0x9cc285), cW = new THREE.Color(0xe0b862), cD = new THREE.Color(0x86ad72);
+      const ys = (j: number) => y0 + (y1 - y0) * (1 - Math.pow(1 - j / NY, 1.4));
+      for (const side of [0, 1]) for (let j = 0; j <= NY; j++) { const y = ys(j), w = Math.max(0.0015, halfW(y) * 0.985);
+        for (let i = 0; i <= NX; i++) { const x = -w + (2 * w * i) / NX; pos.push(x, y, zAt(x, y) - (side ? T : 0));
+          const edgeD = Math.min((w - Math.abs(x)) / 0.02, (y1 - y) / 0.03, 1), wobble = 0.5 + 0.5 * Math.sin(y * 140 + x * 90) * Math.sin(y * 57);
+          const k = Math.max(0, 1 - edgeD * (0.8 + 0.4 * wobble)); const c = (side ? cD : cS).clone().lerp(cW, Math.min(1, k * 1.2)); col.push(c.r, c.g, c.b); } }
+      const R = NX + 1, F = (NY + 1) * R;
+      for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const q = j * R + i; idx.push(q, q + 1, q + R, q + 1, q + R + 1, q + R); const b2 = F + q; idx.push(b2, b2 + R, b2 + 1, b2 + 1, b2 + R, b2 + R + 1); }
+      const edge = (a: number, b: number) => { idx.push(a, F + a, b, b, F + a, F + b); };
+      for (let j = 0; j < NY; j++) { edge(j * R + R + 0, j * R + 0); edge(j * R + NX, j * R + R + NX); }
+      for (let i = 0; i < NX; i++) { edge(i, i + 1); edge(NY * R + i + 1, NY * R + i); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+      const blade = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.4 })); blade.castShadow = true; g.add(blade); }
+    const out = [...hc.map((v) => [v.x, v.y] as [number, number]), ...hc.slice(0, -1).reverse().map((v) => [-v.x, v.y] as [number, number])];
+    g.add(taper(satin(0xe0b862, 0.3), out.filter(([, y]) => y > 0.79).map(([x, y]) => [x * 0.985, y, zAt(x * 0.985, y) - 0.006] as [number, number, number]), 0.0066, 0.0066, 60, 6));   // tranche arrondie
+    g.add(taper(Sg, [-0.122, -0.06, 0, 0.06, 0.122].map((x) => [x, 0.745 + Math.abs(x) * 0.05, zAt(x, 0.75) - 0.004] as [number, number, number]), 0.0085, 0.0085, 30, 8)); // épaule
+    g.add(taper(Sg, [[0, 0.73, 0.004], [0, 0.8, 0.008], [0, 0.88, zAt(0, 0.88) + 0.004]], 0.016, 0.004, 16, 10));             // nervure centrale (devant)
+    { // motif de feuille crème sur la face avant, près de la pointe
+      const leafS = (w: number, h: number) => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(w, h * 0.45, 0, h); sh.quadraticCurveTo(-w, h * 0.45, 0, 0); return new THREE.ShapeGeometry(sh, 10); };
+      const MC = new THREE.MeshStandardMaterial({ color: 0xf2e4c8, roughness: 0.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+      const put = (geo: THREE.BufferGeometry, x: number, y: number, rz: number) => { const m = new THREE.Mesh(geo, MC); m.position.set(x, y, zAt(x, y) + 0.0012); m.rotation.z = rz; g.add(m); };
+      put(leafS(0.024, 0.085), 0, 0.875, 0); put(leafS(0.019, 0.065), -0.01, 0.875, 0.8); put(leafS(0.019, 0.065), 0.01, 0.875, -0.8);
+      for (const sx of [-1, 1]) { const pts: [number, number, number][] = []; for (let k = 0; k <= 10; k++) { const t = k / 10, x = sx * (0.018 + t * 0.07), y = 0.868 - Math.sin(t * Math.PI) * 0.02 + t * 0.012; pts.push([x, y, zAt(x, y) + 0.0015]); } g.add(taper(Cr, pts, 0.0055, 0.002, 20, 5)); } }
+    g.userData.tip = new THREE.Vector3(0, 1.053, 0.018);
+    g.userData.carry = 0.44;   // tenue au repos : la main serre le manche à 44 cm de la poignée (au-dessus de la liane), lame devant
   }
   else if (kind === 'shovel_old') { stick(0.6); const grip = cyl(Wd, 0.012, 0.09); grip.rotation.z = Math.PI / 2; grip.position.y = -0.08; g.add(grip); const blade = ell(M, 0, 0.62, 0, 0.075, 0.1, 0.018, true); g.add(blade); const neck = cyl(M, 0.02, 0.06); neck.position.y = 0.52; g.add(neck); }
   else if (kind === 'axe_pierre') {   // hache de pierre : manche fendu au sommet, silex taillé à facettes serré par une lanière de cuir croisée
@@ -540,7 +588,10 @@ export class Toy {
     if (kind && kind !== 'none') { const t = toolMesh(key); this.toolSlot.add(t); }
     // outil tenu un peu vers le bas et écarté du corps : il ne passe plus devant / à travers la tête
     this.toolRest = kind === 'ladder' || kind === 'pole' ? 1.25 : kind === 'can' ? 0.1 : 1.3;   // un peu relevé : ne touche jamais le sol en marchant
-    this.toolSlot.rotation.set(this.toolRest, 0, kind === 'can' ? 0 : -0.22); this.toolSlot.position.set(0.05, 0, 0); this.toolSlot.scale.setScalar(kind === 'ladder' || kind === 'pole' ? 1 : 1.3);
+    // 22/12 : pelle portée par le milieu du manche, lame devant légèrement relevée, poignée en D derrière (visible depuis la caméra de jeu)
+    { const t = this.toolSlot.children[0]; if (t && t.userData.carry) { t.position.y = -t.userData.carry; } }
+    if (kind === 'shovel') this.toolRest = 1.75;
+    this.toolSlot.rotation.set(this.toolRest, 0, kind === 'can' ? 0 : -0.22); this.toolSlot.position.set(0.05, 0, 0); this.toolSlot.scale.setScalar(kind === 'ladder' || kind === 'pole' || kind === 'shovel' ? 1 : 1.3);   // pelle : modèle à taille réelle (1,05 m)
   }
 
   // ---------- émotions ----------
