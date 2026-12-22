@@ -128,8 +128,10 @@ import { hullPoints, lowOf, restPose } from '../world/pose';
 
   // ---------- gravité des objets qui tombent (fruits, branches, minerais…) ----------
   const G = 9.8;   // la hauteur au repos vient de la forme de l'objet (world/pose.ts), plus d'une valeur fixe de 10 cm
-  window.__ileDropStep = function (d, dt, hAt) {
-    dt = Math.min(dt, 0.05); const m = d.mesh;
+  // quand l'image rame, la chute suit le temps réel (petits pas de 0,05 s au plus) : avant, l'objet restait en l'air au ralenti
+  window.__ileDropStep = function (d, dt, hAt) { for (let r = Math.min(dt, 0.5); r > 1e-6 && d.t < 1; r -= 0.05) dropStep(d, Math.min(r, 0.05), hAt); };
+  const dropStep = function (d, dt, hAt) {
+    const m = d.mesh;
     if (!d.ph) {   // initialisation
       d.ph = 1; d.pts = hullPoints(m); d.q = restPose(d.pts, !!d.upright, Math.random() * 6.28); d.gy = d.to.y - 0.1; d.to.y = d.gy + lowOf(d.pts, d.q); d.p = d.from.clone(); d.age = 0; d.bounces = 0;
       const drop = d.from.y - d.to.y; const hx = d.to.x - d.from.x, hz = d.to.z - d.from.z;

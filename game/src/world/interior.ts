@@ -16,38 +16,23 @@ import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
 import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception, wallClock } from './shopdeco';
 import { abords } from './abords';
+import { solTex, murTex, rugosite, type SolKind, type MurKind } from './matieres';
+import { tapisHabitant } from './tapis3d';
 import { dressVillager } from './villagerdeco';
+import { Toy } from '../actors/toy';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
 export const INT_ORIGIN = new THREE.Vector3(3000, 0, 3000);
 export interface Spot { [key: string]: any; x: number; z: number; r: number; kind: string; id?: string; label: string; data?: any }
 export interface Interior { [key: string]: any; camFull?: boolean; npc2?: THREE.Vector3; group: THREE.Group; w: number; d: number; solids: { x0: number; x1: number; z0: number; z1: number }[]; spawn: THREE.Vector3; exitZ: number; spots: Spot[]; npc?: THREE.Vector3; furnGroup?: THREE.Group; kind: string; id: string }
 
-function wallTex(c1: number, c2: number, kind: 'stripes' | 'dots' | 'plain') {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d')!; const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
-  x.fillStyle = hex(c1); x.fillRect(0, 0, 64, 64); x.fillStyle = hex(c2);
-  if (kind === 'stripes') for (let i = 0; i < 64; i += 16) x.fillRect(i, 0, 6, 64); else if (kind === 'dots') for (let i = 0; i < 64; i += 16) for (let j = 0; j < 64; j += 16) { x.beginPath(); x.arc(i + 8, j + 8, 2.5, 0, 7); x.fill(); }
-  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-export function floorTex(c1: number, c2: number, kind: FloorKind = 'lattes') {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d')!; const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
-  if (kind !== 'lattes') { // carrelages : damier, carreaux à joints, tomettes hexagonales, moquette
-    if (kind === 'damier') { x.fillStyle = hex(c1); x.fillRect(0, 0, 64, 64); x.fillStyle = hex(c2); x.fillRect(0, 0, 32, 32); x.fillRect(32, 32, 32, 32); x.strokeStyle = '#00000018'; x.lineWidth = 1; x.strokeRect(0, 0, 32, 32); x.strokeRect(32, 32, 32, 32); }
-    else if (kind === 'carreaux') { x.fillStyle = '#e8e4dc'; x.fillRect(0, 0, 64, 64); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { x.fillStyle = hex((i + j) % 3 === 0 ? c2 : c1); x.fillRect(i * 16 + 1, j * 16 + 1, 14, 14); x.fillStyle = '#ffffff30'; x.fillRect(i * 16 + 2, j * 16 + 2, 6, 2); } }
-    else if (kind === 'tomettes') { x.fillStyle = '#7a4a34'; x.fillRect(0, 0, 64, 64); const r = 9.2; for (let j = -1; j < 6; j++) for (let i = -1; i < 6; i++) { const cx = i * r * 1.732 + (j % 2 ? r * 0.866 : 0), cy = j * r * 1.5; x.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; x.lineTo(cx + Math.cos(a) * (r - 1), cy + Math.sin(a) * (r - 1)); } x.closePath(); x.fillStyle = hex(((i * 7 + j * 3) & 3) === 0 ? c2 : c1); x.fill(); } }
-    else { x.fillStyle = hex(c1); x.fillRect(0, 0, 64, 64); for (let k = 0; k < 900; k++) { x.fillStyle = Math.random() < 0.5 ? hex(c2) : '#ffffff22'; x.fillRect(Math.random() * 64, Math.random() * 64, 1, 1); } }
-    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; }
-  x.fillStyle = hex(c1); x.fillRect(0, 0, 64, 64); x.strokeStyle = hex(c2); x.lineWidth = 2; for (let j = 0; j < 64; j += 16) { x.beginPath(); x.moveTo(0, j); x.lineTo(64, j); x.stroke(); for (let i = (j / 16) % 2 * 24; i < 64; i += 48) { x.beginPath(); x.moveTo(i, j); x.lineTo(i, j + 16); x.stroke(); } }
-  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-type FloorKind = 'lattes' | 'damier' | 'carreaux' | 'tomettes' | 'moquette';
 function room(w, d, wall, floor, hgt = 2.8, exitMat = true) {
   const g = new THREE.Group(),
-    ft = floorTex(floor[0], floor[1], floor[2]);
+    ft = solTex(floor[0], floor[1], floor[2]);
   ft.repeat.set(w / 2, d / 2);
-  const f = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.8 }));
+  const f = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), new THREE.MeshStandardMaterial({ map: ft, roughness: rugosite(floor[2]) }));
   ((f.position.y = -0.1), (f.receiveShadow = true), g.add(f));
-  const wt = wallTex(wall[0], wall[1], wall[2]);
+  const wt = murTex(wall[0], wall[1], wall[2]);
   wt.repeat.set(w / 1.5, hgt / 1.5);
   const wm = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.9 }),
     back = new THREE.Mesh(new THREE.BoxGeometry(w - 0.015, hgt, 0.2), wm);
@@ -59,6 +44,7 @@ function room(w, d, wall, floor, hgt = 2.8, exitMat = true) {
     const side = new THREE.Mesh(new THREE.BoxGeometry(0.2, hgt, d - 0.015), wm2);
     (side.position.set(s * (w / 2 + 0.1), hgt / 2, 0), (side.receiveShadow = true), g.add(side));
   }
+  g.userData.matieres = { sol: f.material, murs: [wm, wm2] };
   const sk = M(16777215, 0.6);
   g.add(box(sk, 0, 0.08, -d / 2 + 0.02, w, 0.16, 0.04));
   const mat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.03, 0.6), M(13144666, 0.9));
@@ -67,7 +53,7 @@ function room(w, d, wall, floor, hgt = 2.8, exitMat = true) {
   ((arrow.rotation.x = Math.PI / 2), arrow.position.set(0, 0.05, d / 2 - 0.3), exitMat && g.add(arrow));
   // Devant la porte : un muret coupé (avec l'ouverture de la porte) puis l'herbe du jardin et un chemin de dalles.
   // Avant, la caméra voyait le vide noir sous la pièce : une grande bande noire en bas de l'écran à l'entrée.
-  const lowM = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.9 }), gap = 1.3, seg = (w + 0.4 - gap) / 2;
+  const lowM = wm, gap = 1.3, seg = (w + 0.4 - gap) / 2;
   for (const s of [-1, 1]) g.add(box(lowM, s * (gap / 2 + seg / 2), 0.17, d / 2 + 0.1, seg, 0.34, 0.2));
   // pelouse simple (remplacée par un vrai jardin quand l'intérieur appelle abords(), voir abords.ts)
   const lawn = new THREE.Group();
@@ -86,24 +72,37 @@ function counter(color = 0xc8925a) { const g = new THREE.Group(); g.add(P.rbox(P
 
 /** maison d'un joueur (aménageable) ou d'un habitant */
 /** papiers peints et sols de la maison du joueur (choisis dans le catalogue du téléphone) */
-export const WALLPAPERS = [
+export const WALLPAPERS: [string, number, number, MurKind, number][] = [
   ['Crème rayé', 16774886, 16771276, 'stripes', 0],
   ['Ciel à pois', 15135999, 13691130, 'dots', 600],
   ['Rose rayé', 16773364, 16767202, 'stripes', 600],
   ['Menthe à pois', 15661286, 14479308, 'dots', 600],
   ['Lavande', 15525114, 15525114, 'plain', 800],
   ['Jaune soleil rayé', 16773824, 16770186, 'stripes', 800],
-  ['Brique rose', 15250592, 14195334, 'stripes', 1200],
-  ['Nuit étoilée', 2765920, 15786122, 'dots', 1500],
+  ['Brique rose', 15250592, 14195334, 'brique', 1200],
+  ['Nuit étoilée', 2765920, 15786122, 'etoiles', 1500],
   ['Sauge', 13162680, 13162680, 'plain', 800],
   ['Terracotta', 15247480, 14192224, 'stripes', 1e3],
   ['Lin bleu', 0xc5dbe3, 0xe5edf1, 'stripes', 600],
-  ['Boiserie noyer', 0x78503b, 0x966347, 'stripes', 800],
+  ['Boiserie noyer', 0x78503b, 0x966347, 'planches', 800],
   ['Pêche à pois', 0xf4c6ae, 0xffeed1, 'dots', 600],
   ['Encre marine', 0x263957, 0x324766, 'stripes', 800],
   ['Jade à pois', 0x52847a, 0x91bc9e, 'dots', 800],
+  // 22/12 (8.8) : toujours ajouter à la fin, le numéro de la ligne est enregistré dans les maisons
+  ['Feuillage sauge', 0xf3eddb, 0x7f9f77, 'feuilles', 1000],
+  ['Jungle du soir', 0x2f4f4a, 0x6f9f80, 'feuilles', 1400],
+  ['Fleurs corail', 0xfdf1e4, 0xec8f7c, 'fleurs', 1000],
+  ['Jardin bleu', 0xdfeaf0, 0x6f93bf, 'fleurs', 1000],
+  ['Citronnier', 0xf2f3df, 0xf4cf4f, 'citrons', 1200],
+  ['Petits nuages', 0xa9d3e6, 0xfbfdfd, 'nuages', 1000],
+  ['Vichy tomate', 0xfdf4e6, 0xe07a66, 'vichy', 800],
+  ['Vichy menthe', 0xf6f7ea, 0x7fb8a0, 'vichy', 800],
+  ['Brique blanche', 0xf2ebe0, 0xe0d5c6, 'brique', 1200],
+  ['Pierre de moulin', 0xd9ccb4, 0xb09f86, 'pierre', 1600],
+  ['Pierre de la crique', 0xb5bdc0, 0x8a969c, 'pierre', 1600],
+  ['Planches blanchies', 0xefe6d6, 0xd6c6ac, 'planches', 1000],
 ];
-export const FLOORINGS = [
+export const FLOORINGS: [string, number, number, number, SolKind?][] = [
   ['Parquet miel', 14198904, 12094044, 0],
   ['Parquet noyer', 10512964, 8278578, 800],
   ['Parquet clair', 15257512, 13940878, 800],
@@ -118,7 +117,23 @@ export const FLOORINGS = [
   ['Ardoise', 0x61676e, 0x444c57, 900, 'carreaux'],
   ['Damier terracotta', 0xf2d6af, 0xb46447, 900, 'damier'],
   ['Moquette indigo', 0x394975, 0x2d375d, 900, 'moquette'],
+  // 22/12 (8.8) : toujours ajouter à la fin
+  ['Bâtons rompus miel', 0xd9a566, 0xb27a42, 1200, 'baton'],
+  ['Bâtons rompus noyer', 0x8f6147, 0x6b4431, 1200, 'baton'],
+  ['Dalles de pierre', 0xcfc4b0, 0xa89a85, 1400, 'dalles'],
+  ['Dalles moussues', 0xaab79f, 0x7f8f7a, 1400, 'dalles'],
+  ['Carreaux de ciment bleus', 0xf2ecdd, 0x5b86a0, 1600, 'ciment'],
+  ['Carreaux de ciment ocre', 0xf6ead0, 0xc77f52, 1600, 'ciment'],
+  ['Terrazzo pêche', 0xf5e6d8, 0xcf9a86, 1500, 'terrazzo'],
+  ['Moquette sauge', 0xa9bd97, 0x8aa27a, 900, 'moquette'],
 ];
+/** change le papier peint et le sol de la pièce où l'on se trouve, sans en sortir */
+export function rhabiller(I: Interior, style: { wall?: number; floor?: number }) {
+  const m = I.group.userData.matieres, W2 = WALLPAPERS[style?.wall ?? -1], F2 = FLOORINGS[style?.floor ?? -1]; if (!m) return;
+  const mettre = (mat: THREE.MeshStandardMaterial, t: THREE.Texture) => { t.repeat.copy(mat.map!.repeat); mat.map!.dispose(); mat.map = t; };
+  if (W2) for (const w of m.murs) mettre(w, murTex(W2[1], W2[2], W2[3]));
+  if (F2) { mettre(m.sol, solTex(F2[1], F2[2], F2[4])); m.sol.roughness = rugosite(F2[4]); }
+}
 export function houseInterior(id, big, furn, villager, style) {
   // maisons des joueurs bien plus grandes dedans que dehors (demandé le 21/12) : 10×10 cases, 15×15 une fois agrandie ; les habitants gardent leur pièce
   const w = villager ? (big ? 10 : 7) : big ? 15 : 10,
@@ -177,9 +192,9 @@ export function houseInterior(id, big, furn, villager, style) {
     });
     art.position.set(0, 1.9, -d / 2 + 0.065);
     g.add(art);
-    let rug = rbox(M(parseInt(ink.slice(1), 16)), 0, 0.006, 0.42, 2.44, 0.012, 1.9, 0.005);
+    const rug = tapisHabitant(ink);   // vrai tapis tissé à franges (avant : une plaque unie avec deux traits)
+    rug.position.z = 0.42;
     g.add(rug);
-    for (let z of [-0.4, 1.24]) g.add(box(M(0xfde5b7), 0, 0.02, z, 2.36, 0.003, 0.055));
     I.npc = new THREE.Vector3(0.8, 0, 0.2);
   }
   return I;
@@ -334,9 +349,9 @@ export function mairieInterior(tent = false, flag22 = 0) {
     g.add(rbox(M(15761266, 0.8), -3.25, 0.42, 0.75, 0.28, 0.02, 0.2, 0.01)));
   const board = rbox(M(0x24584f), 0, 0, 0, 0.09, 1.38, 1.86, 0.04);
   (board.position.set(-5.35, 0.88, 2.6), g.add(board));
-  for (let k = 0; k < 3; k++) {
-    const pst = sign(['Projets', 'Concours', 'Fêtes'][k], 0.62);
-    ((pst.rotation.y = Math.PI / 2), pst.position.set(-5.265, 1.99 - k * 0.405, 2.6), pst.scale.setScalar(1.7), g.add(pst));
+  for (let k = 0; k < 4; k++) {   // les 4 rubriques du panneau (mêmes que le menu)
+    const pst = sign(['Projets', 'Défi du jour', 'Note de l’île', 'Fêtes'][k], 0.62);
+    ((pst.rotation.y = Math.PI / 2), pst.position.set(-5.265, 2.03 - k * 0.32, 2.6), pst.scale.setScalar(1.45), g.add(pst));
   }
   I.spots.push({ x: -4.6, z: 2.6, r: 1, kind: 'board', label: "Panneau d'affichage" });
   {
@@ -528,10 +543,9 @@ export function shopInterior(daily, seeds) {
   {
     for (let k = 0; k < 3; k++) {
       let z = -10.15 + k * 1.58,
-        cl = (mannequin20 as any)(k);
-      cl.scale.setScalar(1.6);
-      cl.position.set(z, 1.74, -0.82);
-      g.add(cl, cyl(woodS, z, 0.15, -0.82, 0.044, 1.58), sph(M(0xe4c191), z, 1.99, -0.82, 0.177), cyl(woodS, z, 0.14, -0.82, 0.33, 0.06));
+        cl = dressForm(['dress', 'kimono', 'coat'][k], 1.5);   // vitrine : robe à pois, yukata, manteau
+      cl.position.set(z, 0.17, -0.82);
+      g.add(cl);
     }
     g.add(
       rbox(woodS, -8.56, 0, -0.82, 4.84, 0.165, 1.18, 0.042),
@@ -544,12 +558,8 @@ export function shopInterior(daily, seeds) {
       const x = -10.6 + (n % 6) * 0.85,
         xx = 3.8 + Math.floor(n / 6) * 1.1,
         man = new THREE.Group();
-      (man.add(cyl(M(9067062), 0, 0.02, 0, 0.18, 0.04, 0.2, 12)), man.add(cyl(M(9067062), 0, 0, 0, 0.03, 0.55, 0.03, 6)));
-      const body = mannequin20(n, (o as any).color ?? [15761266, 7913200, 16765024][n % 3]);
-      ((body.position.y = 1.05),
-        man.add(sph(M(15918804, 0.7), 0, 1.14, 0, 0.11)),
-        man.add(body),
-        man.position.set(x, 0, xx),
+      man.add(dressForm(o.id));   // le vrai vêtement, pas une veste recolorée
+      ((man.position.set(x, 0, xx)),
         g.add(man),
         I.solids.push({ x0: x - 0.2, x1: x + 0.2, z0: xx - 0.2, z1: xx + 0.2 }),
         I.spots.push({ x: x, z: xx + 0.5, r: 0.35, kind: 'outfit', id: o.id, label: `${o.name} — ${o.price} Poufs` }));
@@ -1394,9 +1404,9 @@ export function museumInterior(museum) {
         ctx.rotate(0.785);
         ctx.fillStyle = '#daa854';
         ctx.fillRect(-14, -14, 28, 28);
-        let tex = floorTex(15657698, 14472906).clone();
-        tex.image = canvas;
-        tex.needsUpdate = true;
+        let tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.colorSpace = THREE.SRGBColorSpace;
         return tex;
       })(),
       roughness: 0.4,
@@ -1535,12 +1545,12 @@ export function museumInterior(museum) {
     ['discobole', UP + 7, -1.2, 0.5, 0],
     ['penseur', UP + 23.5, -1.2, -0.6, 0],
     ['buste', UP + 5, 5.4, 0.4, 0],
-    ['louve', UP + 12, 5.2, Math.PI, 0],
+    ['louve', UP + 12, 5.2, Math.PI / 2 + 0.35, 0],
     ['moai', UP + 26.3, -4.8, -0.6, 0],
     ['olmeque', UP + 26.3, 4.6, -2.3, 0],
     ['guerrier', UP + 3.8, -4.6, 0.5, 0],
-    ['nefertiti', UP + 18.5, 5.4, Math.PI, 0],
-    ['dogu', UP + 22.5, 5.4, Math.PI, 0],
+    ['nefertiti', UP + 18.5, 5.4, -0.25, 0],
+    ['dogu', UP + 22.5, 5.4, -0.3, 0],
   ];
   for (const [nm, x, z, ry, y] of stat) {
     if (!hasModel('STA_' + nm)) continue;
@@ -2172,6 +2182,27 @@ export function wrapM(name: string) {
 }
 
 // --- ajouts reportés depuis le HTML (21/12) ---
+/** buste de couturière qui porte le VRAI vêtement du jeu (le même que sur la joueuse) : corps en lin crème,
+ *  sans tête ni jambes, sur un pied en bois (7.1). Origine au sol. */
+const FORM_COL: Record<string, [number, number, string]> = {
+  hoodie: [0x6aa3d2, 0xf2e4c8, 'uni'], hawaii: [0xf07f72, 0xfff3d6, 'fleurs'], kimono: [0x3c4f86, 0xf2c0c8, 'fleurs'], coat: [0xb0443a, 0x5a3a2a, 'uni'],
+  raincoat: [0xf2c43a, 0xffffff, 'uni'], dress: [0x86a874, 0xffffff, 'pois'], sweater: [0xeab345, 0xf2e4c8, 'uni'], tshirt: [0x9ccbe0, 0xffffff, 'rayures'], overalls: [0x5a7fb0, 0xf0705f, 'uni'],
+};
+export function dressForm(kind: string, scale = 1.25) {
+  const g = new THREE.Group(), [c1, c2, pat] = FORM_COL[kind] ?? [0xc04b48, 0xffffff, 'uni'];
+  const t = new Toy({ species: 'panda' }); const skin = new Set<THREE.Object3D>(); t.root.traverse((o) => skin.add(o));
+  t.addOutfit(kind, c1, c2, pat);
+  const linen = M(0xeadbc0, 0.85), woodF = M(0xaf7847, 0.5);
+  t.head.visible = false; t.legL.visible = false; t.legR.visible = false; t.tail.visible = false;
+  t.root.traverse((o: any) => { if (o.isMesh && skin.has(o)) o.material = linen; });
+  t.root.scale.setScalar(scale); t.root.position.y = 0.62; g.add(t.root);
+  const top = 0.62 + 0.5 * scale;
+  g.add(cyl(woodF, 0, top - 0.02, 0, 0.035, 0.05), sph(woodF, 0, top + 0.04, 0, 0.04));                 // bouchon du cou
+  g.add(cyl(woodF, 0, 0.04, 0, 0.022, 0.62 + 0.16 * scale), cyl(woodF, 0, 0.0, 0, 0.17, 0.045, 0.2, 14));   // pied
+  for (const a of [0, 2.1, 4.2]) { const l = cyl(woodF, Math.sin(a) * 0.1, 0.03, Math.cos(a) * 0.1, 0.014, 0.05); g.add(l); }
+  g.userData.form71 = kind; return g;
+}
+
 export function mannequin20(k, color) {
   const obj = new THREE.Group(),
     fabric = M(color ?? [0xc04b48, 0x35857d, 0xeabf62, 0x536aa0][k % 4]),
@@ -2309,7 +2340,14 @@ export function tunnel20(e, c, r, stock) {
     );
     c(tx - 5, tx + 5, z - 2.27, z + 2.27);
     if (side === 1) {
-      e.add(box(steel, -26.7, 0.013, 0, 10, 0.024, 3.28));
+      // sol du tunnel : reflets d'eau (caustiques) qui ondulent, comme la lumière qui traverse les bassins
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128; const cx = cv.getContext('2d')!;
+      cx.fillStyle = '#000'; cx.fillRect(0, 0, 128, 128); cx.strokeStyle = 'rgba(140,230,240,0.9)'; cx.lineWidth = 1.5;
+      const rr = (k: number) => ((Math.sin(k * 91.7) * 43758.5) % 1 + 1) % 1;
+      for (let k = 0; k < 26; k++) { const x0 = rr(k) * 128, y0 = rr(k + 50) * 128, rad = 10 + rr(k + 99) * 16; for (const dx of [-128, 0, 128]) for (const dy of [-128, 0, 128]) { cx.beginPath(); for (let a = 0; a <= 6.3; a += 0.45) { const q = rad * (0.75 + 0.25 * Math.sin(a * 3 + k)); a === 0 ? cx.moveTo(x0 + dx + Math.cos(a) * q, y0 + dy + Math.sin(a) * q) : cx.lineTo(x0 + dx + Math.cos(a) * q, y0 + dy + Math.sin(a) * q); } cx.closePath(); cx.stroke(); } }
+      const caus = new THREE.CanvasTexture(cv); caus.wrapS = caus.wrapT = THREE.RepeatWrapping; caus.repeat.set(3.4, 1.1);
+      const floorM = new THREE.MeshStandardMaterial({ color: 0x24445a, roughness: 0.34, emissive: 0x3aa8b8, emissiveMap: caus, emissiveIntensity: 0.26 });
+      e.add(box(floorM, -26.7, 0.013, 0, 10, 0.024, 3.28)); r.caustics20 = caus;
       for (let q of [-1, 1]) e.add(box(light, -26.7, 0.03, q * 1.41, 10, 0.012, 0.08));
       let pane = sign('Belvédère · Retour au hall', 2.4);
       pane.rotation.y = Math.PI / 2;
@@ -2320,7 +2358,7 @@ export function tunnel20(e, c, r, stock) {
     let reef = new THREE.Group();
     reef26(reef, tx, 0, 9.87, side < 0, true);
     reef.position.set(0, -0.65, side * 4.8);
-    reef.scale.y = 1.39;
+    reef.scale.y = side === 1 ? 1 : 1.39;   // bassin côté caméra plus bas : on voit le tunnel et la joueuse à travers
     e.add(reef);
   }
   e.add(box(water, tx, 4.01, 0, 9.96, 1.46, 3.34));
@@ -2352,13 +2390,20 @@ export function tunnel20(e, c, r, stock) {
   }
   let sharks = [shark20(1.1), shark20(0.93)];
   e.add(...sharks);
-  r.animate20 = (t) =>
+  // colonnes de bulles qui montent du récif (petites perles blanches opaques)
+  const bubM = M(0xe8fbff, 0.15, { emissive: 0x3a8a98 }), bubbles: THREE.Mesh[] = [];
+  for (const [bx, bz] of [[tx - 3.6, -4.6], [tx + 1.2, -3.4], [tx + 3.9, 4.9], [tx - 1.5, 3.6]])
+    for (let q = 0; q < 7; q++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035 + (q % 3) * 0.012, 8, 6), bubM); b.userData.b20 = { x: bx, z: bz, ph: q / 7 }; bubbles.push(b); e.add(b); }
+  r.animate20 = (t) => {
+    if (r.caustics20) { r.caustics20.offset.set(t * 0.03, Math.sin(t * 0.4) * 0.05); }
+    for (const b of bubbles) { const B = b.userData.b20, u = (t * 0.16 + B.ph) % 1; b.position.set(B.x + Math.sin(t * 2 + B.ph * 9) * 0.05, 0.4 + u * 4.2, B.z); }
     sharks.forEach((v, k) => {
       let a = t * 0.228 + k * Math.PI;
       v.position.set(tx + 3.03 * Math.sin(a), 3.91 + 0.1 * Math.sin(a * 2), 4.56 * Math.cos(a));
       v.rotation.y = Math.atan2(3.03 * Math.cos(a), -4.56 * Math.sin(a));
       v.rotation.z = 0.074 * Math.sin(a);
     });
+  };
   r.animate20(0);
   r.spots.push({ x: -22.3, z: 0, r: 0.84, kind: 'exhibit', label: 'Requins du tunnel · Résidents du bassin marin' });
 }

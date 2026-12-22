@@ -33,6 +33,18 @@ export function mergeEdit(k: string, cur: any, base: any, next: any) {
   return next;
 }
 
+/** à deux, tout le monde suit l'horloge de l'hôte : heure du jeu, météo, saison, marchands et fêtes identiques des deux côtés,
+ *  même si l'heure d'un des deux ordinateurs est fausse (on ne corrige qu'au-delà de 3 secondes d'écart) */
+const RealDate = Date; let clockOff = 0;
+export function setClock(off: number) {
+  if (Math.abs(off - clockOff) < 3000 && Math.abs(off) < 3000) return;
+  if (Math.abs(off) < 3000) off = 0; clockOff = off;
+  if ((globalThis as any).Date === RealDate && off) {
+    class DuoDate extends RealDate { constructor(...a: any[]) { if (a.length) super(...(a as [])); else super(RealDate.now() + clockOff); } static now() { return RealDate.now() + clockOff; } }
+    (globalThis as any).Date = DuoDate;
+  }
+}
+export const clockOffset = () => clockOff;
 export class Net {
   room: any = null; db: any = null; user: any = null;
   /** identifiant du joueur : gardé d'une partie à l'autre (avant il changeait à chaque chargement hors de Claude) */
@@ -41,6 +53,12 @@ export class Net {
   online = false; onPeers: (p: Peer[]) => void = () => {}; onEdit: (k: string, v: any) => void = () => {}; onEmote: (from: string, d: any) => void = () => {}; onReset: () => void = () => {};
   /** action à trancher par l'île (coffres) : appelée chez celle qui héberge, ou directement en solo */
   onOp: (op: string, a: any, from: string) => any = () => null;
+  /** chez l'hôte : vérifie une modification venue d'une invitée (renvoie la raison d'un refus, ou null) */
+  onCheck: (k: string, v: any, from: string) => string | null = () => null;
+  /** chez l'invitée : une de ses modifications a été refusée par l'île de l'hôte */
+  onRefused: (k: string, v: any, cur: any, why: string) => void = () => {};
+  /** chez l'invitée : refus immédiat, sans attendre l'hôte (mode visite) */
+  onLocalCheck: (k: string, v: any) => string | null = () => null;
   /** message à afficher au joueur (connexion, déconnexion…) */
   onStatus: (text: string, important?: boolean) => void = () => {};
   /** dernière valeur appliquée de chaque modification (texte JSON) : on ne réapplique pas ce qui n'a pas changé */
@@ -54,7 +72,7 @@ export class Net {
   private peer: any = null; private hostConn: any = null; private conns = new Map<string, any>();
   private others = new Map<string, any>(); private myPres: any = null;
   private remoteShared: Record<string, any> = {}; private waitingWelcome: any[] = [];
-  private gen = 0; private pending = new Map<string, (r: any) => void>(); private outbox: any[] = []; private reconnectT: any = 0; private closing = false;
+  private gen = 0; private pingT: any = 0; private pending = new Map<string, (r: any) => void>(); private outbox: any[] = []; private reconnectT: any = 0; private closing = false;
   myName = '';
 
   static store(k: string) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -128,7 +146,7 @@ export class Net {
     const bye = () => { const id = conn.__pid; if (id && this.conns.get(id) === conn) { this.conns.delete(id); this.others.delete(id); this.broadcast({ t: 'bye', id }); this.emitPeers(); this.onStatus(`${conn.__name || 'Ton amie'} a quitté l'île.`); } };
     conn.on('close', bye); conn.on('error', bye);
   }
-  private snapshot() { return { t: 'welcome', proto: PROTO, seed: this.seed, cfg: this.readShared('island'), shared: this.readShared('shared_' + this.seed), edits: this.local, host: this.myName, peers: this.peerList(true) }; }
+  private snapshot() { return { t: 'welcome', now: Date.now(), proto: PROTO, seed: this.seed, cfg: this.readShared('island'), shared: this.readShared('shared_' + this.seed), edits: this.local, host: this.myName, peers: this.peerList(true) }; }
   private hostData(conn: any, m: any) {
     if (!m || typeof m !== 'object') return;
     if (m.t === 'hello') {
@@ -145,12 +163,16 @@ export class Net {
     if (m.t === 'emote') { this.broadcast({ t: 'emote', from: id, d: m.d }, conn); this.onEmote(id, m.d); return; }
     if (m.t === 'edit' && typeof m.k === 'string') {
       if ((m.s ?? this.seed) !== this.seed) return;
+      // deux objets posés sur la même case au même moment : l'île de l'hôte refuse le second, qui récupère son objet
+      let why: string | null = null; try { why = this.onCheck(m.k, m.v, id); } catch { /* */ }
+      if (why) { conn.send({ t: 'refused', k: m.k, v: m.v, cur: this.local[m.k] ?? null, why }); return; }
       const v = mergeEdit(m.k, this.local[m.k], m.base, m.v);
       this.store1(m.k, v); if (this.fresh(m.k, v)) this.onEdit(m.k, clone(v));
       this.broadcast({ t: 'edit', k: m.k, v });   // à tout le monde, l'auteur compris : il reçoit la version fusionnée
       return;
     }
     if (m.t === 'shared' && typeof m.key === 'string') { this.onEdit('shared:' + m.key, clone(m.v)); return; }   // le jeu fusionne puis renvoie l'état à tous
+    if (m.t === 'ping') { conn.send({ t: 'pong', c: m.c, now: Date.now() }); return; }
     if (m.t === 'op') { let r: any = null; try { r = this.onOp(String(m.op), m.a, id); } catch (e) { console.warn(e); } conn.send({ t: 'opres', rid: m.rid, r }); return; }
   }
   private broadcast(m: any, except?: any) { for (const c of this.conns.values()) if (c !== except && c.open) { try { c.send(m); } catch { /* */ } } }
@@ -196,6 +218,9 @@ export class Net {
   }
   private welcome(m: any, first: boolean) {
     this.online = true; this.hostName = String(m.host ?? '');
+    if (typeof m.now === 'number') setClock(m.now - RealDate.now());
+    if (!this.pingT) { this.pingT = setInterval(() => this.toHost({ t: 'ping', c: RealDate.now() }), 30000); setTimeout(() => this.toHost({ t: 'ping', c: RealDate.now() }), 6000); }
+    this.toHost({ t: 'ping', c: RealDate.now() });   // mesure précise juste après (le message d'arrivée peut être lu en retard pendant le chargement)
     if (m.cfg) this.remoteShared['island'] = m.cfg;
     if (m.seed && m.shared) this.remoteShared['shared_' + m.seed] = m.shared;
     for (const p of m.peers ?? []) if (p?.id && p.id !== this.me) this.others.set(p.id, p);
@@ -219,6 +244,8 @@ export class Net {
     else if (m.t === 'shared') { this.remoteShared[m.key] = m.v; this.onEdit('shared:' + m.key, clone(m.v)); }
     else if (m.t === 'emote') this.onEmote(m.from, m.d);
     else if (m.t === 'opres') { const f = this.pending.get(m.rid); if (f) { this.pending.delete(m.rid); f(m.r); } }
+    else if (m.t === 'pong' && typeof m.now === 'number') { const t = RealDate.now(); if (t - m.c < 5000) setClock(m.now + (t - m.c) / 2 - t); }
+    else if (m.t === 'refused') { this.local[m.k] = m.cur; if (this.fresh(m.k, m.cur)) this.onEdit(m.k, clone(m.cur)); this.onRefused(m.k, m.v, m.cur, String(m.why ?? '')); }
     else if (m.t === 'warn') this.onStatus(String(m.text ?? ''), true);
     else if (m.t === 'closed') { this.onStatus('Ton amie a fermé son île. Pour revenir sur la tienne : téléphone, appli Joueurs.', true); }
     else if (m.t === 'reset') this.onReset();
@@ -252,6 +279,7 @@ export class Net {
   wiped = false;
   edit(k: string, v: any) {
     if (this.wiped) return;
+    if (this.mode === 'guest') { let why: string | null = null; try { why = this.onLocalCheck(k, v); } catch { /* */ } if (why) { this.onRefused(k, v, this.local[k] ?? null, why); return; } }
     const base = clone(this.local[k]);
     this.fresh(k, v); this.onEdit(k, v);
     this.store1(k, clone(v));
