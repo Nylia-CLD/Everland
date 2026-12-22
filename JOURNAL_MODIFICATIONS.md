@@ -23,6 +23,9 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Pour les sons : `window.__pluie` et `window.__neige` (0 à 1, progressifs, 0 par beau temps ; ils gardent leur valeur dans les bâtiments).
 - Pour essayer : ajouter `?meteo=pluie`, `neige`, `arc` ou `beau` à l'adresse.
 - Vérifié : tsc, construction, captures été jour/nuit, plage, hiver, sans erreur JS. PAS vérifié : fluidité sur une vraie carte graphique, îles visitées, partie à deux, mouvement en vidéo ; la pluie peut traverser les toits et feuillages.
+## 22/12 (nuit) — 9.2 construire et aménager, revérifié avec la caméra basse (branche claude/roadmap-9-2)
+`game/src/game/game.ts` : l'objet porté a un léger reflet visible à travers le personnage (sinon caché par sa tête avec la nouvelle caméra) ; l'anneau doré et les cases ne sont plus dessinés par-dessus tout (l'anneau d'un banc derrière une statue apparaissait sur la statue).
+Revérifié sur le main du 22/12 : prendre, tourner, poser, refus (non de la tête + son), Échap, tapis dans la maison, aperçu des rampes et ponts. Aucune erreur console.
 
 ## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
 - `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.

@@ -338,3 +338,5 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] Animations de la pelle sur chaque sol (terre, sable, neige, chemin, mur, arbre, caillou, eau) : fil « Animer les outils et les récoltes »
 - [ ] Ensuite : hache, filet, canne, arrosoir, lance-pierre, échelle, perche, un par un
 - [ ] Trouvailles des bots à vérifier : outils dans la tête, tailles (coquillages, ammonite, graines, branche, buisson, sac de Poufs), objets enfoncés (tentes, feu de veillée, grande roue, distributeur, clôture de corde)
+## 22/12 — feuille de route 9.2
+- [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.
