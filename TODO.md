@@ -431,3 +431,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Jardin des intérieurs : les lampadaires n'avaient que leur tête (la caméra prenait leur poteau pour un mur et le cachait). (vérifié en capture)
 - [x] Jardin des intérieurs : les arbres n'avaient que leur tronc ; tous les feuillages s'empilaient au milieu de la pièce (en mairie, un gros buisson cachait le bureau du maire). Cause : le vent des feuillages (vent.ts) ignorait la position de chaque arbre dessiné en série. (vérifié en capture)
 - [ ] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : à meubler un par un.
+
+## 22/12 — outils un par un : 5. l'arrosoir
+- [x] Modèle 3D refait dans la famille de la pelle (corps émaillé crème pour ressortir sur l'herbe, couvercle et bec vert sauge, anse avec poignée en bois, pomme dorée percée, fleurs corail, liane) (planches/Arrosoir-avant-apres.jpg)
+- [x] Prise en main vérifiée en jeu de profil, de face et de dos (tenu par l'anse, le corps pend)
+- [ ] Animations de l'arrosoir (arroser une fleur, un arbre, un sol sec, vide) : fil « Animer les outils et les récoltes »
