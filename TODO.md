@@ -583,4 +583,21 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte
 - [ ] 10.3 Coupure et retour (reconnexion vérifiée ; voyages à revoir)
 - [ ] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île
+## 22/12 (soir) — feuille de route 10.8 : ménage du code et poids du jeu
+- [x] Fichier du jeu : 41,7 Mo → 25,7 Mo. Les modèles 3D sont compressés sans perte (gzip) dans la page et décompressés au chargement ; les squelettes du musée (skel.glb, 5,3 → 2 Mo) passent au même format compressé que les autres modèles. Musée vérifié avant/après : identique.
+- [x] Code mort : genac.ts (prototype d'île) et mapdraw.ts (ancienne carte) sortis dans game/archives/ ; bugMeshOld et shellOld (anciens modèles jamais appelés) supprimés.
+- [ ] Possible plus tard : nature.glb pourrait gagner 1,3 Mo, pas fait car il contient les arbres (règle : ne pas toucher aux arbres).
+
+## 22/12 (soir) — caméra : défauts vus par les bots (contrôle de 17 h 30)
+- [x] Toit plat du musée entre la caméra et le personnage sur la place (photo 10) : l'aide ne se coupe plus que sur un vrai geste (souris, molette, doigt) ; avant, toute caméra posée par le jeu ou un test la coupait. Crans de secours plus hauts (jusqu'à presque au-dessus de la tête), puis sous l'auvent si rien ne marche ; dégagement en temps réel. Capture : /mnt/project-files/camera/place-toit-avant-apres.jpg
+- [x] Après une téléportation, la caméra se pose tout de suite (elle glissait plusieurs secondes à travers le décor).
+- [x] Vue à la première personne pendant un dialogue : se tourne vers l'habitant.
+- [x] Fausses alertes des bots (scénario en vue à la première personne, sauts mesurés pendant le glissement) : script corrigé par le fil des bots.
+
+## 22/12 (soir) — feuille de route 10.7 : téléphone (en cours)
+- [x] Caméra au doigt : glisser un doigt pour tourner, pincer pour zoomer (dehors, dedans, vue de dessus).
+- [x] Bouton A = Espace (lance-pierre : maintenir pour viser, relâcher pour tirer) ; bouton Vue (touche V) ; bouton Outils toujours visible.
+- [x] Heure et carte remontées en haut à droite au doigt (elles étaient sous le joystick et le bouton A) ; A caché pendant un dialogue (on touche la bulle).
+- [x] Écran bas (téléphone couché) : le nom ne recouvre plus la 1re ligne du dialogue.
+- [ ] Pêche et construction au doigt à vérifier.
 - [x] 7.4 Musée, statues jugées une par une (photos de près) : Louve, Néfertiti et Dogū tournaient le dos aux visiteurs (tournés vers le mur) → retournés ; Néfertiti refaite (buste étroit coupé droit au lieu d'épaules rondes en forme de pot, collier peint seulement sur le devant, uræus sur la couronne) ; Guerrier en terre cuite refait (il ressemblait à une femme en robe longue : cuirasse à plaquettes rivetées tout autour, épaulières, tunique courte, pantalon, jambières, visage sculpté, bras le long du corps et avant-bras tendu). Les 9 squelettes et les 9 autres statues ressemblent à leur modèle : gardés.
