@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { headHit } from './headGrid';
 import { SPECIES_BY_ID, Species } from '../core/data';
 import { hasModel, rawModel } from '../world/models';
 import { headGeo, torsoGeo, limbGeo, torsoSDF, armSDF, legSDF, clothShell, shellGeo, smax as smaxF, smin as smin2, ellipsoid as ellipsoidF } from './sculptBody';
@@ -363,11 +364,9 @@ export class Toy {
     else { top(0.12, 0.47, T); sleeves(0.07, T); }
   }
   /** distance de la surface de la tête depuis son centre, dans la direction d (repère de la tête) : par le vrai maillage */
-  private headRay = new THREE.Raycaster();
   surfaceDist(d: THREE.Vector3) {
     if (!this.headMesh) return Math.sqrt(1 / ((d.x / 0.37) ** 2 + (d.y / 0.33) ** 2 + (d.z / 0.34) ** 2));
-    this.headRay.set(new THREE.Vector3(0, 0, 0), d.clone().normalize()); this.headRay.far = 2; const h = this.headRay.intersectObject(this.headMesh, false)[0];
-    return h ? h.distance : 0.35;
+    return headHit(this.headMesh.geometry, d) ?? 0.35;
   }
   /** couvre-chef vraiment enfilé : on l'enfonce sur le crâne, la face intérieure épouse la tête (plus d'espace qui flotte),
    *  et on découpe de vrais trous là où passent les oreilles */

@@ -16,6 +16,14 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (6 h) — gels en entrant dans les bâtiments (feuille de route 0.2 et 0.7)
+- Cause : pour poser chapeaux et accessoires, `Toy.surfaceDist` lançait des rayons contre tous les triangles de la tête. Entrer chez Rosalie figeait le jeu 5,7 s, l'aéroport 2,5 s, la boutique 1,4 s (mesuré dans le cloud, sans carte graphique).
+- `game/src/actors/headGrid.ts` (nouveau) : triangles rangés par direction une seule fois par tête ; résultat identique au rayon three.js (14 espèces × 60 directions, 0 écart). Rosalie : 0,02 s.
+- `main.ts` : les têtes sculptées des commerçants et du visiteur sont préparées pendant l'écran de chargement (« Réveil des habitants »).
+- `game.ts` `enter()` : la pièce se construit une fois l'écran noir, plus devant la porte. `keepPrograms()` : les réglages graphiques déjà préparés ne sont plus jetés en quittant une pièce (0 à refaire au 2e passage, 7 avant à la boutique).
+- Reste : le musée demande 0,3 à 0,6 s, caché par l'écran noir. Pas testé sur une vraie carte graphique, ni 30 minutes d'affilée.
+- Outils : 292 changements au hasard en pleine action, 0 erreur, jamais bloqué.
+
 ## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
 - `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.
 - `camGround()` : en vue basse, la caméra monte si une colline coupe la ligne vers le personnage. `camClear(…, rise)` : en vue basse, l'aide contre les toits monte jusqu'à 6 m (2,5 m en vue haute).

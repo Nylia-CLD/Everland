@@ -437,6 +437,12 @@ export class Game {
     }, 900);
     else this.ui.toast(`Bon retour sur l'île, ${save.name} !`);
   }
+  /** garde les réglages de la carte graphique déjà préparés : sinon ils étaient jetés en quittant une pièce, puis tout était recalculé à l'entrée suivante */
+  private keptProg = 0;
+  private keepPrograms() {
+    const L = this.renderer.info.programs; if (!L || L.length === this.keptProg) return; this.keptProg = L.length;
+    if (L.length < 400) for (const q of L as any[]) if (!q.kept22) { q.kept22 = true; q.usedTimes++; }
+  }
   resize() { const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post?.setSize(w, h); }
   persist() { if (!this.save) return; if (this.where === 'home' && !this.interior) { this.save.x = this.pos.x; this.save.z = this.pos.z; } this.net.save(this.save); }
   doEdit(k: string, v: any) { if (this.where === 'home') this.net.edit(k, v); else this.island.applyEdit(k, v); }
@@ -1678,7 +1684,8 @@ export class Game {
       const big = this.has('agrandir');
       this.net.edit('int:' + b.id, starterFurniture(big ? 15 : 10, big ? 15 : 10));
     }
-    (b.kind === 'mairie'
+    // la pièce se construit une fois l'écran noir (avant, le musée figeait le jeu une demi-seconde devant la porte)
+    const make = () => (b.kind === 'mairie'
       ? (I = mairieInterior(false, this.shared.flag22 ?? 0))
       : b.kind === 'tente'
         ? (I = mairieInterior(true))
@@ -1690,16 +1697,15 @@ export class Game {
               ? (I = airportInterior())
               : b.kind === 'camping'
                 ? (I = (this.island.edits['camping:lvl'] ?? 0) >= 2 ? campReceptionInterior(this.island) : tentInterior())
-                : (I = houseInterior(b.id, this.has('agrandir') && !b.villager, this.edits['int:' + b.id] ?? [], b.villager, this.edits['style:' + b.id])),
-      (this.entering = true),
-      this.sfx.play('door'),
-      this.ui.fade(() => {
-        if (((this.entering = false), this.interior)) {
-          freeGpu(I.group);
-          return;
-        }
-        this.goInside(I, b);
-      }));
+                : (I = houseInterior(b.id, this.has('agrandir') && !b.villager, this.edits['int:' + b.id] ?? [], b.villager, this.edits['style:' + b.id])));
+    this.entering = true;
+    this.sfx.play('door');
+    this.ui.fade(() => {
+      this.entering = false;
+      if (this.interior) return;
+      make();
+      this.goInside(I, b);
+    });
   }
   goInside(I, b) {
     (woodify(I.group),
@@ -3524,6 +3530,7 @@ export class Game {
       this.safe('fondu', () => this.fadeOccluders(dt)),
       this.sky.position.copy(this.camera.position),
       this.post ? this.post.render() : this.renderer.render(this.scene, this.camera),
+      this.keepPrograms(),
       this.started &&
         (this.net.sendPresence({
           name: this.save.name,
