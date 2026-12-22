@@ -367,6 +367,190 @@ function kettle() {
   return K.build();
 }
 
+
+// =====================================================================
+// LUMINAIRE, TABLEAUX, ÉTAGÈRES, TAPIS, LIVRES, PLANTES (lot 4)
+// =====================================================================
+function canvasMat(key: string, w: number, h: number, draw: (x: CanvasRenderingContext2D, w: number, h: number) => void, rough = 0.85) {
+  let m = MC.get(key); if (m) return m;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  m = new THREE.MeshStandardMaterial({ map: t, roughness: rough }); softLook(m as any, 0.1); MC.set(key, m); return m;
+}
+/** petit paysage peint à la main : ciel, soleil, collines, mer, maisonnette */
+function landscape(x: CanvasRenderingContext2D, w: number, h: number) {
+  const g = x.createLinearGradient(0, 0, 0, h * 0.6); g.addColorStop(0, '#9fd3ea'); g.addColorStop(1, '#fbe7c6'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#ffd77a'; x.beginPath(); x.arc(w * 0.72, h * 0.28, w * 0.09, 0, 7); x.fill();
+  x.fillStyle = '#ffffff'; for (const [cx, cy, r] of [[0.25, 0.2, 0.06], [0.33, 0.18, 0.08], [0.41, 0.21, 0.05]]) { x.beginPath(); x.arc(cx * w, cy * h, r * w, 0, 7); x.fill(); }
+  x.fillStyle = '#6fb0c8'; x.fillRect(0, h * 0.58, w, h * 0.12);
+  x.fillStyle = '#8fbf6a'; x.beginPath(); x.moveTo(0, h * 0.66); x.quadraticCurveTo(w * 0.3, h * 0.42, w * 0.62, h * 0.66); x.lineTo(w * 0.62, h); x.lineTo(0, h); x.fill();
+  x.fillStyle = '#6f9f50'; x.beginPath(); x.moveTo(w * 0.35, h); x.quadraticCurveTo(w * 0.7, h * 0.5, w, h * 0.68); x.lineTo(w, h); x.fill();
+  x.fillStyle = '#f2e4c8'; x.fillRect(w * 0.22, h * 0.52, w * 0.1, h * 0.08); x.fillStyle = '#f07f72'; x.beginPath(); x.moveTo(w * 0.2, h * 0.53); x.lineTo(w * 0.27, h * 0.46); x.lineTo(w * 0.34, h * 0.53); x.fill();
+  for (let k = 0; k < 14; k++) { x.fillStyle = ['#f07f72', '#fff6dc', '#ffd77a'][k % 3]; x.beginPath(); x.arc(w * (0.45 + Math.sin(k * 7.1) * 0.4 + 0.1), h * (0.82 + Math.cos(k * 3.3) * 0.1), w * 0.012, 0, 7); x.fill(); }
+}
+function easelPainting() {
+  const K = new Kit(), W1 = wood(0xc48c56), W2 = wood(0xa8703e), Au = gold();
+  const P = canvasMat('paysage', 256, 200, landscape, 0.9);
+  for (const sx of [-1, 1]) K.add(new THREE.CylinderGeometry(0.016, 0.02, 1.0, 10), W1, sx * 0.17, 0.48, 0.04, -0.12, 0, sx * 0.17);   // pieds avant
+  K.add(new THREE.CylinderGeometry(0.014, 0.018, 0.95, 10), W2, 0, 0.45, -0.14, 0.32, 0, 0);                                          // pied arrière
+  K.box(W1, 0.5, 0.03, 0.06, 0, 0.3, 0.07, 0.01);                                                                                     // tablette
+  K.box(W1, 0.58, 0.46, 0.04, 0, 0.56, 0.09, 0.012, -0.12);                                                                           // cadre
+  K.box(Au, 0.52, 0.4, 0.042, 0, 0.56, 0.09, 0.008, -0.12);                                                                          // filet doré
+  K.add(new THREE.PlaneGeometry(0.48, 0.36), P, 0, 0.56, 0.113, -0.12);
+  for (const [x, c] of [[-0.15, 0xf07f72], [-0.1, 0x6aa3d2], [0.12, 0xeab345]]) K.cyl(enamel(c), 0.012, 0.05, x, 0.34, 0.07, 0.012);  // petits pots de peinture
+  K.tube(W2, [[0.05, 0.32, 0.08], [0.16, 0.33, 0.07]], 0.005);
+  return K.build();
+}
+function photoFrame() {
+  const K = new Kit(), W1 = wood(0xc48c56), Au = gold();
+  const P = canvasMat('photo', 128, 160, (x, w, h) => { x.fillStyle = '#fdf6e6'; x.fillRect(0, 0, w, h); landscape(x, w, h * 0.9);
+    x.fillStyle = '#f6efe0'; x.beginPath(); x.arc(w * 0.38, h * 0.55, w * 0.1, 0, 7); x.arc(w * 0.62, h * 0.55, w * 0.1, 0, 7); x.fill(); x.fillStyle = '#f07f72'; x.fillRect(w * 0.3, h * 0.64, w * 0.16, h * 0.14); x.fillStyle = '#6aa3d2'; x.fillRect(w * 0.54, h * 0.64, w * 0.16, h * 0.14); }, 0.5);
+  K.box(W1, 0.26, 0.32, 0.03, 0, 0.17, 0, 0.02, -0.18);
+  K.box(Au, 0.2, 0.26, 0.032, 0, 0.17, 0, 0.006, -0.18);
+  K.add(new THREE.PlaneGeometry(0.18, 0.24), P, 0, 0.17 + 0.003, 0.018, -0.18);
+  K.box(W1, 0.03, 0.26, 0.02, 0, 0.13, -0.08, 0.008, 0.35);                                                                           // béquille
+  for (let k = 0; k < 5; k++) { const a = k * 1.2566; K.ball(fabric(0xf07f72), 0.012, 0.1 + Math.sin(a) * 0.014, 0.31 + Math.cos(a) * 0.014, 0.03, 1, 1, 0.4); } K.ball(Au, 0.008, 0.1, 0.31, 0.036);
+  return K.build();
+}
+function bookColors(k: number) { return [0x6f8f5e, 0xf07f72, 0x6aa3d2, 0xeab345, 0xc48c56, 0x9a7ab8, 0xf2e4c8][k % 7]; }
+function book(K: Kit, x: number, y: number, z: number, w: number, h: number, d: number, c: number, rz = 0, ry = 0) {
+  // w = épaisseur (x local), h = hauteur (y), d = profondeur (z) ; dos du livre côté +z local
+  const Au = gold(), Pg = enamel(0xfbf4e2), Cv = fabric(c), cs = Math.cos(ry), sn = Math.sin(ry);
+  const P = (dx: number, dy: number, dz: number): [number, number, number] => { const cz = Math.cos(rz), sz = Math.sin(rz); const X = dx * cz - dy * sz, Y = dx * sz + dy * cz; return [x + X * cs + dz * sn, y + Y, z - X * sn + dz * cs]; };
+  const t = Math.min(0.008, w * 0.2);
+  K.box(Pg, w - 2 * t, h - 0.01, d - 0.008, ...P(0, 0, -0.004), 0.003, 0, ry, rz);                                   // pages
+  for (const sx of [-1, 1]) K.box(Cv, t, h, d, ...P(sx * (w / 2 - t / 2), 0, 0), 0.002, 0, ry, rz);                 // plats
+  K.box(Cv, w, h, t, ...P(0, 0, d / 2 - t / 2), 0.003, 0, ry, rz);                                                 // dos
+  for (const sy of [-1, 1]) K.box(Au, w * 1.02, h * 0.035, 0.003, ...P(0, sy * h * 0.3, d / 2 + 0.001), 0.001, 0, ry, rz);   // filets dorés sur le dos
+}
+function bookStack() {
+  const K = new Kit(); let y = 0;
+  const L = [[0.36, 0.06, 0.26], [0.32, 0.05, 0.24], [0.3, 0.055, 0.22], [0.26, 0.045, 0.2]];
+  L.forEach(([w, h, d], k) => { book(K, (k % 2 ? 0.015 : -0.01), y + h / 2, 0, h, w, d, bookColors(k + 1), Math.PI / 2, 0.12 * (k % 2 ? 1 : -1)); y += h; });
+  K.box(fabric(0xf07f72), 0.012, 0.004, 0.08, 0.03, y - 0.1, 0.13, 0.001, 0.6);                                                     // marque-page
+  K.turned(enamel(0xf2e4c8), [[0, 0], [0.04, 0], [0.045, 0.06], [0.05, 0.065], [0, 0.065]], 0.03, y, 0.0);                              // tasse posée dessus
+  K.ring(enamel(0xf2e4c8), 0.018, 0.006, 0.08, y + 0.035, 0.0, 0, Math.PI * 2, Math.PI / 2);
+  return K.build();
+}
+function bookshelf(W: number) {
+  const K = new Kit(), W1 = wood(0xc48c56), W2 = wood(0x9a6436), Au = gold(), H = 0.72, D = 0.3;
+  for (const sx of [-1, 1]) K.box(W1, 0.035, H, D, sx * (W / 2 - 0.018), H / 2, 0, 0.01);
+  K.box(W2, W - 0.03, H - 0.04, 0.015, 0, H / 2, -D / 2 + 0.008, 0.004);                                                             // fond
+  for (const y of [0.04, 0.36, H - 0.015]) K.box(W1, W + (y > 0.6 ? 0.03 : 0), 0.03, D + (y > 0.6 ? 0.02 : 0), 0, y, 0, 0.01);
+  K.box(W1, W - 0.04, 0.05, 0.02, 0, 0.025, D / 2 - 0.01, 0.008);                                                                      // plinthe
+  for (const sx of [-1, 1]) K.ball(Au, 0.02, sx * (W / 2 - 0.018), H + 0.005, D / 2 - 0.03, 1, 0.7, 1);
+  // rangée de livres sur l'étagère du bas et du haut
+  const shelves = [0.055, 0.375];
+  shelves.forEach((y0, si) => { let x = -W / 2 + 0.05; let k = si * 3; const xEnd = W / 2 - (si === 1 ? (W > 1 ? 0.42 : 0.24) : 0.05);
+    while (x < xEnd - 0.03) { const t = 0.03 + ((k * 37) % 5) * 0.006, h = 0.2 + ((k * 13) % 4) * 0.022; const lean = x + t > xEnd - 0.04 ? 0.25 : 0;
+      book(K, x + t / 2 + lean * 0.05, y0 + h / 2 - lean * 0.01, 0.01, t, h, D * 0.75, bookColors(k), -lean); x += t + 0.004; k++; } });
+  // déco sur l'étage du haut : plante en pot et petit bocal
+  const px = W / 2 - (W > 1 ? 0.3 : 0.14);
+  K.turned(enamel(0xd9744f), [[0, 0], [0.05, 0], [0.065, 0.1], [0.07, 0.11], [0, 0.11]], px, 0.39, 0.0);
+  K.ring(enamel(0xf2e4c8), 0.067, 0.006, px, 0.47, 0, Math.PI / 2);
+  for (let k = 0; k < 7; k++) { const a = k * 0.9; K.ball(fabric(k % 2 ? 0x7fa856 : 0x5e8a40), 0.045, px + Math.sin(a) * 0.05, 0.53 + (k % 3) * 0.025, Math.cos(a) * 0.04, 1.2, 0.6, 0.8); }
+  if (W > 1) { const jx = W / 2 - 0.12; K.add(new THREE.CylinderGeometry(0.045, 0.045, 0.12, 16), enamel(0xd8eef0), jx, 0.45, 0.02); K.cyl(wood(0xa8703e), 0.047, 0.03, jx, 0.525, 0.02); for (let k = 0; k < 4; k++) K.ball(enamel(0xf07f72), 0.016, jx + Math.sin(k * 1.7) * 0.02, 0.41 + k * 0.022, 0.02 + Math.cos(k * 1.7) * 0.02); }
+  return K.build();
+}
+/** tapis tressé ovale : anneaux concentriques crème / corail / sauge / miel */
+function braidedRug() {
+  const M = canvasMat('tresse', 256, 256, (x, w, h) => {
+    const cols = ['#f2e4c8', '#f07f72', '#f2e4c8', '#86a874', '#eab345', '#f2e4c8', '#f07f72', '#86a874', '#f2e4c8'];
+    for (let k = 0; k < 18; k++) { x.fillStyle = cols[Math.floor(k / 2) % cols.length]; x.beginPath(); x.arc(w / 2, h / 2, w / 2 * (1 - k / 18), 0, 7); x.fill();
+      x.strokeStyle = 'rgba(0,0,0,0.12)'; x.lineWidth = 2; x.setLineDash([4, 3]); x.stroke(); }
+  }, 0.95);
+  const K = new Kit(); K.add(new THREE.CylinderGeometry(0.5, 0.5, 0.02, 48), M, 0, 0.01, 0, 0, 0, 0, 1.74, 1, 1.16); return K.build();
+}
+/** tapis rayé : bandes sauge / crème / corail, franges aux deux bouts */
+function stripedRug() {
+  const M = canvasMat('rayures', 256, 192, (x, w, h) => {
+    const bands = ['#86a874', '#f2e4c8', '#f2e4c8', '#f07f72', '#f2e4c8', '#86a874', '#86a874', '#f2e4c8', '#f07f72', '#f2e4c8', '#f2e4c8', '#86a874'];
+    bands.forEach((c, k) => { x.fillStyle = c; x.fillRect(k * w / bands.length, 0, w / bands.length + 1, h); });
+    x.fillStyle = 'rgba(255,255,255,0.15)'; for (let k = 0; k < 600; k++) x.fillRect(Math.random() * w, Math.random() * h, 2, 1);
+    x.strokeStyle = 'rgba(90,70,50,0.2)'; x.lineWidth = 3; x.strokeRect(6, 6, w - 12, h - 12);
+  }, 0.95);
+  const K = new Kit(), Cr = fabric(0xf2e4c8);
+  K.box(M, 1.62, 0.018, 1.1, 0, 0.009, 0, 0.006);
+  for (const sx of [-1, 1]) for (let k = 0; k < 18; k++) K.cyl(Cr, 0.006, 0.06, sx * (0.81 + 0.028), 0.005, -0.51 + k * 0.06, 0.006, 0, 0, Math.PI / 2, 5);
+  return K.build();
+}
+/** lampadaire : pied tourné sur trépied, abat-jour plissé crème allumé de l'intérieur */
+function floorLamp() {
+  const K = new Kit(), W1 = wood(0xc48c56), Au = gold(), H = 1.45;
+  for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; K.tube(W1, [[0, 0.16, 0], [Math.sin(a) * 0.12, 0.06, Math.cos(a) * 0.12], [Math.sin(a) * 0.2, 0.015, Math.cos(a) * 0.2]], 0.018); K.ball(Au, 0.02, Math.sin(a) * 0.205, 0.015, Math.cos(a) * 0.205, 1, 0.7, 1); }
+  K.turned(W1, [[0, 0.1], [0.03, 0.1], [0.04, 0.2], [0.022, 0.32], [0.018, H * 0.55], [0.03, H * 0.6], [0.018, H * 0.65], [0.016, H - 0.25], [0, H - 0.25]], 0, 0, 0);
+  K.ring(Au, 0.03, 0.007, 0, H * 0.6, 0, Math.PI / 2);
+  K.cyl(Au, 0.025, 0.06, 0, H - 0.22, 0, 0.02);
+  const sh = new THREE.CylinderGeometry(0.15, 0.24, 0.3, 40, 1, true); const pa = sh.attributes.position; for (let i = 0; i < pa.count; i++) { const a = Math.atan2(pa.getZ(i), pa.getX(i)), f = 1 + 0.035 * Math.cos(a * 20); pa.setX(i, pa.getX(i) * f); pa.setZ(i, pa.getZ(i) * f); } sh.computeVertexNormals();
+  let shade = MC.get('abat'); if (!shade) { shade = new THREE.MeshStandardMaterial({ color: 0xf6ecd6, roughness: 0.9, emissive: 0xffd9a0, emissiveIntensity: 0.35, side: THREE.DoubleSide }); MC.set('abat', shade); }
+  K.add(sh, shade, 0, H - 0.1, 0);
+  for (const [y, r] of [[H + 0.05, 0.152], [H - 0.25, 0.242]]) K.ring(fabric(0xf07f72), r, 0.008, 0, y, 0, Math.PI / 2);
+  K.tube(Au, [[0.03, H - 0.22, 0], [0.05, H - 0.35, 0.02]], 0.003); K.ball(Au, 0.012, 0.05, H - 0.36, 0.02);              // tirette
+  return K.build();   // pas de vraie lumière : chaque lampe ajoutée recompilerait toutes les matières (gel)
+}
+/** cactus côtelé (cylindre à côtes + épines crème + fleur rose) dans un pot en terre cuite peint */
+function ribbed(r: number, h: number) {
+  const g = new THREE.CylinderGeometry(r * 0.85, r, h, 24, 6); const pa = g.attributes.position;
+  for (let i = 0; i < pa.count; i++) { const y = pa.getY(i) / h + 0.5, a = Math.atan2(pa.getZ(i), pa.getX(i)), f = (1 + 0.1 * Math.cos(a * 8)) * (y > 0.8 ? Math.sqrt(Math.max(0.05, 1 - ((y - 0.8) / 0.2) ** 2)) : 1); pa.setX(i, pa.getX(i) * f); pa.setZ(i, pa.getZ(i) * f); }
+  g.computeVertexNormals(); return g;
+}
+function cactus(big: boolean) {
+  const K = new Kit(), Pot = enamel(0xd9744f), Cr = enamel(0xf2e4c8), Gn = fabric(0x6f9f50), Gd = fabric(0x5e8a40), Pk = fabric(0xf28aa0), S = big ? 1 : 0.7;
+  K.turned(Pot, [[0, 0], [0.12 * S, 0], [0.15 * S, 0.2 * S], [0.17 * S, 0.2 * S], [0.17 * S, 0.25 * S], [0, 0.25 * S]], 0, 0, 0);
+  K.ring(Cr, 0.135 * S, 0.008, 0, 0.1 * S, 0, Math.PI / 2); for (let k = 0; k < 10; k++) { const a = k * 0.628; K.ball(Cr, 0.012 * S, Math.sin(a) * 0.137 * S, 0.13 * S, Math.cos(a) * 0.137 * S); }
+  K.cyl(wood(0x7a5232, 0.9), 0.155 * S, 0.02, 0, 0.24 * S, 0, 0.155 * S);                                                                // terreau
+  const stems = big ? [[0, 0, 0.09, 0.34], [-0.07, 0.03, 0.055, 0.2], [0.075, -0.02, 0.05, 0.16]] : [[0, 0, 0.08, 0.24], [0.06, 0.03, 0.045, 0.13]];
+  stems.forEach(([x, z, r, h], k) => { const y0 = 0.24 * S; K.add(ribbed(r * S, h * S), k ? Gd : Gn, x * S, y0 + h * S / 2, z * S);
+    for (let j = 0; j < 8; j++) for (let i = 1; i < 4; i++) { const a = j * Math.PI / 4, yy = y0 + h * S * (i / 4.2); K.ball(Cr, 0.005, x * S + Math.cos(a) * r * S * 1.08, yy, z * S + Math.sin(a) * r * S * 1.08); }
+    if (k === 0) for (let j = 0; j < 6; j++) { const a = j * 1.047; K.ball(Pk, 0.016 * S, x * S + Math.sin(a) * 0.016 * S, y0 + h * S + 0.008, z * S + Math.cos(a) * 0.016 * S, 1, 0.6, 1); } });
+  return K.build();
+}
+
+
+/** plantes d'intérieur nouvelles (8.4) : monstera, caoutchouc, palmier d'appartement */
+function potCeramic(K: Kit, r: number, h: number, c = 0xf2e4c8, band = 0x86a874) {
+  K.turned(enamel(c), [[0, 0], [r * 0.75, 0], [r * 0.8, 0.02], [r, h * 0.85], [r * 1.06, h * 0.88], [r * 1.06, h], [r * 0.95, h], [0, h]], 0, 0, 0);
+  K.ring(enamel(band), r * 0.93, 0.01, 0, h * 0.5, 0, Math.PI / 2); K.ring(gold(), r * 1.065, 0.005, 0, h * 0.94, 0, Math.PI / 2);
+  K.cyl(wood(0x6a4630, 0.95), r * 0.97, 0.02, 0, h - 0.015, 0, r * 0.97);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.ball(wood(0xa8703e), 0.02, sx * r * 0.5, 0.01, sz * r * 0.5, 1, 0.6, 1);
+}
+function monsteraLeafGeo(): THREE.BufferGeometry {
+  // feuille en cœur (pointe en haut, échancrure à la tige) percée de 3 paires de fentes ovales
+  const sh = new THREE.Shape();
+  sh.moveTo(0, 0.1); sh.bezierCurveTo(-0.25, -0.05, -0.55, 0.15, -0.5, 0.5); sh.bezierCurveTo(-0.45, 0.8, -0.15, 0.95, 0, 1.05);
+  sh.bezierCurveTo(0.15, 0.95, 0.45, 0.8, 0.5, 0.5); sh.bezierCurveTo(0.55, 0.15, 0.25, -0.05, 0, 0.1);
+  for (const [y, r] of [[0.3, 0.33], [0.52, 0.34], [0.74, 0.25]]) for (const sx of [-1, 1]) { const h = new THREE.Path(); h.absellipse(sx * r, y, 0.11, 0.028, 0, Math.PI * 2, false, sx * 0.5); sh.holes.push(h); }
+  const g = new THREE.ShapeGeometry(sh, 6); const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); pa.setZ(i, -x * x * 0.35 - (y - 0.5) * (y - 0.5) * 0.2); } g.computeVertexNormals(); return g;
+}
+function leafMat(c: number) { const k = 'leaf' + c; let m = MC.get(k); if (!m) { m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.4, side: THREE.DoubleSide }); softLook(m as any, 0.14); MC.set(k, m); } return m; }
+function monstera() {
+  const K = new Kit(); potCeramic(K, 0.15, 0.24);
+  const L = monsteraLeafGeo(), G1 = leafMat(0x4f8a3e), G2 = leafMat(0x5f9c48), St = fabric(0x6f9f50);
+  for (let k = 0; k < 7; k++) { const a = k * 2.4, h = 0.42 + (k % 3) * 0.12, r = 0.12 + (k % 2) * 0.06, x = Math.sin(a) * r, z = Math.cos(a) * r;
+    K.tube(St, [[0, 0.23, 0], [x * 0.4, 0.23 + h * 0.5, z * 0.4], [x, 0.23 + h, z]], 0.008, 0, 0, 0, 12);
+    const sc = 0.26 + (k % 3) * 0.04; K.add(L, k % 2 ? G1 : G2, x, 0.23 + h, z, -1.15 - (k % 2) * 0.25, a, 0, sc, sc, sc); }
+  return K.build();
+}
+function rubberTree() {
+  const K = new Kit(); potCeramic(K, 0.14, 0.24, 0xd9744f, 0xf2e4c8);
+  const Tr = wood(0x8a6a4a, 0.8), G = leafMat(0x2f5f34), G2 = leafMat(0x3d7040), Rb = fabric(0xc85a5a);
+  K.tube(Tr, [[0, 0.22, 0], [0.02, 0.5, 0.01], [-0.01, 0.8, 0], [0.01, 1.0, 0.0]], 0.018, 0, 0, 0, 16);
+  for (let k = 0; k < 11; k++) { const y = 0.42 + k * 0.055, a = k * 2.3, sc = 0.9 - k * 0.03;
+    K.add(new THREE.SphereGeometry(0.1, 12, 8), k % 2 ? G : G2, Math.sin(a) * 0.1, y, Math.cos(a) * 0.1, 0.5, a, 0, 0.65 * sc, 0.07, 1.2 * sc); }
+  K.add(new THREE.ConeGeometry(0.012, 0.06, 8), Rb, 0.01, 1.03, 0);
+  return K.build();
+}
+function parlorPalm() {
+  const K = new Kit(); potCeramic(K, 0.15, 0.22, 0xf2e4c8, 0xf07f72);
+  const St = fabric(0x6f9f50), G = leafMat(0x5f9c48), G2 = leafMat(0x7fb058);
+  for (let k = 0; k < 8; k++) { const a = k * 0.785 + 0.3, len = 0.44 + (k % 3) * 0.1, dx = Math.sin(a), dz = Math.cos(a);
+    const pts: number[][] = [[0, 0.21, 0], [dx * len * 0.25, 0.21 + len * 0.6, dz * len * 0.25], [dx * len * 0.6, 0.21 + len * 0.75, dz * len * 0.6], [dx * len * 0.85, 0.21 + len * 0.55, dz * len * 0.85]];
+    K.tube(St, pts, 0.008, 0, 0, 0, 14); const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+    for (let i = 4; i < 16; i++) { const t = i / 16, P = c.getPointAt(t), T = c.getTangentAt(t); const ry = Math.atan2(T.x, T.z);
+      for (const sd of [-1, 1]) K.add(new THREE.SphereGeometry(0.05, 8, 6), i % 2 ? G : G2, P.x + Math.cos(ry) * sd * 0.04, P.y - 0.01, P.z - Math.sin(ry) * sd * 0.04, 0.4, ry + sd * 1.0, 0, 0.32, 0.04, 1.6 - t * 0.7); } }
+  return K.build();
+}
+
 /** remplace les modèles du catalogue (ids gardés). */
 export const MEUBLES: Record<string, () => THREE.Object3D> = {
   f_couch: () => sofa(1.8, 0x6aa3d2),
@@ -394,4 +578,22 @@ export const MEUBLES: Record<string, () => THREE.Object3D> = {
   f_countertop_sink: () => sink(),
   f_countertop_straight_A: () => counter(),
   f_kettle: () => kettle(),
+  // déco (lot 4)
+  f_lamp_standing: () => floorLamp(),
+  f_pictureframe_large_A: () => easelPainting(),
+  f_pictureframe_standing_A: () => photoFrame(),
+  f_book_set: () => bookStack(),
+  f_shelf_B_large_decorated: () => bookshelf(1.2),
+  f_shelf_B_small_decorated: () => bookshelf(0.62),
+  f_rug_oval_A: () => braidedRug(),
+  f_rug_rectangle_stripes_A: () => stripedRug(),
+  f_cactus_medium_A: () => cactus(true),
+  f_cactus_small_A: () => cactus(false),
 };
+
+/** nouveaux objets du catalogue (8.4) : [id, nom, prix, fabrication] — ajoutés par deco.ts */
+export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D][] = [
+  ['f_plante_monstera', 'Monstera en pot', 1600, monstera],
+  ['f_plante_caoutchouc', 'Caoutchouc en pot', 1400, rubberTree],
+  ['f_plante_palmier', "Palmier d'appartement", 1500, parlorPalm],
+];

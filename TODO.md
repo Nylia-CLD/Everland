@@ -556,3 +556,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Plantes d'intérieur (cactus)
 - [ ] Icônes du catalogue à refaire d'après les nouveaux modèles
 - [x] 7.5 Aéroport, vols : aller et retour vérifiés de bout en bout (départ, arrivée sur l'île de voyage, retour devant l'aéroport). L'écran noir avec un emoji avion est remplacé par un ciel, des nuages et un petit avion dessiné qui traverse l'écran (il part une fois l'île chargée).
+- [x] Luminaires, cadres, étagères, tapis, livres (lot 4)
+- [x] Plantes d'intérieur : cactus refaits + 3 nouvelles (monstera, caoutchouc, palmier)
+- [x] Icônes du catalogue : rendues depuis les modèles, rien à faire
