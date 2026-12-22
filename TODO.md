@@ -485,3 +485,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Raretés par heure (41 bestioles) et par saison, heures dans l'encyclopédie.
 - [x] Don au musée : petit mot sur la trouvaille, progression, billets d'avion aux paliers.
 - [ ] Difficulté de pêche et d'insectes : à juger en jouant (jauge de pêche gardée).
+
+## 22/12 — feuille de route 9.5
+- [x] Récolte du potager vérifiée de bout en bout.
+- [x] Plats utiles : pêche facile, chance, course rapide (8 min), affichés dans le carnet.
+- [x] Poissons rares vraiment rares (tirage selon la rareté).
