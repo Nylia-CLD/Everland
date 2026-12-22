@@ -159,7 +159,7 @@ function segDist(u: number, v: number, a: [number, number], b: [number, number])
 }
 function freshMask(u: number, v: number) {
   let m = 0;
-  for (const r of rivers) { let d = 1e9, kk = 0; for (let k = 0; k < r.pts.length - 1; k++) { const dd = segDist(u, v, r.pts[k], r.pts[k + 1]); if (dd < d) { d = dd; kk = k; } } const w = r.taper ? r.w * (0.5 + 0.5 * sst(0, 4, kk)) * (1 + 0.45 * sst(r.pts.length - 8, r.pts.length - 2, kk)) : r.w; const cap = r.taper && kk === 0 ? Math.hypot(u - r.pts[0][0], v - r.pts[0][1]) : 0; m = Math.max(m, 1 - sst(w - 0.35, w + 0.45, Math.max(d, cap > 0 && v > r.pts[0][1] ? cap : d))); }
+  for (const r of rivers) { let d = 1e9, kk = 0; for (let k = 0; k < r.pts.length - 1; k++) { const dd = segDist(u, v, r.pts[k], r.pts[k + 1]); if (dd < d) { d = dd; kk = k; } } { const a = r.pts[kk], b = r.pts[kk + 1], vx = b[0] - a[0], vy = b[1] - a[1]; kk += Math.max(0, Math.min(1, ((u - a[0]) * vx + (v - a[1]) * vy) / (vx * vx + vy * vy || 1))) - 0.5; }   /* largeur continue le long de la rivière (avant : une marche à chaque segment) */ const w = r.taper ? r.w * (0.5 + 0.5 * sst(0, 4, kk)) * (1 + 0.45 * sst(r.pts.length - 8, r.pts.length - 2, kk)) : r.w; const cap = r.taper && kk < 0.5 ? Math.hypot(u - r.pts[0][0], v - r.pts[0][1]) : 0; m = Math.max(m, 1 - sst(w - 0.35, w + 0.45, Math.max(d, cap > 0 && v > r.pts[0][1] ? cap : d))); }
   for (const p of ponds) { const a = Math.atan2(v - p.v, u - p.u); const ph = p.u * 1.7 + p.v; const rr = p.r * (1 + 0.16 * Math.sin(a * 2 + ph) + 0.07 * Math.sin(a * 3 + ph * 2)); m = Math.max(m, 1 - sst(rr - 0.6, rr + 0.4, Math.hypot(u - p.u, (v - p.v) * 1.15))); }   // étangs ronds, en haricot
   return m;
 }
