@@ -639,3 +639,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Prise en main : userData.spin = 45° (setTool tourne le modèle autour du manche). userData.tip = bout du tranchant. toolRest inchangé (1.3), donc les gestes actuels du fil des animations restent dans la même direction.
 - Avant/après en jeu de profil, de face et de dos : planches/Hache-avant-apres.jpg.
 - Non testé en jouant : couper un arbre avec la nouvelle hache (le geste vient du fil des animations).
+## 22/12 — le filet refait (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('net') : nouveau modèle de 1,18 m à taille réelle (échelle de la main 1 au lieu de 1,3). Manche en bois verni, poignée en cuir vert sauge, liane, douille et fourche dorée, cerceau vert sauge de 34 cm avec ourlet et perles dorées, petite fleur crème, poche en tulle (motif de mailles et voile léger) qui pend vers le sol au repos.
+- Repère : poche vers +z (au repos +z regarde le sol), ouverture vers -z, userData.tip = centre du cerceau (0 ; 1,01 ; 0). toolRest inchangé (1.3).
+- Avant/après en jeu de profil, de face et de dos : planches/Filet-avant-apres.jpg.
+- Non testé en jouant : attraper un insecte avec le nouveau filet (le geste vient du fil des animations).
