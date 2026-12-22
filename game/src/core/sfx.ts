@@ -1,4 +1,4 @@
-// Bruitages synthétisés (aucun fichier) + petites voix « charabia » des habitants.
+// Bruitages synthétisés (aucun fichier). Pas, ambiance, musique, voix et boutons : dossier son/.
 export class Sfx {
   ctx: AudioContext | null = null; master!: GainNode; musicBus!: GainNode; ambBus!: GainNode; on = true; music = true; sfxVol = 0.8; musVol = 0.6; ambVol = 0.7;
   ensure() {
@@ -20,10 +20,13 @@ export class Sfx {
     const s = c.createBufferSource(); s.buffer = b; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; const g = c.createGain(); g.gain.value = v;
     s.connect(f).connect(g).connect(this.master); s.start(c.currentTime + delay);
   }
+  /** moment du dernier bruitage : son/gestes.ts s'en sert pour ne jamais doubler un son */
+  dernier = 0;
   play(n: string) {
+    this.dernier = performance.now();
     switch (n) {
       case 'pop': this.tone(660, 0.08, 'sine', 0.2, 300); break;
-      case 'coin': this.tone(988, 0.08, 'square', 0.08); this.tone(1319, 0.2, 'square', 0.08, 0, 0.08); break;
+      case 'coin': this.tone(988, 0.12, 'sine', 0.13); this.tone(1976, 0.06, 'sine', 0.03); this.tone(1319, 0.32, 'sine', 0.13, 0, 0.075); this.tone(2638, 0.12, 'sine', 0.03, 0, 0.075); break;
       case 'fanfare': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.15, 0, i * 0.09)); break;
       case 'whoosh': this.noise(0.18, 900, 0.15); break;
       case 'chop': this.noise(0.08, 400, 0.4); this.tone(180, 0.1, 'triangle', 0.2); break;
@@ -37,17 +40,14 @@ export class Sfx {
       case 'net': this.noise(0.14, 4200, 0.16); this.noise(0.1, 2600, 0.08, 0.05); break;   // filet : souffle aigu et léger
       case 'lift': this.tone(520, 0.1, 'sine', 0.14, 360); this.noise(0.06, 2200, 0.05); break;   // on soulève un objet (aménagement)
       case 'place': this.noise(0.1, 260, 0.3); this.tone(150, 0.1, 'sine', 0.22); this.tone(784, 0.12, 'triangle', 0.07, 0, 0.07); this.tone(1047, 0.16, 'triangle', 0.06, 0, 0.13); break;   // posé : petit « toc » + tintement
-      case 'tick': this.tone(1500, 0.03, 'square', 0.04); this.tone(1100, 0.03, 'square', 0.03, 0, 0.03); break;   // un cran de rotation
+      case 'tick': this.tone(900, 0.03, 'triangle', 0.09); this.tone(680, 0.03, 'triangle', 0.07, 0, 0.03); break;   // un cran de rotation
       case 'door': this.noise(0.05, 1900, 0.16); this.tone(210, 0.09, 'triangle', 0.16, -60, 0.015); for (let k = 0; k < 4; k++) this.tone(150 + k * 14, 0.11, 'triangle', 0.035, 25, 0.1 + k * 0.075); this.noise(0.12, 260, 0.35, 0.44); this.tone(125, 0.12, 'sine', 0.2, -45, 0.44); break;   // poignée, petit grincement, la porte se referme (le jeu demandait ce son mais il n'existait pas)
-      case 'blip': this.tone(1200, 0.04, 'square', 0.05); break;
+      case 'blip': this.tone(740, 0.05, 'sine', 0.12, 120); break;
     }
   }
-  /** voix charabia : une syllabe par lettre, hauteur propre au personnage */
-  babble(text: string, pitch: number) {
-    const c = this.ensure(); if (!c || !this.on) return; if (!Number.isFinite(pitch) || pitch <= 0) pitch = 420;
-    let t = 0; const letters = text.replace(/[^a-zA-Zéèàùâêîôûç]/g, '').slice(0, 40);
-    for (const ch of letters) { const f = pitch * (0.85 + ((ch.charCodeAt(0) * 37) % 30) / 100); this.tone(f, 0.05, 'triangle', 0.07, -f * 0.2, t); t += 0.055; }
-  }
+  /** voix des habitants (son/voix.ts) ; sans nom de personnage (pont, panneau…), pas de voix */
+  voix: { parler(texte: string, nom: string): void } | null = null;
+  babble(text: string, _pitch: number, nom = '') { if (nom) this.voix?.parler(text, nom); }
   /** autorise la musique (appelé au premier clic). L'air est choisi par son/musique.ts selon la saison, l'heure et le lieu. */
   musiqueOn = false;
   startMusic(_season?: string) { if (this.ensure()) this.musiqueOn = true; }

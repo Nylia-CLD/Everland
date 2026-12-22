@@ -316,7 +316,8 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] 2.2 Ambiance : mer, vagues, rivière, cascade, vent, oiseaux le jour, grillons la nuit — à juger à l'oreille
 - [x] Bruit de porte (il était muet)
 - [x] 2.3 Musiques : variante matin, jour, soir, nuit par saison, plus boutique, musée, mairie, aéroport — à juger à l'oreille
-- [ ] 2.4 Actions, objets et boutons encore muets
-- [ ] 2.5 Petites voix des habitants par personnalité
+- [x] 2.4 Boutons, fenêtres et gestes qui étaient muets (saut, s'asseoir, saluer, nager…)
+- [ ] 2.4 suite : objets posés (radio, piano, horloge…) et recherche des actions muettes par les bots
+- [x] 2.5 Petites voix des habitants par personnalité — à juger à l'oreille
 - [ ] 2.6 Réglages séparés : musique, ambiance et bruitages sont faits ; volumes à juger par la créatrice
 - [ ] Pluie : le son est prêt, il attend la météo (4.2)

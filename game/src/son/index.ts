@@ -1,10 +1,13 @@
 // Les sons de l'île. Ce module ne modifie pas le jeu : il écoute ce qui s'y passe.
 //  - ambiance (mer, rivières, vent, oiseaux, grillons…) : voir chef.ts et ambiance.ts.
 //  - musique : voir musique.ts, partitions.ts (les airs) et instruments.ts.
+//  - boutons et petits gestes : gestes.ts ; voix des habitants : voix.ts.
 //  - bruits de pas : animPersos.ts appelle window.__sonPas(ev) au moment exact où un pied touche le sol.
 import * as THREE from 'three';
 import { INT_ORIGIN, FLOORINGS } from '../world/interior';
 import { ChefAmbiance } from './chef';
+import { Gestes } from './gestes';
+import { VoixHabitants } from './voix';
 import { Musicien } from './musique';
 import { rendrePas, SOLS, VARIANTES, type Sol } from './pas';
 
@@ -16,14 +19,15 @@ export class SonIle {
   private dernier: Record<string, number> = {};
   /** ce qui a été joué récemment, pour les tests */
   journal: { n: string; v: number; pan: number; t: number }[] = [];
-  ambiance: ChefAmbiance; musique: Musicien;
+  ambiance: ChefAmbiance; musique: Musicien; gestes: Gestes; voix: VoixHabitants;
   constructor(public g: any) {
     this.ambiance = new ChefAmbiance(g, (x, z) => this.cote(x, z), (n, v, p) => this.noter(n, v, p));
     this.musique = new Musicien(g, (n, v) => this.noter(n, v));
+    this.gestes = new Gestes(g, (n, v) => this.noter(n, v)); this.voix = new VoixHabitants(g, (n, v) => this.noter(n, v));
     (window as any).__sonPas = (ev: EvPas) => this.jouerPas(ev);
     this.preparer();
   }
-  private noter(n: string, v: number, pan = 0) { this.journal.push({ n, v, pan, t: performance.now() }); if (this.journal.length > 200) this.journal.shift(); }
+  private noter(n: string, v: number, pan = 0) { this.journal.push({ n, v, pan, t: performance.now() }); if (this.journal.length > 400) this.journal.shift(); }
 
   /** fabrique les pas un par un pendant les temps libres : aucun à-coup au premier pas */
   private preparer() {

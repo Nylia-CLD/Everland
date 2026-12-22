@@ -177,7 +177,7 @@ export class UI {
     this.dialog.innerHTML = `<div class="who" style="--hue:${hue}">${esc(q.name || '…')}</div><p></p><div class="choices"></div><span class="nx">${icon('down', 22)}</span>`;
     this.fullText = q.text; this.typing = 0; this.choiceSel = 0;
     if (q.toy) { q.toy.setMood(q.mood); q.toy.talk(Math.min(3, q.text.length * 0.045)); }
-    const pitch = q.toy ? 300 + ((q.name.charCodeAt(0) * 53) % 400) : 500; this.g.sfx.babble(q.text, pitch);
+    this.g.sfx.babble(q.text, 0, q.toy ? q.name : '');
     const p = this.dialog.querySelector('p')!; const cps = [14, 22, 34][Math.max(0, Math.min(2, (this.g.settings?.textSpeed ?? 2) - 1))];
     const t0 = performance.now(); let done = false;
     const tick = () => { if (!this.dialogOpen || this.fullText !== q.text || done) return; if (this.typing < q.text.length) this.typing = Math.max(this.typing, Math.floor(((performance.now() - t0) / 1000) * cps)); p.textContent = q.text.slice(0, this.typing); if (this.typing < q.text.length) requestAnimationFrame(tick); else { done = true; this.showChoices(q.choices); } };
