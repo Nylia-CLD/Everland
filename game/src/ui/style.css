@@ -815,3 +815,8 @@ canvas.map { border-radius: 18px; box-shadow: 0 0 0 3px var(--brown), 0 0 0 6px 
 @keyframes pkBump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 /* les autres alertes : plus petites et plus discrètes */
 .toast,.toast.big{font-size:15px!important;padding:7px 16px!important;font-family:var(--title,'Baloo 2',sans-serif)!important;font-weight:700!important;max-width:min(460px,80vw)!important}
+/* 22/12 (10.5) : exporter / importer sa partie */
+.pt-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.pt-btn { border: 0; border-radius: 22px; padding: 10px 20px; background: #5fae6e; color: #fff; font: 800 17px 'Baloo 2', sans-serif; cursor: pointer; box-shadow: 0 4px 0 #3f8a4e; }
+.pt-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #3f8a4e; }
+.pt-box { margin-bottom: 14px; }

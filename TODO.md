@@ -518,3 +518,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prix qui varient un peu chaque jour + article du jour annoncé par Bastien.
 - [x] Équilibre des métiers vérifié sur le papier (écart max ≈ ×3,8).
 - [ ] Commandes d'habitants : PR 65 (fil des habitants).
+
+## 22/12 (soir) — feuille de route 10.5 : sauvegarde
+- [x] Exporter sa partie dans un fichier .json (Paramètres → Ma partie → Exporter) et la recharger (Importer). Copie de secours gardée avant chaque import. Testé : export, modification, import, la partie revient.
+- [x] Une nouvelle version n'efface plus la partie TEST. On ne repart de zéro que si le lancement précédent n'a jamais abouti, et la partie est alors gardée de côté (TEST:__secours).
