@@ -452,6 +452,7 @@ export function dressShop(g: THREE.Group, solid: Solid, w = 24, d = 16, hgt = 3.
   }
   um.position.set(-6.5, 0, 7.35);
   out.add(um);
+  solid(-6.67, -6.33, 7.18, 7.52);
   // tableau noir près de la porte
   const ea = easel(['Bienvenue', 'Fruits du jour', 'Graines de saison', 'Nouveautés']);
   ea.position.set(-2.1, 0, 5.6);
@@ -578,7 +579,7 @@ function ideaBox() {
   t.colorSpace = THREE.SRGBColorSpace;
   g.add(box(new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), 0, 1.04, 0.163, 0.3, 0.11, 0.006));
   // crayon attaché et carnet sur la tablette
-  g.add(box(M(0xa9744a, 0.75), 0, 0.72, 0.2, 0.36, 0.03, 0.14));
+  g.add(box(M(0xa9744a, 0.75), 0, 0.72, 0.15, 0.36, 0.03, 0.24));   // la tablette va jusqu'au pied (elle flottait à 9 cm)
   g.add(box(M(0xf4eee0, 0.9), -0.06, 0.745, 0.2, 0.14, 0.02, 0.1));
   const pen = cyl(M(0xffd060, 0.6), 0.1, 0.75, 0.2, 0.008, 0.14, 0.008, 6);
   pen.rotation.z = Math.PI / 2;
@@ -942,32 +943,44 @@ function signpost(names: string[]) {
     wd = woodD();
   g.add(cyl(M(0x8a8a90, 0.8), 0, 0, 0, 0.3, 0.1, 0.34, 14));
   g.add(cyl(wd, 0, 0.1, 0, 0.06, 2.3, 0.06, 10));
+  // vraie planche en forme de flèche, clouée au poteau par son bout droit ; le texte se lit des deux côtés
+  const sh = new THREE.Shape();
+  sh.moveTo(-0.08, -0.1);
+  sh.lineTo(0.68, -0.1);
+  sh.lineTo(0.82, 0);
+  sh.lineTo(0.68, 0.1);
+  sh.lineTo(-0.08, 0.1);
+  sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false });
+  geo.translate(0, 0, 0.05);
   names.forEach((n, i) => {
-    const cv = document.createElement('canvas');
+    const col = ['#f0c060', '#9ac8e8', '#a8d898', '#f4b0b0'][i % 4],
+      cv = document.createElement('canvas');
     cv.width = 192;
     cv.height = 48;
     const c = cv.getContext('2d')!;
-    c.fillStyle = ['#f0c060', '#9ac8e8', '#a8d898', '#f4b0b0'][i % 4];
-    c.beginPath();
-    c.moveTo(0, 4);
-    c.lineTo(160, 4);
-    c.lineTo(190, 24);
-    c.lineTo(160, 44);
-    c.lineTo(0, 44);
-    c.closePath();
-    c.fill();
+    c.fillStyle = col;
+    c.fillRect(0, 0, 192, 48);
     c.fillStyle = '#3a2a1a';
-    c.font = 'bold 22px Nunito, sans-serif';
+    c.font = 'bold 26px Nunito, sans-serif';
     c.textAlign = 'center';
-    c.fillText(n, 84, 32);
+    c.fillText(n, 96, 33);
     const t = new THREE.CanvasTexture(cv);
     t.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, transparent: false, alphaTest: 0.5 });
-    const pl = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.22, 0.04), [M(0xa9744a), M(0xa9744a), M(0xa9744a), M(0xa9744a), m, m]);
-    pl.position.set(0.38 * (i % 2 ? -1 : 1), 2.1 - i * 0.32, 0);
-    pl.rotation.y = (i % 2 ? Math.PI : 0) + (i - 1) * 0.5;
+    const pan = new THREE.Group(),
+      pl = new THREE.Mesh(geo, [M(new THREE.Color(col).getHex(), 0.8), M(0xa9744a)]),
+      m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 });
     pl.castShadow = true;
-    g.add(pl);
+    pan.add(pl);
+    for (const back of [0, 1]) {
+      const tx = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.165), m);
+      tx.position.set(0.35, 0, back ? 0.048 : 0.092);
+      tx.rotation.y = back * Math.PI;
+      pan.add(tx);
+    }
+    pan.position.y = 2.1 - i * 0.32;
+    pan.rotation.y = (i % 2 ? Math.PI : 0) + (i - 1) * 0.5;
+    g.add(pan);
   });
   return g;
 }

@@ -1,3 +1,4 @@
+import { QualiteAuto, carteGraphique, finesse, type Niveau } from './qualite';
 import { Chemins } from './chemins';
 import { Vie } from './vieHabitants';
 import { parole, possibles } from './parler';
@@ -5,6 +6,7 @@ import { Amitie } from './amitie';
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
 import { METEO, Meteo } from '../world/meteo';
+import { Lueurs } from '../world/lueurs';
 import { DetailsVivants } from '../world/details3d';
 import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
@@ -27,7 +29,7 @@ import { animalModel, animateAnimal } from '../world/animals';
 import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, hourOk, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, MUSEUM_IDS, ACCS, rarity, cultures25, plats26 } from '../core/data';
 import type { UI } from '../ui/ui';
 import { Sfx } from '../core/sfx';
-import { GLASS, bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
+import { GLASS, VITRE, bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
 import { sst } from '../ui/mapart';
 
 export interface Save {
@@ -170,9 +172,11 @@ export class Game {
       (this.safeErr = new Set()),
       (this.alwaysDay = false),
       (this.settings = (() => {
-        const d = { music: 60, amb: 70, sfx: 80, quality: 'moyenne', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false };
+        const d = { music: 60, amb: 70, sfx: 80, quality: 'auto', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false };
         try {
           const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') };
+          // 10.6 : l'ancien défaut « moyenne » passe en « auto » une fois (elle peut toujours choisir à la main)
+          s.qualV2 || (s.quality === 'moyenne' && (s.quality = 'auto'), (s.qualV2 = true));
           return (s.hintsV2 || ((s.hints = false), (s.hintsV2 = true)), s);
         } catch {
           return d;
@@ -377,7 +381,7 @@ export class Game {
       ((this.water = buildWater(theme ? 'ete' : season, ground)),
       this.world.add(this.water.group),
       this.world.add(this.island.scene),
-      this.island.decor && (this.island.decor.group.visible = this.settings.quality !== 'basse'),
+      this.island.decor && (this.island.decor.group.visible = this.qEff() !== 'basse'),
       !theme)
     )
       for (const [k, v] of Object.entries(this.edits)) k.startsWith('int:') || this.island.applyEdit(k, v);
@@ -453,7 +457,13 @@ export class Game {
     const L = this.renderer.info.programs; if (!L || L.length === this.keptProg) return; this.keptProg = L.length;
     if (L.length < 400) for (const q of L as any[]) if (!q.kept22) { q.kept22 = true; q.usedTimes++; }
   }
-  resize() { const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post?.setSize(w, h); }
+  /** 10.6 : niveau d'image réellement utilisé (« auto » = celui choisi par la mesure) */
+  qAuto?: QualiteAuto;
+  qEff(): Niveau { const q = this.settings?.quality; if (q === 'basse' || q === 'moyenne' || q === 'haute') return q; return (this.qAuto ??= new QualiteAuto(carteGraphique(this.renderer))).niveau; }
+  qT = 0;
+  /** mesure les vraies images par seconde (pas le dt plafonné du jeu) et ajuste le niveau en « auto » */
+  qTick() { const t = performance.now(), d = this.qT ? (t - this.qT) / 1000 : 0; this.qT = t; if (this.settings.quality !== 'auto' || !this.started || document.hidden) return; if (this.qEff() && this.qAuto!.mesure(d)) this.applySettings(); }
+  resize() { const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight; const pr = finesse(this.qEff(), w, h); this.renderer.getPixelRatio() !== pr && this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post?.setSize(w, h); }
   persist() { if (!this.save) return; if (this.where === 'home' && !this.interior) { this.save.x = this.pos.x; this.save.z = this.pos.z; } this.net.save(this.save); }
   doEdit(k: string, v: any) { if (this.where === 'home') this.net.edit(k, v); else this.island.applyEdit(k, v); }
   built(kind: string) { return this.island && this.where === 'home' ? this.island.buildings.some((b) => b.kind === kind) : !!Object.values(this.edits).find((v: any) => v && v.kind === kind); }
@@ -965,6 +975,70 @@ export class Game {
     }], ['Pas tout de suite', () => {}]]);
     return say(`Toujours pas de ${wn} ? Ce n'est pas grave. ${leave}`, undefined, 'smile');
   }
+  // ---------- 9.9 (22/12) : un petit événement chaque samedi, une fête par saison ----------
+  static FEST40 = [
+    { id: 'fleurs', name: 'la fête des fleurs', m: 4, d: 20, col: [0xff8ab4, 0xffd23a, 0xffffff], gifts: [['graine_rose', 5], ['o_buisson_fleuri', 1]], line: 'C\u2019est la fête des fleurs ! Toute l\u2019île sent bon le printemps.' },
+    { id: 'port', name: 'la fête du port', m: 7, d: 21, col: [0xffb040, 0xff6a5a, 0x6ad0ff], gifts: [['o_lampadaire', 1], ['cadeau', 1]], line: 'C\u2019est la fête du port ! Ce soir, les lanternes s\u2019allument sur la place.' },
+    { id: 'recoltes', name: 'la fête des récoltes', m: 10, d: 31, col: [0xff8a2a, 0xa05ad0, 0xffd23a], gifts: [['citrouille', 3], ['plat26_6', 1]], line: 'C\u2019est la fête des récoltes ! Citrouilles et velouté pour tout le monde.' },
+    { id: 'lumieres', name: 'la fête des lumières', m: 12, d: 24, col: [0xffd86a, 0xff6a6a, 0x8ae08a], gifts: [['f_lamp_standing', 1], ['cadeau', 2]], line: 'C\u2019est la fête des lumières ! Les guirlandes brillent sur toute l\u2019île.' },
+  ];
+  /** la fête d'aujourd'hui, ou null */
+  festToday40() { const d = new Date(); return (Game as any).FEST40.find((f: any) => f.m === d.getMonth() + 1 && f.d === d.getDate()) ?? null; }
+  /** la prochaine fête et dans combien de jours */
+  nextFest40() { const now = new Date(); now.setHours(0, 0, 0, 0); let best: any = null, bd = 1e9; for (const f of (Game as any).FEST40) { let t = new Date(now.getFullYear(), f.m - 1, f.d); if (t < now) t = new Date(now.getFullYear() + 1, f.m - 1, f.d); const dd = Math.round((+t - +now) / 86400000); if (dd < bd) { bd = dd; best = f; } } return { f: best, days: bd }; }
+  /** l'événement du samedi : une semaine pêche, une semaine insectes, une semaine fleurs */
+  weekEvent40() {
+    const d = new Date(); if (d.getDay() !== 6) return null;
+    const week = Math.floor((Date.now() / 86400000 + 3) / 7), E = [{ k: 'fish', name: 'le tournoi de pêche', goal: 5, what: 'poissons' }, { k: 'bug', name: 'la chasse aux insectes', goal: 5, what: 'insectes' }, { k: 'flower', name: 'la cueillette de fleurs', goal: 8, what: 'fleurs' }][week % 3];
+    const S: any = this.save; if (!S.event40 || S.event40.day !== today()) S.event40 = { day: today(), k: E.k, n: 0, done: false };
+    return { ...E, st: S.event40 };
+  }
+  /** appelé à chaque prise / cueillette : fait avancer l'événement du samedi */
+  eventTick40(kind: string) {
+    const e = this.weekEvent40(); if (!e || e.k !== kind || e.st.done) return;
+    e.st.n++; if (e.st.n < e.goal) { this.ui.toast(`${e.name[0].toUpperCase() + e.name.slice(1)} : ${e.st.n} / ${e.goal} ${e.what}`); return; }
+    e.st.done = true; this.give('cadeau', 2); this.give('ticket', 1); this.sfx.play('fanfare'); this.player.act('jump'); this.persist();
+    this.ui.toast(`Bravo, tu as réussi ${e.name} ! Mme Brindille t'envoie deux cadeaux et un billet d'avion.`, true);
+  }
+  /** décor de fête autour de la place : piquets et guirlande d'ampoules qui brillent */
+  festDecor40(f: any, hub: any) {
+    const g = new THREE.Group(), cx = hub.door.x, cz = hub.door.z + 7, R = 6.5, N = 10, posts: THREE.Vector3[] = [];
+    const wood = new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.8 });
+    for (let k = 0; k < N; k++) {
+      const a = (k / N) * Math.PI * 2, x = cx + Math.cos(a) * R, z = cz + Math.sin(a) * R, c = toCell(x, z);
+      let busy = !inside(c.i, c.j) || !!waterAt(x, z);
+      for (let di = -1; di <= 1 && !busy; di++) for (let dj = -1; dj <= 1 && !busy; dj++) busy = !inside(c.i + di, c.j + dj) || !!this.island.occ[idx(c.i + di, c.j + dj)];   // jamais collé à un bâtiment
+      if (busy) { posts.push(null as any); continue; }
+      const y = heightAt(x, z), post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.2, 8), wood); post.position.set(x, y + 1.1, z); post.castShadow = true; g.add(post); posts.push(new THREE.Vector3(x, y + 2.15, z));
+    }
+    const flagGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.13, 0, 0), new THREE.Vector3(0.13, 0, 0), new THREE.Vector3(0, -0.3, 0)]); flagGeo.computeVertexNormals();
+    const flagMats = f.col.map((c: number) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, side: THREE.DoubleSide }));
+    const bulbGeo = new THREE.SphereGeometry(0.07, 10, 8), mats = f.col.map((c: number) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, roughness: 0.3 }));
+    for (let k = 0; k < N; k++) {
+      const a = posts[k], b = posts[(k + 1) % N]; if (!a || !b) continue;
+      const L = a.distanceTo(b), n = Math.max(6, Math.round(L * 3));
+      for (let s = 1; s < n; s++) {
+        const t = s / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * 0.45;
+        const m = new THREE.Mesh(bulbGeo, mats[(k * 7 + s) % mats.length]); m.position.copy(p); g.add(m);
+        if (s % 2) { const fl = new THREE.Mesh(flagGeo, flagMats[(k + s) % flagMats.length]); fl.position.copy(p); fl.position.y -= 0.02; fl.lookAt(p.x + (b.z - a.z), p.y, p.z - (b.x - a.x)); g.add(fl); }   // fanions entre les ampoules
+      }
+    }
+    this.scene.add(g); this.daily.push(g);
+  }
+  festStart40() {
+    const f = this.festToday40(), hub = this.island?.buildings.find((b) => b.kind === 'mairie') ?? this.island?.buildings.find((b) => b.kind === 'tente');
+    if (f && hub) { this.festDecor40(f, hub); setTimeout(() => this.ui.toast(`${f.line} Va voir Mme Brindille, elle a un cadeau pour toi.`, true), 3000); return; }
+    const n = this.nextFest40(); if (n.days <= 3) setTimeout(() => this.ui.toast(`Plus que ${n.days} jour${n.days > 1 ? 's' : ''} avant ${n.f.name} !`), 3000);
+    const e = this.weekEvent40(); if (e && !e.st.done) setTimeout(() => this.ui.toast(`Aujourd'hui, c'est ${e.name} : ${e.goal} ${e.what} et Mme Brindille t'offre des cadeaux.`, true), 4500);
+  }
+  /** cadeau de fête, une fois par fête et par an, chez Mme Brindille */
+  festGift40(): string | null {
+    const f = this.festToday40(); if (!f) return null; const S: any = this.save, key = f.id + new Date().getFullYear(); S.fest40 = S.fest40 ?? {};
+    if (S.fest40[key]) return `${f.line} Profite bien de la fête !`;
+    const items = f.gifts.flatMap(([id, n]: [string, number]) => Array(n).fill(id)); if (!this.bagRoom(items)) return 'J\u2019ai un cadeau de fête pour toi, mais ton sac est plein ! Fais un peu de place et reviens me voir.';
+    for (const [id, n] of f.gifts) this.give(id, n); S.fest40[key] = true; this.persist(); this.sfx.play('fanfare');
+    return `${f.line} Voici ton cadeau : ${f.gifts.map(([id, n]: [string, number]) => (n > 1 ? n + ' ' : '') + itemDef(id).name).join(' et ')}.`;
+  }
   spawnDaily() {
     for (const o of this.daily) o.removeFromParent();
     if (
@@ -974,7 +1048,7 @@ export class Game {
       this.where !== 'home')
     )
       return;
-    this.spawnVisitor40();
+    this.spawnVisitor40(); this.festStart40();
     const r = rngFrom('jour' + this.seed + today());
     if (!this.edits['bottle:' + today()]) {
       const cand = [];
@@ -1448,7 +1522,7 @@ export class Game {
   pickUp(t: any) {
     if (t.type === 'shell') { const id = t.data.kind; if (!this.give(id)) return; this.player.act('pickup'); this.doEdit('picked:' + t.i + ',' + t.j, today()); setTimeout(() => this.showOff(id, `J'ai trouvé : ${itemDef(id).name} !`), 350); return; }
     if (t.type === 'special') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.doEdit('picked:' + t.i + ',' + t.j, today()); setTimeout(() => this.showOff(id, `J'ai trouvé : ${itemDef(id).name} !`), 350); return; }
-    if (t.type === 'flower') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.sfx.play('pop'); this.doEdit('gone:' + t.i + ',' + t.j, 1); return; }
+    if (t.type === 'flower') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.sfx.play('pop'); this.eventTick40('flower'); this.doEdit('gone:' + t.i + ',' + t.j, 1); return; }
     if (t.type === 'weed') { if (!this.give('herbe')) return; this.player.act('pickup'); this.sfx.play('rustle'); this.doEdit('gone:' + t.i + ',' + t.j, 1); return; }
   }
   dailyCount(k: string, max: number) { const n = this.save.daily[k] ?? 0; if (n >= max) return false; this.save.daily[k] = n + 1; return true; }
@@ -1617,6 +1691,7 @@ export class Game {
   catchCritter(c: Critter) {
     if (!this.give(c.id)) return;
     const first = !this.save.caught.includes(c.id); if (first) this.save.caught.push(c.id);
+    this.eventTick40(FISH.includes(c) ? 'fish' : 'bug');
     { const r = rarity(c); this.showOff(c.id, `J'ai attrapé : ${c.name} ! (${r}${r === 'Collector' ? ' 🌟✨✨' : r === 'Très rare' ? ' ✨✨' : r === 'Rare' ? ' ✨' : ''})`, first); }
   }
   // ---------- pêche : il faut viser une ombre ----------
@@ -2008,6 +2083,7 @@ export class Game {
             () =>
               this.ui.say(
                 'Fêtes',
+                (() => { const n = this.nextFest40(); return (n.days === 0 ? `Aujourd'hui, c'est ${n.f.name} !` : `Prochaine fête : ${n.f.name}, dans ${n.days} jour${n.days > 1 ? 's' : ''}.`) + ' Chaque samedi : tournoi de pêche, chasse aux insectes ou cueillette de fleurs, à tour de rôle. '; })() +
                 'Idées de décor pour la saison : ' +
                   ({
                     hiver: 'guirlandes et cadeaux',
@@ -2484,7 +2560,7 @@ export class Game {
       this.built('boutique') || choices.push(['Vendre (en attendant la boutique)', () => this.ui.openShop('sell', toy)]),
       0);
     const hb = this.island?.buildings.find((b) => b.kind === 'house' && b.owner === me);
-    (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), choices.push(['Qui vient sur la place ?', () => say('Chaque jour, un marchand s\'installe près de la mairie. ' + this.scheduleText40() + '. Et du mercredi au vendredi, une visiteuse passe souvent nous voir !', undefined)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
+    (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), (this.festToday40() && choices.push(['La fête !', () => say(this.festGift40()!, undefined, 'happy')])), choices.push(['Qui vient sur la place ?', () => say('Chaque jour, un marchand s\'installe près de la mairie. ' + this.scheduleText40() + '. Et du mercredi au vendredi, une visiteuse passe souvent nous voir !', undefined)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
   }
   buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} ajouté à ton sac 📜`, true); }
   questMusee(toy: Toy) {
@@ -3739,6 +3815,7 @@ export class Game {
       this.safe('fondu', () => this.fadeOccluders(dt)),
       this.sky.position.copy(this.camera.position),
       this.post ? this.post.render() : this.renderer.render(this.scene, this.camera),
+      this.qTick(),
       this.keepPrograms(),
       this.started &&
         (this.net.sendPresence({
@@ -3789,22 +3866,22 @@ export class Game {
     }
   }
   alwaysDay = false;
-  settings: { music: number; amb: number; sfx: number; quality: string; shadows: boolean; cam: number; alwaysDay: boolean; textSpeed: number; hints: boolean } = (() => { const d = { music: 60, amb: 70, sfx: 80, quality: 'moyenne', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false }; try { const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') }; if (!s.hintsV2) { s.hints = false; s.hintsV2 = true; } return s; } catch { return d; } })();
+  settings: { music: number; amb: number; sfx: number; quality: string; shadows: boolean; cam: number; alwaysDay: boolean; textSpeed: number; hints: boolean } = (() => { const d = { music: 60, amb: 70, sfx: 80, quality: 'auto', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false }; try { const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') }; if (!s.hintsV2) { s.hints = false; s.hintsV2 = true; } return s; } catch { return d; } })();
   setSetting(k: string, v: any) { (this.settings as any)[k] = k === 'shadows' || k === 'alwaysDay' || k === 'hints' || k === 'clockAlways' || k === 'moneyAlways' ? !!v : v; try { localStorage.setItem('ile-reglages', JSON.stringify(this.settings)); } catch { /* */ } this.applySettings(); }
   applySettings() {
     const S = this.settings;
     ((this.sfx.musVol = S.music / 100), (this.sfx.ambVol = S.amb / 100), (this.sfx.sfxVol = S.sfx / 100), this.sfx.setVolumes());
-    const pr = S.quality === 'basse' ? 0.75 : S.quality === 'moyenne' ? 1 : Math.min(2, devicePixelRatio || 1);
-    if ((this.renderer.setPixelRatio(pr), this.resize(), this.sun)) {
+    const Q = this.qEff();
+    if ((this.resize(), this.sun)) {
       this.sun.castShadow = S.shadows;
-      const m = S.quality === 'haute' ? 2048 : S.quality === 'moyenne' ? 1536 : 1024;
+      const m = Q === 'haute' ? 2048 : Q === 'moyenne' ? 1536 : 1024;
       this.sun.shadow.mapSize.x !== m && (this.sun.shadow.mapSize.set(m, m), this.sun.shadow.map?.dispose(), (this.sun.shadow.map = null));
     }
-    (this.island?.decor && (this.island.decor.group.visible = S.quality !== 'basse'),
+    (this.island?.decor && (this.island.decor.group.visible = Q !== 'basse'),
       (this.camDist = S.cam),
       (this.camH = S.cam * 0.52),
       (this.alwaysDay = S.alwaysDay));
-    const key = S.quality;
+    const key = Q;
     key !== this.postKey &&
       ((this.postKey = key), (this.post = key === 'basse' ? null : new Post(this.renderer, this.scene, this.camera, key === 'haute')), this.resize());
   }
@@ -3823,16 +3900,12 @@ export class Game {
       }
     }
     const dark = Math.max(0, Math.min(1, (night - 0.3) * 2));
-    for (const l of this.island.lamps) { const q = (l as any).pool; if (q) { q.material.opacity = l.light.intensity > 0 ? dark * 0.8 : 0; q.visible = q.material.opacity > 0.01; } }
-    for (const q of this.island.pools) { (q.material as THREE.MeshBasicMaterial).opacity = dark * 0.75; q.visible = dark > 0.01; }
-    // performances : seules les 8 lampes allumées les plus proches éclairent vraiment (les autres gardent leur lueur).
-    // Chaque vraie lumière coûte sur chaque pixel, et en changer le nombre fait recalculer tous les matériaux.
-    const P0 = this.pos, lit = this.island.lamps.filter((l) => l.light.intensity > 0);
-    lit.sort((a, b) => a.light.position.distanceToSquared(P0) - b.light.position.distanceToSquared(P0));
-    const keep = new Set(lit.slice(0, 8));
-    for (const l of this.island.lamps) l.light.visible = keep.has(l);
+    // toutes les lampes sont lues dans une seule carte de lumière (lueurs.ts) : plus aucune vraie lumière à calculer dehors
+    if (!this.lueurs) { this.lueurs = new Lueurs(); this.scene.add(this.lueurs.group); }
+    for (const l of this.island.lamps) l.light.visible = false;
+    const o = toWorld(0, H - 1); this.lueurs.update(this.t, dark, () => this.island.lueurs(), this.island.cleLueurs(), o.x - 0.5, o.z - 0.5, W, H);
   }
-  meteo?: Meteo; details?: DetailsVivants;
+  lueurs?: Lueurs; meteo?: Meteo; details?: DetailsVivants;
   /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
   updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
     if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
@@ -3856,6 +3929,7 @@ export class Game {
       gold = Math.min(1, Math.exp(-Math.pow((h - 6.2) / 1, 2)) + Math.exp(-Math.pow((h - 17.8) / 1, 2))),
       night = 1 - day,
       C = (x) => new THREE.Color(x);
+    if (this.interior) this.lueurs?.eteindre();
     if (this.interior)
       ((this.sun.intensity = 0.9),
         (this.hemi.intensity = 1.1),
@@ -3865,31 +3939,32 @@ export class Game {
         (this.renderer.toneMappingExposure = 1.35),
         this.post && (this.post.grade.uniforms.night.value = 0));
     else {
-      ((this.sun.intensity = 0.62 + 1.78 * day * (1 - gold * 0.3)),
-        (this.hemi.intensity = 1.5 - 0.35 * day),
-        this.sun.color.copy(C(11846911).lerp(C(16773336), day)).lerp(C(16752736), gold * 0.85),
-        this.hemi.color.copy(C(0x9bafe0).lerp(C(0xdcecff), day)).lerp(C(16765104), gold * 0.5),
-        this.hemi.groundColor.copy(C(0x3c4a70).lerp(C(0xa8c48c), day)));
+      ((this.sun.intensity = 0.62 + 1.78 * day * (1 - gold * 0.3) + 1.15 * gold * (1 - 0.55 * day)),
+        (this.hemi.intensity = 1.6 - 0.45 * day + 0.12 * gold),
+        this.sun.color.copy(C(11846911).lerp(C(16773336), day)).lerp(C(0xffa566), gold * 0.9),
+        this.hemi.color.copy(C(0x8fa8f0).lerp(C(0xdcecff), day)).lerp(C(0xf2b4cc), gold * 0.72),
+        this.hemi.groundColor.copy(C(0x46568c).lerp(C(0xa8c48c), day)).lerp(C(0xc89a90), gold * 0.5));
       const winter = this.island.season === 'hiver' || this.theme?.ground === 'snow',
         hor = C(2897254)
           .lerp(C(winter ? 0xd3ecfa : 0xb9e6fb), day)
-          .lerp(C(16756858), gold * 0.8),
+          .lerp(C(0xffb48a), gold * 0.85),
         top = C(923192)
           .lerp(C(winter ? 0x5fb0ea : 0x3f9cec), day)
-          .lerp(C(8029900), gold * 0.6);
+          .lerp(C(0x9a86d8), gold * 0.7);
       (this.scene.background.copy((hor as any)), this.scene.fog.color.copy(hor));
       const u = this.sky.material.uniforms;
       (u.hor.value.copy(hor),
         u.top.value.copy(top),
-        u.lit.value.copy(C(0x6f7fae).lerp(C(0xffffff), day)).lerp(C(0xffd9b0), gold * 0.8),
-        u.shade.value.copy(C(0x2c3a68).lerp(C(0xb4d2f0), day)).lerp(C(0xc888a8), gold * 0.75),
+        u.lit.value.copy(C(0x6f7fae).lerp(C(0xffffff), day)).lerp(C(0xffd2b0), gold * 0.85),
+        u.shade.value.copy(C(0x2c3a68).lerp(C(0xb4d2f0), day)).lerp(C(0xdc8aa8), gold * 0.8),
         (u.night.value = night),
         (u.t.value = this.t),
         (this.renderer.toneMappingExposure = 1.3),
         this.updateMeteo(day, hor, top, u),
         this.updateLamps(night),
         (GLASS.emissiveIntensity = 0.12 + 1.1 * night),
-        this.post && (this.post.grade.uniforms.night.value = 0.39 * night));
+        (VITRE.emissiveIntensity = 0.38 + 0.75 * night),
+        this.post && (this.post.grade.uniforms.night.value = 0.5 * night * (1 - 0.7 * gold)));
     }
     if (this.interior?.kind === 'musee') {
       this.hemi.intensity = Math.max(1.05, this.hemi.intensity);

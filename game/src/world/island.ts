@@ -7,6 +7,7 @@ import * as D from './deco';
 import { wallMat } from './house2';
 import { WATER_GLSL, snowRoof } from './terrain';
 import { METEO } from './meteo';
+import type { Lueur } from './lueurs';
 import { LOOKS, BOITE } from './maisonsHab';
 import { ecume } from './details3d';
 import { clotureBois, echelle, escalier } from './rampes3d';
@@ -42,12 +43,6 @@ export const fruitOf = (c: number) => FRUIT_OF[c] ?? 'peche';
 
 interface Rect { [key: string]: any; x0: number; x1: number; z0: number; z1: number; y: number }
 
-let _pool: THREE.Texture | null = null;
-function poolTex() {
-  if (_pool) return _pool; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!, g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  for (let k = 0; k <= 10; k++) { const u = k / 10, a = Math.pow(1 - u, 1.7) * (1 + 0.25 * u); g.addColorStop(u, `rgb(${Math.round(255 * a)},${Math.round(255 * a)},${Math.round(255 * a)})`); }
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128); _pool = new THREE.CanvasTexture(c); _pool.colorSpace = THREE.SRGBColorSpace; return _pool;
-}
 /** saison fixe d'une île de voyage : neige, cerisiers en fleurs ou été */
 const saisonIle = (t: Theme): Season => (t.ground === 'snow' ? 'hiver' : t.id === 'fleurs' ? 'printemps' : 'ete');
 
@@ -220,20 +215,26 @@ export class Island {
     return (
       ((b as any).look = `${(opts as any).facade}:${(opts as any).color}:${(opts as any).tier26}`),
       this.buildings.push(b),
-      kind !== 'hydravion' && this.lightPool(door.x, door.z + 0.1, kind === 'house' ? 2 : 3.2, kind === 'house' ? 1.5 : 2.1, id),
       kind === 'camping' && queueMicrotask(() => this.buildCampArea()),
       (kind === 'mairie' || kind === 'musee' || kind === 'boutique') && this.publicDecor(b),
       b
     );
   }
-  /** flaque de lumière chaude posée au sol, qui épouse le terrain (visible la nuit, sans vraie lumière) */
-  pools: THREE.Mesh[] = [];
-  lightPool(x: number, z: number, r: number, depth = r, tag = '') {
-    const N = 10, geo = new THREE.PlaneGeometry(r * 2, depth * 2, N, N); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, y0 = heightAt(x, z);
-    for (let k = 0; k < p.count; k++) { const y = heightAt(x + p.getX(k), z + p.getZ(k)); p.setY(k, Math.max(y0 - 0.6, Math.min(y0 + 0.4, y)) + 0.035); }
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: poolTex(), color: 0xffa648, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false }));
-    m.position.set(x, 0, z); m.visible = false; m.renderOrder = 2; m.userData.noAO = true; m.userData.tag = tag; m.raycast = () => {}; this.scene.add(m); if (tag) this.pools.push(m); return m;
+  /** toutes les lumières chaudes de la nuit : lampes posées allumées, lanternes des façades, fenêtres (voir lueurs.ts) */
+  lueurs(): Lueur[] {
+    const L: Lueur[] = [], add = (x: number, y: number, z: number, r: number, k: number, halo = 0) => L.push({ x, y, z, r, k, halo });
+    for (const l of this.lamps) if (l.light.intensity > 0) { const p = l.light.position, haut = p.y - heightAt(p.x, p.z); add(p.x, p.y, p.z, Math.min(7, 3.6 + haut * 1.5), 1.15, Math.min(0.95, 0.45 + haut * 0.2)); }
+    for (const b of this.buildings) { const p = b.group.position, d = b.door; if (b.kind === 'hydravion') continue;
+      if (b.kind === 'house') { for (const s of [-1, 1]) { add(p.x + s * 0.63, p.y + 1.36, p.z + 1.62, 4.6, 0.55, 0.42); add(p.x + s * 1.95, p.y + 1.0, p.z, 2.8, 0.42); } add(p.x, p.y + 1.0, p.z - 1.9, 2.8, 0.42); continue; }
+      for (const s of [-1, 1]) add(d.x + s * 0.9, p.y + 1.75, d.z - 0.25, 5.6, 0.55);
+      if (b.kind !== 'camping' && b.kind !== 'aeroport') { const w = b.w / 2; for (const s of [-1, 1]) { add(p.x + s * (w - 1), p.y + 1.3, d.z - 0.3, 3.4, 0.25); add(p.x + s * (w + 0.6), p.y + 1.3, p.z, 3.4, 0.4); } }
+    }
+    for (const q of this.lanternes) add(q.x, q.y, q.z, 4.6, 0.9, 0.6);
+    return L;
   }
+  /** change dès qu'une lampe est posée, déplacée, allumée ou éteinte */
+  cleLueurs() { let c = this.lanternes.length + '|'; for (const l of this.lamps) if (l.light.intensity > 0) c += l.light.position.x.toFixed(1) + ',' + l.light.position.z.toFixed(1) + ';'; for (const b of this.buildings) c += b.id + b.group.position.x + ',' + b.group.position.z + ';'; return c; }
+  lanternes: { x: number; y: number; z: number; tag: string }[] = [];
   /** parvis médiéval devant la mairie, le musée et la boutique : piliers de pierre à lanterne de part et d'autre de l'entrée, murets bas en pierre avec jardinières fleuries */
   publicDecor(b) {
     if (b.kind === 'boutique') return;
@@ -279,6 +280,7 @@ export class Island {
         (roof.position.y = 0.39),
         lan.add(roof),
         lan.position.set(px, y + 1.23, fz),
+        this.lanternes.push({ x: px, y: y + 1.4, z: fz, tag: b.id }),
         G.add(lan),
         solid(px, fz - 0.26, 0.32, 0.61));
       const x0 = c.x + sx * 2.2,
@@ -443,7 +445,7 @@ export class Island {
     }
     this.align27?.();
   }
-  removeBuilding(id: string) { const n = this.buildings.findIndex((b) => b.id === id); if (n < 0) return; const b = this.buildings[n]; const ex = (b as any).extra as THREE.Object3D | undefined; if (ex) this.scene.remove(ex); this.solids = this.solids.filter((r: any) => r.tag !== id); this.scene.remove(b.group); this.block(b.i, b.j, b.w, b.h, 0); this.buildings.splice(n, 1); this.pools = this.pools.filter((q) => (q.userData.tag !== id ? true : (this.scene.remove(q), q.geometry.dispose(), false)));
+  removeBuilding(id: string) { const n = this.buildings.findIndex((b) => b.id === id); if (n < 0) return; const b = this.buildings[n]; const ex = (b as any).extra as THREE.Object3D | undefined; if (ex) this.scene.remove(ex); this.solids = this.solids.filter((r: any) => r.tag !== id); this.scene.remove(b.group); this.block(b.i, b.j, b.w, b.h, 0); this.buildings.splice(n, 1); this.lanternes = this.lanternes.filter((q) => q.tag !== id);
     if (b.kind === 'camping' && this.campArea) { this.scene.remove(this.campArea); this.campArea = undefined; }   // la clôture et l'arche partent avec le camping
     this.flags = this.flags.filter((f) => f && !(b.group as any).getObjectById?.(f.id)); }
 
@@ -667,6 +669,9 @@ export class Island {
     else t = D.tree(kind, se as any, i * 7 + j * 3, fruit);
     P.bakeStatic(t); windy(t, kind === 'palm' || kind === 'bamboo' || kind === 'banana' ? 0.09 : 0.055, 3, (n) => !/trunk|tronc|fruit/i.test(n)); const p = this.at(i, j); t.position.copy(p); t.rotation.y = (i * 7 + j * 3) % 6;
     this.scene.add(t); this.occ[idx(i, j)] = 1;
+    { // 22/12 : chaque fruit de l'arbre a la même taille visible qu'au sol (FRUIT_SIZE), quelle que soit l'échelle de l'arbre
+      const fg = kind === 'pine' ? null : t.getObjectByName('fruits');
+      if (fg) { t.updateMatrixWorld(true); for (const f of fg.children) { const sz = new THREE.Box3().setFromObject(f).getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); if (m > 1e-3) f.scale.multiplyScalar(P.FRUIT_SIZE / m); } } }
     this.things.set(key, { key, type: 'tree', i, j, mesh: t, data: { kind, fruit } });
   }
   addBerry(i: number, j: number, fruit: 'fraise' | 'framboise') { const key = this.key('berry', i, j); const picked = this.edits['picked:' + i + ',' + j] === today(); const m = N.berryBush(fruit, i * 7 + j, !picked && this.season !== 'hiver'); windy(m, 0.03, 0.8); m.position.copy(this.at(i, j)); m.rotation.y = i + j; this.scene.add(m); this.occ[idx(i, j)] = 1; this.things.set(key, { key, type: 'berry', i, j, mesh: m, data: { fruit } }); }
@@ -984,7 +989,7 @@ export class Island {
         }
       this.objs.delete(id);
       const fi = this.fountains.indexOf(old.mesh);
-      (fi >= 0 && this.fountains.splice(fi, 1), (this.lamps = this.lamps.filter((l) => (l.mesh !== old.mesh ? true : (this.scene.remove(l.light, (l as any).pool), false)))));
+      (fi >= 0 && this.fountains.splice(fi, 1), (this.lamps = this.lamps.filter((l) => (l.mesh !== old.mesh ? true : (this.scene.remove(l.light), false)))));
     }
     if (!v) return;
     const def0 = objDef(v.k);
@@ -1010,7 +1015,7 @@ export class Island {
       this.scene.add(mesh),
       v.k === 'o_fontaine' && ((mesh.userData.id29 = id), this.fountains.push(mesh)),
       (this.anims = this.anims.filter((l) => l.o.parent)),
-      (this.lamps = this.lamps.filter((c) => (c.mesh.parent ? true : (this.scene.remove(c.light, (c as any).pool), false)))));
+      (this.lamps = this.lamps.filter((c) => (c.mesh.parent ? true : (this.scene.remove(c.light), false)))));
     const glow = [];
     if (
       (mesh.traverse((bb) => {
@@ -1030,7 +1035,7 @@ export class Island {
       const ctr = k.getCenter(new THREE.Vector3());
       ctr.y -= 0.15;
       const L = new THREE.PointLight(16754768, 0, 8, 1.7);
-      (L.position.copy(ctr), this.scene.add(L), this.lamps.push({ id: id, light: L, glow: glow, mesh: mesh, pool: this.lightPool(ctr.x, ctr.z, Math.min(2.6, 1.3 + (ctr.y - mesh.position.y) * 0.55)) } as any));
+      (L.position.copy(ctr), this.scene.add(L), this.lamps.push({ id: id, light: L, glow: glow, mesh: mesh }));
     }
     if (v.k.startsWith('o_ruche') && hasModel('BEE')) {
       for (let a = 0; a < 4; a++) {

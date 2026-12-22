@@ -239,6 +239,9 @@ function flowerBed(id: string) {
 }
 for (const [mdl, name, icon, price, w, h] of GARDEN) OBJECTS.push(D('g' + mdl.slice(1).toLowerCase(), name, icon, price, w, h, () => fitCells(BEDS[mdl] ? flowerBed(mdl) : rawModel(mdl), w, h), 'out'));
 export const objDef = (id: string) => OBJECTS.find((o) => o.id === id);
+// 22/12 — étape 8.4 : meubles du salon refaits (bois verni, tissus doux, touches dorées) ; mêmes ids, mêmes cases
+import { MEUBLES } from './meubles3d';
+for (const o of OBJECTS) if (MEUBLES[o.id]) o.make = MEUBLES[o.id];
 // --- objets ajoutés dans le HTML (21/12) ---
 for (const [id, title, icon, w, col] of [
   ['banc_rondins', 'Banc en rondins et lin', '🪑', 2],
@@ -393,6 +396,7 @@ function signTex(text: string, bg = '#fff6e0', fg = '#5a4632') {
 export function sign(text: string, w = 1.6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: signTex(text), alphaTest: 0.5, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 })); return m; }
 /** fenêtre lumineuse sans scintillement (décalée du mur + polygonOffset) */
 /** vitres partagées par tous les bâtiments : elles s'allument doucement le soir (voir updateLight) */
+export const VITRE = new THREE.MeshStandardMaterial({ color: 0xffdf96, roughness: 0.55, emissive: 0xf9a859, emissiveIntensity: 0.38 });   // fenêtres et lanternes des maisons
 export const GLASS = new THREE.MeshStandardMaterial({ color: 0xbfe6f6, emissive: 0xffc878, emissiveIntensity: 0.12, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.75, depthWrite: false });
 export function windowPane(w: number, h: number, frame = 0xffffff, glassOn = true) {
   // cadre en 4 baguettes + vitre bien devant le fond (aucune surface au même endroit → plus de clignotement)
@@ -839,7 +843,7 @@ export function maison26(g, tier, color, style = 3, hab?: LookMaison) {
     wood = M(hab?.bois ?? 0x533428),
     trim = M(hab?.lisere ?? 0xf8dfb0),
     wall = wallMat(['briques', 'bois', 'pierre', 'crepi'][style % 4], hab?.teinte ?? [0xe4ae88, 0xe7bd91, 0xdecdb3, 0xffe8b7][style % 4], 2.4, 2),
-    light = M(0xffdf96, 0.4, { emissive: 0xf9a859, emissiveIntensity: 0.38 }),
+    light = VITRE,
     iron = M(0x393435),
     stone = wallMat('pierre', 0xb29273, 2, 0.48),
     slate = hab ? new THREE.Color(hab.toit) : new THREE.Color(color).lerp(new THREE.Color(tier ? 0x974530 : 0x327965), 0.32),
