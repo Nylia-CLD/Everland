@@ -2645,7 +2645,8 @@ export class Game {
             this.persist(),
             this.ui.refresh());
         },
-        t ? `✈️ En route vers ${t.name}…` : '✈️ Retour à la maison…',
+        t ? `En route vers ${t.name}…` : 'Retour à la maison…',
+        true,
       ));
   }
   // ---------- économie ----------

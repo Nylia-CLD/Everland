@@ -165,10 +165,15 @@ export class UI {
     setTimeout(() => e.classList.add('out'), big ? 2800 : 2100); setTimeout(() => e.remove(), big ? 3200 : 2500);
     while (this.toasts.children.length > 3) this.toasts.firstChild!.remove();
   }
-  fade(cb: () => void, text = '') {
-    const f = h('div', 'fade'); if (text) f.innerHTML = `<b>${esc(text)}</b>`; document.body.append(f);
+  fade(cb: () => void, text = '', vol = false) {
+    const f = h('div', vol ? 'fade vol' : 'fade');
+    // (22/12, 7.5) vol en avion : ciel, nuages qui défilent et petit avion dessiné qui traverse l'écran (pas d'emoji)
+    const plane = `<svg class="avion" viewBox="0 0 120 60" width="180" height="90"><path d="M8 34 Q20 26 60 26 L96 26 Q112 26 114 32 Q112 38 96 38 L60 38 Q20 38 8 34Z" fill="#fbf6ec" stroke="#6a8aa8" stroke-width="2"/><path d="M52 27 L72 6 L80 6 L70 27Z" fill="#f07f72"/><path d="M52 37 L72 56 L80 56 L70 37Z" fill="#f07f72"/><path d="M12 33 L4 18 L12 18 L22 28Z" fill="#78bef0"/><circle cx="80" cy="31" r="2.5" fill="#6a8aa8"/><circle cx="88" cy="31" r="2.5" fill="#6a8aa8"/><circle cx="96" cy="31" r="2.5" fill="#6a8aa8"/><path d="M104 28 Q110 29 111 32 L104 32Z" fill="#9ac8e8"/></svg>`;
+    const clouds = vol ? '<i class="nu n1"></i><i class="nu n2"></i><i class="nu n3"></i>' : '';
+    if (text || vol) f.innerHTML = clouds + (vol ? plane : '') + (text ? `<b>${esc(noEmoji(text))}</b>` : '');
+    document.body.append(f);
     requestAnimationFrame(() => f.classList.add('on'));
-    setTimeout(() => { try { cb(); } catch (e) { console.error(e); } setTimeout(() => { f.classList.remove('on'); setTimeout(() => f.remove(), 450); }, text ? 900 : 120); }, 420);
+    setTimeout(() => { try { cb(); } catch (e) { console.error(e); } if (vol) requestAnimationFrame(() => f.classList.add('go')); setTimeout(() => { f.classList.remove('on'); setTimeout(() => f.remove(), 450); }, vol ? 2400 : text ? 900 : 120); }, 420);
   }
   loadingProgress(f: number) { const b = document.querySelector<HTMLElement>('.loading .bar i'); if (b) b.style.width = Math.round(f * 100) + '%'; }
 

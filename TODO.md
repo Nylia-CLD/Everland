@@ -545,3 +545,4 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Qualité « Auto » (par défaut) : premier niveau deviné d'après la carte graphique, puis mesure des images par seconde ; baisse d'un cran sous 38 images/s, remonte au-dessus de 57 (jamais au-dessus d'un niveau qui a ramé). Le niveau trouvé est gardé pour la prochaine fois.
 - [x] Résolution plafonnée selon la taille de l'écran (Basse 1 M pixels, Moyenne 2,2 M, Haute 4,2 M) : vérifié sur 1366×768, 1920×1080 et 2560×1440.
 - [ ] À mesurer sur son PC (pas possible ici) : Paramètres → Graphismes affiche le niveau choisi et les images par seconde.
+- [x] 7.5 Aéroport, vols : aller et retour vérifiés de bout en bout (départ, arrivée sur l'île de voyage, retour devant l'aéroport). L'écran noir avec un emoji avion est remplacé par un ciel, des nuages et un petit avion dessiné qui traverse l'écran (il part une fois l'île chargée).

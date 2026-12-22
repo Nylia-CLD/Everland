@@ -831,3 +831,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Arrosoir : la main du personnage n'est qu'à ~19 cm du sol, et l'arrosoir pendait 36 cm dessous (-20 cm dans le sol). Anse en demi-cercle plus basse, corps remonté de 7 cm, affiché à 0,72 dans la main. Mesuré : +5 cm.
 - Perche : userData.carry = -0,18 (avant -11 cm, mesuré +8 cm). Pelle : carry 0,38 au lieu de 0,44 (avant -4 cm pendant les gestes d'attente, mesuré +5 cm).
 - Canne : toolRest 1.05 (tenue relevée), la ligne de la PR 62 qui manquait dans main.
+
+## 22/12 — écran de vol (7.5)
+- ui.ts fade(cb, text, vol) : nouveau mode vol (ciel en dégradé, 3 nuages, avion en SVG). L'animation reste en pause pendant le chargement de l'île et démarre ensuite (classe go), écran gardé 2,4 s. style.css : .fade.vol, @keyframes vol22 / nuage22.
+- game.ts travel : textes sans emoji (« En route vers … », « Retour à la maison… »), mode vol activé. Aller-retour testé.
