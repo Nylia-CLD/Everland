@@ -831,3 +831,12 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Arrosoir : la main du personnage n'est qu'à ~19 cm du sol, et l'arrosoir pendait 36 cm dessous (-20 cm dans le sol). Anse en demi-cercle plus basse, corps remonté de 7 cm, affiché à 0,72 dans la main. Mesuré : +5 cm.
 - Perche : userData.carry = -0,18 (avant -11 cm, mesuré +8 cm). Pelle : carry 0,38 au lieu de 0,44 (avant -4 cm pendant les gestes d'attente, mesuré +5 cm).
 - Canne : toolRest 1.05 (tenue relevée), la ligne de la PR 62 qui manquait dans main.
+## 22/12 — Étape 8.4, lot 1 : meubles du salon refaits (game/src/world/meubles3d.ts)
+- Avant : canapés, fauteuils, chaises et tables du catalogue venaient d'un pack générique (blocs lisses, bois orange uni, aucun détail).
+- Après, même famille que les outils refaits (bois verni, tissus doux à grain, touches dorées) :
+  - canapés et fauteuils à accoudoirs roulés, coussins rembourrés capitonnés, pieds tournés à bague dorée ; coussins décoratifs corail et crème sur les versions « à coussins » ;
+  - chaise bleue = chaise de cuisine à barreaux avec galette nouée ; chaise en bois = chaise à fuseaux à arceau ; chaise moderne = rembourrée crème sur pieds fuselés ;
+  - table de ferme à 3 planches et pieds tournés, guéridon rond à pied tripode, table basse à tablette avec chemin de table et petit pot.
+- Ids, prix et cases inchangés (deco.ts remplace seulement la fonction make). Maillages fusionnés par matière (2 à 5 par meuble).
+- Vérifié en jeu : posés dans la maison, la joueuse s'assoit sur le canapé et sur une chaise (useSeat). Planches : planches/Meubles-salon-avant-apres.jpg, Meubles-salon-en-jeu.jpg.
+- Pas testé : achat en boutique et icônes du catalogue (elles viennent d'images déjà faites, pas du modèle).

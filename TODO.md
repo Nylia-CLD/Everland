@@ -544,3 +544,11 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Qualité « Auto » (par défaut) : premier niveau deviné d'après la carte graphique, puis mesure des images par seconde ; baisse d'un cran sous 38 images/s, remonte au-dessus de 57 (jamais au-dessus d'un niveau qui a ramé). Le niveau trouvé est gardé pour la prochaine fois.
 - [x] Résolution plafonnée selon la taille de l'écran (Basse 1 M pixels, Moyenne 2,2 M, Haute 4,2 M) : vérifié sur 1366×768, 1920×1080 et 2560×1440.
 - [ ] À mesurer sur son PC (pas possible ici) : Paramètres → Graphismes affiche le niveau choisi et les images par seconde.
+
+## 22/12 — Étape 8.4 : meubles d'intérieur (feuille de route)
+- [x] Salon : canapés, fauteuils, chaises, tables (lot 1)
+- [ ] Chambre : lits, commodes, petits meubles
+- [ ] Cuisine : frigo, cuisinière, évier, plan de travail, bouilloire
+- [ ] Luminaires, cadres, étagères, tapis, livres
+- [ ] Plantes d'intérieur (cactus)
+- [ ] Icônes du catalogue à refaire d'après les nouveaux modèles
