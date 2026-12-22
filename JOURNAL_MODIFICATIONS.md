@@ -423,6 +423,20 @@ Fusionnées une par une dans main, en gardant le code de game/src des deux côt�
 - Essai en conditions de jeu (Chromium, vraies touches clavier, caméra d'origine) : la caméra est presque à la verticale ; un geste vertical (hache levée au-dessus de l'épaule) est caché par la tête. `chop` refait en balayage horizontal (élan sur le côté `by` +1,1, hache à l'horizontale, frappe en `'in'`, rebond). Pelle et filet : lisibles tels quels.
 - `window.__aoPoses` / `window.__aoR` exposés pour régler les poses dans les tests (figer une pose : `player.__ao = {name, t, hold}`).
 - GIF « jeu-*.gif » (caméra du jeu) dans /mnt/project-files/animations/gif/.
+
+## 22/12 — décor de l'île, 1re livraison (fil « Embellir le décor de l'île »)
+Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres non retouchés (validés).
+- Couleurs (game/src/game/post.ts) : le rendu ACES grisait le ciel et noircissait toits et feuillages → tons « neutres » (Khronos PBR Neutral), réunis avec l'étalonnage en une seule passe. Exposition réglée dehors et dedans dans updateLight (game.ts).
+- Ciel : bleu franc, cumulus aux bords nets éclairés par le dessus, étoiles rondes la nuit, nuages roses au couchant.
+- Falaises (game/src/world/terrain.ts) : dents de scie car la roche était peinte par sommet → roche et rebord d'herbe en festons dessinés au pixel d'après la hauteur dans l'étage (sol plat = toujours 0). Attribut `info` = rampe, eau douce. Berges en terre.
+- Herbe : motif rayé remplacé par des touffes peintes (tuftTex, 10 m), dans le sol : rien ne dépasse, donc rien à ramasser.
+- Eau : reflets (causticTex), liseré d'écume, cascades en filets (WATER_GLSL, partagé avec island.ts addFalls).
+- Hiver : neige continue au sol + neige sur les toits (snowRoof).
+- Bâtiments : `flancs()` (deco.ts) habille les murs de côté de la mairie, de la boutique et des maisons du 1er niveau. Toits : couleur convertie en sRGB dans roofMat (ils sortaient presque noirs). Vitres partagées GLASS, allumées la nuit.
+- Ombres : décalage augmenté (hachures sur les façades claires).
+- Fluidité : fleurs et buissons des bâtiments fondus avec eux (bakeStatic + floatGeo) : 2929 → 2163 objets dessinés sur la même vue.
+- Contrôles : tsc, build, tests/scen.mjs sans erreur JS (l'étape « setup » du test s'est lancée avant la fin du chargement), captures 4 saisons, 3 qualités, nuit, couchant, intérieurs maison/mairie/boutique/musée. Non testé : images par seconde sur une vraie carte graphique, îles visitées, terraformage.
+- Planches : planches/Decor-1-avant-apres.jpg et Decor-1-hiver-avant-apres.jpg.
 ## 22/12 — citrons minuscules en tombant
 - Cause : dans l'arbre, le citron est une boule de rayon 1 réduite à ~0,16 (nature.ts). Quand il tombe, dropFruits (game.ts) remplace le fruit par le modèle d'objet et lui COPIE l'échelle de la boule. Pour les autres fruits, le modèle de l'arbre est à l'échelle 1, donc ça marchait ; le citron d'objets3d est déjà à taille réelle → 0,17 m × 0,16 ≈ 3 cm.
 - Correctifs : (1) dropFruits mesure la taille visible du fruit dans l'arbre et met le fruit qui tombe à cette taille (plus de copie d'échelle brute) ; (2) le citron de l'arbre utilise le vrai modèle (lemonOnTree, nature.ts) à la taille de l'ancienne boule ; (3) props.ts : table ITEM_SIZE + itemFit() — les objets refaits (objets3d/produits3d) sont ramenés à la taille « jouet » des anciens objets (pomme ~34 cm) au lieu de leur taille réelle.
