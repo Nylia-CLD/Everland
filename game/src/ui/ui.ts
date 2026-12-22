@@ -88,13 +88,19 @@ export class UI {
       if (txt && txt !== this.goalTxt) { const first = !this.goalTxt; this.goalTxt = txt; this.goalEl.querySelector('b')!.textContent = txt; if (!first) { this.goalT = 7; this.goalEl.classList.remove('new'); void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.g.sfx.play('blip'); } }
       this.goalT = Math.max(0, this.goalT - dt);
       this.goalEl.classList.toggle('show', !!txt && (showClock || this.goalT > 0) && !(g.settings as any)?.hideGoal); }
+    // 9.5 : petit rappel du repas en cours (effet et minutes restantes)
+    { const g: any = this.g, b = g.save?.buff40, left = b ? Math.ceil((b.until - Date.now()) / 60000) : 0, k = left > 0 ? g.buff40?.() : '';
+      if (!this.buffEl) { this.buffEl = h('div', 'buff40'); this.root.append(this.buffEl); }
+      const t = k ? `${({ vitesse: 'Course rapide', peche: 'Pêche facile', chance: 'Chance' } as any)[k]} · ${left} min` : '';
+      if (t !== this.buffEl.textContent) this.buffEl.textContent = t;
+      this.buffEl.classList.toggle('show', !!t && !this.blocking()); this.buffEl.classList.toggle('low', this.goalEl!.classList.contains('show')); }
     const s = this.g.save; if (!s) return;
     if (this.lastMoney >= 0 && s.money !== this.lastMoney) { this.moneyT = 3.2; const b = this.hud.querySelector('.moneybadge'); b?.classList.remove('bump'); void (b as HTMLElement)?.offsetWidth; b?.classList.add('bump'); }
     this.lastMoney = s.money; this.moneyT = Math.max(0, this.moneyT - dt);
     const need = this.moneyT > 0 || ['sell', 'shop', 'upgrades', 'seeds', 'accs'].includes(this.panelKind) || this.moneyHold || (this.g as any).interiorBld?.kind === 'boutique' || !!(this.g.settings as any).moneyAlways || (this.dialogOpen && /Poufs|Acheter|Vendre|Payer|prix/i.test(this.fullText + (this.dialog.querySelector('.choices')?.textContent ?? '')));
     this.hud.classList.toggle('show-money', need);
   }
-  moneyHold = false; goalEl: HTMLElement | null = null; goalTxt = ''; goalT = 0;
+  moneyHold = false; goalEl: HTMLElement | null = null; buffEl: HTMLElement | null = null; goalTxt = ''; goalT = 0;
   private hudHtml = '';
   toggleMenu(on?: boolean) { this.root.classList.toggle('menu-open', on ?? !this.root.classList.contains('menu-open')); }
   refresh() {

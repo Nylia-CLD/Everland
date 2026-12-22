@@ -450,3 +450,8 @@ body:has(.loading) .pickups, body:has(.creator2) .pickups, body:has(.screen.pick
 .ph-body .plist > div { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 6px 0; border-radius: 999px; background: color-mix(in srgb, var(--ac) 12%, #fff); font-weight: 800; color: var(--cl-ink); }
 .ph-body .plist > div span { margin-left: auto; font-size: 12px; color: var(--cl-ink2); }
 .ph-body .plist .pl-ava { width: 30px; height: 30px; object-fit: contain; }
+
+/* 9.5 repas en cours */
+.buff40 { position: absolute; left: 104px; top: 30px; padding: 5px 13px; border-radius: 999px; background: #fff3c4; color: var(--cl-ink); font-weight: 900; font-size: 14px; box-shadow: 0 2px 8px rgba(30, 25, 15, .16); pointer-events: none; opacity: 0; transition: opacity .3s, top .3s; z-index: 3; }
+.buff40.show { opacity: 1; } .buff40.low { top: 98px; }
+@media (max-width: 760px) { .buff40 { left: 84px; top: 22px; font-size: 13px; } .buff40.low { top: 82px; } }
