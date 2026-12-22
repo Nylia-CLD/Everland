@@ -78,6 +78,12 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (11 h 30) — objets qui flottent, tailles, pentes (feuille de route 0.4, 0.5, 0.6)
+- **Flottants** (recherche automatique par petits cubes de 6 cm reliés au sol ; île TEST, 6 bâtiments, 6 îles de voyage) : banc de la boutique, sachets, pots, caisse, sacs à dos et combinaison dans la boutique, écrans de l'aéroport, lanternes du camping (pendues dans le vide, maintenant sur les poteaux), chapeaux des piliers de pont (`lowCaps`), bâche de l'étal de miel (`honeyStall`), flocon.
+- **Tailles** : `worldItem()` (props.ts) est la seule taille d'un objet dans le monde : au sol = en main (avant 1,3 contre 1,8 fois). Fruits au sol = fruits dans l'arbre. Coquillages, champignons, cristaux et flocons à ramasser utilisent le même modèle que dans la main (`groundItem`). Insectes vivants 1,5 fois plus grands (13 cm avant, invisibles) et montrés de dessus à la même taille.
+- Une bête posée au sol était un cube bleu : corrigé.
+- **Pentes et grille** : aucune pente sans falaise (3 îles mesurées), arbres et plantes au centre de leur case, une seule plante par case (2 doublons corrigés). Carré beige puis liseré vert en haut des falaises près de la mer : retirés.
+
 ## 22/12 (6 h) — caméra : boîtes des murs, silhouette rare (branche claude/project-thread-jpuch8)
 - `game.ts` `camObsUpdate` : une boîte par morceau haut (mur > 1,8 m, ou toit au-dessus de 1,8 m), au lieu d'une boîte pour tout le bâtiment.
 - `camWall` (vue V) : rapprochement en douceur (dt×12) au lieu d'un saut.
@@ -638,9 +644,26 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/actors/toy.ts : robe, ourlet remonté de 0,01 à 0,065, maillage nommé « jupe » (T.__jupe).
 - GIF : animations/films_persos/s_sols.mjs, s_portes.mjs, s_manger.mjs.
 - Coudes : rigArm() transforme au vol les maillages du bras (modèle Blender ou sculpté, manches longues, combinaison) en SkinnedMesh à 2 os, poids selon la hauteur (fondu 5 cm) ; T.hand est rattachée à l'os du coude ; elbows() règle le pli (0 pendant les gestes d'outils, pour ne pas changer leurs animations). Revérifié toutes les secondes (habits changés).
+- Émotions : emote(T, 'surpris'|'note'|'triste'|'fache'|'goutte') = Sprite au-dessus de la tête (textures dessinées au canvas, sans emoji), lancée au début d'une réplique selon l'humeur ; coudes selon l'humeur dans elbows(). GIF : s_emotions.mjs.
 - Non vérifié en jouant pour de vrai : le son des pas au casque, les portes des maisons d'habitants (filmé : boutique et mairie).
 ## 22/12 — tailles des objets au sol et en main harmonisées
 - Cause : chaque objet garde la taille de son modèle, sans règle commune. Certains sortaient minuscules (ammonite 17 cm, framboise 19 cm), d'autres géants (buisson 1,35 m, branche 84 cm, ruche 80 cm).
 - game/src/world/props.ts : itemMesh passe maintenant toujours par itemFit. En plus de la table ITEM_SIZE (tailles exactes), une fourchette par famille (KIND_FIT) ramène le côté le plus long entre un minimum et un maximum : fossiles 40-55 cm, fruits 28-45, fleurs 40-52, coquillages 24-48, matériaux, nourriture, divers 24-50. Les meubles, poissons et insectes ne changent pas.
 - Mesuré sur les 345 objets : plus aucun objet hors fourchette. Planche : planches/Tailles-objets-avant-apres.jpg.
 - Non testé en jouant : l'aspect dans le musée et dans les mains lors de la « présentation » d'une trouvaille (agrandie ×1,8 comme avant).
+
+## 22/12 — boutique meublée + lampadaires du jardin
+- Nouveau game/src/world/shopdeco.ts : dressShop(g, solid) appelé à la fin de shopInterior (interior.ts). Tapis, lambris latéral, fenêtres et appliques (cosyWindow/sconce/panelTex désormais exportés de cosy.ts), fanions muraux, étal de fruits, cagettes (modèles de récoltes produits3d), étagères murales, tableau noir, banc. Objets gênants ajoutés aux zones solides. Tout le décor fixe est fusionné par matériau (bakeStatic) : 116 objets au lieu de 1 138.
+- game.ts cutWalls : ne cache plus que ce qui est collé à un mur (≤ 0,8 m dehors). Avant, le poteau des lampadaires du jardin était pris pour un mur et caché.
+- Suite : mairie, puis musée, aéroport, camping, maisons d'habitants.
+- vent.ts : le balancement au vent tient compte de instanceMatrix (USE_INSTANCING). Sans ça, les feuillages des arbres instanciés du jardin (abords.ts) étaient tous dessinés au même endroit, au milieu de la pièce, et les arbres n'avaient que leur tronc.
+## 22/12 — la hache refaite (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('axe') : nouveau modèle de 0,78 m à taille réelle (échelle de la main 1 au lieu de 1,3). Manche galbé en bois verni, poignée en cuir vert sauge avec coutures, liane, fer en un seul volume lissé (talon arrondi, œil, lame évasée en barbe), fil doré au tranchant, petite fleur crème sur chaque face.
+- Prise en main : userData.spin = 45° (setTool tourne le modèle autour du manche). userData.tip = bout du tranchant. toolRest inchangé (1.3), donc les gestes actuels du fil des animations restent dans la même direction.
+- Avant/après en jeu de profil, de face et de dos : planches/Hache-avant-apres.jpg.
+- Non testé en jouant : couper un arbre avec la nouvelle hache (le geste vient du fil des animations).
+## 22/12 — le filet refait (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('net') : nouveau modèle de 1,18 m à taille réelle (échelle de la main 1 au lieu de 1,3). Manche en bois verni, poignée en cuir vert sauge, liane, douille et fourche dorée, cerceau vert sauge de 34 cm avec ourlet et perles dorées, petite fleur crème, poche en tulle (motif de mailles et voile léger) qui pend vers le sol au repos.
+- Repère : poche vers +z (au repos +z regarde le sol), ouverture vers -z, userData.tip = centre du cerceau (0 ; 1,01 ; 0). toolRest inchangé (1.3).
+- Avant/après en jeu de profil, de face et de dos : planches/Filet-avant-apres.jpg.
+- Non testé en jouant : attraper un insecte avec le nouveau filet (le geste vient du fil des animations).

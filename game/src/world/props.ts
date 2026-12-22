@@ -155,9 +155,16 @@ export function pathTile(kind: string) {
   return g;
 }
 export function fence() { const g = new THREE.Group(); const w = M(0xc8925a); for (const x of [-0.42, 0.42]) g.add(cyl(w, x, 0, 0, 0.05, 0.55, 0.05, 8)); g.add(box(w, 0, 0.42, 0, 1, 0.07, 0.05)); g.add(box(w, 0, 0.22, 0, 1, 0.07, 0.05)); return g; }
+/** chapeaux des 4 piliers du pont : posés sur le pilier (ils flottaient 9 cm au-dessus) */
+let capGeo: THREE.BufferGeometry | null = null;
+function lowCaps(src: THREE.BufferGeometry) {
+  if (capGeo) return capGeo; capGeo = src.clone(); const P = capGeo.attributes.position as any;
+  for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) > 2.6 && P.getY(i) > 0.755) P.setY(i, P.getY(i) - 0.09);
+  return capGeo;
+}
 /** pont en pierre en dos d'âne : tablier en blocs qui suit l'arc de marche, voûte, parapets à couvertine, piliers aux 4 coins */
 export function bridge(len: number, alongX: boolean) {
-  if (hasModel('BR_pierre')) { const g = new THREE.Group(); const m = rawModel('BR_pierre'); m.scale.set(len / 6, 1, 1); m.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); g.add(m); if (!alongX) g.rotation.y = Math.PI / 2; return g; }
+  if (hasModel('BR_pierre')) { const g = new THREE.Group(); const m = rawModel('BR_pierre'); m.scale.set(len / 6, 1, 1); m.traverse((o: any) => { if (o.isMesh) { o.geometry = lowCaps(o.geometry); o.castShadow = o.receiveShadow = true; } }); g.add(m); if (!alongX) g.rotation.y = Math.PI / 2; return g; }
   const g = new THREE.Group(); const stone = M(0xb9b6ae, 0.85), stoneL = M(0xd2cec4, 0.8), stoneD = M(0x8e8a82, 0.9), pave = M(0xa8a49a, 0.85);
   const arc = (t: number) => 0.25 * (1 - t * t); const n = Math.max(8, Math.round(len * 3));
   for (let i = 0; i < n; i++) { const t0 = i / n * 2 - 1, t1 = (i + 1) / n * 2 - 1, tm = (t0 + t1) / 2; const x0 = t0 * len / 2, x1 = t1 * len / 2; const a = Math.atan2(arc(t1) - arc(t0), x1 - x0);
@@ -321,7 +328,7 @@ export function mushroom(kind: string) {
   return g;
 }
 export function crystal() { const g = new THREE.Group(); const m = M(0xbfe8ff, 0.1, { transparent: true, opacity: 0.85, emissive: 0x4a8ab0, emissiveIntensity: 0.4 }); for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.16 + k * 0.03, 0), m); c.scale.set(0.6, 1.6, 0.6); c.position.set(Math.cos(k * 1.7) * 0.12, 0.22, Math.sin(k * 1.7) * 0.12); c.rotation.z = (k - 1.5) * 0.25; c.castShadow = true; g.add(c); } return g; }
-export function snowflakeItem() { const g = new THREE.Group(); const m = M(0xffffff, 0.3, { emissive: 0x9ad8ff, emissiveIntensity: 0.4 }); for (let k = 0; k < 3; k++) { const b = box(m, 0, 0.35, 0, 0.36, 0.04, 0.04); b.rotation.z = (k * Math.PI) / 3; g.add(b); } g.userData.spin = true; return g; }
+export function snowflakeItem() { const g = new THREE.Group(); const m = M(0xffffff, 0.3, { emissive: 0x9ad8ff, emissiveIntensity: 0.4 }); for (let k = 0; k < 3; k++) { const b = box(m, 0, 0.19, 0, 0.36, 0.04, 0.04); b.rotation.z = (k * Math.PI) / 3; g.add(b); } g.userData.spin = true; return g; }
 export function rareFlower(color: number) { const g = flower(color); g.scale.setScalar(1.25); return g; }
 export function boardwalk(len: number) {
   // passerelle en bois vers le sud (+z), posée sur pilotis
@@ -486,6 +493,7 @@ const ITEM_SIZE: Record<string, number> = {
   flocon: 0.3, champi_rouge: 0.27, champi_brun: 0.26, champi_rare: 0.26, pousse_poufs: 0.28, sac_poufs: 0.4,
   fraise: 0.26, melon: 0.4, pasteque: 0.48, aubergine: 0.34, poivron: 0.28, radis: 0.3, betterave: 0.34, courgette: 0.38, ble: 0.5, myrtille: 0.24,
   carotte: 0.44, navet: 0.32, chou: 0.36, canne: 0.52,
+  pomme: 0.41, orange: 0.4, poire: 0.44, peche: 0.43, cerise: 0.43, coco: 0.5, framboise: 0.22,   // × 1,3 = la taille du fruit dans l'arbre
 };
 /** Taille au sol / en main par famille d'objets : [plus petit, plus grand] côté le plus long, en m.
  * Garde un peu de variété (une conque reste plus grande qu'une nacre) mais évite les objets
@@ -500,6 +508,19 @@ function itemFit(o: THREE.Object3D, id: string, def?: any) {
   if (m < 1e-4) return o;
   const t = want || Math.min(lim[1], Math.max(lim[0], m));
   if (Math.abs(t - m) > 1e-3) o.scale.multiplyScalar(t / m); return o;
+}
+/** agrandissement des insectes vivants sur l'île (avant : 13 cm, invisibles avec la caméra basse) */
+export const BUG_WORLD = 1.5;
+/** un objet tel qu'on le voit dans le monde : même taille au sol, tombé d'un arbre et brandi en main */
+export function worldItem(id: string, def: any, look?: any, size?: number): THREE.Object3D {
+  if (!look && (def.kind === 'bug' || def.kind === 'fish')) { const c: any = ALL_CRITTERS.find((x) => x.id === id); look = c?.look; size = c?.size; }   // sinon une bête posée au sol devenait un cube bleu
+  const m: THREE.Object3D = id === 'cadeau' ? paquet22() : itemMesh(id, def, look, size);
+  m.scale.multiplyScalar(def.kind === 'bug' ? BUG_WORLD / 2.2 : def.kind === 'fish' ? 1.25 : def.kind === 'furniture' ? 1 : 1.3); return m;
+}
+/** objet à ramasser posé par terre : même modèle et même taille que dans la main, le bas au ras du sol */
+export function groundItem(id: string, def: any): THREE.Object3D {
+  const m = worldItem(id, def), g = new THREE.Group(); m.updateMatrixWorld(true); m.position.y -= new THREE.Box3().setFromObject(m).min.y; g.add(m);
+  g.traverse((o: any) => { if (o.isMesh) o.castShadow = true; }); return g;
 }
 export function itemMesh(id, def, look, size) { return itemFit(itemMesh0(id, def, look, size), id, def); }
 function itemMesh0(id, def, look, size) {
@@ -771,7 +792,7 @@ function vegItem(id: string) {
 
 /** fusionne les maillages statiques d'un objet par matériau (moins d'appels de dessin) ; garde intacts les sous-objets nommés (animés) */
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { FISH, cultures25 } from '../core/data';
+import { FISH, ALL_CRITTERS, cultures25 } from '../core/data';
 import { bush, objDef } from './deco';
 /** copie d'une géométrie avec des nombres pleins : les modèles compressés (entiers 16 bits) se déformeraient en étant déplacés */
 function floatGeo(src: THREE.BufferGeometry) {
