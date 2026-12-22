@@ -7,8 +7,21 @@ if (TEST) GEN.ramps = true;
 { const gm = /[?&]gen=([a-z,0-9.]+)/.exec(location.search); if (gm) { const G = (window as any).__GENOPT = gm[1].split(','); GEN.natural = G.includes('nat'); const c = G.find((x: string) => x.startsWith('c')); if (c) GEN.coast = +c.slice(1); } }
 // la version TEST repart d'une île neuve à chaque nouvelle version du jeu (une vieille sauvegarde TEST ne doit jamais bloquer le lancement)
 const TEST_V = String((window as any).__ILE_V__ ?? '2026-12-21a');   // change à chaque construction du jeu : l'île TEST repart bien de zéro à chaque nouvelle version
-if (TEST) { try { if (localStorage.getItem('TEST:__version') !== TEST_V) { const ks: string[] = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (key && key.startsWith('TEST:')) ks.push(key); } ks.forEach((k) => localStorage.removeItem(k)); localStorage.setItem('TEST:__version', TEST_V); } } catch { /* */ } }
-if (TEST) { const gi = Storage.prototype.getItem, si = Storage.prototype.setItem; Storage.prototype.getItem = function (k: string) { return gi.call(this, 'TEST:' + k); }; Storage.prototype.setItem = function (k: string, v: string) { return si.call(this, 'TEST:' + k, v); }; (window as any).claude = undefined; document.title = '[TEST] ' + document.title; }
+// 22/12 (10.5) : une nouvelle version ne doit plus rien effacer. On garde la partie TEST d'une version à l'autre ;
+// on ne repart de zéro que si le lancement précédent n'a jamais abouti (vieille sauvegarde qui bloquerait le jeu).
+// Dans ce cas la partie est gardée de côté dans « TEST:__secours » (Paramètres → Ma partie pour l'exporter).
+if (TEST) { try {
+  const nouvelle = localStorage.getItem('TEST:__version') !== TEST_V, bloque = localStorage.getItem('TEST:__boot') === 'en-cours';
+  if (nouvelle && bloque) {
+    const ks: string[] = [], copie: Record<string, string> = {};
+    for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (key && key.startsWith('TEST:') && !key.startsWith('TEST:__')) ks.push(key); }
+    ks.forEach((k) => { copie[k.slice(5)] = localStorage.getItem(k) ?? ''; localStorage.removeItem(k); });
+    try { localStorage.setItem('TEST:__secours', JSON.stringify(copie)); } catch { /* */ }
+  }
+  localStorage.setItem('TEST:__version', TEST_V); localStorage.setItem('TEST:__boot', 'en-cours');
+  const ok = setInterval(() => { if ((window as any).__game?.started) { clearInterval(ok); try { localStorage.setItem('TEST:__boot', 'ok'); } catch { /* */ } } }, 1000);
+} catch { /* */ } }
+if (TEST) { const gi = Storage.prototype.getItem, si = Storage.prototype.setItem; (window as any).__ileRawGet = gi; (window as any).__ileRawSet = si; Storage.prototype.getItem = function (k: string) { return gi.call(this, 'TEST:' + k); }; Storage.prototype.setItem = function (k: string, v: string) { return si.call(this, 'TEST:' + k, v); }; (window as any).claude = undefined; document.title = '[TEST] ' + document.title; }
 for (const k of Object.keys(ART)) if (k.startsWith('ui_')) document.documentElement.style.setProperty('--' + k.split('_').join('-'), `url(${ART[k]})`);
 import { getRamps, heightAt, level, cell, idx, W, H, toWorld, SPOTS, GEN } from './world/map';
 import { THEMES, ITEMS, itemDef, ALL_CRITTERS, STAFF, VISITORS } from './core/data';

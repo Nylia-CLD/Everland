@@ -158,7 +158,7 @@ function toolMeshBase(kind: string): THREE.Group {
       put(leafS(0.024, 0.085), 0, 0.875, 0); put(leafS(0.019, 0.065), -0.01, 0.875, 0.8); put(leafS(0.019, 0.065), 0.01, 0.875, -0.8);
       for (const sx of [-1, 1]) { const pts: [number, number, number][] = []; for (let k = 0; k <= 10; k++) { const t = k / 10, x = sx * (0.018 + t * 0.07), y = 0.868 - Math.sin(t * Math.PI) * 0.02 + t * 0.012; pts.push([x, y, zAt(x, y) + 0.0015]); } g.add(taper(Cr, pts, 0.0055, 0.002, 20, 5)); } }
     g.userData.tip = new THREE.Vector3(0, 1.053, 0.018);
-    g.userData.carry = 0.44;   // tenue au repos : la main serre le manche à 44 cm de la poignée (au-dessus de la liane), lame devant
+    g.userData.carry = 0.38;   // 0,44 avant : la poignée en D frôlait le sol pendant les petits gestes d'attente   // tenue au repos : la main serre le manche à 44 cm de la poignée (au-dessus de la liane), lame devant
   }
   else if (kind === 'shovel_old') { stick(0.6); const grip = cyl(Wd, 0.012, 0.09); grip.rotation.z = Math.PI / 2; grip.position.y = -0.08; g.add(grip); const blade = ell(M, 0, 0.62, 0, 0.075, 0.1, 0.018, true); g.add(blade); const neck = cyl(M, 0.02, 0.06); neck.position.y = 0.52; g.add(neck); }
   else if (kind === 'axe_pierre') {   // hache de pierre : manche fendu au sommet, silex taillé à facettes serré par une lanière de cuir croisée
@@ -335,6 +335,7 @@ function toolMeshBase(kind: string): THREE.Group {
       for (const y of [-0.095, 0.095]) { const b2 = torus(Au, 0.0245, 0.003); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); } }
     for (const y of [-0.35, 1.15]) { const e = cyl(Sg, 0.027, 0.05, 0.027, 14); e.position.y = y; g.add(e); g.add(ell(Sg, 0, y + Math.sign(y) * 0.026, 0, 0.027, 0.012, 0.027)); const b2 = torus(Au, 0.0275, 0.003); b2.rotation.x = Math.PI / 2; b2.position.y = y - Math.sign(y) * 0.025; g.add(b2); }
     g.userData.tip = new THREE.Vector3(0, 1.18, 0);
+    g.userData.carry = -0.18;   // la main tient la perche 18 cm plus près du bout arrière : celui-ci ne rentre plus dans le sol
   }
   else if (kind === 'can') {   // 22/12 — arrosoir refait, même famille que la pelle (vert sauge, or, bois verni, fleur, liane), corps émaillé crème pour ressortir sur l'herbe ; 34 cm de haut, échelle 1
     // tenu par l'anse du dessus (origine = la main sur la poignée en bois) : le corps pend sous la main, le bec part vers l'avant (+z)
@@ -347,10 +348,10 @@ function toolMeshBase(kind: string): THREE.Group {
       for (const [y, r] of [[Y0 + 0.01, 0.11], [Y1 - 0.012, 0.094]]) { const b2 = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0055, 8, 40), Au); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); }
       const lid = cyl(Sp, 0.072, 0.018, 0.078, 32); lid.position.y = Y1 + 0.01; g.add(lid); g.add(ell(Sp, 0, Y1 + 0.022, 0, 0.06, 0.02, 0.06)); g.add(ell(Au, 0, Y1 + 0.045, 0, 0.012, 0.01, 0.012)); }
     { // anse : arc vert sauge foncé de l'arrière à l'avant du couvercle, poignée en bois verni sous la main
-      const arc: [number, number, number][] = [[0, Y1 + 0.01, -0.07], [0, -0.06, -0.075], [0, -0.012, -0.045], [0, 0.0, 0], [0, -0.012, 0.045], [0, -0.06, 0.075], [0, Y1 + 0.01, 0.07]];
-      g.add(taper(SgD, arc, 0.0095, 0.0095, 40, 8));
+      const arc: [number, number, number][] = []; for (let k = 0; k <= 12; k++) { const a = (k / 12) * Math.PI; arc.push([0, Y1 + 0.08 + (-Y1 - 0.08) * Math.sin(a), -0.07 * Math.cos(a)]); }   // anse en demi-cercle, du couvercle à la main
+      const n0 = g.children.length; g.add(taper(SgD, arc, 0.0095, 0.0095, 40, 8));
       const grip = cyl(Wv, 0.016, 0.075, 0.016, 14); grip.rotation.x = Math.PI / 2; g.add(grip);
-      for (const z of [-0.04, 0.04]) { const b2 = torus(Au, 0.0165, 0.0035); b2.position.z = z; g.add(b2); } }
+      for (const z of [-0.04, 0.04]) { const b2 = torus(Au, 0.0165, 0.0035); b2.position.z = z; g.add(b2); } var HANDLE = g.children.slice(n0); }
     { // bec : long, qui monte vers l'avant, pomme dorée percée de trous
       g.add(taper(Sp, [[0, Y0 + 0.05, 0.1], [0, -0.27, 0.19], [0, -0.2, 0.26], [0, -0.15, 0.3]], 0.024, 0.012, 24, 12));
       g.add(taper(Au, [[0, Y0 + 0.06, 0.118], [0, Y0 + 0.09, 0.125]], 0.026, 0.026, 2, 12));
@@ -365,6 +366,9 @@ function toolMeshBase(kind: string): THREE.Group {
         for (const sz of [-1, 1]) { const l = ell(sz > 0 ? Lf : LfD, sx * 0.119, -0.27 - sz * 0.012, sz * 0.05, 0.004, 0.011, 0.022); l.rotation.x = sz * 0.6; g.add(l); } }
       const vp: [number, number, number][] = []; for (let k = 0; k <= 40; k++) { const a = (k / 40) * Math.PI * 2; vp.push([Math.sin(a) * 0.123, Y0 + 0.045 + Math.sin(a * 3) * 0.012, Math.cos(a) * 0.123]); }
       g.add(taper(Lf, vp, 0.0035, 0.0035, 80, 6)); }
+    // 22/12 : corps remonté de 7 cm sous une anse plus courte (la main est basse : l'arrosoir ne doit pas toucher le sol)
+    for (const c of g.children) if (!HANDLE.includes(c)) c.position.y += 0.07;
+    g.userData.spout.y += 0.07;
     g.userData.tip = g.userData.spout.clone();
   }
   else if (kind === 'slingshot') {   // 22/12 — lance-pierre refait, même famille que la pelle (bois verni, vert sauge, or, fleur crème, liane) ; 26 cm, échelle 1
@@ -798,7 +802,8 @@ export class Toy {
     // 22/12 : pelle portée par le milieu du manche, lame devant légèrement relevée, poignée en D derrière (visible depuis la caméra de jeu)
     { const t = this.toolSlot.children[0]; if (t && t.userData.carry) { t.position.y = -t.userData.carry; } if (t && t.userData.spin) t.rotation.y = t.userData.spin; }
     if (kind === 'shovel') this.toolRest = 1.75;
-    this.toolSlot.rotation.set(this.toolRest, 0, kind === 'can' ? 0 : -0.22); this.toolSlot.position.set(0.05, 0, 0); this.toolSlot.scale.setScalar(kind === 'ladder' || kind === 'pole' || kind === 'shovel' || kind === 'axe' || kind === 'net' || kind === 'rod' || kind === 'can' ? 1 : 1.3);   // pelle : modèle à taille réelle (1,05 m)
+    if (kind === 'rod') this.toolRest = 1.05;   // canne tenue un peu relevée devant (30° au-dessus de l'horizontale), le bout ploie vers l'avant : ne traîne plus par terre
+    this.toolSlot.rotation.set(this.toolRest, 0, kind === 'can' ? 0 : -0.22); this.toolSlot.position.set(0.05, 0, 0); this.toolSlot.scale.setScalar(kind === 'can' ? 0.72 : kind === 'ladder' || kind === 'pole' || kind === 'shovel' || kind === 'axe' || kind === 'net' || kind === 'rod' || kind === 'can' ? 1 : 1.3);   // pelle : modèle à taille réelle (1,05 m)
   }
 
   // ---------- émotions ----------

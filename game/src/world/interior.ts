@@ -14,7 +14,7 @@ import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, 
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
-import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception } from './shopdeco';
+import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception, wallClock } from './shopdeco';
 import { abords } from './abords';
 import { dressVillager } from './villagerdeco';
 
@@ -382,6 +382,20 @@ export function mairieInterior(tent = false, flag22 = 0) {
   }
   const sg = sign('Bienvenue à la mairie !', 2.2);
   dressMairie(g, solid);
+  {
+    // boîte à idées : une idée d'activité sur l'île, différente chaque jour
+    const IDEES = [
+      'Idée du jour : planter une rangée de fleurs le long de la rivière.',
+      'Idée du jour : organiser un pique-nique près de la fontaine.',
+      'Idée du jour : attraper un papillon pour le musée.',
+      'Idée du jour : décorer l’entrée de ta maison avec des lanternes.',
+      'Idée du jour : pêcher au bout du ponton au coucher du soleil.',
+      'Idée du jour : offrir un fruit à un habitant que tu connais peu.',
+      'Idée du jour : chercher un fossile près des falaises.',
+    ];
+    const day = Math.floor(Date.now() / 86400000);
+    I.spots.push({ x: -2.6, z: 3.75, r: 0.6, kind: 'look', label: 'Lire la boîte à idées', data: IDEES[day % IDEES.length] });
+  }
   return (sg.position.set(0, 3.22, -3.84), g.add(sg), abords(g, 11, 8, { hgt: 3.3, seed: 3 }), I);
 }
 function tentRoom() { const g = new THREE.Group(); const f = new THREE.Mesh(new THREE.BoxGeometry(7, 0.2, 6), P.M(0x9a7a5a, 0.9)); f.position.y = -0.1; f.receiveShadow = true; g.add(f); const t = new THREE.Mesh(new THREE.ConeGeometry(5, 3.6, 8, 1, true), P.M(0x5ab48a, 0.8, { side: THREE.BackSide })); t.position.y = 1.8; g.add(t); const l = new THREE.PointLight(0xffe0b0, 12, 12, 1.6); l.position.set(0, 2.6, 0); g.add(l); const mat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.03, 0.6), P.M(0xc8925a, 0.9)); mat.position.set(0, 0.015, 2.7); g.add(mat); return g; }
@@ -1201,7 +1215,8 @@ export function museumInterior(museum) {
     }
   }
   const startUpper = g.children.length;
-  const gal = room(76, D0, [0x274551, 0x24414f, 'plain'], [0x31464b, 0x354a50], 10, false);
+  // (22/12, 7.3) galerie moins sombre : murs bleu-vert plus clairs, parquet chaud au lieu du sol presque noir
+  const gal = room(76, D0, [0x3d6a76, 0x386270, 'plain'], [0x8a6e52, 0x7a5f46], 10, false);
   ((gal.position.x = UP - 10), g.add(gal));
   {
     const x = UP - 47.9;
@@ -1222,8 +1237,8 @@ export function museumInterior(museum) {
         data: { x: 0, z: z0s + 2.2, txt: 'Rez-de-chaussée', descend: { x: 0, y: yTop, z: zTop - 0.25 } },
       }));
   }
-  const plinthW = M(0x15232b, 0.48),
-    plinthT = M(0x36454b, 0.62),
+  const plinthW = M(0x4a3a2e, 0.55),
+    plinthT = M(0x5a7680, 0.6),
     brass = M(14201434, 0.3, { metalness: 0.6 }),
     big = [
       ['dent', () => wrapM('SKEL_trex'), UP - 15.6, -4, 0, 'Tyrannosaure (grandeur nature, 12 m)'],
@@ -1571,7 +1586,7 @@ export function museumInterior(museum) {
   const ttl2 = sign('Salle des statues', 3.2);
   (ttl2.position.set(UP + 15, 5.25, -6.8), g.add(ttl2));
   for (const x of [44, 54, UP - 18, UP - 10, UP - 2, UP + 8, UP + 15, UP + 22]) {
-    const l = new THREE.PointLight(0xffe6bf, 7, 14, 1.6);
+    const l = new THREE.PointLight(0xffe6bf, 12, 16, 1.5);
     (l.position.set(x, 5.4, 0), g.add(l));
   }
   let zones = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
@@ -1902,7 +1917,8 @@ export function airportInterior() {
   sign_('Cartes postales', 4.45, 1.84, -4.28, 1.65);
   box_(wood, 4.45, 1.7, -4.34, 0.09, 0.31, 0.05);
   I.spots.push({ x: 4.45, z: -3.66, r: 1.18, kind: 'look', label: 'Voir les cartes', data: 'Les criques et le phare de l’île au coucher du soleil.' });
-  put(atelierIle('horloge'), -8.8, 1.87, -1, Math.PI / 2).scale.setScalar(1.42);
+  // (22/12, 7.5) vraie horloge murale ronde dont les aiguilles suivent l'heure du jeu, au lieu de la pendule de table collée au mur
+  put(wallClock(0.42), -8.97, 2.2, -1, Math.PI / 2);
   for (let i = 0; i < 34; i++) {
     let x = -8.25 + i * 0.5,
       y = 3.5 - 0.29 * Math.abs(Math.sin((i * Math.PI) / 11)),

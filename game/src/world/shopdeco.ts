@@ -4,6 +4,7 @@ import { produceMesh } from './produits3d';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { panelTex, cosyWindow, sconce, painting } from './cosy';
 import { objDef } from './deco';
+import { gameTime } from '../core/clock';
 
 // Boutique habitée (22/12, étape 7 « pièces qui paraissent vides ») : tapis, lambris, fenêtres,
 // fanions le long des murs (rien au plafond), étal de fruits et légumes, cagettes, étagères
@@ -452,6 +453,7 @@ export function dressShop(g: THREE.Group, solid: Solid, w = 24, d = 16, hgt = 3.
   }
   um.position.set(-6.5, 0, 7.35);
   out.add(um);
+  solid(-6.67, -6.33, 7.18, 7.52);
   // tableau noir près de la porte
   const ea = easel(['Bienvenue', 'Fruits du jour', 'Graines de saison', 'Nouveautés']);
   ea.position.set(-2.1, 0, 5.6);
@@ -470,6 +472,7 @@ function bakeStatic(root: THREE.Group) {
   const drop: THREE.Object3D[] = [];
   root.traverse((o: any) => {
     if (!o.isMesh || Array.isArray(o.material) || o.isInstancedMesh) return;
+    for (let p = o; p && p !== root; p = p.parent) if (p.userData?.live) return;
     const mat = o.material as any;
     let gm = o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
     if (gm.index) gm = gm.toNonIndexed();
@@ -492,8 +495,8 @@ function bakeStatic(root: THREE.Group) {
   }
 }
 
-/** horloge murale ronde (le groupe regarde vers +z) */
-function wallClock() {
+/** horloge murale ronde dont les aiguilles suivent l'heure du jeu (le groupe regarde vers +z) */
+export function wallClock(r = 0.3) {
   const cv = document.createElement('canvas');
   cv.width = cv.height = 128;
   const c = cv.getContext('2d')!;
@@ -508,28 +511,46 @@ function wallClock() {
     c.arc(64 + Math.sin(a) * 50, 64 - Math.cos(a) * 50, k % 3 ? 2.5 : 4.5, 0, 7);
     c.fill();
   }
-  c.strokeStyle = '#3a2a1a';
-  c.lineCap = 'round';
-  c.lineWidth = 6;
-  c.beginPath();
-  c.moveTo(64, 64);
-  c.lineTo(64 + 26, 64 - 14);
-  c.stroke();
-  c.lineWidth = 4;
-  c.beginPath();
-  c.moveTo(64, 64);
-  c.lineTo(64 - 6, 64 - 42);
-  c.stroke();
+  c.font = 'bold 15px Georgia, serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  for (const [k, txt] of [[0, '12'], [3, '3'], [6, '6'], [9, '9']] as const) {
+    const a = (k / 12) * Math.PI * 2;
+    c.fillText(txt, 64 + Math.sin(a) * 37, 64 - Math.cos(a) * 37);
+  }
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   const g = new THREE.Group();
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 8, 32), M(0x7a5133, 0.5));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.13, 8, 32), M(0x7a5133, 0.5));
   rim.position.z = 0.04;
   g.add(rim);
-  const face = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 32), M(0x7a5133, 0.6));
+  plate.rotation.x = Math.PI / 2;
+  plate.position.z = 0.015;
+  g.add(plate);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(r, 32), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
   face.position.z = 0.035;
   g.add(face);
-  g.add(sph(M(0xc79a4a, 0.3, { metalness: 0.6 }), 0, 0, 0.05, 0.025));
+  const ink = M(0x3a2a1a, 0.5);
+  const hand = (len: number, wid: number, z: number) => {
+    const p = new THREE.Group();
+    const b = box(ink, 0, len / 2 - len * 0.12, 0, wid, len, 0.008);
+    p.add(b);
+    p.position.z = z;
+    g.add(p);
+    return p;
+  };
+  const hh = hand(r * 0.5, r * 0.07, 0.045),
+    mh = hand(r * 0.78, r * 0.045, 0.052);
+  g.add(sph(M(0xc79a4a, 0.3, { metalness: 0.6 }), 0, 0, 0.058, r * 0.07));
+  g.userData.live = true; // bakeStatic ne la fusionne pas
+  // les aiguilles se règlent juste avant chaque dessin de l'horloge
+  face.onBeforeRender = () => {
+    const f = (window as any).__forceHour;
+    const h = f ?? gameTime().h;
+    mh.rotation.z = -((h % 1) * Math.PI * 2);
+    hh.rotation.z = -(((h % 12) / 12) * Math.PI * 2);
+  };
   return g;
 }
 
@@ -578,7 +599,7 @@ function ideaBox() {
   t.colorSpace = THREE.SRGBColorSpace;
   g.add(box(new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), 0, 1.04, 0.163, 0.3, 0.11, 0.006));
   // crayon attaché et carnet sur la tablette
-  g.add(box(M(0xa9744a, 0.75), 0, 0.72, 0.2, 0.36, 0.03, 0.14));
+  g.add(box(M(0xa9744a, 0.75), 0, 0.72, 0.15, 0.36, 0.03, 0.24));   // la tablette va jusqu'au pied (elle flottait à 9 cm)
   g.add(box(M(0xf4eee0, 0.9), -0.06, 0.745, 0.2, 0.14, 0.02, 0.1));
   const pen = cyl(M(0xffd060, 0.6), 0.1, 0.75, 0.2, 0.008, 0.14, 0.008, 6);
   pen.rotation.z = Math.PI / 2;
@@ -942,32 +963,44 @@ function signpost(names: string[]) {
     wd = woodD();
   g.add(cyl(M(0x8a8a90, 0.8), 0, 0, 0, 0.3, 0.1, 0.34, 14));
   g.add(cyl(wd, 0, 0.1, 0, 0.06, 2.3, 0.06, 10));
+  // vraie planche en forme de flèche, clouée au poteau par son bout droit ; le texte se lit des deux côtés
+  const sh = new THREE.Shape();
+  sh.moveTo(-0.08, -0.1);
+  sh.lineTo(0.68, -0.1);
+  sh.lineTo(0.82, 0);
+  sh.lineTo(0.68, 0.1);
+  sh.lineTo(-0.08, 0.1);
+  sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false });
+  geo.translate(0, 0, 0.05);
   names.forEach((n, i) => {
-    const cv = document.createElement('canvas');
+    const col = ['#f0c060', '#9ac8e8', '#a8d898', '#f4b0b0'][i % 4],
+      cv = document.createElement('canvas');
     cv.width = 192;
     cv.height = 48;
     const c = cv.getContext('2d')!;
-    c.fillStyle = ['#f0c060', '#9ac8e8', '#a8d898', '#f4b0b0'][i % 4];
-    c.beginPath();
-    c.moveTo(0, 4);
-    c.lineTo(160, 4);
-    c.lineTo(190, 24);
-    c.lineTo(160, 44);
-    c.lineTo(0, 44);
-    c.closePath();
-    c.fill();
+    c.fillStyle = col;
+    c.fillRect(0, 0, 192, 48);
     c.fillStyle = '#3a2a1a';
-    c.font = 'bold 22px Nunito, sans-serif';
+    c.font = 'bold 26px Nunito, sans-serif';
     c.textAlign = 'center';
-    c.fillText(n, 84, 32);
+    c.fillText(n, 96, 33);
     const t = new THREE.CanvasTexture(cv);
     t.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, transparent: false, alphaTest: 0.5 });
-    const pl = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.22, 0.04), [M(0xa9744a), M(0xa9744a), M(0xa9744a), M(0xa9744a), m, m]);
-    pl.position.set(0.38 * (i % 2 ? -1 : 1), 2.1 - i * 0.32, 0);
-    pl.rotation.y = (i % 2 ? Math.PI : 0) + (i - 1) * 0.5;
+    const pan = new THREE.Group(),
+      pl = new THREE.Mesh(geo, [M(new THREE.Color(col).getHex(), 0.8), M(0xa9744a)]),
+      m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 });
     pl.castShadow = true;
-    g.add(pl);
+    pan.add(pl);
+    for (const back of [0, 1]) {
+      const tx = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.165), m);
+      tx.position.set(0.35, 0, back ? 0.048 : 0.092);
+      tx.rotation.y = back * Math.PI;
+      pan.add(tx);
+    }
+    pan.position.y = 2.1 - i * 0.32;
+    pan.rotation.y = (i % 2 ? Math.PI : 0) + (i - 1) * 0.5;
+    g.add(pan);
   });
   return g;
 }

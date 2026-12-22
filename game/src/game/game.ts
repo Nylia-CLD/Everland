@@ -1,3 +1,4 @@
+import { QualiteAuto, carteGraphique, finesse, type Niveau } from './qualite';
 import { Chemins } from './chemins';
 import { Vie } from './vieHabitants';
 import { parole, possibles } from './parler';
@@ -172,9 +173,11 @@ export class Game {
       (this.safeErr = new Set()),
       (this.alwaysDay = false),
       (this.settings = (() => {
-        const d = { music: 60, amb: 70, sfx: 80, quality: 'moyenne', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false };
+        const d = { music: 60, amb: 70, sfx: 80, quality: 'auto', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false };
         try {
           const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') };
+          // 10.6 : l'ancien défaut « moyenne » passe en « auto » une fois (elle peut toujours choisir à la main)
+          s.qualV2 || (s.quality === 'moyenne' && (s.quality = 'auto'), (s.qualV2 = true));
           return (s.hintsV2 || ((s.hints = false), (s.hintsV2 = true)), s);
         } catch {
           return d;
@@ -240,7 +243,7 @@ export class Game {
         if (m !== lastErr) {
           ((lastErr = m), console.error(e));
           try {
-            this.ui?.toast('⚠️ Petit souci : ' + m.slice(0, 120));
+            this.ui?.toast('Petit souci : ' + m.slice(0, 120));
           } catch {}
         }
         try {
@@ -379,7 +382,7 @@ export class Game {
       ((this.water = buildWater(theme ? 'ete' : season, ground)),
       this.world.add(this.water.group),
       this.world.add(this.island.scene),
-      this.island.decor && (this.island.decor.group.visible = this.settings.quality !== 'basse'),
+      this.island.decor && (this.island.decor.group.visible = this.qEff() !== 'basse'),
       !theme)
     )
       for (const [k, v] of Object.entries(this.edits)) k.startsWith('int:') || this.island.applyEdit(k, v);
@@ -455,7 +458,13 @@ export class Game {
     const L = this.renderer.info.programs; if (!L || L.length === this.keptProg) return; this.keptProg = L.length;
     if (L.length < 400) for (const q of L as any[]) if (!q.kept22) { q.kept22 = true; q.usedTimes++; }
   }
-  resize() { const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post?.setSize(w, h); }
+  /** 10.6 : niveau d'image réellement utilisé (« auto » = celui choisi par la mesure) */
+  qAuto?: QualiteAuto;
+  qEff(): Niveau { const q = this.settings?.quality; if (q === 'basse' || q === 'moyenne' || q === 'haute') return q; return (this.qAuto ??= new QualiteAuto(carteGraphique(this.renderer))).niveau; }
+  qT = 0;
+  /** mesure les vraies images par seconde (pas le dt plafonné du jeu) et ajuste le niveau en « auto » */
+  qTick() { const t = performance.now(), d = this.qT ? (t - this.qT) / 1000 : 0; this.qT = t; if (this.settings.quality !== 'auto' || !this.started || document.hidden) return; if (this.qEff() && this.qAuto!.mesure(d)) this.applySettings(); }
+  resize() { const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight; const pr = finesse(this.qEff(), w, h); this.renderer.getPixelRatio() !== pr && this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post?.setSize(w, h); }
   persist() { if (!this.save) return; if (this.where === 'home' && !this.interior) { this.save.x = this.pos.x; this.save.z = this.pos.z; } this.net.save(this.save); }
   doEdit(k: string, v: any) { if (this.where === 'home') this.net.edit(k, v); else this.island.applyEdit(k, v); }
   built(kind: string) { return this.island && this.where === 'home' ? this.island.buildings.some((b) => b.kind === kind) : !!Object.values(this.edits).find((v: any) => v && v.kind === kind); }
@@ -967,6 +976,70 @@ export class Game {
     }], ['Pas tout de suite', () => {}]]);
     return say(`Toujours pas de ${wn} ? Ce n'est pas grave. ${leave}`, undefined, 'smile');
   }
+  // ---------- 9.9 (22/12) : un petit événement chaque samedi, une fête par saison ----------
+  static FEST40 = [
+    { id: 'fleurs', name: 'la fête des fleurs', m: 4, d: 20, col: [0xff8ab4, 0xffd23a, 0xffffff], gifts: [['graine_rose', 5], ['o_buisson_fleuri', 1]], line: 'C\u2019est la fête des fleurs ! Toute l\u2019île sent bon le printemps.' },
+    { id: 'port', name: 'la fête du port', m: 7, d: 21, col: [0xffb040, 0xff6a5a, 0x6ad0ff], gifts: [['o_lampadaire', 1], ['cadeau', 1]], line: 'C\u2019est la fête du port ! Ce soir, les lanternes s\u2019allument sur la place.' },
+    { id: 'recoltes', name: 'la fête des récoltes', m: 10, d: 31, col: [0xff8a2a, 0xa05ad0, 0xffd23a], gifts: [['citrouille', 3], ['plat26_6', 1]], line: 'C\u2019est la fête des récoltes ! Citrouilles et velouté pour tout le monde.' },
+    { id: 'lumieres', name: 'la fête des lumières', m: 12, d: 24, col: [0xffd86a, 0xff6a6a, 0x8ae08a], gifts: [['f_lamp_standing', 1], ['cadeau', 2]], line: 'C\u2019est la fête des lumières ! Les guirlandes brillent sur toute l\u2019île.' },
+  ];
+  /** la fête d'aujourd'hui, ou null */
+  festToday40() { const d = new Date(); return (Game as any).FEST40.find((f: any) => f.m === d.getMonth() + 1 && f.d === d.getDate()) ?? null; }
+  /** la prochaine fête et dans combien de jours */
+  nextFest40() { const now = new Date(); now.setHours(0, 0, 0, 0); let best: any = null, bd = 1e9; for (const f of (Game as any).FEST40) { let t = new Date(now.getFullYear(), f.m - 1, f.d); if (t < now) t = new Date(now.getFullYear() + 1, f.m - 1, f.d); const dd = Math.round((+t - +now) / 86400000); if (dd < bd) { bd = dd; best = f; } } return { f: best, days: bd }; }
+  /** l'événement du samedi : une semaine pêche, une semaine insectes, une semaine fleurs */
+  weekEvent40() {
+    const d = new Date(); if (d.getDay() !== 6) return null;
+    const week = Math.floor((Date.now() / 86400000 + 3) / 7), E = [{ k: 'fish', name: 'le tournoi de pêche', goal: 5, what: 'poissons' }, { k: 'bug', name: 'la chasse aux insectes', goal: 5, what: 'insectes' }, { k: 'flower', name: 'la cueillette de fleurs', goal: 8, what: 'fleurs' }][week % 3];
+    const S: any = this.save; if (!S.event40 || S.event40.day !== today()) S.event40 = { day: today(), k: E.k, n: 0, done: false };
+    return { ...E, st: S.event40 };
+  }
+  /** appelé à chaque prise / cueillette : fait avancer l'événement du samedi */
+  eventTick40(kind: string) {
+    const e = this.weekEvent40(); if (!e || e.k !== kind || e.st.done) return;
+    e.st.n++; if (e.st.n < e.goal) { this.ui.toast(`${e.name[0].toUpperCase() + e.name.slice(1)} : ${e.st.n} / ${e.goal} ${e.what}`); return; }
+    e.st.done = true; this.give('cadeau', 2); this.give('ticket', 1); this.sfx.play('fanfare'); this.player.act('jump'); this.persist();
+    this.ui.toast(`Bravo, tu as réussi ${e.name} ! Mme Brindille t'envoie deux cadeaux et un billet d'avion.`, true);
+  }
+  /** décor de fête autour de la place : piquets et guirlande d'ampoules qui brillent */
+  festDecor40(f: any, hub: any) {
+    const g = new THREE.Group(), cx = hub.door.x, cz = hub.door.z + 7, R = 6.5, N = 10, posts: THREE.Vector3[] = [];
+    const wood = new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.8 });
+    for (let k = 0; k < N; k++) {
+      const a = (k / N) * Math.PI * 2, x = cx + Math.cos(a) * R, z = cz + Math.sin(a) * R, c = toCell(x, z);
+      let busy = !inside(c.i, c.j) || !!waterAt(x, z);
+      for (let di = -1; di <= 1 && !busy; di++) for (let dj = -1; dj <= 1 && !busy; dj++) busy = !inside(c.i + di, c.j + dj) || !!this.island.occ[idx(c.i + di, c.j + dj)];   // jamais collé à un bâtiment
+      if (busy) { posts.push(null as any); continue; }
+      const y = heightAt(x, z), post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.2, 8), wood); post.position.set(x, y + 1.1, z); post.castShadow = true; g.add(post); posts.push(new THREE.Vector3(x, y + 2.15, z));
+    }
+    const flagGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.13, 0, 0), new THREE.Vector3(0.13, 0, 0), new THREE.Vector3(0, -0.3, 0)]); flagGeo.computeVertexNormals();
+    const flagMats = f.col.map((c: number) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, side: THREE.DoubleSide }));
+    const bulbGeo = new THREE.SphereGeometry(0.07, 10, 8), mats = f.col.map((c: number) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, roughness: 0.3 }));
+    for (let k = 0; k < N; k++) {
+      const a = posts[k], b = posts[(k + 1) % N]; if (!a || !b) continue;
+      const L = a.distanceTo(b), n = Math.max(6, Math.round(L * 3));
+      for (let s = 1; s < n; s++) {
+        const t = s / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * 0.45;
+        const m = new THREE.Mesh(bulbGeo, mats[(k * 7 + s) % mats.length]); m.position.copy(p); g.add(m);
+        if (s % 2) { const fl = new THREE.Mesh(flagGeo, flagMats[(k + s) % flagMats.length]); fl.position.copy(p); fl.position.y -= 0.02; fl.lookAt(p.x + (b.z - a.z), p.y, p.z - (b.x - a.x)); g.add(fl); }   // fanions entre les ampoules
+      }
+    }
+    this.scene.add(g); this.daily.push(g);
+  }
+  festStart40() {
+    const f = this.festToday40(), hub = this.island?.buildings.find((b) => b.kind === 'mairie') ?? this.island?.buildings.find((b) => b.kind === 'tente');
+    if (f && hub) { this.festDecor40(f, hub); setTimeout(() => this.ui.toast(`${f.line} Va voir Mme Brindille, elle a un cadeau pour toi.`, true), 3000); return; }
+    const n = this.nextFest40(); if (n.days <= 3) setTimeout(() => this.ui.toast(`Plus que ${n.days} jour${n.days > 1 ? 's' : ''} avant ${n.f.name} !`), 3000);
+    const e = this.weekEvent40(); if (e && !e.st.done) setTimeout(() => this.ui.toast(`Aujourd'hui, c'est ${e.name} : ${e.goal} ${e.what} et Mme Brindille t'offre des cadeaux.`, true), 4500);
+  }
+  /** cadeau de fête, une fois par fête et par an, chez Mme Brindille */
+  festGift40(): string | null {
+    const f = this.festToday40(); if (!f) return null; const S: any = this.save, key = f.id + new Date().getFullYear(); S.fest40 = S.fest40 ?? {};
+    if (S.fest40[key]) return `${f.line} Profite bien de la fête !`;
+    const items = f.gifts.flatMap(([id, n]: [string, number]) => Array(n).fill(id)); if (!this.bagRoom(items)) return 'J\u2019ai un cadeau de fête pour toi, mais ton sac est plein ! Fais un peu de place et reviens me voir.';
+    for (const [id, n] of f.gifts) this.give(id, n); S.fest40[key] = true; this.persist(); this.sfx.play('fanfare');
+    return `${f.line} Voici ton cadeau : ${f.gifts.map(([id, n]: [string, number]) => (n > 1 ? n + ' ' : '') + itemDef(id).name).join(' et ')}.`;
+  }
   spawnDaily() {
     for (const o of this.daily) o.removeFromParent();
     if (
@@ -976,7 +1049,7 @@ export class Game {
       this.where !== 'home')
     )
       return;
-    this.spawnVisitor40();
+    this.spawnVisitor40(); this.festStart40();
     const r = rngFrom('jour' + this.seed + today());
     if (!this.edits['bottle:' + today()]) {
       const cand = [];
@@ -1110,16 +1183,16 @@ export class Game {
     if (q?.userData?.isCat) {
       (this as any).catSeen = true;
       const has = this.count(a.food) > 0 || this.count('friandise_chat') > 0; const love = sh.love[a.id] ?? 0;
-      const feed = () => { const it = this.count(a.food) > 0 ? a.food : 'friandise_chat'; this.take(it, 1); anim('eat', 5); this.sfx.play('pop'); this.ui.toast(`🐟 ${a.name} croque ${itemDef(it).name.toLowerCase()} avec appétit… miam !`);
+      const feed = () => { const it = this.count(a.food) > 0 ? a.food : 'friandise_chat'; this.take(it, 1); anim('eat', 5); this.sfx.play('pop'); this.ui.toast(`${a.name} croque ${itemDef(it).name.toLowerCase()} avec appétit.`);
         if (!x.tame) { sh.love[a.id] = love + 1; if (love + 1 >= 3) { sh.animals = [...(sh.animals ?? []), a.id]; x.tame = true; this.sfx.play('fanfare'); setTimeout(() => this.ui.say(a.name, `Miaou ! ${a.name} a décidé de rester avec toi. 💕 Il viendra se frotter à toi tous les jours.`, T, 'love'), 5200); } else setTimeout(() => this.ui.toast(`${a.name} t'aime un peu plus (${love + 1}/3)`), 5200); this.pushShared(); } };
-      const pet = () => { anim('pet', 5); this.sfx.play('pop'); this.ui.toast(`Rrrrrr… ${a.name} ronronne et ferme les yeux de bonheur 💕`); };
+      const pet = () => { anim('pet', 5); this.sfx.play('pop'); this.ui.toast(`${a.name} ronronne, les yeux fermés.`); };
       const opts: [string, () => void][] = [['Le caresser', pet], ...(has ? [[`Lui donner : ${this.count(a.food) > 0 ? food : 'friandise'}`, feed]] as [string, () => void][] : []), ['Le laisser tranquille', () => {}]];
-      if (x.tame) { const key = 'ani:' + a.id + ':' + today(); if (!this.edits[key]) opts.unshift(['Prendre son cadeau du jour', () => { this.net.edit(key, 1); this.give(a.gift); this.ui.toast(`${a.name} t'offre : ${itemDef(a.gift).name} 🎁`); anim('pet', 3); }]); }
+      if (x.tame) { const key = 'ani:' + a.id + ':' + today(); if (!this.edits[key]) opts.unshift(['Prendre son cadeau du jour', () => { this.net.edit(key, 1); this.give(a.gift); this.ui.toast(`${a.name} t'offre : ${itemDef(a.gift).name}.`); anim('pet', 3); }]); }
       return this.ui.say(a.name, x.tame ? `Miaou ! ${a.name} vient se frotter contre tes jambes.` : `Un ${a.label} ! Il te regarde avec ses grands yeux verts… Il adore ${food.toLowerCase()}. (${love}/3)`, T, 'smile', opts);
     }
     if (x.tame) {
       const key = 'ani:' + a.id + ':' + today(); const got = this.edits[key];
-      return this.ui.say(a.name, got ? `${a.name} se blottit contre toi. 💕` : `${a.name} est tout content de te voir ! Il t'a gardé un petit cadeau.`, T, 'love', got ? undefined : [['Prendre le cadeau', () => { if (Math.random() < 0.06) { const lures = ANIMALS.filter((z) => z.lure && z.id !== a.id).map((z) => z.lure!); const lu = lures[Math.floor(Math.random() * lures.length)]; if (this.give(lu)) this.ui.toast(`✨ Incroyable : ${a.name} t'a aussi rapporté ${itemDef(lu).name} !`, true); } if (!this.give(a.gift)) return this.ui.toast('Ton sac est plein.'); this.doEdit(key, true); this.sfx.play('pop'); this.ui.toast(`${a.name} t'offre : ${itemDef(a.gift).name} 🎁`); this.persist(); }], ['Lui faire un câlin', () => { this.player.act('raise'); this.ui.toast(`${a.name} adore les câlins 💕`); }]]);
+      return this.ui.say(a.name, got ? `${a.name} se blottit contre toi. 💕` : `${a.name} est tout content de te voir ! Il t'a gardé un petit cadeau.`, T, 'love', got ? undefined : [['Prendre le cadeau', () => { if (Math.random() < 0.06) { const lures = ANIMALS.filter((z) => z.lure && z.id !== a.id).map((z) => z.lure!); const lu = lures[Math.floor(Math.random() * lures.length)]; if (this.give(lu)) this.ui.toast(`${a.name} t'a aussi rapporté ${itemDef(lu).name}.`, true); } if (!this.give(a.gift)) return this.ui.toast('Ton sac est plein.'); this.doEdit(key, true); this.sfx.play('pop'); this.ui.toast(`${a.name} t'offre : ${itemDef(a.gift).name}.`); this.persist(); }], ['Lui faire un câlin', () => { this.player.act('raise'); this.ui.toast(`${a.name} adore les câlins.`); }]]);
     }
     const love = sh.love[a.id] ?? 0; const has = this.count(a.food) > 0;
     this.ui.say(a.name, `Tu as trouvé ${a.label} ! Il a l'air un peu timide… Il raffole des ${food.toLowerCase()}s, paraît-il. (${love}/3)`, T, 'smile', [
@@ -1450,7 +1523,7 @@ export class Game {
   pickUp(t: any) {
     if (t.type === 'shell') { const id = t.data.kind; if (!this.give(id)) return; this.player.act('pickup'); this.doEdit('picked:' + t.i + ',' + t.j, today()); setTimeout(() => this.showOff(id, `J'ai trouvé : ${itemDef(id).name} !`), 350); return; }
     if (t.type === 'special') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.doEdit('picked:' + t.i + ',' + t.j, today()); setTimeout(() => this.showOff(id, `J'ai trouvé : ${itemDef(id).name} !`), 350); return; }
-    if (t.type === 'flower') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.sfx.play('pop'); this.doEdit('gone:' + t.i + ',' + t.j, 1); return; }
+    if (t.type === 'flower') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.sfx.play('pop'); this.eventTick40('flower'); this.doEdit('gone:' + t.i + ',' + t.j, 1); return; }
     if (t.type === 'weed') { if (!this.give('herbe')) return; this.player.act('pickup'); this.sfx.play('rustle'); this.doEdit('gone:' + t.i + ',' + t.j, 1); return; }
   }
   dailyCount(k: string, max: number) { const n = this.save.daily[k] ?? 0; if (n >= max) return false; this.save.daily[k] = n + 1; return true; }
@@ -1619,6 +1692,7 @@ export class Game {
   catchCritter(c: Critter) {
     if (!this.give(c.id)) return;
     const first = !this.save.caught.includes(c.id); if (first) this.save.caught.push(c.id);
+    this.eventTick40(FISH.includes(c) ? 'fish' : 'bug');
     { const r = rarity(c); this.showOff(c.id, `J'ai attrapé : ${c.name} ! (${r}${r === 'Collector' ? ' 🌟✨✨' : r === 'Très rare' ? ' ✨✨' : r === 'Rare' ? ' ✨' : ''})`, first); }
   }
   // ---------- pêche : il faut viser une ombre ----------
@@ -1797,12 +1871,12 @@ export class Game {
     }
     if (b.kind === 'house' && b.villager && !this.isHome(b.villager)) {
       const v = VILLAGERS.find((x) => x.id === b.villager);
-      this.ui.toast(`${v?.name ?? "L'habitant"} n'est pas chez lui pour l'instant… La porte est fermée.`);
+      this.ui.toast(`${v?.name ?? "L'habitant"} n'est pas chez lui : la porte est fermée.`);
       return;
     }
     if (b.kind === 'house' && !b.villager && b.owner && !this.allowed(b.owner)) {
       const who = [...this.remotes.entries()].find(([id]) => id === b.owner)?.[1]?.name ?? 'son propriétaire';
-      (this.ui.toast(`🔒 C'est la maison de ${who}. Il faut qu'on te donne l'accès (téléphone → Joueurs).`), this.sfx.play('clink'));
+      (this.ui.toast(`C'est la maison de ${who}. Pour entrer, demande-lui l'accès (téléphone, appli Joueurs).`), this.sfx.play('clink'));
       return;
     }
     let I;
@@ -2004,12 +2078,13 @@ export class Game {
       if (sp.kind === 'board')
         return this.ui.say('Gazette de l’île', 'Que veux-tu consulter ?', null, 'smile', [
           ['Projets', () => this.ui.say('Projets', this.questSummary(), null, 'smile')],
-          ['Concours', () => this.ui.say('Concours', 'Aucun concours en cours. Défi libre à deux : comparez vos prises du jour !', null, 'happy')],
+          ['Défi du jour', () => this.defiDuJour()],
           [
             'Fêtes',
             () =>
               this.ui.say(
                 'Fêtes',
+                (() => { const n = this.nextFest40(); return (n.days === 0 ? `Aujourd'hui, c'est ${n.f.name} !` : `Prochaine fête : ${n.f.name}, dans ${n.days} jour${n.days > 1 ? 's' : ''}.`) + ' Chaque samedi : tournoi de pêche, chasse aux insectes ou cueillette de fleurs, à tour de rôle. '; })() +
                 'Idées de décor pour la saison : ' +
                   ({
                     hiver: 'guirlandes et cadeaux',
@@ -2188,7 +2263,7 @@ export class Game {
               ['Petit', 'Moyen', 'Grand'].map((nm, k) => [
                 nm + (k === cur ? ' (actuel)' : ''),
                 () => {
-                  (this.net.edit('camping:size', k), this.ui.toast(`⛺ Espace du camping : ${nm.toLowerCase()} !`));
+                  (this.net.edit('camping:size', k), this.ui.toast(`Camping : ${nm.toLowerCase()}.`));
                 },
               ]),
             );
@@ -2433,7 +2508,7 @@ export class Game {
                         this.pushShared(),
                         this.sfx.play('fanfare'),
                         say(
-                          `Félicitations ! ${sh.names[id]} et toi partagez maintenant une maison commune, plus grande, avec un coffre partagé. 🏡💕`,
+                          `C'est fait : ${sh.names[id]} et toi partagez maintenant une maison commune, plus grande, avec un coffre à deux.`,
                           undefined,
                           'love',
                         ));
@@ -2486,9 +2561,9 @@ export class Game {
       this.built('boutique') || choices.push(['Vendre (en attendant la boutique)', () => this.ui.openShop('sell', toy)]),
       0);
     const hb = this.island?.buildings.find((b) => b.kind === 'house' && b.owner === me);
-    (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), choices.push(['Qui vient sur la place ?', () => say('Chaque jour, un marchand s\'installe près de la mairie. ' + this.scheduleText40() + '. Et du mercredi au vendredi, une visiteuse passe souvent nous voir !', undefined)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
+    (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), (this.festToday40() && choices.push(['La fête !', () => say(this.festGift40()!, undefined, 'happy')])), choices.push(['Qui vient sur la place ?', () => say('Chaque jour, un marchand s\'installe près de la mairie. ' + this.scheduleText40() + '. Et du mercredi au vendredi, une visiteuse passe souvent nous voir !', undefined)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
   }
-  buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} ajouté à ton sac 📜`, true); }
+  buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} : dans ton sac.`, true); }
   questMusee(toy: Toy) {
     const q = this.shared.quest; const want = this.save.inv.filter((s) => itemDef(s.id).museum && !q.musee.includes(s.id));
     if (!want.length) return this.ui.say(STAFF.mairie.name, `Pour convaincre le Prof. Mottie de venir, il me faut 4 trouvailles différentes : poissons, insectes ou fossiles. On en a ${q.musee.length}/4. Prends le filet, la canne et la pelle !`, toy, 'smile');
@@ -2572,7 +2647,8 @@ export class Game {
             this.persist(),
             this.ui.refresh());
         },
-        t ? `✈️ En route vers ${t.name}…` : '✈️ Retour à la maison…',
+        t ? `En route vers ${t.name}…` : 'Retour à la maison…',
+        true,
       ));
   }
   // ---------- économie ----------
@@ -3242,7 +3318,7 @@ export class Game {
         P2.bkind === 'parcel')
       ) {
         const vill = VILLAGERS.find((x) => x.id === (v as any).villager);
-        setTimeout(() => this.ui.toast(`${vill.name} (${SPECIES_BY_ID[vill.species].label.toLowerCase()}, ${vill.trait}) s'installe sur l'île ! 🎉`, true), 900);
+        setTimeout(() => this.ui.toast(`${vill.name} s'installe sur l'île !`, true), 900);
       } else
         P2.bkind !== 'house' &&
           setTimeout(
@@ -3530,7 +3606,7 @@ export class Game {
   // ---------- boucle ----------
   private safeErr = new Set<string>();
   /** une partie qui plante ne doit pas figer tout le jeu : erreur signalée une fois, le reste continue */
-  safe(part: string, f: () => void) { try { f(); } catch (e: any) { const m = part + ' : ' + String(e?.message ?? e); if (!this.safeErr.has(m)) { this.safeErr.add(m); console.error(e); try { this.ui?.toast('⚠️ Petit souci (' + m.slice(0, 120) + ')'); } catch { /* */ } } } }
+  safe(part: string, f: () => void) { try { f(); } catch (e: any) { const m = part + ' : ' + String(e?.message ?? e); if (!this.safeErr.has(m)) { this.safeErr.add(m); console.error(e); try { this.ui?.toast('Petit souci (' + m.slice(0, 120) + ')'); } catch { /* */ } } } }
   frame() {
     const dt = Math.min(0.05, this.clock.getDelta());
     if (((this.t += dt), !this.island)) {
@@ -3741,6 +3817,7 @@ export class Game {
       this.safe('fondu', () => this.fadeOccluders(dt)),
       this.sky.position.copy(this.camera.position),
       this.post ? this.post.render() : this.renderer.render(this.scene, this.camera),
+      this.qTick(),
       this.keepPrograms(),
       this.started &&
         (this.net.sendPresence({
@@ -3791,22 +3868,22 @@ export class Game {
     }
   }
   alwaysDay = false;
-  settings: { music: number; amb: number; sfx: number; quality: string; shadows: boolean; cam: number; alwaysDay: boolean; textSpeed: number; hints: boolean } = (() => { const d = { music: 60, amb: 70, sfx: 80, quality: 'moyenne', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false }; try { const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') }; if (!s.hintsV2) { s.hints = false; s.hintsV2 = true; } return s; } catch { return d; } })();
+  settings: { music: number; amb: number; sfx: number; quality: string; shadows: boolean; cam: number; alwaysDay: boolean; textSpeed: number; hints: boolean } = (() => { const d = { music: 60, amb: 70, sfx: 80, quality: 'auto', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false }; try { const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') }; if (!s.hintsV2) { s.hints = false; s.hintsV2 = true; } return s; } catch { return d; } })();
   setSetting(k: string, v: any) { (this.settings as any)[k] = k === 'shadows' || k === 'alwaysDay' || k === 'hints' || k === 'clockAlways' || k === 'moneyAlways' ? !!v : v; try { localStorage.setItem('ile-reglages', JSON.stringify(this.settings)); } catch { /* */ } this.applySettings(); }
   applySettings() {
     const S = this.settings;
     ((this.sfx.musVol = S.music / 100), (this.sfx.ambVol = S.amb / 100), (this.sfx.sfxVol = S.sfx / 100), this.sfx.setVolumes());
-    const pr = S.quality === 'basse' ? 0.75 : S.quality === 'moyenne' ? 1 : Math.min(2, devicePixelRatio || 1);
-    if ((this.renderer.setPixelRatio(pr), this.resize(), this.sun)) {
+    const Q = this.qEff();
+    if ((this.resize(), this.sun)) {
       this.sun.castShadow = S.shadows;
-      const m = S.quality === 'haute' ? 2048 : S.quality === 'moyenne' ? 1536 : 1024;
+      const m = Q === 'haute' ? 2048 : Q === 'moyenne' ? 1536 : 1024;
       this.sun.shadow.mapSize.x !== m && (this.sun.shadow.mapSize.set(m, m), this.sun.shadow.map?.dispose(), (this.sun.shadow.map = null));
     }
-    (this.island?.decor && (this.island.decor.group.visible = S.quality !== 'basse'),
+    (this.island?.decor && (this.island.decor.group.visible = Q !== 'basse'),
       (this.camDist = S.cam),
       (this.camH = S.cam * 0.52),
       (this.alwaysDay = S.alwaysDay));
-    const key = S.quality;
+    const key = Q;
     key !== this.postKey &&
       ((this.postKey = key), (this.post = key === 'basse' ? null : new Post(this.renderer, this.scene, this.camera, key === 'haute')), this.resize());
   }
@@ -4219,6 +4296,30 @@ export class Game {
     this.cursor = hit.clone(); this.cursor.y = y;
   }
   /** Intérieurs : cache les murs (et ce qui est accroché dedans, hors de la pièce) qui sont entre la caméra et la pièce. */
+  /** (22/12, 7.2) activité de la mairie : chaque jour, un défi d'apporter quelques objets de l'île contre des Poufs (une fois par jour) */
+  defiDuJour() {
+    const L: [string, number][] = [['branche', 6], ['bois', 5], ['pierre', 4], ['coquillage', 5], ['pomme', 4], ['orange', 4], ['peche', 4], ['fraise', 6]];
+    const r = rngFrom('defi' + this.seed + today());
+    const [id, n] = L[Math.floor(r() * L.length)];
+    const it = itemDef(id), name = it?.name ?? id, prize = 600 + n * 150;
+    const daily = (this.save.daily ??= {});
+    if (daily.defi22) return this.ui.say('Défi du jour', `Bravo, le défi d'aujourd'hui est réussi ! Reviens demain pour un nouveau défi.`, null, 'happy');
+    const have = this.count(id);
+    const txt = `Aujourd'hui, la mairie a besoin de ${n} × ${name}. Récompense : ${prize.toLocaleString('fr-FR')} Poufs. Tu en as ${have}.`;
+    if (have < n) return this.ui.say('Défi du jour', txt + ' Reviens quand tu les as !', null, 'smile');
+    this.ui.say('Défi du jour', txt, null, 'happy', [
+      ['Donner', () => {
+        if (!this.take(id, n)) return;
+        daily.defi22 = 1;
+        this.save.money += prize;
+        this.sfx.play('coin' as any);
+        this.persist();
+        this.ui.refresh();
+        this.ui.say('Mme Brindille', `Merci beaucoup ! Voici ${prize.toLocaleString('fr-FR')} Poufs. L'île te remercie.`, this.intNpc, 'happy');
+      }],
+      ['Plus tard', () => {}],
+    ]);
+  }
   cutWalls() {
     const I = this.interior; if (!I || !I.group) return;
     if (I.cut22 === undefined) {

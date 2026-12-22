@@ -199,7 +199,7 @@ export class Net {
     if (m.cfg) this.remoteShared['island'] = m.cfg;
     if (m.seed && m.shared) this.remoteShared['shared_' + m.seed] = m.shared;
     for (const p of m.peers ?? []) if (p?.id && p.id !== this.me) this.others.set(p.id, p);
-    if (m.proto !== PROTO) this.onStatus('Attention : vos deux fichiers du jeu ne sont pas de la même version.', true);
+    if (m.proto !== PROTO) this.onStatus('Vos deux fichiers du jeu ne sont pas de la même version : prenez le même des deux côtés.', true);
     const edits = m.edits && typeof m.edits === 'object' ? m.edits : {};
     if (first) { this.local = edits; }
     else {

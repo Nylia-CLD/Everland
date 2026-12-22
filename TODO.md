@@ -210,7 +210,7 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Voyages : Capitaine Plume flottait au-dessus de l'eau à côté du ponton de l'île visitée → sur la plage
 - [x] Voyages : partir en étant assis·e / en nageant / en déco laissait l'état en cours → remis à zéro au départ
 - [x] Sortie d'un bâtiment : si devant la porte il n'y a pas de sol, on ressort à l'endroit sûr le plus proche (bot coincé dans l'eau sur l'île « bambou »)
-- [ ] Aéroport, plus tard : horloge murale = pendule de table collée au mur (pied visible), à remplacer par une vraie horloge murale
+- [x] Aéroport : horloge murale = pendule de table collée au mur (pied visible) → vraie horloge murale ronde dont les aiguilles suivent l'heure du jeu (même horloge à la mairie). (vérifié en capture)
 
 ## 21/12 (6 h) — jouer à deux sur deux ordinateurs (fil « Rendre le jeu jouable à deux »)
 - [x] Connexion directe entre les deux PC avec un code d'île, sans serveur à gérer (téléphone → Joueurs → « Ouvrir mon île » / « Rejoindre »)
@@ -257,11 +257,11 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Notifications de ramassage écrites par-dessus le menu F. (21/12 : corrigé en parallèle sur main, theme-ile.css)
 - [x] Heure du téléphone différente de l'horloge du jeu. (21/12 : corrigé en parallèle sur main)
 - [x] Grande bande noire en bas de l'écran à l'entrée des intérieurs. (21/12 : muret coupé, herbe et chemin de dalles devant la porte ; vérifié maison, mairie, boutique. Musée et aéroport non vérifiés)
-- [ ] Maison du joueur vide (fenêtres, rideaux, lampe, tapis, lit de départ…)
+- [x] Maison du joueur vide (fenêtres, rideaux, lampe, tapis, lit de départ…) : pièce chaleureuse (PR 27) et 21 meubles de départ (PR 68).
 - [ ] Tentes du camping en pyramides plates
 - [ ] Neige en taches blanches « autocollant »
 - [ ] Trous à fossiles en croix marron
-- [ ] Entrée du musée = rectangle noir
+- [x] Entrée du musée = rectangle noir : revérifié le 22/12, portes en bois visibles.
 - [ ] Toits vus de près = grands aplats
 - [x] Roue des outils (noms longs) et 3 plans avec la même icône : faits sur main.
 - [ ] Herbe à rayures ; accueil du musée caché ; boutique (socles, étiquettes) ; tapis de la mairie plat ; lumière jour/crépuscule/nuit à revérifier
@@ -414,6 +414,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).
 - [x] Collisions : murs invisibles du musée et du camping retirés, meubles bloquants là où on les voit (0.3)
 - [x] Objets qui flottent : boutique, aéroport, camping, ponts, étal de miel (0.4)
+- [x] Panneaux de l'aéroport, tablette de la mairie, porte-parapluies de la boutique (contrôle du 22/12 au soir)
 - [x] Objets tombés : posés au ras du sol d'après leur vraie forme (brochette, fleurs, graines, navet flottaient ; flocon et fleurs enfoncés) (445 objets mesurés, 22/12)
 - [x] Même taille dans l'arbre, au sol et en main ; insectes plus grands (0.5)
 - [x] Bête posée au sol qui devenait un cube bleu
@@ -446,7 +447,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Boutique : grand tapis sous les nouveautés, chemin d'entrée, tapis sous les mannequins, lambris sur les côtés, 2 fenêtres, appliques, fanions le long des murs (rien au plafond), étal de fruits rond, cagettes de légumes avec prix à la craie, étagères murales garnies (bocaux, torchons, bougies, paniers), tableau noir « Bienvenue », banc et porte-parapluies. (vérifié en capture)
 - [x] Jardin des intérieurs : les lampadaires n'avaient que leur tête (la caméra prenait leur poteau pour un mur et le cachait). (vérifié en capture)
 - [x] Jardin des intérieurs : les arbres n'avaient que leur tronc ; tous les feuillages s'empilaient au milieu de la pièce (en mairie, un gros buisson cachait le bureau du maire). Cause : le vent des feuillages (vent.ts) ignorait la position de chaque arbre dessiné en série. (vérifié en capture)
-- [ ] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : à meubler un par un.
+- [x] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : meublés (PR 61, 68).
 ## 22/12 — outils un par un : 2. la hache
 - [x] Modèle 3D refait dans la famille de la pelle (bois verni, vert sauge, or, fleur crème, liane), fer agrandi pour se lire vu de haut (planches/Hache-avant-apres.jpg)
 - [x] Prise en main : fer tourné de 45° autour du manche (essayé 0°, 45°, 90°, de profil, de face et de dos)
@@ -485,7 +486,15 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prise en main inchangée, vérifiée en jeu
 - [ ] L'échelle posée contre une falaise utilise un autre modèle (game.ladders) : à refaire dans le même style
 - [ ] Animations (poser l'échelle, sauter à la perche) : fil « Animer les outils et les récoltes »
+- [x] 7.2 Mairie, activités : « Défi du jour » sur le panneau d'affichage (apporter quelques objets de l'île, différents chaque jour, contre des Poufs, une fois par jour) et « Idée du jour » dans la boîte à idées. (testé : don accepté, Poufs reçus, défi marqué réussi)
+- [x] 7.3 Musée : volière du jardin aux papillons vérifiée en mouvement (27 papillons qui volent) ; galerie des fossiles éclaircie.
 
+## 22/12 (14 h) — caméra, 2e série des bots (bots/rapports/2026-12-22-REVUE.md)
+- [x] Vue V collée au mur du musée, écran gris : la caméra teste maintenant les vrais murs (lancer de rayon dans les deux sens) et reste devant le mur, même tout près.
+- [x] Grand toit plat entre la caméra et le personnage près de la mairie : vue normale, la caméra passe au-dessus (vrais rayons, monte un peu plus vite).
+- [x] Caméra qui saute quand on tourne : mesuré sur maison, mairie, camping, boutique, aéroport ; après la première image, chaque pas suit la souris (pas plus que l'arc normal).
+- [x] Silhouette crème sans obstacle sur le ponton : les sols et pontons ne comptent plus. Tache crème sur la tête quand l'outil passe derrière : tout le corps est dessiné après la silhouette.
+- [ ] Feuillages au premier plan qui cachent le personnage : laissé tel quel, car la caméra ne doit pas bouger à cause des arbres (sa règle du 22/12). À reparler avec elle si ça la gêne.
 ## 22/12 — feuille de route 9.4
 - [x] Raretés par heure (41 bestioles) et par saison, heures dans l'encyclopédie.
 - [x] Don au musée : petit mot sur la trouvaille, progression, billets d'avion aux paliers.
@@ -508,6 +517,11 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — feuille de route 9.8
 - [x] Chaque île de voyage montre ses bestioles exclusives, message d'arrivée avec ce qui manque au musée.
 - [x] Arrivée et retour testés sur les 6 îles (jamais dans l'eau).
+
+## Feuille de route 9.9 Fêtes et surprises (22/12, branche claude/roadmap-9-9)
+- [x] Une fête par saison (fleurs, port, récoltes, lumières) avec décor, cadeau de Mme Brindille et compte à rebours dans la gazette.
+- [x] Un petit événement chaque samedi (pêche, insectes, fleurs à tour de rôle) avec récompense.
+- [ ] Plus tard : stands et mini-jeux propres à chaque fête, habitants qui viennent sur la place pendant la fête.
 ## 22/12 (14 h) — caméra, 2e série des bots (bots/rapports/2026-12-22-REVUE.md)
 - [x] Vue V collée au mur du musée, écran gris : la caméra teste maintenant les vrais murs (lancer de rayon dans les deux sens) et reste devant le mur, même tout près.
 - [x] Grand toit plat entre la caméra et le personnage près de la mairie : vue normale, la caméra passe au-dessus (vrais rayons, monte un peu plus vite).
@@ -519,3 +533,26 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prix qui varient un peu chaque jour + article du jour annoncé par Bastien.
 - [x] Équilibre des métiers vérifié sur le papier (écart max ≈ ×3,8).
 - [ ] Commandes d'habitants : PR 65 (fil des habitants).
+## 22/12 — taille des fruits (bots : « énormes », 51 à 89 cm)
+- [x] Fruits d'arbre ramenés à 30-35 cm, la même taille dans l'arbre, au sol et en main (taille choisie le 22/12 : intermédiaire, ronds et lisibles) (planches/Fruits-taille-avant-apres.jpg)
+## 22/12 — outils qui passaient dans le sol au repos
+- [x] Arrosoir (-20 cm → +5), perche (-11 → +8), pelle (-4 → +5), canne tenue relevée
+- [ ] Pose de port de l'arrosoir avec l'avant-bras relevé (fil des animations), puis le remettre plus grand
+
+## 22/12 (soir) — feuille de route 10.5 : sauvegarde
+- [x] Exporter sa partie dans un fichier .json (Paramètres → Ma partie → Exporter) et la recharger (Importer). Copie de secours gardée avant chaque import. Testé : export, modification, import, la partie revient.
+- [x] Une nouvelle version n'efface plus la partie TEST. On ne repart de zéro que si le lancement précédent n'a jamais abouti, et la partie est alors gardée de côté (TEST:__secours).
+
+## 22/12 (soir) — feuille de route 10.6 : performances
+- [x] Qualité « Auto » (par défaut) : premier niveau deviné d'après la carte graphique, puis mesure des images par seconde ; baisse d'un cran sous 38 images/s, remonte au-dessus de 57 (jamais au-dessus d'un niveau qui a ramé). Le niveau trouvé est gardé pour la prochaine fois.
+- [x] Résolution plafonnée selon la taille de l'écran (Basse 1 M pixels, Moyenne 2,2 M, Haute 4,2 M) : vérifié sur 1366×768, 1920×1080 et 2560×1440.
+- [ ] À mesurer sur son PC (pas possible ici) : Paramètres → Graphismes affiche le niveau choisi et les images par seconde.
+
+## 22/12 — Étape 8.4 : meubles d'intérieur (feuille de route)
+- [x] Salon : canapés, fauteuils, chaises, tables (lot 1)
+- [x] Chambre : lits, commodes, petits meubles (lot 2)
+- [x] Cuisine : frigo, cuisinière, évier, plan de travail, bouilloire (lot 3)
+- [ ] Luminaires, cadres, étagères, tapis, livres
+- [ ] Plantes d'intérieur (cactus)
+- [ ] Icônes du catalogue à refaire d'après les nouveaux modèles
+- [x] 7.5 Aéroport, vols : aller et retour vérifiés de bout en bout (départ, arrivée sur l'île de voyage, retour devant l'aéroport). L'écran noir avec un emoji avion est remplacé par un ciel, des nuages et un petit avion dessiné qui traverse l'écran (il part une fois l'île chargée).
