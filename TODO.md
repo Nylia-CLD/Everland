@@ -583,3 +583,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte
 - [ ] 10.3 Coupure et retour (reconnexion vérifiée ; voyages à revoir)
 - [ ] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île
+## 22/12 (soir) — feuille de route 10.8 : ménage du code et poids du jeu
+- [x] Fichier du jeu : 41,7 Mo → 25,7 Mo. Les modèles 3D sont compressés sans perte (gzip) dans la page et décompressés au chargement ; les squelettes du musée (skel.glb, 5,3 → 2 Mo) passent au même format compressé que les autres modèles. Musée vérifié avant/après : identique.
+- [x] Code mort : genac.ts (prototype d'île) et mapdraw.ts (ancienne carte) sortis dans game/archives/ ; bugMeshOld et shellOld (anciens modèles jamais appelés) supprimés.
+- [ ] Possible plus tard : nature.glb pourrait gagner 1,3 Mo, pas fait car il contient les arbres (règle : ne pas toucher aux arbres).

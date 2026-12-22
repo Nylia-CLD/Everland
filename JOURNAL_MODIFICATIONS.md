@@ -36,6 +36,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Falaises de mer (`terrain.ts`, attribut `mer`) : plus de bande verte au milieu de la paroi.
 - Îles de voyage (`buildMystery`, `scatter`) : plus d'arbres, moins de rochers ; bambous en bosquets (une case libre autour de chacun), fleurs rares en massifs d'une couleur, cerisiers en fleurs sur l'île aux fleurs, sol de sous-bois sur l'île aux champignons (`ground: 'foret'`), herbe tropicale moins fluo, plus de fleurs dans la neige de l'île givrée. Mêmes quantités d'objets rares qu'avant.
 - Vu : 4 îles de départ différentes, les 6 îles de voyage, les 4 saisons. Planche : planches/Decor-9-cascades-iles.jpg. Pas vérifié : fluidité sur une vraie carte graphique, île visitée à deux.
+## 22/12 (soir) — 10.8 ménage du code et poids du jeu
+- `scripts_single.mjs` : chaque .glb est compressé en gzip (niveau 9) avant le base64 (`data:application/gzip;base64,`). `models.ts` décompresse avec DecompressionStream (ancien format data:model/gltf-binary toujours lu). HTML : 41,7 → 25,7 Mo.
+- `public/skel.glb` recompressé avec gltf-transform meshopt (comme les autres sets ; models.ts dequant déjà en place) : 5,3 → 2 Mo. nature.glb laissé tel quel (arbres).
+- Code mort : `src/world/genac.ts` et `src/ui/mapdraw.ts` déplacés dans `game/archives/` (non importés) ; `bugMeshOld`, `shellOld` supprimés de props.ts. Note : le reste des fonctions exportées non utilisées est déjà retiré du fichier par Vite (tree-shaking), les enlever ne réduirait pas le poids.
+
 ## 22/12 (soir) — 10.6 réglage d'image adapté à l'ordinateur
 - `game/src/game/qualite.ts` (nouveau) : finesse(niveau, w, h) plafonne les pixels calculés ; deviner(carte graphique) ; QualiteAuto.mesure(vrai dt) baisse/remonte, mémorisé dans localStorage `ile-qualite-auto` (par carte graphique).
 - `game.ts` : settings.quality 'auto' par défaut (l'ancien défaut 'moyenne' migre une fois, drapeau qualV2), qEff() remplace S.quality partout, qTick() après chaque rendu, resize() applique finesse().

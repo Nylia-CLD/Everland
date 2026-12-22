@@ -114,25 +114,6 @@ export function grassTuft(season: Season) {
 export function rock(big = false) { const g = new THREE.Group(); const r = new THREE.Mesh(new THREE.DodecahedronGeometry(big ? 0.55 : 0.3, 1), M(0xa8a8b2, 0.9)); r.scale.set(1.2, 0.75, 1); r.position.y = big ? 0.3 : 0.15; r.castShadow = true; g.add(r); return g; }
 let shellTex: THREE.Texture | null = null;
 export function shell(kind: string) { return natureShell(kind); }
-export function shellOld(kind: string) {
-  const g = new THREE.Group();
-  if (kind === 'etoile') {
-    const sh = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + Math.PI / 2, r = k % 2 ? 0.045 : 0.13; if (!k) sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); else sh.lineTo(Math.cos(a) * r, Math.sin(a) * r); } sh.closePath();
-    const st = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.015, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.02, bevelSegments: 4 }), M(0xff8a5a, 0.6)); st.rotation.x = -Math.PI / 2; st.position.y = 0.02; g.add(st);
-    for (let k = 0; k < 5; k++) for (let d = 1; d <= 3; d++) { const a = (k / 5) * Math.PI * 2 + Math.PI / 2; g.add(sph(M(0xffd0a0, 0.5), Math.cos(a) * d * 0.03, 0.058, -Math.sin(a) * d * 0.03, 0.009)); }
-  } else if (kind === 'conque') {
-    const pts: THREE.Vector2[] = []; for (let k = 0; k <= 16; k++) { const t = k / 16; pts.push(new THREE.Vector2(0.075 * Math.sin(t * Math.PI * 0.95) * (1 - t * 0.55) + 0.004, t * 0.24 - 0.12)); }
-    const c = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), M(0xffe2cc, 0.35)); c.rotation.z = Math.PI / 2; c.position.y = 0.075; g.add(c);
-    for (let k = 0; k < 5; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.06 - k * 0.01, 0.008, 6, 18), M(0xf0b89a, 0.4)); r.rotation.y = Math.PI / 2; r.position.set(0.05 - k * 0.035, 0.075, 0); g.add(r); }
-    const lip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10, 0, Math.PI), M(0xff9aa0, 0.3, { side: THREE.DoubleSide })); lip.scale.set(1.2, 0.8, 0.5); lip.position.set(-0.02, 0.07, 0.05); g.add(lip);
-  } else {
-    if (!shellTex) { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const x = cv.getContext('2d')!; const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#fff3ea'); gr.addColorStop(1, '#ffb4a8'); x.fillStyle = gr; x.fillRect(0, 0, 128, 64); for (let i = 0; i < 128; i += 10) { x.fillStyle = 'rgba(200,90,80,.35)'; x.fillRect(i, 0, 4, 64); } for (let j = 10; j < 64; j += 12) { x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(0, j, 128, 2); } shellTex = new THREE.CanvasTexture(cv); shellTex.colorSpace = THREE.SRGBColorSpace; }
-    const fan = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 10, -Math.PI * 0.4, Math.PI * 0.8, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: shellTex, roughness: 0.45, side: THREE.DoubleSide }));
-    fan.scale.set(1, 0.35, 1); fan.rotation.y = Math.PI; fan.position.set(0, 0.0, 0.05); g.add(fan);
-    const ears = M(0xffc8bc, 0.45); for (const s2 of [-1, 1]) { const e = box(ears, s2 * 0.025, 0.01, 0.06, 0.04, 0.012, 0.03); e.rotation.y = s2 * 0.3; g.add(e); }
-  }
-  return g;
-}
 export function digSpot() { const g = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = box(M(0x6e4c34), 0, 0.012, 0, 0.45, 0.01, 0.05); b.rotation.y = (k * Math.PI) / 4; g.add(b); } return g; }
 export function hole() { const g = new THREE.Group(); g.add(cyl(M(0x4a3222), 0, 0, 0, 0.32, 0.02, 0.32, 16)); g.add(sph(M(0x8a6040), 0.35, 0.05, 0.1, 0.12, 0.06, 0.1)); return g; }
 export function moneySpot() { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CircleGeometry(0.3, 16), M(0xffe680, 0.3, { emissive: 0xffc030, emissiveIntensity: 0.6 })); s.rotation.x = -Math.PI / 2; s.position.y = 0.02; g.add(s); return g; }
@@ -462,42 +443,6 @@ function wingTex(c1: number, c2: number, c3: number | undefined, kind: string) {
 const bugTexCache = new Map<string, THREE.Material>();
 export function bugMesh(look: { shape?: string; c: number; c2?: number; c3?: number }) {
   return bugMesh3(look);
-}
-export function bugMeshOld(look: { shape?: string; c: number; c2?: number; c3?: number }) {
-  const g = new THREE.Group(); const sh = look.shape ?? 'butterfly'; const C = M(look.c, 0.4), C2 = M(look.c2 ?? 0x222222, 0.4), K = M(0x1a1a1a, 0.4);
-  const body = (len = 0.07, r = 0.012, c = K) => g.add(sph(c, 0, 0, 0, r, r, len));
-  if (sh === 'butterfly' || sh === 'swallowtail' || sh === 'moth') {
-    const key = look.c + ':' + look.c2 + ':' + look.c3 + sh; let wm = bugTexCache.get(key);
-    if (!wm) { wm = new THREE.MeshStandardMaterial({ map: wingTex(look.c, look.c2 ?? 0x222222, look.c3, sh), side: THREE.DoubleSide, roughness: 0.6 }); bugTexCache.set(key, wm); }
-    for (const s2 of [-1, 1]) {
-      const wg = new THREE.Group(); wg.name = s2 < 0 ? 'wl' : 'wr';
-      const f = new THREE.Mesh(new THREE.CircleGeometry(0.075, 12), wm); f.rotation.x = -Math.PI / 2; f.scale.set(1.1, 1, 1); f.position.set(s2 * 0.07, 0, 0.03); if (s2 < 0) f.rotation.z = Math.PI; wg.add(f);
-      const b = new THREE.Mesh(new THREE.CircleGeometry(0.055, 12), wm); b.rotation.x = -Math.PI / 2; b.position.set(s2 * 0.05, 0, -0.045); wg.add(b);
-      if (sh === 'swallowtail') { const t = new THREE.Mesh(new THREE.PlaneGeometry(0.015, 0.07), wm); t.rotation.x = -Math.PI / 2; t.position.set(s2 * 0.06, 0, -0.1); wg.add(t); }
-      g.add(wg);
-    }
-    body(sh === 'moth' ? 0.06 : 0.065, sh === 'moth' ? 0.02 : 0.012, sh === 'moth' ? C2 : K);
-    for (const s2 of [-1, 1]) { const a = cyl(K, 0, 0, 0, 0.003, 0.07, 0.003, 4); a.position.set(s2 * 0.015, 0, 0.06); a.rotation.set(1.1, 0, -s2 * 0.4); g.add(a); }
-  } else if (sh === 'dragonfly') {
-    g.add(sph(C, 0, 0, -0.04, 0.012, 0.012, 0.1)); g.add(sph(C, 0, 0, 0.05, 0.02, 0.018, 0.03)); for (const s2 of [-1, 1]) g.add(sph(K, s2 * 0.015, 0.008, 0.07, 0.012));
-    for (const z of [0.04, 0.0]) for (const s2 of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.03), M(look.c2 ?? 0xd8eaff, 0.2, { transparent: true, opacity: 0.6, side: THREE.DoubleSide })); w.rotation.x = -Math.PI / 2; w.position.set(s2 * 0.075, 0.01, z); w.name = s2 < 0 ? 'wl' : 'wr'; g.add(w); }
-  } else if (sh === 'bee') { g.add(sph(C, 0, 0, 0, 0.03, 0.028, 0.04)); for (const z of [-0.012, 0.012]) g.add(sph(C2, 0, 0, z, 0.031, 0.029, 0.008)); g.add(sph(K, 0, 0, 0.045, 0.02)); for (const s2 of [-1, 1]) { const w = sph(M(0xffffff, 0.2, { transparent: true, opacity: 0.7 }), s2 * 0.03, 0.03, 0, 0.03, 0.005, 0.02); w.name = s2 < 0 ? 'wl' : 'wr'; g.add(w); } }
-  else if (sh === 'ladybug') { const d = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), C); g.add(d); g.add(sph(K, 0, 0.005, 0.045, 0.02)); for (let k = 0; k < 6; k++) g.add(sph(K, (k % 2 ? 1 : -1) * 0.02, 0.03, -0.02 + Math.floor(k / 2) * 0.018, 0.009)); g.add(box(K, 0, 0.04, 0, 0.003, 0.012, 0.09)); }
-  else if (sh === 'beetle' || sh === 'stag') { g.add(sph(C, 0, 0.02, 0, 0.04, 0.025, 0.055)); g.add(sph(C2, 0, 0.02, 0.06, 0.025, 0.02, 0.02)); if (sh === 'beetle') { const h = cyl(C2, 0, 0.02, 0.07, 0.008, 0.06, 0.003, 6); h.rotation.x = 0.9; g.add(h); } else for (const s2 of [-1, 1]) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.006, 5, 10, Math.PI), C2); m.position.set(s2 * 0.012, 0.025, 0.09); m.rotation.set(Math.PI / 2, 0, s2 > 0 ? 0 : Math.PI); g.add(m); } for (let k = 0; k < 3; k++) for (const s2 of [-1, 1]) g.add(box(K, s2 * 0.045, 0.005, -0.02 + k * 0.025, 0.04, 0.004, 0.004)); }
-  else if (sh === 'grasshopper' || sh === 'mantis' || sh === 'phasme' || sh === 'cicada') {
-    const L = sh === 'phasme' ? 2.2 : 1; g.add(sph(C, 0, 0.02, 0, 0.016, 0.018, 0.06 * L));
-    if (sh === 'cicada') { g.add(sph(C, 0, 0.02, 0, 0.03, 0.025, 0.05)); for (const s2 of [-1, 1]) g.add(sph(M(look.c2 ?? 0xd8eaff, 0.2, { transparent: true, opacity: 0.6 }), s2 * 0.025, 0.04, -0.02, 0.03, 0.004, 0.07)); }
-    else { for (const s2 of [-1, 1]) { const leg = box(C2, s2 * 0.025, 0.03, -0.03, 0.006, 0.05, 0.05); leg.rotation.x = 0.7; g.add(leg); } g.add(sph(C2, 0, 0.03, 0.06 * L, 0.015)); }
-    if (sh === 'mantis') for (const s2 of [-1, 1]) { const a = box(C2, s2 * 0.015, 0.05, 0.05, 0.006, 0.05, 0.008); a.rotation.x = -0.8; g.add(a); }
-  }
-  else if (sh === 'ant') { for (const z of [-0.03, 0, 0.025]) g.add(sph(C, 0, 0.012, z, 0.012, 0.012, 0.016)); }
-  else if (sh === 'snail') { const shl = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.02, 8, 14), C); shl.position.set(0, 0.045, -0.01); shl.rotation.y = Math.PI / 2; g.add(shl); g.add(sph(C2, 0, 0.012, 0.01, 0.018, 0.012, 0.06)); for (const s2 of [-1, 1]) g.add(cyl(C2, s2 * 0.01, 0.015, 0.06, 0.003, 0.03, 0.003, 4)); }
-  else if (sh === 'pillbug') { for (let k = 0; k < 5; k++) g.add(sph(k % 2 ? C : C2, 0, 0.015, -0.03 + k * 0.015, 0.025, 0.018, 0.01)); }
-  else if (sh === 'strider') { g.add(sph(C, 0, 0.01, 0, 0.008, 0.008, 0.035)); for (let k = 0; k < 3; k++) for (const s2 of [-1, 1]) { const l = box(C2, s2 * 0.04, 0.005, -0.02 + k * 0.02, 0.08, 0.002, 0.002); l.rotation.y = s2 * (k - 1) * 0.4; g.add(l); } }
-  else if (sh === 'hermit') { const shl = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 10), C); shl.rotation.x = -1.3; shl.position.set(0, 0.04, -0.01); g.add(shl); g.add(sph(C2, 0, 0.02, 0.04, 0.025, 0.02, 0.025)); for (const s2 of [-1, 1]) g.add(sph(C2, s2 * 0.03, 0.02, 0.06, 0.018, 0.012, 0.02)); }
-  else if (sh === 'crab') { const f = fishMesh(look as any, 1); f.scale.setScalar(0.6); g.add(f); }
-  else if (sh === 'firefly') { g.add(sph(C, 0, 0, 0, 0.012, 0.012, 0.03)); g.add(sph(M(look.c2 ?? 0xfff060, 0.3, { emissive: look.c2 ?? 0xfff060, emissiveIntensity: 2 }), 0, 0, -0.025, 0.015)); for (const s2 of [-1, 1]) { const w = sph(M(0xffffff, 0.2, { transparent: true, opacity: 0.4 }), s2 * 0.02, 0.01, 0, 0.02, 0.003, 0.015); w.name = s2 < 0 ? 'wl' : 'wr'; g.add(w); } }
-  g.scale.setScalar(1.6); return g;
 }
 export function lureBowl(col: number) { const g = new THREE.Group(); g.add(cyl(M(0xf07f72, 0.6), 0, 0, 0, 0.26, 0.12, 0.2, 18)); g.add(cyl(M(0xfff4e0, 0.7), 0, 0.1, 0, 0.23, 0.03, 0.23, 18)); for (let k = 0; k < 10; k++) g.add(sph(M(col, 0.4), Math.cos(k * 2.3) * 0.12, 0.13, Math.sin(k * 2.3) * 0.12, 0.05)); const sp = sph(M(0xffe060, 0.3, { emissive: 0xffc030, emissiveIntensity: 1 }), 0, 0.35, 0, 0.04); sp.name = 'spark'; g.add(sp); return g; }
 /** 22/12 — tailles des objets refaits (objets3d / produits3d) : modélisés à taille réelle, ils paraissaient minuscules
