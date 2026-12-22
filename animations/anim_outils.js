@@ -269,11 +269,11 @@
         [0.8, R({ aR: -0.95, aL: -0.8, tool: 0.85, bx: 0.05, by: 0.7, hx: 0 })],   // on jette sur le côté
         [1.1, R({})]] },
       // HACHE : balayage horizontal (lisible de haut, la caméra du jeu est presque au-dessus) : élan sur le côté, coup sec, rebond
-      chop: { dur: 0.95, grip: 0.18, keys: [
+      chop: { dur: 0.95, grip: 0.18, edge: 1.5708, keys: [
         [0, R({})],
         [0.1, R({ aR: -0.6, aL: -0.5, tool: 0.6, by: -0.15, bpy: -0.02 })],   // anticipation : on se tasse, on tourne un peu
-        [0.3, R({ aR: -1.35, aL: -1.1, aRz: 0.55, aLz: 0.25, tool: 1.6, by: 1.05, bx: -0.05, hx: -0.05 }), 'out'],   // grand élan sur le côté, hache à l'horizontale derrière
-        [0.34, R({ aR: -1.35, aL: -1.1, aRz: 0.55, aLz: 0.25, tool: 1.6, by: 1.12, bx: -0.05, hx: -0.05 })],
+        [0.3, R({ aR: -1.75, aL: -1.4, aRz: 0.55, aLz: 0.25, tool: 1.05, by: 1.05, bx: -0.05, hx: -0.05 }), 'out'],   // grand élan sur le côté, hache à l'horizontale derrière
+        [0.34, R({ aR: -1.75, aL: -1.4, aRz: 0.55, aLz: 0.25, tool: 1.05, by: 1.12, bx: -0.05, hx: -0.05 })],
         [0.4, R({ aR: -1.45, aL: -1.3, aRz: 0, aLz: 0.35, tool: 1.6, by: -0.35, bx: 0.12, bpy: -0.03 }), 'in'],   // balayage : le fer frappe le tronc
         [0.47, R({ aR: -1.4, aL: -1.25, aRz: 0.05, aLz: 0.3, tool: 1.55, by: -0.2, bx: 0.08 })],
         [0.62, R({ aR: -1.3, aL: -1.1, tool: 1.3, by: -0.1 })],
@@ -396,12 +396,13 @@
         if (S.name === 'vaultR') { vaultPose(this, clamp(S.t / 1.5)); if (S.t > 1.5) this.__ao = null; return; }
         var P = POSES[S.name]; if (!P) { this.__ao = null; return; }
         var tm = this.toolSlot.children[0], cy = tm && tm.userData.carry;
-        if (S.t >= P.dur) { if (cy) tm.position.y = -cy; this.__ao = null; this.toolSlot.rotation.x = this.toolRest; this.toolSlot.rotation.z = (this.tool || '').indexOf('can') === 0 ? 0 : -0.22; return; }
+        if (S.t >= P.dur) { if (cy) tm.position.y = -cy; if (tm && tm.userData.spin != null) tm.rotation.y = tm.userData.spin; this.__ao = null; this.toolSlot.rotation.x = this.toolRest; this.toolSlot.rotation.z = (this.tool || '').indexOf('can') === 0 ? 0 : -0.22; return; }
         var w = Math.min(seg(S.t, 0, 0.09), 1 - seg(S.t, P.dur - 0.16, P.dur));   // fondu d'entrée et de sortie : aucun à-coup
         var pose = kf(P.keys, S.t);
         if (P.wave && S.t > 0.45 && S.t < 1.25) { var wk = Math.sin((S.t - 0.45) / 0.8 * Math.PI); pose = Object.assign({}, pose); pose.by = Math.sin((S.t - 0.45) * 7) * 0.22 * wk; pose.toolZ = Math.sin((S.t - 0.45) * 7) * 0.1 * wk; }
         applyPose(this, pose, w);
-        if (cy && P.slide) tm.position.y = -cy * (1 - w);   // la main glisse jusqu'à la poignée pendant le geste : la lame va plus loin devant
+        if (cy && P.slide) tm.position.y = -cy * (1 - w);
+        if (tm && tm.userData.spin != null && P.edge != null) tm.rotation.y = tm.userData.spin + ((window.__aoEdge != null ? window.__aoEdge : P.edge) - tm.userData.spin) * w;   // le tranchant mène pendant le coup   // la main glisse jusqu'à la poignée pendant le geste : la lame va plus loin devant
         if (P.grip) gripLeft(this, P.grip, w);
       } catch (e) { this.__ao = null; console.error('[anim-outils]', e); }
     };
