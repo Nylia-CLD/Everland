@@ -383,6 +383,15 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Changer d'outil en pleine action : 292 essais au hasard sans erreur (0.7)
 - [ ] Musée : 0,3 à 0,6 s de préparation, cachée par l'écran noir (à alléger si ça se sent)
 - [ ] 30 minutes de jeu d'affilée sans arrêt de plus d'une demi-seconde, à mesurer sur un vrai PC
+## Habitants vivants (22/12) — feuille de route 6.7 à 6.11 (fil « Rendre les habitants vivants »)
+- [x] 6.7 Modèles des 10 habitants, du personnel, des visiteurs, marchands, campeurs et du pilote refaits d'après la planche 12 (26 personnages, même niveau).
+- [x] 6.8 Déplacements : ils cherchent leur chemin, contournent les obstacles et les gens, passent les ponts, préfèrent les chemins posés.
+- [x] 6.9 Vie quotidienne : matin, midi, soir, nuit ; 14 occupations, goûts et heures de lever propres à chacun.
+- [ ] 6.10 Paroles : au moins 40 phrases propres à chacun, jamais deux fois la même dans une journée.
+- [ ] 6.11 Amitié : petites demandes, cadeaux, lettres, souvenirs, anniversaires.
+- À voir (6.5 / 6.12) : le personnage joueur garde l'ancien style à grosse tête, il jure un peu à côté des nouveaux habitants.
+- À décider : une journée du jeu dure 6 h réelles dans `core/clock.ts` (now / 360000) alors que CONTEXTE_PROJET.md dit 60 min. Pas modifié.
+
 ## 22/12 — outils un par un (message du 22/12 0 h 19) : 1. la pelle
 - [x] Planche du modèle (planches/Pelle-1-planche.png) puis modèle 3D (style vert sauge, bois, or, fleur, liane) et prise en main : portée par le milieu du manche, lame devant (planches/Pelle-avant-apres.jpg)
 - [ ] Animations de la pelle sur chaque sol (terre, sable, neige, chemin, mur, arbre, caillou, eau) : fil « Animer les outils et les récoltes »
