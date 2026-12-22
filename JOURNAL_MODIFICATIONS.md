@@ -795,3 +795,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 
 ## 22/12 19 h — 5.11 icônes des objets plus « dessin »
 - thumbs.ts : les icônes (rendues depuis les modèles 3D actuels, outils refaits compris) passent en aplats façon dessin : ombrage en 3 tons francs, puis celShade() (léger adoucissement qui efface le grain « photo » des textures, luminosité ramenée à 4 paliers en gardant la teinte, bords nets repris de la silhouette d'origine), contour plus épais et plus uni. Planche avant/après : /mnt/project-files/interface/icones/icones-avant-apres.png.
+
+## 22/12 19 h 30 — 5.12 textes, deuxième passage
+- Messages plus courts et plus doux, sans emoji ni « Incroyable / Félicitations / Attention » : arrivée d'un habitant, commande livrée, câlins des animaux, maison fermée ou réservée (« demande-lui l'accès »), maison commune, versions différentes du jeu à deux, petits soucis techniques.
