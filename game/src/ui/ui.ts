@@ -22,6 +22,7 @@ import { ileIcon, appIcon, appColor } from './iconsIle';
 // (alertes, indices, dialogues, choix), où qu'ils soient dans la phrase.
 const stripEmoji = (t: string) => t.replace(/[\u2600-\u2664\u2666-\u26FF\u2700-\u27BF\u2B50\u{1F000}-\u{1FAFF}\uFE0F\u200D]\s?/gu, '');
 const noEmoji = (t: string) => t.replace(/[\u2600-\u26FF\u2700-\u27BF\u2B50\u2B06\u2934\u2935\u{1F000}-\u{1FAFF}\uFE0F\u200D]/gu, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([!?.,:;)»])/g, (m, c) => (c === '!' || c === '?' || c === ':' || c === ';' || c === '»' ? ' ' + c : c)).trim();
+import { objectifsHtml, claimStamp } from './objectifs';
 import { MiniMap } from './minimap';
 
 const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -350,6 +351,15 @@ export class UI {
   }
 
   // ---------- établi et coffre ----------
+  /** objectifs à tampons (22/12) : grande fenêtre de cartes pastel, d'après les références de la créatrice */
+  openObjectifs() {
+    const draw = () => {
+      const o = objectifsHtml(this.g);
+      this.open('objectifs', 'Objectifs', 'star', o.html, { cls: 'wide objwin' });
+      this.panel.querySelectorAll<HTMLElement>('[data-claim]').forEach((b) => (b.onclick = () => { const gain = claimStamp(this.g, b.dataset.claim!); if (gain) { this.g.sfx.play('coin'); this.toast(`Tampon récupéré : +${money(gain)} Poufs`); this.refresh(); } draw(); }));
+    };
+    this.rerender = draw; draw();
+  }
   openCraft() {
     // établi façon fiche (22/12) : grille d'objets à gauche, fiche de la recette choisie à droite avec ses ingrédients
     const g = this.g; let sel = 0;
@@ -396,7 +406,8 @@ export class UI {
   togglePhone() { if (this.panelKind.startsWith('phone')) return this.closeAll(); this.openPhoneApp(''); }
   openPhoneApp(app: string, sub = '') {
     const g = this.g, s = g.save, se = seasonOf();
-    const apps: [string, string, string, string][] = [['carte', 'map', 'Carte', 'linear-gradient(#93d06e,#6db14e)'], ['demandes', 'list', 'Demandes', 'linear-gradient(#ffd66a,#efb53a)'], ['garde', 'shirt', 'Garde-robe', 'linear-gradient(#f7a0bc,#e57699)'], ['encyclo', 'book', 'Encyclo', 'linear-gradient(#86baf0,#5f98dc)'], ['musee', 'museum', 'Musée', 'linear-gradient(#bda4ee,#9a7fd6)'], ['projets', 'path', 'Construire', 'linear-gradient(#f2b27a,#de8a4e)'], ['amis', 'house', 'Habitants', 'linear-gradient(#f79a8a,#e9705f)'], ['joueurs', 'users', 'Joueurs', 'linear-gradient(#6fd2d0,#3fb1b0)'], ['amenager', 'hammer', 'Aménager', 'linear-gradient(#a7b6cc,#8094b2)'], ['catalogue', 'bag', 'Catalogue', 'linear-gradient(#ffb7d0,#f08aae)'], ['reglages', 'gear', 'Paramètres', 'linear-gradient(#cfa47a,#b0855a)']];
+    if (app === 'objectifs') return this.openObjectifs();
+    const apps: [string, string, string, string][] = [['carte', 'map', 'Carte', 'linear-gradient(#93d06e,#6db14e)'], ['demandes', 'list', 'Demandes', 'linear-gradient(#ffd66a,#efb53a)'], ['garde', 'shirt', 'Garde-robe', 'linear-gradient(#f7a0bc,#e57699)'], ['encyclo', 'book', 'Encyclo', 'linear-gradient(#86baf0,#5f98dc)'], ['musee', 'museum', 'Musée', 'linear-gradient(#bda4ee,#9a7fd6)'], ['projets', 'path', 'Construire', 'linear-gradient(#f2b27a,#de8a4e)'], ['amis', 'house', 'Habitants', 'linear-gradient(#f79a8a,#e9705f)'], ['joueurs', 'users', 'Joueurs', 'linear-gradient(#6fd2d0,#3fb1b0)'], ['amenager', 'hammer', 'Aménager', 'linear-gradient(#a7b6cc,#8094b2)'], ['catalogue', 'bag', 'Catalogue', 'linear-gradient(#ffb7d0,#f08aae)'], ['reglages', 'gear', 'Paramètres', 'linear-gradient(#cfa47a,#b0855a)'], ['objectifs', 'star', 'Objectifs', '']];
     if (app === 'amenager') { this.closeAll(); g.toggleDeco(); return; }
     if (app === 'reglages') { this.openSettings('son'); return; }
     if (!sub) this.page = 0;
@@ -413,8 +424,8 @@ export class UI {
     if (!app) {
       // accueil du téléphone : applis rangées par thème
       this.pageCount = 1; apps.push(['relief', 'map', 'Paysage', '#418777']);
-      const sections: [string, number[]][] = [['Mon quotidien', [0, 2, 9, 1]], ['Mon île', [5, 8, 11, 6]], ['Collections et amis', [3, 4, 7, 10]]];
-      if (g.interiorBld?.kind === 'house' && !g.interiorBld.villager && g.has('pieces20')) { apps.push(['pieces20', 'house', 'Pièces', '#97633e']); sections.unshift(['Ma maison', [12]]); }
+      const sections: [string, number[]][] = [['Mon quotidien', [0, 2, 9, 1, 11]], ['Mon île', [5, 8, 12, 6]], ['Collections et amis', [3, 4, 7, 10]]];
+      if (g.interiorBld?.kind === 'house' && !g.interiorBld.villager && g.has('pieces20')) { apps.push(['pieces20', 'house', 'Pièces', '#97633e']); sections.unshift(['Ma maison', [13]]); }
       frame('Mon téléphone', `<div class="apps flat">${[...sections.flatMap(([, ids]) => ids.map((k) => apps[k])), ['catalogue22', '', 'Tout le catalogue', ''], ['keys22', '', 'Touches', '']].map(([key, , label]) => `<button data-app="${key}"><i style="background:${appColor(key)}">${appIcon(key, 50)}</i><span>${label}</span></button>`).join('')}</div>`);
       this.panel.querySelectorAll<HTMLElement>('[data-app]').forEach((b) => (b.onclick = () => this.openPhoneApp(b.dataset.app!))); return;
     }
