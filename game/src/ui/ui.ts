@@ -238,7 +238,7 @@ export class UI {
   }
 
   // ---------- roue des outils ----------
-  toggleWheel() {
+  toggleWheel() { if (this.dialogOpen) return;
     if (!this.wheel.classList.contains('hidden')) { this.wheel.classList.add('hidden'); return; }
     this.closeAll(); const tools = TOOLS.filter((t) => t.id !== 'none'); const R0 = Math.min(170, innerWidth * 0.3, innerHeight * 0.32);
     const cur = this.g.save.tool;
@@ -251,7 +251,7 @@ export class UI {
   }
 
   // ---------- sac ----------
-  toggleInventory() { if (this.panelKind === 'inv') return this.closeAll(); this.invWin('inv'); }
+  toggleInventory() { if (this.dialogOpen) return; if (this.panelKind === 'inv') return this.closeAll(); this.invWin('inv'); }
   private invWin(mode: 'inv' | 'sell' | 'donate', toy?: Toy) {
     this.page = 0; this.selInv = -1;
     const draw = () => {
@@ -307,7 +307,7 @@ export class UI {
   }
 
   // ---------- gestes ----------
-  toggleEmotes() {
+  toggleEmotes() { if (this.dialogOpen) return;
     if (this.panelKind === 'emotes') return this.closeAll();
     const E = [['coucou', 'coucou', 'Coucou'], ['joie', 'joie', 'Joie'], ['rire', 'rire', 'Rire'], ['amour', 'amour', 'Amour'], ['surprise', 'surprise', 'Surprise'], ['triste', 'triste', 'Triste'], ['colere', 'colere', 'Fâché'], ['dodo', 'dodo', 'Dodo']];
     this.open('emotes', 'Gestes et discussion', 'smile', `<div class="emo">${E.map(([k, i, l]) => `<button data-e="${k}"><i>${ileIcon(i, 48)}</i>${l}</button>`).join('')}</div><form class="chatf"><input maxlength="80" placeholder="Écris un message à ton ami·e…"><button class="btn">Envoyer</button></form>`);
@@ -317,7 +317,7 @@ export class UI {
 
   // ---------- menu pause et paramètres ----------
   escape() { if (this.dialogOpen) return true; if (this.closeAll()) return true; return false; }
-  togglePause() {
+  togglePause() { if (this.dialogOpen) return;
     if (this.panelKind === 'pause') return this.closeAll();
     this.open('pause', 'Pause', 'gear', `<div class="menu">
       <button class="mbtn" data-m="resume">${icon('right', 26)}Reprendre</button>
@@ -406,7 +406,7 @@ export class UI {
   }
 
   // ---------- téléphone ----------
-  togglePhone() { if (this.panelKind.startsWith('phone')) return this.closeAll(); this.openPhoneApp(''); }
+  togglePhone() { if (this.dialogOpen) return; if (this.panelKind.startsWith('phone')) return this.closeAll(); this.openPhoneApp(''); }
   openPhoneApp(app: string, sub = '') {
     const g = this.g, s = g.save, se = seasonOf();
     const apps: [string, string, string, string][] = [['carte', 'map', 'Carte', 'linear-gradient(#93d06e,#6db14e)'], ['demandes', 'list', 'Demandes', 'linear-gradient(#ffd66a,#efb53a)'], ['garde', 'shirt', 'Garde-robe', 'linear-gradient(#f7a0bc,#e57699)'], ['encyclo', 'book', 'Encyclo', 'linear-gradient(#86baf0,#5f98dc)'], ['musee', 'museum', 'Musée', 'linear-gradient(#bda4ee,#9a7fd6)'], ['projets', 'path', 'Construire', 'linear-gradient(#f2b27a,#de8a4e)'], ['amis', 'house', 'Habitants', 'linear-gradient(#f79a8a,#e9705f)'], ['joueurs', 'users', 'Joueurs', 'linear-gradient(#6fd2d0,#3fb1b0)'], ['amenager', 'hammer', 'Aménager', 'linear-gradient(#a7b6cc,#8094b2)'], ['catalogue', 'bag', 'Catalogue', 'linear-gradient(#ffb7d0,#f08aae)'], ['reglages', 'gear', 'Paramètres', 'linear-gradient(#cfa47a,#b0855a)']];

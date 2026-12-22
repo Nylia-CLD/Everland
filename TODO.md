@@ -290,5 +290,4 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Fabrication : grille d'objets + fiche avec ingrédients.
 - [ ] Objectifs façon cartes à tampons : à faire (pas encore d'écran d'objectifs à tampons dans le jeu).
 - [x] Sac : bulle crème souple, objets sans cases, ronds pour les places vides.
-- [x] Crash des dialogues (liste de phrases) : corrigé, PR 30.
 - [ ] À juger par la créatrice : carte en bas à droite (avant elle aimait la ronde en bas à gauche).
