@@ -645,3 +645,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — aéroport habillé
 - shopdeco.ts : dressAirport(rk, solid) appelé avec abords dans airportInterior. Rose des vents au sol, chariot à bagages, pile de valises, poteau indicateur (Île Fleurie, Mystère, Tropicale, Maison), 3 affiches de voyage sur les murs latéraux, lambris. Décor fusionné.
 - Suite : camping, maisons d'habitants.
+
+## 22/12 — accueil du camping
+- shopdeco.ts : dressCampReception(g, solid) dans campReceptionInterior. Tapis, tas de bûches, sac et duvets, pagaies, appliques. Les lanternes pendues au plafond (x ±2,5) sont supprimées (règle de la créatrice : rien au plafond).
+- Suite : maisons d'habitants.

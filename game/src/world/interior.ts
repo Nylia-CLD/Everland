@@ -14,7 +14,7 @@ import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, 
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
-import { dressShop, dressMairie, dressMuseumHall, dressAirport } from './shopdeco';
+import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception } from './shopdeco';
 import { abords } from './abords';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
@@ -2105,10 +2105,9 @@ export function campReceptionInterior(island) {
       }
     });
     (col.position.set(4.46, 1.7, -0.5), (col.rotation.y = -Math.PI / 2), g.add(col));
-    for (const x of [-2.5, 2.5])
-      (g.add(cyl(M(3816e3), x, 2.6, 0.5, 0.01, 0.55)),
-        g.add(rbox(M(16773296, 0.3, { emissive: 16765040, emissiveIntensity: 0.7 }), x, 2.3, 0.5, 0.22, 0.3, 0.22, 0.03)));
+    // (22/12) plus de lanternes pendues au plafond : remplacées par des appliques murales dans dressCampReception
   }
+  dressCampReception(g, (x0, x1, z0, z1) => I.solids.push({ x0, x1, z0, z1 }));
   abords(g, 9, 7, { hgt: 3.2, skin: false, centre: 'feu', pins: true, seed: 17 });
   return I;
 }

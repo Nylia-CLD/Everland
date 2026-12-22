@@ -433,4 +433,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Mairie : chemin d'entrée, coin d'attente (2 fauteuils, petite table, service à thé, tapis), présentoir à dépliants, boîte à idées, horloge, 2 photos encadrées, appliques. (vérifié en capture)
 - [x] Musée, grand hall : cordons dorés le long du tapis rouge, ammonite sur colonne, banquette ronde avec plante, urne « Merci pour vos dons », plan du musée sur chevalet, présentoir à dépliants, 2 tableaux au fond. (vérifié en capture)
 - [x] Aéroport : rose des vents au sol, chariot chargé de valises, pile de valises près de l'entrée, poteau indicateur des îles, 3 affiches de voyage, lambris sur les côtés. (vérifié en capture)
-- [ ] Camping, maisons d'habitants : à meubler un par un.
+- [x] Camping, accueil : tapis à rayures, tas de bûches, sac à dos et duvets roulés, pagaies croisées au mur, appliques. Les 2 lanternes pendues au plafond sont retirées (règle : rien au plafond). (vérifié en capture)
+- [ ] Maisons d'habitants : à meubler un par un, chacune selon son habitant.

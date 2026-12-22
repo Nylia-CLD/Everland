@@ -1060,3 +1060,100 @@ export function dressAirport(g: THREE.Group, solid: Solid) {
   bakeStatic(out);
   return out;
 }
+
+/** tas de bûches rangées contre un mur (le long de z) */
+function woodpile(len: number, seed: number) {
+  const g = new THREE.Group(),
+    r = rnd(seed),
+    bark = M(0x7a5133, 0.95),
+    cut = M(0xe0b884, 0.9);
+  g.add(box(woodD(), 0, 0.03, 0, 0.6, 0.06, len));
+  for (let row = 0; row < 4; row++)
+    for (let k = 0; k < Math.floor(len / 0.2) - (row % 2); k++) {
+      const z = -len / 2 + 0.12 + k * 0.2 + (row % 2) * 0.1,
+        y = 0.14 + row * 0.17,
+        rad = 0.075 + r() * 0.02;
+      const lg = cyl(bark, 0, 0, 0, rad, 0.56, rad * 0.95, 9);
+      lg.rotation.z = Math.PI / 2;
+      lg.position.set(-0.28 + (r() - 0.5) * 0.05, y, z);
+      g.add(lg);
+      const c = cyl(cut, 0, 0, 0, rad * 0.86, 0.01, rad * 0.86, 9);
+      c.rotation.z = Math.PI / 2;
+      c.position.set(0.29, y, z);
+      g.add(c);
+    }
+  return g;
+}
+/** sac à dos et sacs de couchage roulés, posés au sol */
+function campKit() {
+  const g = new THREE.Group();
+  const bp = new THREE.Group();
+  bp.add(rbox(M(0xd8604a, 0.8), 0, 0, 0, 0.42, 0.55, 0.26, 0.08));
+  bp.add(rbox(M(0xb84a3a, 0.8), 0, 0.42, 0.02, 0.42, 0.18, 0.28, 0.06));
+  bp.add(rbox(M(0xb84a3a, 0.8), 0, 0.12, 0.15, 0.3, 0.2, 0.08, 0.03));
+  for (const sx of [-0.12, 0.12]) bp.add(box(M(0x3a2a1a, 0.7), sx, 0.3, -0.14, 0.04, 0.45, 0.02));
+  bp.position.set(-0.3, 0, 0);
+  bp.rotation.y = 0.4;
+  g.add(bp);
+  [0x4a7ab8, 0x6a9a5a].forEach((c, i) => {
+    const sb = cyl(M(c, 0.85), 0, 0, 0, 0.16, 0.6, 0.16, 16);
+    sb.rotation.z = Math.PI / 2;
+    sb.position.set(0.35, 0.16 + i * 0.3, 0.05 - i * 0.05);
+    sb.rotation.y = 0.2 * i;
+    g.add(sb);
+    for (const sx of [-0.18, 0.18]) {
+      const st = cyl(M(0x3a2a1a, 0.7), 0, 0, 0, 0.165, 0.03, 0.165, 16);
+      st.rotation.z = Math.PI / 2;
+      st.position.set(0.35 + sx, 0.16 + i * 0.3, 0.05 - i * 0.05);
+      g.add(st);
+    }
+  });
+  return g;
+}
+/** deux pagaies croisées au mur (le groupe regarde vers +z) */
+function paddles() {
+  const g = new THREE.Group();
+  [0.6, -0.6].forEach((a, i) => {
+    const p = new THREE.Group();
+    p.add(cyl(M(0xc9965c, 0.7), 0, -0.7, 0, 0.025, 1.3, 0.025, 8));
+    p.add(rbox(M(i ? 0x3a8aa8 : 0xd8604a, 0.6), 0, -0.62, 0, 0.2, 0.42, 0.03, 0.06));
+    p.add(box(M(0xf4eee0, 0.7), 0, 0.5, 0, 0.12, 0.04, 0.04));
+    p.rotation.z = a;
+    p.position.z = 0.04 + i * 0.03;
+    g.add(p);
+  });
+  return g;
+}
+
+/** habille l'accueil du camping 9 × 7 : tapis à carreaux, tas de bûches, sac et duvets, pagaies, appliques (remplacent les lanternes du plafond) */
+export function dressCampReception(g: THREE.Group, solid: Solid) {
+  const out = new THREE.Group();
+  out.name = 'campDeco';
+  g.add(out);
+  const rg = rug(2.6, 1.7, 0xc84a3a, 0x3a5a3a, 0xe8c070, 'rayures');
+  rg.position.set(2.0, 0.011, 0.7);
+  out.add(rg);
+  const wp = woodpile(1.3, 4);
+  wp.position.set(4.12, 0, 1.25);
+  out.add(wp);
+  solid(3.8, 4.5, 0.6, 1.9);
+  const kit = campKit();
+  kit.position.set(2.3, 0, 1.0);
+  out.add(kit);
+  solid(1.8, 2.8, 0.75, 1.3);
+  const pd = paddles();
+  pd.rotation.y = Math.PI / 2;
+  pd.position.set(-4.46, 1.85, 0.75);
+  out.add(pd);
+  for (const [s, z] of [
+    [-1, 1.9],
+    [1, 1.2],
+  ] as const) {
+    const sc = sconce();
+    sc.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2;
+    sc.position.set(s * 4.47, 2.15, z);
+    out.add(sc);
+  }
+  bakeStatic(out);
+  return out;
+}
