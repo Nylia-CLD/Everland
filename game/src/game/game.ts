@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
+import { METEO, Meteo } from '../world/meteo';
+import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
@@ -3349,6 +3351,7 @@ export class Game {
       this.safe('anim', () => {
         if (!this.interior) {
           this.water?.animate(this.t);
+          (ICI.x = this.pos.x), (ICI.z = this.pos.z);
           this.island.animate(this.t);
         }
         if (this.where === 'home' && this.fc % 120 === 0 && !this.interior && !this.ui.blocking()) {
@@ -3623,12 +3626,28 @@ export class Game {
         (mt as any).emissive && ((mt as any).emissive.setHex(16760944), ((mt as any).emissiveIntensity = off ? 0 : on ? 2.4 : 0.15));
       }
     }
+    const dark = Math.max(0, Math.min(1, (night - 0.3) * 2));
+    for (const l of this.island.lamps) { const q = (l as any).pool; if (q) { q.material.opacity = l.light.intensity > 0 ? dark * 0.8 : 0; q.visible = q.material.opacity > 0.01; } }
+    for (const q of this.island.pools) { (q.material as THREE.MeshBasicMaterial).opacity = dark * 0.75; q.visible = dark > 0.01; }
     // performances : seules les 8 lampes allumées les plus proches éclairent vraiment (les autres gardent leur lueur).
     // Chaque vraie lumière coûte sur chaque pixel, et en changer le nombre fait recalculer tous les matériaux.
     const P0 = this.pos, lit = this.island.lamps.filter((l) => l.light.intensity > 0);
     lit.sort((a, b) => a.light.position.distanceToSquared(P0) - b.light.position.distanceToSquared(P0));
     const keep = new Set(lit.slice(0, 8));
     for (const l of this.island.lamps) l.light.visible = keep.has(l);
+  }
+  meteo?: Meteo;
+  /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
+  updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
+    if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
+    const ile = this.theme ? (this.theme.ground === 'snow' ? 'hiver' : 'ete') : this.island.season;
+    this.meteo.update(this.t, this.pos, this.camera.position, ile, day, !this.interior);
+    const g = Math.max(METEO.pluie.value, METEO.neige.value * 0.7), m = Math.max(g, METEO.mouille.value * 0.35), C = (x: number) => new THREE.Color(x);
+    u.couv.value = m; u.arc.value = METEO.arc.value;
+    if (m > 0.005) { const nuit = 0.16 + 0.84 * day;
+      hor.lerp(C(0xb4c6d4).multiplyScalar(nuit), g * 0.8); top.lerp(C(0x7f9ab4).multiplyScalar(nuit), g * 0.85); u.hor.value.copy(hor); u.top.value.copy(top); u.lit.value.lerp(C(0xd3dde6).multiplyScalar(nuit), g * 0.8); u.shade.value.lerp(C(0x93a6b8).multiplyScalar(nuit), g * 0.8);
+      (this.scene.background as THREE.Color).copy(hor); this.scene.fog!.color.copy(hor); this.sun.intensity *= 1 - 0.55 * g; this.sun.color.lerp(C(0xdde8f2), g * 0.6); this.hemi.intensity *= 1 + 0.12 * g; }
+    METEO.ciel.value.copy(hor).lerp(top, 0.35);
   }
   updateLight() {
     const h = (window as any).__forceHour ?? (this.alwaysDay || this.interior ? 13 : gameTime().h),
@@ -3670,6 +3689,7 @@ export class Game {
         (u.night.value = night),
         (u.t.value = this.t),
         (this.renderer.toneMappingExposure = 1.3),
+        this.updateMeteo(day, hor, top, u),
         this.updateLamps(night),
         (GLASS.emissiveIntensity = 0.12 + 1.1 * night),
         this.post && (this.post.grade.uniforms.night.value = 0.39 * night));

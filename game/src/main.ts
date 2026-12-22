@@ -12,6 +12,11 @@ for (const k of Object.keys(ART)) if (k.startsWith('ui_')) document.documentElem
 import { getRamps, heightAt, level, cell, idx, W, H, toWorld, SPOTS, GEN } from './world/map';
 import { THEMES, ITEMS, itemDef, ALL_CRITTERS } from './core/data';
 import { itemMesh } from './world/props';
+import * as THREE from 'three';
+import * as N from './world/nature';
+import * as SK from './world/skeleton';
+import * as R3 from './world/roches3d';
+import { rawModel, hasModel } from './world/models';
 import { Game } from './game/game';
 import { UI, creator, islandPicker } from './ui/ui';
 import { Toy } from './actors/toy';
@@ -44,7 +49,8 @@ addEventListener('error', (ev) => showErr(ev.error ?? ev.message));
 addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
 (async () => {
   try {
-    const game = new Game(canvas); (window as any).__game = game; (window as any).__ilePick = { thumb, fill: fillThumbs, def: itemDef, icon }; (window as any).__hAt = heightAt; (window as any).__animalModel = animalModel; (window as any).__THEMES = THEMES; (window as any).__dbg = { ITEMS, itemDef, itemMesh, ALL_CRITTERS }; (window as any).__Toy = Toy; (window as any).__map = { getRamps, level, cell, idx, W, H, toWorld, SPOTS };
+    const game = new Game(canvas); (window as any).__game = game; (window as any).__ilePick = { thumb, fill: fillThumbs, def: itemDef, icon }; (window as any).__hAt = heightAt; (window as any).__atelier = { THREE, N, R3, SK, rawModel, hasModel };   // pour les planches de contrôle
+    (window as any).__animalModel = animalModel; (window as any).__THEMES = THEMES; (window as any).__dbg = { ITEMS, itemDef, itemMesh, ALL_CRITTERS }; (window as any).__Toy = Toy; (window as any).__map = { getRamps, level, cell, idx, W, H, toWorld, SPOTS };
     game.net.onReset = () => { game.ui.toast?.('L\'île vient d\'être recommencée à zéro : retour au début…', true); game.net.wiped = true; setTimeout(() => location.reload(), 3500); };
     const ui = new UI(game); ui.loadingProgress = (f: number) => loader.set(0.08 + f * 0.62, 'Chargement des modèles 3D…');
     await game.init(ui);
