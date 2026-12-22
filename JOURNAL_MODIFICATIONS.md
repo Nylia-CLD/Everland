@@ -27,6 +27,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `interior.ts` `houseInterior` : les 2 petits carrés bleus sont remplacés par `cosyRoom`.
 - Vérifié sur l'île TEST : captures maison 10×10 jour/nuit, caméra tournée, maison d'habitant 7×7 ; aucune erreur JS. Pas vérifié : à deux joueurs (les meubles de départ passent par le même chemin que les meubles posés).
 
+## 22/12 (11 h) — objets qui font un son
+- Nouveau `game/src/son/objets.ts` : horloge, fontaines (les 4 modèles, avant une seule), ruches (le jour, hors hiver et pluie), cuisine et bouilloire, pop-corn, manège et grande roue (petite valse écrite pour le jeu), distributeur et frigo, aquariums du musée, feu à l'accueil du camping. Le son grandit en s'approchant. Ajouter un objet = une ligne dans REGLES.
+- Vérifié avec `animations/films_sons/essai_objets.mjs` : chaque objet posé puis retiré, musée, aéroport, camping, sans erreur. Pas vérifié : à l'oreille ; frigo, bouilloire et grande roue pas essayés un par un.
+
 ## 22/12 (6 h) — sons de l'île : bruits de pas et ambiance (branche claude/project-thread-yl6f8t)
 Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demandé par le jeu mais n'existait pas (`play('door')` sans cas dans `sfx.ts`, donc muet).
 - Nouveau dossier `game/src/son/`. Tout est calculé par le code, aucun fichier audio, marche hors ligne.

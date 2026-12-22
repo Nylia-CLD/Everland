@@ -1,5 +1,5 @@
 // Le chef d'orchestre de l'ambiance : il regarde où est la joueuse, l'heure, la saison et la météo, puis règle chaque son.
-// Lié au jeu par : g.pos / g.outPos, g.camera, g.island (things, falls, fountains, lamps), cell[] (terrain), g.updateLight (heure).
+// Lié au jeu par : g.pos / g.outPos, g.camera, g.island (things, falls, lamps), cell[] (terrain), g.updateLight (heure).
 import { cell, idx, inside, toCell, toWorld } from '../world/map';
 import { gameTime } from '../core/clock';
 import { BOUCLES, SR_AMB, VOIX, rendreBoucle, rendreVague, rendreVoix, type Boucle, type Voix } from './ambiance';
@@ -97,8 +97,8 @@ export class ChefAmbiance {
     this.regler('feuilles', this.vent ** 1.5 * feuillage * ({ printemps: 0.7, ete: 0.8, automne: 0.95, hiver: 0.2 } as any)[saison], null, 0.9);
     this.regler('mer', 0.5 * mer, this.mer);
     this.regler('riviere', 0.6 * proche(this.riviere, 13), this.riviere);
-    const chute = this.plusProche(g.island.falls ?? [], x, z), jet = this.plusProche(g.island.fountains ?? [], x, z);
-    const eauVive = proche(chute, 17), eauJet = 0.45 * proche(jet, 9); this.regler('cascade', Math.max(0.8 * eauVive, eauJet), 0.8 * eauVive >= eauJet ? chute : jet);
+    const chute = this.plusProche(g.island.falls ?? [], x, z);
+    this.regler('cascade', 0.8 * proche(chute, 17), chute);   // les fontaines posées sont dans objets.ts
     const feu = this.plusProche((g.island.lamps ?? []).filter((l: any) => l.light.intensity > 0 && /barbecue|feu_de_camp/.test(g.island.objs.get(l.id)?.k)).map((l: any) => l.light), x, z);
     this.regler('feu', 0.7 * proche(feu, 8), feu);
     this.regler('grillons', nuit * (1 - pluie) * ({ printemps: 0.25, ete: 0.5, automne: 0.32, hiver: 0 } as any)[saison] * (0.8 + 0.2 * Math.sin(this.t * 0.3)) * (1 - 0.6 * mer), null, 1.5);
