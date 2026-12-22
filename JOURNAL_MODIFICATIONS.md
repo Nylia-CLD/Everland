@@ -988,3 +988,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - interior.ts : nouveau dressForm(kind) (Toy panda sans tête ni jambes, peau en lin, toy.addOutfit du vrai vêtement, couleurs FORM_COL) ; remplace mannequin20 pour les tenues à vendre et la vitrine (mannequin20 gardé, plus utilisé ici).
 ## 22/12 — mairie : note de l'île (7.2)
 - game.ts : noteIle() (critères sur island.things, objs, lamps, habitants ; meilleure note dans save.note72), ajoutée au menu du panneau. interior.ts : 4 étiquettes sur le panneau mural (Projets, Défi du jour, Note de l'île, Fêtes). Pas de caractère étoile : le filtre anti-emoji l'efface, on écrit « 4 étoiles sur 5 ».
+
+## 22/12 — Hache v3 d'après la planche planches-chatgpt/hache.png (toy.ts)
+- Fer plus grand (x1,3 en hauteur) et nettement plus épais et bombé (avant : plat et fin vu de face), vert sauge plus uni, tranchant doré.
+- Fleur crème deux fois plus grande, feuilles plus grandes.
+- Manche plus gros et plus courbé. La poignée en cuir lisse devient un cuir vert enroulé en croisillons en relief, entre deux grosses bagues dorées à rivets. Les bagues de l'œil sont plus grosses.
+- Mêmes origine, longueur (0,78 m), prise et rotation de repos (45°). Planche : planches/Hache-v3-avant-apres.jpg. Non vérifié : gestes de coupe en jeu.
