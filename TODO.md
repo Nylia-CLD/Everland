@@ -282,7 +282,11 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
 Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
 - [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
-- [ ] Herbes hautes, fleurs et buissons
+- [x] (à valider) Vent dans les feuillages, fleurs, buissons et herbes ; halos de lumière la nuit sous les lampes et devant les portes
+- [x] (à valider) Fleurs (8 espèces) et mauvaises herbes (4) remodelées (planches/Decor-2-fleurs.jpg)
+- [ ] Berges des rivières : bords en escalier visibles avec la nouvelle caméra basse
+- [ ] Buissons
+- [ ] Sol moins vide (trèfles, pâquerettes, cailloux peints)
 - [ ] Rochers et souches
 - [ ] Bâtiments un par un : mairie, boutique, musée, maisons (3 niveaux), aéroport, camping
 - [ ] Ponts, rampes et échelles accordés aux nouvelles falaises

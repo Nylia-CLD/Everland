@@ -3606,6 +3606,9 @@ export class Game {
         (mt as any).emissive && ((mt as any).emissive.setHex(16760944), ((mt as any).emissiveIntensity = off ? 0 : on ? 2.4 : 0.15));
       }
     }
+    const dark = Math.max(0, Math.min(1, (night - 0.3) * 2));
+    for (const l of this.island.lamps) { const q = (l as any).pool; if (q) { q.material.opacity = l.light.intensity > 0 ? dark * 0.8 : 0; q.visible = q.material.opacity > 0.01; } }
+    for (const q of this.island.pools) { (q.material as THREE.MeshBasicMaterial).opacity = dark * 0.75; q.visible = dark > 0.01; }
     // performances : seules les 8 lampes allumées les plus proches éclairent vraiment (les autres gardent leur lueur).
     // Chaque vraie lumière coûte sur chaque pixel, et en changer le nombre fait recalculer tous les matériaux.
     const P0 = this.pos, lit = this.island.lamps.filter((l) => l.light.intensity > 0);

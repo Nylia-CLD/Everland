@@ -3,6 +3,7 @@ import type { Season } from '../core/data';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { treeGeo, pineGeo, bushGeo, rockGeo, sculptMat, surfacePoint, lodMesh, branchGeo, conchGeo } from './sculpt';
 import { model, hasModel } from './models';
+import { fleur3d, herbe3d } from './fleurs3d';
 import { M, box, cyl, rbox, sph } from './props';
 import { objetMesh } from './objets3d';
 /** citron dans l'arbre : le vrai modèle (objets3d), à la taille de l'ancienne boule jaune (~27 cm avant le grossissement de l'arbre) */
@@ -249,8 +250,10 @@ export function berryBush(kind: 'fraise' | 'framboise', seed: number, ripe = tru
 
 // ---------- fleurs : touffe de feuilles + 3 fleurs à 5 pétales ----------
 const FLOWER_MIX = [0xfff07a, 0xff9ac0, 0x8ab8f0, 0xffffff];
+const FL_K = 1.22;   // taille des touffes : les corolles se lisent à la caméra du jeu
 const SPECIES8 = ['tulipe', 'rose', 'cosmos', 'pensee', 'anemone', 'lys', 'jacinthe', 'chrysantheme'];
 export function flowerClump(color: number, seed: number, species?: string) {
+  if (!(window as any).__vieillesFleurs) { const g = new THREE.Group(); const f = fleur3d(color, seed, species ?? SPECIES8[Math.abs(Math.floor(seed)) % 8]); f.scale.setScalar(FL_K); g.add(f); return g; }
   { const sp = species ?? SPECIES8[Math.abs(Math.floor(seed)) % 8]; const nm = 'FL2_' + sp;
     if (hasModel(nm)) { const g = model(nm); g.traverse((o: any) => { if (o.isMesh && (o.name.startsWith('petals') || o.parent?.name?.startsWith('petals'))) o.material = tinted(o.material, color); }); g.scale.setScalar(1.6); g.rotation.y = (seed % 3 - 1) * 0.5; return g; } }
   { const nm = 'FL_' + ['tulipe', 'cosmos', 'marguerite'][Math.abs(Math.floor(seed)) % 3]; if (hasModel(nm)) { const g = model(nm); g.traverse((o: any) => { if (o.isMesh && (o.name.startsWith('petals') || o.parent?.name?.startsWith('petals'))) o.material = tinted(o.material, color); }); g.scale.setScalar(1.35); g.rotation.y = seed; return g; } }
@@ -2144,6 +2147,7 @@ export function pebbles(seed: number) {
 }
 /** mauvaises herbes : 3 sortes (touffe haute, rosette avec pissenlit, trèfle) — plus petites que le perso, une case */
 export function weedTuft(seed: number) {
+  if (!(window as any).__vieillesFleurs) { const g = herbe3d(seed); g.children[0].rotation.y = seed * 1.7; return g; }
   { const nm = 'W_' + ['tuft', 'flower', 'clover', 'dandelion', 'tuft'][Math.abs(Math.floor(seed)) % 5]; if (hasModel(nm)) { const g = model(nm); g.rotation.y = seed; return g; } }
   const g = new THREE.Group(); const R = rng(seed + 29); const kind = Math.abs(Math.floor(seed)) % 3;
   const gm = once('m:weed2', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
