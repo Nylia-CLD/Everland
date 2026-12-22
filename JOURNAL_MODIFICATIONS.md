@@ -1025,6 +1025,17 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - interior.ts tunnel20 : sol à caustiques animées (CanvasTexture en emissiveMap, décalée dans animate20), 4 colonnes de bulles opaques animées, récif du bassin côté caméra (side 1) à l'échelle 1 au lieu de 1,39.
 ## 22/12 — boutique : vrais vêtements (7.1)
 - interior.ts : nouveau dressForm(kind) (Toy panda sans tête ni jambes, peau en lin, toy.addOutfit du vrai vêtement, couleurs FORM_COL) ; remplace mannequin20 pour les tenues à vendre et la vitrine (mannequin20 gardé, plus utilisé ici).
+## 22/12 — comptoirs, escalier d'honneur et grands tapis des lieux publics (7.x)
+- Nouveau game/src/world/publics3d.ts : comptoir(wdt, bois, plateau) (plinthe, pilastres, panneaux moulurés à filet doré, plateau à nez arrondi, sonnette, registre ouvert, encrier), grandTapis(w, d, palette, 'persan'|'kilim'|'chemin') et tapisRond(r, palette) (dessin tissé 768 px, bordures à frise, médaillon, trame de laine, dalle extrudée aux bords adoucis, franges instanciées), cheminMarche().
+- interior.ts : reception() utilise comptoir() (mairie, musée, boutique x2, aéroport, camping, tente : même encombrement et même place du personnage). Panneau bleu-vert devant le comptoir de la mairie retiré (il cachait la façade). Tapis rond de la mairie (emblème feuille, plus de plan transparent), tapis rond du camping, tapis de la salle d'attente de l'aéroport, long tapis rouge du musée et palier de l'escalier = grands tapis tissés.
+- Escalier du musée : nez de marche arrondi, contremarches claires à panneaux, tapis à motif qui descend sur chaque contremarche, tringle de laiton à embouts à chaque marche.
+- shopdeco.ts : rug() garde son appel mais fabrique un grandTapis (losanges → persan, rayures → kilim ou chemin selon la forme) : boutique, mairie, camping. rugTex supprimé.
+- Testé (TEST, captures) : mairie, musée, boutique, aéroport, camping ; aucune erreur JS.
+## 22/12 — poissons qui se traversaient (tunnel et bassins du musée)
+- Cause : dans le tunnel, les poissons d'un même côté nageaient dans la même ellipse étroite ; dans les bassins, chaque poisson choisit des buts au hasard dans tout le bac, sans regarder les autres.
+- interior.ts tunnel20 : chaque poisson a son couloir (3 profondeurs × 4 hauteurs par côté).
+- game.ts (animation swim2) : chaque poisson connaît les autres poissons de son bassin et s'en écarte (rayon tiré de sa taille) ; s'il nageait vers l'autre, il choisit un nouveau but.
+- Mesuré sur le TEST : tunnel, 0,62 m minimum entre deux poissons ; bassins (28 poissons), plus aucun chevauchement profond pendant 15 s.
 ## 22/12 — mairie : note de l'île (7.2)
 - game.ts : noteIle() (critères sur island.things, objs, lamps, habitants ; meilleure note dans save.note72), ajoutée au menu du panneau. interior.ts : 4 étiquettes sur le panneau mural (Projets, Défi du jour, Note de l'île, Fêtes). Pas de caractère étoile : le filtre anti-emoji l'efface, on écrit « 4 étoiles sur 5 ».
 ## 22/12 — Étape 8.1 : objets du sac revérifiés (objets3d.ts, poufs.ts)
