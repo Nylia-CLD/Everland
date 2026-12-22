@@ -835,3 +835,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Ids, prix et cases inchangés (deco.ts remplace seulement la fonction make). Maillages fusionnés par matière (2 à 5 par meuble).
 - Vérifié en jeu : posés dans la maison, la joueuse s'assoit sur le canapé et sur une chaise (useSeat). Planches : planches/Meubles-salon-avant-apres.jpg, Meubles-salon-en-jeu.jpg.
 - Pas testé : achat en boutique et icônes du catalogue (elles viennent d'images déjà faites, pas du modèle).
+
+## 22/12 — Étape 8.4, lot 2 : chambre (meubles3d.ts)
+- Lits : tête de lit haute à panneau en relief et petits clous dorés, montants tournés à pommeaux dorés, pied à barreaux, édredon matelassé (carreaux + coutures), drap replié, oreillers. Le « Grand lit jaune » et le « Lit simple jaune » sont enfin jaunes (ils étaient bleus).
+- Commodes et petits meubles : caisson foncé, tiroirs clairs à panneau en relief, gros boutons dorés, pieds boules ; les versions « décorées » portent un vase de fleurs, un cadre photo et une pile de livres.
+- Vérifié en jeu : la joueuse se couche sur le grand lit. Planches : planches/Meubles-chambre-avant-apres.jpg, Meubles-chambre-en-jeu.jpg.

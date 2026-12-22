@@ -198,6 +198,81 @@ function tableLow(W: number, D: number, H: number) {
   return K.build();
 }
 
+
+// =====================================================================
+// CHAMBRE — lits à tête de lit cintrée, édredon matelassé ; commodes à tiroirs
+// =====================================================================
+const QT = new Map<number, THREE.Material>();
+/** édredon matelassé : carreaux de 2 tons + coutures pointillées, grain de tissu */
+function quilt(color: number) {
+  let m = QT.get(color); if (m) return m;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const base = new THREE.Color(color), lt = base.clone().lerp(new THREE.Color(0xffffff), 0.12), dk = base.clone().multiplyScalar(0.96);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = '#' + ((i + j) % 2 ? lt : dk).getHexString(); x.fillRect(i * 32, j * 32, 32, 32);
+    x.fillStyle = 'rgba(255,255,255,0.3)'; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(i * 32 + 16 + Math.cos(k * 1.57) * 6, j * 32 + 16 + Math.sin(k * 1.57) * 6, 2.4, 0, 7); x.fill(); } }
+  x.strokeStyle = 'rgba(255,250,235,0.8)'; x.lineWidth = 1.5; x.setLineDash([3, 3]);
+  for (let k = 0; k <= 4; k++) { x.beginPath(); x.moveTo(k * 32, 0); x.lineTo(k * 32, 128); x.stroke(); x.beginPath(); x.moveTo(0, k * 32); x.lineTo(128, k * 32); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.5, 1.5); t.colorSpace = THREE.SRGBColorSpace;
+  m = new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.9, sheen: 0.3, sheenRoughness: 0.6, sheenColor: lt }); softLook(m as any, 0.12); QT.set(color, m); return m;
+}
+function bed(W: number, L: number, cover: number) {
+  const K = new Kit(), W1 = wood(0xc48c56), W2 = wood(0xa8703e), Au = gold(), Cr = fabric(0xf6efe0), Q = quilt(cover), Qe = fabric(new THREE.Color(cover).multiplyScalar(0.88).getHex());
+  const HB = 0.62, FB = 0.38, MT = 0.3;                                                         // tête, pied, dessus du matelas
+  for (const sx of [-1, 1]) {
+    K.turned(W1, legProf(HB, 0.036), sx * (W / 2 - 0.04), 0, -L / 2 + 0.04); K.ball(Au, 0.03, sx * (W / 2 - 0.04), HB + 0.03, -L / 2 + 0.04);   // montants de tête + pommeaux
+    K.turned(W1, legProf(FB, 0.034), sx * (W / 2 - 0.04), 0, L / 2 - 0.04); K.ball(Au, 0.026, sx * (W / 2 - 0.04), FB + 0.026, L / 2 - 0.04);
+    K.box(W2, 0.04, 0.12, L - 0.08, sx * (W / 2 - 0.04), 0.16, 0, 0.012);                       // longerons
+  }
+  // tête de lit : panneau haut à cadre, traverse arrondie, arche décorative et petits clous dorés
+  const zH = -L / 2 + 0.04;
+  K.box(W2, W - 0.08, HB - 0.2, 0.035, 0, 0.2 + (HB - 0.2) / 2 - 0.02, zH, 0.012);
+  K.box(W1, W - 0.2, HB - 0.36, 0.02, 0, 0.2 + (HB - 0.2) / 2 - 0.03, zH + 0.022, 0.008);                     // panneau en relief
+  K.cyl(W1, 0.03, W - 0.06, 0, HB - 0.02, zH, 0.03, 0, 0, Math.PI / 2);                                         // traverse haute arrondie
+  K.box(W1, W - 0.06, 0.045, 0.05, 0, 0.21, zH, 0.015);
+  for (let k = -2; k <= 2; k++) K.ball(Au, 0.012, k * (W - 0.24) / 4, HB - 0.08, zH + 0.035, 1, 1, 0.5);
+  // pied de lit : panneau à barreaux
+  K.box(W1, W - 0.06, 0.05, 0.045, 0, FB - 0.03, L / 2 - 0.04, 0.015);
+  K.box(W1, W - 0.06, 0.04, 0.045, 0, 0.18, L / 2 - 0.04, 0.012);
+  const nb = Math.round(W / 0.17); for (let k = 1; k < nb; k++) K.cyl(W2, 0.012, FB - 0.22, -W / 2 + 0.04 + k * (W - 0.08) / nb, 0.18 + (FB - 0.22) / 2, L / 2 - 0.04, 0.012);
+  // sommier, matelas, édredon, drap retourné, oreillers
+  K.box(Cr, W - 0.1, 0.1, L - 0.1, 0, MT - 0.07, 0, 0.04);
+  K.box(Q, W - 0.06, 0.07, L * 0.68, 0, MT - 0.0, L / 2 - 0.05 - L * 0.34, 0.035);
+  for (const sx of [-1, 1]) K.box(Qe, 0.03, 0.14, L * 0.66, sx * (W / 2 - 0.045), MT - 0.07, L / 2 - 0.05 - L * 0.34, 0.012);   // retombées
+  K.box(Cr, W - 0.05, 0.075, 0.12, 0, MT + 0.008, L / 2 - 0.05 - L * 0.68 + 0.02, 0.035);       // drap replié
+  const np = W > 1.2 ? 2 : 1;
+  for (let k = 0; k < np; k++) { const x = np === 1 ? 0 : (k ? 1 : -1) * W * 0.23; K.box(Cr, np === 1 ? W * 0.62 : W * 0.4, 0.09, 0.3, x, MT + 0.03, -L / 2 + 0.25, 0.045, 0.12); }
+  return K.build();
+}
+/** commode / table de chevet : tiroirs à boutons dorés, plateau débordant, pieds boules */
+function drawers(W: number, H: number, D: number, n: number, deco: 'none' | 'big' | 'small') {
+  const K = new Kit(), W1 = wood(0xc48c56), W2 = wood(0x9a6436), W3 = wood(0xdcae78), Au = gold();
+  const FT = 0.06;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.turned(W2, bunProf(FT, 0.035), sx * (W / 2 - 0.06), 0, sz * (D / 2 - 0.06));
+  K.box(W2, W, H - FT - 0.04, D, 0, FT + (H - FT - 0.04) / 2, 0, 0.02);                                  // caisson
+  K.box(W1, W + 0.04, 0.04, D + 0.04, 0, H - 0.02, 0, 0.015);                                            // plateau
+  K.box(W1, W + 0.01, 0.025, D + 0.01, 0, FT + 0.012, 0, 0.01);                                          // plinthe
+  const cols = W > 0.9 ? 2 : 1, hh = (H - FT - 0.1) / n;
+  for (let r = 0; r < n; r++) for (let c = 0; c < cols; c++) {
+    const dw = W / cols - 0.05, x = -W / 2 + (c + 0.5) * W / cols, y = FT + 0.04 + (r + 0.5) * hh;
+    K.box(W3, dw, hh - 0.025, 0.03, x, y, D / 2, 0.012);                                                 // façade de tiroir
+    K.box(W1, dw - 0.06, hh - 0.075, 0.012, x, y, D / 2 + 0.016, 0.005);                                  // panneau en relief
+    K.ball(Au, 0.024, x, y, D / 2 + 0.034, 1, 1, 0.7); K.cyl(Au, 0.01, 0.02, x, y, D / 2 + 0.022, 0.01, Math.PI / 2);
+  }
+  if (deco !== 'none') {                                                                                // petite scène posée dessus
+    const top = H, Cr = fabric(0xf2e4c8), Lf = fabric(0x7fa856), Co = fabric(0xf07f72);
+    // vase crème + fleurs
+    const vx = W / 2 - 0.12;
+    K.turned(Cr, [[0, 0], [0.04, 0], [0.055, 0.05], [0.04, 0.11], [0.03, 0.13], [0.036, 0.15], [0, 0.15]], vx, top, 0);
+    for (let k = 0; k < 3; k++) { const a = k * 2.1; K.tube(Lf, [[vx, top + 0.13, 0], [vx + Math.sin(a) * 0.03, top + 0.2, Math.cos(a) * 0.03]], 0.004); K.ball(k % 2 ? Cr : Co, 0.022, vx + Math.sin(a) * 0.035, top + 0.215, Math.cos(a) * 0.035, 1, 0.7, 1); }
+    // cadre photo debout
+    const px = deco === 'big' ? -W / 2 + 0.16 : -W / 2 + 0.11;
+    K.box(W1, 0.14, 0.17, 0.02, px, top + 0.085, -0.03, 0.006, -0.15); K.box(fabric(0x9ccbe0), 0.1, 0.12, 0.022, px, top + 0.088, -0.028, 0.004, -0.15);
+    K.ball(Lf, 0.03, px, top + 0.07, -0.02, 1.2, 0.5, 0.3);
+    if (deco === 'big') { const bx = 0.0; [0x6f8f5e, 0xf07f72, 0xd4a636].forEach((c, k) => K.box(fabric(c), 0.18 - k * 0.02, 0.035, 0.12, bx, top + 0.018 + k * 0.036, 0.02, 0.006, 0, k * 0.15)); }
+  }
+  return K.build();
+}
+
 /** remplace les modèles du catalogue (ids gardés). */
 export const MEUBLES: Record<string, () => THREE.Object3D> = {
   f_couch: () => sofa(1.8, 0x6aa3d2),
@@ -210,4 +285,13 @@ export const MEUBLES: Record<string, () => THREE.Object3D> = {
   f_table_medium: () => tableFarm(1.7, 0.86, 0.6),
   f_table_small: () => tableRound(0.33, 0.6),
   f_table_low: () => tableLow(1.3, 0.7, 0.32),
+  // chambre (lot 2) : « bleu » et « jaune » comme leur nom (avant, le grand lit jaune était bleu)
+  f_bed_double_A: () => bed(1.84, 1.84, 0x6aa3d2),
+  f_bed_double_B: () => bed(1.84, 1.84, 0xeab345),
+  f_bed_single_A: () => bed(0.96, 1.84, 0x6aa3d2),
+  f_bed_single_B: () => bed(0.96, 1.84, 0xeab345),
+  f_cabinet_medium: () => drawers(1.2, 0.62, 0.52, 3, 'none'),
+  f_cabinet_medium_decorated: () => drawers(1.2, 0.62, 0.52, 3, 'big'),
+  f_cabinet_small: () => drawers(0.56, 0.56, 0.48, 2, 'none'),
+  f_cabinet_small_decorated: () => drawers(0.56, 0.56, 0.48, 2, 'small'),
 };
