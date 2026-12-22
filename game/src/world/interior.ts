@@ -14,7 +14,9 @@ import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, 
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
+import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception } from './shopdeco';
 import { abords } from './abords';
+import { dressVillager } from './villagerdeco';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
 export const INT_ORIGIN = new THREE.Vector3(3000, 0, 3000);
@@ -148,6 +150,7 @@ export function houseInterior(id, big, furn, villager, style) {
   cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager });
   // jardin de la maison tout autour (herbe, allée, fleurs, buissons, arbres) au lieu du vide
   abords(g, w, d, { seed: [...String(id)].reduce((v, x) => (v * 17 + x.charCodeAt(0)) >>> 0, 3) % 997 + 1 });
+  if (villager) dressVillager(g, (x0, x1, z0, z1) => I.solids.push({ x0, x1, z0, z1 }), villager, w, d);
   if (villager) {
     let seed = [...String(villager)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 73);
     let palette = ['#5b9290', '#986056', '#7a7296', '#497561', '#c88949'],
@@ -378,6 +381,7 @@ export function mairieInterior(tent = false, flag22 = 0) {
     (pl.position.set(k, 0, W), pl.scale.setScalar(0.8), g.add(pl), solid(k - 0.3, k + 0.3, W - 0.3, W + 0.3));
   }
   const sg = sign('Bienvenue à la mairie !', 2.2);
+  dressMairie(g, solid);
   return (sg.position.set(0, 3.22, -3.84), g.add(sg), abords(g, 11, 8, { hgt: 3.3, seed: 3 }), I);
 }
 function tentRoom() { const g = new THREE.Group(); const f = new THREE.Mesh(new THREE.BoxGeometry(7, 0.2, 6), P.M(0x9a7a5a, 0.9)); f.position.y = -0.1; f.receiveShadow = true; g.add(f); const t = new THREE.Mesh(new THREE.ConeGeometry(5, 3.6, 8, 1, true), P.M(0x5ab48a, 0.8, { side: THREE.BackSide })); t.position.y = 1.8; g.add(t); const l = new THREE.PointLight(0xffe0b0, 12, 12, 1.6); l.position.set(0, 2.6, 0); g.add(l); const mat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.03, 0.6), P.M(0xc8925a, 0.9)); mat.position.set(0, 0.015, 2.7); g.add(mat); return g; }
@@ -429,9 +433,9 @@ export function shopInterior(daily, seeds) {
     metal = M(12107980, 0.3, { metalness: 0.6 }),
     woodS = M(11565642, 0.7);
   ((I.npc = reception(g, I, -8, -6.4, 13138500, 16181972, 3)),
-    g.add(rbox(M(3816e3, 0.5), -7.1, 0.63, -6.6, 0.45, 0.22, 0.35, 0.04)),
-    g.add(rbox(M(9097440, 0.3, { emissive: 4894928, emissiveIntensity: 0.4 }), -7.1, 0.86, -6.68, 0.3, 0.14, 0.04, 0.01)));
-  stock(g, -8.8, 0.64, -6.56, 1.12, 0, 5);
+    g.add(rbox(M(3816e3, 0.5), -7.1, 0.49, -6.6, 0.45, 0.22, 0.35, 0.04)),
+    g.add(rbox(M(9097440, 0.3, { emissive: 4894928, emissiveIntensity: 0.4 }), -7.1, 0.71, -6.68, 0.3, 0.14, 0.04, 0.01)));
+  stock(g, -8.8, 0.49, -6.56, 1.12, 0, 5);
   I.spots.push({ x: -8, z: -5.6, r: 1.2, kind: 'staff', label: 'Parler à Bastien' });
   {
     const k = sign('Caisse', 1.2);
@@ -465,7 +469,7 @@ export function shopInterior(daily, seeds) {
     const it = itemDef(r),
       c = '#' + new THREE.Color(it.color ?? 15761266).getHexString(),
       pk = seedPacket(c, '#fff8ea', it.name.replace(/^Graines? (de |d')?/i, ''));
-    (pk.position.set(6.9 + n * 0.42, 0.62, -5.9), (pk.rotation.x = -0.5), g.add(pk));
+    (pk.position.set(6.9 + n * 0.42, 0.665, -6.18), (pk.rotation.x = -0.5), g.add(pk)); // posés sur le comptoir, appuyés en arrière
   });
   {
     const id = sign('Graines', 1.4);
@@ -618,7 +622,7 @@ export function shopInterior(daily, seeds) {
         suit.add(rbox(M(1976900, 0.4), cols * 0.1, -0.42, 0, 0.16, 0.45, 0.14, 0.05)));
     (suit.add(box(M(3844320, 0.5), 0, 0.2, 0.085, 0.43, 0.06, 0.01)),
       suit.add(box(M(14211288, 0.3, { metalness: 0.6 }), 0, 0.1, 0.085, 0.02, 0.4, 0.01)),
-      suit.position.set(7.5 - 0.6, 1.37, 5.6),
+      suit.position.set(7.5 - 0.6, 1.155, 5.6),
       suit.scale.setScalar(0.72),
       g.add(suit));
     for (const [m, c] of [
@@ -630,7 +634,7 @@ export function shopInterior(daily, seeds) {
         bp.add(rbox(M(new THREE.Color(c).multiplyScalar(0.75).getHex(), 0.7), 0, 0.26, 0.02, 0.34, 0.16, 0.22, 0.06)),
         bp.add(rbox(M(new THREE.Color(c).multiplyScalar(0.85).getHex(), 0.7), 0, 0.05, 0.11, 0.24, 0.16, 0.06, 0.03)));
       for (const sx of [-0.1, 0.1]) bp.add(box(M(3816e3, 0.6), sx, 0.2, -0.11, 0.04, 0.38, 0.02));
-      (bp.position.set(7.5 + m, 1.08, 5.6), g.add(bp));
+      (bp.position.set(7.5 + m, 0.85, 5.6), g.add(bp));
     }
     (solid(7.5 - 1.2, 7.5 + 1.2, 5.6 - 0.45, 5.6 + 0.45),
       I.spots.push({ x: 7.5, z: 5.6 - 0.9, r: 0.9, kind: 'upgrades', label: 'Articles spéciaux (combinaison, sacs)' }));
@@ -648,6 +652,7 @@ export function shopInterior(daily, seeds) {
     (st.position.set(hs, 0, z), st.scale.setScalar(0.8), g.add(st), solid(hs - 0.3, hs + 0.3, z - 0.3, z + 0.3));
   }
   for (const cx of [-8, -3, 2, 7]) for (const z of [-4, 0.5, 5]) hangLamp(g, cx, z, 3.8);
+  dressShop(g, solid, 24, 16, 3.8);
   return (g.add(box(M(14206116, 0.9), 0, 0.012, 6.6, 2.4, 0.02, 2.4)), abords(g, 24, 16, { hgt: 3.8, seed: 7 }), I);
 }
 /** sachet de graines illustré : fond clair, fleur dessinée, nom */
@@ -806,6 +811,7 @@ export function museumInterior(museum) {
     const pl = pottedPalm();
     (pl.position.set(x, 0, z), g.add(pl), block(x - 0.35, x + 0.35, z - 0.35, z + 0.35));
   }
+  dressMuseumHall(g, block);
   for (const x of [-3.5, 3.5]) {
     const l = new THREE.PointLight(16773336, 8, 12, 1.6);
     (l.position.set(x, 4.2, 1), g.add(l));
@@ -1698,8 +1704,8 @@ export function airportInterior() {
   I.npc = reception(rk, I, 0, -4.3, 0x356373, 0xffdb94, 3.8);
   I.spots.push({ x: 0, z: -3.35, r: 1.55, kind: 'staff', label: 'Parler à Capitaine Plume' });
   for (let x of [-1.34, 1.34]) {
-    box_(dark, x, 0.78, -4.35, 0.53, 0.35, 0.08);
-    box_(teal, x, 0.78, -4.3, 0.45, 0.26, 0.02);
+    box_(dark, x, 0.665, -4.35, 0.53, 0.35, 0.08);
+    box_(teal, x, 0.665, -4.3, 0.45, 0.26, 0.02);
   }
   for (let x of [-5.7, 5.7]) {
     put(canvasPlane(4.2, 1.96, 512, seaView, 0.48), x, 1.94, -6.45);
@@ -1906,7 +1912,7 @@ export function airportInterior() {
     flag.rotation.x = Math.PI;
     flag.position.set(x, y - 0.106, -6.12);
   }
-  abords(rk, 18, 13, { hgt: 3.7, seed: 5 });
+  (dressAirport(rk, (x0, x1, z0, z1) => I.solids.push({ x0, x1, z0, z1 })), abords(rk, 18, 13, { hgt: 3.7, seed: 5 }));
   return I;
 }
 export function tentInterior(): Interior {
@@ -2101,10 +2107,9 @@ export function campReceptionInterior(island) {
       }
     });
     (col.position.set(4.46, 1.7, -0.5), (col.rotation.y = -Math.PI / 2), g.add(col));
-    for (const x of [-2.5, 2.5])
-      (g.add(cyl(M(3816e3), x, 2.6, 0.5, 0.01, 0.55)),
-        g.add(rbox(M(16773296, 0.3, { emissive: 16765040, emissiveIntensity: 0.7 }), x, 2.3, 0.5, 0.22, 0.3, 0.22, 0.03)));
+    // (22/12) plus de lanternes pendues au plafond : remplacées par des appliques murales dans dressCampReception
   }
+  dressCampReception(g, (x0, x1, z0, z1) => I.solids.push({ x0, x1, z0, z1 }));
   abords(g, 9, 7, { hgt: 3.2, skin: false, centre: 'feu', pins: true, seed: 17 });
   return I;
 }

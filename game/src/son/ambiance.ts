@@ -6,7 +6,7 @@ export type Boucle = 'mer' | 'riviere' | 'cascade' | 'vent' | 'feuilles' | 'gril
 export const BOUCLES: Boucle[] = ['mer', 'vent', 'feuilles', 'riviere', 'cascade', 'grillons', 'feu', 'pluie'];
 
 /** la fin est fondue dans le début : la boucle ne s'entend pas */
-function boucler(x: Float32Array, n: number): Float32Array {
+export function boucler(x: Float32Array, n: number): Float32Array {
   const f = x.length - n, y = x.slice(0, n);
   for (let i = 0; i < f; i++) { const k = i / f; y[i] = x[i] * Math.sqrt(k) + x[n + i] * Math.sqrt(1 - k); }
   return y;
@@ -36,7 +36,7 @@ export function rendreBoucle(nom: Boucle, sr = SR_AMB): Float32Array {
   return finir2(boucler(out, n), sr);
 }
 /** comme finir(), mais sans adoucir la fin (une boucle doit se raccorder) */
-function finir2(x: Float32Array, sr: number) { let p = 0; for (const v of x) p = Math.max(p, Math.abs(v)); const g = Math.min(0.05 / (force(x, sr) || 1), 0.6 / (p || 1)); for (let i = 0; i < x.length; i++) x[i] *= g; return x; }
+export function finir2(x: Float32Array, sr: number) { let p = 0; for (const v of x) p = Math.max(p, Math.abs(v)); const g = Math.min(0.05 / (force(x, sr) || 1), 0.6 / (p || 1)); for (let i = 0; i < x.length; i++) x[i] *= g; return x; }
 
 /** une vague : elle enfle, se casse, puis l'écume se retire en pétillant */
 export function rendreVague(k: number, sr = SR_AMB): Float32Array {

@@ -470,6 +470,8 @@ function install(g: any) {
     if (A.sit) { tL = tR = 0.55; }
     if (A.swim) { tL = 0.35 + 0.3 * Math.max(0, Math.sin(w)); tR = 0.35 + 0.3 * Math.max(0, -Math.sin(w)); }
     if (S.eat) { const u = sm(S.eat.t / 0.28) * (1 - sm((S.eat.t - 1.75) / 0.25)); tL = tR = mix(tL, 1.3, u); }
+    if (S.speak && !A.action) { const sp = S.speak, kk = env(sp.t, sp.dur + 0.45, 0.28, 0.45); const E2: any = { happy: [0.5, 0.5], love: [1.7, 1.7], surprised: [0.55, 0.55], sad: [0.1, 0.1], angry: [1.75, 1.75], sleepy: [tL, 1.6] }[sp.mood] || [0.3, 0.6];
+      tL = mix(tL, E2[0], kk); tR = mix(tR, E2[1], kk); }
     if (A.action === 'wave') tR = 0.7;
     if (A.action && A.action !== 'wave' && A.action !== 'fish') { tR = 0; if (A.action !== 'jump') tL = 0; }   // gestes d'outils : bras droit tendu comme prévu par leurs animations
     if (tool) tR = A.action ? 0 : Math.min(tR, 0.35);
@@ -612,6 +614,44 @@ function install(g: any) {
     set(T, C('legL.rx'), 0.4 * air - 0.3 * crouch); set(T, C('legR.rx'), -0.2 * air - 0.3 * crouch); set(T, C('head.rx'), -0.2 * air + 0.1 * land);
   }
 
+  // ---------- émotions lisibles de loin (bulles dessinées au-dessus de la tête, façon jeux d'île cosy) ----------
+  const EMO_TEX: Record<string, THREE.Texture> = {};
+  function emoTex(kind: string) {
+    if (EMO_TEX[kind]) return EMO_TEX[kind];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d')!; x.lineJoin = x.lineCap = 'round';
+    const stroke = (w: number, c = '#3a2a2a') => { x.lineWidth = w; x.strokeStyle = c; x.stroke(); };
+    if (kind === 'surpris') {   // point d'exclamation jaune + traits qui jaillissent
+      x.beginPath(); x.moveTo(52, 16); x.lineTo(76, 16); x.lineTo(70, 78); x.lineTo(58, 78); x.closePath(); x.fillStyle = '#ffd23a'; x.fill(); stroke(7);
+      x.beginPath(); x.arc(64, 100, 11, 0, 6.3); x.fill(); stroke(7);
+      for (const [a, b, c, d] of [[22, 30, 36, 44], [106, 30, 92, 44], [16, 70, 32, 70], [112, 70, 96, 70]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); stroke(8, '#ff9a3a'); }
+    } else if (kind === 'fache') {   // veine de colère rouge (4 arcs)
+      x.strokeStyle = '#e8383a'; x.lineWidth = 13;
+      for (const [cx, cy, a0] of [[44, 44, 0], [84, 44, Math.PI / 2], [84, 84, Math.PI], [44, 84, -Math.PI / 2]]) { x.beginPath(); x.arc(cx, cy, 22, a0, a0 + Math.PI / 2); x.stroke(); }
+    } else if (kind === 'triste') {   // trois traits de déprime bleus + une goutte
+      for (const xx of [36, 64, 92]) { x.beginPath(); x.moveTo(xx, 14); x.bezierCurveTo(xx - 10, 40, xx + 10, 62, xx, 88); stroke(9, '#6a7ad8'); }
+      x.beginPath(); x.moveTo(104, 84); x.bezierCurveTo(92, 104, 96, 118, 104, 118); x.bezierCurveTo(112, 118, 116, 104, 104, 84); x.fillStyle = '#8ad0ff'; x.fill(); stroke(5, '#3a6aa8');
+    } else if (kind === 'note') {   // note de musique
+      x.beginPath(); x.ellipse(46, 96, 20, 15, -0.4, 0, 6.3); x.fillStyle = '#ff7a9a'; x.fill(); stroke(6);
+      x.beginPath(); x.moveTo(64, 92); x.lineTo(64, 20); x.quadraticCurveTo(92, 30, 100, 56); stroke(9);
+    } else if (kind === 'goutte') {   // goutte de gêne
+      x.beginPath(); x.moveTo(64, 14); x.bezierCurveTo(30, 66, 36, 112, 64, 112); x.bezierCurveTo(92, 112, 98, 66, 64, 14); x.fillStyle = '#9adcff'; x.fill(); stroke(7, '#3a6aa8');
+    }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; EMO_TEX[kind] = t; return t;
+  }
+  const emos: any[] = [];
+  function emote(T: any, kind: string, life = 1.6, side = 0.32) {
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: emoTex(kind), transparent: true, depthWrite: false, depthTest: false })); spr.renderOrder = 6; g.scene.add(spr);
+    emos.push({ spr, T, t: 0, life, kind, side, s: 0.42 * (T.root.scale.x || 1) });
+  }
+  function stepEmos(dt: number) {
+    for (let i = emos.length - 1; i >= 0; i--) { const e = emos[i]; e.t += dt; const u = e.t / e.life;
+      const hp = e.T.head.getWorldPosition(new THREE.Vector3()); const cr = new THREE.Vector3(1, 0, 0).applyQuaternion(g.camera.quaternion);
+      const bob = e.kind === 'note' ? e.t * 0.35 : e.kind === 'triste' ? -e.t * 0.04 : 0;
+      e.spr.position.copy(hp).addScaledVector(cr, e.side).add(new THREE.Vector3(0, 0.42 + bob + (e.kind === 'surpris' ? 0.05 * bump(e.t, 0, 0.25) : 0), 0));
+      const pulse = e.kind === 'fache' ? 1 + 0.12 * Math.max(0, Math.sin(e.t * 14)) : 1;
+      e.spr.scale.setScalar(e.s * outBack(clamp(e.t / 0.22)) * pulse); e.spr.material.opacity = 1 - sm((u - 0.75) / 0.25);
+      if (e.t >= e.life || !e.T.root.parent) { g.scene.remove(e.spr); e.spr.material.dispose(); emos.splice(i, 1); } }
+  }
   // ---------- parler ----------
   function speakPose(T: any, S: any, sp: any) {
     const t = sp.t, k = env(t, sp.dur + 0.45, 0.28, 0.45), m = sp.mood, s = S.seed;
@@ -818,7 +858,7 @@ function install(g: any) {
       const now = performance.now(), d = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
       // un personnage retiré de la scène sort de la liste
       for (const T of toys) if (!T.root.parent) toys.delete(T);
-      applyRoots(d); stepParts(d); stepPrints(d); stepDoors(d);
+      applyRoots(d); stepParts(d); stepPrints(d); stepDoors(d); stepEmos(d);
       for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= d; if (timers[i].t <= 0) { const f = timers[i].f; timers.splice(i, 1); try { f(); } catch (e) { console.error('[anim-persos]', e); } } }
       greetings(d);
       // arrivée dans un bâtiment / dehors
@@ -840,7 +880,7 @@ function install(g: any) {
       if (!near) return this.ui.toast('Rien ici… cherche les bulles à la surface !');
       near.mesh.removeFromParent(); this.bubbles = this.bubbles.filter((b: any) => b !== near);
       const pool: [string, number][] = [['crevette', 30], ['oursin', 22], ['saint_jacques', 18], ['concombre', 14], ['poulpe', 9], ['hippocampe', 5]]; let r = Math.random() * 100, id = 'crevette'; for (const [x, w] of pool) { r -= w; if (r <= 0) { id = x; break; } }
-      if (!this.give(id)) return this.ui.toast('Ton sac est plein !'); this.persist(); this.showOff(id, `Tu as attrapé : ${itemDef(id).name} !`);
+      if (!this.give(id)) return this.ui.toast('Ton sac est plein.'); this.persist(); this.showOff(id, `Tu as attrapé : ${itemDef(id).name} !`);
     };
     later(DIVE_T - 0.3, finish); setTimeout(finish, DIVE_T * 3000);   // au rythme de l'animation (sécurité : 3× la durée si le jeu est en pause)
   };
@@ -947,7 +987,7 @@ function install(g: any) {
       const T = this.talkingTo;
       if (T && this.dialogOpen) {
         const txt = String(this.fullText || ''); const S = st(T);
-        S.speak = { t: 0, dur: Math.max(1.2, Math.min(3.6, txt.length * 0.045)), mood: T.mood || 'smile' };
+        S.speak = { t: 0, dur: Math.max(1.2, Math.min(3.6, txt.length * 0.045)), mood: T.mood || 'smile' }; { const EM: any = { surprised: 'surpris', angry: 'fache', sad: 'triste', happy: 'note' }; const ek = EM[S.speak.mood]; if (ek && !emos.some((e) => e.T === T && e.t < 0.8)) emote(T, ek, ek === 'note' ? 1.3 : 1.7); }
         if (g.player && T !== g.player) st(g.player).nod = { t: -0.25 };
       }
     } catch (e) { console.error('[anim-persos]', e); }
@@ -985,6 +1025,6 @@ function install(g: any) {
   // la combinaison déjà portée au démarrage reçoit aussi palmes et tuba
   try { if (g.player && (g.save?.suitOn || g.swimming)) g.player.setWetsuit(true); } catch { /* */ }
 
-  W.__animPersosAPI = { surfaceAt, footfall, goBench, st, splash, sparkles, heart, zed, ripple, toys };
+  W.__animPersosAPI = { surfaceAt, footfall, emote, startEat, goBench, st, splash, sparkles, heart, zed, ripple, toys };
   console.log('[anim-persos] prêt');
 }

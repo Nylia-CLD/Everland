@@ -7,7 +7,7 @@ import { Toy, Mood } from '../actors/toy';
 import { TOOL_SKINS } from '../actors/toy';
 import { OBJECTS } from '../world/deco';
 import { WALLPAPERS, FLOORINGS, floorTex } from '../world/interior';
-import { ACCS, ITEMS, TOOLS, itemDef, FISH, BUGS, seasonOf, SEASON_LABEL, UPGRADES, VILLAGERS, PLAYABLE, SPECIES_BY_ID, THEMES, Theme, OUTFITS, PATTERNS, MUSEUM_IDS, rarity } from '../core/data';
+import { ACCS, ITEMS, TOOLS, itemDef, FISH, BUGS, seasonOf, SEASON_LABEL, UPGRADES, VILLAGERS, PLAYABLE, SPECIES_BY_ID, THEMES, Theme, OUTFITS, PATTERNS, MUSEUM_IDS, rarity, hourOk, hoursLabel } from '../core/data';
 import { W, H, cell, level, idx, toCell, islandSig } from '../world/map';
 import { PATHS } from '../world/props';
 import { icon, TOOL_ICON } from './icons';
@@ -17,6 +17,7 @@ import { RECIPES } from '../world/craft';
 import './style.css';
 import './theme-ile.css';
 import './theme-clair.css';
+import { appAmis } from './amis';
 import { ileIcon, appIcon, appColor, upIcon, setIcon, pathIcon } from './iconsIle';
 // AUCUN emoji dans l'interface (demande de la créatrice, 21/12) : on les retire de tout texte affiché
 // (alertes, indices, dialogues, choix), où qu'ils soient dans la phrase.
@@ -68,12 +69,14 @@ export class UI {
     const html = `<div class="ck-ic ${gt.phase}">${icon(ph, 30)}</div><div class="ck-txt"><div class="time">${fmtHour(gt.h)}</div><div class="date">${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]} · ${icon(SEASON_ICON[se], 15)} ${SEASON_LABEL[se]}</div><div class="phase">${PHASE_LABEL[gt.phase]}</div></div>`;
     if (html !== this.clockHtml) { this.clockHtml = html; this.clock.innerHTML = html; }
   }
-  private clockHtml = ''; private idleT = 0; private moneyT = 0; private lastMoney = -1;
+  private clockHtml = ''; private idleT = 0; private moneyT = 0; private lastMoney = -1; private hudLast = 0;
   /** appelé à chaque image : l'horloge n'apparaît que quand on ne bouge plus, l'argent seulement quand il sert */
   topBtn!: HTMLElement;
   rotBtn!: HTMLElement;   // lot 35 : tourner la rampe / le pont (téléphone, sans touche R)
   setTopView(on: boolean) { this.topBtn.classList.toggle('on', on); this.topBtn.querySelector('span')!.textContent = on ? 'Vue normale' : 'Vue de dessus'; }
   tickHud(dt: number, moving: boolean) {
+    // minuteries de l'interface en temps réel (le dt du jeu est plafonné quand les images ralentissent : la bulle Objectif et les Poufs restaient affichés bien trop longtemps)
+    { const now = performance.now(); dt = Math.min(3, Math.max(0, (now - (this.hudLast || now)) / 1000)); this.hudLast = now; }
     { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.rotBtn.classList.toggle('hidden', !(((g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior) || (g.carry && g.carry.type !== 'bld')) && !this.blocking())); }
     this.idleT = moving || this.blocking() ? 0 : this.idleT + dt;
     const showClock = this.idleT > 1.4 || (!!(this.g.settings as any).clockAlways && !this.blocking());
@@ -87,14 +90,20 @@ export class UI {
       if (!this.goalEl) { this.goalEl = h('div', 'goal38', '<small>Objectif</small><b></b>'); this.root.append(this.goalEl); }
       if (txt && txt !== this.goalTxt) { const first = !this.goalTxt; this.goalTxt = txt; this.goalEl.querySelector('b')!.textContent = txt; if (!first) { this.goalT = 7; this.goalEl.classList.remove('new'); void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.g.sfx.play('blip'); } }
       this.goalT = Math.max(0, this.goalT - dt);
-      this.goalEl.classList.toggle('show', !!txt && (showClock || this.goalT > 0) && !(g.settings as any)?.hideGoal); }
+      this.goalEl.classList.toggle('show', !!txt && (this.idleT > 4 || this.goalT > 0) && !(g.settings as any)?.hideGoal); }
+    // 9.5 : petit rappel du repas en cours (effet et minutes restantes)
+    { const g: any = this.g, b = g.save?.buff40, left = b ? Math.ceil((b.until - Date.now()) / 60000) : 0, k = left > 0 ? g.buff40?.() : '';
+      if (!this.buffEl) { this.buffEl = h('div', 'buff40'); this.root.append(this.buffEl); }
+      const t = k ? `${({ vitesse: 'Course rapide', peche: 'Pêche facile', chance: 'Chance' } as any)[k]} · ${left} min` : '';
+      if (t !== this.buffEl.textContent) this.buffEl.textContent = t;
+      this.buffEl.classList.toggle('show', !!t && !this.blocking()); this.buffEl.classList.toggle('low', this.goalEl!.classList.contains('show')); }
     const s = this.g.save; if (!s) return;
     if (this.lastMoney >= 0 && s.money !== this.lastMoney) { this.moneyT = 3.2; const b = this.hud.querySelector('.moneybadge'); b?.classList.remove('bump'); void (b as HTMLElement)?.offsetWidth; b?.classList.add('bump'); }
     this.lastMoney = s.money; this.moneyT = Math.max(0, this.moneyT - dt);
     const need = this.moneyT > 0 || ['sell', 'shop', 'upgrades', 'seeds', 'accs'].includes(this.panelKind) || this.moneyHold || (this.g as any).interiorBld?.kind === 'boutique' || !!(this.g.settings as any).moneyAlways || (this.dialogOpen && /Poufs|Acheter|Vendre|Payer|prix/i.test(this.fullText + (this.dialog.querySelector('.choices')?.textContent ?? '')));
     this.hud.classList.toggle('show-money', need);
   }
-  moneyHold = false; goalEl: HTMLElement | null = null; goalTxt = ''; goalT = 0;
+  moneyHold = false; goalEl: HTMLElement | null = null; buffEl: HTMLElement | null = null; goalTxt = ''; goalT = 0;
   private hudHtml = '';
   toggleMenu(on?: boolean) { this.root.classList.toggle('menu-open', on ?? !this.root.classList.contains('menu-open')); }
   refresh() {
@@ -221,7 +230,9 @@ export class UI {
 
   // ---------- fenêtres (sans défilement : pages) ----------
   private open(kind: string, title: string, ic: string, body: string, opts: { foot?: string; cls?: string } = {}) {
-    this.panelKind = kind; this.panel.className = 'win ' + (opts.cls ?? '') ; this.veil.classList.remove('hidden'); this.root.classList.add('modal'); this.root.classList.remove('bagmode');
+    const fresh = this.panelKind !== kind; // ouverture (pas un simple rafraîchissement) : animation + son
+    this.panelKind = kind; this.panel.className = 'win ' + (opts.cls ?? '') + (fresh ? ' win-in' : '');
+    if (fresh) (this.g as any).sfx?.play?.('pop'); this.veil.classList.remove('hidden'); this.root.classList.add('modal'); this.root.classList.remove('bagmode');
     this.panel.innerHTML = `<header>${icon(ic, 30)}<h3>${esc(title)}</h3><button class="x" aria-label="Fermer">${icon('close', 22)}</button></header><div class="body">${stripEmoji(body)}</div>${opts.foot !== undefined ? `<footer>${opts.foot}</footer>` : ''}`;
     this.panel.querySelector<HTMLElement>('.x')!.onclick = () => this.closeAll();
     fillThumbs(this.panel);
@@ -275,7 +286,7 @@ export class UI {
         const st = `style="--y:${arch}px;--d:${(i * 14) % 420}ms"`;
         cells.push(it ? `<div role="button" tabindex="0" class="slot b2${i === this.selInv ? ' sel' : ''}${dim ? ' dim' : ''}" data-i="${i}" ${st}>${thumb(it.id, 'big')}${it.n > 1 ? `<b>${it.n}</b>` : ''}${i === this.selInv ? '<i class="b2-sel"></i>' : ''}</div>` : `<span class="slot b2 empty" ${st}></span>`);
       }
-      const sel = s.inv[this.selInv]; const d = sel ? itemDef(sel.id) : null; const price = d ? Math.round(d.price * (d.kind === 'furniture' ? 0.25 : 1)) : 0;
+      const sel = s.inv[this.selInv]; const d = sel ? itemDef(sel.id) : null; const price = d ? (this.g as any).sellPrice40(sel.id) as number : 0;
       let pop = '';
       if (sel && d) {
         const btns: string[] = [];
@@ -286,7 +297,7 @@ export class UI {
         const c = this.selInv % COLS, r = Math.floor(this.selInv / COLS);
         pop = `<div class="b2-pop" style="--c:${c};--r:${r};--cols:${COLS}"><h4>${esc(d.name)}${sel.n > 1 ? ` <small>×${sel.n}</small>` : ''}</h4><p>${d.kind === 'plan' ? 'Plan de construction' : d.kind === 'furniture' ? 'Meuble / décoration' : 'Vaut ' + money(price) + ' Poufs'}</p><div class="b2-acts">${btns.join('')}</div></div>`;
       }
-      const label = mode === 'sell' ? 'Vendre à Bastien' : mode === 'donate' ? 'Dons au musée' : '';
+      const label = mode === 'sell' ? 'Vendre à Bastien · ' + esc((this.g as any).marketNews40()) : mode === 'donate' ? 'Dons au musée' : '';
       this.panel.innerHTML = `<div class="b2-wrap" style="--cols:${COLS};--rows:${rows}">
         <svg class="b2-blob" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path d="M70 60C200 4 470 24 640 18 820 12 950 40 978 130 1000 214 968 300 880 338 780 380 640 352 500 366 350 380 210 392 110 352 24 318 6 240 14 160 20 104 30 80 70 60Z"/></svg>
         ${label ? `<span class="b2-label">${label}</span>` : ''}
@@ -326,7 +337,7 @@ export class UI {
   }
   openAccs() {
     const g = this.g;
-    this.listWin('accs', 'Accessoires', 'shirt', () => ACCS.map((a) => { const own = (g.save.accs ?? []).includes(a.id); return { cls: own ? 'own' : '', html: `<div class="ctitle">${esc(a.name)}</div><p class="small">${own ? 'À toi ! Porte-le avec la Garde-robe.' : 'À porter avec l\'appli Garde-robe.'}</p><div class="cfoot">${own ? `<span class="tag">${icon('check', 16)} Acquis</span>` : `<span class="price">${icon('coin', 18)}${money(a.price)}</span><button class="btn" data-act="buy">Acheter</button>`}</div>`, buy: () => { if (g.save.money < a.price) return this.toast('Pas assez de Poufs !'); g.save.money -= a.price; (g.save.accs ??= []).push(a.id); g.sfx.play('coin'); g.persist(); this.refresh(); this.rerender?.(); } } as any; }), 200, 150, () => `${icon('coin', 22)}<b>${money(g.save.money)}</b>`);
+    this.listWin('accs', 'Accessoires', 'shirt', () => ACCS.map((a) => { const own = (g.save.accs ?? []).includes(a.id); return { cls: own ? 'own' : '', html: `<div class="ctitle">${esc(a.name)}</div><p class="small">${own ? 'À toi ! Porte-le avec la Garde-robe.' : 'À porter avec l\'appli Garde-robe.'}</p><div class="cfoot">${own ? `<span class="tag">${icon('check', 16)} Acquis</span>` : `<span class="price">${icon('coin', 18)}${money(a.price)}</span><button class="btn" data-act="buy">Acheter</button>`}</div>`, buy: () => { if (g.save.money < a.price) return this.toast('Il te manque quelques Poufs.'); g.save.money -= a.price; (g.save.accs ??= []).push(a.id); g.sfx.play('coin'); g.persist(); this.refresh(); this.rerender?.(); } } as any; }), 200, 150, () => `${icon('coin', 22)}<b>${money(g.save.money)}</b>`);
   }
   openMuseum(toy: Toy) { this.invWin('donate', toy); }
   chooseIsland(cb: (t: Theme) => void) {
@@ -477,12 +488,12 @@ export class UI {
       this.pageCount = 1; apps.push(['relief', 'map', 'Paysage', '#418777']);
       const sections: [string, number[]][] = [['Mon quotidien', [0, 2, 9, 1, 11]], ['Mon île', [5, 8, 12, 6]], ['Collections et amis', [3, 4, 7, 10]]];
       if (g.interiorBld?.kind === 'house' && !g.interiorBld.villager && g.has('pieces20')) { apps.push(['pieces20', 'house', 'Pièces', '#97633e']); sections.unshift(['Ma maison', [13]]); }
-      const ORDER = ['carte', 'demandes', 'objectifs', 'garde', 'catalogue', 'projets', 'amis', 'encyclo', 'musee', 'amenager', 'relief', 'joueurs', 'reglages', 'catalogue22', 'keys22', 'pieces20'];
-      const LBL: Record<string, string> = { catalogue22: 'Tout le catalogue', keys22: 'Touches' };
+      const ORDER = ['carte', 'demandes', 'objectifs', 'garde', 'catalogue', 'projets', 'amis', 'courrier', 'encyclo', 'musee', 'amenager', 'relief', 'joueurs', 'reglages', 'catalogue22', 'keys22', 'pieces20'];
+      const LBL: Record<string, string> = { courrier: 'Courrier', catalogue22: 'Tout le catalogue', keys22: 'Touches' };
       const all = ORDER.map((k) => apps.find((a) => a[0] === k) ?? (LBL[k] ? [k, '', LBL[k], ''] : null)).filter(Boolean) as string[][];
       const PER = 9; this.pageCount = Math.ceil(all.length / PER); this.page = Math.min(this.page, this.pageCount - 1);
       const pg = all.slice(this.page * PER, this.page * PER + PER);
-      frame('Mon téléphone', `<div class="apps flat big">${pg.map(([key, , label], n) => `<button data-app="${key}" data-label="${esc(label)}" style="--ac:${appColor(key)};--d:${n * 30}ms"><i style="background:${appColor(key)}">${appIcon(key, 60)}</i><span>${label}</span></button>`).join('')}</div><div class="ph-dots">${Array.from({ length: this.pageCount }, (_, k) => `<button data-pg="${k}" class="${k === this.page ? 'on' : ''}" aria-label="Page ${k + 1}"></button>`).join('')}</div>`);
+      frame('Mon téléphone', `<div class="apps flat big">${pg.map(([key, , label], n) => `<button data-app="${key}" data-label="${esc(label)}" style="--ac:${appColor(key)};--d:${n * 30}ms"><i style="position:relative;background:${appColor(key)}">${appIcon(key, 60)}${key === 'courrier' && g.amitie.nonLues() ? `<em class="am-point">${g.amitie.nonLues()}</em>` : ''}</i><span>${label}</span></button>`).join('')}</div><div class="ph-dots">${Array.from({ length: this.pageCount }, (_, k) => `<button data-pg="${k}" class="${k === this.page ? 'on' : ''}" aria-label="Page ${k + 1}"></button>`).join('')}</div>`);
       const tt = this.panel.querySelector<HTMLElement>('.ph-title')!;
       this.panel.querySelectorAll<HTMLElement>('[data-label]').forEach((b) => { b.onmouseenter = () => { tt.textContent = b.dataset.label!; this.g.sfx.play('blip'); }; b.onmouseleave = () => (tt.textContent = 'Mon téléphone'); });
       this.panel.querySelectorAll<HTMLElement>('[data-pg]').forEach((b) => (b.onclick = () => { this.page = +b.dataset.pg!; this.g.sfx.play('blip'); this.openPhoneApp('', 'pg'); }));
@@ -501,7 +512,7 @@ export class UI {
     if (app === 'carte') { this.pageCount = 1; frame('Carte de l\'île', `<canvas class="map" width="${W * 6}" height="${H * 6}"></canvas><p class="small center">Toi en corail · ta maison en jaune · tes amis en orange</p>`); this.drawMap(this.panel.querySelector('canvas')!); return; }
     if (app === 'demandes') { this.pageCount = 1; const jobs = g.jobs();
       frame('Demandes', `<div class="note"><b>Mme Brindille</b><p>${esc(g.questSummary())}</p></div>
-        <h4 class="ph-h">Petits boulots du jour</h4>${jobs.length ? `<div class="plist">${jobs.map((j) => `<div>${thumb(j.id)}<b>${esc(j.v.name)}</b><span>${esc(itemDef(j.id).name)} ×${j.n} · ${j.pay} Poufs</span>${j.done ? `<span class="tag">${icon('check', 14)} fait</span>` : ''}</div>`).join('')}</div>` : '<p class="small">Quand des habitants vivront sur l\'île, ils te proposeront des petits boulots payés en Poufs.</p>'}`); return; }
+        <h4 class="ph-h">Petits boulots du jour</h4>${jobs.length ? `<div class="jb-list">${jobs.map((j) => `<div class="jb ${j.done ? 'done' : ''}">${PORTRAITS[j.v.species] ? `<img class="jb-ava" src="${PORTRAITS[j.v.species]}" alt="">` : ''}<div class="jb-t"><b>${esc(j.v.name)}</b><small>voudrait</small></div><div class="jb-it">${thumb(j.id)}<span>${esc(itemDef(j.id).name)}<i>×${j.n}</i></span></div>${j.done ? `<span class="jb-ok">${icon('check', 14)} Fait</span>` : `<span class="jb-pay">${icon('coin', 16)}${money(j.pay)}</span>`}</div>`).join('')}</div>` : '<p class="small">Quand des habitants vivront sur l\'île, ils te proposeront des petits boulots payés en Poufs.</p>'}`); return; }
     if (app === 'joueurs') {
       this.pageCount = 1; const sh: any = g.shared; const names: Record<string, string> = { ...(sh.names ?? {}) }; for (const [id, r] of g.remotes) names[id] = r.name;
       const others = Object.keys(names).filter((id) => id !== g.net.me); const mine: string[] = (sh.perms ?? {})[g.net.me] ?? [];
@@ -542,7 +553,7 @@ export class UI {
     if (app === 'projets') { this.pageCount = 1; const can = g.has('chemins'); frame('Construire', can ? `<p class="small bt-h">Choisis un motif, puis appuie sur Espace devant toi.</p><div class="bt-grid">${Object.entries(PATHS).filter(([k]) => k === 'terre' || g.has(k)).map(([k, p]) => `<button class="bt-cell" data-path="${k}">${pathIcon(p.color, p.color2, p.pat ?? 0, 72)}<span>${p.name}</span></button>`).join('')}${g.has('clotures') ? `<button class="bt-cell" data-fence="1">${upIcon('clotures', 72)}<span>Clôture</span></button>` : ''}</div>` : '<div class="note">Débloque le <b>permis de chemins</b> à la mairie pour tracer des chemins !</div>'); this.panel.querySelectorAll<HTMLElement>('[data-path]').forEach((b) => (b.onclick = () => g.startPlacing('path', b.dataset.path!))); this.panel.querySelector<HTMLElement>('[data-fence]')?.addEventListener('click', () => g.startPlacing('fence', 'bois')); return; }
     if (app === 'encyclo' || app === 'musee') {
       const tab = (this as any).encTab ?? 'fish';
-      const arr = app === 'musee' ? MUSEUM_IDS.map((id) => ({ id, name: itemDef(id).name, got: !!g.shared.museum[id], sub: g.shared.museum[id] ? 'don de ' + g.shared.museum[id] : '' })) : (tab === 'fish' ? FISH : BUGS).map((c) => ({ id: c.id, name: c.name, got: s.caught.includes(c.id), sub: c.seasons.map((x) => SEASON_LABEL[x].slice(0, 3)).join(' ') + (c.night ? ' · nuit' : '') + ' · ' + rarity(c), now: c.seasons.includes(se) }));
+      const arr = app === 'musee' ? MUSEUM_IDS.map((id) => ({ id, name: itemDef(id).name, got: !!g.shared.museum[id], sub: g.shared.museum[id] ? 'don de ' + g.shared.museum[id] : '' })) : (tab === 'fish' ? FISH : BUGS).map((c) => ({ id: c.id, name: c.name, got: s.caught.includes(c.id), sub: c.seasons.map((x) => SEASON_LABEL[x].slice(0, 3)).join(' ') + (c.night ? ' · nuit' : '') + (c.hours ? ' · ' + hoursLabel(c) : '') + ' · ' + rarity(c), now: c.seasons.includes(se) && hourOk(c, gameTime().h) }));
       const p = paged(arr.map((c: any) => ({ cls: (c.got ? 'got' : '') + (c.now ? ' now' : ''), html: `${c.got ? thumb(c.id) : `<div class="sil">${thumb(c.id)}</div>`}<div class="ctitle">${c.got ? esc(c.name) : '???'}</div><small>${esc(c.sub)}</small>` })), 3, 3);
       frame(app === 'musee' ? `Musée · ${Object.keys(g.shared.museum).length}/${MUSEUM_IDS.length}` : 'Encyclopédie', (app === 'encyclo' ? `<nav class="tabs small"><button data-et="fish" class="${tab === 'fish' ? 'on' : ''}">Poissons</button><button data-et="bug" class="${tab === 'bug' ? 'on' : ''}">Insectes</button></nav>` : '') + p.html); p.bind();
       this.panel.querySelectorAll<HTMLElement>('[data-et]').forEach((b) => (b.onclick = () => { (this as any).encTab = b.dataset.et; this.page = 0; this.openPhoneApp(app, 'x'); })); return;
@@ -552,18 +563,18 @@ export class UI {
       const nav = `<nav class="tabs small"><button data-ct="in" class="${tab === 'in' ? 'on' : ''}">Intérieur</button><button data-ct="out" class="${tab === 'out' ? 'on' : ''}">Extérieur</button><button data-ct="murs" class="${tab === 'murs' ? 'on' : ''}">Murs et sols</button><button data-ct="all" class="${tab === 'all' ? 'on' : ''}">Tout</button></nav>`;
       if (tab === 'murs') {
         const hb = g.island?.buildings.find((b: any) => b.kind === 'house' && b.owner === g.net.me); const st = hb ? (g.edits['style:' + hb.id] ?? {}) : {};
-        const pick = (patch: any, price: number, nm: string) => { if (!hb) return this.toast('Il te faut d\'abord ta maison !'); if (g.save.money < price) return this.toast('Pas assez de Poufs.'); g.save.money -= price; g.net.edit('style:' + hb.id, { ...(g.edits['style:' + hb.id] ?? {}), ...patch }); this.refresh(); g.persist(); this.toast(`${nm} posé chez toi !`); this.openPhoneApp('catalogue', 'x'); };
+        const pick = (patch: any, price: number, nm: string) => { if (!hb) return this.toast('Il te faut d\'abord ta maison !'); if (g.save.money < price) return this.toast('Il te manque quelques Poufs.'); g.save.money -= price; g.net.edit('style:' + hb.id, { ...(g.edits['style:' + hb.id] ?? {}), ...patch }); this.refresh(); g.persist(); this.toast(`${nm} posé chez toi !`); this.openPhoneApp('catalogue', 'x'); };
         const cards = [...WALLPAPERS.map((w, k) => ({ cls: st.wall === k || (st.wall == null && k === 0) ? 'own' : '', html: `<div class="wallprev" style="background:${w[3] === 'stripes' ? `repeating-linear-gradient(90deg,${hx((w[1] as any))} 0 10px,${hx((w[2] as any))} 10px 16px)` : w[3] === 'dots' ? `radial-gradient(${hx((w[2] as any))} 3px, transparent 4px) 0 0/14px 14px, ${hx((w[1] as any))}` : hx((w[1] as any))}"></div><div class="ctitle">Mur · ${esc((w[0] as any))}</div><small>${w[4] ? money((w[4] as any)) + ' Poufs' : 'gratuit'}</small>`, on: () => pick({ wall: k }, (w[4] as any), 'Papier peint ' + w[0]) })),
           ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', html: `<div class="wallprev" style="background:${f[4] === 'tresse' ? `url(${(floorTex((f[1] as any), (f[2] as any), f[4] as any).image as HTMLCanvasElement).toDataURL()}) 0 0/36px 36px` : f[4] === 'damier' ? `conic-gradient(${hx((f[2] as any))} 25%, ${hx((f[1] as any))} 0 50%, ${hx((f[2] as any))} 0 75%, ${hx((f[1] as any))} 0) 0 0/20px 20px` : f[4] === 'carreaux' ? `linear-gradient(#e8e4dc 1px, transparent 1px) 0 0/12px 12px, linear-gradient(90deg,#e8e4dc 1px, transparent 1px) 0 0/12px 12px, ${hx((f[1] as any))}` : f[4] === 'tomettes' ? `radial-gradient(circle, ${hx((f[1] as any))} 55%, #7a4a34 58%) 0 0/12px 11px` : f[4] === 'moquette' ? hx((f[1] as any)) : `repeating-linear-gradient(0deg,${hx((f[1] as any))} 0 9px,${hx((f[2] as any))} 9px 11px)`}"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) }))];
         const p = paged(cards as any, 3, 3); frame('Catalogue · murs et sols', nav + '<p class="small">Touche pour l\'appliquer chez toi.</p>' + p.html); p.bind();
         this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); return;
       }
       const list = OBJECTS.filter((o) => tab === 'in' ? /^f_/.test(o.id) || !o.outdoor : tab === 'out' ? o.outdoor && !/^f_/.test(o.id) : true).filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i);
-      const p = paged(list.map((o) => ({ html: `${thumb(o.id)}<div class="ctitle">${esc(o.name)}</div><small>${icon('coin', 14)} ${money(o.price)}</small>`, on: () => { if (g.save.money < o.price) return this.toast('Pas assez de Poufs pour commander.'); if (!g.give(o.id)) return this.toast('Ton sac est plein !'); g.save.money -= o.price; this.refresh(); g.persist(); this.toast(`${o.name} commandé : livré dans ton sac !`); } }) as any), 3, 3);
+      const p = paged(list.map((o) => ({ html: `${thumb(o.id)}<div class="ctitle">${esc(o.name)}</div><small>${icon('coin', 14)} ${money(o.price)}</small>`, on: () => { if (g.save.money < o.price) return this.toast('Il te manque quelques Poufs pour commander.'); if (!g.give(o.id)) return this.toast('Ton sac est plein.'); g.save.money -= o.price; this.refresh(); g.persist(); this.toast(`${o.name} commandé : livré dans ton sac !`); } }) as any), 3, 3);
       frame(`Catalogue · ${list.length} objets`, nav + `<p class="small">Touche un objet pour le commander.</p>` + p.html); p.bind();
       this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); fillThumbs(this.panel); return;
     }
-    if (app === 'amis') { const p = paged(VILLAGERS.map((v) => { const f = s.friends[v.id] ?? 0; return { cls: 'hab', html: `${PORTRAITS[v.species] ? `<img src="${PORTRAITS[v.species]}" alt="">` : ''}<div class="ctitle">${esc(v.name)}</div><small>${esc(SPECIES_BY_ID[v.species].label)} · ${esc(v.trait)}</small><div class="hearts">${'♥'.repeat(Math.min(5, f))}<span>${'♥'.repeat(Math.max(0, 5 - f))}</span></div>` }; }), 2, 3); frame('Habitants', p.html); p.bind(); return; }
+    if (app === 'amis' || app === 'courrier') return appAmis(this, app, sub, { frame, paged, retour: () => this.openPhoneApp(app, 'x') });
     if (app === 'garde') {
       const L = s.look; const tab = (this as any).gTab ?? 'tenue'; const o: any[] = [...(L.outfit ?? ['none', 0x78bef0, 0xffffff, 'uni'])];
       const upd = (f: (o: any[]) => void) => { const L2 = { ...s.look }; const oo: any[] = [...(L2.outfit ?? ['tshirt', 0x78bef0, 0xffffff, 'uni'])]; while (oo.length < 4) oo.push(oo.length === 2 ? 0xffffff : 'uni'); f(oo); (L2 as any).outfit = oo[0] === 'none' ? undefined : oo; g.setLook(L2); this.openPhoneApp('garde', 'x'); };

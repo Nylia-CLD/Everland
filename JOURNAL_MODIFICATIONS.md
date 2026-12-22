@@ -3,16 +3,49 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (15 h 30) — façades des maisons des habitants (7.8, branche claude/project-thread-goumd8)
+- Avant : toutes les maisons d'habitants étaient identiques (crépi beige), seul le toit changeait. Nouveau `game/src/world/maisonsHab.ts` : `LOOKS[id]` décrit la maison de chacun des 10 habitants (matière et couleur des murs, toit, hauteur du pignon, porte, volets, fleurs, forme de la fenêtre du haut, enseigne, objets devant, boîte aux lettres). `maison26()` (`deco.ts`) prend ce descriptif en 5e paramètre ; sans lui, rien ne change (maison de la joueuse).
+- Collisions (`island.ts`) : murs fixes dans `wallRect` pour ces maisons, boîte aux lettres solide. Outil de test : `window.__maison(id)`.
+- Vérifié : les 10 maisons de jour et 4 de nuit, village en été et en hiver, passage libre jusqu'à la porte des 6 maisons de l'île TEST. Planche : planches/Decor-10-maisons-habitants.jpg. Pas vérifié : arriver à pied en jouant, à deux joueurs, fluidité sur une vraie carte graphique.
+
+## 22/12 (14 h 30) — cascades et îles de voyage (branche claude/project-thread-goumd8)
+- Cascades (`island.ts` `addFalls`) : l'écume faite de boules blanches et les tirets gris sont supprimés. Nouvelle fonction `ecume()` dans `details3d.ts` : brume qui monte et mousse qui s'étale sur l'eau, teintée la nuit. Le rideau suit la vraie pente de l'eau (avant : l'axe de la case, donc de travers sur les côtes en biais) et l'eau arrive à plat avant de se courber. Pas de gros rocher à moins de 2,9 m d'une chute.
+- Certaines chutes n'avaient ni rideau ni écume (case trouvée au ras de la berge, ou rivière qui tourne) : recentrage sur l'eau et sur l'arête, largeur jusqu'à 5,5 m.
+- Falaises de mer (`terrain.ts`, attribut `mer`) : plus de bande verte au milieu de la paroi.
+- Îles de voyage (`buildMystery`, `scatter`) : plus d'arbres, moins de rochers ; bambous en bosquets (une case libre autour de chacun), fleurs rares en massifs d'une couleur, cerisiers en fleurs sur l'île aux fleurs, sol de sous-bois sur l'île aux champignons (`ground: 'foret'`), herbe tropicale moins fluo, plus de fleurs dans la neige de l'île givrée. Mêmes quantités d'objets rares qu'avant.
+- Vu : 4 îles de départ différentes, les 6 îles de voyage, les 4 saisons. Planche : planches/Decor-9-cascades-iles.jpg. Pas vérifié : fluidité sur une vraie carte graphique, île visitée à deux.
+## 22/12 (14 h) — amitié avec les habitants (6.11, branche claude/project-thread-v6fc3b)
+- Textes dans `core/amis.ts` (fiche par habitant : anniversaire, goûts, demandes, lettres…), fonctionnement dans `game/amitie.ts` (`game.amitie`), écrans dans `ui/amis.ts`.
+- Une demande par jour et par habitant : apporter un objet, porter un mot à un autre, retrouver un baluchon égaré (posé seulement là où on peut aller). Aucun délai, aucune punition.
+- Un cadeau par jour et par habitant : adoré, aimé ou neutre ; les goûts découverts restent notés. Un cadeau adoré ramène une lettre le lendemain.
+- 6 paliers d'amitié (0, 3, 8, 16, 28, 45 points) ; les anciennes sauvegardes gardent leurs points (`save.friends`). Les secrets s'ouvrent au premier cœur.
+- Appli « Courrier » (lettres, cadeaux joints) et appli « Habitants » refaite (portraits, cœurs, goûts, souvenirs, son propre anniversaire à choisir).
+- Anniversaires : chapeau de fête, amis réunis devant la maison de 11 h à 20 h 30. Essai : `window.__jour = +new Date(2027, 1, 14)` (Mochi).
+- Les habitants sortent et rentrent par la porte ouverte, au lieu d'apparaître devant.
+- Vérifié : demandes, cadeaux, 40 jours de courrier, sac plein, vieille sauvegarde, dialogues (0 erreur), 4 bots (0 erreur). Pas vérifié : à deux, 10 habitants à la fois, vraie carte graphique.
+
+## 22/12 (11 h 30) — paroles des habitants (6.10, branche claude/project-thread-v6fc3b)
+- Avant : 3 phrases par habitant, tirées au hasard, plus 3 réponses identiques pour tous : on entendait vite deux fois la même chose.
+- `game/src/core/paroles.ts` : 51 ou 52 phrases par habitant, une par ligne, avec leurs conditions (format expliqué en tête du fichier). Pour en ajouter : une ligne de plus à la fin de la liste de l'habitant.
+- `game/src/game/parler.ts` : choix de la phrase, mémoire du jour dans `save.dits`, et faits du jour (`save.daily['fait:peche']`…). `game.converser()` : la même conversation dehors et chez l'habitant.
+- Mesuré : 60 bonjours et 5 « Comment ça va ? » par habitant dans une journée, 0 phrase répétée, 24 à 27 phrases différentes chacun ; ensuite il sourit au lieu de se répéter.
+
 ## 22/12 — jardin autour des intérieurs (branche claude/project-thread-5xw19h)
 - Nouveau `game/src/world/abords.ts` : `abords(g, w, d, {hgt, sides, back, doorX, skin, centre, pins, seed})`. Retire la pelouse simple de `room()` (désormais dans un groupe `lawn32`) et pose autour de la pièce : herbe texturée (grande, pour ne plus voir le noir), parement de pierre extérieur, allée de dalles, placette (fontaine ou feu de camp), lanternes, bancs, lampadaires, massifs de fleurs, buissons, haie, 2 rangées d'arbres (`natureTree`, modèles inchangés). Rien de solide.
 - Branché dans : `shopInterior`, `mairieInterior` (pas la tente de la mairie), `museumInterior` (devant le rez-de-chaussée, à la place de la dalle 0x254751 ; les pelouses des sous-salles sont masquées), `airportInterior`, `tentInterior` et `campReceptionInterior` (sapins, feu, rondins, sans pierre), `houseInterior`.
 - Vérifié sur l'île TEST : captures de chaque intérieur, caméra droite et tournée, aucune erreur JS. Pas mesuré : images par seconde sur son PC (beaucoup d'arbres en plus dans chaque intérieur).
+
 ## 22/12 (11 h) — habitants : déplacements et vie quotidienne (6.8 et 6.9, branche claude/project-thread-v6fc3b)
 - Avant : les habitants marchaient en ligne droite vers un point au hasard et s'arrêtaient au premier obstacle ; ils apparaissaient ou disparaissaient toutes les 90 minutes de jeu.
 - `game/src/game/chemins.ts` : recherche de chemin sur une grille de 0,5 m. Pour envoyer quelqu'un : `n.target = point` ; `n.target` redevient null à l'arrivée, `n.navFail` = inaccessible. La carte se refait seule quand un arbre, une clôture, un pont, un meuble ou un bâtiment change.
 - `game/src/game/vieHabitants.ts` : `RYTHME` (lever, coucher, goûts de chacun), `programme()` (qui fait quoi, même résultat pour les deux joueurs), `Vie` (gestes, objets en main, entrée et sortie par la porte). Occupation différente toutes les 4 minutes réelles ; sous la pluie, presque tout le monde s'abrite.
 - `game.isHome(id)` répond maintenant selon ce qu'on voit (habitant rentré par sa porte). Branché dans `main.ts` après `animPersos.ts`.
 - Mesuré : 6 habitants, 2 min 30 de marche à travers l'île, 0 position dans un obstacle, distance minimale entre deux personnes 62 cm, environ 0,5 ms par image. Vu en jeu à 3 h, 8 h, 12 h 30, 16 h, 19 h 30, 22 h. Tests des dialogues sans erreur. Pas vérifié : à deux joueurs, sur l'île neuve avec les 10 habitants.
+
+## 22/12 (14 h) — caméra : vrais rayons au lieu de boîtes (branche claude/project-thread-jpuch8)
+- `game.ts` `camHit(from,to)` : Raycaster sur les bâtiments à moins de 20 m de leur boîte (`camNear`, refait toutes les 0,5 s), dans les deux sens (faces simples), sols/pontons ignorés (normale verticale près des pieds), objets transparents ignorés.
+- `camWall` (V) : distance = premier mur − 0,3 m (plus de minimum qui passait à travers). `camClear` : mêmes rayons une image sur trois, montée dt×3.
+- `updateSilhouette` : visibilité par `camHit` ; renderOrder 1000 aussi pour les maillages animés (plus de tache de l'outil sur la tête).
 
 ## 22/12 (6 h) — nouveaux modèles des habitants (feuille de route 6.7, branche claude/project-thread-v6fc3b)
 - 26 personnages remodelés d'après la planche 12 : 10 habitants, 4 membres du personnel, 4 visiteurs, 3 marchands, 4 campeurs, le pilote. Tête plus petite, vrais bras et jambes, vêtements modelés, tissus et pelage peints.
@@ -26,6 +59,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `starterFurniture(w, d)` : 9 meubles de départ sur des centres de cases. `game.ts` `enter()` les pose via `net.edit('int:'+id)` seulement pour sa propre maison, chez soi, quand `int:` n'existe pas encore (une maison déjà meublée ou vidée n'est pas touchée).
 - `interior.ts` `houseInterior` : les 2 petits carrés bleus sont remplacés par `cosyRoom`.
 - Vérifié sur l'île TEST : captures maison 10×10 jour/nuit, caméra tournée, maison d'habitant 7×7 ; aucune erreur JS. Pas vérifié : à deux joueurs (les meubles de départ passent par le même chemin que les meubles posés).
+
+## 22/12 (11 h) — objets qui font un son
+- Nouveau `game/src/son/objets.ts` : horloge, fontaines (les 4 modèles, avant une seule), ruches (le jour, hors hiver et pluie), cuisine et bouilloire, pop-corn, manège et grande roue (petite valse écrite pour le jeu), distributeur et frigo, aquariums du musée, feu à l'accueil du camping. Le son grandit en s'approchant. Ajouter un objet = une ligne dans REGLES.
+- Vérifié avec `animations/films_sons/essai_objets.mjs` : chaque objet posé puis retiré, musée, aéroport, camping, sans erreur. Pas vérifié : à l'oreille ; frigo, bouilloire et grande roue pas essayés un par un.
 
 ## 22/12 (6 h) — sons de l'île : bruits de pas et ambiance (branche claude/project-thread-yl6f8t)
 Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demandé par le jeu mais n'existait pas (`play('door')` sans cas dans `sfx.ts`, donc muet).
@@ -61,6 +98,44 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 — 9.8 îles de voyage (branche claude/roadmap-9-8, par-dessus 9.7)
+`game/src/game/game.ts` : à chaque voyage, chaque bestiole exclusive de l'île se montre au moins une fois (avant : les plus rares pouvaient manquer, fossiles et champignons n'en montraient aucune) ; à l'arrivée, le message dit ce qu'on ne trouve que là et ce qui manque encore au musée (tripNews40) ; Capitaine Plume dit combien de bestioles lointaines manquent (tripMissing40).
+`game/src/core/data.ts` : les bestioles exclusives n'ont pas d'heure de sortie sur leur île.
+Testé (Playwright) : les 6 îles, arrivée sur la terre ferme, pilote à 1,6 m, bestioles exclusives présentes, retour à la maison sans nager, aucune erreur.
+
+## 22/12 — 9.7 marchands et visiteurs (branche claude/roadmap-9-7, par-dessus 9.6)
+`game/src/game/game.ts` (méthodes *40 avant spawnDaily) :
+- Emploi du temps fixe des marchands (MERCH40) : lundi fleuriste, mardi tisserande, mercredi colporteur, jeudi verger, vendredi plans, samedi art, dimanche matin navets. Ils viennent chaque jour (avant : tirés au hasard, absents 1 jour sur 5). Mme Brindille donne le programme (« Qui vient sur la place ? »).
+- Stock : ce que la joueuse n'a pas encore (sac, maison, île : owned40) passe devant.
+- Visiteuse de passage (VISIT40, 4 personnages, une par semaine) du mercredi au vendredi près du camping ou de la mairie : elle se présente, demande une bestiole ou un fruit de saison, offre un meuble si on le lui apporte, dit au revoir le vendredi. État dans save.visit40.
+Testé (Playwright, jour simulé) : visiteuse, demande, don, cadeau reçu ; programme ; stock trié.
+
+## 22/12 — 9.6 économie de base (branche claude/roadmap-9-6, par-dessus 9.5)
+`game/src/game/game.ts` : dayMult40 (prix du jour par famille, ×0,85 à ×1,2, mêmes chiffres pour les deux joueuses car tirés de la date), featured40 (article du jour ×1,5), sellPrice40 utilisé par la vente, marketNews40 annoncé par Bastien et en titre de la fenêtre de vente.
+Équilibre vérifié sur le papier : /mnt/project-files/conception/economie-9-6.md (pêche ≈ ×3,8 le potager seul, depuis que les poissons rares sont vraiment rares). Commandes d'habitants : fil des habitants (PR 65).
+
+## 22/12 — 9.5 potager vérifié, plats utiles (branche claude/roadmap-9-5, par-dessus 9.4)
+Récolte vérifiée de bout en bout (Playwright) : semer une tomate, la laisser mûrir (pousse pendant qu'on joue, tick de 15 s), Espace = 3 tomates, la case se libère.
+`game/src/game/game.ts` : manger un plat cuisiné donne un effet de 8 minutes (save.buff40) — poisson ou citron : pêche facile (zone de la jauge +30 %) ; fruits : chance (raretés deux fois plus fréquentes) ; légumes, pain, brochette : course rapide (+20 %). Le carnet de cuisine dit l'effet de chaque recette. pickRare40/rareW40 : poissons tirés selon leur rareté (avant : tous aussi fréquents), insectes pareil.
+`game/src/ui/ui.ts` + `theme-clair.css` : petit rappel « Course rapide · 7 min » en haut à gauche.
+
+## 22/12 — 9.4 raretés par heure, don au musée qui fait plaisir (branche claude/roadmap-9-4)
+`game/src/core/data.ts` : champ `hours` sur les bestioles (table HOURS40, heure du jeu, peut passer minuit), `hourOk`, `hoursLabel`. 41 poissons et insectes ont maintenant des heures de sortie (thon le matin, espadon le soir, papillons le jour, luciole bleue la nuit…).
+`game/src/game/game.ts` : apparition, insectes surprises et départ des bestioles tiennent compte de l'heure. `donateLine40` : Prof. Mottie dit où et quand on trouve la bestiole, où en est le musée (N sur 107), offre un billet d'avion tous les 10 dons et trois pour une collection complète (poissons, insectes, fossiles) ; le personnage saute de joie.
+`game/src/ui/ui.ts` : l'encyclopédie affiche les heures et ne marque « en ce moment » que si l'heure convient.
+Difficulté de la pêche : jauge de l'autre fil (PR 2, 62) gardée telle quelle.
+Testé (Playwright) : don d'un thon au 10e don → texte + billet ; fossile ; apparition sans erreur.
+## 22/12 (14 h 30) — objets tombés : posés exactement au sol (relevé par les bots)
+- **Cause** : un objet tombé s'arrêtait toujours à 10 cm du sol, mesurés depuis son point d'origine et dans une inclinaison au hasard. Selon sa forme il flottait (brochette, navet, graines) ou s'enfonçait (flocon, cosmos).
+- **Correctif** : `world/pose.ts` (nouveau) calcule le point le plus bas du vrai modèle ; `pickups.js` s'en sert pendant la chute et au repos. L'objet se remet debout, ou se couche s'il est haut et fin. Même chose pour le cadeau du ballon et les fruits que l'autre joueur fait tomber. Les objets tombés ont une ombre.
+- **Mesuré** : 445 objets, écart 0,00 cm ; 7 sortes d'arbres fruitiers secoués pour de vrai, 21 fruits, écart 0. Pas testés en jeu : le cadeau du ballon et la partie à deux.
+
+## 22/12 (11 h 30) — objets qui flottent, tailles, pentes (feuille de route 0.4, 0.5, 0.6)
+- **Flottants** (recherche automatique par petits cubes de 6 cm reliés au sol ; île TEST, 6 bâtiments, 6 îles de voyage) : banc de la boutique, sachets, pots, caisse, sacs à dos et combinaison dans la boutique, écrans de l'aéroport, lanternes du camping (pendues dans le vide, maintenant sur les poteaux), chapeaux des piliers de pont (`lowCaps`), bâche de l'étal de miel (`honeyStall`), flocon.
+- **Tailles** : `worldItem()` (props.ts) est la seule taille d'un objet dans le monde : au sol = en main (avant 1,3 contre 1,8 fois). Fruits au sol = fruits dans l'arbre. Coquillages, champignons, cristaux et flocons à ramasser utilisent le même modèle que dans la main (`groundItem`). Insectes vivants 1,5 fois plus grands (13 cm avant, invisibles) et montrés de dessus à la même taille.
+- Une bête posée au sol était un cube bleu : corrigé.
+- **Pentes et grille** : aucune pente sans falaise (3 îles mesurées), arbres et plantes au centre de leur case, une seule plante par case (2 doublons corrigés). Carré beige puis liseré vert en haut des falaises près de la mer : retirés.
+
 ## 22/12 (6 h) — caméra : boîtes des murs, silhouette rare (branche claude/project-thread-jpuch8)
 - `game.ts` `camObsUpdate` : une boîte par morceau haut (mur > 1,8 m, ou toit au-dessus de 1,8 m), au lieu d'une boîte pour tout le bâtiment.
 - `camWall` (vue V) : rapprochement en douceur (dt×12) au lieu d'un saut.
@@ -81,6 +156,24 @@ Testé (Playwright, état de partie simulé) : les 5 premières étapes donnent 
 - `game.ts` `enter()` : la pièce se construit une fois l'écran noir, plus devant la porte. `keepPrograms()` : les réglages graphiques déjà préparés ne sont plus jetés en quittant une pièce (0 à refaire au 2e passage, 7 avant à la boutique).
 - Reste : le musée demande 0,3 à 0,6 s, caché par l'écran noir. Pas testé sur une vraie carte graphique, ni 30 minutes d'affilée.
 - Outils : 292 changements au hasard en pleine action, 0 erreur, jamais bloqué.
+## 22/12 — lune, petits détails vivants, portes (branche claude/project-thread-goumd8)
+- Nouveau `game/src/world/details3d.ts`, classe `DetailsVivants` : fumée des cheminées (maisons et réception ; le sommet du bâtiment est trouvé tout seul), six mouettes qui tournent au loin le jour par beau temps, pétales au printemps, graines en été, feuilles en automne. Trois objets à dessiner en tout, mouvement calculé par la carte graphique. Rien dans les bâtiments.
+- Ciel (`post.ts`) : lune à la vraie phase du jour (`phase`), avec ses mers et un halo, cachée par les nuages.
+- Portes : musée et aéroport (doubles portes vitrées), réception du camping : passées par `hingeDoor()` (`portes.ts`), donc animées par `animPersos.ts` sans autre changement.
+- Vérifié : tsc, construction, captures jour et nuit ; les trois portes s'ouvrent par le système existant (angle mesuré 1,49 rad). PAS vérifié : entrer à pied en jouant, fluidité sur une vraie carte graphique, printemps en image pour les pétales.
+
+## 22/12 — escaliers, échelles, clôtures, chemins (branche claude/project-thread-goumd8, PR 60)
+- Nouveau `game/src/world/rampes3d.ts` : `escalier()` (marches pleines, murets, bornes), `echelle()`, `clotureBois()`. `rampDeco35` et `ladder35` gardent leur nom et les appellent. Collisions et pentes inchangées.
+- Chemins (`terrain.ts`) : bords nets et bordure de petites pierres (avant : bords flous), y compris entre deux sols différents ; vrai motif de briques en chevrons ; briques moins rouges. Terre et sable gardent un bord fondu.
+- Vérifié : tsc, construction, captures été et hiver, 9 sols côte à côte, montée d'une rampe sans blocage (calcul). PAS vérifié : poser les objets à la main en jouant, fluidité sur une vraie carte graphique.
+
+## 22/12 — camping et embouchure des rivières (branche claude/project-thread-goumd8)
+- Nouveau `game/src/world/camping3d.ts` : `receptionCamping()` (chalet de rondins fini sur ses quatre faces, remplace `campReception` d'island.ts), `archeCamping()`, `piquet()`, `lanterne()`, `rondin()`. L'emplacement, les collisions, la porte et les réglages (taille, style) du camping ne changent pas. Clôture et arche fondues en quelques objets (`bakeStatic`).
+- `snowRoof` (terrain.ts) : une matière marquée `userData.abri` (sous un toit) ne reçoit pas de neige.
+- Embouchures : un carré blanc apparaissait car le fond y est plat, donc toute la zone passait en même temps pour « le bord du sable ». La carte de profondeur a maintenant un 2e canal qui y fait apparaître la mer en fondu.
+- Panneaux (`sign`) : coins noirs retirés.
+- Vérifié : tsc, construction, captures été/hiver, jour/nuit, quatre faces. PAS vérifié : entrer dans la réception en jouant, fluidité sur une vraie carte graphique, styles 2 et 3 de clôture.
+
 ## 22/12 — météo : pluie, neige qui tombe, arc-en-ciel (branche claude/project-thread-goumd8, PR 41)
 - Nouveau `game/src/world/meteo.ts`. `prevision(saison, ms)` : temps calculé depuis la date et l'heure réelles (rien à synchroniser à deux joueurs) ; au plus une averse de 35 à 85 min par tranche de 3 h, début et fin progressifs. Part du temps sur 60 jours simulés : printemps 10 %, été 6 %, automne 12 %, hiver (neige) 17 %. Purement décoratif, aucun effet sur le jeu.
 - Classe `Meteo` : gouttes / flocons calculés par la carte graphique autour du joueur (1 dessin), éclaboussures au sol (1 dessin). Cachés dans les bâtiments.
@@ -621,12 +714,84 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/actors/toy.ts : robe, ourlet remonté de 0,01 à 0,065, maillage nommé « jupe » (T.__jupe).
 - GIF : animations/films_persos/s_sols.mjs, s_portes.mjs, s_manger.mjs.
 - Coudes : rigArm() transforme au vol les maillages du bras (modèle Blender ou sculpté, manches longues, combinaison) en SkinnedMesh à 2 os, poids selon la hauteur (fondu 5 cm) ; T.hand est rattachée à l'os du coude ; elbows() règle le pli (0 pendant les gestes d'outils, pour ne pas changer leurs animations). Revérifié toutes les secondes (habits changés).
+- Émotions : emote(T, 'surpris'|'note'|'triste'|'fache'|'goutte') = Sprite au-dessus de la tête (textures dessinées au canvas, sans emoji), lancée au début d'une réplique selon l'humeur ; coudes selon l'humeur dans elbows(). GIF : s_emotions.mjs.
 - Non vérifié en jouant pour de vrai : le son des pas au casque, les portes des maisons d'habitants (filmé : boutique et mairie).
 ## 22/12 — tailles des objets au sol et en main harmonisées
 - Cause : chaque objet garde la taille de son modèle, sans règle commune. Certains sortaient minuscules (ammonite 17 cm, framboise 19 cm), d'autres géants (buisson 1,35 m, branche 84 cm, ruche 80 cm).
 - game/src/world/props.ts : itemMesh passe maintenant toujours par itemFit. En plus de la table ITEM_SIZE (tailles exactes), une fourchette par famille (KIND_FIT) ramène le côté le plus long entre un minimum et un maximum : fossiles 40-55 cm, fruits 28-45, fleurs 40-52, coquillages 24-48, matériaux, nourriture, divers 24-50. Les meubles, poissons et insectes ne changent pas.
 - Mesuré sur les 345 objets : plus aucun objet hors fourchette. Planche : planches/Tailles-objets-avant-apres.jpg.
 - Non testé en jouant : l'aspect dans le musée et dans les mains lors de la « présentation » d'une trouvaille (agrandie ×1,8 comme avant).
+
+## 22/12 — Pelle v2 : gestes revus pour le nouveau modèle (anim-outils)
+- Creuser : on soulève la pelle lame vers le sol (avant : lame vers le ciel), on la plante en biais devant soi, le pied appuie, levier, on jette la motte.
+- Pendant creuser, racler et piquer, la main glisse du milieu du manche jusqu'à la poignée (userData.carry → 0), puis revient : la lame se plante assez loin devant pour se voir de dos (caméra basse). Si un geste est coupé, la main revient au milieu du manche.
+- Vérifié en jeu (caméra basse) : sable, neige, arbre, caillou, mur, chemin, eau ; 0 erreur. Non testé : sons, vrai PC.
+
+## 22/12 — Hache v2 : gestes revus pour le nouveau modèle (PR 54)
+- Élan : la hache est levée derrière l'épaule droite (avant, elle pendait vers le sol).
+- Coup : le modèle tourne pour que le tranchant mène (userData.spin → π/2 pendant le geste, retour à π/4 après). Sans effet sur l'ancienne hache.
+- Vérifié en jeu (caméra basse) avec la hache v2 : arbre, mur, buisson, caillou, eau ; 0 erreur.
+## 22/12 — boutique meublée + lampadaires du jardin
+- Nouveau game/src/world/shopdeco.ts : dressShop(g, solid) appelé à la fin de shopInterior (interior.ts). Tapis, lambris latéral, fenêtres et appliques (cosyWindow/sconce/panelTex désormais exportés de cosy.ts), fanions muraux, étal de fruits, cagettes (modèles de récoltes produits3d), étagères murales, tableau noir, banc. Objets gênants ajoutés aux zones solides. Tout le décor fixe est fusionné par matériau (bakeStatic) : 116 objets au lieu de 1 138.
+- game.ts cutWalls : ne cache plus que ce qui est collé à un mur (≤ 0,8 m dehors). Avant, le poteau des lampadaires du jardin était pris pour un mur et caché.
+- Suite : mairie, puis musée, aéroport, camping, maisons d'habitants.
+- vent.ts : le balancement au vent tient compte de instanceMatrix (USE_INSTANCING). Sans ça, les feuillages des arbres instanciés du jardin (abords.ts) étaient tous dessinés au même endroit, au milieu de la pièce, et les arbres n'avaient que leur tronc.
+## 22/12 — la hache refaite (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('axe') : nouveau modèle de 0,78 m à taille réelle (échelle de la main 1 au lieu de 1,3). Manche galbé en bois verni, poignée en cuir vert sauge avec coutures, liane, fer en un seul volume lissé (talon arrondi, œil, lame évasée en barbe), fil doré au tranchant, petite fleur crème sur chaque face.
+- Prise en main : userData.spin = 45° (setTool tourne le modèle autour du manche). userData.tip = bout du tranchant. toolRest inchangé (1.3), donc les gestes actuels du fil des animations restent dans la même direction.
+- Avant/après en jeu de profil, de face et de dos : planches/Hache-avant-apres.jpg.
+- Non testé en jouant : couper un arbre avec la nouvelle hache (le geste vient du fil des animations).
+## 22/12 — le filet refait (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('net') : nouveau modèle de 1,18 m à taille réelle (échelle de la main 1 au lieu de 1,3). Manche en bois verni, poignée en cuir vert sauge, liane, douille et fourche dorée, cerceau vert sauge de 34 cm avec ourlet et perles dorées, petite fleur crème, poche en tulle (motif de mailles et voile léger) qui pend vers le sol au repos.
+- Repère : poche vers +z (au repos +z regarde le sol), ouverture vers -z, userData.tip = centre du cerceau (0 ; 1,01 ; 0). toolRest inchangé (1.3).
+- Avant/après en jeu de profil, de face et de dos : planches/Filet-avant-apres.jpg.
+- Non testé en jouant : attraper un insecte avec le nouveau filet (le geste vient du fil des animations).
+
+## 22/12 — mairie meublée
+- shopdeco.ts : dressMairie(g, solid) appelé à la fin de mairieInterior (pas la tente). Chemin, coin d'attente (f_armchair_pillows ×2, f_table_small, service à thé), présentoir à dépliants, boîte à idées « Vos idées », horloge murale, 2 tableaux (painting exporté de cosy.ts), appliques. Décor fusionné (bakeStatic).
+- Suite : accueil du musée, aéroport, camping, maisons d'habitants.
+
+## 22/12 — accueil du musée
+- shopdeco.ts : dressMuseumHall(g, block), appelé dans museumInterior après les plantes du hall. Poteaux et cordons de velours (zones solides fines, l'entrée du tapis reste libre), ammonite sur colonne, banquette ronde, urne à dons, chevalet « Musée » (aquarium à gauche, insectes à droite, fossiles à l'étage), présentoir, 2 tableaux. Décor fusionné.
+- Suite : aéroport, camping, maisons d'habitants.
+
+## 22/12 — aéroport habillé
+- shopdeco.ts : dressAirport(rk, solid) appelé avec abords dans airportInterior. Rose des vents au sol, chariot à bagages, pile de valises, poteau indicateur (Île Fleurie, Mystère, Tropicale, Maison), 3 affiches de voyage sur les murs latéraux, lambris. Décor fusionné.
+- Suite : camping, maisons d'habitants.
+
+## 22/12 — accueil du camping
+- shopdeco.ts : dressCampReception(g, solid) dans campReceptionInterior. Tapis, tas de bûches, sac et duvets, pagaies, appliques. Les lanternes pendues au plafond (x ±2,5) sont supprimées (règle de la créatrice : rien au plafond).
+- Suite : maisons d'habitants.
+
+## 22/12 — maisons d'habitants personnalisées
+- Nouveau game/src/world/villagerdeco.ts : dressVillager(g, push, villager, w, d), appelé dans houseInterior pour les habitants. Un thème par habitant (THEMES), placé sur 3 places libres (devant droite A, devant gauche B, fond milieu C), plus un décor mural à gauche et un objet sur la petite table. Rien au plafond, objets gênants solides.
+- Étape 7 terminée pour tous les bâtiments (boutique, mairie, musée, aéroport, camping, maisons). Suite possible : 2e passe de détails et bots testeurs.
+## 22/12 — la canne à pêche refaite (modèle et prise en main)
+- Cause du défaut : l'ancienne canne (1,43 m une fois agrandie ×1,3) était tenue comme les autres outils (toolRest 1.3), donc presque à l'horizontale, et traînait au sol devant le personnage.
+- game/src/actors/toy.ts, toolMeshBase('rod') : nouveau modèle de 1,4 m à taille réelle (échelle 1). Poignée en liège, talon doré, moulinet vert sauge et or (fleur crème sur le flanc, manivelle à bouton crème), brin en bois verni qui ploie vers +z, 6 anneaux dorés, fil crème du moulinet au bout, liane à 3 feuilles. userData.tip = bout du brin.
+- setTool : toolRest 1.05 pour la canne (tenue un peu relevée). Le fil des animations compense déjà un toolRest différent (designRest).
+- Non testé en jouant : lancer et ferrer avec la nouvelle canne (gestes du fil des animations ; le bouchon reste celui du jeu, props.ts bobber).
+
+## 22/12 14 h — interface : reprise (bulle Objectif, Poufs, dialogue, Demandes)
+- ui.ts tickHud : les minuteries de l'interface (heure, bulle Objectif, Poufs) comptent en temps réel. Avant, elles suivaient le temps du jeu, plafonné quand les images ralentissent : sur un ordinateur lent (et chez les bots), la bulle Objectif et les Poufs restaient affichés bien plus longtemps que prévu. La bulle Objectif n'apparaît plus qu'après 4 s d'arrêt (ou 7 s quand l'objectif change).
+- Boîte de dialogue plus basse et plus large (texte 20 px, marges réduites) ; sur téléphone, le nom ne recouvre plus la première ligne.
+- Appli Demandes : une carte par habitant avec son portrait, l'objet voulu (vignette + quantité) et la paie en pastille.
+- Captures : /mnt/project-files/interface/v8/.
+## 22/12 — maison du joueur meublée à l'arrivée
+- cosy.ts starterFurniture : 21 meubles par coins (chambre au fond à gauche, salon au fond à droite, cuisine contre le mur de droite avec coin repas, coin lecture devant à gauche, plantes). Grille 10×10, places ×1,5 pour 15×15. Appliqué seulement à la première entrée (edits['int:'+id] vide), comme avant.
+## 22/12 — l'arrosoir refait (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('can') : nouveau modèle de 34 cm à taille réelle (échelle 1 au lieu de 1,3). Corps bombé émaillé crème (pour ressortir sur l'herbe), bagues dorées, couvercle vert sauge, anse vert sauge avec poignée en bois verni sous la main, long bec vert sauge, pomme dorée percée de trous, grandes fleurs corail sur les flancs, liane autour du pied.
+- Repère inchangé : origine = la main sur l'anse, bec vers +z, toolRest 0.1. userData.spout = sortie de la pomme (0 ; -0,125 ; 0,33), userData.tip = la même.
+- Non testé en jouant : arroser avec le nouvel arrosoir (le geste et l'eau viennent du fil des animations, qui lit userData.spout).
+## 22/12 — le lance-pierre refait (modèle)
+- game/src/actors/toy.ts, toolMeshBase('slingshot') : fourche en Y en bois verni, poignée en cuir vert sauge avec coutures crème, bagues et embouts dorés, petite fleur crème au creux de la fourche, liane, élastique corail, pochette en cuir crème tirée vers -z. Échelle 1,3 gardée (petit outil, exagéré pour se lire).
+- userData.tip = la pochette (0 ; 0,185 ; -0,074) dans le repère du modèle.
+## 22/12 — l'échelle et la perche refaites (modèles tenus en main)
+- game/src/actors/toy.ts, toolMeshBase('ladder') : montants en bois verni légèrement resserrés en haut, 6 barreaux plus foncés cerclés d'or, patins vert sauge, embouts dorés, petite fleur crème sur le dernier barreau, liane sur un montant. Même taille et même repère qu'avant.
+- toolMeshBase('pole') : bambou verni couleur naturelle, nœuds vert sauge cerclés d'or avec une petite feuille, poignée en tissu crème au niveau de la main, embouts vert sauge. Même longueur (1,5 m) et même repère.
+- Non fait : l'échelle posée contre une falaise (autre modèle, game.ladders), à refaire ensuite dans le même style.
+- 22/12 14 h 45 : fusion de main (PR 65 Courrier/Habitants). Menus de l'anniversaire (Habitants) en pastilles arrondies avec flèche dessinée ; Courrier vide : grande enveloppe dessinée qui flotte doucement.
+- 22/12 15 h : chaque fenêtre s'ouvre avec un petit rebond et un son (une seule fois, pas à chaque rafraîchissement). Textes (5.12, premier passage) : messages en double unifiés et adoucis (« Il te manque quelques Poufs. », « Ton sac est plein. », « Les clôtures se posent sur l'herbe. », « Les plans ne se vendent pas : garde-le pour construire. »…), emojis retirés à la source dans ces messages.
 
 
 ## 21/12 — bots testeurs automatiques (dossier `bots/`, branche `claude/project-thread-o6copi`)

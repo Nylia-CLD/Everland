@@ -85,7 +85,7 @@ function gardenView(night = false) {
 }
 
 /** lambris : planches verticales peintes (texture répétée) */
-function panelTex(color: number) {
+export function panelTex(color: number) {
   const cv = document.createElement('canvas');
   cv.width = 64;
   cv.height = 64;
@@ -129,7 +129,7 @@ function matTex() {
 }
 
 /** une fenêtre complète posée contre un mur ; le groupe regarde vers +z (vers la pièce) */
-function cosyWindow(ww: number, wh: number, curtain: number, frame: number, night = false) {
+export function cosyWindow(ww: number, wh: number, curtain: number, frame: number, night = false) {
   const g = new THREE.Group();
   const fm = M(frame, 0.55),
     t = 0.085;
@@ -206,7 +206,7 @@ function softTex() {
 }
 
 /** applique murale : bras en laiton et petite lanterne qui brille (pas de lampe au plafond) */
-function sconce() {
+export function sconce() {
   const g = new THREE.Group();
   const brass = M(0xc79a4a, 0.35, { metalness: 0.6 });
   g.add(box(brass, 0, 0, 0.02, 0.1, 0.18, 0.04));
@@ -217,7 +217,7 @@ function sconce() {
 }
 
 /** tableau encadré : paysage d'île doux */
-function painting(seed: number, w: number, h: number) {
+export function painting(seed: number, w: number, h: number) {
   const cv = document.createElement('canvas');
   cv.width = 192;
   cv.height = 144;
@@ -356,18 +356,37 @@ export function cosyRoom(g: THREE.Group, w: number, d: number, seed: number, opt
 /** meubles de départ d'une maison neuve, posés au centre des cases (déplaçables et rangeables comme les autres) */
 export function starterFurniture(w: number, d: number) {
   const big = w >= 14;
-  // 10×10 : centres de cases à ±0,5…±4,5 ; 15×15 : −7…7. Rien devant la porte ni sous les fenêtres hautes.
-  const e = big ? 7 : 4.5,
-    f = big ? 1 : 1;
-  return [
-    { id: 'f_bed_single_A', x: -e, z: -e + 1, r: 0 },
-    { id: 'f_cabinet_small', x: -e + f, z: -e, r: 0 },
-    { id: 'f_lamp_standing', x: e, z: -e, r: 0 },
-    { id: 'f_armchair_pillows', x: e - f, z: -e + 1, r: 0 },
-    { id: 'f_shelf_B_large_decorated', x: e, z: big ? 2 : 1.5, r: -Math.PI / 2 },
-    { id: 'f_rug_oval_A', x: big ? 0 : 0.5, z: big ? 0 : 0.5, r: 0 },
-    { id: 'f_table_small', x: big ? 0 : 0.5, z: big ? 0 : 0.5, r: 0 },
-    { id: 'f_chair_A_wood', x: big ? -1 : -0.5, z: big ? 0 : 0.5, r: Math.PI / 2 },
-    { id: 'f_cactus_medium_A', x: -e, z: big ? 5 : 2.5, r: 0 },
+  // 22/12 (bots : « maison presque vide à l'arrivée ») : une vraie maison meublée par coins, sur la grille 10×10
+  // (centres ±0,5…±4,5). Pour la maison agrandie (15×15, centres entiers), les places s'écartent ×1,5.
+  // Rien devant la porte (avant, milieu), rien de haut sous les fenêtres (fond x ±2,5, côtés z ≈ −1,7).
+  const P = (v: number) => (big ? Math.round(v * 1.5) : v);
+  const H = Math.PI / 2;
+  const L: [string, number, number, number][] = [
+    // chambre, au fond à gauche
+    ['f_bed_single_A', -4.5, -4, 0],
+    ['f_cabinet_small', -3.5, -4.5, 0],
+    ['f_rug_rectangle_stripes_A', -3.5, -2.5, 0],
+    ['f_shelf_B_small_decorated', -4.5, -0.5, H],
+    ['f_book_set', -3.5, -0.5, 0],
+    // salon, au fond à droite
+    ['f_couch_pillows', 3.5, -4.5, 0],
+    ['f_lamp_standing', 4.5, -4.5, 0],
+    ['f_rug_oval_A', 3.5, -2.5, 0],
+    ['f_table_low', 3.5, -2.5, 0],
+    ['f_armchair_pillows', 1.5, -2.5, H],
+    // cuisine contre le mur de droite, coin repas devant
+    ['f_countertop_straight_A', 4.5, 0.5, -H],
+    ['f_fridge', 4.5, 1.5, -H],
+    ['f_stove', 4.5, 2.5, -H],
+    ['f_countertop_sink', 4.5, 3.5, -H],
+    ['f_table_small', 2.5, 2.5, 0],
+    ['f_chair_A_wood', 1.5, 2.5, H],
+    ['f_chair_A_wood', 2.5, 3.5, Math.PI],
+    // coin lecture devant à gauche, plantes
+    ['f_armchair', -3.5, 2.5, H],
+    ['f_lamp_standing', -4.5, 3.5, 0],
+    ['f_cactus_medium_A', -4.5, 4.5, 0],
+    ['f_cactus_small_A', 4.5, 4.5, 0],
   ];
+  return L.map(([id, x, z, r]) => ({ id, x: P(x), z: P(z), r }));
 }

@@ -1,3 +1,4 @@
+import { lucarne, type LookMaison } from './maisonsHab';
 import * as THREE from 'three';
 import { workbenchModel, chestModel } from './craft';
 import { decoMesh } from './objets3d';
@@ -8,6 +9,7 @@ import { model, rawModel, hasModel } from './models';
 import { deerStatue } from './skeleton';
 import { house2, FACADES, wallMat } from './house2';
 import { hingeDoor } from './portes';
+import { bakeStatic } from './props';
 import { natureTree, natureRock, weedTuft, natureBush, flowerClump, digSpot, atelierIle } from './nature';
 import type { Season } from '../core/data';
 
@@ -103,6 +105,19 @@ export function bottle() { const g = new THREE.Group(); const b = cyl(M(0x8ad8b0
 // ---------- objets placés (déplaçables) ----------
 export interface ObjDef { id: string; name: string; icon: string; price: number; w: number; h: number; make: () => THREE.Object3D; outdoor?: boolean; indoor?: boolean }
 const D = (id: string, name: string, icon: string, price: number, w: number, h: number, make: () => THREE.Object3D, where: 'out' | 'in' | 'both' = 'both'): ObjDef => ({ id, name, icon, price, w, h, make, outdoor: where !== 'in', indoor: where !== 'out' });
+/** étal de miel : les poteaux montent jusqu'à la bâche (elle flottait 25 à 35 cm au-dessus) */
+function honeyStall() {
+  const g = model('ST_miel', { height: 2.93 }); g.updateMatrixWorld(true); const v = new THREE.Vector3();
+  g.traverse((o: any) => {
+    if (!o.isMesh) return; const P = o.geometry.attributes.position; let geo: THREE.BufferGeometry | null = null; const back = o.matrixWorld.clone().invert();
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (v.y < 2.45 || v.y > 2.6 || Math.abs(v.x) < 0.85 || Math.abs(v.z) > 0.5) continue;
+      geo ??= o.geometry.clone() as THREE.BufferGeometry; v.y = v.z < 0 ? 2.89 : 2.78; v.applyMatrix4(back); (geo.attributes.position as any).setXYZ(i, v.x, v.y, v.z);
+    }
+    if (geo) o.geometry = geo;
+  });
+  return g;
+}
 const K = (n: string, s = 0.6) => () => model(n, { scale: s });
 export const OBJECTS = [
   D('o_banc', 'Banc du parc', '🪑', 1800, 2, 1, () => (hasModel('G_banc_fer_noir') ? fitCells(rawModel('G_banc_fer_noir'), 2, 1) : parkBench()), 'out'),
@@ -127,7 +142,7 @@ export const OBJECTS = [
   D('o_ruche_verte', 'Ruche ouvragée (menthe)', '🐝', 4800, 1, 1, () => model('HV_vert', { height: 0.95 }), 'out'),
   D('o_ruche_rose', 'Ruche ouvragée (rose)', '🐝', 4800, 1, 1, () => model('HV_rose', { height: 0.95 }), 'out'),
   D('o_ruche_jaune', 'Ruche ouvragée (miel)', '🐝', 4800, 1, 1, () => model('HV_jaune', { height: 0.95 }), 'out'),
-  D('o_etal_miel', 'Étal de miel', '🍯', 6500, 2, 1, () => model('ST_miel', { height: 2.93 }), 'out'),
+  D('o_etal_miel', 'Étal de miel', '🍯', 6500, 2, 1, () => honeyStall(), 'out'),
   D('o_tonneau', 'Tonneau', '🛢️', 1600, 1, 1, () => model('BR_tonneau', { height: 0.85 })),
   D('o_pots_miel', 'Pot de miel en grès', '🏺', 1200, 1, 1, () => model('PT_miel', { height: 0.45 })),
   D('o_paves', 'Pas japonais', '🪨', 200, 1, 1, () => decoMesh('paves') ?? model('cobble_stones', { width: 0.95 }), 'out'),
@@ -375,7 +390,7 @@ function signTex(text: string, bg = '#fff6e0', fg = '#5a4632') {
   x.fillStyle = bg; x.beginPath(); x.roundRect(4, 4, 248, 56, 16); x.fill(); x.fillStyle = fg; let fs = 34; do { x.font = `bold ${fs}px Fredoka, Nunito, sans-serif`; fs -= 2; } while (fs > 12 && x.measureText(text).width > 228); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 34);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-export function sign(text: string, w = 1.6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: signTex(text), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 })); return m; }
+export function sign(text: string, w = 1.6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: signTex(text), alphaTest: 0.5, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 })); return m; }
 /** fenêtre lumineuse sans scintillement (décalée du mur + polygonOffset) */
 /** vitres partagées par tous les bâtiments : elles s'allument doucement le soir (voir updateLight) */
 export const GLASS = new THREE.MeshStandardMaterial({ color: 0xbfe6f6, emissive: 0xffc878, emissiveIntensity: 0.12, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.75, depthWrite: false });
@@ -423,16 +438,17 @@ export function museeFacade(g: THREE.Object3D) {
   const Z = 2.47; g.add(box(woodD, 0, 1.56, Z - 0.03, 1.9, 2.2, 0.05), box(trim, 0, 2.12, Z + 0.04, 1.9, 0.09, 0.09));
   const top = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.42), GLASS); top.position.set(0, 2.39, Z + 0.012); g.add(top); for (let k = -2; k <= 2; k++) g.add(box(wood, k * 0.36, 2.39, Z + 0.03, 0.035, 0.44, 0.04)); g.add(box(wood, 0, 2.61, Z + 0.03, 1.9, 0.05, 0.05));
   for (const s of [-1, 1]) {
-    const x = s * 0.465; g.add(rbox(wood, x, 0.49, Z + 0.025, 0.9, 1.58, 0.06, 0.02));
+    const x = s * 0.465; g.add(box(wood, x, 1.28, Z + 0.035, 0.93, 1.62, 0.02), rbox(wood, x, 0.49, Z + 0.025, 0.9, 1.58, 0.06, 0.02));
     const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.82), GLASS); pane.position.set(x, 1.5, Z + 0.085); g.add(pane);
     for (const [a, b, w, h] of [[0, 1.93, 0.66, 0.05], [0, 1.07, 0.66, 0.05], [-0.305, 1.5, 0.05, 0.86], [0.305, 1.5, 0.05, 0.86], [0, 1.5, 0.03, 0.82], [0, 1.5, 0.56, 0.03]]) g.add(box(woodD, x + a, b, Z + 0.088, w, h, 0.03));
     g.add(rbox(woodD, x, 0.6, Z + 0.052, 0.62, 0.36, 0.03, 0.015), rbox(wood, x, 0.65, Z + 0.064, 0.5, 0.26, 0.03, 0.015));
     g.add(cyl(brass, s * 0.085, 1.16, Z + 0.12, 0.018, 0.42, 0.018, 10), sph(brass, s * 0.085, 1.18, Z + 0.09, 0.028), sph(brass, s * 0.085, 1.56, Z + 0.09, 0.028));
   }
+  for (const s of [-1, 1]) { const p = hingeDoor(g, { x0: s < 0 ? -0.935 : 0, x1: s < 0 ? 0 : 0.935, y0: 0.46, y1: 2.11, zMin: Z - 0.025, zBack: Z + 0.02, hinge: s < 0 ? 'g' : 'd' }); if (p) bakeStatic(p); }   // double porte vitrée qui s'ouvre
   // le toit du porche rejoint le grand toit (avant : un vide derrière le fronton)
   const tri = new THREE.Shape(); tri.moveTo(-2.56, 3.86); tri.lineTo(2.56, 3.86); tri.lineTo(0, 4.985); tri.lineTo(-2.56, 3.86);
   const link = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 2.5, bevelEnabled: false }), M(0x6bb4a5, 0.55)); link.position.z = 0.46; link.castShadow = link.receiveShadow = true; g.add(link);
-  // tapis rouge d'une seule pièce : dessus et devant de chaque marche, liseré doré
+  // tapis rouge d'une seule pièce : dessus et devant de chaque marche, lisere doré
   const st: [number, number, number, number][] = [[0.484, 2.52, 3.455, 0.4], [0.404, 3.455, 3.645, 0.3], [0.304, 3.645, 4.125, 0.2], [0.204, 4.125, 4.605, 0]];
   for (const [y, z0, z1, below] of st) for (const [m, x, w, e] of [[red, 0, 1.42, 0], [gold, -0.68, 0.05, 0.004], [gold, 0.68, 0.05, 0.004]] as [THREE.Material, number, number, number][]) { g.add(box(m, x, y + e, (z0 + z1) / 2 + 0.006, w, 0.014, z1 - z0 + 0.012)); g.add(box(m, x, (y + below) / 2, z1 + 0.006 + e, w, y - below, 0.014)); }
   // côtés et arrière : pilastres et hautes fenêtres encadrées de pierre
@@ -659,7 +675,7 @@ export function shopFront() {
     (g.add(cyl(M(3816e3, 0.5), sx * 0.95, 2.45, F + 0.2, 0.03, 0.3)),
       g.add(rbox(M(16773296, 0.3, { emissive: 16765040, emissiveIntensity: 0.7 }), sx * 0.95, 2.25, F + 0.2, 0.15, 0.2, 0.15, 0.03)));
   g.add(rbox(woodL, -2.3, 0.55, F + 1, 1.6, 0.12, 0.6, 0.04));
-  for (const sx of [-0.7, 0.7]) g.add(box(wood, -2.3 + sx, 0.37, F + 1, 0.08, 0.5, 0.5));
+  for (const sx of [-0.7, 0.7]) g.add(box(wood, -2.3 + sx, 0.28, F + 1, 0.08, 0.56, 0.5));
   for (let k = 0; k < 7; k++) g.add(sph(M([16751226, 15223370, 16752704, 13163610][k % 4], 0.4), -2.9 + k * 0.2, 0.72, F + 1 + (k % 2) * 0.12 - 0.06, 0.1));
   for (let i = 0; i < 3; i++) {
     let basket = flowerClump([0xffc740, 0xf57785, 0xfef1c8][i], i);
@@ -817,20 +833,21 @@ export function clot26(rope) {
   return g;
 }
 
-export function maison26(g, tier, color, style = 3) {
+export function maison26(g, tier, color, style = 3, hab?: LookMaison) {
+  if (hab) style = hab.mur;
   let home = new THREE.Group(),
-    wood = M(0x533428),
-    trim = M(0xf8dfb0),
-    wall = wallMat(['briques', 'bois', 'pierre', 'crepi'][style % 4], [0xe4ae88, 0xe7bd91, 0xdecdb3, 0xffe8b7][style % 4], 2.4, 2),
+    wood = M(hab?.bois ?? 0x533428),
+    trim = M(hab?.lisere ?? 0xf8dfb0),
+    wall = wallMat(['briques', 'bois', 'pierre', 'crepi'][style % 4], hab?.teinte ?? [0xe4ae88, 0xe7bd91, 0xdecdb3, 0xffe8b7][style % 4], 2.4, 2),
     light = M(0xffdf96, 0.4, { emissive: 0xf9a859, emissiveIntensity: 0.38 }),
     iron = M(0x393435),
     stone = wallMat('pierre', 0xb29273, 2, 0.48),
-    slate = new THREE.Color(color).lerp(new THREE.Color(tier ? 0x974530 : 0x327965), 0.32),
+    slate = hab ? new THREE.Color(hab.toit) : new THREE.Color(color).lerp(new THREE.Color(tier ? 0x974530 : 0x327965), 0.32),
     roof = M(slate.getHex()),
     gold = M(0xd79c4f);
   let front = 1.16,
     base = tier ? 2.45 : 1.86,
-    peak = tier ? 1.39 : 1.04,
+    peak = tier ? 1.39 : (hab?.pignon ?? 1.04),
     half = tier === 2 ? 0.865 : tier ? 1.08 : 1.34;
   const box_ = (m, x, y, z, w, h, d) => {
     let b = box(m, x, y, z, w, h, d);
@@ -979,7 +996,8 @@ export function maison26(g, tier, color, style = 3) {
   ridge.position.set(0, base + peak + 0.136, 0);
   home.add(ridge);
   if (tier) for (let y of [1.89, 2.5]) box_(wood, 0, y, 1.21, tier === 2 ? 1.73 : 1.94, 0.101, 0.116);
-  window26(0, tier ? 2.64 : 1.888, 1.202, tier ? 0.287 : 0.201);
+  if (!hab || hab.lucarne === 'arc') window26(0, tier ? 2.64 : 1.888, 1.202, tier ? 0.287 : 0.201);
+  else lucarne(home, hab.lucarne, 1.5 + 0.56 * peak, 1.2, wood, light);
   box_(wallMat('briques', 0xa35f48, 0.4, 0.92), 0.56, base + peak - 0.34, -0.52, 0.343, 1.22, 0.387);
   box_(trim, 0.56, base + peak + 0.239, -0.52, 0.407, 0.096, 0.43);
   box_(wood, 0.56, base + peak + 0.29, -0.52, 0.282, 0.024, 0.293);
@@ -989,7 +1007,7 @@ export function maison26(g, tier, color, style = 3) {
       z = tier === 2 ? 1.069 : tier ? 1.206 : 1.381;
     home.add(rbox(M(0x9d573c), x, y - 0.16, z, 0.592, 0.171, 0.221, 0.039), rbox(M(0xc87a54), x, y - 0.038, z, 0.637, 0.053, 0.249, 0.018));
     for (let i = 0; i < 5; i++) {
-      let flower = flowerClump([0xffae51, 0xff796f, 0xfff1bf, 0xe55556, 0xffd185][i], i + 4, ['tulipe', 'cosmos', 'rose'][i % 3]);
+      let flower = flowerClump((hab?.fleurs ?? [0xffae51, 0xff796f, 0xfff1bf, 0xe55556, 0xffd185])[i % (hab?.fleurs.length ?? 5)], i + 4, ['tulipe', 'cosmos', 'rose'][i % 3]);
       flower.scale.multiplyScalar(0.32);
       flower.position.set(x + (i - 2) * 0.111, y, z + 0.03 * Math.sin(i));
       home.add(flower);
@@ -1007,7 +1025,7 @@ export function maison26(g, tier, color, style = 3) {
       home.add(wedge);
     }
   arch(0, 0.154, 1.209, 0.495, 1.013, wood);
-  arch(0, 0.183, 1.27, 0.421, 0.988, M(tier === 2 ? 0x435369 : tier ? 0x855234 : 0xc67635));
+  arch(0, 0.183, 1.27, 0.421, 0.988, M(hab?.porte ?? (tier === 2 ? 0x435369 : tier ? 0x855234 : 0xc67635)));
   for (let k = -3; k <= 3; k++) {
     let x = k * 0.113,
       h = 0.973 + Math.sqrt(0.42 ** 2 - x * x);
@@ -1017,6 +1035,7 @@ export function maison26(g, tier, color, style = 3) {
     box_(iron, 0.265, y, 1.36, 0.294, 0.044, 0.036);
     home.add(sph(iron, 0.12, y, 1.363, 0.045, 0.045, 0.023));
   }
+  if (!hab) {
   let wreath = new THREE.Mesh(new THREE.TorusGeometry(0.137, 0.031, 7, 24), M(0x41633b));
   wreath.position.set(0, 1.115, 1.398);
   home.add(wreath);
@@ -1024,9 +1043,11 @@ export function maison26(g, tier, color, style = 3) {
     let a = (i * Math.PI) / 6;
     home.add(sph(M([0xd84337, 0xfadd99, 0x7d9e45][i % 3]), 0.135 * Math.cos(a), 1.115 + 0.135 * Math.sin(a), 1.424, 0.031, 0.034, 0.024));
   }
+  }
   home.add(sph(gold, -0.295, 0.823, 1.376, 0.057));
-  flancs(home, 1.355, 0.02, 2.2, 0.1, tier ? 2.3 : 1.72, tier ? [] : [0], { dos: { z: 1.135, w: 2 * half, zs: [0], peak, logs: 0.5, ground: 0 }, cotes: !tier, timber: 0x6d4632, shutter: [0x5b8f86, 0xb0563f, 0x5d7fa8, 0x7d9a52][style % 4], k: 0.74, flowers: [0xffae51, 0xff796f, 0xfff1bf, 0xe55556], seed: 2 + (style % 4) });
+  flancs(home, 1.355, 0.02, 2.2, 0.1, tier ? 2.3 : 1.72, tier ? [] : [0], { dos: { z: 1.135, w: 2 * half, zs: [0], peak, logs: 0.5, ground: 0 }, cotes: !tier, timber: hab?.bois ?? 0x6d4632, shutter: hab?.volets ?? [0x5b8f86, 0xb0563f, 0x5d7fa8, 0x7d9a52][style % 4], k: 0.74, flowers: hab?.fleurs ?? [0xffae51, 0xff796f, 0xfff1bf, 0xe55556], seed: 2 + (style % 4) });
   for (let k = 0; k < 2; k++) home.add(rbox(stone, 0, k * 0.105, 1.388 - k * 0.09, 1.305 - k * 0.14, 0.111, 0.49, 0.04));
   hingeDoor(home, { x0: -0.43, x1: 0.43, y0: 0.17, y1: 1.62, zMin: 1.25, zBack: 1.264, hinge: 'd' });   // charnières à droite
+  if (hab) hab.details(home);
   return home;
 }
