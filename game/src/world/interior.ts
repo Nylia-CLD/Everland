@@ -14,7 +14,7 @@ import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, 
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
-import { dressShop, dressMairie, dressMuseumHall } from './shopdeco';
+import { dressShop, dressMairie, dressMuseumHall, dressAirport } from './shopdeco';
 import { abords } from './abords';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
@@ -1910,7 +1910,7 @@ export function airportInterior() {
     flag.rotation.x = Math.PI;
     flag.position.set(x, y - 0.106, -6.12);
   }
-  abords(rk, 18, 13, { hgt: 3.7, seed: 5 });
+  (dressAirport(rk, (x0, x1, z0, z1) => I.solids.push({ x0, x1, z0, z1 })), abords(rk, 18, 13, { hgt: 3.7, seed: 5 }));
   return I;
 }
 export function tentInterior(): Interior {

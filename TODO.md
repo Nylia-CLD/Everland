@@ -210,7 +210,8 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Voyages : Capitaine Plume flottait au-dessus de l'eau à côté du ponton de l'île visitée → sur la plage
 - [x] Voyages : partir en étant assis·e / en nageant / en déco laissait l'état en cours → remis à zéro au départ
 - [x] Sortie d'un bâtiment : si devant la porte il n'y a pas de sol, on ressort à l'endroit sûr le plus proche (bot coincé dans l'eau sur l'île « bambou »)
-- [ ] Aéroport, plus tard : horloge murale = pendule de table collée au mur (pied visible), à remplacer par une vraie horloge murale
+- [x] Aéroport : rose des vents au sol, chariot chargé de valises, pile de valises près de l'entrée, poteau indicateur des îles, 3 affiches de voyage, lambris sur les côtés. (vérifié en capture)
+- [ ], plus tard : horloge murale = pendule de table collée au mur (pied visible), à remplacer par une vraie horloge murale
 
 ## 21/12 (6 h) — jouer à deux sur deux ordinateurs (fil « Rendre le jeu jouable à deux »)
 - [x] Connexion directe entre les deux PC avec un code d'île, sans serveur à gérer (téléphone → Joueurs → « Ouvrir mon île » / « Rejoindre »)

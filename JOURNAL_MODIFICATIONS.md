@@ -641,3 +641,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — accueil du musée
 - shopdeco.ts : dressMuseumHall(g, block), appelé dans museumInterior après les plantes du hall. Poteaux et cordons de velours (zones solides fines, l'entrée du tapis reste libre), ammonite sur colonne, banquette ronde, urne à dons, chevalet « Musée » (aquarium à gauche, insectes à droite, fossiles à l'étage), présentoir, 2 tableaux. Décor fusionné.
 - Suite : aéroport, camping, maisons d'habitants.
+
+## 22/12 — aéroport habillé
+- shopdeco.ts : dressAirport(rk, solid) appelé avec abords dans airportInterior. Rose des vents au sol, chariot à bagages, pile de valises, poteau indicateur (Île Fleurie, Mystère, Tropicale, Maison), 3 affiches de voyage sur les murs latéraux, lambris. Décor fusionné.
+- Suite : camping, maisons d'habitants.

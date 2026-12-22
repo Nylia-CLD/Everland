@@ -842,3 +842,221 @@ export function dressMuseumHall(g: THREE.Group, block: Solid) {
   bakeStatic(out);
   return out;
 }
+
+/** affiche de voyage encadrée : ciel, mer, île, nom de la destination (le groupe regarde vers +z) */
+function travelPoster(name: string, sky: string, sea: string, seed: number) {
+  const cv = document.createElement('canvas');
+  cv.width = 128;
+  cv.height = 176;
+  const c = cv.getContext('2d')!;
+  const gr = c.createLinearGradient(0, 0, 0, 110);
+  gr.addColorStop(0, sky);
+  gr.addColorStop(1, '#fff4d8');
+  c.fillStyle = gr;
+  c.fillRect(0, 0, 128, 176);
+  c.fillStyle = '#ffd060';
+  c.beginPath();
+  c.arc(30 + (seed % 3) * 30, 40, 16, 0, 7);
+  c.fill();
+  c.fillStyle = sea;
+  c.fillRect(0, 100, 128, 76);
+  c.fillStyle = '#f1dca0';
+  c.beginPath();
+  c.ellipse(64, 104, 38, 9, 0, 0, 7);
+  c.fill();
+  c.fillStyle = '#5aa04a';
+  c.beginPath();
+  c.ellipse(64, 96, 26, 14, 0, Math.PI, 0);
+  c.fill();
+  c.strokeStyle = '#7a5a3a';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(80, 100);
+  c.quadraticCurveTo(84, 80, 78, 66);
+  c.stroke();
+  c.fillStyle = '#4a9a3a';
+  for (let k = 0; k < 5; k++) {
+    c.beginPath();
+    c.ellipse(78 + Math.cos(k * 1.25) * 9, 66 + Math.sin(k * 1.25) * 4, 10, 3, k * 1.25, 0, 7);
+    c.fill();
+  }
+  c.fillStyle = '#ffffff';
+  c.fillRect(0, 136, 128, 40);
+  c.fillStyle = '#2a4a5a';
+  c.font = 'bold 18px Georgia, serif';
+  c.textAlign = 'center';
+  c.fillText(name, 64, 162);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const g = new THREE.Group();
+  g.add(box(M(0x7a5133, 0.6), 0, 0, 0.015, 0.78, 1.04, 0.03));
+  g.add(box(new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }), 0, 0, 0.033, 0.66, 0.92, 0.006));
+  return g;
+}
+/** valise à coins arrondis, avec poignée et sangle */
+function suitcase(col: number, w: number, h: number, d: number) {
+  const g = new THREE.Group();
+  g.add(rbox(M(col, 0.6), 0, 0, 0, w, h, d, 0.05));
+  g.add(box(M(0x6a4a2a, 0.7), 0, h / 2, 0, w + 0.01, 0.04, d + 0.01));
+  const hd = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 12, Math.PI), M(0x3a2a1a, 0.6));
+  hd.position.set(0, h + 0.005, 0);
+  g.add(hd);
+  g.add(box(M(0xfff6e0, 0.9), w * 0.25, h * 0.6, d / 2 + 0.003, w * 0.22, h * 0.18, 0.004));
+  return g;
+}
+/** chariot à bagages chargé */
+function luggageTrolley() {
+  const g = new THREE.Group(),
+    metal = M(0xb8c0cc, 0.3, { metalness: 0.6 }),
+    dark = M(0x3a3a40, 0.6);
+  g.add(box(metal, 0, 0.18, 0, 0.7, 0.04, 1.1));
+  for (const sx of [-1, 1]) {
+    g.add(box(metal, sx * 0.33, 0.6, -0.52, 0.03, 0.85, 0.03));
+    for (const sz of [-1, 1]) {
+      const wh = cyl(dark, sx * 0.3, 0.02, sz * 0.45, 0.07, 0.04, 0.07, 12);
+      wh.rotation.z = Math.PI / 2;
+      wh.position.y = 0.08;
+      g.add(wh);
+    }
+  }
+  const bar = cyl(M(0xd8604a, 0.5), 0, 1.02, -0.52, 0.025, 0.7, 0.025, 8);
+  bar.rotation.z = Math.PI / 2;
+  bar.position.set(0, 1.02, -0.52);
+  g.add(bar);
+  const a = suitcase(0x4a8ab8, 0.6, 0.42, 0.8);
+  a.position.y = 0.2;
+  g.add(a);
+  const b = suitcase(0xf0a040, 0.46, 0.3, 0.6);
+  b.position.set(0.02, 0.62, 0.05);
+  b.rotation.y = 0.2;
+  g.add(b);
+  const c = suitcase(0xd86070, 0.32, 0.2, 0.42);
+  c.position.set(-0.04, 0.92, 0.0);
+  c.rotation.y = -0.3;
+  g.add(c);
+  return g;
+}
+/** poteau indicateur en bois avec flèches vers les îles */
+function signpost(names: string[]) {
+  const g = new THREE.Group(),
+    wd = woodD();
+  g.add(cyl(M(0x8a8a90, 0.8), 0, 0, 0, 0.3, 0.1, 0.34, 14));
+  g.add(cyl(wd, 0, 0.1, 0, 0.06, 2.3, 0.06, 10));
+  names.forEach((n, i) => {
+    const cv = document.createElement('canvas');
+    cv.width = 192;
+    cv.height = 48;
+    const c = cv.getContext('2d')!;
+    c.fillStyle = ['#f0c060', '#9ac8e8', '#a8d898', '#f4b0b0'][i % 4];
+    c.beginPath();
+    c.moveTo(0, 4);
+    c.lineTo(160, 4);
+    c.lineTo(190, 24);
+    c.lineTo(160, 44);
+    c.lineTo(0, 44);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#3a2a1a';
+    c.font = 'bold 22px Nunito, sans-serif';
+    c.textAlign = 'center';
+    c.fillText(n, 84, 32);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, transparent: false, alphaTest: 0.5 });
+    const pl = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.22, 0.04), [M(0xa9744a), M(0xa9744a), M(0xa9744a), M(0xa9744a), m, m]);
+    pl.position.set(0.38 * (i % 2 ? -1 : 1), 2.1 - i * 0.32, 0);
+    pl.rotation.y = (i % 2 ? Math.PI : 0) + (i - 1) * 0.5;
+    pl.castShadow = true;
+    g.add(pl);
+  });
+  return g;
+}
+/** rose des vents incrustée au sol */
+function compassRug(r: number) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 256;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#e8d6b4';
+  c.beginPath();
+  c.arc(128, 128, 126, 0, 7);
+  c.fill();
+  c.strokeStyle = '#356373';
+  c.lineWidth = 8;
+  c.beginPath();
+  c.arc(128, 128, 118, 0, 7);
+  c.stroke();
+  c.lineWidth = 2;
+  c.beginPath();
+  c.arc(128, 128, 104, 0, 7);
+  c.stroke();
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2,
+      L = k % 2 ? 62 : 96;
+    c.fillStyle = k % 2 ? '#c8a060' : k === 0 ? '#d8604a' : '#356373';
+    c.beginPath();
+    c.moveTo(128 + Math.sin(a) * L, 128 - Math.cos(a) * L);
+    c.lineTo(128 + Math.sin(a + 0.35) * 18, 128 - Math.cos(a + 0.35) * 18);
+    c.lineTo(128, 128);
+    c.lineTo(128 + Math.sin(a - 0.35) * 18, 128 - Math.cos(a - 0.35) * 18);
+    c.closePath();
+    c.fill();
+  }
+  c.fillStyle = '#356373';
+  c.font = 'bold 22px Georgia, serif';
+  c.textAlign = 'center';
+  c.fillText('N', 128, 30);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.016, 48), [M(0x356373, 0.8), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), M(0x356373, 0.8)]);
+  m.position.y = 0.01;
+  m.receiveShadow = true;
+  return m;
+}
+
+/** habille l'aéroport 18 × 13 : rose des vents, chariot à bagages, valises, poteau des îles, affiches, lambris */
+export function dressAirport(g: THREE.Group, solid: Solid) {
+  const out = new THREE.Group();
+  out.name = 'aeroDeco';
+  g.add(out);
+  const cr = compassRug(1.7);
+  cr.position.set(1.0, 0, 1.7);
+  out.add(cr);
+  sideWainscot(out, 18, 13);
+  const tr = luggageTrolley();
+  tr.position.set(3.4, 0, 4.2);
+  tr.rotation.y = -0.5;
+  out.add(tr);
+  solid(2.8, 4.0, 3.5, 4.9);
+  // pile de valises et malle près de l'entrée
+  const pile = new THREE.Group();
+  const s1 = suitcase(0x6a9a5a, 0.8, 0.5, 0.5);
+  pile.add(s1);
+  const s2 = suitcase(0xe8c070, 0.6, 0.36, 0.42);
+  s2.position.set(0.05, 0.5, 0);
+  s2.rotation.y = 0.25;
+  pile.add(s2);
+  const s3 = suitcase(0x4a6a9a, 0.5, 0.6, 0.24);
+  s3.position.set(0.8, 0, 0.1);
+  s3.rotation.y = -0.4;
+  pile.add(s3);
+  pile.position.set(-3.4, 0, 5.2);
+  out.add(pile);
+  solid(-3.9, -2.3, 4.85, 5.6);
+  const sp = signpost(['Île Fleurie', 'Île Mystère', 'Île Tropicale', 'Maison']);
+  sp.position.set(-6.4, 0, 4.6);
+  out.add(sp);
+  solid(-6.75, -6.05, 4.25, 4.95);
+  const P: [number, number, string, string, string][] = [
+    [-1, 0.0, 'Île Fleurie', '#f4b0c8', '#5ab0d8'],
+    [-1, 3.6, 'Île Tropicale', '#8ac8f0', '#3a9ac8'],
+    [1, 4.3, 'Île Mystère', '#b8a0e0', '#4a7ab8'],
+  ];
+  P.forEach(([s, z, n, sky, sea], i) => {
+    const p = travelPoster(n, sky, sea, i);
+    p.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2;
+    p.position.set(s * 9 - s * 0.01, 1.95, z);
+    out.add(p);
+  });
+  bakeStatic(out);
+  return out;
+}
