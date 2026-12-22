@@ -58,7 +58,10 @@ export async function loadModels(base = './', onProgress?: (n: number) => void) 
   await Promise.all(SETS.map(async (s) => {
     const inline: string | undefined = (window as any).__GLB?.[s];
     let g: any;
-    if (inline) { const b64 = inline.slice(inline.indexOf(',') + 1); const bin = atob(b64); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); g = await loader.parseAsync(stripWebpExt(buf.buffer), ''); }
+    if (inline) { const b64 = inline.slice(inline.indexOf(',') + 1); const bin = atob(b64); let buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      // 10.8 : modèles compressés en gzip dans la page (scripts_single.mjs) → décompression sans réseau
+      if (inline.startsWith('data:application/gzip')) buf = new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+      g = await loader.parseAsync(stripWebpExt(buf.buffer), ''); }
     else { try { g = await loader.loadAsync(base + s + '.glb'); } catch { console.warn('modèles absents :', s); onProgress?.(++done / SETS.length); return; } }
     for (const c of [...g.scene.children]) {
       bakeQuant(c);

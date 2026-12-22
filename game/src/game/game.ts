@@ -15,6 +15,7 @@ import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, wa
 import { CAMPEURS } from '../actors/habitants3d';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
 import * as P from '../world/props';
+import { estTable } from './utiles';
 import { balloon, M, bridge, museumBuilding, tent, itemMesh } from '../world/props';
 import * as D from '../world/deco';
 import { mayorTent3 } from '../world/tent';
@@ -24,12 +25,13 @@ import { Post, skyDome, TONE } from './post';
 import { gameTime } from '../core/clock';
 import { loadModels } from '../world/models';
 import { starterFurniture } from '../world/cosy';
-import { INT_ORIGIN, Interior, houseInterior, mairieInterior, shopInterior, museumInterior, airportInterior, tentInterior, campReceptionInterior, woodify, addFurn } from '../world/interior';
+import { INT_ORIGIN, Interior, houseInterior, rhabiller, mairieInterior, shopInterior, museumInterior, airportInterior, tentInterior, campReceptionInterior, woodify, addFurn } from '../world/interior';
 import { Net, Peer } from '../core/net';
 import { animalModel, animateAnimal } from '../world/animals';
 import { ANIMALS, VILLAGERS, STAFF, VISITORS, FISH, BUGS, Critter, hourOk, itemDef, seasonOf, TOOLS, UPGRADES, THEMES, Theme, FURNITURE, OUTFITS, SPECIES_BY_ID, ITEMS, MUSEUM_IDS, ACCS, rarity, cultures25, plats26 } from '../core/data';
 import type { UI } from '../ui/ui';
 import { Sfx } from '../core/sfx';
+import { utiliserMeuble, restaurerMeubles } from './meubles89';
 import { GLASS, VITRE, bottle, objDef, maison26, playerHouse, shopFront, townHall2 } from '../world/deco';
 import { sst } from '../ui/mapart';
 
@@ -228,6 +230,9 @@ export class Game {
       (this.net.onEmote = (from, d) => this.remoteEmote(from, d)),
       (this.net.onOp = (op, a) => (op === 'chest' ? this.chestOp(a) : op === 'pick' ? this.pickOp(a) : null)),
       this.duoDrops(),
+      (this.net.onCheck = (k, v, from) => this.checkEdit(k, v, from)),
+      (this.net.onLocalCheck = (k, v) => this.checkVisitor(k, v, this.net.me)),
+      (this.net.onRefused = (k, v, cur, why) => this.editRefused(k, v, cur, why)),
       (this.net.onStatus = (t, big) => this.ui?.toast(t, !!big)),
       await this.net.init(),
       window.addEventListener('resize', () => this.resize()),
@@ -294,7 +299,8 @@ export class Game {
       const merged = this.mergeShared(this.shared, v);
       const mode = this.net.mode;
       // deux ordinateurs : l'île de celle qui héberge fait foi. Les coffres ne changent que par ses soins (chestOp), jamais par un envoi en bloc.
-      if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; this.setSharedState(merged); this.pushShared(); return; }
+      if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; merged.rights = (this.shared as any).rights ?? {}; if ((this.shared as any).perms?.[this.net.me]) (merged.perms ??= {})[this.net.me] = (this.shared as any).perms[this.net.me];   // droits et accès de l'hôte : seule l'hôte les change
+         this.setSharedState(merged); this.pushShared(); return; }
       this.setSharedState(merged);
       if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); return; }
       if (this.started && JSON.stringify(merged) !== JSON.stringify(v)) this.pushShared();
@@ -302,6 +308,7 @@ export class Game {
       return;
     }
     if (!k.startsWith('shared:') && ((this.edits[k] = v), this.where === 'home')) {
+      this.interior?.kind === 'house' && 'style:' + this.interior.id === k && rhabiller(this.interior, v as any);   // papier peint choisi au catalogue : visible tout de suite
       if (k.startsWith('int:')) {
         this.interior && 'int:' + this.interior.id === k && this.refreshInterior();
         return;
@@ -553,16 +560,8 @@ export class Game {
       if ((e.target as any)?.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
       if ((this.keys.add(k), !!this.started)) {
-        if (
-          k === ' ' &&
-          !this.ui.dialogOpen &&
-          !this.interior &&
-          this.save.tool === 'slingshot' &&
-          !this.ui.blocking() &&
-          !this.busy &&
-          !this.island.drops.some((d) => Math.hypot(d.mesh.position.x - this.pos.x, d.mesh.position.z - this.pos.z) < 1.8)
-        ) {
-          (e.preventDefault(), !e.repeat && !this.aim && this.startAim());
+        if (k === ' ' && this.slingReady()) {
+          (e.preventDefault(), !e.repeat && this.startAim());
           return;
         }
         if (k === ' ' || k === 'e' || k === 'enter') {
@@ -596,20 +595,8 @@ export class Game {
           }
         }
         (k === 'c' && this.ui.toggleEmotes(), k === 'f' && this.ui.toggleMenu());
-        if (k === 'v' && this.interior) {
-          this.roomYaw29 = (this.roomYaw29 || 0) + Math.PI;
-          return;
-        }
-        (k === 'v' &&
-          // 22/12 : nouvelle vue par défaut « bas » (caméra basse derrière le personnage, on voit le ciel et l'horizon) ;
-          // l'ancienne vue haute reste dans le cycle de la touche V.
-          ((this.camMode = this.camMode === 'bas' ? 'iso' : this.camMode === 'iso' ? 'tps' : this.camMode === 'tps' ? 'fps' : 'bas'),
-          (this.camMode === 'tps' || this.camMode === 'fps') && (this.camYaw = this.facing + Math.PI),
-          (this.camPitch = 0),
-          this.ui.toast(
-            { bas: 'Vue normale', iso: 'Vue de haut', tps: 'Vue derrière l\'épaule', fps: 'Vue à la première personne (glisse la souris pour regarder)' }[this.camMode],
-          )),
-          k >= '1' && k <= '9' && this.setTool(TOOLS[+k - 1]?.id ?? 'none'),
+        if (k === 'v') { this.cycleCam(); return; }
+        (k >= '1' && k <= '9' && this.setTool(TOOLS[+k - 1]?.id ?? 'none'),
           k === 'm' && this.toggleDeco(),
           k === 'g' && !this.interior && (this.placing || this.deco) && this.toggleTopView(),
           k === 'h' && !this.interior && (this.placing || this.deco) && this.toggleGrid(),
@@ -656,9 +643,10 @@ export class Game {
             this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.006;
             return;
           }
-          ((this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
+          ((this.camInputT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
         }),
         this.canvas.addEventListener('contextmenu', (e) => e.preventDefault()));
+      this.bindTouchCam();
     }
     this.canvas.addEventListener(
       'wheel',
@@ -672,11 +660,58 @@ export class Game {
             this.topH += Math.sign(e.deltaY) * 3;
             return;
           }
-          ((this.camDist = Math.max(8, Math.min(24, this.camDist + Math.sign(e.deltaY)))), (this.camH = this.camDist * 0.52));
+          ((this.camInputT = performance.now()), (this.camDist = Math.max(8, Math.min(24, this.camDist + Math.sign(e.deltaY)))), (this.camH = this.camDist * 0.52));
         }
       },
       { passive: true },
     );
+  }
+  /** lance-pierre en main et rien à ramasser tout près : Espace (ou A au doigt) maintenu = viser, relâché = tirer */
+  slingReady() {
+    return !this.ui.dialogOpen && !this.interior && this.save.tool === 'slingshot' && !this.ui.blocking() && !this.busy && !this.aim &&
+      !this.island.drops.some((d) => Math.hypot(d.mesh.position.x - this.pos.x, d.mesh.position.z - this.pos.z) < 1.8);
+  }
+  /** touche V (ou bouton « Vue » au doigt) : change de vue ; dans une maison, fait le tour de la pièce */
+  cycleCam() {
+    if (this.interior) { this.roomYaw29 = (this.roomYaw29 || 0) + Math.PI; return; }
+    // 22/12 : vue par défaut « bas » (caméra basse derrière le personnage, on voit le ciel et l'horizon) ; l'ancienne vue haute reste dans le cycle.
+    this.camMode = this.camMode === 'bas' ? 'iso' : this.camMode === 'iso' ? 'tps' : this.camMode === 'tps' ? 'fps' : 'bas';
+    (this.camMode === 'tps' || this.camMode === 'fps') && (this.camYaw = this.facing + Math.PI);
+    this.camPitch = 0;
+    const doigt = matchMedia('(pointer: coarse)').matches;
+    this.ui.toast({ bas: 'Vue normale', iso: 'Vue de haut', tps: 'Vue derrière l\'épaule', fps: doigt ? 'Vue à la première personne (glisse le doigt pour regarder)' : 'Vue à la première personne (glisse la souris pour regarder)' }[this.camMode]);
+  }
+  /** 10.7 (22/12) : caméra au doigt. Un doigt qui glisse sur l'écran tourne la caméra (comme la souris), deux doigts pincent pour zoomer.
+   *  Le joystick et les boutons sont des éléments à part : leurs doigts n'arrivent jamais ici. */
+  bindTouchCam() {
+    const pts = new Map<number, { x: number; y: number }>(); let pinch0 = 0, dist0 = 0;
+    const gap = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    const zoomRef = () => (this.interior ? this.roomZoom29 || 1 : this.topView ? this.topH : this.camDist);
+    this.canvas.style.touchAction = 'none';
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || this.ui.blocking()) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) { pinch0 = gap(); dist0 = zoomRef(); }
+    });
+    addEventListener('pointermove', (e) => {
+      const P = pts.get(e.pointerId); if (!P || e.pointerType !== 'touch') return;
+      const dx = e.clientX - P.x, dy = e.clientY - P.y; P.x = e.clientX; P.y = e.clientY;
+      if (this.ui.blocking()) return;
+      if (pts.size >= 2) {
+        const k = pinch0 / Math.max(20, gap()); // doigts qui s'écartent → k < 1 → on se rapproche
+        if (this.interior) this.roomZoom29 = Math.min(1.28, Math.max(0.69, dist0 * k));
+        else if (this.topView) this.topH = Math.max(12, Math.min(80, dist0 * k));
+        else { this.camInputT = performance.now(); this.camDist = Math.max(8, Math.min(24, dist0 * k)); this.camH = this.camDist * 0.52; }
+        return;
+      }
+      if (this.aim) { this.aim.yaw -= dx * 0.006; this.aim.pitch = Math.max(0.15, Math.min(1.35, this.aim.pitch - dy * 0.006)); return; }
+      if (this.topView && !this.interior) return;
+      if (this.interior) { this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.008; return; }
+      this.camYaw -= dx * 0.008; this.camInputT = performance.now();
+      if (this.camMode === 'fps') this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.006));
+    });
+    const up = (e: PointerEvent) => { if (pts.delete(e.pointerId) && pts.size === 2) { pinch0 = gap(); dist0 = zoomRef(); } };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }
   /** outil tenu + variante de couleur choisie à l'établi (« axe#3 ») */
   toolKey(id = this.save.tool) { const v = ((this.save as any).toolSkin ?? {})[id] | 0; return v && id !== 'none' ? id + '#' + v : id; }
@@ -812,6 +847,7 @@ export class Game {
     }
     if (this.placing) return this.place();
     if (this.deco && (this.carry || this.decoTarget())) return this.decoAction();
+    if (this.interior && !this.deco && utiliserMeuble(this)) return;   // lampe, frigo, tiroir, cuisinière, radio, siège (8.9)
     // hache en main juste devant un arbre : on coupe, même si un feu de camp ou un objet est posé à côté (avant, l'action allumait/éteignait le feu sans rien dire)
     const axeTree = !this.interior && (this.save.tool === 'axe' || this.save.tool === 'axe_pierre') && this.nearest(['tree'], 1.1);
     if (!axeTree && this.useStation()) return;
@@ -1559,11 +1595,13 @@ export class Game {
     else if (Math.random() < 0.3 && this.dailyCount('branch' + tree.i + ',' + tree.j, 1)) { const from = tree.mesh.position.clone().add(new THREE.Vector3(0, 2, 0)); const to = this.front(0.6); to.y = heightAt(to.x, to.z) + 0.1; this.island.drop('branche', from, to); }
   }
   /** fruits : 3 par arbre (2 pour cocos/bananes), qui repoussent en 3 jours ; arbre à poufs : 3 sacs, une seule fois */
-  dropFruits(tree) {
+  dropFruits(tree, claimed = false) {
     if (!tree.data.fruit) return false;
     const key = 'shook:' + tree.i + ',' + tree.j,
       sv = this.island.edits[key];
     if (sv && (sv === 'fini' || daysSince(sv) < 3)) return false;
+    // à deux : si les deux secouent le même arbre au même moment, un seul fait tomber les fruits (sinon ils tombaient en double)
+    if (!claimed && this.where === 'home' && this.duo()) { this.net.op('pick', { k: key + '@' + today() + '@' + (sv ?? '') }).then((ok) => { if (ok !== false) this.dropFruits(tree, true); }); return true; }
     const fid0 = tree.data.fruit,
       money = fid0 === 'pousse_poufs',
       fid = money ? 'sac_poufs' : fid0;
@@ -1935,6 +1973,7 @@ export class Game {
       (this.roomZoom29 = 1),
       (this.interior = I),
       (this.interiorBld = b),
+      restaurerMeubles(this),
       I.group.position.copy(INT_ORIGIN),
       this.scene.add(I.group),
       (this.world.visible = false),
@@ -2030,6 +2069,7 @@ export class Game {
   refreshInterior() {
     const I = this.interior, b = this.interiorBld; if (!I || !b || I.kind !== 'house' || b.villager) return;
     I.furnGroup!.clear(); I.solids.length = 0; for (const f of this.edits['int:' + b.id] ?? []) addFurn(I, f);
+    restaurerMeubles(this);
   }
   interiorAction() {
     const I = this.interior,
@@ -2081,6 +2121,7 @@ export class Game {
         return this.ui.say('Gazette de l’île', 'Que veux-tu consulter ?', null, 'smile', [
           ['Projets', () => this.ui.say('Projets', this.questSummary(), null, 'smile')],
           ['Défi du jour', () => this.defiDuJour()],
+          ['Note de l\u2019île', () => this.noteIle()],
           [
             'Fêtes',
             () =>
@@ -2114,6 +2155,7 @@ export class Game {
       ) {
         const m = s[best];
         return this.ui.say('', `${itemDef(m.id).name}`, null, 'smile', [
+          ...(estTable(m.id) ? [['Mettre le couvert, manger', () => (this as any).menuTable((this as any).tableDedans(m))] as [string, () => void]] : []),
           [
             'Tourner',
             () => {
@@ -2127,6 +2169,7 @@ export class Game {
             () => {
               const l = [...(this.edits['int:' + b.id] ?? [])]; const at = this.furnIndex(l, { orig: JSON.stringify(m) });
               if (at < 0) return this.ui.toast('Ce meuble a déjà été déplacé par quelqu\'un d\'autre.');
+              if (!(this as any).libereTable(m)) return;
               if (this.give(m.id)) { l.splice(at, 1); this.net.edit('int:' + b.id, l); }
             },
           ],
@@ -3593,6 +3636,35 @@ export class Game {
     for (const [id, r] of this.remotes) if (!seen.has(id)) { this.scene.remove(r.toy.root); r.label.remove(); r.chat?.remove(); this.remotes.delete(id); }
     this.ui.refresh();
   }
+  /** à deux, chez l'hôte : un objet ou un bâtiment de l'invitée ne doit pas tomber sur ce qui vient d'être posé au même endroit */
+  /** droits sur l'île choisis par l'hôte pour chaque joueuse : 'ami' (tout, par défaut) ou 'visite' (se promener, cueillir, pêcher, mais ne rien construire ni changer) */
+  rightsOf(id: string): 'ami' | 'visite' { return (this.shared as any).rights?.[id] === 'visite' ? 'visite' : 'ami'; }
+  visitorOk(k: string, v: any, from: string) {
+    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
+    if (k.startsWith('int:')) { const b = this.island?.buildings.find((x) => 'int:' + x.id === k); return !!b && b.owner === from; }   // chez soi
+    if (k.startsWith('bld:')) { const cur = this.edits[k]; return (v && v.owner === from && v.kind === 'house') || (!!cur && cur.owner === from && cur.kind === 'house'); }
+    return false;
+  }
+  checkVisitor(k: string, v: any, from: string): string | null {
+    if (this.net.mode === 'claude' || from === this.ownerOfIsland()) return null;
+    return this.rightsOf(from) === 'visite' && !this.visitorOk(k, v, from) ? 'visite' : null;
+  }
+  ownerOfIsland() { return this.net.mode === 'guest' ? '' : this.net.me; }
+  checkEdit(k: string, v: any, from = ''): string | null {
+    if (from && this.checkVisitor(k, v, from)) return 'visite';
+    if (this.where !== 'home' || !this.island || !v || typeof v !== 'object') return null;
+    try {
+      if (k.startsWith('obj:') && v.k != null && v.i != null) return (this.island as any).canPlaceObj(v.k, v.i, v.j, v.r ?? 0, k.slice(4)) || null;
+      if (k.startsWith('bld:') && v.kind && v.i != null && !this.edits[k]) { const sz = BSIZE[v.kind === 'parcel' ? 'house' : v.kind]; if (sz) return this.island.canBuild(v.i, v.j, sz[0], sz[1], k.slice(4)) || null; }
+    } catch { /* en cas de doute, on accepte */ }
+    return null;
+  }
+  editRefused(k: string, v: any, cur: any, why: string) {
+    // l'objet ou le plan revient dans le sac (il avait été posé depuis le sac)
+    if (cur == null && v) { const it = k.startsWith('obj:') ? v.k : k.startsWith('bld:') ? (v.kind === 'house' ? 'plan_maison' : 'plan_' + v.kind) : ''; if (it && itemDef(it).icon !== '❔') this.give(it); }
+    if (why === 'visite') return this.ui.toast(`${this.net.hostName || 'L\'hôte'} t'a mise en mode visite : tu peux te promener, cueillir et pêcher, mais pas modifier son île.`, true);
+    this.ui.toast('Quelqu\'un vient de construire juste là : ' + (why || 'la place est prise') + ' Ton objet est revenu dans ton sac.', true);
+  }
   // ---------- objets tombés, à deux : chacune voit les mêmes, et un seul joueur peut ramasser chacun ----------
   dropN = 0; dropFromNet = false; picked = new Set<string>();
   duo() { const m = this.net.mode; return (m === 'host' || m === 'guest' || m === 'claude') && this.net.online; }
@@ -4339,6 +4411,27 @@ export class Game {
   }
   /** Intérieurs : cache les murs (et ce qui est accroché dedans, hors de la pièce) qui sont entre la caméra et la pièce. */
   /** (22/12, 7.2) activité de la mairie : chaque jour, un défi d'apporter quelques objets de l'île contre des Poufs (une fois par jour) */
+  /** note de l'île (7.2) : 1 à 5 étoiles selon fleurs, arbres, herbes folles, décor, lumières, chemins, habitants ; conseil sur le point le plus faible ; récompense quand la note monte */
+  noteIle() {
+    const T: Record<string, number> = {}; for (const x of this.island.things.values()) T[x.type] = (T[x.type] || 0) + 1;
+    const habitants = this.island.buildings.filter((b) => b.kind === 'house' && b.villager).length, objs = this.island.objs.size, lamps = this.island.lamps.length;
+    const tr = T.tree || 0, crit: [number, string][] = [
+      [Math.min(1, (T.flower || 0) / 60), 'Plante plus de fleurs : les visiteurs adorent les massifs colorés.'],
+      [tr < 50 ? tr / 50 : tr > 180 ? Math.max(0, 1 - (tr - 180) / 120) : 1, tr < 50 ? 'Plante quelques arbres : l\'île manque d\'ombre.' : 'Il y a beaucoup d\'arbres : dégage un peu pour qu\'on puisse se promener.'],
+      [1 - Math.min(1, (T.weed || 0) / 40), 'Arrache les herbes folles : elles donnent un air négligé.'],
+      [Math.min(1, objs / 40), 'Pose plus de décor dehors : bancs, clôtures, fontaines, jardinières.'],
+      [Math.min(1, lamps / 8), 'Ajoute des lampadaires : l\'île est bien sombre la nuit.'],
+      [Math.min(1, (T.path || 0) / 60), 'Trace des chemins entre les maisons et les bâtiments.'],
+      [Math.min(1, habitants / 6), 'Invite de nouveaux habitants : l\'île sera plus vivante.'],
+    ];
+    const avg = crit.reduce((a, c) => a + c[0], 0) / crit.length, stars = Math.max(1, Math.min(5, Math.round(1 + avg * 4)));
+    const weak = crit.slice().sort((a, b) => a[0] - b[0])[0];
+    const best = (this.save as any).note72 ?? 1, gain = stars > best ? (stars - best) * 1000 : 0;
+    let txt = `Note de l'île : ${stars} étoile${stars > 1 ? 's' : ''} sur 5. `;
+    txt += stars === 5 ? 'C\'est parfait ! L\'île est magnifique, tout le monde en parle.' : 'Conseil : ' + weak[1];
+    if (gain) { (this.save as any).note72 = stars; this.save.money += gain; this.sfx.play('coin' as any); this.persist(); this.ui.refresh(); txt += ` Pour te remercier d'avoir embelli l'île : ${gain.toLocaleString('fr-FR')} Poufs.`; }
+    this.ui.say('Note de l\'île', txt, null, gain ? 'happy' : 'smile');
+  }
   defiDuJour() {
     const L: [string, number][] = [['branche', 6], ['bois', 5], ['pierre', 4], ['coquillage', 5], ['pomme', 4], ['orange', 4], ['peche', 4], ['fraise', 6]];
     const r = rngFrom('defi' + this.seed + today());
@@ -4486,6 +4579,9 @@ export class Game {
       return;
     }
     if (mode === 'fps') {
+      // en dialogue, la vue à la première personne se tourne vers la personne qui parle (sinon on ne voyait qu'un mur)
+      const tt: any = this.ui.dialogOpen ? (this.ui as any).talkingTo : null;
+      if (tt?.root) { const want = Math.atan2(target.x - tt.root.position.x, target.z - tt.root.position.z); this.camYaw += Math.atan2(Math.sin(want - this.camYaw), Math.cos(want - this.camYaw)) * Math.min(1, dt * 6); this.camPitch *= 1 - Math.min(1, dt * 6); }
       const eye = new THREE.Vector3(target.x, target.y + 1.05, target.z);
       this.camera.position.lerp(eye, Math.min(1, dt * 12));
       const fx = -Math.sin(this.camYaw),
@@ -4514,10 +4610,19 @@ export class Game {
       want = new THREE.Vector3(cx, target.y + hgt * k, cz),
       lead21 = this.interior && !this.interior.camFull ? Math.max(0, target.z - INT_ORIGIN.z - this.interior.d / 2 + 2.42) : 0;
     want.z -= lead21;
+    // personnage déplacé d'un coup (téléportation, voyage, sortie d'un bâtiment) : la caméra se pose tout de suite à sa place
+    // au lieu de glisser pendant plusieurs secondes à travers le décor (les bots mesuraient ce glissement comme un « saut »)
+    const tp = this.camPrevT.distanceTo(target) > 4; this.camPrevT.copy(target);
+    if (tp) { this.camClearN = 0; this.camObsT = 0; }
+    const w0 = want.clone();
     if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5));
+    if (tp && !this.interior) { this.camPull = this.camNeed; this.camClearN = 1; want.copy(w0); this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5)); }
     if (low) this.safe('caméra sol', () => this.camGround(target, want));
+    if (tp && !this.interior) this.camera.position.copy(want);
+    // même lissage qu'avant à 60 images/s, mais compté en temps réel : sur un PC lent la caméra ne traîne plus derrière la souris
+    const nowL = performance.now(), rdtL = Math.min(0.25, Math.max(dt, (nowL - (this.camLerpT || nowL)) / 1000)); this.camLerpT = nowL;
     (this.interior && !this.interior.camFull && (want.x = INT_ORIGIN.x + (target.x - INT_ORIGIN.x) * 0.6),
-      this.camera.position.lerp(want, Math.min(1, dt * 5)),
+      this.camera.position.lerp(want, 1 - Math.exp(-rdtL * 5)),
       this.camera.lookAt(
         this.interior && !this.interior.camFull ? INT_ORIGIN.x + (target.x - INT_ORIGIN.x) * 0.6 : target.x,
         target.y + (low ? 1.25 : 0.6),
@@ -4532,10 +4637,11 @@ export class Game {
   private camObs: THREE.Box3[] = []; private camObsT = 0; private camObsIsl: any = null; camPull = 0; camWallD = 99;
   private camLast = { yaw: 0, dist: 0, mode: '' }; private camTouch = 0;
   /** vrai pendant 2,5 s après que la joueuse a tourné ou zoomé la caméra */
+  camInputT = -1e9;
   camManual() {
-    const L = this.camLast, now = performance.now();
-    if (Math.abs(L.yaw - this.camYaw) > 1e-4 || L.dist !== this.camDist || L.mode !== this.camMode) { this.camTouch = now; L.yaw = this.camYaw; L.dist = this.camDist; L.mode = this.camMode; }
-    return now - this.camTouch < 2500;
+    // 22/12 soir : seulement un vrai geste (souris, molette, doigt). Avant, tout changement de camYaw / camDist comptait,
+    // même posé par le jeu ou un test : l'aide restait coupée et le toit du musée cachait le personnage (photo des bots sur la place).
+    return performance.now() - this.camInputT < 2500;
   }
   /** Caméra derrière l'épaule (V) : un mur de bâtiment entre le personnage et la caméra → la caméra se rapproche
    *  devant le mur (sans changer l'angle choisi), puis recule doucement. Les arbres ne comptent pas. */
@@ -4594,7 +4700,7 @@ export class Game {
     }
     want.y = Math.min(need, target.y + 14);
   }
-  private camNeed = 0; private camClearN = 0;
+  private camNeed = 0; private camClearN = 0; private camUnder = false; private camPullT = 0; private camLerpT = 0; private camPrevT = new THREE.Vector3(1e9, 0, 0);
   camClear(target: THREE.Vector3, want: THREE.Vector3, dt: number, rise = 2.5) {
     this.camObsUpdate(dt);
     if (this.camManual()) this.camNeed = 0;
@@ -4602,13 +4708,18 @@ export class Game {
       const head = new THREE.Vector3(target.x, target.y + 0.95, target.z), waist = new THREE.Vector3(target.x, target.y + 0.35, target.z), cand = new THREE.Vector3();
       const cut = (o: THREE.Vector3) => this.camHit(o, cand) < cand.distanceTo(o) - 0.1;
       const blocked = (f: number) => { cand.set(head.x + (want.x - head.x) * (1 - f), want.y + f * rise, head.z + (want.z - head.z) * (1 - f)); return cut(head) || cut(waist); };
-      let need = 0; for (const f of [0, 0.2, 0.35, 0.5, 0.65]) { need = f; if (!blocked(f)) break; }
-      this.camNeed = need;
+      // jusqu'à presque au-dessus de la tête : collé au mur d'un grand bâtiment (musée), les crans d'avant ne suffisaient pas
+      let need = 0, libre = false; for (const f of [0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.92]) { need = f; if (!blocked(f)) { libre = true; break; } }
+      this.camNeed = need; this.camUnder = !libre;
+      // toujours caché (le personnage est sous un auvent, un porche) : la caméra vient tout près, à hauteur d'épaule, sous le toit
+      if (!libre) for (const f of [0.6, 0.75, 0.88]) { cand.set(head.x + (want.x - head.x) * (1 - f), head.y + 0.5, head.z + (want.z - head.z) * (1 - f)); if (!cut(head)) { this.camNeed = f; break; } }
     }
     const need = this.camNeed;
-    this.camPull += (need - this.camPull) * Math.min(1, dt * (need > this.camPull ? 3 : 1.5));   // doux, un peu plus vite pour dégager la vue
+    // temps réel (pas le dt plafonné du jeu) : sur un ordinateur lent la vue mettait plusieurs secondes à se dégager du toit
+    const now = performance.now(), rdt = Math.min(0.25, Math.max(dt, (now - (this.camPullT || now)) / 1000)); this.camPullT = now;
+    this.camPull += (need - this.camPull) * (1 - Math.exp(-rdt * (need > this.camPull ? 5 : 1.5)));   // vite pour dégager la vue, doux pour revenir
     const f = this.camPull; if (f < 0.01) return;
-    want.set(target.x + (want.x - target.x) * (1 - f), want.y + f * rise, target.z + (want.z - target.z) * (1 - f));
+    want.set(target.x + (want.x - target.x) * (1 - f), this.camUnder ? want.y + (target.y + 1.45 - want.y) * Math.min(1, f / 0.6) : want.y + f * rise, target.z + (want.z - target.z) * (1 - f));
   }
   updateHint() {
     if (this.gridOn && !this.placing && !this.deco) { this.gridOn = false; this.island?.setGrid(this.topView); }   // le quadrillage s'éteint en quittant la construction
@@ -5080,6 +5191,7 @@ changeRoom20(part) {
     this.scene.add(room.group);
     this.interior = room;
     this.interiorBld = building;
+    restaurerMeubles(this);
     this.pos.copy(room.spawn).add(INT_ORIGIN);
     this.player.root.position.copy(this.pos);
     this.exitHold = 0;

@@ -54,7 +54,7 @@ export function brancherUtiles(GP: any) {
     B.m.position.set(x, B.y, z); B.m.rotation.set(0, B.vers + Math.PI / 2, 0); B.m.rotateZ(0.05 - pente); if (B.roue) B.roue.rotation.z += av / 0.215;
   };
   const agit = GP.action;
-  GP.action = function () { if (this.brouette && !this.ui.dialogOpen) { const n = performance.now(); if (n - this.lastAct < 300) return; this.lastAct = n; this.poserBrouette(); return; } if (this.seat?.table && !this.ui.dialogOpen) { const o = this.island?.objs.get(this.seat.table); if (o) return this.menuTable(o, true); } return agit.apply(this, arguments); };
+  GP.action = function () { if (this.brouette && !this.ui.dialogOpen) { const n = performance.now(); if (n - this.lastAct < 300) return; this.lastAct = n; this.poserBrouette(); return; } if (this.seat?.table && !this.ui.dialogOpen) { const o = this.seat.dedans ?? this.island?.objs.get(this.seat.table); if (o) return this.menuTable(o, true); } return agit.apply(this, arguments); };
   for (const n of ['enter', 'loadWorld']) { const f = GP[n]; if (f) GP[n] = function () { if (this.brouette) this.poserBrouette(true); return f.apply(this, arguments); }; }
   GP.menuBrouette = function (o: any) {
     const n = this.chestItems('obj:' + o.id).reduce((t: number, e: any) => t + e.n, 0);
@@ -66,6 +66,12 @@ export function brancherUtiles(GP: any) {
 
   // ---------- tables ----------
   GP.surTable = function (id: string): string[] { return this.edits['table:' + id] ?? []; };
+  /** table posée dans une maison : reconnue par sa place, comme ça tourner la table garde le couvert */
+  GP.tableDedans = function (f: any) { return { id: `int:${this.interiorBld.id}:${f.x}:${f.z}`, k: f.id, dedans: true, f }; };
+  /** avant de ranger ou de déplacer une table : ce qu'il y a dessus revient dans le sac (faux si le sac est plein) */
+  GP.libereTable = function (f: any) { const o = TABLE.test(f.id) ? this.tableDedans(f) : null; if (!o || !this.surTable(o.id).length || this.debarrasser(o)) return true; this.refuse('Ton sac est plein : débarrasse d\'abord la table.'); return false; };
+  /** la table est-elle toujours là ? */
+  GP.tableLa = function (o: any) { return o.dedans ? !!this.interior && (this.edits['int:' + this.interiorBld.id] ?? []).some((f: any) => f.id === o.k && f.x === o.f.x && f.z === o.f.z) : this.island.objs.has(o.id); };
   GP.menuTable = function (o: any, assis = false) {
     const L = this.surTable(o.id), m: any[] = [];
     if (L.length < PLACES) m.push(['Poser à manger', () => this.poserTable(o, 0)]); if (L.length) m.push(['Se servir', () => this.servirTable(o)], ['Débarrasser', () => this.debarrasser(o)]);
@@ -74,7 +80,7 @@ export function brancherUtiles(GP: any) {
   };
   GP.poserTable = function (o: any, page: number) {
     const ids = [...new Set<string>(this.save.inv.filter(Boolean).map((s: any) => s.id))].filter((x) => { const k = itemDef(x)?.kind; return k === 'food' || k === 'fruit'; }); if (!ids.length) return this.ui.toast('Tu n\'as rien à manger dans ton sac. Cuisine un plat ou cueille des fruits.');
-    const n = Math.ceil(ids.length / 3), c: any[] = ids.slice(page * 3, page * 3 + 3).map((x) => [itemDef(x).name, () => { const L = this.surTable(o.id); if (L.length >= PLACES || !this.count(x) || !this.island.objs.has(o.id)) return; this.take(x, 1); this.doEdit('table:' + o.id, [...L, x]); this.persist(); this.sfx.play('pop'); this.player.act('pick'); }]);
+    const n = Math.ceil(ids.length / 3), c: any[] = ids.slice(page * 3, page * 3 + 3).map((x) => [itemDef(x).name, () => { const L = this.surTable(o.id); if (L.length >= PLACES || !this.count(x) || !this.tableLa(o)) return; this.take(x, 1); this.doEdit('table:' + o.id, [...L, x]); this.persist(); this.sfx.play('pop'); this.player.act('pick'); }]);
     if (n > 1) c.push(['Suite', () => this.poserTable(o, (page + 1) % n)]); c.push(['Fermer', () => {}]); this.ui.say('Mettre le couvert', 'Que veux-tu poser sur la table ?', null, 'happy', c);
   };
   GP.servirTable = function (o: any) {
@@ -86,20 +92,31 @@ export function brancherUtiles(GP: any) {
   /** remet les assiettes à jour quand quelqu'un pose ou prend quelque chose (y compris l'autre joueur) */
   GP.majTables = function (dt: number) {
     this.tTables = (this.tTables ?? 0) - dt; if (this.tTables > 0 || !this.island || this.where !== 'home') return; this.tTables = 0.35;
-    for (const o of this.island.objs.values()) { if (!TABLE.test(o.k)) continue; const L = this.surTable(o.id), cle = L.join('|'); if ((o.mesh.userData.couvert ?? '') === cle) continue; o.mesh.userData.couvert = cle; const v = o.mesh.getObjectByName('couvert'); if (v) o.mesh.remove(v); if (!L.length) continue;
+    const dedans = this.interior?.kind === 'house' && this.interiorBld && !this.interiorBld.villager ? (this.interior.furnGroup?.children ?? []).filter((m: any) => m.userData.furn && TABLE.test(m.userData.furn.id)).map((m: any) => ({ ...this.tableDedans(m.userData.furn), mesh: m })) : null;
+    for (const o of dedans ?? this.island.objs.values()) { if (!TABLE.test(o.k)) continue; const L = this.surTable(o.id), cle = L.join('|'); if ((o.mesh.userData.couvert ?? '') === cle) continue; o.mesh.userData.couvert = cle; const v = o.mesh.getObjectByName('couvert'); if (v) o.mesh.remove(v); if (!L.length) continue;
       const g = new THREE.Group(), P = places(o.k), k = 1 / o.mesh.scale.x, rc = new THREE.Raycaster(); g.name = 'couvert'; o.mesh.updateWorldMatrix(true, true);
       L.slice(0, PLACES).forEach((x, i) => { const [a, b] = P[i], q = new THREE.Vector3(a * k, 3, b * k).applyMatrix4(o.mesh.matrixWorld); rc.set(q, new THREE.Vector3(0, -1, 0)); const h = rc.intersectObject(o.mesh, true)[0]; if (!h) return; const y = o.mesh.worldToLocal(h.point.clone()).y, s = new THREE.Group();
-        s.add(cyl(M(0xfdf8ee, 0.5), 0, 0.002, 0, 0.085, 0.012, 0.115, 28), cyl(M(0x86b8cf, 0.5), 0, 0.0135, 0, 0.098, 0.002, 0.1, 28), cyl(M(0xfdf8ee, 0.5), 0, 0.015, 0, 0.088, 0.002, 0.088, 28)); const m = itemMesh(x, itemDef(x), undefined, undefined), bb = new THREE.Box3().setFromObject(m), z = bb.getSize(new THREE.Vector3()), e = 0.17 / Math.max(z.x, z.y, z.z, 0.01), w = new THREE.Group(); m.position.sub(new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2)); w.add(m); w.scale.setScalar(e); w.position.y = 0.017; s.add(w);
+        const plat = x.startsWith('plat26_');   // un plat cuisiné arrive avec son propre récipient
+        if (!plat) s.add(cyl(M(0xfdf8ee, 0.5), 0, 0.002, 0, 0.085, 0.012, 0.115, 28), cyl(M(0x86b8cf, 0.5), 0, 0.0135, 0, 0.098, 0.002, 0.1, 28), cyl(M(0xfdf8ee, 0.5), 0, 0.015, 0, 0.088, 0.002, 0.088, 28)); const m = itemMesh(x, itemDef(x), undefined, undefined), bb = new THREE.Box3().setFromObject(m), z = bb.getSize(new THREE.Vector3()), e = (plat ? 0.27 : 0.17) / Math.max(z.x, z.y, z.z, 0.01), w = new THREE.Group(); m.position.sub(new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2)); w.add(m); w.scale.setScalar(e); w.position.y = plat ? 0.002 : 0.017; s.add(w);
         s.scale.setScalar(k); s.position.set(a * k, y, b * k); s.rotation.y = i * 1.3; g.add(s); });
       g.traverse((m: any) => { if (m.isMesh) m.castShadow = false; }); o.mesh.add(g); }
   };
+  const refait = GP.refreshInterior;
+  GP.refreshInterior = function () { refait.apply(this, arguments); this.tTables = 0; };   // meubles recréés : on remet le couvert tout de suite
   const assis = GP.useSeat;
-  GP.useSeat = function () { if (this.brouette) return false; const o = this.interior ? null : this.nearSeat27(), r = assis.apply(this, arguments); if (r && this.seat && o && TABLE.test(o.k)) this.seat.table = o.id; return r; };
+  GP.useSeat = function () { if (this.brouette) return false; const o = this.interior ? null : this.nearSeat27(), r = assis.apply(this, arguments); if (r && this.seat && o && TABLE.test(o.k)) this.seat.table = o.id;
+    if (r && this.seat && !this.seat.lie && this.interior?.kind === 'house' && !this.interiorBld?.villager) {   // chaise tirée devant une table : on peut manger assis
+      let bd = 0.75; for (const m of this.interior.furnGroup?.children ?? []) { const f = m.userData.furn; if (!f || !TABLE.test(f.id)) continue; const d = new THREE.Box3().setFromObject(m).distanceToPoint(new THREE.Vector3(this.pos.x + Math.sin(this.facing) * 0.3, m.position.y + 0.3, this.pos.z + Math.cos(this.facing) * 0.3)); if (d < bd) { bd = d; this.seat.dedans = this.tableDedans(f); this.seat.table = this.seat.dedans.id; } }
+    }
+    return r; };
   const poste = GP.useStation;
   GP.useStation = function () {
     if (!this.interior && !this.deco && this.where === 'home') { const o = this.front22(); if (o?.k === 'g_brouette') return this.menuBrouette(o), true; if (o && TABLE.test(o.k)) return this.menuTable(o), true; }
     return poste.apply(this, arguments);
   };
+  // déplacer une table mise dans une maison : le couvert revient d'abord dans le sac
+  const deplace = GP.decoAction;
+  GP.decoAction = function () { if (!this.carry && this.interior && this.interiorBld) { const t = this.decoTarget(), f = t?.type === 'furn' ? (this.edits['int:' + this.interiorBld.id] ?? [])[+t.id] : null; if (f && !this.libereTable(f)) return; } return deplace.apply(this, arguments); };
   // ranger une brouette pleine, un coffre plein ou une table mise ne doit rien faire perdre
   const range = GP.decoStow;
   GP.decoStow = function () {
