@@ -77,7 +77,7 @@ export const AMIS: Record<string, Fiche> = {
     cadeau: { adore: 'Non ? NON ? Tu me fais une blague ? Pas de blague ? C\'est le plus beau jour de ma semaine !', aime: 'Ha ! Je sais déjà où je vais le cacher.', bof: 'Oh, un… truc ! J\'adore les trucs. Je lui trouverai une mission.' },
     fete: 'C\'est mon anniversaire et c\'est même pas une blague ! Le premier avril, personne ne me croit jamais.',
     lettres: [
-      '{nom},\ncette lettre s\'autodétruira dans trois secondes.\nUn. Deux. Bon, elle est mouillée, elle ne prend pas feu.',
+      '{nom},\ncette lettre s\'autodétruira dans trois secondes.\nUn. Deux. Bon, elle préfère rester. Garde-la.',
       'Message secret pour {nom} :\nle canard porte des bottes. Je répète, le canard porte des bottes.\nTu sauras quoi faire. Moi pas.',
       'Bonjour {nom},\nj\'ai gagné une course contre mon ombre. Elle dit qu\'on est arrivés ensemble. Mauvaise perdante.',
       '{nom},\nretourne cette lettre.\nTu l\'as fait ? Je t\'ai fait retourner une lettre ! Bisou.',
@@ -129,7 +129,7 @@ export const AMIS: Record<string, Fiche> = {
       { id: 'fleur_blanche', n: 2, texte: 'Pour ma nouvelle couronne, il me manque deux fleurs blanches. Tu les choisiras bien, je le sais.', merci: 'Elles sont exactement comme je les imaginais. Tu as l\'œil d\'un poète.' },
     ],
     perdu: { nom: 'le médaillon de Rosalie', texte: 'J\'ai perdu mon médaillon… Il y a dedans un pétale tout sec, et un très grand souvenir.', merci: 'Mon médaillon ! Le pétale est toujours là. Je ne sais pas comment te remercier, alors je vais juste le dire : merci.' },
-    mot: 'Voudrais-tu dire à {ami} que la lumière de ce soir sera belle ? Il comprendra. Ou elle comprendra. Quelqu\'un comprendra.',
+    mot: 'Voudrais-tu dire à {ami} que la lumière de ce soir sera belle ? On se comprend, tous les deux.',
     recu: '{ami} a pensé à moi… Je vais l\'écrire dans mon journal, avec la date et la couleur du ciel.',
     cadeau: { adore: 'Oh… oh, {nom}. Je vais pleurer un tout petit peu, ne fais pas attention, c\'est de la joie.', aime: 'Quelle délicatesse ! Je lui trouverai une place près de la fenêtre.', bof: 'C\'est l\'intention qui fleurit, n\'est-ce pas ? Merci de tout cœur.' },
     fete: 'Je suis née le jour le plus long de l\'année. Il fallait bien ça pour admirer tout ce soleil.',
