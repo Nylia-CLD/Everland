@@ -15,6 +15,7 @@ import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, wa
 import { CAMPEURS } from '../actors/habitants3d';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
 import * as P from '../world/props';
+import { estTable } from './utiles';
 import { balloon, M, bridge, museumBuilding, tent, itemMesh } from '../world/props';
 import * as D from '../world/deco';
 import { mayorTent3 } from '../world/tent';
@@ -2112,6 +2113,7 @@ export class Game {
       ) {
         const m = s[best];
         return this.ui.say('', `${itemDef(m.id).name}`, null, 'smile', [
+          ...(estTable(m.id) ? [['Mettre le couvert, manger', () => (this as any).menuTable((this as any).tableDedans(m))] as [string, () => void]] : []),
           [
             'Tourner',
             () => {
@@ -2125,6 +2127,7 @@ export class Game {
             () => {
               const l = [...(this.edits['int:' + b.id] ?? [])]; const at = this.furnIndex(l, { orig: JSON.stringify(m) });
               if (at < 0) return this.ui.toast('Ce meuble a déjà été déplacé par quelqu\'un d\'autre.');
+              if (!(this as any).libereTable(m)) return;
               if (this.give(m.id)) { l.splice(at, 1); this.net.edit('int:' + b.id, l); }
             },
           ],

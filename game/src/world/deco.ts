@@ -1062,3 +1062,6 @@ export function maison26(g, tier, color, style = 3, hab?: LookMaison) {
 import { JARDIN } from './jardin3d';
 import { LOISIRS } from './loisirs3d';
 for (const o of OBJECTS) { const f = JARDIN[o.id] ?? LOISIRS[o.id]; if (f) o.make = (() => { const m = f(); return m.userData.bord ? m : fitCells(m, o.w, o.h); }) as any; }
+// plats cuisinés en vraie 3D (branché ici, et pas dans props.ts, pour éviter un import en boucle au démarrage)
+import { platMesh } from './plats3d';
+(WORLD_MAKE as any).plat = platMesh;

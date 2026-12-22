@@ -293,8 +293,8 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
 - [x] (à valider) Aéroport vu de dehors : toit, verrière, tour, hydravion, ponton (7.5).
 - [x] (à valider) Objets d'extérieur refaits : jardin, clôtures, tentes, ponts, panneaux, manèges (8.5).
-- [ ] Dresser aussi les tables à l'intérieur des maisons.
-- [ ] Les plats cuisinés (plat26_…) n'ont pas de modèle 3D : ils s'affichent comme un cube bleu en main et sur une table.
+- [x] (à valider) Dresser aussi les tables à l'intérieur des maisons, et manger assis sur une chaise.
+- [x] (à valider) Les 18 plats cuisinés ont leur modèle 3D (avant : un cube bleu).
 Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
 - [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
 - [x] (à valider) Vent dans les feuillages, fleurs, buissons et herbes ; halos de lumière la nuit sous les lampes et devant les portes

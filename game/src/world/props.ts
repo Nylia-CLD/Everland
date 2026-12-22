@@ -541,6 +541,7 @@ export function groundItem(id: string, def: any): THREE.Object3D {
 }
 export function itemMesh(id, def, look, size) { return itemFit(itemMesh0(id, def, look, size), id, def); }
 function itemMesh0(id, def, look, size) {
+  if (id.startsWith('plat26_')) { const p = (WORLD_MAKE as any).plat?.(id); if (p) return p; } // plats cuisinés (plats3d.ts)
   { const o3 = objetMesh(id, def); if (o3) return o3; } // objets du sac refaits en vraie 3D (objets3d.ts)
   if (def.kind === 'fish') {
     let item = FISH.find((f) => f.id === id);

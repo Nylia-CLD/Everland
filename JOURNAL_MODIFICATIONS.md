@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (soir) — plats cuisinés et tables des maisons (branche claude/project-thread-goumd8)
+- Les plats `plat26_0` à `plat26_17` s'affichaient comme un cube bleu, car aucun modèle n'existait pour eux et le jeu prenait la forme de secours. Nouveau `world/plats3d.ts` : un vrai plat pour chacun, branché à la fin de `deco.ts` (`WORLD_MAKE.plat`), pas dans `props.ts` (import en boucle).
+- `game/utiles.ts` : le couvert se met aussi sur les tables des maisons (clé `table:int:<maison>:<x>:<z>`, liée à la place de la table). Assis sur une chaise devant la table, Espace ouvre le repas. Ranger ou déplacer la table remet les plats dans le sac.
+- Vérifié par script : 4 tables dressées, se servir assis, ranger une table mise. Planche Plats-cuisines.jpg. Pas vérifié : au clavier, à deux joueurs.
+
 ## 22/12 (soir) — aéroport dehors (7.5) et objets d'extérieur (8.5, branche claude/project-thread-goumd8)
 - Aéroport (`world/airport.ts`, `props.ts seaplane()`, `deco.ts rails()/boardwalk2()`) : toit voûté, verrière, tour de contrôle, hydravion et garde-corps de corde refaits. Planche Decor-12-aeroport.jpg.
 - `world/jardin3d.ts` (table `JARDIN`) : 6 nains, 2 flamants, 4 fontaines, 3 panneaux (celui de la carte dessine la vraie île), brouette, jardinière, boîte aux lettres, buisson fleuri, 3 feux, 2 barbecues.
