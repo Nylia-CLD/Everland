@@ -321,7 +321,7 @@ function ore(metalHex, rockHex, n, seed) {
   var geo = lump(0.095, 2, 0.22, 8, seed); deform(geo, function (v) { v.y *= 0.78; v.y += 0.07; });
   paint(geo, function (v) { return mix(col(rockHex), col(0x3c3a3a), 0.5 + 0.5 * noise3(v.x * 25, v.y * 25, v.z * 25)); });
   g.add(mesh(geo, vmat(0.92)));
-  var R = rnd(seed * 7 + 1), mm = mat(metalHex, 0.28, { metalness: 0.85 });
+  var R = rnd(seed * 7 + 1), mm = mat(metalHex, 0.22, { metalness: 0.15, emissive: metalHex, emissiveIntensity: 0.18 });   // 22/12 (8.1) : plus de vrai métal (sans reflet il paraissait brun-noir)
   for (var i = 0; i < n; i++) {
     var a = R() * 6.28, e = R() * 1.2 - 0.2, d = new T.V3(Math.cos(a) * Math.cos(e), Math.sin(e) * 0.78, Math.sin(a) * Math.cos(e)).normalize();
     var c = mesh(new T.Ico(0.018 + R() * 0.016, 0), mm, d.x * 0.088, 0.07 + d.y * 0.075, d.z * 0.088);
@@ -779,6 +779,112 @@ export const OBJETS3D = Object.keys(B);
 /** Modèle de déco posable refait ici (deco.ts), ou null. */
 export function decoMesh(id: string): THREE.Group | null { return objetMesh('deco_' + id); }
 /** Modèle 3D d'un objet du sac (2e lot), ou null si l'id n'est pas géré ici. */
+// ---------- 22/12 (8.1) : objets du sac jugés ratés sur la planche, refaits ----------
+// PÉPITE D'OR (v2) : avant, métal sans reflet = bloc brun-noir à pointes. Pépite lisse et arrondie, or chaud brillant, creux plus sombres.
+B.pepite = function () {
+  var g = new T.Group();
+  var geo = lump(0.07, 4, 0.2, 11, 4.2); deform(geo, function (v) { v.x *= 1.3; v.z *= 1.05; v.y *= 0.72; v.y += 0.05; });
+  paint(geo, function (v) { var n = noise3(v.x * 30, v.y * 30, v.z * 30); var top = smooth(0.02, 0.1, v.y); return mix(mix(col(0xb87408), col(0xffc83a), smooth(-0.6, 0.6, n)), col(0xfff0a0), top * 0.3); });
+  g.add(mesh(geo, vmat(0.2, { metalness: 0.25, emissive: 0x5a3c00, emissiveIntensity: 0.35 })));
+  var R = rnd(9), m2 = mat(0xffe27a, 0.18, { metalness: 0.2, emissive: 0x6a4a00, emissiveIntensity: 0.3 });
+  for (var i = 0; i < 3; i++) { var a = i * 2.2 + 0.4, s = mesh(lump(0.022 + R() * 0.01, 2, 0.2, 9, i + 3), m2, Math.cos(a) * 0.1, 0.018, Math.sin(a) * 0.08); s.scale.y = 0.7; g.add(s); }
+  return g;
+};
+
+// CREVETTE : avant, un poisson rose. Corps en segments courbés en C, éventail de queue, tête pointue, yeux, antennes, pattes.
+B.crevette = function () {
+  var g = new T.Group(), Rr = 0.075, N = 7;
+  var cA = mat(0xff8a6a, 0.45), cB = mat(0xffb59a, 0.45), dark = mat(0x2a1a14, 0.3);
+  var tan = new T.V3();
+  for (var k = 0; k < N; k++) {
+    var t = k / (N - 1), a = -0.2 + t * 3.3, r = 0.034 * (1 - t * 0.55);
+    var s = sphere(g, r, k % 2 ? 0xffb59a : 0xff8a6a, 0.45, Math.cos(a) * Rr, 0.04 + r * 0.6, Math.sin(a) * Rr, 1, 0.85, 1.35, 16);
+    s.rotation.y = -a;
+    // bande claire sous chaque segment (ventre)
+  }
+  // tête (carapace) au début de la courbe, pointe (rostre) vers l'avant
+  var a0 = -0.45, hx = Math.cos(a0) * Rr, hz = Math.sin(a0) * Rr;
+  var head = sphere(g, 0.04, 0xff7a5a, 0.4, hx, 0.064, hz, 1.05, 0.95, 1.4, 18); head.rotation.y = -a0;
+  tan.set(-Math.sin(a0), 0, Math.cos(a0)).multiplyScalar(-1);   // direction de la tête (sens opposé à la courbe)
+  var tip = new T.V3(hx, 0.075, hz).addScaledVector(tan, 0.065);
+  stem(g, [[hx, 0.08, hz], [tip.x, tip.y + 0.01, tip.z]], 0.006, 0xff7a5a, 0.4);
+  var side = new T.V3(Math.cos(a0), 0, Math.sin(a0));
+  for (var sd of [-1, 1]) {
+    var e = new T.V3(hx, 0.09, hz).addScaledVector(tan, 0.03).addScaledVector(side, sd * 0.022);
+    g.add(mesh(new T.Sphere(0.009, 10, 8), dark, e.x, e.y, e.z));
+    var a1 = e.clone().addScaledVector(tan, 0.08).addScaledVector(side, sd * 0.04); a1.y += 0.03;
+    var a2 = e.clone().addScaledVector(tan, 0.16).addScaledVector(side, sd * 0.11); a2.y += 0.0;
+    stem(g, [[e.x, e.y, e.z], [a1.x, a1.y, a1.z], [a2.x, a2.y, a2.z]], 0.0025, 0xd85a3a, 0.5);
+  }
+  // pattes sous le corps
+  for (var k2 = 0; k2 < 5; k2++) { var a3 = 0.2 + k2 * 0.4; for (var sd2 of [-1, 1]) { var p = new T.V3(Math.cos(a3) * (Rr + sd2 * 0.012), 0.03, Math.sin(a3) * (Rr + sd2 * 0.012)); var q = p.clone(); q.x += Math.cos(a3) * sd2 * 0.02; q.z += Math.sin(a3) * sd2 * 0.02; q.y = 0.004; stem(g, [[p.x, p.y, p.z], [q.x, q.y, q.z]], 0.003, 0xff9a7a, 0.5); } }
+  // queue en éventail au bout de la courbe
+  var aT = -0.2 + 3.3 + 0.25, tx = Math.cos(aT) * Rr * 0.95, tz = Math.sin(aT) * Rr * 0.95;
+  for (var f = -2; f <= 2; f++) { var fan = sphere(g, 0.026, f % 2 ? 0xff8a6a : 0xffc2a8, 0.45, tx, 0.03, tz, 0.55, 0.18, 1.2, 12); fan.rotation.y = -aT - f * 0.32; fan.position.x += Math.cos(aT + f * 0.32) * 0.02; fan.position.z += Math.sin(aT + f * 0.32) * 0.02; }
+  return g;
+};
+
+// BOUTEILLE DE LAIT : avant, un tube et un bouchon bleu. Bouteille en verre épais à épaule ronde, lait blanc, capsule en alu, étiquette.
+B.lait = function () {
+  var g = new T.Group();
+  var prof = [[0, 0], [0.052, 0.002], [0.058, 0.012], [0.06, 0.03], [0.06, 0.11], [0.056, 0.135], [0.042, 0.16], [0.03, 0.18], [0.028, 0.2], [0.031, 0.205], [0.031, 0.212], [0, 0.212]];
+  g.add(mesh(lathe(prof, 32), mat(0xfdfbf4, 0.25, { emissive: 0xffffff, emissiveIntensity: 0.06 })));
+  var cap = mesh(new T.Cyl(0.033, 0.033, 0.012, 24), mat(0x6aa8d8, 0.3), 0, 0.212, 0); g.add(cap);
+  var capTop = mesh(new T.Sphere(0.033, 20, 8, 0, 6.29, 0, 0.5), mat(0x6aa8d8, 0.3), 0, 0.212, 0); capTop.scale.y = 0.3; g.add(capTop);
+  var tex = canvasTex('lait-etiquette', 512, 128, function (c, w, h) {
+    c.fillStyle = '#f7f0dc'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#4a8cc8'; c.fillRect(0, 0, w, 16); c.fillRect(0, h - 16, w, 16);
+    c.fillStyle = '#3a6fa0'; c.font = 'bold 60px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (var x of [128, 384]) c.fillText('LAIT', x, h / 2 + 4);
+    c.fillStyle = '#7cbf5a'; for (var x2 of [30, 226, 286, 482]) { c.beginPath(); c.arc(x2, h / 2, 10, 0, 7); c.fill(); }
+  });
+  var lab = new T.Cyl(0.0615, 0.0615, 0.05, 40, 1, true); g.add(mesh(lab, texMat(tex, 0.6, { side: 2 }), 0, 0.07, 0));
+  return g;
+};
+
+// TRÈFLE À QUATRE FEUILLES : avant, 4 galets plats. Quatre feuilles en cœur avec le croissant pâle, tige courbe.
+B.trefle = function () {
+  var g = new T.Group();
+  var sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(0.02, 0.012, 0.06, 0.03, 0.06, 0.06); sh.bezierCurveTo(0.06, 0.085, 0.03, 0.09, 0.0, 0.07); sh.bezierCurveTo(-0.03, 0.09, -0.06, 0.085, -0.06, 0.06); sh.bezierCurveTo(-0.06, 0.03, -0.02, 0.012, 0, 0);
+  var geo = new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2, curveSegments: 14 });
+  geo.deleteAttribute('uv');
+  paint(geo, function (v) { var d = Math.hypot(v.x, v.y - 0.02); var band = Math.abs(d - 0.038) < 0.007 && v.y > 0.028 && Math.abs(v.x) > 0.008 ? 1 : 0; if (Math.abs(v.x) < 0.0035 && v.y < 0.06) return col(0x2f7a28); return band ? col(0xd2f0a8) : mix(col(0x2f8a2a), col(0x6cc24a), smooth(0, 0.07, d)); });
+  var lm = vmat(0.55);
+  for (var k = 0; k < 4; k++) { var ya = k * Math.PI / 2 + Math.PI / 4, l = mesh(geo, lm, -Math.sin(ya) * 0.012, 0.2, -Math.cos(ya) * 0.012); l.rotation.order = 'YXZ'; l.rotation.set(-Math.PI / 2 + 0.35, ya, 0); g.add(l); }
+  stem(g, [[0, 0.2, 0], [0.015, 0.12, 0.01], [0.0, 0.05, 0.03], [-0.02, 0.005, 0.05]], 0.006, 0x4f9a3a, 0.6);
+  return g;
+};
+
+// FRIANDISES DES ANIMAUX : avant, 8 bocaux identiques avec une étiquette qui flottait à côté.
+// Bocal en verre à col, couvercle en bois et ficelle, étiquette collée autour, et un contenu différent pour chacun.
+function treatJar(key, labelHex, fill) {
+  var g = new T.Group();
+  var prof = [[0, 0], [0.07, 0.002], [0.078, 0.015], [0.08, 0.04], [0.08, 0.15], [0.074, 0.17], [0.062, 0.18], [0.062, 0.195], [0, 0.195]];
+  var glass = mat(0xe8f4f6, 0.08, { transparent: true, opacity: 0.32, depthWrite: false });
+  g.add(mesh(lathe(prof, 32), glass));
+  var lid = mesh(new T.Cyl(0.068, 0.068, 0.028, 28), mat(0xc58a52, 0.7), 0, 0.207, 0); g.add(lid);
+  var knob = sphere(g, 0.02, 0xa8703e, 0.6, 0, 0.226, 0, 1, 0.55, 1, 14);
+  var twine = mesh(new T.Torus(0.064, 0.004, 6, 28), mat(0xd9c08a, 0.9), 0, 0.186, 0); twine.rotation.x = Math.PI / 2; g.add(twine);
+  var tex = canvasTex('friandise-' + key, 512, 96, function (c, w, h) {
+    c.fillStyle = hexCss(labelHex); c.fillRect(0, 0, w, h);
+    c.fillStyle = '#fff8e8'; c.fillRect(0, 10, w, h - 20);
+    c.fillStyle = hexCss(labelHex);
+    for (var x of [64, 192, 320, 448]) { c.beginPath(); c.arc(x, h / 2 + 8, 14, 0, 7); c.fill(); for (var j = -1; j <= 1; j += 1) { c.beginPath(); c.arc(x + j * 15, h / 2 - 12 - (j ? 0 : 5), 7, 0, 7); c.fill(); } }
+  });
+  g.add(mesh(new T.Cyl(0.0815, 0.0815, 0.055, 40, 1, true), texMat(tex, 0.7, { side: 2 }), 0, 0.085, 0));
+  var R = rnd(key.length * 13 + 7);
+  fill(g, R, function () { var a = R() * 6.28, r = Math.sqrt(R()) * 0.06; return [Math.cos(a) * r, Math.sin(a) * r]; });
+  return g;
+}
+B.friandise_lion = function () { return treatJar('lion', 0xe0a030, function (g, R, P) { var m = mat(0xd4943a, 0.8), m2 = mat(0xa8682a, 0.8); for (var i = 0; i < 46; i++) { var p = P(), b = mesh(new T.Box(0.024, 0.016, 0.024), i % 3 ? m : m2, p[0], 0.015 + R() * 0.12, p[1]); b.rotation.set(R() * 3, R() * 3, R() * 3); g.add(b); } }); };
+B.friandise_panda = function () { return treatJar('panda', 0x6ab04a, function (g, R, P) { g.add(mesh(new T.Cyl(0.075, 0.075, 0.08, 28), mat(0xf0a828, 0.2, { transparent: true, opacity: 0.85 }), 0, 0.045, 0)); for (var i = 0; i < 9; i++) { var p = P(), b = mesh(new T.Cyl(0.008, 0.008, 0.1, 8), mat(0x8cc85a, 0.6), p[0], 0.1, p[1]); b.rotation.set(R() * 0.6 - 0.3, 0, R() * 0.6 - 0.3); g.add(b); } }); };
+B.friandise_renard = function () { return treatJar('renard', 0xd8503a, function (g, R, P) { for (var i = 0; i < 40; i++) { var p = P(); sphere(g, 0.014, i % 4 ? 0xc8283a : 0x4a4a9a, 0.3, p[0], 0.015 + R() * 0.13, p[1]); } }); };
+B.friandise_cerf = function () { return treatJar('cerf', 0x5a9a5a, function (g, R, P) { for (var i = 0; i < 16; i++) { var p = P(), s = mesh(lump(0.026, 2, 0.3, 30, i), mat(i % 3 ? 0x5a9a3a : 0x86b84a, 0.95), p[0], 0.02 + R() * 0.12, p[1]); g.add(s); } }); };
+B.friandise_chat = function () { return treatJar('chat', 0x6aa8d8, function (g, R, P) { var C = [0xff9ab0, 0x9ad0f0, 0xfff0a0]; for (var i = 0; i < 22; i++) { var p = P(), y = 0.015 + R() * 0.13, c = C[i % 3], s = sphere(g, 0.014, c, 0.3, p[0], y, p[1], 1.6, 0.8, 0.9, 10); var ry = R() * 6.28; s.rotation.y = ry; var t2 = mesh(new T.Cone(0.01, 0.014, 6), mat(c, 0.3), p[0] - Math.cos(ry) * 0.026, y, p[1] + Math.sin(ry) * 0.026); t2.rotation.set(0, ry, Math.PI / 2); g.add(t2); } }); };
+B.friandise_chien = function () { return treatJar('chien', 0xb8784a, function (g, R, P) { var m = mat(0xe2b878, 0.8); for (var i = 0; i < 14; i++) { var p = P(), y = 0.02 + R() * 0.12, o = new T.Group(); o.add(mesh(new T.Cyl(0.006, 0.006, 0.03, 8), m)); for (var e of [-1, 1]) for (var s2 of [-1, 1]) o.add(mesh(new T.Sphere(0.007, 8, 6), m, s2 * 0.005, e * 0.016, 0)); o.position.set(p[0], y, p[1]); o.rotation.set(R() * 3, R() * 3, R() * 3); g.add(o); } }); };
+B.friandise_vache = function () { return treatJar('vache', 0xe8c84a, function (g, R, P) { var m = mat(0xe8cf6a, 0.9), m2 = mat(0xc8a848, 0.9); for (var i = 0; i < 70; i++) { var p = P(), s = mesh(new T.Cyl(0.002, 0.002, 0.07, 4), i % 3 ? m : m2, p[0] * 0.9, 0.02 + R() * 0.13, p[1] * 0.9); s.rotation.set(R() * 3, R() * 3, R() * 3); g.add(s); } }); };
+B.friandise_alpaga = function () { return treatJar('alpaga', 0x9a7ac8, function (g, R, P) { for (var i = 0; i < 18; i++) { var p = P(), y = 0.02 + R() * 0.12; leaf(g, 0.04, 0.016, 0.4, 'lance', 0x5a9a4a, 0x8ac06a, p[0], y, p[1], R() * 6.28, R() * 2 - 1, 0, i + 1); if (i % 3 === 0) sphere(g, 0.008, 0xa87ad8, 0.5, p[0], y + 0.01, p[1]); } }); };
+
 export function objetMesh(id: string, def?: any): THREE.Group | null {
   if (id.startsWith('graine_') && def && !B[id]) {
     const kind = id === 'graine_tournesol' ? 'sun' : def.plant === 'veg' ? 'veg' : def.plant === 'tree' ? 'tree' : 'flower';

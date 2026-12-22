@@ -584,3 +584,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] 10.3 Coupure et retour (reconnexion vérifiée ; voyages à revoir)
 - [ ] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île
 - [x] 7.4 Musée, statues jugées une par une (photos de près) : Louve, Néfertiti et Dogū tournaient le dos aux visiteurs (tournés vers le mur) → retournés ; Néfertiti refaite (buste étroit coupé droit au lieu d'épaules rondes en forme de pot, collier peint seulement sur le devant, uræus sur la couronne) ; Guerrier en terre cuite refait (il ressemblait à une femme en robe longue : cuirasse à plaquettes rivetées tout autour, épaulières, tunique courte, pantalon, jambières, visage sculpté, bras le long du corps et avant-bras tendu). Les 9 squelettes et les 9 autres statues ressemblent à leur modèle : gardés.
+
+## 22/12 — Étape 8.1 : objets du sac
+- [x] Planche de tous les objets du sac
+- [x] Refaits : pépite d'or, minerais or/fer, crevette, lait, trèfle, bourse et pièces de Poufs, 8 friandises
+- [ ] Vérifier en main et posés en jeu
+- [ ] Arrosoir à taille réelle : attend une pose de port plus haute (la main descend à 0,25 m en marchant)
