@@ -340,3 +340,5 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [ ] Trouvailles des bots à vérifier : outils dans la tête, tailles (coquillages, ammonite, graines, branche, buisson, sac de Poufs), objets enfoncés (tentes, feu de veillée, grande roue, distributeur, clôture de corde)
 ## 22/12 — feuille de route 9.2
 - [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.
+## 22/12 — feuille de route 9.3
+- [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).

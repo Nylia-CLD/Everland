@@ -26,6 +26,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 ## 22/12 (nuit) — 9.2 construire et aménager, revérifié avec la caméra basse (branche claude/roadmap-9-2)
 `game/src/game/game.ts` : l'objet porté a un léger reflet visible à travers le personnage (sinon caché par sa tête avec la nouvelle caméra) ; l'anneau doré et les cases ne sont plus dessinés par-dessus tout (l'anneau d'un banc derrière une statue apparaissait sur la statue).
 Revérifié sur le main du 22/12 : prendre, tourner, poser, refus (non de la tête + son), Échap, tapis dans la maison, aperçu des rampes et ponts. Aucune erreur console.
+## 22/12 (nuit) — 9.3 fabrication confortable (branche claude/roadmap-9-3)
+`game/src/game/game.ts` : méthodes *37 (myChests37, inChests37, craftMax37, craftMany37). `craft()` garde son nom et passe par craftMany37.
+L'établi compte les matériaux du sac **et** des coffres de l'île que la joueuse peut ouvrir (les siens, ceux partagés, coffre du couple). On prend d'abord dans le sac, puis dans les coffres (via net.op 'chest' : à deux, l'hôte tranche). Si un coffre a changé entre-temps ou si le sac est plein, tout est remis : rien n'est perdu ni dupliqué. Refus avec non de la tête.
+`game/src/ui/ui.ts` (openCraft) + `theme-clair.css` : « dont N au coffre » sous chaque matériau, quantité − / + / Max, bouton « Fabriquer ×N ».
+Testé (Playwright) : 10 bois + 1 fer au sac, 20 bois + 3 fer au coffre → Max 4, 4 coffres fabriqués, coffre ramené à 6 bois, refus quand il manque. Pas testé : à deux en ligne.
 
 ## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
 - `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.
