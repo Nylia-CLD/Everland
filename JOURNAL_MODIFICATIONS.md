@@ -845,3 +845,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Lits : tête de lit haute à panneau en relief et petits clous dorés, montants tournés à pommeaux dorés, pied à barreaux, édredon matelassé (carreaux + coutures), drap replié, oreillers. Le « Grand lit jaune » et le « Lit simple jaune » sont enfin jaunes (ils étaient bleus).
 - Commodes et petits meubles : caisson foncé, tiroirs clairs à panneau en relief, gros boutons dorés, pieds boules ; les versions « décorées » portent un vase de fleurs, un cadre photo et une pile de livres.
 - Vérifié en jeu : la joueuse se couche sur le grand lit. Planches : planches/Meubles-chambre-avant-apres.jpg, Meubles-chambre-en-jeu.jpg.
+
+## 22/12 — Étape 8.4, lot 3 : cuisine (meubles3d.ts)
+- Frigo rétro crème aux angles arrondis, poignées dorées, aimants (fleur, feuille, citron, dessin) ; cuisinière émaillée crème et vert sauge à 4 feux en fonte, boutons dorés, four à hublot ; évier-timbre en céramique crème, robinet col de cygne doré, rideau à carreaux dessous ; plan de travail sauge à plan en bois massif avec planche à pain, pot à ustensiles et tomates ; bouilloire émaillée corail sur dessous de plat.
+- Les meubles bas font presque 1 case de large (0,97 m) : alignés, ils se touchent comme une vraie cuisine (avant, 16 cm de vide entre chacun).
+- Planches : planches/Meubles-cuisine-avant-apres.jpg, Meubles-cuisine-en-jeu.jpg.
