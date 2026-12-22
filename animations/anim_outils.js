@@ -1054,6 +1054,27 @@
         else { snd('rustle', 0.45); burst(hit, 4, { mats: GRASS, geo: GEO.leaf, size: function () { return rnd(0.025, 0.04); }, up0: 0.4, up1: 1.0, sp0: 0.2, sp1: 0.5, bounce: 0 }); }
       }, ms); });
     };
+    // CUEILLETTE (fleur, herbe, coquillage, objet spécial) : la plante ne disparaît plus d'un coup avant même qu'on se baisse ;
+    // une copie reste en place, la main la prend au moment où le corps est penché, puis elle monte jusqu'aux mains en rapetissant
+    var origPick = GP.pickUp;
+    if (origPick) GP.pickUp = function (t) {
+      var me = this, src = t && t.mesh, ghost = null;
+      if (src && src.parent) { src.updateMatrixWorld(true); ghost = src.clone(true); src.matrixWorld.decompose(ghost.position, ghost.quaternion, ghost.scale); }
+      var r = origPick.apply(this, arguments);
+      if (!ghost) return r;
+      var gone = !src.parent || !src.visible || !me.scene.getObjectById(src.id);
+      if (!gone) return r;
+      me.scene.add(ghost); var p0 = ghost.position.clone(), s0 = ghost.scale.clone(), q0 = ghost.quaternion.clone();
+      var tug = t.type === 'flower' || t.type === 'weed';
+      tween(0.62, function (e, T) {
+        if (T < 0.17) { if (tug) { var k = T / 0.17; ghost.scale.set(s0.x, s0.y * (1 + 0.12 * Math.sin(k * Math.PI)), s0.z); } return; }   // la main arrive : la tige se tend un peu
+        var u = ease(clamp((T - 0.17) / 0.4)), hw = me.player.hand.getWorldPosition(new V3());
+        ghost.position.lerpVectors(p0, hw, u); ghost.position.y += Math.sin(u * Math.PI) * 0.18;
+        ghost.scale.copy(s0).multiplyScalar(Math.max(0.05, 1 - 0.85 * u)); ghost.quaternion.copy(q0); ghost.rotateY(u * 2.5);
+      }, function () { me.scene.remove(ghost); });
+      if (tug) setTimeout(function () { burst(p0.clone().setY(p0.y + 0.04), 4, { mats: t.type === 'weed' ? GRASS : DIRT, geo: GEO.lump, size: function () { return rnd(0.01, 0.02); }, up0: 0.5, up1: 1.1, sp0: 0.2, sp1: 0.6 }); }, 190);
+      return r;
+    };
     var pickN = 0, pickT = 0, origCollect = GP.collectDrops;
     if (origCollect) GP.collectDrops = function () {
       var I = this.island, me = this; if (!I || !I.drops) return origCollect.apply(this, arguments);
