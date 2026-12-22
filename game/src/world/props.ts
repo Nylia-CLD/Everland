@@ -1,3 +1,6 @@
+import { fossile3d } from './fossiles3d';
+import { marinMesh } from './marins3d';
+import { poissonMesh } from './poissons3d';
 import * as THREE from 'three';
 import { bugMesh3 } from './bugs';
 import { poufMesh, isPouf } from './poufs';
@@ -487,6 +490,7 @@ export function groundItem(id: string, def: any): THREE.Object3D {
 export function itemMesh(id, def, look, size) { return itemFit(itemMesh0(id, def, look, size), id, def); }
 function itemMesh0(id, def, look, size) {
   if (id.startsWith('plat26_')) { const p = (WORLD_MAKE as any).plat?.(id); if (p) return p; } // plats cuisinés (plats3d.ts)
+  if (def.kind === 'shell') { const m = marinMesh(id); if (m) { m.scale.setScalar(id === 'poulpe' || id === 'hippocampe' ? 1.4 : 1.2); return m; } } // faune marine (marins3d.ts)
   { const o3 = objetMesh(id, def); if (o3) return o3; } // objets du sac refaits en vraie 3D (objets3d.ts)
   if (def.kind === 'fish') {
     let item = FISH.find((f) => f.id === id);
@@ -521,35 +525,6 @@ function itemMesh0(id, def, look, size) {
       return (m.scale.setScalar(1.3), m);
     }
     return fossilMesh(id);
-  }
-  if (id === 'poulpe') {
-    const m = fishMesh({ shape: 'octo', c: 15761266, c2: 16761008 }, 1);
-    return (m.scale.multiplyScalar(1.4), m);
-  }
-  if (id === 'hippocampe') {
-    const m = fishMesh({ shape: 'horse', c: 16756810 }, 1);
-    return (m.scale.multiplyScalar(1.4), m);
-  }
-  if (id === 'crevette') return fishMesh({ shape: 'long', c: 16751242, c2: 16765128 }, 0.7);
-  if (id === 'oursin') {
-    g.add(sph(M(5909114, 0.5), 0, 0.06, 0, 0.11));
-    for (let k = 0; k < 40; k++) {
-      const u = Math.random() * 2 - 1,
-        sz = Math.random() * 6.28,
-        r = Math.sqrt(1 - u * u),
-        sp = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.12, 4), M(8014490, 0.5)),
-        d = new THREE.Vector3(r * Math.cos(sz), Math.abs(u), r * Math.sin(sz));
-      (sp.position.copy(d.clone().multiplyScalar(0.14)).add(new THREE.Vector3(0, 0.06, 0)),
-        sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d),
-        g.add(sp));
-    }
-    return g;
-  }
-  if (id === 'concombre') {
-    const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.22, 6, 12), M(13134426, 0.6));
-    ((c.rotation.z = Math.PI / 2), (c.position.y = 0.07), g.add(c));
-    for (let k = 0; k < 8; k++) g.add(sph(M(15245456, 0.6), -0.12 + k * 0.035, 0.12, (k % 2 ? 1 : -1) * 0.02, 0.015));
-    return g;
   }
   if (def.kind === 'shell') {
     const s2 = shell(id === 'etoile' ? 'etoile' : id === 'conque' ? 'conque' : 'coquillage');
@@ -825,37 +800,8 @@ function chain(g: THREE.Object3D, m: THREE.Material, pts: [number, number, numbe
   const c = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
   for (let k = 0; k <= n; k++) { const u = k / n, q = c.getPointAt(u), r = r0 + (r1 - r0) * u; g.add(sph(m, q.x, q.y, q.z, r * sq[0], r * sq[1], r * sq[2])); }
 }
-export function fossilMesh(id: string) {
-  if (hasModel('FO_' + id)) return rawModel('FO_' + id);
-  const g = new THREE.Group(); const bone = M(0xeee2c6, 0.75), bone2 = M(0xd6c4a0, 0.8), stone = M(0xb4a288, 0.9), stone2 = M(0x9a8a74, 0.9), dark = M(0x5a4a3c, 0.9);
-  if (id === 'ammonite') {   // coquille enroulée en spirale, côtes alternées, posée sur la tranche
-    for (let k = 0; k < 42; k++) { const a = k * 0.27, r = 0.012 * Math.exp(a * 0.155); g.add(sph(k % 3 ? bone : bone2, Math.cos(a) * r, 0.16 + Math.sin(a) * r, 0, 0.01 + r * 0.42, 0.01 + r * 0.42, 0.03 + r * 0.32)); }
-  } else if (id === 'dent') {   // croc courbe : racine large, pointe fine, un peu jauni à la base
-    chain(g, bone, [[0, 0.02, 0], [0.01, 0.12, 0.01], [0.04, 0.22, 0.02], [0.09, 0.29, 0.02]], 0.055, 0.008, 22, [1, 1, 0.75]); chain(g, bone2, [[0, -0.02, 0], [0, 0.03, 0]], 0.05, 0.056, 4, [1, 1, 0.75]);
-  } else if (id === 'trilobite') {   // tête en demi-lune, lobe central bombé, anneaux du thorax, queue arrondie, sur une plaque de pierre
-    g.add(sph(stone2, 0, 0.0, 0, 0.2, 0.035, 0.25)); g.add(sph(bone2, 0, 0.04, 0.13, 0.13, 0.04, 0.07));
-    for (const sx of [-1, 1]) g.add(sph(dark, sx * 0.05, 0.065, 0.14, 0.018, 0.012, 0.018));
-    for (let k = 0; k < 8; k++) { const z = 0.07 - k * 0.028, w = 0.12 - k * 0.006; g.add(sph(k % 2 ? bone : bone2, 0, 0.04, z, w, 0.022, 0.017)); }
-    g.add(sph(bone, 0, 0.055, -0.03, 0.035, 0.03, 0.13)); g.add(sph(bone2, 0, 0.038, -0.18, 0.07, 0.025, 0.045));
-  } else if (id === 'crane') {   // crâne de tricératops : grande collerette festonnée, 2 cornes au-dessus des yeux, petite corne de nez, bec
-    g.add(sph(bone, 0, 0.13, 0.02, 0.12, 0.11, 0.16));
-    for (let k = 0; k <= 12; k++) { const a = -0.15 + k / 12 * (Math.PI + 0.3); g.add(sph(k % 2 ? bone2 : bone, Math.cos(a) * 0.2, 0.17 + Math.sin(a) * 0.17, -0.12, 0.05, 0.05, 0.03)); }
-    g.add(sph(bone2, 0, 0.21, -0.11, 0.18, 0.15, 0.035));
-    for (const sx of [-1, 1]) { chain(g, bone, [[sx * 0.06, 0.2, 0.06], [sx * 0.07, 0.29, 0.13], [sx * 0.06, 0.33, 0.22]], 0.032, 0.007, 14); g.add(sph(dark, sx * 0.075, 0.16, 0.1, 0.026)); }
-    chain(g, bone, [[0, 0.16, 0.17], [0, 0.21, 0.2]], 0.025, 0.007, 6); chain(g, bone2, [[0, 0.1, 0.14], [0, 0.07, 0.23], [0, 0.03, 0.25]], 0.05, 0.018, 10);
-  } else if (id === 'oeuf') {   // œuf moucheté dans un nid de galets
-    g.add(sph(M(0xe6dcc2, 0.7), 0, 0.15, 0, 0.1, 0.14, 0.1)); for (let k = 0; k < 14; k++) { const a = k * 2.4, y = 0.08 + (k % 5) * 0.03, rr = 0.1 * Math.sqrt(1 - ((y - 0.15) / 0.14) ** 2); g.add(sph(stone2, Math.cos(a) * rr * 0.99, y, Math.sin(a) * rr * 0.99, 0.016, 0.016, 0.006)); }
-    for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283; g.add(sph(k % 2 ? stone : stone2, Math.cos(a) * 0.13, 0.03, Math.sin(a) * 0.13, 0.05, 0.035, 0.05)); }
-  } else if (id === 'plume') {   // empreinte de plume dans une plaque de pierre
-    g.add(sph(stone, 0, 0.0, 0, 0.19, 0.03, 0.13)); chain(g, dark, [[-0.13, 0.03, 0.04], [0, 0.034, 0.0], [0.13, 0.03, -0.05]], 0.008, 0.004, 14);
-    for (let k = 0; k < 12; k++) { const t = -0.11 + k * 0.02, w = 0.05 * Math.sin((k + 1) / 13 * Math.PI); for (const sd of [-1, 1]) chain(g, bone2, [[t, 0.03, -t * 0.35], [t + 0.02, 0.032, -t * 0.35 + sd * w]], 0.007, 0.005, 4); }
-  } else {   // os de dino (fossile mystère) à moitié pris dans un bloc de pierre
-    for (const [x, y, z, r] of [[0, 0.06, 0, 0.13], [0.09, 0.05, 0.04, 0.1], [-0.08, 0.05, -0.05, 0.11], [0.02, 0.04, -0.1, 0.09]]) g.add(sph(k2(x) ? stone : stone2, x, y, z, r, r * 0.75, r));
-    chain(g, bone, [[-0.17, 0.11, 0.05], [0.17, 0.11, -0.02]], 0.035, 0.035, 12); for (const x of [-0.18, 0.18]) for (const dz of [-0.035, 0.035]) g.add(sph(bone, x, 0.11, (x < 0 ? 0.05 : -0.02) + dz, 0.045));
-  }
-  return g;
-}
-function k2(x: number) { return x > 0; }
+/** fossiles : modèles dans fossiles3d.ts */
+export function fossilMesh(id: string): THREE.Group { return fossile3d(id) ?? fossile3d('fossile')!; }
 /** grand squelette de dinosaure pour le musée */
 export function dinoSkeleton() {
   const g = new THREE.Group(); const bone = M(0xeee4cc, 0.7);
@@ -879,6 +825,7 @@ export function dinoSkeleton() {
  *  motifs : taches, bandes, ligne latérale), opercule, nageoires à rayons translucides, queue fourchue ou arrondie, yeux brillants */
 const fishTexCache = new Map<string, THREE.Texture>();
 export function realFish(look, sh) {
+  { const p = poissonMesh(look.id ?? FISH.find((f) => f.look.c === look.c && f.look.shape === look.shape)?.id); if (p) return p; } // poissons refaits (poissons3d.ts)
   const id = look.id ?? String(look.c);
   let hsh = 0;
   for (const ch of id) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;

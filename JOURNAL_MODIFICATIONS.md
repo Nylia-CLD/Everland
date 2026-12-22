@@ -18,6 +18,14 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
   - Stabilité : plus d'objets qui flottent, tailles identiques au sol et en main, chutes posées au sol, plus d'arrêt en entrant dans les bâtiments, dialogues qui ne bloquent plus, sauvegarde exportable et importable.
   - Jeu à deux sans serveur (code de 5 lettres) : objets tombés partagés, horloge commune, droits des visiteurs.
 - Pas vérifié en jouant pour de vrai : les sensations (caméra, sons, fluidité sur une vraie carte graphique) et une vraie partie à deux après toutes ces fusions. Les tests automatiques (démarrage, actions, 389 objets avec un modèle, aucune erreur JS) passent.
+## 22/12 (nuit) — étape 8.3 : poissons, insectes, faune marine et fossiles (branche claude/project-thread-goumd8)
+- Un modèle par espèce, en code : `world/poissons3d.ts` (26 poissons, et la classe `Geo` qui sert à tous), `world/marins3d.ts` (19 bêtes de mer et crabes), `world/insectes3d.ts` (55 insectes et petites bêtes), `world/fossiles3d.ts` (7 fossiles). Formes et matières partagées entre les exemplaires ; 95 créatures et 7 fossiles = 867 000 triangles si tout est affiché une fois.
+- Conventions : tête vers +z, pattes à y = 0, ailes qui battent nommées `wl` et `wr`.
+- Bug : la « Griffe de raptor » (id `plume`) montrait une plume, car le modèle suivait l'ancien id et pas le nom. C'est une griffe.
+- Bug : l'aurore et la piéride avaient le même modèle, car le modèle était retrouvé par ses couleurs, identiques. Chaque `look` porte maintenant l'id de l'espèce (`data.ts`).
+- Bug : la cigale était dans le tronc et les papillons dans les fleurs, car la distance était fixe quelle que soit la taille de l'arbre ou de la fleur. La vraie surface est mesurée. Sur un tronc : tête en haut ; posés, les papillons ouvrent et ferment les ailes doucement.
+- Images du sac : escargot, scorpion, mante, fourmi, chenille et bernards de trois quarts ; fossiles vus de plus haut.
+- Vérifié par captures : chaque modèle, les 107 images du sac, aquariums, tunnel, terrariums et vitrines du musée, quelques insectes sur l'île. Au clavier : poser un plat sur une table, se servir, manger. Filet essayé avec la touche Espace (machaon attrapé, montré, rangé). Saut du poisson et présentation lancés par script (thon, carpe). Pas vérifié : la jauge de pêche (code inchangé), à deux joueurs, fluidité sur une vraie carte graphique. Planches Creatures-*.jpg.
 
 ## 22/12 (soir) — étape 8.8 : papiers peints, sols et tapis (branche claude/project-thread-goumd8)
 - Nouveau `world/matieres.ts` : 12 motifs de mur et 10 de sol, peints en 512 pixels et raccordés (avant : 64 pixels, le parquet ressemblait à des briques et les « parquets tressés » sortaient en moquette car ce motif n'existait pas dans le code). 12 papiers peints et 8 sols en plus au catalogue. Ajouter toujours à la FIN des listes `WALLPAPERS` et `FLOORINGS` : le numéro est enregistré dans les maisons.
