@@ -2,9 +2,8 @@
 /* =====================================================================
    Petite Île à Deux — CRÉATURES AQUATIQUES REFAITES (creatures3d)
    Appelé au début de fishMesh() (props.ts). Tête vers +z, dos vers +y.
-   Refaits : poulpe, méduse, écrevisse, anguille, axolotl, espadon (avec
-   son rostre), poisson-globe (épines), poisson-lune (disque à grandes
-   nageoires). Les autres poissons gardent realFish().
+   Refaits : poulpe, méduse, écrevisse, anguille, axolotl, poisson-globe.
+   Les autres poissons sont dans poissons3d.ts.
    ===================================================================== */
 import * as THREE from 'three';
 import { T3 as T, col, mat, vmat, mesh, rnd, noise3, lathe, deform, paint, mix, smooth, stem, bake } from './objets3d';
@@ -142,56 +141,12 @@ C.globe = function (look) {
   g.add(mesh(new T.Torus(0.012, 0.005, 6, 12), mat(0xd08a5a, 0.4), 0, 0.105, 0.12));
   return g;
 };
-// POISSON-LUNE (môle) : disque haut et plat, grande dorsale et anale, queue tronquée festonnée
-function sunfish(look) {
-  const g = new T.Group();
-  const geo = new T.Sphere(0.2, 36, 24);
-  deform(geo, (v) => { v.x *= 0.28; v.y *= 1.05; v.z *= 1.0; if (v.z < -0.12) v.z = -0.12 - (v.z + 0.12) * 0.2; });
-  paint(geo, (v) => mix(mix(col(look.c ?? 0x8aa0b8), col(look.c2 ?? 0xe4ecf2), smooth(0.05, -0.12, v.y)), col(0xffffff), smooth(0.7, 1, noise3(v.x * 30, v.y * 30, v.z * 30)) * 0.3));
-  g.add(mesh(geo, vmat(0.55), 0, 0.22, 0));
-  const fm = mat(look.c ?? 0x8aa0b8, 0.5);
-  for (const s of [1, -1]) { const f = new T.Sphere(0.1, 14, 10); const m = mesh(f, fm, 0, 0.22 + s * 0.3, -0.05); m.scale.set(0.12, 1.05, 0.85); m.rotation.x = s * 0.3; g.add(m); }
-  for (let k = -3; k <= 3; k++) { const b = mesh(new T.Sphere(0.03, 8, 6), fm, 0, 0.22 + k * 0.05, -0.135); b.scale.set(0.25, 1, 0.9); g.add(b); }
-  for (const s of [-1, 1]) { eye(g, 0.018, s * 0.05, 0.27, 0.13); const p = mesh(new T.Sphere(0.03, 8, 6), fm, s * 0.06, 0.2, 0.06); p.scale.set(0.2, 0.9, 0.6); g.add(p); }
-  g.add(mesh(new T.Torus(0.012, 0.005, 6, 12), mat(0x5a6a7a, 0.5), 0, 0.2, 0.2));
-  g.position.y = -0.1; const w = new T.Group(); w.add(g); return w;
-}
-/** lampris (poisson-lune royal) : corps ovale très aplati, bleu acier rosé à pois blancs, nageoires rouge vif (22/12 : avant, même nom et même modèle que le poisson-lune) */
-function lampris(look) {
-  const g = new T.Group();
-  const geo = new T.Sphere(0.2, 36, 24);
-  deform(geo, (v) => { v.x *= 0.3; v.y *= 0.78; v.z *= 1.05; });
-  paint(geo, (v) => {
-    const base = mix(col(0x6a7aa8), col(0xd88a98), smooth(0.08, -0.12, v.y));
-    const spot = smooth(0.62, 0.8, noise3(v.x * 40, v.y * 40, v.z * 40));
-    return mix(base, col(0xf4f4f8), spot * 0.9);
-  });
-  g.add(mesh(geo, vmat(0.45), 0, 0.22, 0));
-  const red = mat(0xd83a3a, 0.45);
-  // haute dorsale en faux, anale, pectorales, queue en fourche
-  const dor = mesh(new T.Cone(0.09, 0.26, 3), red, 0, 0.42, 0.06); dor.scale.set(0.12, 1, 1); dor.rotation.x = -0.5; g.add(dor);
-  const an = mesh(new T.Cone(0.06, 0.14, 3), red, 0, 0.05, -0.04); an.scale.set(0.12, 1, 1); an.rotation.x = Math.PI + 0.4; g.add(an);
-  for (const s of [-1, 1]) { const pc = mesh(new T.Sphere(0.06, 10, 8), red, s * 0.06, 0.2, 0.04); pc.scale.set(0.15, 0.5, 1.3); pc.rotation.y = s * 0.4; g.add(pc); }
-  for (const s of [-1, 1]) { const t = mesh(new T.Cone(0.05, 0.16, 3), red, 0, 0.22 + s * 0.06, -0.25); t.scale.set(0.12, 1, 1); t.rotation.x = -Math.PI / 2 + s * 0.6; g.add(t); }
-  for (const s of [-1, 1]) eye(g, 0.022, s * 0.055, 0.25, 0.14);
-  g.add(mesh(new T.Torus(0.01, 0.004, 6, 12), mat(0xa85a6a, 0.5), 0, 0.19, 0.205));
-  g.position.y = -0.1; const w = new T.Group(); w.add(g); return w;
-}
-C.poissonlune = sunfish; C.lune = lampris;
-
 /** Créature refaite (id via look.id, sinon par sa couleur dans FISH), ou null. */
 export function creatureMesh(look: any, size = 1, realFish?: (look: any, sh: string) => THREE.Object3D): THREE.Group | null {
   let id = look.id;
   if (!id || !FISH.some((f) => f.id === id)) id = FISH.find((f) => f.look && f.look.c === look.c && f.look.shape === look.shape)?.id;
   if (!id && look.shape === 'octo') id = 'poulpe';
   if (!id && look.shape === 'jelly') id = 'meduse';
-  if (id === 'espadon' && realFish) { // espadon : poisson long + rostre en épée + haute dorsale
-    const g = new THREE.Group(); const f = realFish(look, 'long'); g.add(f);
-    const b = new THREE.Box3().setFromObject(f); const z = b.max.z, y = (b.min.y + b.max.y) / 2 + (b.max.y - b.min.y) * 0.08, L = (b.max.z - b.min.z);
-    const sw = mesh(new T.Cone(0.012, L * 0.55, 10), mat(0x2a3a5a, 0.35), 0, y, z + L * 0.25); sw.rotation.x = Math.PI / 2; sw.scale.set(1, 1, 0.45); g.add(sw);
-    const d = mesh(new T.Cone(L * 0.1, L * 0.3, 3), mat(0x2a3a5a, 0.4), 0, b.max.y + L * 0.1, b.max.z - L * 0.35); d.scale.set(0.12, 1, 1); d.rotation.x = -0.35; g.add(d);
-    g.scale.setScalar(0.7 + size * 0.25); return g;
-  }
   if (!id || !C[id]) return null;
   try { const g = bake(C[id](look)); g.scale.setScalar(0.7 + size * 0.25); g.userData.creature3d = id; return g; }
   catch (e) { console.error('[creatures3d] ' + id, e); return null; }

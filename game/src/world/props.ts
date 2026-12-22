@@ -1,3 +1,4 @@
+import { poissonMesh } from './poissons3d';
 import * as THREE from 'three';
 import { bugMesh3 } from './bugs';
 import { poufMesh, isPouf } from './poufs';
@@ -934,6 +935,7 @@ export function dinoSkeleton() {
  *  motifs : taches, bandes, ligne latérale), opercule, nageoires à rayons translucides, queue fourchue ou arrondie, yeux brillants */
 const fishTexCache = new Map<string, THREE.Texture>();
 export function realFish(look, sh) {
+  { const p = poissonMesh(look.id ?? FISH.find((f) => f.look.c === look.c && f.look.shape === look.shape)?.id); if (p) return p; } // poissons refaits (poissons3d.ts)
   const id = look.id ?? String(look.c);
   let hsh = 0;
   for (const ch of id) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
