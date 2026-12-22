@@ -537,6 +537,7 @@ Sur main c18537d (PR 53), du plus gênant au moins gênant :
 - [ ] 🟡 Bulle « Objectif » et Poufs toujours affichés ; boîte de dialogue très haute ; neige avec taches vertes à l'arrivée ; arbres vus à travers les murs du camping
 - [ ] 🟡 Habitants qui ne répondent pas toujours à Action juste à côté (à vérifier)
 - [ ] Gels : non mesurables ici (pas de carte graphique, ~1 image/s) → à mesurer sur le PC de la créatrice
+- [ ] Contrôle 17 h 30 (f7bccd7) : toit plat, vue V au mur, caméra qui saute (maison 3,9 m, mairie 2,4) TOUJOURS LÀ ; dialogue avec Balun filmé contre un mur (ni perso ni Balun visibles) ; 7 objets encore au-dessus du sol après chute ; arrosoir et perche dans le sol (PR 63, 66 à fusionner) ; phrase étrange de Balun (« réveillée deux jours plus tard »)
 
 ## 21/12 — bots testeurs automatiques (dossier `bots/`)
 - [x] Système de bots qui jouent tout seuls dans un navigateur sans fenêtre et écrivent un rapport (bots/LISEZMOI.md)
