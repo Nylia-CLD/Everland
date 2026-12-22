@@ -835,3 +835,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — écran de vol (7.5)
 - ui.ts fade(cb, text, vol) : nouveau mode vol (ciel en dégradé, 3 nuages, avion en SVG). L'animation reste en pause pendant le chargement de l'île et démarre ensuite (classe go), écran gardé 2,4 s. style.css : .fade.vol, @keyframes vol22 / nuage22.
 - game.ts travel : textes sans emoji (« En route vers … », « Retour à la maison… »), mode vol activé. Aller-retour testé.
+
+## 22/12 — collections du musée vérifiées (7.4)
+- Contrôle : toutes les bestioles (FISH + BUGS, 61 en test) données au musée → une seule étiquette chacune, habitat correct (bassin Océan / Eau douce / aile des insectes / jardin aux papillons).
+- data.ts : id 'lune' renommé « Lampris » (avant : 2e « Poisson-lune ») ; id 'rhinoceros' renommé « Dynaste Hercule » (avant : 2e « Scarabée rhinocéros »). creatures3d.ts : nouveau modèle lampris() pour C.lune.
+- Reste 7.4 : squelettes, statues, tableaux.
