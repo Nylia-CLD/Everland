@@ -532,3 +532,51 @@ body:has(.ui.tactile) .pickups { bottom: 120px !important; }
   .dialog p { font-size: 17px !important; min-height: 2.6em !important; }
   .dialog .who { font-size: 17px !important; top: -18px !important; padding: 4px 18px 6px !important; }
 }
+
+/* =====================================================================
+   10.7 TÉLÉPHONE : fenêtres entières au doigt (23/12)
+   ===================================================================== */
+/* téléphone couché (écran bas) : les fenêtres et le téléphone rapetissent pour tenir en entier */
+@media (max-height: 460px) {
+  .win:not(.phone):not(.hidden) { zoom: .78; max-height: calc(96vh / .78) !important; }
+  .win.phone:not(.hidden) { zoom: .62; height: 560px !important; max-height: none !important; top: 50% !important; }
+  .craft2 { height: auto !important; } .cr-grid { max-height: 52vh !important; }
+  .wheel .wt { width: 68px !important; height: 68px !important; } .wheel .wt .ico, .wheel .wt svg { width: 36px !important; height: 36px !important; }
+  .wheel .wt small { font-size: 10px !important; } .wheel .wcenter { width: 112px !important; height: 112px !important; } .wheel .wcenter .ico, .wheel .wcenter svg { width: 44px !important; height: 44px !important; }
+  .bag2 { top: 4px !important; }
+}
+/* téléphone debout (étroit) : réglages en colonne, titres jamais sous la croix, gros boutons pour le doigt */
+@media (max-width: 520px) {
+  .win header h3 { padding: 0 46px !important; font-size: 24px !important; line-height: 1.15; }
+  .win.settings .set { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
+  .win.settings .set > span { text-align: left; }
+  .win.settings .seg { display: flex !important; flex-wrap: wrap; height: auto !important; border-radius: 22px !important; }
+  .win.settings .seg button { flex: 1 1 auto; min-height: 44px; white-space: nowrap; border-radius: 18px !important; }
+  .win.settings input[type=range] { min-height: 36px; }
+  .wheel .wt { width: 76px !important; height: 76px !important; } .wheel .wt .ico, .wheel .wt svg { width: 40px !important; height: 40px !important; }
+}
+/* au doigt : chaque bouton fait au moins 44 px de haut */
+.ui.tactile .win .btn, .ui.tactile .win .tabs button, .ui.tactile .b2-pop button, .ui.tactile .choices button, .ui.tactile .win .x { min-height: 44px; }
+.ui.tactile .win .x { min-width: 44px; }
+@media (max-height: 460px) {
+  .win.craftwin footer .small { display: none; }
+  .wheel .wt[data-suit] { top: 50% !important; left: calc(50% + 32vh + 96px) !important; }
+}
+@media (max-width: 520px) {
+  .win.settings .set { min-height: 0 !important; height: auto !important; justify-content: flex-start !important; }
+  .win.settings .seg { flex-direction: row !important; padding: 4px !important; }
+  .win.settings .seg button { width: auto !important; }
+  .win .x { top: 12px !important; right: 12px !important; }
+}
+@media (max-width: 520px) {
+  .win.settings .set > span { flex: none !important; }
+  .win.settings .seg { flex-wrap: nowrap !important; } .win.settings .seg button { flex: 1 1 0 !important; min-width: 0 !important; white-space: normal !important; line-height: 1.15; padding: 6px 8px !important; }
+}
+/* 10.7 : bouton Annuler (pose, déplacement, aménagement) au doigt ; pas de touches de clavier affichées ; jauge de pêche au-dessus des pouces */
+.topbtn.annulbtn { top: calc(50% - 92px); }
+.ui.tactile kbd, .ui.tactile .db kbd { display: none !important; }
+body:has(.ui.tactile) .pecheJ { bottom: 168px !important; }
+body:has(.ui.tactile) .pecheJ .pj-h { font-size: 0 !important; } body:has(.ui.tactile) .pecheJ .pj-h::after { content: 'Garde le doigt appuyé pour tirer'; font-size: 12.5px; }
+body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
+/* barre « Construction · Terminer » : sur téléphone debout, elle passait sur le bouton téléphone */
+@media (max-width: 520px) { .modebar { left: auto !important; right: 12px !important; transform: none !important; top: 18px !important; } .ui:has(.modebar:not(.hidden)) .goal38 { display: none !important; } }

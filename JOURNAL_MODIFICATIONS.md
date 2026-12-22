@@ -973,6 +973,11 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Astuce : `pip install bpy` marche dans le conteneur (pas besoin de Blender) ; lien /home/claude/blender → dépôt/blender pour les chemins des scripts.
 - Squelettes (9) et autres statues : vérifiés en photo, gardés.
 
+## 23/12 — 10.7 téléphone au doigt, partie interface (sur la base de la PR 98 : caméra au doigt, A, Outils, Vue)
+- theme-clair.css, bloc « 10.7 TÉLÉPHONE : fenêtres entières au doigt » : téléphone couché (écran de moins de 460 px de haut), les fenêtres et le téléphone rapetissent pour tenir en entier (établi, coffre, projets, réglages, 9 applis visibles), la roue des outils est plus petite et la combinaison passe à droite de la roue. Téléphone debout : réglages en colonne avec les choix côte à côte, titres jamais sous la croix, roue plus petite. Au doigt, chaque bouton fait au moins 44 px et les touches de clavier ne sont plus affichées.
+- ui.ts : bouton « Annuler » au doigt pendant une pose, un déplacement ou l'aménagement (remplace la touche Échap).
+- Jauge de pêche remontée au-dessus des pouces, avec « Garde le doigt appuyé pour tirer ». La barre « Construction · Terminer » ne recouvre plus le bouton téléphone.
+- Captures : /mnt/project-files/telephone/interface-debout-apres.jpg et interface-couche-apres.jpg.
 ## 22/12 — Noix de coco plus grosse au sol (relevé par les bots, examen 6)
 - Cause 1 : quand un arbre porte moins de 3 fruits, game.dropFruits en fait tomber 3 quand même ; les fruits « en plus » gardaient la taille du sac × 1,3 au lieu de celle des fruits de l'arbre. Corrigé : ils prennent la même taille que les autres.
 - Cause 2 (pas un vrai changement de taille) : en roulant, le fruit penche (jusqu'à 0,7 rad) ; la boîte droite qui l'entoure grossit alors de 15 à 30 % alors que son échelle ne bouge pas (mesuré : échelle 0,979 du début à la fin). Les bots mesurent cette boîte : mieux vaut mesurer le fruit remis droit.
