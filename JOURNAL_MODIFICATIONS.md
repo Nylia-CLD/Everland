@@ -988,3 +988,10 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - interior.ts : nouveau dressForm(kind) (Toy panda sans tête ni jambes, peau en lin, toy.addOutfit du vrai vêtement, couleurs FORM_COL) ; remplace mannequin20 pour les tenues à vendre et la vitrine (mannequin20 gardé, plus utilisé ici).
 ## 22/12 — mairie : note de l'île (7.2)
 - game.ts : noteIle() (critères sur island.things, objs, lamps, habitants ; meilleure note dans save.note72), ajoutée au menu du panneau. interior.ts : 4 étiquettes sur le panneau mural (Projets, Défi du jour, Note de l'île, Fêtes). Pas de caractère étoile : le filtre anti-emoji l'efface, on écrit « 4 étoiles sur 5 ».
+
+## 22/12 — Filet v3 d'après la planche planches-chatgpt/filet.png (toy.ts)
+- Cerceau deux fois plus épais, en vert sauge, avec 22 rivets dorés sur les deux faces. L'ourlet vert clair est retiré.
+- Vraie maille : des cordes crème épaisses en losanges, en relief sur la poche (le tulle reste en fond, plus léger).
+- Douille plus large avec rivets, fleur crème bien plus grande à la jonction, grandes feuilles.
+- Manche plus gros, cuir croisé en relief, grosses bagues dorées à rivets, bout en bois arrondi.
+- Même origine, même longueur (1,1 m), même pointe (userData.tip). Planche : planches/Filet-v3-avant-apres.jpg.
