@@ -3925,9 +3925,17 @@ export class Game {
     if ((this.seat as any)?.pod) {
       let I = (this.seat as any).pod;
       if (!I.parent?.parent?.parent) return this.standUp();
-      I.getWorldPosition(this.pos);
-      this.pos.y -= 0.24;
-      this.pos.z += 0.27;
+      if (I.userData.siege) {   // place assise prévue dans le modèle (dos d'un animal du carrousel, banquette d'une nacelle)
+        I.updateWorldMatrix(true, false);
+        this.pos.copy(I.userData.siege).applyMatrix4(I.matrixWorld);
+        const v = new THREE.Vector3(0, 0, 1).transformDirection(I.matrixWorld);
+        this.facing = Math.atan2(v.x, v.z);
+        this.player.root.rotation.y = this.facing;
+      } else {
+        I.getWorldPosition(this.pos);
+        this.pos.y -= 0.24;
+        this.pos.z += 0.27;
+      }
       this.player.root.position.copy(this.pos);
       return;
     }
@@ -4550,12 +4558,19 @@ export class Game {
       const obj = this.nearSeat27() ?? this.front22();
       if (obj)
         h =
-          (/banc|pique_nique|tabouret/.test(obj.k)
+          (/pique_nique|table_bois/.test(obj.k)
+            ? 'Espace · Mettre le couvert   Avance pour t’asseoir   '
+            : /^f_(table_(medium|small|low)|ile_(table|retro))$/.test(obj.k)
+            ? 'Espace · Mettre le couvert   '
+            : obj.k === 'g_brouette'
+            ? 'Espace · Pousser ou charger   '
+            : /banc|tabouret/.test(obj.k)
             ? 'Avance contre le siège pour t’asseoir   '
             : /lampadaire|guirlande|feu_de_camp|barbecue|roue22|o_pop|o_snack|o_manege/.test(obj.k)
               ? 'Espace · Utiliser   '
               : '') + 'X · Ranger   M · Déplacer';
     }
+    if ((this as any).brouette) h = 'Espace · Poser la brouette';
     if (this.side22) h = (h ? h + '   ·   ' : '') + 'Glisser · Tourner   Molette · Zoom   V · Demi-tour';
     h !== this.hint && ((this.hint = h), this.ui.setHint(h));
   }

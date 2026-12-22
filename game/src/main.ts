@@ -29,6 +29,8 @@ import '../../animations/anim_outils.js';
 import './actors/animPersos'; // animations des personnages : nage, plongée, dialogues, s'asseoir, portes, attente (21/12) // animations des outils (PR 3) : module autonome, utilisé tel quel // notifications de ramassage, chute des objets, carte de collisions (21/12)
 import { brancherVie } from './game/vieHabitants';
 brancherVie(Game.prototype);
+import { brancherUtiles } from './game/utiles'; // brouette à pousser, tables à dresser
+brancherUtiles(Game.prototype);
 import { brancherFaits } from './game/parler';
 brancherFaits(Game.prototype);
 
@@ -44,7 +46,7 @@ import n2 from '@fontsource/nunito/files/nunito-latin-800-normal.woff2?inline';
 import n3 from '@fontsource/nunito/files/nunito-latin-900-normal.woff2?inline';
 // Fraunces « variable » : axes SOFT (arrondi) et WONK (plus vivant) utilisés par la refonte de l'interface (21/12)
 import frv from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?inline';
-import { maison26 } from './world/deco';
+import { maison26, OBJECTS } from './world/deco';
 import { bakeStatic } from './world/props';
 import { LOOKS } from './world/maisonsHab';
 // polices chargées depuis le code (pas de réseau) : même rendu partout
@@ -59,7 +61,7 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
 (async () => {
   try {
     const game = new Game(canvas); (window as any).__game = game; (window as any).__son = new SonIle(game); (window as any).__ilePick = { thumb, fill: fillThumbs, def: itemDef, icon }; (window as any).__hAt = heightAt; (window as any).__atelier = { THREE, N, R3, SK, rawModel, hasModel };   // pour les planches de contrôle
-    (window as any).__animalModel = animalModel; (window as any).__THEMES = THEMES; (window as any).__maison = (id: string) => { const m = maison26(null, 0, 0xe8603a, 3, LOOKS[id]); bakeStatic(m); return m; }; (window as any).__dbg = { ITEMS, itemDef, itemMesh, ALL_CRITTERS }; (window as any).__Toy = Toy; (window as any).__map = { getRamps, level, cell, idx, W, H, toWorld, SPOTS };
+    (window as any).__animalModel = animalModel; (window as any).__THEMES = THEMES; (window as any).__maison = (id: string) => { const m = maison26(null, 0, 0xe8603a, 3, LOOKS[id]); bakeStatic(m); return m; }; (window as any).__dbg = { ITEMS, itemDef, itemMesh, ALL_CRITTERS, OBJECTS, THREE }; (window as any).__Toy = Toy; (window as any).__map = { getRamps, level, cell, idx, W, H, toWorld, SPOTS };
     game.net.onReset = () => { game.ui.toast?.('L\'île vient d\'être recommencée à zéro : retour au début…', true); game.net.wiped = true; setTimeout(() => location.reload(), 3500); };
     const ui = new UI(game); ui.loadingProgress = (f: number) => loader.set(0.08 + f * 0.62, 'Chargement des modèles 3D…');
     await game.init(ui);

@@ -330,6 +330,7 @@ function install(g: any) {
     else if (A.action === 'jump') jumpPose(T, A.actionT);
     // démarche (marche / course) : rebond, dandinement, élan, virages penchés, poussière
     if (!A.swim && !A.sit && !lying && !S.dive && (!A.action || A.action === 'fish')) locomotion(T, S, dt);
+    if (A.push && !A.action && !A.sit && !A.swim) { put(T, 'armL.rx', -1.45); put(T, 'armR.rx', -1.45); put(T, 'armL.rz', -0.3); put(T, 'armR.rz', 0.3); add(T, 'body.rx', 0.1); }   // deux mains sur les poignées de la brouette
     // robe : la jupe suit le corps avec un peu de retard (balancement, s'envole un peu en courant)
     skirtSway(T, S, dt);
     elbows(T, S, dt);
@@ -468,6 +469,7 @@ function install(g: any) {
     let tL = 0.12 + 0.03 * Math.sin(S.time * 1.3), tR = tL;
     if (k > 0.02 && !A.swim && !A.sit) { tL = 0.2 + 0.25 * k + 1.1 * run + 0.18 * k * Math.max(0, -sw); tR = 0.2 + 0.25 * k + 1.1 * run + 0.18 * k * Math.max(0, sw); }
     if (A.sit) { tL = tR = 0.55; }
+    if (A.push) tL = tR = 0.18;
     if (A.swim) { tL = 0.35 + 0.3 * Math.max(0, Math.sin(w)); tR = 0.35 + 0.3 * Math.max(0, -Math.sin(w)); }
     if (S.eat) { const u = sm(S.eat.t / 0.28) * (1 - sm((S.eat.t - 1.75) / 0.25)); tL = tR = mix(tL, 1.3, u); }
     if (S.speak && !A.action) { const sp = S.speak, kk = env(sp.t, sp.dur + 0.45, 0.28, 0.45); const E2: any = { happy: [0.5, 0.5], love: [1.7, 1.7], surprised: [0.55, 0.55], sad: [0.1, 0.1], angry: [1.75, 1.75], sleepy: [tL, 1.6] }[sp.mood] || [0.3, 0.6];

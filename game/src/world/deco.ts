@@ -1054,3 +1054,7 @@ export function maison26(g, tier, color, style = 3, hab?: LookMaison) {
   if (hab) hab.details(home);
   return home;
 }
+// objets de jardin refaits (22/12) : le nouveau modèle remplace l'ancien, l'id, le prix et la taille ne changent pas
+import { JARDIN } from './jardin3d';
+import { LOISIRS } from './loisirs3d';
+for (const o of OBJECTS) { const f = JARDIN[o.id] ?? LOISIRS[o.id]; if (f) o.make = (() => { const m = f(); return m.userData.bord ? m : fitCells(m, o.w, o.h); }) as any; }

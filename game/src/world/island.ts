@@ -46,6 +46,12 @@ interface Rect { [key: string]: any; x0: number; x1: number; z0: number; z1: num
 /** saison fixe d'une île de voyage : neige, cerisiers en fleurs ou été */
 const saisonIle = (t: Theme): Season => (t.ground === 'snow' ? 'hiver' : t.id === 'fleurs' ? 'printemps' : 'ete');
 
+/** lumière donnée la nuit par certains objets : [x, y, z, portée, force, halo] dans le repère de l'objet */
+const ECLAIRE: Record<string, [number, number, number, number, number, number][]> = {
+  g_feu_de_camp: [[0, 0.5, 0, 6, 1.2, 0.55]], g_feu_de_camp_braise: [[0, 0.35, 0, 4.2, 0.95, 0.4]], g_feu_de_camp_veillee: [[0, 0.7, 0, 7.5, 1.35, 0.75]], g_barbecue: [[0, 0.75, 0, 3, 0.6, 0]],
+  o_manege: [[0, 1.8, 1.2, 4.8, 0.8, 0], [1.1, 1.8, -0.6, 4.8, 0.8, 0], [-1.1, 1.8, -0.6, 4.8, 0.8, 0]], o_roue22: [[-1.2, 1.6, 0.5, 5, 0.7, 0], [1.2, 1.6, 0.5, 5, 0.7, 0], [0, 4.2, 0.5, 6, 0.6, 0]],
+  o_snack: [[0, 1.0, 0.6, 3.4, 0.7, 0]], g_tente_bleue: [[0, 0.8, 0.5, 3.2, 0.7, 0.3]], g_pont_fer: [[-2.2, 1, 0.7, 3.6, 0.6, 0.3], [2.2, 1, 0.7, 3.6, 0.6, 0.3], [-2.2, 1, -0.7, 3.6, 0.6, 0.3], [2.2, 1, -0.7, 3.6, 0.6, 0.3]],
+};
 export class Island {
   [key: string]: any;
   scene = new THREE.Group();
@@ -231,10 +237,13 @@ export class Island {
       if (b.kind !== 'camping' && b.kind !== 'aeroport') { const w = b.w / 2; for (const s of [-1, 1]) { add(p.x + s * (w - 1), p.y + 1.3, d.z - 0.3, 3.4, 0.25); add(p.x + s * (w + 0.6), p.y + 1.3, p.z, 3.4, 0.4); } }
     }
     for (const q of this.lanternes) add(q.x, q.y, q.z, 4.6, 0.9, 0.6);
+    for (const o of this.objsLumineux()) { const p = o.mesh.position; for (const [x, y, z, r, k, halo] of ECLAIRE[o.k.replace(/_(rouge|vert)$/, '')]) { const a = o.mesh.rotation.y, c = Math.cos(a), n = Math.sin(a); add(p.x + x * c + z * n, p.y + y, p.z - x * n + z * c, r, k, halo); } }
     return L;
   }
+  /** feux allumés, manèges, distributeur, lanternes de tente et de pont : ils éclairent aussi autour d'eux */
+  objsLumineux() { const R: any[] = []; for (const o of this.objs.values()) if (ECLAIRE[o.k.replace(/_(rouge|vert)$/, '')] && (!/feu_de_camp|barbecue/.test(o.k) || (this.edits['fire22:' + o.id] ?? !o.k.includes('barbecue')))) R.push(o); return R; }
   /** change dès qu'une lampe est posée, déplacée, allumée ou éteinte */
-  cleLueurs() { let c = this.lanternes.length + '|'; for (const l of this.lamps) if (l.light.intensity > 0) c += l.light.position.x.toFixed(1) + ',' + l.light.position.z.toFixed(1) + ';'; for (const b of this.buildings) c += b.id + b.group.position.x + ',' + b.group.position.z + ';'; return c; }
+  cleLueurs() { let c = this.lanternes.length + '|'; for (const o of this.objsLumineux()) c += o.id + o.i + ',' + o.j + ',' + o.r + ';'; for (const l of this.lamps) if (l.light.intensity > 0) c += l.light.position.x.toFixed(1) + ',' + l.light.position.z.toFixed(1) + ';'; for (const b of this.buildings) c += b.id + b.group.position.x + ',' + b.group.position.z + ';'; return c; }
   lanternes: { x: number; y: number; z: number; tag: string }[] = [];
   /** parvis médiéval devant la mairie, le musée et la boutique : piliers de pierre à lanterne de part et d'autre de l'entrée, murets bas en pierre avec jardinières fleuries */
   publicDecor(b) {
@@ -997,12 +1006,12 @@ export class Island {
       p = this.at(v.i, v.j, w, h);
     mesh.position.copy(p);
     if (v.k === 'o_statue_cerf') this.clearSolids(v.i - 1, v.j - 1, w + 2, h + 2, ['tree', 'bush', 'stump', 'fruit']);
-    if (/cloture|treillis|grille|muret|haie|bambou|barriere|palissade|fence|corde/.test(v.k)) {
+    if (!mesh.userData.bord && /cloture|treillis|grille|muret|haie|bambou|barriere|palissade|fence|corde/.test(v.k)) {
       let size = new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3());
       if (size.x > 0.05) mesh.scale.x *= (Math.max(w, h) * 1.01) / size.x;
     }
     if (v.k.includes('barbecue')) {
-      let top = new THREE.Box3().setFromObject(mesh).max.y - p.y;
+      let top = mesh.userData.grille ? mesh.userData.grille * mesh.scale.y : new THREE.Box3().setFromObject(mesh).max.y - p.y;
       for (let j = -1; j <= 1; j++) {
         let fire = sph(M(j ? 0xff862c : 0xffdd52, 0.5, { emissive: 0xff6200, emissiveIntensity: 1 }), j * 0.095, top + 0.035, 0, 0.065, 0.13, 0.06);
         fire.name = 'flame';
