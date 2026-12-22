@@ -2081,6 +2081,31 @@ export class Game {
     }
   }
   // ---------- la mairie : demandes du maire, plans de construction ----------
+  // ---------- 9.1 (22/12) : toujours savoir quoi faire ensuite — un objectif court, affiché quand on s'arrête ----------
+  /** l'objectif du moment, en quelques mots ; talk = il faut parler à Mme Brindille (la flèche jaune la montre) */
+  nextGoal38(): { text: string; talk?: boolean } | null {
+    if (!this.save || !this.island || this.where !== 'home') return null;
+    const q = this.shared.quest, me = this.net.me, house = this.island.buildings.some((b) => b.kind === 'house' && b.owner === me), nb = this.villagersIn().length;
+    if (!house && !this.count('plan_maison') && !this.save.housePlan) return { text: 'Va parler à Mme Brindille', talk: true };
+    if (!house && this.count('plan_maison')) return { text: 'Pose ta maison : ouvre ton sac et utilise le plan' };
+    if (!this.built('mairie')) return this.count('plan_mairie') ? { text: 'Pose la mairie (le plan est dans ton sac)' } : q.mairieGiven ? { text: 'Pose la mairie' } : { text: 'Va voir Mme Brindille', talk: true };
+    if (!this.built('boutique') && q.boutiqueGiven) return { text: this.count('plan_boutique') ? 'Pose la boutique (le plan est dans ton sac)' : 'Pose la boutique' };
+    if (!this.built('musee')) {
+      if (q.museeGiven) return { text: this.count('plan_musee') ? 'Pose le musée (le plan est dans ton sac)' : 'Pose le musée' };
+      const have = new Set(this.save.inv.filter((s) => itemDef(s.id).museum && !q.musee.includes(s.id)).map((s) => s.id)).size;
+      if (q.musee.length + have >= 4 || have > 0) return { text: `Apporte tes trouvailles à Mme Brindille (${q.musee.length}/4)`, talk: true };
+      return { text: `Musée : trouve des poissons, insectes ou fossiles (${q.musee.length}/4)` };
+    }
+    if (!q.parcelsGiven) return { text: 'Parle à Mme Brindille : des habitants veulent venir', talk: true };
+    if (nb < 3) return { text: `Pose les parcelles des nouveaux habitants (${nb}/3)` };
+    if (!this.built('camping')) return q.campingGiven ? { text: 'Pose le camping' } : { text: 'Parle à Mme Brindille du camping', talk: true };
+    const all = new Set([...ITEMS.filter((x) => x.museum).map((x) => x.id), ...FISH.map((x) => x.id), ...BUGS.map((x) => x.id)]).size, got = Object.keys(this.shared.museum).length;
+    if (got < all) return { text: `Musée : ${got} trouvailles sur ${all}. Cherche-en une nouvelle` };
+    return { text: 'Ton île est à toi : décore-la comme tu l\u2019aimes' };
+  }
+  private g38: { t: number; v: { text: string; talk?: boolean } | null } = { t: -9, v: null };
+  /** même chose, recalculé au plus deux fois par seconde */
+  goal38() { if (this.t - this.g38.t > 0.5 || this.t < this.g38.t) this.g38 = { t: this.t, v: this.nextGoal38() }; return this.g38.v; }
   questSummary() {
     const q = this.shared.quest; const lines: string[] = [];
     if (!this.built('mairie')) lines.push(q.mairieGiven ? (this.count('plan_mairie') ? '🏛️ Poser la mairie (plan dans le sac).' : '🏛️ Poser la mairie.') : '🏛️ Récupérer les plans auprès de Mme Brindille.');
@@ -2090,7 +2115,7 @@ export class Game {
     else if (q.parcelsGiven && this.villagersIn().length < 3) lines.push(`🏡 Poser les parcelles (${this.villagersIn().length}/3 habitants installés).`);
     else if (this.villagersIn().length >= 3 && !this.built('camping')) lines.push(q.campingGiven ? '⛺ Poser le camping.' : '⛺ Camping : parler à Mme Brindille.');
     if (!lines.length) lines.push('✨ L\'île grandit ! Ponts, chemins et parcelles à la mairie.');
-    return lines.join(' ');
+    return lines.join(' ').replace(/(?:[\u2600-\u27BF\u{1F000}-\u{1FAFF}]\uFE0F?\s*)/gu, '');   // aucun emoji dans l'interface
   }
   /** façade (briques, bois, pierre, crépi) puis couleur du toit de sa maison : 5 000 Poufs */
   renovateHouse(id, toy) {
@@ -2912,7 +2937,7 @@ export class Game {
   /** flèche jaune qui sautille au-dessus de Mme Brindille tant qu'on n'a pas récupéré le plan de sa maison */
   updateGuide(dt: number) {
     let at: THREE.Vector3 | null = null;
-    if (this.where === 'home' && !this.interior && this.save && !this.save.housePlan && !this.count('plan_maison') && !this.island.buildings.some((b) => b.kind === 'house' && b.owner === this.net.me)) {
+    if (this.where === 'home' && !this.interior && this.save && ((!this.save.housePlan && !this.count('plan_maison') && !this.island.buildings.some((b) => b.kind === 'house' && b.owner === this.net.me)) || this.goal38()?.talk)) {
       if (this.mayorOut) at = this.mayorOut.toy.root.position.clone().add(new THREE.Vector3(0, 2.1, 0));
       else { const t = this.island.buildings.find((b) => b.kind === 'mairie' || b.kind === 'tente'); if (t) at = t.door.clone().add(new THREE.Vector3(0, 2.4, 0)); }
     }
