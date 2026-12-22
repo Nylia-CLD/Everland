@@ -422,9 +422,9 @@ export function shopInterior(daily, seeds) {
     metal = M(12107980, 0.3, { metalness: 0.6 }),
     woodS = M(11565642, 0.7);
   ((I.npc = reception(g, I, -8, -6.4, 13138500, 16181972, 3)),
-    g.add(rbox(M(3816e3, 0.5), -7.1, 0.63, -6.6, 0.45, 0.22, 0.35, 0.04)),
-    g.add(rbox(M(9097440, 0.3, { emissive: 4894928, emissiveIntensity: 0.4 }), -7.1, 0.86, -6.68, 0.3, 0.14, 0.04, 0.01)));
-  stock(g, -8.8, 0.64, -6.56, 1.12, 0, 5);
+    g.add(rbox(M(3816e3, 0.5), -7.1, 0.49, -6.6, 0.45, 0.22, 0.35, 0.04)),
+    g.add(rbox(M(9097440, 0.3, { emissive: 4894928, emissiveIntensity: 0.4 }), -7.1, 0.71, -6.68, 0.3, 0.14, 0.04, 0.01)));
+  stock(g, -8.8, 0.49, -6.56, 1.12, 0, 5);
   I.spots.push({ x: -8, z: -5.6, r: 1.2, kind: 'staff', label: 'Parler à Bastien' });
   {
     const k = sign('Caisse', 1.2);
@@ -458,7 +458,7 @@ export function shopInterior(daily, seeds) {
     const it = itemDef(r),
       c = '#' + new THREE.Color(it.color ?? 15761266).getHexString(),
       pk = seedPacket(c, '#fff8ea', it.name.replace(/^Graines? (de |d')?/i, ''));
-    (pk.position.set(6.9 + n * 0.42, 0.62, -5.9), (pk.rotation.x = -0.5), g.add(pk));
+    (pk.position.set(6.9 + n * 0.42, 0.665, -6.18), (pk.rotation.x = -0.5), g.add(pk)); // posés sur le comptoir, appuyés en arrière
   });
   {
     const id = sign('Graines', 1.4);
@@ -611,7 +611,7 @@ export function shopInterior(daily, seeds) {
         suit.add(rbox(M(1976900, 0.4), cols * 0.1, -0.42, 0, 0.16, 0.45, 0.14, 0.05)));
     (suit.add(box(M(3844320, 0.5), 0, 0.2, 0.085, 0.43, 0.06, 0.01)),
       suit.add(box(M(14211288, 0.3, { metalness: 0.6 }), 0, 0.1, 0.085, 0.02, 0.4, 0.01)),
-      suit.position.set(7.5 - 0.6, 1.37, 5.6),
+      suit.position.set(7.5 - 0.6, 1.155, 5.6),
       suit.scale.setScalar(0.72),
       g.add(suit));
     for (const [m, c] of [
@@ -623,7 +623,7 @@ export function shopInterior(daily, seeds) {
         bp.add(rbox(M(new THREE.Color(c).multiplyScalar(0.75).getHex(), 0.7), 0, 0.26, 0.02, 0.34, 0.16, 0.22, 0.06)),
         bp.add(rbox(M(new THREE.Color(c).multiplyScalar(0.85).getHex(), 0.7), 0, 0.05, 0.11, 0.24, 0.16, 0.06, 0.03)));
       for (const sx of [-0.1, 0.1]) bp.add(box(M(3816e3, 0.6), sx, 0.2, -0.11, 0.04, 0.38, 0.02));
-      (bp.position.set(7.5 + m, 1.08, 5.6), g.add(bp));
+      (bp.position.set(7.5 + m, 0.85, 5.6), g.add(bp));
     }
     (solid(7.5 - 1.2, 7.5 + 1.2, 5.6 - 0.45, 5.6 + 0.45),
       I.spots.push({ x: 7.5, z: 5.6 - 0.9, r: 0.9, kind: 'upgrades', label: 'Articles spéciaux (combinaison, sacs)' }));
@@ -1687,8 +1687,8 @@ export function airportInterior() {
   I.npc = reception(rk, I, 0, -4.3, 0x356373, 0xffdb94, 3.8);
   I.spots.push({ x: 0, z: -3.35, r: 1.55, kind: 'staff', label: 'Parler à Capitaine Plume' });
   for (let x of [-1.34, 1.34]) {
-    box_(dark, x, 0.78, -4.35, 0.53, 0.35, 0.08);
-    box_(teal, x, 0.78, -4.3, 0.45, 0.26, 0.02);
+    box_(dark, x, 0.665, -4.35, 0.53, 0.35, 0.08);
+    box_(teal, x, 0.665, -4.3, 0.45, 0.26, 0.02);
   }
   for (let x of [-5.7, 5.7]) {
     put(canvasPlane(4.2, 1.96, 512, seaView, 0.48), x, 1.94, -6.45);
@@ -2088,9 +2088,11 @@ export function campReceptionInterior(island) {
       }
     });
     (col.position.set(4.46, 1.7, -0.5), (col.rotation.y = -Math.PI / 2), g.add(col));
-    for (const x of [-2.5, 2.5])
-      (g.add(cyl(M(3816e3), x, 2.6, 0.5, 0.01, 0.55)),
-        g.add(rbox(M(16773296, 0.3, { emissive: 16765040, emissiveIntensity: 0.7 }), x, 2.3, 0.5, 0.22, 0.3, 0.22, 0.03)));
+    // lanternes accrochées aux poteaux du fond (avant : pendues dans le vide, il n'y a pas de plafond)
+    for (const x of [-1.23, 1.28])
+      (g.add(box(M(3816e3), x, 2.56, -3.03, 0.035, 0.035, 0.34)),
+        g.add(box(M(3816e3), x, 2.51, -2.92, 0.02, 0.08, 0.02)),
+        g.add(rbox(M(16773296, 0.3, { emissive: 16765040, emissiveIntensity: 0.7 }), x, 2.18, -2.92, 0.2, 0.3, 0.2, 0.03)));
   }
   return I;
 }

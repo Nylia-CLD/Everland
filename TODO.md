@@ -346,3 +346,7 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 ## 22/12 — feuille de route 9.2
 - [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.
 - [x] Collisions : murs invisibles du musée et du camping retirés, meubles bloquants là où on les voit (0.3)
+- [x] Objets qui flottent : boutique, aéroport, camping, ponts, étal de miel (0.4)
+- [x] Même taille dans l'arbre, au sol et en main ; insectes plus grands (0.5)
+- [x] Bête posée au sol qui devenait un cube bleu
+- [x] Aucune fausse pente ; une seule plante par case ; carré mal peint en haut des falaises (0.6)

@@ -464,7 +464,7 @@ export class Game {
     const pool = BUGS.filter((c) => c.cond === cond && c.seasons.includes(se) && (!c.night || night)); if (!pool.length || Math.random() > 0.14) return;
     const c = pool.find((x) => Math.random() < (x.rare ?? 1)) ?? pool[0]; if (Math.random() > (c.rare ?? 1) + 0.2) return;
     const base = at.clone().add(new THREE.Vector3(0.9, 0, 0.9)); base.y = heightAt(base.x, base.z);
-    const m = P.bugMesh(c.look); this.scene.add(m); this.bugs.push({ mesh: m, c, base, ph: 0, flee: 0, mode: 'sol' });
+    const m = P.bugMesh(c.look); m.scale.multiplyScalar(P.BUG_WORLD); this.scene.add(m); this.bugs.push({ mesh: m, c, base, ph: 0, flee: 0, mode: 'sol' });
     this.ui.toast(cond === 'secoue' ? `Oh ! Quelque chose est tombé de l'arbre…` : `Oh ! Quelque chose est sorti de sous le rocher…`);
   }
   spawnBug(pool: Critter[]) {
@@ -482,7 +482,7 @@ export class Game {
       else if (t === 'grass') { const q = this.island.at(i, j); if (mode === 'air' && things.some((o) => (o.type === 'tree' || o.type === 'rock') && Math.hypot(o.mesh.position.x - q.x, o.mesh.position.z - q.z) < 3.4)) continue; base = q; }   // les insectes volants tournent loin des arbres (ils ne passent plus à travers)
     }
     if (!base) return;
-    const m = P.bugMesh(c.look); this.scene.add(m); this.bugs.push({ mesh: m, c, base, ph: Math.random() * 6, flee: 0, mode });
+    const m = P.bugMesh(c.look); m.scale.multiplyScalar(P.BUG_WORLD); this.scene.add(m); this.bugs.push({ mesh: m, c, base, ph: Math.random() * 6, flee: 0, mode });
   }
   waterCells: Record<string, [number, number][]> | null = null;
   spawnFish(pool: Critter[]) {
@@ -1303,7 +1303,9 @@ export class Game {
   /** le personnage brandit sa trouvaille au-dessus de sa tête, puis la range dans sa poche */
   showOff(id: string, text: string, first = false) {
     const def = itemDef(id); const c = [...FISH, ...BUGS].find((x) => x.id === id);
-    const mesh = P.itemMesh(id, def, c?.look, c?.size); mesh.scale.multiplyScalar(1.8); if (def.kind === 'fish') { mesh.rotation.z = Math.PI / 2; mesh.rotation.y = Math.PI / 2; }
+    const mesh = P.worldItem(id, def, c?.look, c?.size); if (def.kind === 'fish') { mesh.rotation.z = Math.PI / 2; mesh.rotation.y = Math.PI / 2; }
+    if (def.kind === 'bug') mesh.rotation.x = 0.95;   // montré de dessus, ailes visibles
+    if (id === 'etoile') mesh.rotation.x = 1.2;
     this.busy = true; this.player.hold(mesh); this.player.act('showoff'); this.player.setMood('happy', 1.8);
     this.sfx.play(def.kind === 'fish' || def.kind === 'bug' || def.kind === 'fossil' ? 'fanfare' : 'pop');
     this.ui.toast(text + (first ? ' (nouveau !)' : ''), true);

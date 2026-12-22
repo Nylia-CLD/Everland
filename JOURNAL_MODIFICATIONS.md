@@ -16,6 +16,12 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (11 h 30) — objets qui flottent, tailles, pentes (feuille de route 0.4, 0.5, 0.6)
+- **Flottants** (recherche automatique par petits cubes de 6 cm reliés au sol ; île TEST, 6 bâtiments, 6 îles de voyage) : banc de la boutique, sachets, pots, caisse, sacs à dos et combinaison dans la boutique, écrans de l'aéroport, lanternes du camping (pendues dans le vide, maintenant sur les poteaux), chapeaux des piliers de pont (`lowCaps`), bâche de l'étal de miel (`honeyStall`), flocon.
+- **Tailles** : `worldItem()` (props.ts) est la seule taille d'un objet dans le monde : au sol = en main (avant 1,3 contre 1,8 fois). Fruits au sol = fruits dans l'arbre. Coquillages, champignons, cristaux et flocons à ramasser utilisent le même modèle que dans la main (`groundItem`). Insectes vivants 1,5 fois plus grands (13 cm avant, invisibles) et montrés de dessus à la même taille.
+- Une bête posée au sol était un cube bleu : corrigé.
+- **Pentes et grille** : aucune pente sans falaise (3 îles mesurées), arbres et plantes au centre de leur case, une seule plante par case (2 doublons corrigés). Carré beige puis liseré vert en haut des falaises près de la mer : retirés.
+
 ## 22/12 (6 h 30) — collisions (feuille de route 0.3)
 - Mesuré tous les 10 cm dehors, 5 cm dedans, en comparant où l'on peut marcher à ce qui se voit entre chevilles et tête. On ne traverse que l'herbe, les fleurs et le potager (voulu).
 - `game/src/world/solidBox.ts` (nouveau) : un meuble ou un objet posé bloque sur ce qui se voit à hauteur du corps, plus sur la taille de ses cases (`addFurn`, `blocked22`). Un parasol ne bloque que par son pied, un tapis jamais, on passe sous une arche.

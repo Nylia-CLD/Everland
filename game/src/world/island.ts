@@ -17,7 +17,7 @@ import { Decor, Ground, GRID_U } from './terrain';
 import { seasonOf, Season, VILLAGERS, Theme, itemDef, FLOWER_SPECIES, flowerSpecies } from '../core/data';
 import { hasModel, rawModel } from './models';
 import { flattenTerrain, paintPath } from './terrain';
-import { M, PATHS, bakeStatic, box, bridge, cyl, fence, flower, hole, itemMesh, museumBuilding, paquet22, pathTile, sapling, sph, tent, rbox } from './props';
+import { M, PATHS, bakeStatic, box, bridge, cyl, fence, flower, hole, worldItem, groundItem, museumBuilding, pathTile, sapling, sph, tent, rbox } from './props';
 import { animateFountain, animateMoney, boardwalk2, bush, flowerRow, maison26, objDef, playerHouse, shopFront, sign, townHall2 } from './deco';
 
 export const daysSince = (s: string) => { const [y, m, d] = String(s).split('-').map(Number); if (!y) return 99; return Math.floor((Date.now() - new Date(y, m - 1, d).getTime()) / 86400000); };
@@ -758,17 +758,21 @@ export class Island {
     this.things.set(key, { key, type: 'tree', i, j, mesh: t, data: { kind, fruit } });
   }
   addBerry(i: number, j: number, fruit: 'fraise' | 'framboise') { const key = this.key('berry', i, j); const picked = this.edits['picked:' + i + ',' + j] === today(); const m = N.berryBush(fruit, i * 7 + j, !picked && this.season !== 'hiver'); windy(m, 0.03, 0.8); m.position.copy(this.at(i, j)); m.rotation.y = i + j; this.scene.add(m); this.occ[idx(i, j)] = 1; this.things.set(key, { key, type: 'berry', i, j, mesh: m, data: { fruit } }); }
+  /** une seule plante par case : la nouvelle remplace la mauvaise herbe */
+  private clearPlant(i: number, j: number, types: string[]) { for (const ty of types) { const t = this.things.get(this.key(ty, i, j)); if (t) { this.scene.remove(t.mesh); this.things.delete(t.key); } } }
   addFlower(i: number, j: number, color: number, item?: string) {
+    this.clearPlant(i, j, ['weed']);
     const key = this.key('flower', i, j); const f = D.flowerModel(color, i * 7 + j, flowerSpecies(item)); if (item) f.scale.setScalar(1.2); windy(f, 0.05, 0.6); f.position.copy(this.at(i, j)); this.scene.add(f);
     this.things.set(key, { key, type: 'flower', i, j, mesh: f, data: { color, item: item ?? (color === 0xfff07a ? 'fleur_jaune' : color === 0xffffff ? 'fleur_blanche' : 'fleur_rose') } });
   }
-  addWeed(i: number, j: number) { if (this.edits['path:' + i + ',' + j]) return; const key = this.key('weed', i, j); const m = D.weed(i + j); windy(m, 0.06, 0.5); m.rotation.y = i; m.position.copy(this.at(i, j)); this.scene.add(m); this.things.set(key, { key, type: 'weed', i, j, mesh: m, data: {} }); }
+  addWeed(i: number, j: number) { if (this.edits['path:' + i + ',' + j] || this.things.has(this.key('flower', i, j))) return; const key = this.key('weed', i, j); const m = D.weed(i + j); windy(m, 0.06, 0.5); m.rotation.y = i; m.position.copy(this.at(i, j)); this.scene.add(m); this.things.set(key, { key, type: 'weed', i, j, mesh: m, data: {} }); }
   addSpecial(kind: string, i: number, j: number, R: () => number) {
+    this.clearPlant(i, j, ['weed', 'flower']);
     let mesh: THREE.Object3D, item = '';
     if (kind === 'shoot') { mesh = D.digStar(); item = 'pousse'; }
-    else if (kind === 'mushroom') { item = R() < 0.1 ? 'champi_rare' : R() < 0.5 ? 'champi_rouge' : 'champi_brun'; mesh = P.mushroom(item); }
-    else if (kind === 'crystal') { mesh = P.crystal(); item = 'cristal'; }
-    else if (kind === 'snowflake') { mesh = P.snowflakeItem(); item = 'flocon'; this.spinners.push(mesh); }
+    else if (kind === 'mushroom') { item = R() < 0.1 ? 'champi_rare' : R() < 0.5 ? 'champi_rouge' : 'champi_brun'; mesh = groundItem(item, itemDef(item)); }
+    else if (kind === 'crystal') { item = 'cristal'; mesh = groundItem(item, itemDef(item)); }
+    else if (kind === 'snowflake') { item = 'flocon'; mesh = groundItem(item, itemDef(item)); this.spinners.push(mesh); }
     else if (kind === 'rareflower') { item = ['rose_bleue', 'tulipe_noire', 'lys_dore', 'fleur_rose', 'fleur_jaune'][Math.floor(R() * 5)]; this.addFlower(i, j, itemDef(item).color!, item); return; }
     else return;
     mesh.position.copy(this.at(i, j)); this.scene.add(mesh);
@@ -784,7 +788,7 @@ export class Island {
       if (cell[k] === 'sand' && shells < 14 && this.flat(i, j, 'sand') && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inside(i + a, j + b) && cell[idx(i + a, j + b)] === 'sea')) {   // coquillages au ras de l'eau
         const kind = r() < 0.12 ? 'conque' : r() < 0.3 ? 'etoile' : 'coquillage';
         const key = this.key('shell', i, j); if (this.things.has(key)) continue;
-        const s = P.bakeStatic(P.shell(kind)); s.scale.setScalar(1.5); s.position.copy(this.at(i, j)); s.rotation.y = r() * 6; this.scene.add(s);
+        const s = groundItem(kind, itemDef(kind)); s.position.copy(this.at(i, j)); s.rotation.y = r() * 6; this.scene.add(s);
         this.things.set(key, { key, type: 'shell', i, j, mesh: s, data: { kind } }); shells++;
       } else if (digs < nDig && this.flat(i, j) && this.neighFree(i, j, 1)) {
         const key = this.key('dig', i, j); if (this.things.has(key)) continue;
@@ -1175,9 +1179,8 @@ export class Island {
       }
     }
     const def0 = itemDef(id),
-      m = id === 'cadeau' ? paquet22() : (itemMesh as any)(id, def0);
-    (m.scale.multiplyScalar(1.3),
-      m.position.copy(from),
+      m = worldItem(id, def0);
+    (m.position.copy(from),
       this.scene.add(m),
       this.drops.push(({
         mesh: m,
