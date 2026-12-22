@@ -16,6 +16,18 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (nuit) — interface « claire » d'après les 5 captures de référence de la créatrice
+Elle a envoyé 5 captures d'un jeu d'île cosy (en jeu, téléphone, fabrication, objectifs, sac) : « je veux exactement ça et même mieux », « quelque chose de terminé ». Repris : la clarté, les formes, la mise en page, les pictogrammes à plat. Pas repris : leurs dessins, logos ou éléments de marque.
+- `game/src/ui/theme-clair.css` (nouveau, chargé après theme-ile.css) : panneaux crème unis aux coins très arrondis, plus de pois ni de coutures ni de rubans ; une seule police ronde (Nunito) ; titres simples centrés ; boutons à plat.
+- En jeu : quand on ne bouge plus, l'heure s'affiche en grand en blanc sans panneau en bas à gauche, avec la date dans une petite pastille ; la petite carte est un rectangle arrondi en bas à droite ; l'outil et « F menu » s'effacent pendant ce temps ; le ramassage remonte au-dessus de la carte.
+- Téléphone : grand rectangle crème, titre centré, 15 applis en carrés arrondis de couleurs vives avec des pictogrammes à plat dessinés (`iconsIle.ts`, appIcon), sans rubriques. Listes (Demandes…) en cartes pastel.
+- Menu F et bouton téléphone : mêmes pictogrammes à plat. Les icônes peintes engrenage, sac, téléphone, carte, musée, livre, etc. sont remplacées partout par ces pictogrammes (`icons.ts`, table FLAT).
+- Sac : grande bulle souple, objets posés sans cases, petits ronds pour les places vides, sélection en rond jaune.
+- Établi refait (`ui.ts` openCraft) : grille d'objets à gauche (coche verte si fabricable), fiche à droite avec les ingrédients « Bois ---- 0 / 6 » et le bouton Fabriquer. Avant : cartes trop serrées, bouton coupé.
+- Plus d'emoji non plus dans le contenu des fenêtres et du téléphone (stripEmoji).
+- Vérifié : tsc, build, captures (en jeu immobile, téléphone, demandes, catalogue, encyclo, habitants, sac, établi, pause, paramètres, menu, roue, dialogue), bots.
+- Pas vérifié : sur son PC, sur téléphone, à deux.
+
 ## 22/12 (minuit) — correctif : crash des dialogues
 - Cause : le filtre anti-emoji ajouté dans ui.say() (PR 29) faisait text.replace(). Certains habitants passent une LISTE de phrases (« Comment ça va ? », « Raconte-moi un secret », petits boulots) : replace n'existe pas sur une liste, le jeu plantait.
 - Correctif (game/src/ui/ui.ts) : une liste donne une phrase tirée au hasard ; tout texte passe par String() avant le filtre.
