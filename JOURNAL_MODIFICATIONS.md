@@ -16,10 +16,14 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
-## 22/12 (minuit) — correctif : crash des dialogues
-- Cause : le filtre anti-emoji ajouté dans ui.say() (PR 29) faisait text.replace(). Certains habitants passent une LISTE de phrases (« Comment ça va ? », « Raconte-moi un secret », petits boulots) : replace n'existe pas sur une liste, le jeu plantait.
-- Correctif (game/src/ui/ui.ts) : une liste donne une phrase tirée au hasard ; tout texte passe par String() avant le filtre.
-- Vérifié : say() avec une liste et avec un texte, 0 erreur.
+## 22/12 (1 h) — dialogues : jeu bloqué après une conversation (PR 30 incluse)
+- Signalé par la créatrice : « le dialogue fait crash le jeu ». **Pas reproduit tel quel** : sur le HTML livré (ecc1db8), toutes les réponses de tous les personnages (TEST + partie neuve), marchands sur 25 jours, voyages, outils en main et Espace martelé n'ont donné aucune erreur. À confirmer avec elle (à qui elle parlait, figé ou noir).
+- Correction d'une fausse piste : la PR 30 disait que des habitants passent une LISTE de phrases à say(). Faux, la liste est suivie de [index]. Son String() reste comme simple protection.
+- Défauts réels trouvés et corrigés :
+  - T, P, I, Tab ou C pendant un dialogue ouvraient une fenêtre derrière la bulle ; le dialogue fini, le personnage ne bougeait plus. Cause : le clavier ne vérifiait pas qu'un dialogue était ouvert. Les raccourcis sont maintenant ignorés pendant un dialogue (`bindInput`, game.ts).
+  - Échap ne faisait rien pendant un dialogue : il passe la réplique ou choisit « Au revoir / Annuler / Plus tard » (`escapeDialog`, ui.ts). Il ne valide jamais un achat.
+  - Une sauvegarde sans `friends` ou `daily` faisait planter la conversation : champs complétés dans `start()`.
+- Protections : une réponse qui échoue referme le dialogue et affiche le souci (`pickChoice`) ; image coupée par la carte graphique : partie sauvegardée et message ; un appui gardé en mémoire n'agit plus pendant un dialogue.
 
 ## 21/12 (matin) — interface « île vivante », 2e partie : roue, téléphone, création du perso, choix de l'île (branche claude/project-thread-ds3top)
 - `game/src/ui/theme-ile.css` (suite) : roue des outils en disque crème à pois avec couture, outils en pastilles blanches qui « poppent », numéros en pastilles corail, outil en main entouré de vert ; téléphone corail à pois, écran crème à pois avec couture, titres de rubriques verts avec pointillés, applis en tuiles colorées à pois, Catalogue/Touches côte à côte ; fenêtre Gestes ; création du personnage (titre en ruban corail, onglets verts, cases sélectionnées en jaune à pois cerclées de corail, grand bouton jaune rayé, carte de confirmation) ; choix de l'île (fond mer à pois, ruban « Agence Brindille », cartes blanches).

@@ -164,7 +164,7 @@ export class UI {
   }
 
   // ---------- dialogues ----------
-  say(name: string, text: string, toy: Toy | null, mood: Mood = 'smile', choices?: [string, () => void][]) { // certains habitants passent une liste de phrases : on en tire une au hasard (avant : plantage du jeu)
+  say(name: string, text: string, toy: Toy | null, mood: Mood = 'smile', choices?: [string, () => void][]) { // protection : si un jour on passe une liste de phrases, on en tire une au hasard
     if (Array.isArray(text)) text = (text as any)[Math.floor(Math.random() * (text as any).length)] ?? '';
     text = noEmoji(String(text ?? '')); choices = choices?.map(([l, f]) => [noEmoji(String(l ?? '')), f]); this.queue.push({ name, text, toy, mood, choices }); if (!this.dialogOpen) this.next(); }
   private next() {
@@ -186,7 +186,20 @@ export class UI {
     const box = this.dialog.querySelector('.choices')!; box.innerHTML = '';
     if (!choices) return;
     this.dialog.querySelector('.nx')!.classList.add('hidden');
-    choices.forEach(([label, fn], i) => { const b = h('button', i === 0 ? 'sel' : '', esc(label)); b.onclick = (e) => { e.stopPropagation(); this.queue = []; this.next(); fn(); }; b.onmouseenter = () => { this.choiceSel = i; box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('sel', k === i)); }; box.append(b); });
+    choices.forEach(([label, fn], i) => { const b = h('button', i === 0 ? 'sel' : '', esc(label)); b.onclick = (e) => { e.stopPropagation(); this.queue = []; this.next(); this.pickChoice(label, fn); }; b.onmouseenter = () => { this.choiceSel = i; box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('sel', k === i)); }; box.append(b); });
+  }
+  /** une réponse qui échoue ne doit jamais laisser le jeu bloqué : on referme tout et on montre le souci (à envoyer en capture) */
+  private pickChoice(label: string, fn: () => void) {
+    try { fn(); } catch (e: any) { console.error('[dialogue]', label, e); this.closeDialog(); this.toast('Petit souci avec « ' + label + ' » : ' + String(e?.message ?? e).slice(0, 120)); }
+  }
+  /** Échap pendant un dialogue : passe la réplique, ou choisit la réponse « Au revoir / Annuler / Plus tard… » s'il y en a une */
+  escapeDialog() {
+    if (!this.dialogOpen) return;
+    if (this.typing < this.fullText.length) { this.finishTyping?.(); return; }
+    const bs = [...this.dialog.querySelectorAll<HTMLElement>('.choices button')];
+    if (!bs.length) return this.next();
+    const out = bs.reverse().find((b) => /^(au revoir|à plus tard|annuler|fermer|rien|laisser|non\b|plus tard|pas maintenant|peut-être plus tard|finalement non|rester)/i.test(b.textContent ?? ''));
+    if (out) out.click(); else this.closeDialog();
   }
   closeDialog() { this.queue = []; this.next(); }
   finishTyping: (() => void) | null = null;

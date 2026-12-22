@@ -180,6 +180,8 @@ export class Game {
       (this.renderer.toneMappingExposure = 1.05),
       (this.camera = new THREE.PerspectiveCamera(38, 1, 0.3, 400)),
       (this.scene.fog = new THREE.Fog(12576501, 45, 120)));
+    // la carte graphique peut lâcher l'image (écran noir ou figé) : on sauvegarde, on prévient, et three.js redessine tout quand elle revient
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { this.persist(); this.ui?.toast('L\'image s\'est coupée un instant, elle revient…'); } catch { /* */ } });
   }
 
   // ---------- démarrage ----------
@@ -404,6 +406,8 @@ export class Game {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
     if (save.island !== this.seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: this.seed }); }
     save.tools = TOOLS.map((t) => t.id); save.accs ??= [];
+    // sauvegarde ancienne ou incomplète : on complète ce qui manque (sinon parler à un habitant faisait planter la conversation)
+    save.friends ??= {}; save.daily ??= {}; save.inv ??= []; save.upgrades ??= []; save.caught ??= []; save.outfits ??= ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.tool ??= 'none'; save.name ||= 'Moi'; save.money ??= 1000; save.bag ??= 20;
     // 21/12 : le papillon Citron avait le même id que le fruit citron (une prise devenait un citron dans le sac). Ancien id dans l'encyclopédie → nouvel id.
     if (save.caught?.includes('citron')) save.caught = [...new Set(save.caught.map((c: string) => (c === 'citron' ? 'papillon_citron' : c)))];
     this.save = save; if (save.day !== today()) { save.day = today(); save.daily = {}; }
@@ -515,6 +519,12 @@ export class Game {
         if (k === ' ' || k === 'e' || k === 'enter') {
           if ((e.preventDefault(), e.repeat && !this.ui.dialogOpen)) return;
           this.ui.dialogOpen ? this.ui.advance() : this.action();
+        }
+        // pendant un dialogue, les raccourcis (téléphone, sac, roue, gestes, outils…) sont ignorés : ils s'ouvraient derrière la bulle et le jeu restait bloqué ensuite
+        if (this.ui.dialogOpen) {
+          if (k === 'tab') e.preventDefault();
+          if (k === 'escape' && !e.repeat) this.ui.escapeDialog();
+          return;
         }
         if (
           (k === 'tab' && (e.preventDefault(), this.ui.toggleWheel()),
@@ -715,6 +725,7 @@ export class Game {
   /** action impossible : le personnage fait « non » de la tête + message */
   refuse(msg: string) { this.player.act('no'); this.sfx.play('nope'); this.ui.toast(msg); }
   action() {
+    if (this.ui.dialogOpen) return;   // un appui gardé en mémoire ne doit pas relancer une action (ou un 2e dialogue) pendant qu'on parle
     // appui pendant un geste (coup de hache, pelle…) : gardé en mémoire et joué dès que le geste finit,
     // au lieu d'être ignoré sans rien dire (signalé par les bots : « la hache ne donne rien »)
     if (this.busy || this.moveAnim) {

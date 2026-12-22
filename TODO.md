@@ -278,3 +278,9 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 ## Message du 22/12 (1 h) — caméra
 - [x] « La caméra est mal gérée, elle bloque mes mouvements de caméra à cause des nombreux obstacles. » (22/12 : les arbres ne déplacent plus la caméra ; dès qu'elle tourne ou zoome, l'aide s'efface et ne revient que 2,5 s après ; aide plus douce et limitée ; caméra V : se rapproche seulement devant un mur de bâtiment, sans changer d'angle ni passer au-dessus de la tête. À juger en jouant)
 - [x] « Dans la boutique (et sûrement tous les bâtiments), quand je monte en haut de l'écran, les modèles 3D en bas de l'écran disparaissent petit à petit et sont coupés. » (22/12 : la caméra coupait tout ce qui était à plus de 2,55 m devant le personnage, pour cacher les murs. Maintenant rien n'est coupé, seuls les murs du côté de la caméra sont cachés. Vérifié en captures : boutique, aéroport, mairie, camping, maison ; le musée a sa propre caméra et n'était pas touché)
+
+## Message du 22/12 1 h (dialogues)
+- [ ] « Le dialogue fait crash le jeu » : plantage exact pas reproduit, attendre sa confirmation sur la nouvelle version
+- [x] Téléphone, sac, roue ou gestes ouverts pendant un dialogue : le jeu restait bloqué
+- [x] Échap ferme ou passe un dialogue
+- [x] Sauvegarde incomplète : parler à un habitant plantait
