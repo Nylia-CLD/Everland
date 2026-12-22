@@ -357,7 +357,8 @@ body:has(.ui.mm-on) .pickups { bottom: 214px !important; }
   .clock { left: 14px !important; bottom: 14px !important; } .ui.mm-on .clock { left: 14px !important; bottom: 14px !important; }
   .clock .time { font-size: 40px !important; } .clock .date { font-size: 12px !important; padding: 2px 10px !important; }
   body:has(.ui.mm-on) .pickups { bottom: 140px !important; }
-  .bag2 { --cell: 50px; top: 6px; } .slot.b2 canvas, .slot.b2 img, .slot.b2 .thumb { width: 42px !important; height: 42px !important; }
+  .bag2 { --cell: 50px; top: 74px; }
+  .craft2 { height: auto !important; } .cr-grid { max-height: 30vh !important; } .cr-sheet { min-height: 230px; } .slot.b2 canvas, .slot.b2 img, .slot.b2 .thumb { width: 42px !important; height: 42px !important; }
   .b2-wrap { padding: 34px 20px 58px; } .b2-pop { left: calc(20px + (var(--c) + .5) * var(--cell)); top: calc(34px + (var(--r) + 1) * var(--cell) + 4px); min-width: 170px; }
   .b2-foot { left: 18px; } .b2-money b { font-size: 18px; } .b2-round { width: 48px; height: 48px; } .b2-x { right: 10px; top: 4px; }
   .win.craftwin footer .small { display: none; }
