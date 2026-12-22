@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (15 h 30) — façades des maisons des habitants (7.8, branche claude/project-thread-goumd8)
+- Avant : toutes les maisons d'habitants étaient identiques (crépi beige), seul le toit changeait. Nouveau `game/src/world/maisonsHab.ts` : `LOOKS[id]` décrit la maison de chacun des 10 habitants (matière et couleur des murs, toit, hauteur du pignon, porte, volets, fleurs, forme de la fenêtre du haut, enseigne, objets devant, boîte aux lettres). `maison26()` (`deco.ts`) prend ce descriptif en 5e paramètre ; sans lui, rien ne change (maison de la joueuse).
+- Collisions (`island.ts`) : murs fixes dans `wallRect` pour ces maisons, boîte aux lettres solide. Outil de test : `window.__maison(id)`.
+- Vérifié : les 10 maisons de jour et 4 de nuit, village en été et en hiver, passage libre jusqu'à la porte des 6 maisons de l'île TEST. Planche : planches/Decor-10-maisons-habitants.jpg. Pas vérifié : arriver à pied en jouant, à deux joueurs, fluidité sur une vraie carte graphique.
+
 ## 22/12 (14 h 30) — cascades et îles de voyage (branche claude/project-thread-goumd8)
 - Cascades (`island.ts` `addFalls`) : l'écume faite de boules blanches et les tirets gris sont supprimés. Nouvelle fonction `ecume()` dans `details3d.ts` : brume qui monte et mousse qui s'étale sur l'eau, teintée la nuit. Le rideau suit la vraie pente de l'eau (avant : l'axe de la case, donc de travers sur les côtes en biais) et l'eau arrive à plat avant de se courber. Pas de gros rocher à moins de 2,9 m d'une chute.
 - Certaines chutes n'avaient ni rideau ni écume (case trouvée au ras de la berge, ou rivière qui tourne) : recentrage sur l'eau et sur l'arête, largeur jusqu'à 5,5 m.

@@ -6,6 +6,7 @@ import * as D from './deco';
 import { wallMat } from './house2';
 import { WATER_GLSL, snowRoof } from './terrain';
 import { METEO } from './meteo';
+import { LOOKS, BOITE } from './maisonsHab';
 import { ecume } from './details3d';
 import { clotureBois, echelle, escalier } from './rampes3d';
 import { archeCamping, piquet, receptionCamping } from './camping3d';
@@ -185,6 +186,7 @@ export class Island {
         (opts as any).tier26,
         ROOFS[((opts as any).color ?? 0) % ROOFS.length],
         (opts as any).facade ?? 3,
+        LOOKS[(opts as any).villager],
       )),
         (name = (opts as any).villager ? 'Maison de ' + (VILLAGERS.find((v) => v.id === (opts as any).villager)?.name ?? '') : 'Maison de ' + ((opts as any).ownerName ?? 'joueur')));
     let frontZ = NaN;
@@ -212,6 +214,7 @@ export class Island {
       isNaN(frontZ) || (door.z = pos.z + Math.min(frontZ, h / 2) + 0.6),
       kind === 'tente' && door.set(pos.x, pos.y, pos.z + 2.4),
       kind === 'house' && door.set(pos.x, pos.y, pos.z + 2.3));
+    if (LOOKS[(opts as any).villager]) this.solids.push({ x0: pos.x + BOITE.x - BOITE.r, x1: pos.x + BOITE.x + BOITE.r, z0: pos.z + BOITE.z - BOITE.r, z1: pos.z + BOITE.z + BOITE.r, y: 0, tag: id } as any);
     const b = { id: id, name: name, kind: kind, i: i, j: j, w: w, h: h, door: door, group: g, owner: (opts as any).owner, villager: (opts as any).villager };
     return (
       ((b as any).look = `${(opts as any).facade}:${(opts as any).color}:${(opts as any).tier26}`),
@@ -1259,6 +1262,8 @@ export class Island {
     });
     if (box.isEmpty()) return null;
     const r = { x0: box.min.x - 0.08, x1: box.max.x + 0.08, z0: box.min.z - 0.08, z1: box.max.z + 0.08 };
+    // maisons des habitants : murs et objets posés contre la façade, sans compter la boîte aux lettres (elle a sa propre collision)
+    if (LOOKS[b.villager]) { const p = g.position; r.x0 = p.x - 1.64; r.x1 = p.x + 1.64; r.z1 = p.z + 1.8; }
     // modèle pas encore complet (chargement) : on garde toutes les cases, sans mémoriser
     if ((r.x1 - r.x0) * (r.z1 - r.z0) < 0.6 * b.w * b.h) return null;
     b._wall = { g, r };
