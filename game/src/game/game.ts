@@ -1,3 +1,5 @@
+import { Chemins } from './chemins';
+import { Vie } from './vieHabitants';
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
 import { METEO, Meteo } from '../world/meteo';
@@ -70,6 +72,7 @@ export class Game {
   fishing: { state: 'wait' | 'approach' | 'nibble' | 'bite' | 'gone' | 'empty' | 'fight' | 'escaped'; [k: string]: any; t: number; bob: THREE.Object3D; line: THREE.Line; target: THREE.Vector3; sh?: any; nibbles: number } | null = null;
   placing: { kind: 'path' | 'fence' | 'build' | 'furn' | 'plan35'; style?: string; bkind?: string; item?: string; [k: string]: any } | null = null; ghost: THREE.Object3D | null = null; ghostKey = '';
   busy = false; started = false; hint = '';
+  chemins = new Chemins(this); vie = new Vie(this);
   growT = 0; camYaw = 0; camDist = 14; camH = 7.2; camMode: 'bas' | 'iso' | 'tps' | 'fps' = 'bas'; camPitch = 0;
   where: 'home' | 'myst' = 'home'; theme: Theme | null = null; interior: Interior | null = null; interiorBld: Bld | null = null; intNpc: Toy | null = null; outPos = new THREE.Vector3();
   moveAnim: { from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; arc: number } | null = null;
@@ -403,7 +406,7 @@ export class Game {
     }
     if (this.started && b.owner === this.net.me) this.ui.toast('Ta maison est construite ! 🏠', true);
   }
-  isHome(vid: string) { const gt = gameTime(); const h = gt.h; if (h >= 21 || h < 6) return true; const block = Math.floor((h * 60) / 90); return (block + hashStr(vid)) % 3 === 0; }
+  isHome(vid: string) { return this.vie.chezLui(vid); }
   newSave(name: string, look: Look): Save { return { name, look, money: 1000, inv: [], tools: TOOLS.map((t) => t.id), tool: 'none', bag: 20, upgrades: [], caught: [], friends: {}, day: today(), daily: {}, created: Date.now(), outfits: ['tshirt', 'dress', 'overalls', 'sweater', 'none'], v: 2 }; }
   start(save: Save) {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
@@ -3486,6 +3489,8 @@ export class Game {
         }
       });
     } else {
+      this.chemins.tick(dt);
+      this.safe('vie des habitants', () => this.vie.tick());
       for (const n of this.npcs) this.safe('pnj', () => this.updateNPC(n, dt));
       if (
         (this.safe('animaux', () => {
@@ -3978,23 +3983,16 @@ export class Game {
     n.wait -= dt;
     if (!n.target && n.wait <= 0) {
       for (let tries = 0; tries < 8; tries++) {
-        const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 7; const tx = n.home.x + Math.cos(a) * r, tz = n.home.z + Math.sin(a) * r;
-        const ok = this.island.canStand(tx, tz, heightAt(T.root.position.x, T.root.position.z), false); if (ok.ok && !this.roomFor(tx, tz, ok.y, 0.5)) continue;
-        if (ok.ok) { n.target = new THREE.Vector3(tx, ok.y, tz); break; }
+        const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 7;
+        const q = this.chemins.proche(n.home.x + Math.cos(a) * r, n.home.z + Math.sin(a) * r, 0.6);
+        if (q) { n.target = q; break; }
       }
       n.wait = 2 + Math.random() * 5;
       if (Math.random() < 0.25) T.setMood((['happy', 'sleepy', 'surprised', 'love', 'smile'] as Mood[])[Math.floor(Math.random() * 5)], 2);
     }
-    if (n.target) {
-      const p = T.root.position; const dx = n.target.x - p.x, dz = n.target.z - p.z; const d = Math.hypot(dx, dz);
-      if (d < 0.2) { n.target = null; T.anim.speed = 0; }
-      else {
-        const sp = ((n as any).quad ? 0.35 + ((n as any).quad.userData?.stride ?? 0.3) * 1.3 : 1.5) * dt; const nx = p.x + (dx / d) * sp, nz = p.z + (dz / d) * sp;
-        const ok = this.island.canStand(nx, nz, p.y, false); if (ok.ok && !this.roomFor(nx, nz, p.y, 0.4) && this.roomFor(p.x, p.z, p.y, 0.4)) ok.ok = false; if (ok.ok && this.where === 'home' && !this.interior) { const dP = Math.hypot(this.pos.x - nx, this.pos.z - nz); if (dP < 0.62 && dP < Math.hypot(this.pos.x - p.x, this.pos.z - p.z)) ok.ok = false; }
-        if (ok.ok) { const want = Math.atan2(dx, dz); let a = want - T.root.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); T.root.rotation.x = 0; T.root.rotation.z = 0; T.root.rotation.y += a * Math.min(1, dt * 10); if (Math.abs(a) < 0.6) { p.x = nx; p.z = nz; p.y = ok.y; T.anim.speed = 0.5; } else T.anim.speed = 0.15; }
-        else { n.target = null; T.anim.speed = 0; }
-      }
-    }
+    // marche avec recherche de chemin (chemins.ts) : contourne les obstacles et les gens
+    if (n.target) this.chemins.marche(n, dt, (n as any).quad ? 0.35 + ((n as any).quad.userData?.stride ?? 0.3) * 1.3 : 1.5);
+    else T.anim.speed = 0;
     T.update(dt);
   }
   topH = 26;

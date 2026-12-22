@@ -3,6 +3,13 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (11 h) — habitants : déplacements et vie quotidienne (6.8 et 6.9, branche claude/project-thread-v6fc3b)
+- Avant : les habitants marchaient en ligne droite vers un point au hasard et s'arrêtaient au premier obstacle ; ils apparaissaient ou disparaissaient toutes les 90 minutes de jeu.
+- `game/src/game/chemins.ts` : recherche de chemin sur une grille de 0,5 m. Pour envoyer quelqu'un : `n.target = point` ; `n.target` redevient null à l'arrivée, `n.navFail` = inaccessible. La carte se refait seule quand un arbre, une clôture, un pont, un meuble ou un bâtiment change.
+- `game/src/game/vieHabitants.ts` : `RYTHME` (lever, coucher, goûts de chacun), `programme()` (qui fait quoi, même résultat pour les deux joueurs), `Vie` (gestes, objets en main, entrée et sortie par la porte). Occupation différente toutes les 4 minutes réelles ; sous la pluie, presque tout le monde s'abrite.
+- `game.isHome(id)` répond maintenant selon ce qu'on voit (habitant rentré par sa porte). Branché dans `main.ts` après `animPersos.ts`.
+- Mesuré : 6 habitants, 2 min 30 de marche à travers l'île, 0 position dans un obstacle, distance minimale entre deux personnes 62 cm, environ 0,5 ms par image. Vu en jeu à 3 h, 8 h, 12 h 30, 16 h, 19 h 30, 22 h. Tests des dialogues sans erreur. Pas vérifié : à deux joueurs, sur l'île neuve avec les 10 habitants.
+
 ## 22/12 (6 h) — nouveaux modèles des habitants (feuille de route 6.7, branche claude/project-thread-v6fc3b)
 - 26 personnages remodelés d'après la planche 12 : 10 habitants, 4 membres du personnel, 4 visiteurs, 3 marchands, 4 campeurs, le pilote. Tête plus petite, vrais bras et jambes, vêtements modelés, tissus et pelage peints.
 - `blender/habitants.py` (générateur) et `blender/habitants_pack.sh` (assemble et compresse, ~40 s ; on peut ne refaire que certains ids) → `game/public/habitants.glb` (3,5 Mo ; chaque HTML passe d'environ 35 à 41 Mo).

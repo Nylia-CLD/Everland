@@ -647,9 +647,8 @@ function install(g: any) {
     let best: any = null, bd = maxD;
     for (const [id, o] of g.island.objs) { const k = g.island.edits['obj:' + id]?.k || ''; if (!BENCH.test(k) || benchTaken.has(o.mesh) || !o.mesh.parent) continue; const d = o.mesh.position.distanceTo(n.home); if (d < bd) { bd = d; best = o.mesh; } }
     if (!best) return false;
-    const sObj = seatOf(best), p0 = n.toy.root.position, d = p0.distanceTo(sObj.front);
-    // les habitants marchent tout droit : on ne choisit le banc que si le chemin est libre
-    for (let u = 0.5; u < d; u += 0.5) { const x = p0.x + (sObj.front.x - p0.x) * (u / d), z = p0.z + (sObj.front.z - p0.z) * (u / d); if (!g.island.canStand(x, z, p0.y, false).ok) return false; }
+    const sObj = seatOf(best);
+    if (!g.chemins.proche(sObj.front.x, sObj.front.z, 0.5)) return false;
     n.__bench = { obj: best, s: sObj, sitting: false, t: 0 }; n.target = sObj.front.clone();
     return true;
   }

@@ -335,8 +335,8 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 
 ## Habitants vivants (22/12) — feuille de route 6.7 à 6.11 (fil « Rendre les habitants vivants »)
 - [x] 6.7 Modèles des 10 habitants, du personnel, des visiteurs, marchands, campeurs et du pilote refaits d'après la planche 12 (26 personnages, même niveau).
-- [ ] 6.8 Déplacements : contourner les obstacles, ne rien traverser.
-- [ ] 6.9 Vie quotidienne : matin, midi, soir, nuit.
+- [x] 6.8 Déplacements : ils cherchent leur chemin, contournent les obstacles et les gens, passent les ponts, préfèrent les chemins posés.
+- [x] 6.9 Vie quotidienne : matin, midi, soir, nuit ; 14 occupations, goûts et heures de lever propres à chacun.
 - [ ] 6.10 Paroles : au moins 40 phrases propres à chacun, jamais deux fois la même dans une journée.
 - [ ] 6.11 Amitié : petites demandes, cadeaux, lettres, souvenirs, anniversaires.
 - À voir (6.5 / 6.12) : le personnage joueur garde l'ancien style à grosse tête, il jure un peu à côté des nouveaux habitants.
