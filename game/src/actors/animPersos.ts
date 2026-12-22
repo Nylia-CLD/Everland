@@ -36,6 +36,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { Toy } from './toy';
+import { toCell, cell as CELL, idx as cidx, inside, heightAt, SEA_Y, OX, OY, S as GS, NX, wG, mG } from '../world/map';
 
 const W: any = window as any;
 if (!W.__animPersos) {
@@ -98,14 +99,19 @@ function install(g: any) {
     if (!baseMat[key]) {
       const o: any = { foam: { color: 0xffffff, roughness: 0.35, emissive: 0x7f8f99 }, drop: { color: 0xcdeeff, roughness: 0.1, metalness: 0.1, emissive: 0x2a5a7a }, bubble: { color: 0xeafcff, roughness: 0.05, emissive: 0x5a8aa0 },
         ripple: { color: 0xffffff, roughness: 0.4, emissive: 0x9fb4c0, side: THREE.DoubleSide }, heart: { color: 0xff6f91, roughness: 0.5, emissive: 0x6a1030 }, zed: { color: 0x6f86e8, roughness: 0.6, emissive: 0x24306a },
-        star: { color: 0xfff0a0, roughness: 0.3, emissive: 0xc0a040 }, dust: { color: 0xe8dcc0, roughness: 1, emissive: 0x403828 } }[key];
+        star: { color: 0xfff0a0, roughness: 0.3, emissive: 0xc0a040 }, dust: { color: 0xe8dcc0, roughness: 1, emissive: 0x403828 },
+        sand: { color: 0xf3dfaa, roughness: 1, emissive: 0x5a4a2a }, earth: { color: 0xb89068, roughness: 1, emissive: 0x3a2818 }, snow: { color: 0xffffff, roughness: 0.8, emissive: 0x8a96a8 },
+        leaf: { color: 0x86c95e, roughness: 0.9, emissive: 0x1e3a12, side: THREE.DoubleSide }, grain: { color: 0xd9c08a, roughness: 1, emissive: 0x3a3020 } }[key];
       baseMat[key] = new THREE.MeshStandardMaterial({ ...o, transparent: true, depthWrite: false });
     }
     return baseMat[key];
   };
   const parts: any[] = [];
+  const freeMat: Record<string, any[]> = {};   // matériaux réutilisés : les jeter forçait three.js à recompiler le shader à la particule suivante (petit gel)
   function spawn(o: any) {
-    const m = new THREE.Mesh(o.geo || GEO.ball, (matOf(o.mat) as any).clone()); m.castShadow = false; m.receiveShadow = false;
+    const pool = freeMat[o.mat] || (freeMat[o.mat] = []);
+    const mt = pool.pop() || (matOf(o.mat) as any).clone(); mt.__k = o.mat;
+    const m = new THREE.Mesh(o.geo || GEO.ball, mt); m.castShadow = false; m.receiveShadow = false;
     m.position.copy(o.pos); const s = o.size ?? 0.05; if (typeof s === 'number') m.scale.setScalar(s); else m.scale.set(s[0], s[1], s[2]);
     if (o.rot) m.rotation.copy(o.rot); m.renderOrder = 3; g.scene.add(m);
     parts.push({ m, v: o.vel ? o.vel.clone() : new THREE.Vector3(), t: 0, life: o.life ?? 1, grav: o.grav ?? 9.8, drag: o.drag ?? 0, s0: m.scale.clone(), grow: o.grow ?? 0, op: o.op ?? 0.9, floorY: o.floorY, wob: o.wob ?? 0, spin: o.spin ?? 0, face: o.face, ph: Math.random() * 6 });
@@ -123,7 +129,7 @@ function install(g: any) {
       const f = p.grow ? 1 + p.grow * smr(k) : k > 0.75 ? Math.max(0.001, 1 - (k - 0.75) / 0.25) : sm(k / 0.08) * 0.6 + 0.4;
       m.scale.copy(p.s0).multiplyScalar(f);
       m.material.opacity = p.op * (p.grow ? 1 - smr(k) : 1 - sm((k - 0.7) / 0.3));
-      if (p.t >= p.life) { g.scene.remove(m); m.material.dispose(); parts.splice(i, 1); }
+      if (p.t >= p.life) { g.scene.remove(m); const k2 = m.material.__k; if (k2 && freeMat[k2].length < 80) freeMat[k2].push(m.material); else m.material.dispose(); parts.splice(i, 1); }
     }
   }
   const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -140,6 +146,101 @@ function install(g: any) {
   function sparkles(at: THREE.Vector3, n = 14) { for (let k = 0; k < n; k++) { const a = rnd(0, 6.283), s = rnd(0.6, 1.4); spawn({ geo: GEO.star, mat: k % 2 ? 'star' : 'bubble', pos: at.clone().add(new THREE.Vector3(0, rnd(0.2, 0.9), 0)), vel: new THREE.Vector3(Math.cos(a) * s, rnd(0.6, 1.8), Math.sin(a) * s), grav: 1.2, drag: 2.5, size: rnd(0.025, 0.05), life: rnd(0.6, 1.0), spin: 6 }); } }
   function heart(at: THREE.Vector3) { spawn({ geo: GEO.heart, mat: 'heart', pos: at.clone().add(new THREE.Vector3(rnd(-0.15, 0.15), 0, rnd(-0.1, 0.1))), vel: new THREE.Vector3(rnd(-0.1, 0.1), 0.55, 0), grav: 0, size: 0.07, life: 1.4, wob: 0.6, face: true, op: 0.95 }); }
   function zed(at: THREE.Vector3, k: number) { spawn({ geo: GEO.zed, mat: 'zed', pos: at.clone(), vel: new THREE.Vector3(0.12 + 0.05 * k, 0.32, 0), grav: 0, size: 0.09 + 0.03 * k, life: 2.2, wob: 0.35, face: true, op: 0.9 }); }
+
+  // -------------------------------------------------------------------------
+  // SOLS : chaque pas s'adapte au sol (herbe, sable sec ou mouillé, neige, terre,
+  // pierre, gravier, bois, eau peu profonde) : traces de pattes, poussière,
+  // éclaboussures et bruit de pas.
+  // -------------------------------------------------------------------------
+  const PATH_SOL: Record<string, string> = { terre: 'terre', sable: 'sable', herbe_sombre: 'herbe', gravier: 'gravier', dalles: 'bois' };
+  function surfaceAt(x: number, z: number, y: number): string {
+    if (x > 1500 && z > 1500) return 'bois';   // intérieurs (parquet)
+    const c = toCell(x, z); if (!inside(c.i, c.j)) return 'eau';
+    const k = cidx(c.i, c.j), isl = g.island;
+    if (isl.occ && isl.occ[k] === 2) return 'bois';   // pont
+    const pth = isl.things && isl.things.get('path:' + c.i + ',' + c.j);
+    if (pth && pth.data && pth.data.kind) return PATH_SOL[pth.data.kind] || 'pierre';
+    if (y < SEA_Y + 0.03) return 'eau';
+    const gi = Math.round((x - OX) * GS), gj = Math.round((-z - OY) * GS), gk = gj * NX + gi;
+    if (mG[gk] > 0.3 && wG[gk] > y - 0.02) return 'eau';   // bord de rivière / mare
+    const cl = CELL[k];
+    if (cl === 'sand' || cl === 'sea') return heightAt(x, z) < 0.07 ? 'sable_mouille' : 'sable';
+    if (cl === 'cliff') return 'pierre';
+    return isl.season === 'hiver' ? 'neige' : 'herbe';
+  }
+  // traces de pattes : un coussinet + 3 doigts, réserve de 70 traces qui s'effacent doucement
+  const PRINT_TEX = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d')!;
+    const grd = (cx: number, cy: number, rx: number, ry: number) => { x.save(); x.translate(cx, cy); x.scale(rx, ry); const gr = x.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, 1, 0, 6.3); x.fill(); x.restore(); };
+    grd(32, 40, 15, 13); grd(17, 19, 6.5, 8); grd(32, 13, 6.5, 8); grd(47, 19, 6.5, 8);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const PRINT_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const PRINT_COL: Record<string, [number, number]> = { sable: [0xb89a62, 0.5], sable_mouille: [0x8a7048, 0.6], neige: [0x9aaac4, 0.55], terre: [0x7a5a3a, 0.35] };
+  const prints: any[] = [];
+  function footprint(x: number, z: number, ry: number, kind: string, sc: number) {
+    const pc = PRINT_COL[kind]; if (!pc) return;
+    let P = prints.length < 70 ? null : prints.reduce((a, b) => (a.t > b.t ? a : b));
+    if (!P) { const m = new THREE.Mesh(PRINT_GEO, new THREE.MeshBasicMaterial({ map: PRINT_TEX, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.renderOrder = 2; P = { m, t: 0, life: 9, op: 0 }; prints.push(P); }
+    const m = P.m; m.material.color.setHex(pc[0]); P.op = pc[1]; P.t = 0; P.life = kind === 'sable_mouille' ? 6 : 10;
+    m.position.set(x, heightAt(x, z) + 0.012, z); m.rotation.set(0, ry, 0); m.scale.set(0.085 * sc, 1, 0.1 * sc);
+    if (!m.parent) g.scene.add(m);
+  }
+  function stepPrints(dt: number) {
+    for (const P of prints) { if (!P.m.parent) continue; P.t += dt; const k = P.t / P.life;
+      P.m.material.opacity = P.op * Math.min(1, P.t / 0.12) * (1 - sm((k - 0.6) / 0.4));
+      if (P.t >= P.life) g.scene.remove(P.m); }
+  }
+  // bruits de pas, synthétisés (doux, jamais deux fois pareils)
+  let NB: AudioBuffer | null = null;
+  function stepSound(kind: string, v: number) {
+    const sf = g.sfx; if (!sf || !sf.on) return; const c = sf.ensure ? sf.ensure() : sf.ctx; if (!c || !sf.master) return;
+    if (!NB) { NB = c.createBuffer(1, Math.floor(c.sampleRate * 0.5), c.sampleRate); const a = NB.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+    const t = c.currentTime + 0.005;
+    const burst = (type: BiquadFilterType, f: number, q: number, dur: number, vol: number, att = 0.006, dl = 0) => {
+      const s = c.createBufferSource(); s.buffer = NB; s.playbackRate.value = rnd(0.85, 1.15); const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f * rnd(0.9, 1.1); fl.Q.value = q;
+      const gn = c.createGain(); gn.gain.setValueAtTime(0.0001, t + dl); gn.gain.linearRampToValueAtTime(vol * v, t + dl + att); gn.gain.exponentialRampToValueAtTime(0.0001, t + dl + dur);
+      s.connect(fl).connect(gn).connect(sf.master); s.start(t + dl, rnd(0, 0.4), dur + 0.03); };
+    const knock = (f: number, dur: number, vol: number) => { const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * rnd(0.92, 1.08), t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + dur);
+      const gn = c.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(vol * v, t + 0.004); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(gn).connect(sf.master); o.start(t); o.stop(t + dur + 0.02); };
+    switch (kind) {
+      case 'herbe': burst('bandpass', 2600, 0.8, 0.09, 0.22, 0.012); break;
+      case 'sable': burst('lowpass', 1500, 0.7, 0.12, 0.26, 0.02); break;
+      case 'sable_mouille': burst('lowpass', 800, 1, 0.1, 0.3, 0.01); knock(140, 0.05, 0.08); break;
+      case 'neige': burst('bandpass', 3000, 1.4, 0.06, 0.24); burst('bandpass', 2200, 1.2, 0.08, 0.2, 0.006, 0.035); break;
+      case 'terre': burst('lowpass', 950, 0.8, 0.08, 0.3); break;
+      case 'gravier': burst('bandpass', 4200, 0.7, 0.1, 0.22); burst('bandpass', 2600, 0.9, 0.06, 0.12, 0.004, 0.03); break;
+      case 'pierre': burst('highpass', 2600, 0.7, 0.035, 0.16, 0.002); knock(230, 0.06, 0.16); break;
+      case 'bois': knock(150, 0.09, 0.34); burst('bandpass', 900, 1.2, 0.045, 0.12, 0.002); break;
+      case 'eau': burst('bandpass', 1400, 0.9, 0.2, 0.3, 0.015); knock(620, 0.07, 0.06); break;
+    }
+  }
+  /** un pied se pose : effets selon le sol */
+  function footfall(T: any, S: any, side: number, k: number, run: number) {
+    const R = T.root; if (!R.parent || !R.visible) return;
+    const ry = R.rotation.y, sc = R.scale.x || 1, fx = Math.sin(ry), fz = Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry);
+    const x = R.position.x + rx * 0.1 * side * sc + fx * 0.08 * sc, z = R.position.z + rz * 0.1 * side * sc + fz * 0.08 * sc;
+    const kind = surfaceAt(x, z, R.position.y); S.sol = kind;
+    const near = S.role === 'player' || (g.player && R.position.distanceTo(g.player.root.position) < 14);
+    if (!near) return;
+    // son du pas : si le module du son a branché window.__sonPas, c'est lui qui joue ; sinon petit son de secours
+    const vol = S.role === 'player' ? (0.55 + 0.45 * run) * (k < 0.4 ? 0.6 : 1) : S.role === 'remote' || R.position.distanceTo(g.player.root.position) < 5 ? 0.25 : 0;
+    const ev = { toy: T, role: S.role, sol: kind, pied: side > 0 ? 'droit' : 'gauche', course: run > 0.5, vitesse: k + run * 0.4, x, z, volume: vol };
+    try { window.dispatchEvent(new CustomEvent('pas', { detail: ev })); } catch { /* */ }
+    if (typeof W.__sonPas === 'function') { try { W.__sonPas(ev); } catch (e) { console.error('[anim-persos] __sonPas', e); } }
+    else if (vol > 0) stepSound(kind, vol);
+    footprint(x, z, ry, kind, sc);
+    const y = R.position.y + 0.03, puff = (mat: string, n: number, op: number, up = 0.35, sz = 0.07) => { for (let q = 0; q < n; q++) spawn({ mat, pos: new THREE.Vector3(x + rnd(-0.04, 0.04), y, z + rnd(-0.04, 0.04)), vel: new THREE.Vector3(-fx * rnd(0.15, 0.5) * (0.4 + run) + rnd(-0.15, 0.15), rnd(0.12, up), -fz * rnd(0.15, 0.5) * (0.4 + run) + rnd(-0.15, 0.15)), grav: 0.12, drag: 2.6, size: [sz * rnd(0.8, 1.2), sz * 0.7, sz * rnd(0.8, 1.2)], grow: 2.2, life: rnd(0.45, 0.75), op }); };
+    const kick = (mat: string, n: number, sz = 0.014) => { for (let q = 0; q < n; q++) spawn({ mat, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(-fx * rnd(0.4, 1.0) + rnd(-0.3, 0.3), rnd(0.6, 1.3), -fz * rnd(0.4, 1.0) + rnd(-0.3, 0.3)), grav: 7, size: sz * rnd(0.7, 1.3), life: rnd(0.35, 0.55), floorY: R.position.y }); };
+    switch (kind) {
+      case 'sable': puff('sand', run > 0.5 ? 3 : 1, 0.32 + 0.1 * run); if (run > 0.5) kick('grain', 3); break;
+      case 'sable_mouille': if (run > 0.5) kick('grain', 2, 0.012); break;
+      case 'neige': puff('snow', run > 0.5 ? 3 : 2, 0.5, 0.4, 0.075); if (run > 0.5) kick('snow', 3, 0.018); break;
+      case 'terre': puff('earth', run > 0.5 ? 3 : 1, 0.3 + 0.1 * run); break;
+      case 'gravier': if (run > 0.5) puff('dust', 2, 0.25); break;
+      case 'herbe': if (run > 0.5 && Math.random() < 0.6) for (let q = 0; q < 2; q++) spawn({ mat: 'leaf', geo: GEO.star, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(-fx * rnd(0.3, 0.7) + rnd(-0.2, 0.2), rnd(0.7, 1.2), -fz * rnd(0.3, 0.7) + rnd(-0.2, 0.2)), grav: 5, drag: 1.2, size: [0.012, 0.035, 0.008], spin: rnd(-9, 9), life: 0.5, floorY: R.position.y }); break;
+      case 'eau': { const wy = Math.max(SEA_Y, R.position.y) + 0.01; ripple(new THREE.Vector3(x, wy, z), 0.12 + 0.05 * run, 1.0, 0.45);
+        for (let q = 0; q < 3 + 4 * run; q++) spawn({ mat: 'drop', pos: new THREE.Vector3(x, wy + 0.02, z), vel: new THREE.Vector3(rnd(-0.5, 0.5) - fx * 0.3, rnd(0.9, 1.7 + run), rnd(-0.5, 0.5) - fz * 0.3), size: rnd(0.014, 0.026), life: 0.5, floorY: wy }); break; }
+    }
+  }
 
   // -------------------------------------------------------------------------
   // état par personnage
@@ -260,10 +361,15 @@ function install(g: any) {
     const acc = S.psp == null ? 0 : (S.spd - S.psp) / Math.max(dt, 1e-3); S.psp = S.spd;
     S.acc = (S.acc || 0) + (clamp(acc, -10, 10) - (S.acc || 0)) * (1 - Math.exp(-dt * 8));
     if (k < 0.02 && Math.abs(S.acc) < 0.05 && Math.abs(S.om) < 0.05) return;
-    const sw = Math.sin(w), bob = Math.abs(sw), land = 1 - bob;   // land = 1 au moment où le pied touche le sol
-    // rebond et écrasement au contact du pied
-    add(T, 'body.py', (0.022 * k + 0.045 * run) * bob);
-    const sq = (0.035 * k + 0.04 * run) * Math.pow(land, 3);
+    const sw = Math.sin(w), bob = Math.abs(sw), pass = Math.abs(Math.cos(w)), land = bob;   // land = 1 quand le pied se pose (jambes écartées)
+    // rebond : le jeu de base monte le corps jambes écartées (effet « flottant »). On inverse : on descend
+    // au contact, on remonte quand la jambe passe sous le corps, comme une vraie démarche de dessin animé.
+    const kb = Math.min(1, S.spd || 0);   // la vitesse lissée, celle qu'a vue l'animation de base
+    // passage marche → course : le jeu de base penche le corps d'un coup (×1,6 au-delà de 1,1) ; on en fait un fondu
+    const sp0 = Math.min(1.5, S.spd || 0); add(T, 'body.rx', 0.06 * kb * (sm((sp0 - 0.95) / 0.3) - (sp0 > 1.1 ? 1 : 0)));
+    add(T, 'body.py', 0.045 * kb * (pass - bob) + (0.022 * k + 0.045 * run) * pass);
+    set(T, C('body.sy'), get(T, C('body.sy')) + 0.04 * kb * (1 - bob)); set(T, C('body.sx'), get(T, C('body.sx')) - 0.03 * kb * (1 - bob)); set(T, C('body.sz'), get(T, C('body.sz')) - 0.03 * kb * (1 - bob));   // on annule l'écrasement « au passage » du jeu de base
+    const sq = (0.03 * k + 0.035 * run) * Math.pow(land, 6);
     set(T, C('body.sy'), get(T, C('body.sy')) - sq); set(T, C('body.sx'), get(T, C('body.sx')) + sq * 0.6); set(T, C('body.sz'), get(T, C('body.sz')) + sq * 0.6);
     // dandinement à la marche (moins en courant), penché en avant en courant, élan au départ / à l'arrêt
     const wad = sw * 0.055 * k * (1 - run * 0.6);
@@ -278,11 +384,14 @@ function install(g: any) {
     add(T, 'armL.rx', -sw * 0.25 * run); if (!hold) add(T, 'armR.rx', sw * 0.25 * run);
     add(T, 'armL.rz', -(0.08 * k + 0.22 * run)); if (!hold) add(T, 'armR.rz', 0.08 * k + 0.22 * run);
     add(T, 'legL.rx', sw * 0.22 * run); add(T, 'legR.rx', -sw * 0.22 * run);
-    // poussière quand on court (dehors seulement)
-    if (run > 0.5 && !g.interior && R.parent) {
-      const ph = Math.floor(w / Math.PI); if (S.step !== ph) { S.step = ph; const fx = Math.sin(ry), fz = Math.cos(ry), side = ph % 2 ? 1 : -1;
-        for (let n = 0; n < 3; n++) spawn({ mat: 'dust', pos: new THREE.Vector3(R.position.x - fx * 0.1 + fz * 0.08 * side, R.position.y + 0.04, R.position.z - fz * 0.1 - fx * 0.08 * side), vel: new THREE.Vector3(-fx * rnd(0.3, 0.6) + rnd(-0.2, 0.2), rnd(0.2, 0.45), -fz * rnd(0.3, 0.6) + rnd(-0.2, 0.2)), grav: 0.15, drag: 2.5, size: [rnd(0.06, 0.09), rnd(0.045, 0.06), rnd(0.06, 0.09)], grow: 2.6, life: rnd(0.5, 0.8), op: 0.4 }); }
-    }
+    // pas : chaque pied qui se pose déclenche les effets du sol (sons, traces, poussière, éclaboussures)
+    const ph = Math.floor((w - Math.PI / 2) / Math.PI);
+    if (S.step == null) S.step = ph;
+    if (ph !== S.step) { const side = ((ph % 2) + 2) % 2 === 0 ? 1 : -1; S.step = ph; if (k > 0.12 && R.parent) { try { footfall(T, S, side, k, run); } catch (e) { /* jamais bloquant */ } } }
+    // sol mou ou eau : on lève plus les genoux, pas plus lourds
+    const soft = S.sol === 'eau' ? 1 : S.sol === 'neige' ? 0.6 : S.sol === 'sable' ? 0.35 : 0;
+    S.soft = (S.soft || 0) + (soft - (S.soft || 0)) * (1 - Math.exp(-dt * 4));
+    if (S.soft > 0.01 && k > 0.05) { const lf = S.soft * k; add(T, 'legL.rx', -Math.max(0, -sw) * 0.35 * lf); add(T, 'legR.rx', -Math.max(0, sw) * 0.35 * lf); add(T, 'body.py', 0.012 * lf * Math.abs(Math.cos(w))); add(T, 'armL.rz', -0.12 * lf); add(T, 'armR.rz', 0.12 * lf); }
   }
   // ---------- regard ----------
   function lookAround(T: any, S: any, dt: number, on: boolean) {
@@ -532,6 +641,8 @@ function install(g: any) {
       const S = T.__ap; if (!S) continue; const R = S.root, r = T.root; if (!r.parent) continue;
       R.cp.copy(r.position); R.cry = r.rotation.y; R.crx = r.rotation.x;
       // demi-tour brusque → rotation rapide et lisse
+      // joueur immobile (fin de dialogue, se lever…) : le jeu le tourne d'un coup → rotation lisse. En marchant, on ne touche à rien.
+      if (R.prevRY != null && T === g.player && (T.anim.speed || 0) < 0.05 && !R.ry) { const d = wrapA(R.outRY - r.rotation.y); if (Math.abs(wrapA(r.rotation.y - R.prevRY)) > 0.3 && Math.abs(d) > 0.3) R.ry = { off: d, t: 0, T: 0.16 + Math.abs(d) * 0.09 }; }
       if (R.prevRY != null && T !== g.player) { const d = wrapA(R.outRY - r.rotation.y); if (Math.abs(wrapA(r.rotation.y - R.prevRY)) > 0.45 && Math.abs(d) > 0.3) R.ry = { off: d, t: 0, T: 0.18 + Math.abs(d) * 0.09 }; }
       if (R.prevRX != null && Math.abs(r.rotation.x - R.prevRX) > 0.4) R.rx = { off: R.outRX - r.rotation.x, t: 0, T: 0.55 };
       let ry = r.rotation.y, rx = r.rotation.x;
@@ -545,7 +656,10 @@ function install(g: any) {
     }
   };
   // déplacement de la racine en douceur (s'asseoir, se lever), avec un petit saut
-  const glideRoot = (T: any, from: THREE.Vector3, T0: number, hop: number) => { const S = st(T); const dp = from.clone().sub(T.root.position); if (dp.length() < 0.01 || dp.length() > 4) return; S.root.rp = { dp, t: 0, T: T0, hop }; };
+  const glideRoot = (T: any, from: THREE.Vector3, T0: number, hop: number, fromRy?: number) => { const S = st(T);
+    // on se retourne pendant le petit saut (avant : demi-tour instantané en s'asseyant face au banc)
+    if (fromRy != null) { const d = wrapA(fromRy - T.root.rotation.y); if (Math.abs(d) > 0.05) S.root.ry = { off: d, t: 0, T: T0 * 0.85 }; }
+    const dp = from.clone().sub(T.root.position); if (dp.length() < 0.01 || dp.length() > 4) return; S.root.rp = { dp, t: 0, T: T0, hop }; };
 
   // minuteries au rythme des images (et pas de l'horloge réelle) : le résultat tombe pile à la fin du geste
   const timers: { t: number; f: () => void }[] = [];
@@ -579,7 +693,7 @@ function install(g: any) {
       const now = performance.now(), d = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
       // un personnage retiré de la scène sort de la liste
       for (const T of toys) if (!T.root.parent) toys.delete(T);
-      applyRoots(d); stepParts(d);
+      applyRoots(d); stepParts(d); stepPrints(d);
       for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= d; if (timers[i].t <= 0) { const f = timers[i].f; timers.splice(i, 1); try { f(); } catch (e) { console.error('[anim-persos]', e); } } }
       greetings(d);
       // arrivée dans un bâtiment / dehors
@@ -608,14 +722,14 @@ function install(g: any) {
   // s'asseoir / se lever : on glisse jusqu'au siège avec un petit saut
   const origSeat = GP.useSeat;
   GP.useSeat = function () {
-    const from = this.player.root.position.clone(); const ok = origSeat.apply(this, arguments);
-    if (ok && this.seat) { glideRoot(this.player, from, this.seat.lie ? 0.55 : 0.42, this.seat.lie ? 0.25 : 0.14); this.player.__lie = !!this.seat.lie; const S = st(this.player); S.lieT = 0; S.slept = false; }
+    const from = this.player.root.position.clone(), ry0 = this.player.root.rotation.y; const ok = origSeat.apply(this, arguments);
+    if (ok && this.seat) { glideRoot(this.player, from, this.seat.lie ? 0.55 : 0.42, this.seat.lie ? 0.25 : 0.14, ry0); this.player.__lie = !!this.seat.lie; const S = st(this.player); S.lieT = 0; S.slept = false; }
     return ok;
   };
   const origStand = GP.standUp;
   GP.standUp = function () {
-    const from = this.player.root.position.clone(); const was = !!this.seat; const r = origStand.apply(this, arguments);
-    if (was) { glideRoot(this.player, from, 0.38, 0.12); this.player.__lie = false; }
+    const from = this.player.root.position.clone(), ry0 = this.player.root.rotation.y; const was = !!this.seat; const r = origStand.apply(this, arguments);
+    if (was) { glideRoot(this.player, from, 0.38, 0.12, ry0); this.player.__lie = false; }
     return r;
   };
   // tenue de plongée : pirouette + étincelles
@@ -666,7 +780,7 @@ function install(g: any) {
     const r = origNPC.apply(this, arguments);
     try {
       if (B && !n.target) {
-        if (T.root.position.distanceTo(B.s.front) < 0.6 && !benchTaken.has(B.obj)) { const from = T.root.position.clone(); T.root.position.copy(B.s.seat); T.root.rotation.y = B.s.ry; T.anim.sit = true; T.anim.speed = 0; glideRoot(T, from, 0.45, 0.14); B.sitting = true; B.t = 9 + Math.random() * 12; benchTaken.add(B.obj); }
+        if (T.root.position.distanceTo(B.s.front) < 0.6 && !benchTaken.has(B.obj)) { const from = T.root.position.clone(), ry0 = T.root.rotation.y; T.root.position.copy(B.s.seat); T.root.rotation.y = B.s.ry; T.anim.sit = true; T.anim.speed = 0; glideRoot(T, from, 0.45, 0.14, ry0); B.sitting = true; B.t = 9 + Math.random() * 12; benchTaken.add(B.obj); }
         else n.__bench = null;
       } else if (!B && !n.target && n.wait > 0.5 && Math.random() < dt * 0.05) {
         goBench(n, 9);
@@ -733,6 +847,6 @@ function install(g: any) {
   // la combinaison déjà portée au démarrage reçoit aussi palmes et tuba
   try { if (g.player && (g.save?.suitOn || g.swimming)) g.player.setWetsuit(true); } catch { /* */ }
 
-  W.__animPersosAPI = { goBench, st, splash, sparkles, heart, zed, ripple, toys };
+  W.__animPersosAPI = { surfaceAt, footfall, goBench, st, splash, sparkles, heart, zed, ripple, toys };
   console.log('[anim-persos] prêt');
 }
