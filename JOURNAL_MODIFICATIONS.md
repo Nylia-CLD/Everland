@@ -67,6 +67,10 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Une bête posée au sol était un cube bleu : corrigé.
 - **Pentes et grille** : aucune pente sans falaise (3 îles mesurées), arbres et plantes au centre de leur case, une seule plante par case (2 doublons corrigés). Carré beige puis liseré vert en haut des falaises près de la mer : retirés.
 
+## 22/12 (6 h) — caméra : boîtes des murs, silhouette rare (branche claude/project-thread-jpuch8)
+- `game.ts` `camObsUpdate` : une boîte par morceau haut (mur > 1,8 m, ou toit au-dessus de 1,8 m), au lieu d'une boîte pour tout le bâtiment.
+- `camWall` (vue V) : rapprochement en douceur (dt×12) au lieu d'un saut.
+- `updateSilhouette` : `silMat.visible` seulement si un Raycaster vers le personnage (0,35 et 0,9 m) touche un bâtiment à moins de 25 m ; jamais à l'intérieur.
 ## 22/12 (nuit) — 9.1 savoir quoi faire ensuite (branche claude/roadmap-9-1)
 `game/src/game/game.ts` : nextGoal38 / goal38 = objectif du moment en quelques mots (parler à Mme Brindille, poser la maison, la mairie, la boutique, le musée, les parcelles, le camping, puis compléter le musée). La flèche jaune montre Mme Brindille quand il faut lui parler. questSummary sans emoji.
 `game/src/ui/ui.ts` + `theme-clair.css` : étiquette « Objectif » en haut à gauche, visible quand on s'arrête (comme l'heure) et 7 s quand l'objectif change (petit rebond + son).
@@ -597,6 +601,14 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Réglages : pictogrammes plats dessinés (setIcon) à la place des icônes peintes dans les onglets.
 - Vérifiés sans changement : roue des outils, jauge de pêche, choix des dialogues. Captures : /mnt/project-files/interface/v7/.
 - Écrans d'accueil : plus aucun bouton du jeu (téléphone, outil, « F menu ») par-dessus le chargement, la création du perso et le choix de l'île ; titre « Choisis ton île ! » propre (plus de contour baveux).
+
+## 22/12 7 h — applis du téléphone
+- Garde-robe : vraies vignettes 3D de TON perso habillé (tenues, accessoires) au lieu de simples mots (lookThumb dans thumbs.ts, mis en cache).
+- Habitants : portrait de chaque habitant, cœurs d'amitié en rose.
+- Encyclopédie : silhouette grise de la bestiole pas encore attrapée au lieu de « ? ».
+- Construire : grandes vignettes dessinées de chaque motif de sol (pathIcon, vraies couleurs du chemin : terre, pavés, briques, planches…) et de la clôture.
+- Captures : /mnt/project-files/interface/v7/ (cap_D_g1, g2, hab, enc, bt).
+- Joueurs : champ du code arrondi, code en pastille, liste des joueurs en pastilles avec le portrait de ton animal.
 ## 22/12 — jardin des intérieurs : nuit et légèreté (game/src/world/abords.ts)
 - Nuit : si l'heure du jeu est entre 19 h 30 et 5 h 30 (isNight de cosy.ts), les matériaux du jardin sont copiés et assombris en bleu nuit ; les lumières (lanternes, lampadaires) gardent leur lueur. Avant, le jardin restait en plein jour car les intérieurs sont toujours éclairés comme à 13 h.
 - Légèreté : buissons et arbres passent par un registre `place()` puis un InstancedMesh par pièce de modèle (version basse du LOD des arbres, 3 variantes par espèce). Espacement un peu plus large. Mesure boutique : 783 objets / 452 k triangles (avant 1 398 / 1,59 M).
