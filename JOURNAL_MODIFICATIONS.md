@@ -3,6 +3,13 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (6 h) — nouveaux modèles des habitants (feuille de route 6.7, branche claude/project-thread-v6fc3b)
+- 26 personnages remodelés d'après la planche 12 : 10 habitants, 4 membres du personnel, 4 visiteurs, 3 marchands, 4 campeurs, le pilote. Tête plus petite, vrais bras et jambes, vêtements modelés, tissus et pelage peints.
+- `blender/habitants.py` (générateur) et `blender/habitants_pack.sh` (assemble et compresse, ~40 s ; on peut ne refaire que certains ids) → `game/public/habitants.glb` (3,5 Mo ; chaque HTML passe d'environ 35 à 41 Mo).
+- `game/src/actors/habitants3d.ts` : place des yeux, joues, bouche, mains, assise. `toy.ts` : `Look.hab` (id du modèle) ; si le modèle manque, l'ancien est utilisé. `game.ts` et `data.ts` : `hab` donné à chaque personnage. Aucun changement pour le joueur.
+- Vérifié : dehors jour et nuit, assis sur un banc, en marche, en dialogue, dans mairie, boutique, musée, aéroport ; tests des dialogues (TEST, jeu, touches, vieilles sauvegardes) sans erreur ; bots dialogues, bâtiments, absurde : 0 erreur JavaScript. Pas vérifié : à deux joueurs, sur une vraie carte graphique, camping et marchands un par un en jeu (vus en planche).
+- Les 2 HTML ne sont pas reconstruits dans cette branche, c'est l'intégrateur qui le fait.
+
 ## 21/12 (13 h) — intérieurs des maisons chaleureux (branche claude/project-thread-5xw19h)
 - Nouveau fichier `game/src/world/cosy.ts` : `cosyRoom(g, w, d, graine, {art})` habille toutes les pièces de maison (joueur 10×10 / 15×15 et habitants) : lambris, cimaise, plinthes, colombages (poteaux d'angle + sablières, rien au plafond), fenêtres (vue jardin, nuit étoilée si 19 h 30 → 5 h 30 ; `window.__forceHour` respecté), rideaux à plis + embrasses, appliques, lumière chaude, taches de soleil, tableau, paillasson. Aucun solide ajouté : `refreshInterior` vide `I.solids`, donc tout ce décor est volontairement non bloquant.
 - `starterFurniture(w, d)` : 9 meubles de départ sur des centres de cases. `game.ts` `enter()` les pose via `net.edit('int:'+id)` seulement pour sa propre maison, chez soi, quand `int:` n'existe pas encore (une maison déjà meublée ou vidée n'est pas touchée).

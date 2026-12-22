@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
+import { CAMPEURS } from '../actors/habitants3d';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
 import * as P from '../world/props';
 import { balloon, M, bridge, museumBuilding, tent, itemMesh } from '../world/props';
@@ -379,7 +380,7 @@ export class Game {
         .add(new THREE.Vector3(1.6, 0, -4.2));
       // le pilote attend sur la plage, à côté du ponton (avant : à côté de la rambarde, en l'air au-dessus de l'eau)
       p.copy(this.island.standNear(p.x, p.z));
-      const n = new NPC('pilote', 'Capitaine Plume', { species: 'duckling', outfit: ['coat', 4876976, 16777215], acc: [['cap', 4876976]] }, p, [], true);
+      const n = new NPC('pilote', 'Capitaine Plume', { species: 'duckling', outfit: ['coat', 4876976, 16777215], acc: [['cap', 4876976]], hab: 'plume' }, p, [], true);
       (this.npcs.push(n), this.scene.add(n.toy.root));
     }
     yield [0.86, 'Réveil des habitants…'];
@@ -395,7 +396,7 @@ export class Game {
       const old = this.npcs.find((n) => n.id === b.villager); if (old) { old.home = b.door.clone().add(new THREE.Vector3(0.9, 0, 1.4)); old.toy.root.position.copy(old.home); old.target = null; return; }
       const v = VILLAGERS.find((x) => x.id === b.villager); if (!v) return;
       const p = b.door.clone().add(new THREE.Vector3(0.9, 0, 1.4)); p.y = heightAt(p.x, p.z);
-      const n = new NPC(v.id, v.name, { species: v.species, outfit: v.outfit, acc: v.acc }, p, v.phrases); this.npcs.push(n); this.scene.add(n.toy.root);
+      const n = new NPC(v.id, v.name, { species: v.species, outfit: v.outfit, acc: v.acc, hab: v.id }, p, v.phrases); this.npcs.push(n); this.scene.add(n.toy.root);
       n.toy.root.visible = !this.isHome(v.id);
     }
     if (this.started && b.owner === this.net.me) this.ui.toast('Ta maison est construite ! 🏠', true);
@@ -919,10 +920,10 @@ export class Game {
       if (!spot) return;
       const look =
           kind === 'fleuriste'
-            ? { species: 'sheep', outfit: ['dress', 16228540], acc: [['flowercrown']] }
+            ? { species: 'sheep', outfit: ['dress', 16228540], acc: [['flowercrown']], hab: 'capucine' }
             : kind === 'tisserande'
-              ? { species: 'koala', outfit: ['sweater', 6990056, 16774880], acc: [['glasses', 3945006]] }
-              : { species: 'badger', outfit: ['overalls', 16774880, 9071178], acc: [['cap', 8176218]] },
+              ? { species: 'koala', outfit: ['sweater', 6990056, 16774880], acc: [['glasses', 3945006]], hab: 'tissa' }
+              : { species: 'badger', outfit: ['overalls', 16774880, 9071178], acc: [['cap', 8176218]], hab: 'barnabe' },
         name =
           kind === 'navets'
             ? 'Ninon · Navets'
@@ -1602,7 +1603,7 @@ export class Game {
       if (!this.island.canStand(p.x, p.z, o.mesh.position.y + 0.5, false).ok) return;
       p.y = heightAt(p.x, p.z);
       const lines = [LINES[h % LINES.length], LINES[(h >> 2) % LINES.length], `Je m'appelle ${name}. Je campe ici quelques jours !`];
-      const n = new NPC('campeur_' + o.id, name, { species: sp, outfit: ['tshirt', COL[h % COL.length], 0xffffff, ['uni', 'rayures', 'pois'][h % 3]], acc: [['backpack', COL[(h >> 2) % COL.length]]] }, p, lines, true);
+      const n = new NPC('campeur_' + o.id, name, { species: sp, outfit: ['tshirt', COL[h % COL.length], 0xffffff, ['uni', 'rayures', 'pois'][h % 3]], acc: [['backpack', COL[(h >> 2) % COL.length]]], hab: CAMPEURS[k % CAMPEURS.length] }, p, lines, true);
       n.toy.root.rotation.y = a; this.npcs.push(n); this.scene.add(n.toy.root); });
   }
   talkTo(n: NPC) {
@@ -1725,25 +1726,25 @@ export class Game {
       name = '';
     if (
       (I.kind === 'mairie' &&
-        ((look = { species: STAFF.mairie.species, outfit: ['coat', 15757407, 16777215], acc: [['glasses', 3945006]] }), (name = STAFF.mairie.name)),
-      I.kind === 'boutique' && ((look = { species: STAFF.boutique.species, outfit: ['overalls', 6990456, 16777215] }), (name = STAFF.boutique.name)),
-      I.kind === 'musee' && ((look = { species: STAFF.musee.species, outfit: ['sweater', 9071312, 16777215] }), (name = STAFF.musee.name)),
-      I.kind === 'aeroport' && ((look = { species: 'duckling', outfit: ['coat', 4876976, 16777215], acc: [['cap', 4876976]] }), (name = 'Capitaine Plume')),
+        ((look = { species: STAFF.mairie.species, outfit: ['coat', 15757407, 16777215], acc: [['glasses', 3945006]], hab: 'brindille' }), (name = STAFF.mairie.name)),
+      I.kind === 'boutique' && ((look = { species: STAFF.boutique.species, outfit: ['overalls', 6990456, 16777215], hab: 'bastien' }), (name = STAFF.boutique.name)),
+      I.kind === 'musee' && ((look = { species: STAFF.musee.species, outfit: ['sweater', 9071312, 16777215], hab: 'mottie' }), (name = STAFF.musee.name)),
+      I.kind === 'aeroport' && ((look = { species: 'duckling', outfit: ['coat', 4876976, 16777215], acc: [['cap', 4876976]], hab: 'plume' }), (name = 'Capitaine Plume')),
       I.kind === 'camping')
     ) {
       const v = VISITORS[this.island.season];
-      ((look = { species: v.species, acc: [['backpack', 6990456]] }), (name = v.name));
+      ((look = { species: v.species, acc: [['backpack', 6990456]], hab: v.hab }), (name = v.name));
     }
     if (I.kind === 'house' && b.villager) {
       const v = VILLAGERS.find((x) => x.id === b.villager);
-      ((look = { species: v.species, outfit: v.outfit, acc: v.acc }), (name = v.name));
+      ((look = { species: v.species, outfit: v.outfit, acc: v.acc, hab: v.id }), (name = v.name));
     }
     if (look && I.npc) {
       const t = new Toy(look);
       (t.root.position.copy(I.npc).add(INT_ORIGIN), (t.root.userData.name = name), this.scene.add(t.root), (this.intNpc = t), (I.group.userData.npcToy = t));
     }
     if (I.npc2) {
-      const t2 = new Toy({ species: STAFF.boutique2.species, outfit: ['dress', 9097354, 16777215, 'vichy'], acc: [['bow', 15757407]] });
+      const t2 = new Toy({ species: STAFF.boutique2.species, outfit: ['dress', 9097354, 16777215, 'vichy'], acc: [['bow', 15757407]], hab: 'lison' });
       (t2.root.position.copy(I.npc2).add(INT_ORIGIN),
         (t2.root.userData.name = STAFF.boutique2.name),
         I.group.add(t2.root),
@@ -2925,7 +2926,7 @@ export class Game {
   syncMayorOutside() {
     const need = this.where === 'home' && !this.built('tente') && !this.built('mairie');
     if (need && !this.mayorOut) { const st = SPOTS.start; const w = this.island.at(st.i, st.j); const p = this.island.standNear(w.x + 1.6, w.z - 1.2);
-      const n = new NPC('maire_dehors', STAFF.mairie.name, { species: STAFF.mairie.species, outfit: ['coat', 0xf0705f, 0xffffff], acc: [['glasses', 0x3c322e]] } as any, p, [], true); this.npcs.push(n); this.scene.add(n.toy.root); this.mayorOut = n; }
+      const n = new NPC('maire_dehors', STAFF.mairie.name, { species: STAFF.mairie.species, outfit: ['coat', 0xf0705f, 0xffffff], acc: [['glasses', 0x3c322e]], hab: 'brindille' } as any, p, [], true); this.npcs.push(n); this.scene.add(n.toy.root); this.mayorOut = n; }
     if (!need && this.mayorOut) { this.scene.remove(this.mayorOut.toy.root); this.npcs = this.npcs.filter((x) => x !== this.mayorOut); this.mayorOut = null; }
   }
   moveTent() {
@@ -2992,7 +2993,7 @@ export class Game {
         let n = Math.floor(Math.random() * pool.length);
         const ask = () => {
           const c = pool[n % pool.length],
-            T = new Toy({ species: c.species, outfit: c.outfit, acc: c.acc });
+            T = new Toy({ species: c.species, outfit: c.outfit, acc: c.acc, hab: c.id });
           this.ui.say(
             c.name,
             `Bonjour ! Je suis ${c.name}, ${SPECIES_BY_ID[c.species].label.toLowerCase()} ${c.trait}. J'aimerais beaucoup m'installer ici… Tu veux bien de moi ?`,
