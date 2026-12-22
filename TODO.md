@@ -137,6 +137,10 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [x] Tableau au mur du fond (les habitants gardent le leur), paillasson tissé à franges à l'entrée. (vérifié en capture)
 - [x] Maison neuve du joueur : 9 meubles de départ posés sur des cases entières (lit, chevet, lampadaire, fauteuil, étagère, tapis, table, chaise, plante), déplaçables et rangeables. (vérifié en capture)
 - [ ] À voir avec elle : couleur des rideaux (tirée au hasard par maison), choix des rideaux dans le catalogue plus tard.
+### Autour des intérieurs (22/12 : « trop de décor vide autour des bâtiments quand on est dedans »)
+- [x] Boutique, mairie, musée (devant tout le rez-de-chaussée), aéroport, maisons (joueuse et habitants) : vrai jardin autour de la pièce au lieu de la pelouse plate vert vif et du noir : herbe texturée, parement de pierre sur l'extérieur des murs, allée de dalles, placette avec fontaine, lanternes, bancs, lampadaires, massifs de fleurs, buissons, deux rangées d'arbres. (vérifié en capture, caméra droite et tournée)
+- [x] Camping (réception et tente) : sapins, feu de camp au milieu de la placette, bancs en rondins, pas de pierre sur les murs en rondins. (vérifié en capture)
+- [ ] La nuit, les fenêtres des maisons montrent un ciel étoilé mais le jardin autour reste éclairé comme le jour (les intérieurs sont toujours éclairés à 13 h) : à harmoniser avec la lumière (fil décor/lumière).
 ### Plus tard
 - [ ] Améliorer énormément le jeu dans son ensemble.
 - [ ] Bots / IA testeurs qui jouent des milliers de parties (normales et absurdes) pour trouver bugs et pistes d'amélioration (pêche, etc.) — traité dans une autre tâche.
