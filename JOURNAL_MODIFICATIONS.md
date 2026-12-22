@@ -682,3 +682,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 22/12 — accueil du camping
 - shopdeco.ts : dressCampReception(g, solid) dans campReceptionInterior. Tapis, tas de bûches, sac et duvets, pagaies, appliques. Les lanternes pendues au plafond (x ±2,5) sont supprimées (règle de la créatrice : rien au plafond).
 - Suite : maisons d'habitants.
+## 22/12 — la canne à pêche refaite (modèle et prise en main)
+- Cause du défaut : l'ancienne canne (1,43 m une fois agrandie ×1,3) était tenue comme les autres outils (toolRest 1.3), donc presque à l'horizontale, et traînait au sol devant le personnage.
+- game/src/actors/toy.ts, toolMeshBase('rod') : nouveau modèle de 1,4 m à taille réelle (échelle 1). Poignée en liège, talon doré, moulinet vert sauge et or (fleur crème sur le flanc, manivelle à bouton crème), brin en bois verni qui ploie vers +z, 6 anneaux dorés, fil crème du moulinet au bout, liane à 3 feuilles. userData.tip = bout du brin.
+- setTool : toolRest 1.05 pour la canne (tenue un peu relevée). Le fil des animations compense déjà un toolRest différent (designRest).
+- Non testé en jouant : lancer et ferrer avec la nouvelle canne (gestes du fil des animations ; le bouchon reste celui du jeu, props.ts bobber).
