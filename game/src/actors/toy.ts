@@ -392,8 +392,9 @@ export class Toy {
     else if (kind === 'dress') {
       top(0.2, 0.47, T); sleeves(0.05, T); collar(T2, 0.1, 0.445, 0.014);
       // jupe évasée avec un ourlet ondulé (forme pleine, douce)
-      const skirt = (x: number, y: number, z: number) => { const t = (0.26 - y) / 0.26; const r = Math.hypot(x, z * 1.1) - (0.2 + Math.max(0, t) * 0.11 + 0.012 * Math.sin(Math.atan2(z, x) * 9) * Math.max(0, t)); return smaxF(smaxF(r, y - 0.26, 0.03), 0.01 - y, 0.03); };
-      add(this.body, new THREE.Mesh(shellGeo('skirt', skirt, [-0.4, -0.02, -0.4], [0.4, 0.3, 0.4], 0.011), T));
+      // ourlet remonté (0,065 au lieu de 0,01) : on voit enfin les jambes marcher sous la robe
+      const skirt = (x: number, y: number, z: number) => { const t = (0.26 - y) / 0.2; const r = Math.hypot(x, z * 1.1) - (0.2 + Math.max(0, t) * 0.11 + 0.012 * Math.sin(Math.atan2(z, x) * 9) * Math.max(0, t)); return smaxF(smaxF(r, y - 0.26, 0.03), 0.065 - y, 0.025); };
+      const jupe = new THREE.Mesh(shellGeo('skirt2', skirt, [-0.4, 0.03, -0.4], [0.4, 0.3, 0.4], 0.011), T); jupe.name = 'jupe'; add(this.body, jupe); (this as any).__jupe = jupe;
       for (const y of [0.38, 0.31]) button(0, y);
       const belt = (x: number, y: number, z: number) => smaxF(TS(x, y, z) - 0.026, Math.abs(y - 0.235) - 0.02, 0.006); add(this.body, new THREE.Mesh(shellGeo(`belt:${sh}`, belt, torsoB, torsoT, 0.011), T2));   // ceinture ruban
     }
