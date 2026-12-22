@@ -1,3 +1,4 @@
+import { marinMesh } from './marins3d';
 import { poissonMesh } from './poissons3d';
 import * as THREE from 'three';
 import { bugMesh3 } from './bugs';
@@ -543,6 +544,7 @@ export function groundItem(id: string, def: any): THREE.Object3D {
 export function itemMesh(id, def, look, size) { return itemFit(itemMesh0(id, def, look, size), id, def); }
 function itemMesh0(id, def, look, size) {
   if (id.startsWith('plat26_')) { const p = (WORLD_MAKE as any).plat?.(id); if (p) return p; } // plats cuisinés (plats3d.ts)
+  if (def.kind === 'shell') { const m = marinMesh(id); if (m) { m.scale.setScalar(id === 'poulpe' || id === 'hippocampe' ? 1.4 : 1.2); return m; } } // faune marine (marins3d.ts)
   { const o3 = objetMesh(id, def); if (o3) return o3; } // objets du sac refaits en vraie 3D (objets3d.ts)
   if (def.kind === 'fish') {
     let item = FISH.find((f) => f.id === id);
@@ -577,35 +579,6 @@ function itemMesh0(id, def, look, size) {
       return (m.scale.setScalar(1.3), m);
     }
     return fossilMesh(id);
-  }
-  if (id === 'poulpe') {
-    const m = fishMesh({ shape: 'octo', c: 15761266, c2: 16761008 }, 1);
-    return (m.scale.multiplyScalar(1.4), m);
-  }
-  if (id === 'hippocampe') {
-    const m = fishMesh({ shape: 'horse', c: 16756810 }, 1);
-    return (m.scale.multiplyScalar(1.4), m);
-  }
-  if (id === 'crevette') return fishMesh({ shape: 'long', c: 16751242, c2: 16765128 }, 0.7);
-  if (id === 'oursin') {
-    g.add(sph(M(5909114, 0.5), 0, 0.06, 0, 0.11));
-    for (let k = 0; k < 40; k++) {
-      const u = Math.random() * 2 - 1,
-        sz = Math.random() * 6.28,
-        r = Math.sqrt(1 - u * u),
-        sp = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.12, 4), M(8014490, 0.5)),
-        d = new THREE.Vector3(r * Math.cos(sz), Math.abs(u), r * Math.sin(sz));
-      (sp.position.copy(d.clone().multiplyScalar(0.14)).add(new THREE.Vector3(0, 0.06, 0)),
-        sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d),
-        g.add(sp));
-    }
-    return g;
-  }
-  if (id === 'concombre') {
-    const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.22, 6, 12), M(13134426, 0.6));
-    ((c.rotation.z = Math.PI / 2), (c.position.y = 0.07), g.add(c));
-    for (let k = 0; k < 8; k++) g.add(sph(M(15245456, 0.6), -0.12 + k * 0.035, 0.12, (k % 2 ? 1 : -1) * 0.02, 0.015));
-    return g;
   }
   if (def.kind === 'shell') {
     const s2 = shell(id === 'etoile' ? 'etoile' : id === 'conque' ? 'conque' : 'coquillage');

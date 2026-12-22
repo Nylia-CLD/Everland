@@ -16,7 +16,7 @@ const alea = (g: number) => () => { g = (g * 16807) % 2147483647; return g / 214
 const prof = (p: Prof, ped: number, t: number) => t < p[1] ? p[0] * Math.sin(Math.PI / 2 * (t / p[1]) ** p[2]) : ped + (p[0] - ped) * (0.5 + 0.5 * Math.cos(Math.PI * ((t - p[1]) / (1 - p[1])) ** 0.92));
 
 /** petit assembleur de triangles avec couleur par sommet */
-class Geo {
+export class Geo {
   p: number[] = []; u: number[] = []; c: number[] = []; i: number[] = [];
   grille(n: number, m: number, f: (a: number, b: number) => [number, number, number], uv: (a: number, b: number) => [number, number], q: (a: number, b: number) => THREE.Color) {
     const o = this.p.length / 3; for (let a = 0; a <= n; a++) for (let b = 0; b <= m; b++) { this.p.push(...f(a / n, b / m)); this.u.push(...uv(a / n, b / m)); const k = q(a / n, b / m); this.c.push(k.r, k.g, k.b); }
@@ -30,6 +30,21 @@ class Geo {
     this.grille(n, 4, (s, v) => { const a = base(s), b = bout(s), k = V[Math.round(v * 4)] * (Math.round(s * n) % 2 ? 1 - creux : 1), e = bombe * Math.sin(k * 2.2); return [a[0] + (b[0] - a[0]) * k + e, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; },
       (s, v) => [s * rayons, 0.1 + 0.9 * V[Math.round(v * 4)]], (_s, v) => (v > 0.7 ? B : v > 0.6 ? C : C.clone().multiplyScalar(0.82 + v * 0.3)));
   }
+  /** boyau de grosseur variable ; couleur selon la place t et le dessus (n = 1) ou le dessous (n = -1) */
+  boyau(pts: number[][], r: (t: number) => number, q: (t: number, n: number, s: number) => number | THREE.Color, plat = 1, seg = 24, rad = 12, haut = new THREE.Vector3(0, 1, 0)) {
+    const crv = new THREE.CatmullRomCurve3(pts.map((v) => new THREE.Vector3(v[0], v[1], v[2]))), S = new THREE.Vector3(), N = new THREE.Vector3(), dern = new THREE.Vector3(1, 0, 0), F: THREE.Vector3[][] = [];
+    for (let k = 0; k <= seg; k++) { const T = crv.getTangentAt(k / seg); S.crossVectors(haut, T); if (S.lengthSq() < 1e-4) S.copy(dern); S.normalize(); dern.copy(S); N.crossVectors(T, S).normalize(); F.push([crv.getPointAt(k / seg), S.clone(), N.clone()]); }
+    this.grille(seg, rad, (a, b) => { const [c, s, n] = F[Math.round(a * seg)], R = r(a), t = b * Math.PI * 2; return [c.x + s.x * Math.cos(t) * R + n.x * Math.sin(t) * R * plat, c.y + s.y * Math.cos(t) * R + n.y * Math.sin(t) * R * plat, c.z + s.z * Math.cos(t) * R + n.z * Math.sin(t) * R * plat]; }, () => [0.02, 0.02], (a, b) => { const c = q(a, Math.sin(b * Math.PI * 2), Math.cos(b * Math.PI * 2)); return typeof c === 'number' ? col(c) : c; });
+  }
+  /** boule déformée et peinte point par point (x, y, z entre -1 et 1) */
+  masse(x: number, y: number, z: number, rx: number, ry: number, rz: number, q: (v: THREE.Vector3) => number | THREE.Color, f?: (v: THREE.Vector3) => void, n = 28) {
+    const v = new THREE.Vector3(), P = (a: number, b: number) => { const s = Math.sin(b * Math.PI), t = a * Math.PI * 2; return v.set(Math.sin(t) * s, Math.cos(b * Math.PI), Math.cos(t) * s); };
+    this.grille(n, n, (a, b) => { P(a, b); f?.(v); return [x + v.x * rx, y + v.y * ry, z + v.z * rz]; }, () => [0.02, 0.02], (a, b) => { const c = q(P(a, b)); return typeof c === 'number' ? col(c) : c; });
+  }
+  /** dessine un morceau dans son repère, puis le place */
+  place(m: THREE.Matrix4, f: () => void) { const o = this.p.length; f(); const v = new THREE.Vector3(); for (let k = o; k < this.p.length; k += 3) { v.set(this.p[k], this.p[k + 1], this.p[k + 2]).applyMatrix4(m); this.p[k] = v.x; this.p[k + 1] = v.y; this.p[k + 2] = v.z; } }
+  /** œil rond : bague, pupille, reflet, tourné vers l'avant et le côté */
+  oeil(x: number, y: number, z: number, r: number, blanc = 0x0f0d14, cote = Math.sign(x) || 1) { this.boule(x, y, z, r, r, r, blanc, 12); if (blanc !== 0x0f0d14) this.boule(x + cote * r * 0.3, y, z + r * 0.36, r * 0.72, r * 0.72, r * 0.72, 0x0f0d14, 12); this.boule(x + cote * r * 0.42, y + r * 0.42, z + r * 0.72, r * 0.3, r * 0.3, r * 0.3, 0xffffff, 8); }
   fini() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); g.computeVertexNormals(); return g; }
 }
 let rayonTex: THREE.Texture | null = null;
