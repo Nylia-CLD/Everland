@@ -17,6 +17,7 @@ import { UI, creator, islandPicker } from './ui/ui';
 import { Toy } from './actors/toy';
 import { thumb, fillThumbs } from './ui/thumbs';
 import { icon } from './ui/icons';
+import { SonIle } from './son';
 import './game/pickups.js';
 import '../../animations/anim_outils.js';
 import './actors/animPersos'; // animations des personnages : nage, plongée, dialogues, s'asseoir, portes, attente (21/12) // animations des outils (PR 3) : module autonome, utilisé tel quel // notifications de ramassage, chute des objets, carte de collisions (21/12)
@@ -44,7 +45,7 @@ addEventListener('error', (ev) => showErr(ev.error ?? ev.message));
 addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
 (async () => {
   try {
-    const game = new Game(canvas); (window as any).__game = game; (window as any).__ilePick = { thumb, fill: fillThumbs, def: itemDef, icon }; (window as any).__hAt = heightAt; (window as any).__animalModel = animalModel; (window as any).__THEMES = THEMES; (window as any).__dbg = { ITEMS, itemDef, itemMesh, ALL_CRITTERS }; (window as any).__Toy = Toy; (window as any).__map = { getRamps, level, cell, idx, W, H, toWorld, SPOTS };
+    const game = new Game(canvas); (window as any).__game = game; (window as any).__son = new SonIle(game); (window as any).__ilePick = { thumb, fill: fillThumbs, def: itemDef, icon }; (window as any).__hAt = heightAt; (window as any).__animalModel = animalModel; (window as any).__THEMES = THEMES; (window as any).__dbg = { ITEMS, itemDef, itemMesh, ALL_CRITTERS }; (window as any).__Toy = Toy; (window as any).__map = { getRamps, level, cell, idx, W, H, toWorld, SPOTS };
     game.net.onReset = () => { game.ui.toast?.('L\'île vient d\'être recommencée à zéro : retour au début…', true); game.net.wiped = true; setTimeout(() => location.reload(), 3500); };
     const ui = new UI(game); ui.loadingProgress = (f: number) => loader.set(0.08 + f * 0.62, 'Chargement des modèles 3D…');
     await game.init(ui);

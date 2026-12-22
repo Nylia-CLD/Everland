@@ -1,12 +1,12 @@
 // Bruitages synthétisés (aucun fichier) + petites voix « charabia » des habitants.
 export class Sfx {
-  ctx: AudioContext | null = null; master!: GainNode; musicBus!: GainNode; on = true; music = true; sfxVol = 0.8; musVol = 0.6; private mt = 0; private musicTimer: any = null;
+  ctx: AudioContext | null = null; master!: GainNode; musicBus!: GainNode; ambBus!: GainNode; on = true; music = true; sfxVol = 0.8; musVol = 0.6; ambVol = 0.7; private mt = 0; private musicTimer: any = null;
   ensure() {
     if (this.ctx) return this.ctx;
-    try { this.ctx = new AudioContext(); const comp = this.ctx.createDynamicsCompressor(); this.master = this.ctx.createGain(); this.master.gain.value = 0.5; this.master.connect(comp).connect(this.ctx.destination); this.musicBus = this.ctx.createGain(); this.musicBus.connect(comp); this.setVolumes(); } catch { this.ctx = null; }
+    try { this.ctx = new AudioContext(); const comp = this.ctx.createDynamicsCompressor(); this.master = this.ctx.createGain(); this.master.gain.value = 0.5; this.master.connect(comp).connect(this.ctx.destination); this.musicBus = this.ctx.createGain(); this.musicBus.connect(comp); this.ambBus = this.ctx.createGain(); this.ambBus.connect(comp); this.setVolumes(); } catch { this.ctx = null; }
     return this.ctx;
   }
-  setVolumes() { if (!this.ctx) return; this.master.gain.value = 0.6 * this.sfxVol; this.musicBus.gain.value = 1.0 * this.musVol; }
+  setVolumes() { if (!this.ctx) return; this.master.gain.value = 0.6 * this.sfxVol; this.musicBus.gain.value = 1.0 * this.musVol; this.ambBus.gain.value = 0.9 * this.ambVol; }
   tone(f: number, d: number, type: OscillatorType = 'sine', v = 0.2, slide = 0, delay = 0, bus?: GainNode) {
     const c = this.ensure(); if (!c || !this.on) return; if (!Number.isFinite(f) || !Number.isFinite(slide) || !Number.isFinite(v)) return;
     const o = c.createOscillator(), g = c.createGain(); const t = c.currentTime + delay;
@@ -38,6 +38,7 @@ export class Sfx {
       case 'lift': this.tone(520, 0.1, 'sine', 0.14, 360); this.noise(0.06, 2200, 0.05); break;   // on soulève un objet (aménagement)
       case 'place': this.noise(0.1, 260, 0.3); this.tone(150, 0.1, 'sine', 0.22); this.tone(784, 0.12, 'triangle', 0.07, 0, 0.07); this.tone(1047, 0.16, 'triangle', 0.06, 0, 0.13); break;   // posé : petit « toc » + tintement
       case 'tick': this.tone(1500, 0.03, 'square', 0.04); this.tone(1100, 0.03, 'square', 0.03, 0, 0.03); break;   // un cran de rotation
+      case 'door': this.noise(0.05, 1900, 0.16); this.tone(210, 0.09, 'triangle', 0.16, -60, 0.015); for (let k = 0; k < 4; k++) this.tone(150 + k * 14, 0.11, 'triangle', 0.035, 25, 0.1 + k * 0.075); this.noise(0.12, 260, 0.35, 0.44); this.tone(125, 0.12, 'sine', 0.2, -45, 0.44); break;   // poignée, petit grincement, la porte se referme (le jeu demandait ce son mais il n'existait pas)
       case 'blip': this.tone(1200, 0.04, 'square', 0.05); break;
     }
   }
