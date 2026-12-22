@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 22/12 (19 h) — contrôle de stabilité du jeu assemblé (après PR 77)
+- Tests relancés sur main : dialogues, 292 changements d'outil, 445 chutes d'objets, collisions, objets flottants (île, bâtiments, 6 îles de voyage), pentes et grille : aucune erreur.
+- Corrigé (`world/shopdeco.ts`) : panneaux de l'aéroport décrochés du poteau et flèche à l'envers au dos (`signpost`, maintenant de vraies planches en flèche), tablette de la boîte à idées de la mairie qui flottait à 9 cm, porte-parapluies de la boutique qu'on traversait.
+- Reste : l'entrée du musée prend 0,6 à 0,8 s sous l'écran noir (machine de test sans carte graphique).
+
 ## 22/12 (15 h 30) — façades des maisons des habitants (7.8, branche claude/project-thread-goumd8)
 - Avant : toutes les maisons d'habitants étaient identiques (crépi beige), seul le toit changeait. Nouveau `game/src/world/maisonsHab.ts` : `LOOKS[id]` décrit la maison de chacun des 10 habitants (matière et couleur des murs, toit, hauteur du pignon, porte, volets, fleurs, forme de la fenêtre du haut, enseigne, objets devant, boîte aux lettres). `maison26()` (`deco.ts`) prend ce descriptif en 5e paramètre ; sans lui, rien ne change (maison de la joueuse).
 - Collisions (`island.ts`) : murs fixes dans `wallRect` pour ces maisons, boîte aux lettres solide. Outil de test : `window.__maison(id)`.
