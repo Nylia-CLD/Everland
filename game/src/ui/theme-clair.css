@@ -612,3 +612,50 @@ body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
   .ld2 .ld-tipbox { bottom: calc(6% + 58px) !important; } .ld2 .ld-gull { width: 60px !important; } .ld2 .ld-tip span { font-size: 14px !important; }
   .ld2 .ld-isle { bottom: 34% !important; width: 92vw !important; } .ld-islet { display: none; }
 }
+
+/* =====================================================================
+   5.10 CRÉATION DU PERSO + CHOIX DE L'ÎLE, 2e passe (23/12)
+   PC : entrée animée. Téléphone debout : perso en haut, fiche pleine largeur en bas (avant : fiche coupée à droite).
+   ===================================================================== */
+.screen.creator2 .c2-stage { animation: c2Stage .5s cubic-bezier(.2, .9, .3, 1.2) both; }
+.screen.creator2 .c2-panel { animation: c2Panel .45s .08s cubic-bezier(.2, .9, .3, 1.15) both; }
+.screen.creator2 .c2-name { animation: c2Name .4s .25s cubic-bezier(.2, .9, .3, 1.3) both; }
+@keyframes c2Stage { from { opacity: 0; transform: translateY(-46%) scale(.9); } }
+@keyframes c2Panel { from { opacity: 0; transform: translateY(-46%) translateX(30px); } }
+@keyframes c2Name { from { opacity: 0; transform: translate(-50%, -40%) scale(.8); } }
+.screen.picker .pk-panel { animation: c2in .35s cubic-bezier(.2, .9, .3, 1.15) both; }
+@media (max-width: 700px) {
+  .screen.creator2 .c2-stage { left: 50% !important; top: 1.5vh !important; transform: translateX(-50%) !important; width: auto !important; height: 36vh !important; aspect-ratio: 560 / 620; }
+  .screen.creator2 .c2-name { top: auto !important; bottom: -6px !important; transform: translateX(-50%) !important; padding: 4px 16px 6px !important; z-index: 2; }
+  .screen.creator2 .c2-name input { font-size: 21px !important; width: 190px !important; }
+  .screen.creator2 .c2-panel { left: 10px !important; right: 10px !important; top: auto !important; bottom: 10px !important; transform: none !important; width: auto !important; height: calc(61vh - 20px) !important; border-radius: 32px !important; }
+  @keyframes c2Stage { from { opacity: 0; transform: translateX(-50%) scale(.9); } }
+  @keyframes c2Panel { from { opacity: 0; transform: translateY(40px); } }
+  @keyframes c2Name { from { opacity: 0; transform: translateX(-50%) scale(.8); } }
+  .c2-top { font-size: 20px !important; margin: 10px auto 0 !important; white-space: nowrap; } .c2-leaf { width: 30px !important; height: 30px !important; }
+  .c2-tabs { margin: 8px 12px 8px !important; gap: 6px !important; } .c2-tabs button { height: 38px !important; font-size: 13px !important; padding: 0 4px !important; }
+  .c2-body { margin: 0 12px !important; overflow-y: auto; }
+  .c2-grid { gap: 7px !important; }
+  .c2-grid.g6 { grid-template-columns: repeat(4, 1fr) !important; grid-template-rows: none !important; grid-auto-rows: 84px; }
+  .c2-grid.g3, .c2-grid.g4 { grid-template-columns: repeat(3, 1fr) !important; grid-template-rows: none !important; grid-auto-rows: 112px; }
+  .c2-grid .cell span { font-size: 12px !important; white-space: normal !important; text-align: center; line-height: 1.05; }
+  .c2-sws { grid-template-columns: repeat(8, 1fr) !important; gap: 7px !important; }
+  .c2-pats { grid-auto-rows: 70px; grid-template-rows: none !important; flex: none !important; }
+  .c2-go { margin: 8px 12px 12px !important; height: 50px !important; font-size: 21px !important; }
+  .screen.picker .pk-panel { width: 94vw !important; height: auto !important; max-height: 72vh; }
+  .screen.picker .isles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: none !important; gap: 12px !important; padding: 6px 14px 14px !important; overflow-y: auto !important; }
+  .screen.picker .isle { width: 100% !important; aspect-ratio: auto !important; height: auto !important; padding: 8px 8px 6px !important; }
+  .screen.picker .isle-map { flex: none !important; height: auto !important; }
+  .screen.picker .isles { grid-auto-rows: max-content !important; align-content: start; } .screen.picker .isle { overflow: visible !important; min-height: max-content !important; }
+  .screen.picker .isle canvas { width: 100% !important; height: auto !important; }
+  .screen.picker .isle-lbl { font-size: 14px !important; }
+  .screen.picker { justify-content: flex-start !important; padding: 12px 0 !important; overflow-y: auto !important; gap: 0 !important; }
+  .screen.picker .pk-panel { max-height: 66vh !important; flex: none !important; }
+  .screen.picker .sc-foot { margin-top: 12px !important; gap: 8px 10px !important; padding: 0 12px; }
+  .screen.picker .sc-foot input { width: 100% !important; max-width: none !important; }
+  .screen.picker .sc-foot > * { font-size: 15px !important; }
+  .c2-btns { flex-direction: column; gap: 10px !important; } .c2-btns button { flex: none !important; height: 50px !important; font-size: 17px !important; }
+  .c2-card { padding: 22px 20px 20px !important; } .c2-card h2 { font-size: 26px !important; }
+}
+.screen.picker .isle-lbl { font-size: 17px !important; font-weight: 900 !important; }
+@media (max-width: 700px) { .screen.picker .isle-lbl { font-size: 14px !important; } }
