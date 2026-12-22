@@ -792,3 +792,13 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Non fait : l'échelle posée contre une falaise (autre modèle, game.ladders), à refaire ensuite dans le même style.
 - 22/12 14 h 45 : fusion de main (PR 65 Courrier/Habitants). Menus de l'anniversaire (Habitants) en pastilles arrondies avec flèche dessinée ; Courrier vide : grande enveloppe dessinée qui flotte doucement.
 - 22/12 15 h : chaque fenêtre s'ouvre avec un petit rebond et un son (une seule fois, pas à chaque rafraîchissement). Textes (5.12, premier passage) : messages en double unifiés et adoucis (« Il te manque quelques Poufs. », « Ton sac est plein. », « Les clôtures se posent sur l'herbe. », « Les plans ne se vendent pas : garde-le pour construire. »…), emojis retirés à la source dans ces messages.
+
+## 22/12 — Étape 8.4, lot 1 : meubles du salon refaits (game/src/world/meubles3d.ts)
+- Avant : canapés, fauteuils, chaises et tables du catalogue venaient d'un pack générique (blocs lisses, bois orange uni, aucun détail).
+- Après, même famille que les outils refaits (bois verni, tissus doux à grain, touches dorées) :
+  - canapés et fauteuils à accoudoirs roulés, coussins rembourrés capitonnés, pieds tournés à bague dorée ; coussins décoratifs corail et crème sur les versions « à coussins » ;
+  - chaise bleue = chaise de cuisine à barreaux avec galette nouée ; chaise en bois = chaise à fuseaux à arceau ; chaise moderne = rembourrée crème sur pieds fuselés ;
+  - table de ferme à 3 planches et pieds tournés, guéridon rond à pied tripode, table basse à tablette avec chemin de table et petit pot.
+- Ids, prix et cases inchangés (deco.ts remplace seulement la fonction make). Maillages fusionnés par matière (2 à 5 par meuble).
+- Vérifié en jeu : posés dans la maison, la joueuse s'assoit sur le canapé et sur une chaise (useSeat). Planches : planches/Meubles-salon-avant-apres.jpg, Meubles-salon-en-jeu.jpg.
+- Pas testé : achat en boutique et icônes du catalogue (elles viennent d'images déjà faites, pas du modèle).

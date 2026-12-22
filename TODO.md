@@ -518,3 +518,11 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prix qui varient un peu chaque jour + article du jour annoncé par Bastien.
 - [x] Équilibre des métiers vérifié sur le papier (écart max ≈ ×3,8).
 - [ ] Commandes d'habitants : PR 65 (fil des habitants).
+
+## 22/12 — Étape 8.4 : meubles d'intérieur (feuille de route)
+- [x] Salon : canapés, fauteuils, chaises, tables (lot 1)
+- [ ] Chambre : lits, commodes, petits meubles
+- [ ] Cuisine : frigo, cuisinière, évier, plan de travail, bouilloire
+- [ ] Luminaires, cadres, étagères, tapis, livres
+- [ ] Plantes d'intérieur (cactus)
+- [ ] Icônes du catalogue à refaire d'après les nouveaux modèles
