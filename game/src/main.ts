@@ -6,8 +6,21 @@ if (TEST) GEN.ramps = true;
 { const gm = /[?&]gen=([a-z,0-9.]+)/.exec(location.search); if (gm) { const G = (window as any).__GENOPT = gm[1].split(','); GEN.natural = G.includes('nat'); const c = G.find((x: string) => x.startsWith('c')); if (c) GEN.coast = +c.slice(1); } }
 // la version TEST repart d'une île neuve à chaque nouvelle version du jeu (une vieille sauvegarde TEST ne doit jamais bloquer le lancement)
 const TEST_V = String((window as any).__ILE_V__ ?? '2026-12-21a');   // change à chaque construction du jeu : l'île TEST repart bien de zéro à chaque nouvelle version
-if (TEST) { try { if (localStorage.getItem('TEST:__version') !== TEST_V) { const ks: string[] = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (key && key.startsWith('TEST:')) ks.push(key); } ks.forEach((k) => localStorage.removeItem(k)); localStorage.setItem('TEST:__version', TEST_V); } } catch { /* */ } }
-if (TEST) { const gi = Storage.prototype.getItem, si = Storage.prototype.setItem; Storage.prototype.getItem = function (k: string) { return gi.call(this, 'TEST:' + k); }; Storage.prototype.setItem = function (k: string, v: string) { return si.call(this, 'TEST:' + k, v); }; (window as any).claude = undefined; document.title = '[TEST] ' + document.title; }
+// 22/12 (10.5) : une nouvelle version ne doit plus rien effacer. On garde la partie TEST d'une version à l'autre ;
+// on ne repart de zéro que si le lancement précédent n'a jamais abouti (vieille sauvegarde qui bloquerait le jeu).
+// Dans ce cas la partie est gardée de côté dans « TEST:__secours » (Paramètres → Ma partie pour l'exporter).
+if (TEST) { try {
+  const nouvelle = localStorage.getItem('TEST:__version') !== TEST_V, bloque = localStorage.getItem('TEST:__boot') === 'en-cours';
+  if (nouvelle && bloque) {
+    const ks: string[] = [], copie: Record<string, string> = {};
+    for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (key && key.startsWith('TEST:') && !key.startsWith('TEST:__')) ks.push(key); }
+    ks.forEach((k) => { copie[k.slice(5)] = localStorage.getItem(k) ?? ''; localStorage.removeItem(k); });
+    try { localStorage.setItem('TEST:__secours', JSON.stringify(copie)); } catch { /* */ }
+  }
+  localStorage.setItem('TEST:__version', TEST_V); localStorage.setItem('TEST:__boot', 'en-cours');
+  const ok = setInterval(() => { if ((window as any).__game?.started) { clearInterval(ok); try { localStorage.setItem('TEST:__boot', 'ok'); } catch { /* */ } } }, 1000);
+} catch { /* */ } }
+if (TEST) { const gi = Storage.prototype.getItem, si = Storage.prototype.setItem; (window as any).__ileRawGet = gi; (window as any).__ileRawSet = si; Storage.prototype.getItem = function (k: string) { return gi.call(this, 'TEST:' + k); }; Storage.prototype.setItem = function (k: string, v: string) { return si.call(this, 'TEST:' + k, v); }; (window as any).claude = undefined; document.title = '[TEST] ' + document.title; }
 for (const k of Object.keys(ART)) if (k.startsWith('ui_')) document.documentElement.style.setProperty('--' + k.split('_').join('-'), `url(${ART[k]})`);
 import { getRamps, heightAt, level, cell, idx, W, H, toWorld, SPOTS, GEN } from './world/map';
 import { THEMES, ITEMS, itemDef, ALL_CRITTERS, STAFF, VISITORS } from './core/data';
@@ -43,6 +56,9 @@ import n2 from '@fontsource/nunito/files/nunito-latin-800-normal.woff2?inline';
 import n3 from '@fontsource/nunito/files/nunito-latin-900-normal.woff2?inline';
 // Fraunces « variable » : axes SOFT (arrondi) et WONK (plus vivant) utilisés par la refonte de l'interface (21/12)
 import frv from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?inline';
+import { maison26 } from './world/deco';
+import { bakeStatic } from './world/props';
+import { LOOKS } from './world/maisonsHab';
 // polices chargées depuis le code (pas de réseau) : même rendu partout
 const toBuf = (d: string) => { const b = atob(d.slice(d.indexOf(',') + 1)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
 for (const [fam, data, w] of [['Fraunces', frv, '100 900'], ['Nunito', n3, '900'], ['Baloo 2', b1, '800'], ['Baloo 2', b2, '700'], ['Fredoka', f1, '600'], ['Fredoka', f2, '500'], ['Nunito', n1, '700'], ['Nunito', n2, '800']] as [string, string, string][]) { try { const ff = new FontFace(fam, toBuf(data), { weight: w }); ff.load().then((x) => (document as any).fonts.add(x)).catch(() => {}); } catch { /* */ } }
@@ -55,7 +71,7 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
 (async () => {
   try {
     const game = new Game(canvas); (window as any).__game = game; (window as any).__son = new SonIle(game); (window as any).__ilePick = { thumb, fill: fillThumbs, def: itemDef, icon }; (window as any).__hAt = heightAt; (window as any).__atelier = { THREE, N, R3, SK, rawModel, hasModel };   // pour les planches de contrôle
-    (window as any).__animalModel = animalModel; (window as any).__THEMES = THEMES; (window as any).__dbg = { ITEMS, itemDef, itemMesh, ALL_CRITTERS }; (window as any).__Toy = Toy; (window as any).__map = { getRamps, level, cell, idx, W, H, toWorld, SPOTS };
+    (window as any).__animalModel = animalModel; (window as any).__THEMES = THEMES; (window as any).__maison = (id: string) => { const m = maison26(null, 0, 0xe8603a, 3, LOOKS[id]); bakeStatic(m); return m; }; (window as any).__dbg = { ITEMS, itemDef, itemMesh, ALL_CRITTERS }; (window as any).__Toy = Toy; (window as any).__map = { getRamps, level, cell, idx, W, H, toWorld, SPOTS };
     game.net.onReset = () => { game.ui.toast?.('L\'île vient d\'être recommencée à zéro : retour au début…', true); game.net.wiped = true; setTimeout(() => location.reload(), 3500); };
     const ui = new UI(game); ui.loadingProgress = (f: number) => loader.set(0.08 + f * 0.62, 'Chargement des modèles 3D…');
     await game.init(ui);

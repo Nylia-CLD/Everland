@@ -1,3 +1,4 @@
+import { lucarne, type LookMaison } from './maisonsHab';
 import * as THREE from 'three';
 import { workbenchModel, chestModel } from './craft';
 import { decoMesh } from './objets3d';
@@ -447,7 +448,7 @@ export function museeFacade(g: THREE.Object3D) {
   // le toit du porche rejoint le grand toit (avant : un vide derrière le fronton)
   const tri = new THREE.Shape(); tri.moveTo(-2.56, 3.86); tri.lineTo(2.56, 3.86); tri.lineTo(0, 4.985); tri.lineTo(-2.56, 3.86);
   const link = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 2.5, bevelEnabled: false }), M(0x6bb4a5, 0.55)); link.position.z = 0.46; link.castShadow = link.receiveShadow = true; g.add(link);
-  // tapis rouge d'une seule pièce : dessus et devant de chaque marche, liseré doré
+  // tapis rouge d'une seule pièce : dessus et devant de chaque marche, lisere doré
   const st: [number, number, number, number][] = [[0.484, 2.52, 3.455, 0.4], [0.404, 3.455, 3.645, 0.3], [0.304, 3.645, 4.125, 0.2], [0.204, 4.125, 4.605, 0]];
   for (const [y, z0, z1, below] of st) for (const [m, x, w, e] of [[red, 0, 1.42, 0], [gold, -0.68, 0.05, 0.004], [gold, 0.68, 0.05, 0.004]] as [THREE.Material, number, number, number][]) { g.add(box(m, x, y + e, (z0 + z1) / 2 + 0.006, w, 0.014, z1 - z0 + 0.012)); g.add(box(m, x, (y + below) / 2, z1 + 0.006 + e, w, y - below, 0.014)); }
   // côtés et arrière : pilastres et hautes fenêtres encadrées de pierre
@@ -832,20 +833,21 @@ export function clot26(rope) {
   return g;
 }
 
-export function maison26(g, tier, color, style = 3) {
+export function maison26(g, tier, color, style = 3, hab?: LookMaison) {
+  if (hab) style = hab.mur;
   let home = new THREE.Group(),
-    wood = M(0x533428),
-    trim = M(0xf8dfb0),
-    wall = wallMat(['briques', 'bois', 'pierre', 'crepi'][style % 4], [0xe4ae88, 0xe7bd91, 0xdecdb3, 0xffe8b7][style % 4], 2.4, 2),
+    wood = M(hab?.bois ?? 0x533428),
+    trim = M(hab?.lisere ?? 0xf8dfb0),
+    wall = wallMat(['briques', 'bois', 'pierre', 'crepi'][style % 4], hab?.teinte ?? [0xe4ae88, 0xe7bd91, 0xdecdb3, 0xffe8b7][style % 4], 2.4, 2),
     light = M(0xffdf96, 0.4, { emissive: 0xf9a859, emissiveIntensity: 0.38 }),
     iron = M(0x393435),
     stone = wallMat('pierre', 0xb29273, 2, 0.48),
-    slate = new THREE.Color(color).lerp(new THREE.Color(tier ? 0x974530 : 0x327965), 0.32),
+    slate = hab ? new THREE.Color(hab.toit) : new THREE.Color(color).lerp(new THREE.Color(tier ? 0x974530 : 0x327965), 0.32),
     roof = M(slate.getHex()),
     gold = M(0xd79c4f);
   let front = 1.16,
     base = tier ? 2.45 : 1.86,
-    peak = tier ? 1.39 : 1.04,
+    peak = tier ? 1.39 : (hab?.pignon ?? 1.04),
     half = tier === 2 ? 0.865 : tier ? 1.08 : 1.34;
   const box_ = (m, x, y, z, w, h, d) => {
     let b = box(m, x, y, z, w, h, d);
@@ -994,7 +996,8 @@ export function maison26(g, tier, color, style = 3) {
   ridge.position.set(0, base + peak + 0.136, 0);
   home.add(ridge);
   if (tier) for (let y of [1.89, 2.5]) box_(wood, 0, y, 1.21, tier === 2 ? 1.73 : 1.94, 0.101, 0.116);
-  window26(0, tier ? 2.64 : 1.888, 1.202, tier ? 0.287 : 0.201);
+  if (!hab || hab.lucarne === 'arc') window26(0, tier ? 2.64 : 1.888, 1.202, tier ? 0.287 : 0.201);
+  else lucarne(home, hab.lucarne, 1.5 + 0.56 * peak, 1.2, wood, light);
   box_(wallMat('briques', 0xa35f48, 0.4, 0.92), 0.56, base + peak - 0.34, -0.52, 0.343, 1.22, 0.387);
   box_(trim, 0.56, base + peak + 0.239, -0.52, 0.407, 0.096, 0.43);
   box_(wood, 0.56, base + peak + 0.29, -0.52, 0.282, 0.024, 0.293);
@@ -1004,7 +1007,7 @@ export function maison26(g, tier, color, style = 3) {
       z = tier === 2 ? 1.069 : tier ? 1.206 : 1.381;
     home.add(rbox(M(0x9d573c), x, y - 0.16, z, 0.592, 0.171, 0.221, 0.039), rbox(M(0xc87a54), x, y - 0.038, z, 0.637, 0.053, 0.249, 0.018));
     for (let i = 0; i < 5; i++) {
-      let flower = flowerClump([0xffae51, 0xff796f, 0xfff1bf, 0xe55556, 0xffd185][i], i + 4, ['tulipe', 'cosmos', 'rose'][i % 3]);
+      let flower = flowerClump((hab?.fleurs ?? [0xffae51, 0xff796f, 0xfff1bf, 0xe55556, 0xffd185])[i % (hab?.fleurs.length ?? 5)], i + 4, ['tulipe', 'cosmos', 'rose'][i % 3]);
       flower.scale.multiplyScalar(0.32);
       flower.position.set(x + (i - 2) * 0.111, y, z + 0.03 * Math.sin(i));
       home.add(flower);
@@ -1022,7 +1025,7 @@ export function maison26(g, tier, color, style = 3) {
       home.add(wedge);
     }
   arch(0, 0.154, 1.209, 0.495, 1.013, wood);
-  arch(0, 0.183, 1.27, 0.421, 0.988, M(tier === 2 ? 0x435369 : tier ? 0x855234 : 0xc67635));
+  arch(0, 0.183, 1.27, 0.421, 0.988, M(hab?.porte ?? (tier === 2 ? 0x435369 : tier ? 0x855234 : 0xc67635)));
   for (let k = -3; k <= 3; k++) {
     let x = k * 0.113,
       h = 0.973 + Math.sqrt(0.42 ** 2 - x * x);
@@ -1032,6 +1035,7 @@ export function maison26(g, tier, color, style = 3) {
     box_(iron, 0.265, y, 1.36, 0.294, 0.044, 0.036);
     home.add(sph(iron, 0.12, y, 1.363, 0.045, 0.045, 0.023));
   }
+  if (!hab) {
   let wreath = new THREE.Mesh(new THREE.TorusGeometry(0.137, 0.031, 7, 24), M(0x41633b));
   wreath.position.set(0, 1.115, 1.398);
   home.add(wreath);
@@ -1039,9 +1043,11 @@ export function maison26(g, tier, color, style = 3) {
     let a = (i * Math.PI) / 6;
     home.add(sph(M([0xd84337, 0xfadd99, 0x7d9e45][i % 3]), 0.135 * Math.cos(a), 1.115 + 0.135 * Math.sin(a), 1.424, 0.031, 0.034, 0.024));
   }
+  }
   home.add(sph(gold, -0.295, 0.823, 1.376, 0.057));
-  flancs(home, 1.355, 0.02, 2.2, 0.1, tier ? 2.3 : 1.72, tier ? [] : [0], { dos: { z: 1.135, w: 2 * half, zs: [0], peak, logs: 0.5, ground: 0 }, cotes: !tier, timber: 0x6d4632, shutter: [0x5b8f86, 0xb0563f, 0x5d7fa8, 0x7d9a52][style % 4], k: 0.74, flowers: [0xffae51, 0xff796f, 0xfff1bf, 0xe55556], seed: 2 + (style % 4) });
+  flancs(home, 1.355, 0.02, 2.2, 0.1, tier ? 2.3 : 1.72, tier ? [] : [0], { dos: { z: 1.135, w: 2 * half, zs: [0], peak, logs: 0.5, ground: 0 }, cotes: !tier, timber: hab?.bois ?? 0x6d4632, shutter: hab?.volets ?? [0x5b8f86, 0xb0563f, 0x5d7fa8, 0x7d9a52][style % 4], k: 0.74, flowers: hab?.fleurs ?? [0xffae51, 0xff796f, 0xfff1bf, 0xe55556], seed: 2 + (style % 4) });
   for (let k = 0; k < 2; k++) home.add(rbox(stone, 0, k * 0.105, 1.388 - k * 0.09, 1.305 - k * 0.14, 0.111, 0.49, 0.04));
   hingeDoor(home, { x0: -0.43, x1: 0.43, y0: 0.17, y1: 1.62, zMin: 1.25, zBack: 1.264, hinge: 'd' });   // charnières à droite
+  if (hab) hab.details(home);
   return home;
 }
