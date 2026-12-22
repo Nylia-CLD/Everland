@@ -807,7 +807,7 @@ export class Game {
         pl = this.island.things.get('plant:' + c.i + ',' + c.j);
       if (pl && pl.data?.kind === 'veg' && pl.data.stage === 2) {
         const n = 2 + Math.floor(Math.random() * 2);
-        if (!this.give(pl.data.veg, n)) return this.ui.toast('Ton sac est plein !');
+        if (!this.give(pl.data.veg, n)) return this.ui.toast('Ton sac est plein.');
         (this.doEdit('plant:' + c.i + ',' + c.j, null),
           this.player.act('pick'),
           this.sfx.play('pop'),
@@ -883,7 +883,7 @@ export class Game {
     if (id === 'sac_poufs') { this.save.money += 10000 * n; this.sfx.play('coin' as any); (window as any).__ilePickup?.('__poufs', 10000 * n); this.ui.refresh(); return true; }
     const d = itemDef(id); const stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
     const slot = stack ? this.save.inv.find((s) => s.id === id && s.n + n <= 30) : null;   // une pile ne dépasse jamais 30
-    if (slot) slot.n += n; else { if (this.save.inv.length >= this.save.bag) { this.ui.toast('Ton sac est plein !'); return false; } this.save.inv.push({ id, n }); }
+    if (slot) slot.n += n; else { if (this.save.inv.length >= this.save.bag) { this.ui.toast('Ton sac est plein.'); return false; } this.save.inv.push({ id, n }); }
     (window as any).__ilePickup?.(id, n); // notification de ramassage en bas à droite
     this.ui.refresh(); this.persist(); return true;
   }
@@ -1054,7 +1054,7 @@ export class Game {
     }
     if (x.tame) {
       const key = 'ani:' + a.id + ':' + today(); const got = this.edits[key];
-      return this.ui.say(a.name, got ? `${a.name} se blottit contre toi. 💕` : `${a.name} est tout content de te voir ! Il t'a gardé un petit cadeau.`, T, 'love', got ? undefined : [['Prendre le cadeau', () => { if (Math.random() < 0.06) { const lures = ANIMALS.filter((z) => z.lure && z.id !== a.id).map((z) => z.lure!); const lu = lures[Math.floor(Math.random() * lures.length)]; if (this.give(lu)) this.ui.toast(`✨ Incroyable : ${a.name} t'a aussi rapporté ${itemDef(lu).name} !`, true); } if (!this.give(a.gift)) return this.ui.toast('Ton sac est plein !'); this.doEdit(key, true); this.sfx.play('pop'); this.ui.toast(`${a.name} t'offre : ${itemDef(a.gift).name} 🎁`); this.persist(); }], ['Lui faire un câlin', () => { this.player.act('raise'); this.ui.toast(`${a.name} adore les câlins 💕`); }]]);
+      return this.ui.say(a.name, got ? `${a.name} se blottit contre toi. 💕` : `${a.name} est tout content de te voir ! Il t'a gardé un petit cadeau.`, T, 'love', got ? undefined : [['Prendre le cadeau', () => { if (Math.random() < 0.06) { const lures = ANIMALS.filter((z) => z.lure && z.id !== a.id).map((z) => z.lure!); const lu = lures[Math.floor(Math.random() * lures.length)]; if (this.give(lu)) this.ui.toast(`✨ Incroyable : ${a.name} t'a aussi rapporté ${itemDef(lu).name} !`, true); } if (!this.give(a.gift)) return this.ui.toast('Ton sac est plein.'); this.doEdit(key, true); this.sfx.play('pop'); this.ui.toast(`${a.name} t'offre : ${itemDef(a.gift).name} 🎁`); this.persist(); }], ['Lui faire un câlin', () => { this.player.act('raise'); this.ui.toast(`${a.name} adore les câlins 💕`); }]]);
     }
     const love = sh.love[a.id] ?? 0; const has = this.count(a.food) > 0;
     this.ui.say(a.name, `Tu as trouvé ${a.label} ! Il a l'air un peu timide… Il raffole des ${food.toLowerCase()}s, paraît-il. (${love}/3)`, T, 'smile', [
@@ -1086,7 +1086,7 @@ export class Game {
       if (!near) return this.ui.toast('Rien ici… cherche les bulles à la surface !');
       near.mesh.removeFromParent(); this.bubbles = this.bubbles.filter((b) => b !== near);
       const pool: [string, number][] = [['crevette', 30], ['oursin', 22], ['saint_jacques', 18], ['concombre', 14], ['poulpe', 9], ['hippocampe', 5]]; let r = Math.random() * 100, id = 'crevette'; for (const [x, w] of pool) { r -= w; if (r <= 0) { id = x; break; } }
-      if (!this.give(id)) return this.ui.toast('Ton sac est plein !'); this.persist(); this.showOff(id, `Tu as attrapé : ${itemDef(id).name} !`); } }, 40);
+      if (!this.give(id)) return this.ui.toast('Ton sac est plein.'); this.persist(); this.showOff(id, `Tu as attrapé : ${itemDef(id).name} !`); } }, 40);
   }
   readBottle() {
     if (!this.bottlePos) return false;
@@ -1131,7 +1131,7 @@ export class Game {
           () => {
             const price = itemDef(id).price || 300;
             if (this.save.money < price) return this.ui.say(m.npc.name, 'Oh… il te manque quelques Poufs.', T, 'sad');
-            if (!this.give(id)) return this.ui.say(m.npc.name, 'Ton sac est plein !', T);
+            if (!this.give(id)) return this.ui.say(m.npc.name, 'Ton sac est plein.', T);
             ((this.save.money -= price),
               this.sfx.play('coin'),
               this.persist(),
@@ -1361,7 +1361,7 @@ export class Game {
       } else {
         const e = items.find((x) => x.id === id); if (!e) return; const want = all ? e.n : 1;
         const d = itemDef(id); const stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
-        if (this.save.inv.length >= this.save.bag && !(stack && this.save.inv.some((s) => s.id === id && s.n + want <= 30))) return this.ui.toast('Ton sac est plein !');
+        if (this.save.inv.length >= this.save.bag && !(stack && this.save.inv.some((s) => s.id === id && s.n + want <= 30))) return this.ui.toast('Ton sac est plein.');
         const got = +(await this.net.op('chest', { key, id, n: -want })) || 0;
         if (!got) { if (this.net.mode === 'guest') this.ui.toast(this.net.online ? 'Cet objet vient d\'être pris par quelqu\'un d\'autre.' : 'Pas de connexion avec ton amie.'); return; }
         if (!this.give(id, got)) await this.net.op('chest', { key, id, n: got });   // sac plein entre-temps : on le remet dans le coffre
@@ -1539,8 +1539,8 @@ export class Game {
   waterFlowers() {
     this.player.act('water'); this.sfx.play('water'); this.sprinkle();
     const f = this.nearest(['flower', 'plant'], 1.6); if (!f) return;
-    if (f.type === 'plant') { this.doEdit('plant:' + f.i + ',' + f.j, { ...f.data, t: f.data.t - 4 * 60 * 1000 }); this.ui.toast('La plante pousse plus vite 💧'); }
-    else { f.mesh.scale.setScalar(1.15); setTimeout(() => f.mesh.scale.setScalar(1), 600); this.ui.toast('Les fleurs sont toutes contentes 💧'); }
+    if (f.type === 'plant') { this.doEdit('plant:' + f.i + ',' + f.j, { ...f.data, t: f.data.t - 4 * 60 * 1000 }); this.ui.toast('La plante a bien bu, elle poussera plus vite.'); }
+    else { f.mesh.scale.setScalar(1.15); setTimeout(() => f.mesh.scale.setScalar(1), 600); this.ui.toast('Les fleurs ont bien bu.'); }
   }
   swingNet() {
     this.player.act('swing'); this.sfx.play('net');
@@ -2067,7 +2067,7 @@ export class Game {
           [
             'Acheter un billet · 800 Poufs',
             () => {
-              if (this.save.money < 800) return this.ui.toast('Il manque des Poufs.');
+              if (this.save.money < 800) return this.ui.toast('Il te manque quelques Poufs.');
               if (this.give('ticket')) {
                 this.save.money -= 800;
                 this.persist();
@@ -2092,7 +2092,7 @@ export class Game {
           ch.push([
             `Améliorer : ${up[lvl][1]} – ${up[lvl][0].toLocaleString('fr-FR')} Poufs`,
             () => {
-              if ((((((((this.save.money as any) < up[lvl][0]) as any)) as any)) as any)) return this.ui.toast('Pas assez de Poufs.');
+              if ((((((((this.save.money as any) < up[lvl][0]) as any)) as any)) as any)) return this.ui.toast('Il te manque quelques Poufs.');
               ((this.save.money -= (up[lvl][0] as any)),
                 this.ui.refresh(),
                 this.net.edit('camping:lvl', lvl + 1),
@@ -2140,7 +2140,7 @@ export class Game {
                 ['jaune', 'bleue', 'verte'].map((c) => [
                   `Tente ${c}`,
                   () => {
-                    if (this.save.money < 4e3) return this.ui.toast('Pas assez de Poufs.');
+                    if (this.save.money < 4e3) return this.ui.toast('Il te manque quelques Poufs.');
                     this.give('g_tente_' + c) &&
                       ((this.save.money -= 4e3), this.ui.refresh(), this.ui.toast('⛺ Tente ' + c + ' dans ton sac : pose-la où tu veux.'));
                   },
@@ -2503,7 +2503,7 @@ export class Game {
   }
   // ---------- économie ----------
   sell(i: number, all = false) {
-    const s = this.save.inv[i]; if (!s) return; const def = itemDef(s.id); if (def.kind === 'plan') { this.ui.toast('On ne vend pas un plan de construction !'); return; } const n = all ? s.n : 1;
+    const s = this.save.inv[i]; if (!s) return; const def = itemDef(s.id); if (def.kind === 'plan') { this.ui.toast('Les plans ne se vendent pas : garde-le pour construire.'); return; } const n = all ? s.n : 1;
     this.save.money += Math.round(def.price * (def.kind === 'furniture' ? 0.25 : 1)) * n; s.n -= n; if (s.n <= 0) this.save.inv.splice(i, 1);
     this.sfx.play('coin'); this.ui.refresh(); this.persist();
   }
@@ -3067,7 +3067,7 @@ export class Game {
           this.cancelPlacing(),
           this.sfx.play('fanfare'),
           this.player.act('raise'),
-          setTimeout(() => this.ui.toast('Déménagement terminé ! 🏗️', true), 600));
+          setTimeout(() => this.ui.toast('Déménagement terminé.', true), 600));
         return;
       }
       if (P2.bkind === 'tente') {
@@ -3152,14 +3152,14 @@ export class Game {
     if (!inside(i, j)) return;
     const k = idx(i, j);
     if ((P2.kind as any) === 'relief') return this.terrain20(P2.style, i, j);
-    if (cell[k] === 'sand' && !this.island.edits[P2.kind + ':' + i + ',' + j]) return this.ui.toast('Construction impossible sur le sable.');
+    if (cell[k] === 'sand' && !this.island.edits[P2.kind + ':' + i + ',' + j]) return this.ui.toast('On ne construit pas sur le sable.');
     if (P2.kind === 'path') {
       if (cell[k] !== 'grass' && cell[k] !== 'sand') return;
       const key = 'path:' + i + ',' + j,
         cur = this.island.edits[key];
       (this.net.edit(key, cur === P2.style ? null : P2.style), this.sfx.play('pop'));
     } else if (P2.kind === 'fence') {
-      if (cell[k] !== 'grass') return this.ui.toast('Clôture sur herbe uniquement.');
+      if (cell[k] !== 'grass') return this.ui.toast('Les clôtures se posent sur l\'herbe.');
       const key = 'fence:' + i + ',' + j,
         cur = this.island.edits[key];
       if (!cur && this.island.occ[k]) return;
@@ -3187,7 +3187,7 @@ export class Game {
   }
   // ---------- aménagement : déplacer, tourner, ranger ----------
   toggleDeco() {
-    if (this.deco) { if (this.topView) this.toggleTopView(false); this.deco = false; this.carry = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.restoreCarried(); this.ui.setHint(''); this.ui.refresh(); this.ui.toast('Mode aménagement terminé'); return; }
+    if (this.deco) { if (this.topView) this.toggleTopView(false); this.deco = false; this.carry = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.restoreCarried(); this.ui.setHint(''); this.ui.refresh(); this.ui.toast('Aménagement terminé.'); return; }
     if (this.where !== 'home') return this.ui.toast('On aménage seulement notre île.');
     if (this.interior && (this.interiorBld?.kind !== 'house' || this.interiorBld?.villager)) return this.ui.toast('Tu ne peux aménager que ta maison et l\'île.');
     this.cancelPlacing(); this.deco = true; this.ui.refresh();
@@ -3273,7 +3273,7 @@ export class Game {
     if (C.type === 'bld') { const b = this.island.buildings.find((x) => x.id === C.id); if (b?.villager) return this.ui.toast('La maison d\'un habitant ne se range pas : déplace-la plutôt.'); const plan = C.k === 'house' ? 'plan_maison' : 'plan_' + C.k; if (!this.give(plan)) return; this.net.edit('bld:' + C.id, null); }
     else if (C.type === 'furn') { const b = this.interiorBld!; const list: any[] = [...(this.edits['int:' + b.id] ?? [])]; const at = this.furnIndex(list, C); if (at < 0) { this.carry = null; this.hidden = null; return this.ui.toast('Ce meuble a déjà été déplacé par quelqu\'un d\'autre.'); } if (!this.give(C.k)) return; list.splice(at, 1); this.net.edit('int:' + b.id, list); }
     else { if (!this.give(C.k)) return; this.net.edit('obj:' + C.id, null); }
-    this.hidden = null; this.carry = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.ui.toast('Rangé dans le sac 🎒'); this.sfx.play('pop');
+    this.hidden = null; this.carry = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.ui.toast('Rangé dans ton sac.'); this.sfx.play('pop');
   }
   // ---------- aménagement (21/12 nuit) : aperçu bleu calé sur les cases, glisse, quart de tour animé, refus clairs ----------
   from36: THREE.Vector3 | null = null; hint36 = ''; fx36: { o: THREE.Object3D; t: number; dur: number; kind: string }[] = []; lastT36 = 0;
@@ -4477,7 +4477,7 @@ cook26(page = 0) {
   }
 
 prepare26(items, id) {
-    if (items.some((k) => this.count(k) < 1)) return this.ui.toast('Il manque des ingrédients.');
+    if (items.some((k) => this.count(k) < 1)) return this.ui.toast('Il te manque un ingrédient ou deux.');
     for (let k of items) this.take(k, 1);
     if (!this.give(id)) {
       for (let k of items) this.give(k);
@@ -4633,7 +4633,7 @@ coast26() {
           'Agrandir',
           () => {
             if ((this.edits.coast26 || 0) !== tier) return;
-            if (this.save.money < cost) return this.ui.toast('Poufs insuffisants.');
+            if (this.save.money < cost) return this.ui.toast('Il te manque quelques Poufs.');
             this.save.money -= cost;
             this.doEdit('coast26', tier + 1);
             this.persist();
