@@ -468,3 +468,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Modèle 3D refait dans la famille de la pelle (fourche en bois verni, poignée en cuir vert sauge, embouts dorés, fleur crème, liane, élastique corail, pochette crème) (planches/Lance-pierre-avant-apres.jpg)
 - [x] Prise en main vérifiée en jeu (inchangée : petit outil tenu dans la main, échelle 1,3)
 - [ ] Animations du lance-pierre (viser, tirer un ballon, rater) : fil « Animer les outils et les récoltes »
+
+## 22/12 — outils un par un : 7. l'échelle et 8. la perche
+- [x] Échelle refaite (montants en bois verni, barreaux cerclés d'or, patins vert sauge, fleur crème, liane) ; perche refaite (bambou verni, nœuds vert sauge cerclés d'or avec petites feuilles, poignée crème, embouts vert sauge) (planches/Echelle-perche-avant-apres.jpg)
+- [x] Prise en main inchangée, vérifiée en jeu
+- [ ] L'échelle posée contre une falaise utilise un autre modèle (game.ladders) : à refaire dans le même style
+- [ ] Animations (poser l'échelle, sauter à la perche) : fil « Animer les outils et les récoltes »
