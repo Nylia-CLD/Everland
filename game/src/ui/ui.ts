@@ -6,7 +6,8 @@ import { PORTRAITS } from './portraits';
 import { Toy, Mood } from '../actors/toy';
 import { TOOL_SKINS } from '../actors/toy';
 import { OBJECTS } from '../world/deco';
-import { WALLPAPERS, FLOORINGS, floorTex } from '../world/interior';
+import { WALLPAPERS, FLOORINGS } from '../world/interior';
+import { vignette } from '../world/matieres';
 import { ACCS, ITEMS, TOOLS, itemDef, FISH, BUGS, seasonOf, SEASON_LABEL, UPGRADES, VILLAGERS, PLAYABLE, SPECIES_BY_ID, THEMES, Theme, OUTFITS, PATTERNS, MUSEUM_IDS, rarity, hourOk, hoursLabel } from '../core/data';
 import { W, H, cell, level, idx, toCell, islandSig } from '../world/map';
 import { PATHS } from '../world/props';
@@ -146,7 +147,16 @@ export class UI {
   curBtn: HTMLElement | null = null;
   buildJoystick() {
     const pad = h('div', 'joy'), knob = h('div', 'knob'); pad.append(knob); this.root.append(pad);
-    const act = h('button', 'actbtn', 'A'); act.onclick = () => (this.dialogOpen ? this.advance() : this.g.action()); this.root.append(act);
+    // 10.7 (22/12) : au doigt, A se comporte comme Espace : appui = action (ou viser avec le lance-pierre), relâché = tirer
+    this.root.classList.add('tactile');
+    const act = h('button', 'actbtn', 'A'); act.setAttribute('aria-label', 'Action');
+    act.addEventListener('pointerdown', (e) => { e.preventDefault(); const g: any = this.g; if (this.dialogOpen) this.advance(); else if (g.slingReady?.()) g.startAim(); else g.action(); });
+    const relache = () => { const g: any = this.g; if (g.aim) g.releaseAim(); };
+    act.addEventListener('pointerup', relache); act.addEventListener('pointercancel', relache); act.addEventListener('contextmenu', (e) => e.preventDefault());
+    this.root.append(act);
+    // bouton « Vue » : la touche V (change de vue dehors, fait le tour de la pièce dedans)
+    const vue = h('button', 'vuebtn', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vue</span>`);
+    vue.setAttribute('aria-label', 'Changer de vue'); vue.onclick = (e) => { e.stopPropagation(); (this.g as any).cycleCam(); }; this.root.append(vue);
     let id = -1, cx = 0, cy = 0;
     pad.addEventListener('pointerdown', (e) => { id = e.pointerId; pad.setPointerCapture(id); const r = pad.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; this.g.joy.on = true; });
     pad.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; let dx = (e.clientX - cx) / 50, dy = (e.clientY - cy) / 50; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } this.g.joy.x = dx; this.g.joy.y = dy; knob.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; });
@@ -548,8 +558,9 @@ export class UI {
             <p><input class="duo-in" maxlength="8" placeholder="Code de l'île" value="${last}" style="width:9em;text-transform:uppercase"> <button class="btn soft sm" data-net="join">Rejoindre</button></p></div>`;
       frame('Joueurs', `${duo}
         <div class="plist"><div>${PORTRAITS[s.look?.species] ? `<img class="pl-ava" src="${PORTRAITS[s.look.species]}" alt="">` : icon('person', 22)}<b>${esc(s.name)}</b><span>toi</span></div>
-        ${others.map((id) => `<div>${icon('people', 22)}<b>${esc(names[id])}</b><span>${g.remotes.has(id) ? 'sur l\'île' : 'absent·e'}${couple?.includes(id) && couple.includes(g.net.me) ? ' · maison commune' : ''}</span><button class="btn ${mine.includes(id) ? '' : 'soft'} sm" data-perm="${id}">${mine.includes(id) ? icon('check', 16) + ' Accès donné' : 'Donner l\'accès'}</button></div>`).join('') || '<p class="small">Personne d\'autre n\'est encore venu sur ton île.</p>'}</div>
-        <p class="small">L'accès permet d'entrer chez toi, d'ouvrir tes coffres et de déplacer tes meubles.</p>`);
+        ${others.map((id) => `<div>${icon('people', 22)}<b>${esc(names[id])}</b><span>${g.remotes.has(id) ? 'sur l\'île' : 'absent·e'}${couple?.includes(id) && couple.includes(g.net.me) ? ' · maison commune' : ''}</span><button class="btn ${mine.includes(id) ? '' : 'soft'} sm" data-perm="${id}">${mine.includes(id) ? icon('check', 16) + ' Accès donné' : 'Donner l\'accès'}</button>${n.mode === 'host' ? `<button class="btn ${g.rightsOf(id) === 'visite' ? 'soft' : ''} sm" data-droit="${id}" title="Modifier l'île : construire, poser, couper, creuser">${g.rightsOf(id) === 'visite' ? 'Visite seulement' : icon('check', 16) + ' Peut modifier l\'île'}</button>` : ''}</div>`).join('') || '<p class="small">Personne d\'autre n\'est encore venu sur ton île.</p>'}</div>
+        <p class="small">L'accès permet d'entrer chez toi, d'ouvrir tes coffres et de déplacer tes meubles.${n.mode === 'host' ? ' « Visite seulement » : ton amie se promène, cueille et pêche, mais ne peut rien construire ni changer sur ton île.' : ''}${n.mode === 'guest' ? (g.rightsOf(n.me) === 'visite' ? ' Tu es en visite : tu peux te promener, cueillir et pêcher, mais pas modifier cette île.' : ' Tu peux modifier cette île comme ton amie.') : ''}</p>`);
+      this.panel.querySelectorAll<HTMLElement>('[data-droit]').forEach((b) => (b.onclick = () => { const id = b.dataset.droit!; const R = sh.rights ?? (sh.rights = {}); if (R[id] === 'visite') delete R[id]; else R[id] = 'visite'; g.pushShared(); this.openPhoneApp('joueurs', 'x'); }));
       this.panel.querySelectorAll<HTMLElement>('[data-net]').forEach((b) => (b.onclick = () => {
         const a = b.dataset.net;
         if (a === 'open') { n.openIsland(); this.openPhoneApp('joueurs', 'x'); }
@@ -586,8 +597,8 @@ export class UI {
       if (tab === 'murs') {
         const hb = g.island?.buildings.find((b: any) => b.kind === 'house' && b.owner === g.net.me); const st = hb ? (g.edits['style:' + hb.id] ?? {}) : {};
         const pick = (patch: any, price: number, nm: string) => { if (!hb) return this.toast('Il te faut d\'abord ta maison !'); if (g.save.money < price) return this.toast('Il te manque quelques Poufs.'); g.save.money -= price; g.net.edit('style:' + hb.id, { ...(g.edits['style:' + hb.id] ?? {}), ...patch }); this.refresh(); g.persist(); this.toast(`${nm} posé chez toi !`); this.openPhoneApp('catalogue', 'x'); };
-        const cards = [...WALLPAPERS.map((w, k) => ({ cls: st.wall === k || (st.wall == null && k === 0) ? 'own' : '', html: `<div class="wallprev" style="background:${w[3] === 'stripes' ? `repeating-linear-gradient(90deg,${hx((w[1] as any))} 0 10px,${hx((w[2] as any))} 10px 16px)` : w[3] === 'dots' ? `radial-gradient(${hx((w[2] as any))} 3px, transparent 4px) 0 0/14px 14px, ${hx((w[1] as any))}` : hx((w[1] as any))}"></div><div class="ctitle">Mur · ${esc((w[0] as any))}</div><small>${w[4] ? money((w[4] as any)) + ' Poufs' : 'gratuit'}</small>`, on: () => pick({ wall: k }, (w[4] as any), 'Papier peint ' + w[0]) })),
-          ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', html: `<div class="wallprev" style="background:${f[4] === 'tresse' ? `url(${(floorTex((f[1] as any), (f[2] as any), f[4] as any).image as HTMLCanvasElement).toDataURL()}) 0 0/36px 36px` : f[4] === 'damier' ? `conic-gradient(${hx((f[2] as any))} 25%, ${hx((f[1] as any))} 0 50%, ${hx((f[2] as any))} 0 75%, ${hx((f[1] as any))} 0) 0 0/20px 20px` : f[4] === 'carreaux' ? `linear-gradient(#e8e4dc 1px, transparent 1px) 0 0/12px 12px, linear-gradient(90deg,#e8e4dc 1px, transparent 1px) 0 0/12px 12px, ${hx((f[1] as any))}` : f[4] === 'tomettes' ? `radial-gradient(circle, ${hx((f[1] as any))} 55%, #7a4a34 58%) 0 0/12px 11px` : f[4] === 'moquette' ? hx((f[1] as any)) : `repeating-linear-gradient(0deg,${hx((f[1] as any))} 0 9px,${hx((f[2] as any))} 9px 11px)`}"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) }))];
+        const cards = [...WALLPAPERS.map((w, k) => ({ cls: st.wall === k || (st.wall == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(false, w[1], w[2], w[3])}) center/cover"></div><div class="ctitle">Mur · ${esc((w[0] as any))}</div><small>${w[4] ? money((w[4] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ wall: k }, (w[4] as any), 'Papier peint ' + w[0]) })),
+          ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(true, f[1], f[2], f[4])}) center/cover"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) }))];
         const p = paged(cards as any, 3, 3); frame('Catalogue · murs et sols', nav + '<p class="small">Touche pour l\'appliquer chez toi.</p>' + p.html); p.bind();
         this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); return;
       }

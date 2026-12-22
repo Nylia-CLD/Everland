@@ -500,3 +500,35 @@ body:has(.loading) .pickups, body:has(.creator2) .pickups, body:has(.screen.pick
 .buff40 { position: absolute; left: 104px; top: 30px; padding: 5px 13px; border-radius: 999px; background: #fff3c4; color: var(--cl-ink); font-weight: 900; font-size: 14px; box-shadow: 0 2px 8px rgba(30, 25, 15, .16); pointer-events: none; opacity: 0; transition: opacity .3s, top .3s; z-index: 3; }
 .buff40.show { opacity: 1; } .buff40.low { top: 98px; }
 @media (max-width: 760px) { .buff40 { left: 84px; top: 22px; font-size: 13px; } .buff40.low { top: 82px; } }
+
+/* =====================================================================
+   TÉLÉPHONE ET TABLETTE AU DOIGT (22/12, feuille de route 10.7) — seulement sous .ui.tactile
+   Bas gauche : joystick. Bas droite : A, outil, vue. Heure et carte remontées en haut à droite
+   pour ne plus être sous les pouces.
+   ===================================================================== */
+.ui.tactile .joy { left: max(18px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: 124px; height: 124px; z-index: 6; }
+.ui.tactile .actbtn { right: max(18px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); width: 80px; height: 80px; z-index: 6; font-family: var(--body, 'Nunito'), sans-serif; font-weight: 900; }
+.ui.tactile > .db.cur { left: auto !important; right: calc(max(18px, env(safe-area-inset-right)) + 92px) !important; bottom: max(26px, env(safe-area-inset-bottom)) !important; width: 64px !important; height: 64px !important; opacity: 1 !important; pointer-events: auto !important; z-index: 6; }
+.ui.tactile .vuebtn { position: absolute; right: calc(max(18px, env(safe-area-inset-right)) + 168px); bottom: max(32px, env(safe-area-inset-bottom)); height: 52px; min-width: 52px; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; background: #fff; color: var(--cl-ink, #5a4630); font: 900 15px var(--body, 'Nunito'), sans-serif; box-shadow: 0 4px 14px rgba(30, 25, 15, .25); pointer-events: auto; touch-action: manipulation; z-index: 6; }
+.ui.tactile .vuebtn:active, .ui.tactile .actbtn:active { transform: translateY(2px); }
+.ui:not(.tactile) .vuebtn { display: none; }
+.ui.tactile.modal .vuebtn, .ui.tactile.talking .vuebtn, .ui.tactile.modal > .db.cur, .ui.tactile.talking > .db.cur { opacity: 0 !important; pointer-events: none !important; }
+.ui.tactile .clock, .ui.tactile.mm-on .clock { left: auto !important; right: max(14px, env(safe-area-inset-right)) !important; top: 14px !important; bottom: auto !important; padding: 4px 12px 4px 8px !important; gap: 8px !important; }
+.ui.tactile .clock .time { font-size: 28px !important; }
+.ui.tactile .clock .date { font-size: 11px !important; padding: 2px 8px !important; }
+.ui.tactile ~ .mmap, .ui.tactile .mmap, body:has(.ui.tactile) .mmap { width: 132px !important; height: 96px !important; right: max(14px, env(safe-area-inset-right)) !important; top: 70px !important; bottom: auto !important; border-radius: 18px !important; padding: 4px !important; }
+body:has(.ui.tactile) .pickups { bottom: 120px !important; }
+/* un dialogue ouvert : le bouton A cachait le texte de la bulle. Au doigt, on touche la bulle pour continuer. */
+.ui.tactile.talking .actbtn { opacity: 0 !important; pointer-events: none !important; }
+/* téléphone en hauteur : la bulle Objectif occupe le haut ; carte puis heure en dessous, « Vue » au-dessus de A (sinon sur le joystick) */
+@media (max-width: 600px) {
+  body:has(.ui.tactile) .mmap { top: 100px !important; width: 116px !important; height: 86px !important; }
+  .ui.tactile .clock, .ui.tactile.mm-on .clock { top: 194px !important; }
+  .ui.tactile .vuebtn { right: calc(max(18px, env(safe-area-inset-right)) + 14px); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 92px); }
+}
+/* écran bas (téléphone couché) : le ruban du nom recouvrait la 1re ligne du dialogue */
+@media (max-height: 460px) {
+  .dialog { padding-top: 36px !important; bottom: 10px !important; }
+  .dialog p { font-size: 17px !important; min-height: 2.6em !important; }
+  .dialog .who { font-size: 17px !important; top: -18px !important; padding: 4px 18px 6px !important; }
+}

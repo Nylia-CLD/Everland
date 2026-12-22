@@ -1064,3 +1064,10 @@ for (const [id, name, price, make, icon, w, h, where] of MEUBLES_NOUVEAUX) OBJEC
 import { JARDIN } from './jardin3d';
 import { LOISIRS } from './loisirs3d';
 for (const o of OBJECTS) { const f = JARDIN[o.id] ?? LOISIRS[o.id]; if (f) o.make = (() => { const m = f(); return m.userData.bord ? m : fitCells(m, o.w, o.h); }) as any; }
+// plats cuisinés en vraie 3D (branché ici, et pas dans props.ts, pour éviter un import en boucle au démarrage)
+import { platMesh } from './plats3d';
+(WORLD_MAKE as any).plat = platMesh;
+// 22/12, étape 8.8 : tapis refaits et nouveaux tapis
+import { TAPIS, TAPIS_NOUVEAUX } from './tapis3d';
+for (const o of OBJECTS) if (TAPIS[o.id]) o.make = TAPIS[o.id];
+for (const [id, name, price, make, w, h] of TAPIS_NOUVEAUX) OBJECTS.push(D(id, name, '🧶', price, w, h, make, 'in'));
