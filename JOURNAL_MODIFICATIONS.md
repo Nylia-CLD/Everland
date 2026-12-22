@@ -650,3 +650,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Repère : poche vers +z (au repos +z regarde le sol), ouverture vers -z, userData.tip = centre du cerceau (0 ; 1,01 ; 0). toolRest inchangé (1.3).
 - Avant/après en jeu de profil, de face et de dos : planches/Filet-avant-apres.jpg.
 - Non testé en jouant : attraper un insecte avec le nouveau filet (le geste vient du fil des animations).
+
+## 22/12 — l'échelle et la perche refaites (modèles tenus en main)
+- game/src/actors/toy.ts, toolMeshBase('ladder') : montants en bois verni légèrement resserrés en haut, 6 barreaux plus foncés cerclés d'or, patins vert sauge, embouts dorés, petite fleur crème sur le dernier barreau, liane sur un montant. Même taille et même repère qu'avant.
+- toolMeshBase('pole') : bambou verni couleur naturelle, nœuds vert sauge cerclés d'or avec une petite feuille, poignée en tissu crème au niveau de la main, embouts vert sauge. Même longueur (1,5 m) et même repère.
+- Non fait : l'échelle posée contre une falaise (autre modèle, game.ladders), à refaire ensuite dans le même style.

@@ -277,11 +277,33 @@ function toolMeshBase(kind: string): THREE.Group {
       g.add(ell(Sg, 0, HC - 0.055, 0.328, 0.012, 0.012, 0.012)); }
     g.userData.tip = new THREE.Vector3(0, HC, 0);
   }
-  else if (kind === 'ladder') { for (const x of [-0.08, 0.08]) { const r = cyl(W, 0.015, 0.85); r.position.set(x, 0.34, 0); g.add(r); } for (let k = 0; k < 6; k++) { const st = cyl(Wd, 0.011, 0.17); st.rotation.z = Math.PI / 2; st.position.y = -0.02 + k * 0.15; g.add(st); } }
-  else if (kind === 'pole') {   // perche en bambou vert tendre avec nœuds et embouts caoutchouc
-    g.add(taper(plush(0xa8c870, 0.6), [[0, -0.35, 0], [0, 0.4, 0], [0, 1.15, 0]], 0.022, 0.018, 30, 10));
-    for (let k = 0; k < 7; k++) { const n = cyl(plush(0x84a454, 0.6), 0.024 - k * 0.0006, 0.016); n.position.y = -0.2 + k * 0.22; g.add(n); }
-    for (const y of [-0.35, 1.15]) { const e = cyl(plush(0xe0675c, 0.8), 0.026, 0.05); e.position.y = y; g.add(e); }
+  else if (kind === 'ladder') {   // 22/12 — échelle refaite, même famille que la pelle (bois verni, vert sauge, or, fleur crème, liane) ; 0,9 m portée à la main
+    const Wv = varnish(TOOL_COLORS.wood), WvD = varnish(0xa8703e, 0.45), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
+    for (const x of [-0.085, 0.085]) { g.add(taper(Wv, [[x, -0.06, 0], [x * 0.97, 0.36, 0], [x * 0.93, 0.78, 0]], 0.017, 0.015, 16, 10));                     // montants, un peu resserrés en haut
+      const foot = cyl(Sg, 0.02, 0.04, 0.018, 12); foot.position.set(x, -0.075, 0); g.add(foot);                                                                 // patins vert sauge
+      g.add(ell(Au, x * 0.93, 0.79, 0, 0.017, 0.012, 0.017)); }                                                                                                    // embouts dorés
+    for (let k = 0; k < 6; k++) { const y = 0.0 + k * 0.14, w = 0.085 * (1 - (y + 0.06) / 0.84 * 0.07);
+      const st = cyl(WvD, 0.012, w * 2, 0.012, 10); st.rotation.z = Math.PI / 2; st.position.y = y; g.add(st);
+      for (const sx of [-1, 1]) { const b2 = torus(Au, 0.0175, 0.0035); b2.rotation.x = Math.PI / 2; b2.position.set(sx * w, y, 0); g.add(b2); } }
+    { const f = new THREE.Group(); f.position.set(0, 0.70 + 0.012, 0.014); f.scale.setScalar(1.3);                                                            // petite fleur crème sur le dernier barreau
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0, 0.009, 0.009, 0.0035)); }
+      f.add(ell(Au, 0, 0, 0.003, 0.005, 0.005, 0.004)); g.add(f);
+      const vp: [number, number, number][] = []; for (let k = 0; k <= 30; k++) { const t = k / 30, a = t * Math.PI * 7; vp.push([-0.085 * (1 - t * 0.07) + Math.sin(a) * 0.02, 0.05 + t * 0.6, Math.cos(a) * 0.02]); }
+      g.add(taper(Lf, vp, 0.004, 0.003, 90, 6));
+      for (const k of [4, 11, 18, 25]) { const [x, y, z] = vp[k]; const l = ell(k % 2 ? LfD : Lf, x - 0.012, y + 0.004, z + 0.008, 0.017, 0.007, 0.0035); l.rotation.z = 0.6; g.add(l); } }
+    g.userData.tip = new THREE.Vector3(0, 0.79, 0);
+  }
+  else if (kind === 'pole') {   // 22/12 — perche refaite : bambou verni, nœuds vert sauge cerclés d'or, poignée crème au milieu, embouts vert sauge ; 1,5 m
+    const Bb = varnish(0xd8c27a, 0.4), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.6), Lf = varnish(0x7fa856, 0.5);
+    g.add(taper(Bb, [[0, -0.35, 0], [0, 0.4, 0], [0, 1.15, 0]], 0.022, 0.0185, 30, 14));
+    for (let k = 0; k < 7; k++) { const y = -0.2 + k * 0.22; if (Math.abs(y) < 0.08) continue; const r = 0.0235 - k * 0.0006;
+      const n = cyl(Sg, r, 0.014, r, 14); n.position.y = y; g.add(n); for (const dy of [-0.009, 0.009]) { const b2 = torus(Au, r, 0.0022); b2.rotation.x = Math.PI / 2; b2.position.y = y + dy; g.add(b2); }
+      const l = ell(Lf, 0.024, y + 0.02, 0, 0.004, 0.022, 0.009); l.rotation.z = -0.4; g.add(l); }                                                                       // petite feuille qui pousse au nœud
+    { const grip = taper(Cr, [[0, -0.09, 0], [0, 0.0, 0], [0, 0.09, 0]], 0.0245, 0.0245, 8, 14); g.add(grip);                                                     // poignée en tissu crème, croisillons
+      for (let k = 0; k < 7; k++) { const b2 = torus(varnish(0xe0d0ae, 0.7), 0.0245, 0.0022); b2.rotation.x = Math.PI / 2 + (k % 2 ? 0.25 : -0.25); b2.position.y = -0.075 + k * 0.025; g.add(b2); }
+      for (const y of [-0.095, 0.095]) { const b2 = torus(Au, 0.0245, 0.003); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); } }
+    for (const y of [-0.35, 1.15]) { const e = cyl(Sg, 0.027, 0.05, 0.027, 14); e.position.y = y; g.add(e); g.add(ell(Sg, 0, y + Math.sign(y) * 0.026, 0, 0.027, 0.012, 0.027)); const b2 = torus(Au, 0.0275, 0.003); b2.rotation.x = Math.PI / 2; b2.position.y = y - Math.sign(y) * 0.025; g.add(b2); }
+    g.userData.tip = new THREE.Vector3(0, 1.18, 0);
   }
   else if (kind === 'can') {   // arrosoir tenu par l'anse (origine = main) : le corps pend sous la main, le bec part vers l'avant (+z)
     const C = gloss(0x58b8e8, 0.35), C2 = gloss(0x3f98c8, 0.4); const body = cyl(C, 0.085, 0.15, 0.075, 24); body.position.set(0, -0.2, 0); g.add(body);
