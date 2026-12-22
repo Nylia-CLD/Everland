@@ -458,3 +458,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Modèle 3D refait dans la famille de la pelle (poignée en liège, moulinet vert sauge et or avec fleur crème, brin en bois verni qui ploie, anneaux dorés, fil crème) (planches/Canne-avant-apres.jpg)
 - [x] Prise en main : avant, la canne traînait au sol devant le personnage ; maintenant tenue relevée (toolRest 1.05), le bout ploie vers l'avant
 - [ ] Animations de la canne (lancer, attendre, ferrer, rater) : fil « Animer les outils et les récoltes »
+- [x] Bots (revue 22/12) : « grand arbre en pot au milieu de chaque intérieur » et « arbres vus à travers les murs du camping » = le bug des feuillages du jardin empilés au centre (troncs seuls dehors), corrigé dans la PR 57. Revérifié sur mairie, boutique, camping.
+- [x] Bots (revue 22/12) : maison du joueur presque vide à l'arrivée → 21 meubles de départ rangés par coins (chambre, salon, cuisine et coin repas, coin lecture, plantes), maison normale et agrandie. (vérifié en capture ; ne change que les maisons neuves, pas les sauvegardes déjà meublées)
