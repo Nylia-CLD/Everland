@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { M, box, cyl, rbox, sph, bench } from './props';
 import { produceMesh } from './produits3d';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { panelTex, cosyWindow, sconce } from './cosy';
+import { panelTex, cosyWindow, sconce, painting } from './cosy';
+import { objDef } from './deco';
 
 // Boutique habitée (22/12, étape 7 « pièces qui paraissent vides ») : tapis, lambris, fenêtres,
 // fanions le long des murs (rien au plafond), étal de fruits et légumes, cagettes, étagères
@@ -489,4 +490,670 @@ function bakeStatic(root: THREE.Group) {
     m.castShadow = m.receiveShadow = true;
     root.add(m);
   }
+}
+
+/** horloge murale ronde (le groupe regarde vers +z) */
+function wallClock() {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#fbf4e2';
+  c.beginPath();
+  c.arc(64, 64, 62, 0, 7);
+  c.fill();
+  c.fillStyle = '#5a3e26';
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    c.beginPath();
+    c.arc(64 + Math.sin(a) * 50, 64 - Math.cos(a) * 50, k % 3 ? 2.5 : 4.5, 0, 7);
+    c.fill();
+  }
+  c.strokeStyle = '#3a2a1a';
+  c.lineCap = 'round';
+  c.lineWidth = 6;
+  c.beginPath();
+  c.moveTo(64, 64);
+  c.lineTo(64 + 26, 64 - 14);
+  c.stroke();
+  c.lineWidth = 4;
+  c.beginPath();
+  c.moveTo(64, 64);
+  c.lineTo(64 - 6, 64 - 42);
+  c.stroke();
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const g = new THREE.Group();
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 8, 32), M(0x7a5133, 0.5));
+  rim.position.z = 0.04;
+  g.add(rim);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
+  face.position.z = 0.035;
+  g.add(face);
+  g.add(sph(M(0xc79a4a, 0.3, { metalness: 0.6 }), 0, 0, 0.05, 0.025));
+  return g;
+}
+
+/** présentoir à dépliants contre un mur (regarde vers +z) */
+function brochureRack() {
+  const g = new THREE.Group(),
+    wd = woodD();
+  g.add(box(wd, 0, 0.7, 0.02, 0.62, 1.4, 0.04));
+  for (const sx of [-1, 1]) g.add(box(wd, sx * 0.3, 0.7, 0.12, 0.03, 1.4, 0.22));
+  const cols = [0x78bef0, 0xf07f72, 0x8ad08a, 0xffd060, 0xc8a0f0, 0xf4a6c0];
+  for (let row = 0; row < 4; row++) {
+    const y = 0.32 + row * 0.3;
+    g.add(box(M(0xa9744a, 0.75), 0, y - 0.1, 0.17, 0.58, 0.02, 0.12));
+    g.add(box(M(0xa9744a, 0.75), 0, y - 0.04, 0.225, 0.58, 0.1, 0.012));
+    for (let k = 0; k < 3; k++) {
+      const b = box(M(cols[(row * 3 + k) % cols.length], 0.85), -0.18 + k * 0.18, y + 0.02, 0.16, 0.15, 0.22, 0.012);
+      b.rotation.x = -0.18;
+      g.add(b);
+      g.add(box(M(0xffffff, 0.9), -0.18 + k * 0.18, y + 0.07, 0.168, 0.11, 0.04, 0.004));
+    }
+  }
+  return g;
+}
+
+/** boîte à idées sur pied, avec fente et petit cahier */
+function ideaBox() {
+  const g = new THREE.Group();
+  g.add(cyl(woodD(), 0, 0, 0, 0.2, 0.04, 0.22, 14));
+  g.add(cyl(woodD(), 0, 0, 0, 0.04, 0.95, 0.04, 8));
+  g.add(rbox(M(0xd8604a, 0.6), 0, 0.95, 0, 0.42, 0.34, 0.32, 0.04));
+  g.add(box(M(0x3a2a1a, 0.6), 0, 1.24, 0.03, 0.2, 0.012, 0.03));
+  const roofL = box(M(0x9a3a2a, 0.6), 0, 1.33, 0, 0.5, 0.04, 0.4);
+  g.add(roofL);
+  g.add(box(M(0xfff6e0, 0.8), 0, 1.1, 0.165, 0.28, 0.12, 0.004));
+  const cv = document.createElement('canvas');
+  cv.width = 128;
+  cv.height = 48;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#fff6e0';
+  c.fillRect(0, 0, 128, 48);
+  c.fillStyle = '#7a3a2a';
+  c.font = 'bold 22px Nunito, sans-serif';
+  c.textAlign = 'center';
+  c.fillText('Vos idées', 64, 32);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  g.add(box(new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), 0, 1.04, 0.163, 0.3, 0.11, 0.006));
+  // crayon attaché et carnet sur la tablette
+  g.add(box(M(0xa9744a, 0.75), 0, 0.72, 0.2, 0.36, 0.03, 0.14));
+  g.add(box(M(0xf4eee0, 0.9), -0.06, 0.745, 0.2, 0.14, 0.02, 0.1));
+  const pen = cyl(M(0xffd060, 0.6), 0.1, 0.75, 0.2, 0.008, 0.14, 0.008, 6);
+  pen.rotation.z = Math.PI / 2;
+  g.add(pen);
+  return g;
+}
+
+/** service à thé sur un plateau */
+function teaSet() {
+  const g = new THREE.Group(),
+    porc = M(0xfbf6ec, 0.35),
+    blue = M(0x6a9ac8, 0.4);
+  g.add(rbox(M(0x9a6a43, 0.6), 0, 0, 0, 0.42, 0.02, 0.3, 0.01));
+  g.add(sph(porc, 0, 0.09, 0, 0.08, 0.07, 0.08));
+  g.add(cyl(blue, 0, 0.085, 0, 0.081, 0.015, 0.081, 16));
+  g.add(sph(porc, 0, 0.16, 0, 0.025));
+  const sp = cyl(porc, 0.08, 0.06, 0, 0.012, 0.09, 0.02, 6);
+  sp.rotation.z = -0.9;
+  g.add(sp);
+  for (const [x, z] of [
+    [-0.14, 0.08],
+    [0.14, 0.08],
+  ]) {
+    g.add(cyl(porc, x, 0.02, z, 0.045, 0.006, 0.045, 14));
+    g.add(cyl(porc, x, 0.025, z, 0.03, 0.05, 0.035, 12));
+    g.add(cyl(M(0x9a5a2a, 0.3), x, 0.068, z, 0.031, 0.004, 0.031, 12));
+  }
+  return g;
+}
+
+/** habille la mairie 11 × 8 : chemin, coin d'attente, présentoir, boîte à idées, horloge, photos, appliques */
+export function dressMairie(g: THREE.Group, solid: Solid) {
+  const out = new THREE.Group();
+  out.name = 'mairieDeco';
+  g.add(out);
+  const run = rug(1.3, 1.9, 0xe8d2b0, 0x2e6a5a, 0x7aa890, 'rayures');
+  run.position.set(0, 0.011, 3.0);
+  out.add(run);
+  // coin d'attente à droite devant : deux fauteuils, petite table, thé
+  const furn = (id: string, x: number, z: number, ry: number) => {
+    const od = objDef(id);
+    if (!od) return;
+    const m = od.make();
+    m.position.set(x, 0, z);
+    m.rotation.y = ry;
+    out.add(m);
+  };
+  const wr = rug(2.8, 1.8, 0xf0e0c8, 0xb05a4a, 0xd89a7a, 'losanges');
+  wr.position.set(3.2, 0.011, 2.65);
+  out.add(wr);
+  furn('f_armchair_pillows', 2.25, 2.65, Math.PI / 2);
+  furn('f_armchair_pillows', 4.15, 2.65, -Math.PI / 2);
+  furn('f_table_small', 3.2, 2.65, 0);
+  const ts = teaSet();
+  ts.position.set(3.2, 0.52, 2.65);
+  out.add(ts);
+  solid(1.8, 4.6, 2.15, 3.15);
+  // présentoir à dépliants contre le mur de droite, derrière le coin d'attente
+  const br = brochureRack();
+  br.rotation.y = -Math.PI / 2;
+  br.position.set(5.47, 0, 2.55);
+  out.add(br);
+  // boîte à idées à gauche de l'entrée
+  const ib = ideaBox();
+  ib.position.set(-2.6, 0, 3.2);
+  out.add(ib);
+  solid(-2.85, -2.35, 2.95, 3.45);
+  // horloge et photos encadrées au-dessus du lambris
+  const ck = wallClock();
+  ck.rotation.y = -Math.PI / 2;
+  ck.position.set(5.47, 2.35, 2.55);
+  out.add(ck);
+  for (const [z, sd] of [
+    [-2.2, 5],
+    [-0.9, 9],
+  ]) {
+    const p = painting(sd, 0.9, 0.7);
+    p.rotation.y = Math.PI / 2;
+    p.position.set(-5.47, 2.05, z);
+    out.add(p);
+  }
+  for (const [s, z] of [
+    [-1, 0.6],
+    [1, -0.2],
+  ] as const) {
+    const sc = sconce();
+    sc.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2;
+    sc.position.set(s * 5.47, 2.15, z);
+    out.add(sc);
+  }
+  bakeStatic(out);
+  return out;
+}
+
+/** poteau doré de cordon de musée */
+function stanchion() {
+  const g = new THREE.Group(),
+    gold = M(0xd4aa50, 0.3, { metalness: 0.7 });
+  g.add(cyl(gold, 0, 0, 0, 0.16, 0.04, 0.18, 18));
+  g.add(cyl(gold, 0, 0.04, 0, 0.03, 0.86, 0.03, 10));
+  g.add(sph(gold, 0, 0.94, 0, 0.055));
+  return g;
+}
+/** cordon de velours en feston entre deux poteaux (le long de z) */
+function velvetRope(len: number) {
+  const pts: THREE.Vector3[] = [];
+  for (let k = 0; k <= 12; k++) {
+    const t = k / 12;
+    pts.push(new THREE.Vector3(0, 0.88 - Math.sin(t * Math.PI) * 0.14, t * len));
+  }
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.032, 8), M(0xb8282e, 0.6));
+  m.castShadow = true;
+  return m;
+}
+/** ammonite sur colonne, avec plaque */
+function ammonitePedestal() {
+  const g = new THREE.Group(),
+    marble = M(0xf2ece0, 0.45),
+    dark = M(0x4a3a2e, 0.6);
+  g.add(rbox(marble, 0, 0, 0, 0.7, 0.12, 0.7, 0.03));
+  g.add(cyl(marble, 0, 0.12, 0, 0.24, 0.82, 0.24, 20));
+  g.add(rbox(marble, 0, 0.94, 0, 0.64, 0.1, 0.64, 0.03));
+  g.add(rbox(dark, 0, 1.04, 0, 0.5, 0.05, 0.4, 0.02));
+  const pts: THREE.Vector3[] = [];
+  for (let k = 0; k <= 80; k++) {
+    const a = (k / 80) * Math.PI * 5.2,
+      r = 0.02 + 0.0105 * a;
+    pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const geo = new THREE.TubeGeometry(curve, 120, 0.034, 8);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  // la coquille s'épaissit vers l'extérieur
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i),
+      y = pos.getY(i),
+      d = Math.hypot(x, y);
+    pos.setZ(i, pos.getZ(i) * (0.6 + d * 3.2));
+  }
+  geo.computeVertexNormals();
+  const am = new THREE.Mesh(geo, M(0xc89a62, 0.55));
+  am.position.set(0, 1.27, 0);
+  am.castShadow = true;
+  g.add(am);
+  g.add(box(dark, 0, 1.1, 0.02, 0.06, 0.08, 0.06));
+  const cv = document.createElement('canvas');
+  cv.width = 160;
+  cv.height = 48;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#d8b25a';
+  c.fillRect(0, 0, 160, 48);
+  c.fillStyle = '#3a2a1a';
+  c.font = 'bold 20px Georgia, serif';
+  c.textAlign = 'center';
+  c.fillText('Ammonite', 80, 30);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const pl = box(new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, metalness: 0.3 }), 0, 0.72, 0.245, 0.3, 0.09, 0.012);
+  g.add(pl);
+  return g;
+}
+/** banquette ronde capitonnée avec une grande plante au centre */
+function roundBench() {
+  const g = new THREE.Group(),
+    velvet = M(0x2e6a5a, 0.9),
+    wd = woodD();
+  g.add(cyl(wd, 0, 0, 0, 1.0, 0.12, 1.02, 32));
+  g.add(cyl(velvet, 0, 0.12, 0, 0.98, 0.3, 0.98, 32));
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    g.add(sph(M(0x1f4a3e, 0.8), Math.cos(a) * 0.7, 0.425, Math.sin(a) * 0.7, 0.025, 0.01, 0.025));
+  }
+  g.add(cyl(M(0xf2ece0, 0.5), 0, 0.42, 0, 0.42, 0.42, 0.46, 24));
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2,
+      leaf = sph(M(k % 2 ? 0x5a9a3a : 0x6aae46, 0.8), Math.cos(a) * 0.28, 1.15 + (k % 3) * 0.12, Math.sin(a) * 0.28, 0.2, 0.32, 0.12);
+    leaf.rotation.set(Math.sin(a) * 0.6, -a, Math.cos(a) * 0.6);
+    g.add(leaf);
+  }
+  g.add(cyl(M(0x6a8a3a, 0.8), 0, 0.84, 0, 0.04, 0.4, 0.05, 8));
+  g.add(sph(M(0x5a9a3a, 0.8), 0, 1.45, 0, 0.22, 0.28, 0.22));
+  return g;
+}
+/** urne à dons en bois et laiton */
+function donationBox() {
+  const g = new THREE.Group(),
+    brass = M(0xd4aa50, 0.3, { metalness: 0.7 });
+  g.add(rbox(woodD(), 0, 0, 0, 0.44, 0.9, 0.44, 0.03));
+  g.add(rbox(M(0xa9744a, 0.7), 0, 0.9, 0, 0.5, 0.06, 0.5, 0.02));
+  g.add(box(brass, 0, 0.935, 0, 0.22, 0.01, 0.04));
+  g.add(box(M(0x2a1a10, 0.6), 0, 0.94, 0, 0.18, 0.005, 0.015));
+  const cv = document.createElement('canvas');
+  cv.width = 128;
+  cv.height = 64;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#d8b25a';
+  c.fillRect(0, 0, 128, 64);
+  c.strokeStyle = '#7a5a2a';
+  c.lineWidth = 4;
+  c.strokeRect(4, 4, 120, 56);
+  c.fillStyle = '#3a2a1a';
+  c.font = 'bold 22px Georgia, serif';
+  c.textAlign = 'center';
+  c.fillText('Merci', 64, 30);
+  c.font = '14px Georgia, serif';
+  c.fillText('pour vos dons', 64, 50);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  g.add(box(new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, metalness: 0.3 }), 0, 0.62, 0.225, 0.3, 0.15, 0.01));
+  return g;
+}
+
+/** habille le grand hall du musée (14 × 14, centré) : cordons, ammonite, banquette, urne, plan, présentoir, tableaux */
+export function dressMuseumHall(g: THREE.Group, block: Solid) {
+  const out = new THREE.Group();
+  out.name = 'museeDeco';
+  g.add(out);
+  for (const sx of [-1, 1]) {
+    const x = sx * 1.55,
+      zs = [1.0, 2.25, 3.5];
+    for (const z of zs) {
+      const p = stanchion();
+      p.position.set(x, 0, z);
+      out.add(p);
+    }
+    for (let k = 0; k < zs.length - 1; k++) {
+      const r = velvetRope(zs[k + 1] - zs[k]);
+      r.position.set(x, 0, zs[k]);
+      out.add(r);
+    }
+    block(x - 0.12, x + 0.12, zs[0] - 0.12, zs[zs.length - 1] + 0.12);
+  }
+  const am = ammonitePedestal();
+  am.position.set(-4.4, 0, 2.6);
+  out.add(am);
+  block(-4.8, -4.0, 2.2, 3.0);
+  const rb = roundBench();
+  rb.position.set(4.4, 0, 2.6);
+  out.add(rb);
+  block(3.35, 5.45, 1.55, 3.65);
+  const db = donationBox();
+  db.position.set(-4.4, 0, 0.2);
+  out.add(db);
+  block(-4.65, -4.15, -0.05, 0.45);
+  const pl = easel(['Musée', 'Aquarium : à gauche', 'Insectes : à droite', 'Fossiles : étage']);
+  pl.position.set(2.7, 0, 5.4);
+  pl.rotation.y = -0.3;
+  out.add(pl);
+  block(2.3, 3.1, 5.1, 5.7);
+  const br = brochureRack();
+  br.position.set(-3.4, 0, -6.98);
+  out.add(br);
+  for (const [x, sd] of [
+    [-4.9, 12],
+    [4.4, 17],
+  ]) {
+    const p = painting(sd, 1.7, 1.15);
+    p.position.set(x, 2.75, -6.98);
+    out.add(p);
+  }
+  bakeStatic(out);
+  return out;
+}
+
+/** affiche de voyage encadrée : ciel, mer, île, nom de la destination (le groupe regarde vers +z) */
+function travelPoster(name: string, sky: string, sea: string, seed: number) {
+  const cv = document.createElement('canvas');
+  cv.width = 128;
+  cv.height = 176;
+  const c = cv.getContext('2d')!;
+  const gr = c.createLinearGradient(0, 0, 0, 110);
+  gr.addColorStop(0, sky);
+  gr.addColorStop(1, '#fff4d8');
+  c.fillStyle = gr;
+  c.fillRect(0, 0, 128, 176);
+  c.fillStyle = '#ffd060';
+  c.beginPath();
+  c.arc(30 + (seed % 3) * 30, 40, 16, 0, 7);
+  c.fill();
+  c.fillStyle = sea;
+  c.fillRect(0, 100, 128, 76);
+  c.fillStyle = '#f1dca0';
+  c.beginPath();
+  c.ellipse(64, 104, 38, 9, 0, 0, 7);
+  c.fill();
+  c.fillStyle = '#5aa04a';
+  c.beginPath();
+  c.ellipse(64, 96, 26, 14, 0, Math.PI, 0);
+  c.fill();
+  c.strokeStyle = '#7a5a3a';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(80, 100);
+  c.quadraticCurveTo(84, 80, 78, 66);
+  c.stroke();
+  c.fillStyle = '#4a9a3a';
+  for (let k = 0; k < 5; k++) {
+    c.beginPath();
+    c.ellipse(78 + Math.cos(k * 1.25) * 9, 66 + Math.sin(k * 1.25) * 4, 10, 3, k * 1.25, 0, 7);
+    c.fill();
+  }
+  c.fillStyle = '#ffffff';
+  c.fillRect(0, 136, 128, 40);
+  c.fillStyle = '#2a4a5a';
+  c.font = 'bold 18px Georgia, serif';
+  c.textAlign = 'center';
+  c.fillText(name, 64, 162);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const g = new THREE.Group();
+  g.add(box(M(0x7a5133, 0.6), 0, 0, 0.015, 0.78, 1.04, 0.03));
+  g.add(box(new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }), 0, 0, 0.033, 0.66, 0.92, 0.006));
+  return g;
+}
+/** valise à coins arrondis, avec poignée et sangle */
+function suitcase(col: number, w: number, h: number, d: number) {
+  const g = new THREE.Group();
+  g.add(rbox(M(col, 0.6), 0, 0, 0, w, h, d, 0.05));
+  g.add(box(M(0x6a4a2a, 0.7), 0, h / 2, 0, w + 0.01, 0.04, d + 0.01));
+  const hd = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 12, Math.PI), M(0x3a2a1a, 0.6));
+  hd.position.set(0, h + 0.005, 0);
+  g.add(hd);
+  g.add(box(M(0xfff6e0, 0.9), w * 0.25, h * 0.6, d / 2 + 0.003, w * 0.22, h * 0.18, 0.004));
+  return g;
+}
+/** chariot à bagages chargé */
+function luggageTrolley() {
+  const g = new THREE.Group(),
+    metal = M(0xb8c0cc, 0.3, { metalness: 0.6 }),
+    dark = M(0x3a3a40, 0.6);
+  g.add(box(metal, 0, 0.18, 0, 0.7, 0.04, 1.1));
+  for (const sx of [-1, 1]) {
+    g.add(box(metal, sx * 0.33, 0.6, -0.52, 0.03, 0.85, 0.03));
+    for (const sz of [-1, 1]) {
+      const wh = cyl(dark, sx * 0.3, 0.02, sz * 0.45, 0.07, 0.04, 0.07, 12);
+      wh.rotation.z = Math.PI / 2;
+      wh.position.y = 0.08;
+      g.add(wh);
+    }
+  }
+  const bar = cyl(M(0xd8604a, 0.5), 0, 1.02, -0.52, 0.025, 0.7, 0.025, 8);
+  bar.rotation.z = Math.PI / 2;
+  bar.position.set(0, 1.02, -0.52);
+  g.add(bar);
+  const a = suitcase(0x4a8ab8, 0.6, 0.42, 0.8);
+  a.position.y = 0.2;
+  g.add(a);
+  const b = suitcase(0xf0a040, 0.46, 0.3, 0.6);
+  b.position.set(0.02, 0.62, 0.05);
+  b.rotation.y = 0.2;
+  g.add(b);
+  const c = suitcase(0xd86070, 0.32, 0.2, 0.42);
+  c.position.set(-0.04, 0.92, 0.0);
+  c.rotation.y = -0.3;
+  g.add(c);
+  return g;
+}
+/** poteau indicateur en bois avec flèches vers les îles */
+function signpost(names: string[]) {
+  const g = new THREE.Group(),
+    wd = woodD();
+  g.add(cyl(M(0x8a8a90, 0.8), 0, 0, 0, 0.3, 0.1, 0.34, 14));
+  g.add(cyl(wd, 0, 0.1, 0, 0.06, 2.3, 0.06, 10));
+  names.forEach((n, i) => {
+    const cv = document.createElement('canvas');
+    cv.width = 192;
+    cv.height = 48;
+    const c = cv.getContext('2d')!;
+    c.fillStyle = ['#f0c060', '#9ac8e8', '#a8d898', '#f4b0b0'][i % 4];
+    c.beginPath();
+    c.moveTo(0, 4);
+    c.lineTo(160, 4);
+    c.lineTo(190, 24);
+    c.lineTo(160, 44);
+    c.lineTo(0, 44);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#3a2a1a';
+    c.font = 'bold 22px Nunito, sans-serif';
+    c.textAlign = 'center';
+    c.fillText(n, 84, 32);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, transparent: false, alphaTest: 0.5 });
+    const pl = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.22, 0.04), [M(0xa9744a), M(0xa9744a), M(0xa9744a), M(0xa9744a), m, m]);
+    pl.position.set(0.38 * (i % 2 ? -1 : 1), 2.1 - i * 0.32, 0);
+    pl.rotation.y = (i % 2 ? Math.PI : 0) + (i - 1) * 0.5;
+    pl.castShadow = true;
+    g.add(pl);
+  });
+  return g;
+}
+/** rose des vents incrustée au sol */
+function compassRug(r: number) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 256;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#e8d6b4';
+  c.beginPath();
+  c.arc(128, 128, 126, 0, 7);
+  c.fill();
+  c.strokeStyle = '#356373';
+  c.lineWidth = 8;
+  c.beginPath();
+  c.arc(128, 128, 118, 0, 7);
+  c.stroke();
+  c.lineWidth = 2;
+  c.beginPath();
+  c.arc(128, 128, 104, 0, 7);
+  c.stroke();
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2,
+      L = k % 2 ? 62 : 96;
+    c.fillStyle = k % 2 ? '#c8a060' : k === 0 ? '#d8604a' : '#356373';
+    c.beginPath();
+    c.moveTo(128 + Math.sin(a) * L, 128 - Math.cos(a) * L);
+    c.lineTo(128 + Math.sin(a + 0.35) * 18, 128 - Math.cos(a + 0.35) * 18);
+    c.lineTo(128, 128);
+    c.lineTo(128 + Math.sin(a - 0.35) * 18, 128 - Math.cos(a - 0.35) * 18);
+    c.closePath();
+    c.fill();
+  }
+  c.fillStyle = '#356373';
+  c.font = 'bold 22px Georgia, serif';
+  c.textAlign = 'center';
+  c.fillText('N', 128, 30);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.016, 48), [M(0x356373, 0.8), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), M(0x356373, 0.8)]);
+  m.position.y = 0.01;
+  m.receiveShadow = true;
+  return m;
+}
+
+/** habille l'aéroport 18 × 13 : rose des vents, chariot à bagages, valises, poteau des îles, affiches, lambris */
+export function dressAirport(g: THREE.Group, solid: Solid) {
+  const out = new THREE.Group();
+  out.name = 'aeroDeco';
+  g.add(out);
+  const cr = compassRug(1.7);
+  cr.position.set(1.0, 0, 1.7);
+  out.add(cr);
+  sideWainscot(out, 18, 13);
+  const tr = luggageTrolley();
+  tr.position.set(3.4, 0, 4.2);
+  tr.rotation.y = -0.5;
+  out.add(tr);
+  solid(2.8, 4.0, 3.5, 4.9);
+  // pile de valises et malle près de l'entrée
+  const pile = new THREE.Group();
+  const s1 = suitcase(0x6a9a5a, 0.8, 0.5, 0.5);
+  pile.add(s1);
+  const s2 = suitcase(0xe8c070, 0.6, 0.36, 0.42);
+  s2.position.set(0.05, 0.5, 0);
+  s2.rotation.y = 0.25;
+  pile.add(s2);
+  const s3 = suitcase(0x4a6a9a, 0.5, 0.6, 0.24);
+  s3.position.set(0.8, 0, 0.1);
+  s3.rotation.y = -0.4;
+  pile.add(s3);
+  pile.position.set(-3.4, 0, 5.2);
+  out.add(pile);
+  solid(-3.9, -2.3, 4.85, 5.6);
+  const sp = signpost(['Île Fleurie', 'Île Mystère', 'Île Tropicale', 'Maison']);
+  sp.position.set(-6.4, 0, 4.6);
+  out.add(sp);
+  solid(-6.75, -6.05, 4.25, 4.95);
+  const P: [number, number, string, string, string][] = [
+    [-1, 0.0, 'Île Fleurie', '#f4b0c8', '#5ab0d8'],
+    [-1, 3.6, 'Île Tropicale', '#8ac8f0', '#3a9ac8'],
+    [1, 4.3, 'Île Mystère', '#b8a0e0', '#4a7ab8'],
+  ];
+  P.forEach(([s, z, n, sky, sea], i) => {
+    const p = travelPoster(n, sky, sea, i);
+    p.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2;
+    p.position.set(s * 9 - s * 0.01, 1.95, z);
+    out.add(p);
+  });
+  bakeStatic(out);
+  return out;
+}
+
+/** tas de bûches rangées contre un mur (le long de z) */
+function woodpile(len: number, seed: number) {
+  const g = new THREE.Group(),
+    r = rnd(seed),
+    bark = M(0x7a5133, 0.95),
+    cut = M(0xe0b884, 0.9);
+  g.add(box(woodD(), 0, 0.03, 0, 0.6, 0.06, len));
+  for (let row = 0; row < 4; row++)
+    for (let k = 0; k < Math.floor(len / 0.2) - (row % 2); k++) {
+      const z = -len / 2 + 0.12 + k * 0.2 + (row % 2) * 0.1,
+        y = 0.14 + row * 0.17,
+        rad = 0.075 + r() * 0.02;
+      const lg = cyl(bark, 0, 0, 0, rad, 0.56, rad * 0.95, 9);
+      lg.rotation.z = Math.PI / 2;
+      lg.position.set(-0.28 + (r() - 0.5) * 0.05, y, z);
+      g.add(lg);
+      const c = cyl(cut, 0, 0, 0, rad * 0.86, 0.01, rad * 0.86, 9);
+      c.rotation.z = Math.PI / 2;
+      c.position.set(0.29, y, z);
+      g.add(c);
+    }
+  return g;
+}
+/** sac à dos et sacs de couchage roulés, posés au sol */
+function campKit() {
+  const g = new THREE.Group();
+  const bp = new THREE.Group();
+  bp.add(rbox(M(0xd8604a, 0.8), 0, 0, 0, 0.42, 0.55, 0.26, 0.08));
+  bp.add(rbox(M(0xb84a3a, 0.8), 0, 0.42, 0.02, 0.42, 0.18, 0.28, 0.06));
+  bp.add(rbox(M(0xb84a3a, 0.8), 0, 0.12, 0.15, 0.3, 0.2, 0.08, 0.03));
+  for (const sx of [-0.12, 0.12]) bp.add(box(M(0x3a2a1a, 0.7), sx, 0.3, -0.14, 0.04, 0.45, 0.02));
+  bp.position.set(-0.3, 0, 0);
+  bp.rotation.y = 0.4;
+  g.add(bp);
+  [0x4a7ab8, 0x6a9a5a].forEach((c, i) => {
+    const sb = cyl(M(c, 0.85), 0, 0, 0, 0.16, 0.6, 0.16, 16);
+    sb.rotation.z = Math.PI / 2;
+    sb.position.set(0.35, 0.16 + i * 0.3, 0.05 - i * 0.05);
+    sb.rotation.y = 0.2 * i;
+    g.add(sb);
+    for (const sx of [-0.18, 0.18]) {
+      const st = cyl(M(0x3a2a1a, 0.7), 0, 0, 0, 0.165, 0.03, 0.165, 16);
+      st.rotation.z = Math.PI / 2;
+      st.position.set(0.35 + sx, 0.16 + i * 0.3, 0.05 - i * 0.05);
+      g.add(st);
+    }
+  });
+  return g;
+}
+/** deux pagaies croisées au mur (le groupe regarde vers +z) */
+function paddles() {
+  const g = new THREE.Group();
+  [0.6, -0.6].forEach((a, i) => {
+    const p = new THREE.Group();
+    p.add(cyl(M(0xc9965c, 0.7), 0, -0.7, 0, 0.025, 1.3, 0.025, 8));
+    p.add(rbox(M(i ? 0x3a8aa8 : 0xd8604a, 0.6), 0, -0.62, 0, 0.2, 0.42, 0.03, 0.06));
+    p.add(box(M(0xf4eee0, 0.7), 0, 0.5, 0, 0.12, 0.04, 0.04));
+    p.rotation.z = a;
+    p.position.z = 0.04 + i * 0.03;
+    g.add(p);
+  });
+  return g;
+}
+
+/** habille l'accueil du camping 9 × 7 : tapis à carreaux, tas de bûches, sac et duvets, pagaies, appliques (remplacent les lanternes du plafond) */
+export function dressCampReception(g: THREE.Group, solid: Solid) {
+  const out = new THREE.Group();
+  out.name = 'campDeco';
+  g.add(out);
+  const rg = rug(2.6, 1.7, 0xc84a3a, 0x3a5a3a, 0xe8c070, 'rayures');
+  rg.position.set(2.0, 0.011, 0.7);
+  out.add(rg);
+  const wp = woodpile(1.3, 4);
+  wp.position.set(4.12, 0, 1.25);
+  out.add(wp);
+  solid(3.8, 4.5, 0.6, 1.9);
+  const kit = campKit();
+  kit.position.set(2.3, 0, 1.0);
+  out.add(kit);
+  solid(1.8, 2.8, 0.75, 1.3);
+  const pd = paddles();
+  pd.rotation.y = Math.PI / 2;
+  pd.position.set(-4.46, 1.85, 0.75);
+  out.add(pd);
+  for (const [s, z] of [
+    [-1, 1.9],
+    [1, 1.2],
+  ] as const) {
+    const sc = sconce();
+    sc.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2;
+    sc.position.set(s * 4.47, 2.15, z);
+    out.add(sc);
+  }
+  bakeStatic(out);
+  return out;
 }
