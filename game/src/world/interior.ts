@@ -14,7 +14,7 @@ import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, 
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
 import { cosyRoom } from './cosy';
-import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception } from './shopdeco';
+import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception, wallClock } from './shopdeco';
 import { abords } from './abords';
 import { dressVillager } from './villagerdeco';
 
@@ -1902,7 +1902,8 @@ export function airportInterior() {
   sign_('Cartes postales', 4.45, 1.84, -4.28, 1.65);
   box_(wood, 4.45, 1.7, -4.34, 0.09, 0.31, 0.05);
   I.spots.push({ x: 4.45, z: -3.66, r: 1.18, kind: 'look', label: 'Voir les cartes', data: 'Les criques et le phare de l’île au coucher du soleil.' });
-  put(atelierIle('horloge'), -8.8, 1.87, -1, Math.PI / 2).scale.setScalar(1.42);
+  // (22/12, 7.5) vraie horloge murale ronde dont les aiguilles suivent l'heure du jeu, au lieu de la pendule de table collée au mur
+  put(wallClock(0.42), -8.97, 2.2, -1, Math.PI / 2);
   for (let i = 0; i < 34; i++) {
     let x = -8.25 + i * 0.5,
       y = 3.5 - 0.29 * Math.abs(Math.sin((i * Math.PI) / 11)),

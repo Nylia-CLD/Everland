@@ -4,6 +4,7 @@ import { produceMesh } from './produits3d';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { panelTex, cosyWindow, sconce, painting } from './cosy';
 import { objDef } from './deco';
+import { gameTime } from '../core/clock';
 
 // Boutique habitée (22/12, étape 7 « pièces qui paraissent vides ») : tapis, lambris, fenêtres,
 // fanions le long des murs (rien au plafond), étal de fruits et légumes, cagettes, étagères
@@ -470,6 +471,7 @@ function bakeStatic(root: THREE.Group) {
   const drop: THREE.Object3D[] = [];
   root.traverse((o: any) => {
     if (!o.isMesh || Array.isArray(o.material) || o.isInstancedMesh) return;
+    for (let p = o; p && p !== root; p = p.parent) if (p.userData?.live) return;
     const mat = o.material as any;
     let gm = o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
     if (gm.index) gm = gm.toNonIndexed();
@@ -492,8 +494,8 @@ function bakeStatic(root: THREE.Group) {
   }
 }
 
-/** horloge murale ronde (le groupe regarde vers +z) */
-function wallClock() {
+/** horloge murale ronde dont les aiguilles suivent l'heure du jeu (le groupe regarde vers +z) */
+export function wallClock(r = 0.3) {
   const cv = document.createElement('canvas');
   cv.width = cv.height = 128;
   const c = cv.getContext('2d')!;
@@ -508,28 +510,46 @@ function wallClock() {
     c.arc(64 + Math.sin(a) * 50, 64 - Math.cos(a) * 50, k % 3 ? 2.5 : 4.5, 0, 7);
     c.fill();
   }
-  c.strokeStyle = '#3a2a1a';
-  c.lineCap = 'round';
-  c.lineWidth = 6;
-  c.beginPath();
-  c.moveTo(64, 64);
-  c.lineTo(64 + 26, 64 - 14);
-  c.stroke();
-  c.lineWidth = 4;
-  c.beginPath();
-  c.moveTo(64, 64);
-  c.lineTo(64 - 6, 64 - 42);
-  c.stroke();
+  c.font = 'bold 15px Georgia, serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  for (const [k, txt] of [[0, '12'], [3, '3'], [6, '6'], [9, '9']] as const) {
+    const a = (k / 12) * Math.PI * 2;
+    c.fillText(txt, 64 + Math.sin(a) * 37, 64 - Math.cos(a) * 37);
+  }
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   const g = new THREE.Group();
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 8, 32), M(0x7a5133, 0.5));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.13, 8, 32), M(0x7a5133, 0.5));
   rim.position.z = 0.04;
   g.add(rim);
-  const face = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 32), M(0x7a5133, 0.6));
+  plate.rotation.x = Math.PI / 2;
+  plate.position.z = 0.015;
+  g.add(plate);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(r, 32), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
   face.position.z = 0.035;
   g.add(face);
-  g.add(sph(M(0xc79a4a, 0.3, { metalness: 0.6 }), 0, 0, 0.05, 0.025));
+  const ink = M(0x3a2a1a, 0.5);
+  const hand = (len: number, wid: number, z: number) => {
+    const p = new THREE.Group();
+    const b = box(ink, 0, len / 2 - len * 0.12, 0, wid, len, 0.008);
+    p.add(b);
+    p.position.z = z;
+    g.add(p);
+    return p;
+  };
+  const hh = hand(r * 0.5, r * 0.07, 0.045),
+    mh = hand(r * 0.78, r * 0.045, 0.052);
+  g.add(sph(M(0xc79a4a, 0.3, { metalness: 0.6 }), 0, 0, 0.058, r * 0.07));
+  g.userData.live = true; // bakeStatic ne la fusionne pas
+  // les aiguilles se règlent juste avant chaque dessin de l'horloge
+  face.onBeforeRender = () => {
+    const f = (window as any).__forceHour;
+    const h = f ?? gameTime().h;
+    mh.rotation.z = -((h % 1) * Math.PI * 2);
+    hh.rotation.z = -(((h % 12) / 12) * Math.PI * 2);
+  };
   return g;
 }
 
