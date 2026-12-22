@@ -465,7 +465,14 @@ export class Game {
     const bugs = BUGS.filter((c) => okC(c) && (!c.cond || c.cond === 'souche'));
     for (let n = 0; n < 18 && bugs.length; n++) this.spawnBug(bugs);
     for (let n = 0; n < 24; n++) this.spawnFish(FISH.filter(okC));
+    // 9.8 : sur une île de voyage, chaque bestiole exclusive se montre au moins une fois (avant : les plus rares pouvaient manquer tout le voyage)
+    if (th) for (const c of [...BUGS, ...FISH].filter((x) => x.only === th && !x.cond)) {
+      if (this.bugs.some((b) => b.c === c) || this.fishSh.some((f) => f.c === c)) continue;
+      if (BUGS.includes(c)) this.spawnBug([c]); else this.spawnFishOf40(c);
+    }
   }
+  /** un poisson précis : on remplace une ombre de même eau par lui */
+  spawnFishOf40(c: Critter) { const f = this.fishSh.find((x) => x.kind === c.where && !x.c.only); if (f) f.c = c; }
   /** insectes à dénicher : ils sortent quand on secoue un arbre ou qu'on frappe un rocher (pas à chaque fois) */
   surpriseBug(cond: 'secoue' | 'rocher', at: THREE.Vector3) {
     if (this.where !== 'home' && !this.theme) return; const se = seasonOf(); const night = this.isNight();
@@ -2116,7 +2123,7 @@ export class Game {
     if (kind === 'aeroport')
       return this.ui.say(
         'Capitaine Plume',
-        "Coin coin ! Mon hydravion t'emmène sur une petite île à thème, pleine de choses qu'on ne trouve pas ici. Le billet coûte 800 Poufs.",
+        "Coin coin ! Mon hydravion t'emmène sur une petite île à thème, pleine de choses qu'on ne trouve pas ici. Le billet coûte 800 Poufs." + (this.tripMissing40() ? ` Il reste ${this.tripMissing40()} bestioles des îles lointaines à rapporter au musée !` : ''),
         toy,
         'happy',
         [
@@ -2499,6 +2506,14 @@ export class Game {
   }
   // ---------- voyages ----------
   traveling = false;
+  /** 9.8 (22/12) : ce qu'on vient chercher sur une île de voyage — ses bestioles exclusives, et celles qui manquent au musée */
+  tripNews40(t: any) {
+    const ex = [...FISH, ...BUGS].filter((c) => c.only === t.id), miss = ex.filter((c) => !this.shared.museum[c.id]);
+    if (!ex.length) return '';
+    return miss.length ? `À trouver ici et nulle part ailleurs : ${miss.map((c) => c.name).join(', ')}.` : `Tu as déjà donné au musée tout ce qui vit ici : ${ex.map((c) => c.name).join(', ')}.`;
+  }
+  /** combien de bestioles des îles de voyage manquent encore au musée */
+  tripMissing40() { return [...FISH, ...BUGS].filter((c) => c.only && !this.shared.museum[c.id]).length; }
   buyTrip(t) {
     if (!this.traveling) {
       if (this.count('ticket')) {
@@ -2551,7 +2566,7 @@ export class Game {
             (this.facing = 0),
             this.player.setTool(this.toolKey()),
             this.camera.position.set(p.x, p.y + 9, p.z + 8),
-            this.ui.toast(t ? `${t.icon} Bienvenue sur ${t.name} ! ${t.desc}` : 'De retour sur notre île !', true),
+            this.ui.toast(t ? `Bienvenue sur ${t.name} ! ${t.desc} ${this.tripNews40(t)}` : 'De retour sur notre île !', true),
             this.persist(),
             this.ui.refresh());
         },

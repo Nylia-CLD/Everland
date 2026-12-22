@@ -499,6 +499,10 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — feuille de route 9.7
 - [x] Marchands à jour fixe, programme chez Mme Brindille, stock tourné vers ce qui manque.
 - [x] Visiteuse de passage trois jours (mercredi à vendredi) avec une demande et un cadeau.
+
+## 22/12 — feuille de route 9.8
+- [x] Chaque île de voyage montre ses bestioles exclusives, message d'arrivée avec ce qui manque au musée.
+- [x] Arrivée et retour testés sur les 6 îles (jamais dans l'eau).
 ## 22/12 (14 h) — caméra, 2e série des bots (bots/rapports/2026-12-22-REVUE.md)
 - [x] Vue V collée au mur du musée, écran gris : la caméra teste maintenant les vrais murs (lancer de rayon dans les deux sens) et reste devant le mur, même tout près.
 - [x] Grand toit plat entre la caméra et le personnage près de la mairie : vue normale, la caméra passe au-dessus (vrais rayons, monte un peu plus vite).
