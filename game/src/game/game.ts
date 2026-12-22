@@ -4109,7 +4109,9 @@ export class Game {
         if (!o.isMesh || (I.furnGroup && (o === I.furnGroup || I.furnGroup.getObjectById?.(o.id)))) return;
         bb.setFromObject(o); bb.getCenter(c); bb.getSize(sz); c.sub(INT_ORIGIN);
         if (sz.y < 1.2) return;   // seulement ce qui est haut (murs, piliers) ; pas le sol, l'herbe ni le muret
-        const side = c.x > hw - 0.02 && sz.x < 0.6 ? 'xp' : c.x < -hw + 0.02 && sz.x < 0.6 ? 'xn' : c.z > hd - 0.02 && sz.z < 0.6 ? 'zp' : c.z < -hd + 0.02 && sz.z < 0.6 ? 'zn' : '';
+        // seulement ce qui est collé au mur (≤ 0,8 m dehors) : un lampadaire du jardin plus loin n'est pas un mur
+        const near = (v: number, h: number) => v > h - 0.02 && v < h + 0.8;
+        const side = near(c.x, hw) && sz.x < 0.6 ? 'xp' : near(-c.x, hw) && sz.x < 0.6 ? 'xn' : near(c.z, hd) && sz.z < 0.6 ? 'zp' : near(-c.z, hd) && sz.z < 0.6 ? 'zn' : '';
         side && L.push({ o, side });
       });
       I.cut22 = L;
