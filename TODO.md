@@ -456,11 +456,14 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Musée, grand hall : cordons dorés le long du tapis rouge, ammonite sur colonne, banquette ronde avec plante, urne « Merci pour vos dons », plan du musée sur chevalet, présentoir à dépliants, 2 tableaux au fond. (vérifié en capture)
 - [x] Aéroport : rose des vents au sol, chariot chargé de valises, pile de valises près de l'entrée, poteau indicateur des îles, 3 affiches de voyage, lambris sur les côtés. (vérifié en capture)
 - [x] Camping, accueil : tapis à rayures, tas de bûches, sac à dos et duvets roulés, pagaies croisées au mur, appliques. Les 2 lanternes pendues au plafond sont retirées (règle : rien au plafond). (vérifié en capture)
+- [x] Maisons d'habitants : chaque habitant a son coin à lui. Mochi : buffet de bonbons, gâteau, frigo. Balun : coin sieste avec coussins et ourson, lune et étoiles au mur. Caramel : coffre à jouets avec boîte à ressort, cadeaux. Praline : filet à papillons, cadres de papillons. Noisette : bureau d'étude avec globe, ammonite, tableau de formules. Rosalie : coiffeuse et roses, tapis botanique, guirlande de cœurs. Gaston : gramophone, porte-manteau avec haut-de-forme, horloge. Pistache : bonsaï, thé et coussin de méditation. Oscar : tonneau, tapis marin, cannes à pêche et poisson trophée. Pâquerette : établi à semis, arrosoir, cactus. (vérifié en capture pour les 6 habitants présents sur l'île test)
 - [ ] Maisons d'habitants : à meubler un par un, chacune selon son habitant.
 ## 22/12 — outils un par un : 4. la canne à pêche
 - [x] Modèle 3D refait dans la famille de la pelle (poignée en liège, moulinet vert sauge et or avec fleur crème, brin en bois verni qui ploie, anneaux dorés, fil crème) (planches/Canne-avant-apres.jpg)
 - [x] Prise en main : avant, la canne traînait au sol devant le personnage ; maintenant tenue relevée (toolRest 1.05), le bout ploie vers l'avant
 - [ ] Animations de la canne (lancer, attendre, ferrer, rater) : fil « Animer les outils et les récoltes »
+- [x] Bots (revue 22/12) : « grand arbre en pot au milieu de chaque intérieur » et « arbres vus à travers les murs du camping » = le bug des feuillages du jardin empilés au centre (troncs seuls dehors), corrigé dans la PR 57. Revérifié sur mairie, boutique, camping.
+- [x] Bots (revue 22/12) : maison du joueur presque vide à l'arrivée → 21 meubles de départ rangés par coins (chambre, salon, cuisine et coin repas, coin lecture, plantes), maison normale et agrandie. (vérifié en capture ; ne change que les maisons neuves, pas les sauvegardes déjà meublées)
 
 ## 22/12 — outils un par un : 5. l'arrosoir
 - [x] Modèle 3D refait dans la famille de la pelle (corps émaillé crème pour ressortir sur l'herbe, couvercle et bec vert sauge, anse avec poignée en bois, pomme dorée percée, fleurs corail, liane) (planches/Arrosoir-avant-apres.jpg)
