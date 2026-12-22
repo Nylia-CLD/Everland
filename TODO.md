@@ -290,3 +290,19 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Les citrons qui tombent de l'arbre faisaient 3 cm au sol. Corrigé : même taille que les autres fruits (planches/Citron-tombe-avant-apres.jpg)
 - [x] Tailles des objets refaits (sac, sol, main) alignées sur les anciens objets : melon, chou, coquillages, minerais… n'ont plus l'air minuscules
 - [ ] À vérifier en jouant : secouer un citronnier, ramasser, poser au sol
+
+## Message du 22/12 (1 h 22) — « un style plus cozy et vivant qui donne envie », analyse des jeux de référence
+Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui en sort, dans l'ordre :
+- [x] Analyse complète d'Animal Crossing New Horizons, Minecraft, Palia, Dinkum, comparée à notre jeu
+- [ ] 1. Pelle : une réponse (geste, effet, son) par matière : terre, herbe, sable, neige, chemin, mur, arbre, caillou (fils modèles et animations)
+- [ ] 2. Bruits de pas selon le sol ; ambiance : vagues, rivière, vent, oiseaux le jour, grillons la nuit
+- [ ] 3. Vent dans les feuillages, l'herbe et les fleurs ; feuilles qui volent ; pluie douce et arc-en-ciel
+- [ ] 4. Nuit plus chaude : flaques de lumière sous les lanternes et devant les fenêtres ; soir rose et or
+- [ ] 5. Sol moins vide (touffes, petites fleurs, coquillages, bords de chemin) ; neige qui ne fait plus de taches
+- [ ] 6. Caméra par défaut plus basse et plus proche : comparaison avant/après à lui montrer
+- [ ] 7. Autres outils, un par un, avec la même méthode que la pelle
+- [ ] 8. Habitants : une passion visible chacun, emploi du temps, souvenirs, au moins 30 phrases propres (3 aujourd'hui)
+- [ ] 9. Fabriquer depuis les coffres et plusieurs objets à la fois
+- [ ] 10. Premier métier d'habitant avec un étal, puis prix qui bougent doucement
+- [ ] Musique : variantes matin, jour, soir, nuit
+- [ ] Interface (vu en capture après la PR 33) : bouton Outils par-dessus l'heure et bouton F par-dessus la carte, à vérifier

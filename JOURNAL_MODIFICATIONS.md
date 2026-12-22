@@ -9,6 +9,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `interior.ts` `houseInterior` : les 2 petits carrés bleus sont remplacés par `cosyRoom`.
 - Vérifié sur l'île TEST : captures maison 10×10 jour/nuit, caméra tournée, maison d'habitant 7×7 ; aucune erreur JS. Pas vérifié : à deux joueurs (les meubles de départ passent par le même chemin que les meubles posés).
 
+## 22/12 (1 h 30) — analyse des jeux de référence (branche claude/project-thread-ydl14u)
+- Nouveau `conception/REGLES_COSY.md` : règles concrètes pour tous les fils (modèles, outils par matière, son, vie, lumière, caméra, interface, habitants, économie) et ordre de priorité. Analyse complète : lien en tête du fichier.
+- `TODO.md` : 10 chantiers ajoutés dans l'ordre. Aucun code du jeu modifié.
+- Constat vérifié dans le code de main : pas de bruit de pas ni d'ambiance, pas de vent dans les arbres ni de pluie, une seule musique par saison, prix de vente fixes, fabrication depuis le sac seulement. Captures faites en hiver sans carte graphique ; son non écouté.
+
 ## Où est la version à jour (important) — CHANGÉ le 21/12 à 5 h
 - **Le code source à jour est maintenant dans `game/`** (Vite + TypeScript + three.js). Les 2 HTML à la racine sont **construits depuis ce source** :
   `cd game && npm install && npm run build && node scripts_single.mjs` (écrit les 2 HTML à la racine ; `OUT=/autre/dossier` pour écrire ailleurs).
