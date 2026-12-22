@@ -792,3 +792,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Non fait : l'échelle posée contre une falaise (autre modèle, game.ladders), à refaire ensuite dans le même style.
 - 22/12 14 h 45 : fusion de main (PR 65 Courrier/Habitants). Menus de l'anniversaire (Habitants) en pastilles arrondies avec flèche dessinée ; Courrier vide : grande enveloppe dessinée qui flotte doucement.
 - 22/12 15 h : chaque fenêtre s'ouvre avec un petit rebond et un son (une seule fois, pas à chaque rafraîchissement). Textes (5.12, premier passage) : messages en double unifiés et adoucis (« Il te manque quelques Poufs. », « Ton sac est plein. », « Les clôtures se posent sur l'herbe. », « Les plans ne se vendent pas : garde-le pour construire. »…), emojis retirés à la source dans ces messages.
+
+## 22/12 19 h — 5.11 icônes des objets plus « dessin »
+- thumbs.ts : les icônes (rendues depuis les modèles 3D actuels, outils refaits compris) passent en aplats façon dessin : ombrage en 3 tons francs, puis celShade() (léger adoucissement qui efface le grain « photo » des textures, luminosité ramenée à 4 paliers en gardant la teinte, bords nets repris de la silhouette d'origine), contour plus épais et plus uni. Planche avant/après : /mnt/project-files/interface/icones/icones-avant-apres.png.
