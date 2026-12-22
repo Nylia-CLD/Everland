@@ -497,7 +497,7 @@
       if (c === 'sea' || c === 'river' || c === 'pond' || c === 'water') return 'water';
       if (c === 'ramp') return 'dirt';
       var soft = c === 'sand' ? 'sand' : 'dirt';
-      var snowy = I.theme ? I.theme.ground === 'snow' : I.season === 'hiver';
+      var snowy = I.season === 'hiver' || !!(I.theme && I.theme.ground === 'snow');   // même règle que le sol (terrain.ts)
       if (c === 'grass' && snowy) soft = 'snow';
       if (['dig:', 'money:', 'bush:', 'plant:', 'hole:'].some(function (p) { return I.things.get(p + key); })) return soft;
       if (I.things.get('path:' + key)) return 'path';
@@ -569,7 +569,7 @@
       var sand = surf === 'sand' || surf === 'snow', M3 = surf === 'snow' ? SNOW : sand ? SAND : DIRT;
       setTimeout(function () {
         if (surf === 'water') return;
-        if (sand) {   // le sable gicle en pluie fine, poussière claire, son doux
+        if (surf === 'sand') {   // le sable gicle en pluie fine, poussière claire, son doux
           burst(at, 14, { mats: SAND, geo: GEO.lump, size: function () { return rnd(0.018, 0.034); }, up0: 1.4, up1: 2.8, sp0: 0.4, sp1: 1.4, bounce: 0.05 });
           puff(at, 4, 0xf0e2bc, 0.12); snd('sandy'); hitStop(me.player, 0.03); camShake(0.012);
         } else if (surf === 'snow') {   // neige : poudre blanche, crissement doux
@@ -605,8 +605,10 @@
     var SANDC = null;
     function sandTint(isl, key) {
       var th = isl.things.get(key), M = window.__map; if (!th || !th.mesh || !M) return;
-      var ij = key.slice(5).split(','), k = M.idx(+ij[0], +ij[1]); if (M.cell[k] !== 'sand' || th.mesh.userData.__aoSand) return;
-      th.mesh.userData.__aoSand = 1; if (!SANDC) SANDC = SAND[0].color.clone();
+      var ij = key.slice(5).split(','), k = M.idx(+ij[0], +ij[1]), snowy = isl.season === 'hiver' || !!(isl.theme && isl.theme.ground === 'snow');
+      var tint = M.cell[k] === 'sand' ? SAND[0].color : M.cell[k] === 'grass' && snowy ? SNOW[1].color : null;   // trou couleur sable, ou neige tassée en hiver
+      if (!tint || th.mesh.userData.__aoSand) return;
+      th.mesh.userData.__aoSand = 1; SANDC = tint.clone();
       th.mesh.traverse(function (o) {
         if (!o.isMesh || !o.material || !o.material.color) return;
         o.material = o.material.clone(); var c = o.material.color, l = (c.r + c.g + c.b) / 3;
@@ -639,7 +641,8 @@
           var T = el0 + t, a = 1 - 0.5 * seg(T, 0.34, 0.44) - 0.5 * seg(T, 0.62, 0.76), b = 1 - seg(T, 0.3, 0.6);
           k2.forEach(function (c, i) { var k = i === 0 || k2.length === 1 ? a : b; c.scale.set(z0[i].x * Math.max(0.001, k), z0[i].y * Math.max(0.001, k), z0[i].z * Math.max(0.001, k)); });
         }, function () { g.scene.remove(gm); k2.forEach(function (c, i) { c.scale.copy(z0[i]); }); });
-        setTimeout(function () { burst(pos.clone().add(new V3(0, 0.05, 0)), 5, { mats: DIRT, geo: GEO.lump, size: function () { return rnd(0.03, 0.05); }, up0: 0.8, up1: 1.4, sp0: 0.1, sp1: 0.4 }); }, Math.max(0, 640 - el0 * 1000));
+        var closeM = gm.userData.__aoSand ? (window.__map && window.__map.cell[window.__map.idx(+key.slice(5).split(',')[0], +key.slice(5).split(',')[1])] === 'sand' ? SAND : SNOW) : DIRT;
+        setTimeout(function () { burst(pos.clone().add(new V3(0, 0.05, 0)), 5, { mats: closeM, geo: GEO.lump, size: function () { return rnd(0.03, 0.05); }, up0: 0.8, up1: 1.4, sp0: 0.1, sp1: 0.4 }); }, Math.max(0, 640 - el0 * 1000));
       }
       return res;
     };
