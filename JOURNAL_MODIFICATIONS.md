@@ -898,3 +898,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - « 6 habitants au lieu de 7 » : rien ne manque, l'île TEST a 6 maisons d'habitants ; le 7e compté avant était un campeur de passage (campeur_test_tente1), présent ou non selon le moment.
 - Non vérifié en jouant pour de vrai : sensations de la caméra, sons, jeu à deux après toutes ces fusions.
 - 22/12 19 h 15 : relecture des paroles des habitants (paroles.ts, amis.ts, PR 65). La phrase bizarre de Balun (« réveillée deux jours plus tard ») est remplacée, ainsi qu'une dizaine d'autres trop longues ou confuses (vouvoiement isolé, « il comprendra, ou elle »…). Les lignes sont remplacées sur place, jamais supprimées, parce que leur numéro sert à ne pas redire la même phrase le même jour.
+## 22/12 — Mains nues : une réponse par matière (relevé des bots)
+- Avant : Action sans outil et sans rien à prendre = petit saut identique partout, sans son.
+- Maintenant (game.ts appelle game.bareTouch, défini dans animations/anim_outils.js) : mur, arbre ou rocher = le bras sort et tapote deux fois (toc mat et poussière, ou toc plus sourd et gravillons) ; sable = on s'accroupit et on tâte, grains qui s'écoulent ; neige = poudre blanche ; herbe/terre = brins froissés ; chemin = toc léger ; eau = clapotis et gouttes.
+- Les sons d'anim_outils sont notés dans window.__aoSndLog (ils ne passent pas par g.sfx : les bots ne les voyaient pas).
+- Vérifié en jeu (caméra basse) : mur, caillou, eau, chemin, sable ; 0 erreur. Non testé : sons, vrai PC. Vu de dos, l'accroupissement reste discret.
+- Arrosoir porté avant-bras relevé (bras droit à -1,2 rad, l'arrosoir garde son inclinaison) : la main passe d'environ 19 cm à environ 32 cm du sol, pour que le fil des modèles remette l'arrosoir à sa vraie taille. Le geste d'arroser part de cette pose sans à-coup (vérifié en jeu sur le sable).
