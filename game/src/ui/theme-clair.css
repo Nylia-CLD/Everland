@@ -419,3 +419,34 @@ body:has(.loading) .ui, body:has(.creator2) .ui, body:has(.screen.picker) .ui,
 body:has(.loading) .pickups, body:has(.creator2) .pickups, body:has(.screen.picker) .pickups { visibility: hidden !important; }
 .screen.picker .pk-title { font-family: var(--body) !important; font-weight: 900 !important; color: var(--cl-ink) !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; paint-order: normal !important; font-variation-settings: normal !important; letter-spacing: 0 !important; }
 .c2-name small, .c2-name label { font-size: 12px !important; font-weight: 800 !important; }
+
+/* Garde-robe du téléphone (22/12) : vraies vignettes du perso habillé, comme à la création */
+.gr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.gr-cell { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 4px 8px; border: 0; border-radius: 22px; cursor: pointer; font-family: var(--body); background: color-mix(in srgb, var(--ac) 10%, #fff) radial-gradient(color-mix(in srgb, var(--ac) 22%, #fff) 1.6px, transparent 2px) 0 0 / 14px 14px; box-shadow: 0 2px 0 color-mix(in srgb, var(--ac) 25%, #eadcc0); transition: transform .15s; }
+.gr-cell:hover { transform: translateY(-3px); }
+.gr-cell.on { background: #fff6cf; box-shadow: 0 0 0 3px #f4c94a, 0 2px 0 #e2b437; }
+.gr-cell img { width: 78px; height: 78px; object-fit: contain; }
+.gr-cell span { font-size: 12.5px; font-weight: 900; color: var(--cl-ink); }
+.gr-none { display: block; width: 58px; height: 58px; margin: 10px; border-radius: 50%; border: 3px dashed #d9c9a8; }
+/* Habitants : portrait + cœurs bien visibles */
+.card.hab { display: flex !important; flex-direction: column; align-items: center; gap: 1px !important; }
+.card.hab img { width: 44px; height: 44px; object-fit: contain; margin-bottom: 2px; }
+.card .hearts { color: #f07a8c !important; font-size: 15px !important; letter-spacing: 1px; } .card .hearts span { color: #ead9cf !important; }
+.ph-body .cards .card.hab { justify-content: center !important; padding: 4px !important; } .card.hab .ctitle { font-size: 14px !important; line-height: 1.1; } .card.hab small { font-size: 10.5px !important; line-height: 1.15; text-align: center; }
+/* Encyclopédie : silhouette de la bestiole pas encore attrapée (au lieu d'un point d'interrogation) */
+.card .sil { filter: brightness(0) opacity(.22); display: grid; place-items: center; }
+.card .sil canvas, .card .sil .thumb { max-height: 44px; }
+/* Construire (téléphone) : grandes vignettes dessinées des motifs de chemin */
+.bt-h { text-align: center; font-weight: 800 !important; color: var(--cl-ink2) !important; }
+.bt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.bt-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px 10px; border: 0; border-radius: 26px; cursor: pointer; font-family: var(--body); background: color-mix(in srgb, var(--ac) 10%, #fff) radial-gradient(color-mix(in srgb, var(--ac) 22%, #fff) 1.6px, transparent 2px) 0 0 / 14px 14px; box-shadow: 0 2px 0 color-mix(in srgb, var(--ac) 25%, #eadcc0); transition: transform .15s; }
+.bt-cell:hover { transform: translateY(-3px) scale(1.03); }
+.bt-cell span { font-size: 12.5px; text-align: center; line-height: 1.15; font-weight: 900; color: var(--cl-ink); }
+/* Joueurs (téléphone) : champ du code arrondi, liste des joueurs en pastilles */
+.ph-body .duo-in { font-family: var(--body) !important; font-weight: 900; font-size: 15px; letter-spacing: 2px; text-align: center; padding: 8px 14px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--ac) 45%, #e8dcc4); color: var(--cl-ink); outline: none; }
+.ph-body .duo-in:focus { box-shadow: inset 0 0 0 3px var(--ac); }
+.ph-body .duo-in::placeholder { color: #c4b498; letter-spacing: 0; font-weight: 800; }
+.ph-body .duo-code { display: inline-block; padding: 2px 14px; border-radius: 999px; background: #fff3c4; letter-spacing: 3px; font-size: 20px; }
+.ph-body .plist > div { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 6px 0; border-radius: 999px; background: color-mix(in srgb, var(--ac) 12%, #fff); font-weight: 800; color: var(--cl-ink); }
+.ph-body .plist > div span { margin-left: auto; font-size: 12px; color: var(--cl-ink2); }
+.ph-body .plist .pl-ava { width: 30px; height: 30px; object-fit: contain; }
