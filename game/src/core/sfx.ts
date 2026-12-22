@@ -6,7 +6,7 @@ export class Sfx {
     try { this.ctx = new AudioContext(); const comp = this.ctx.createDynamicsCompressor(); this.master = this.ctx.createGain(); this.master.gain.value = 0.5; this.master.connect(comp).connect(this.ctx.destination); this.musicBus = this.ctx.createGain(); this.musicBus.connect(comp); this.ambBus = this.ctx.createGain(); this.ambBus.connect(comp); this.setVolumes(); } catch { this.ctx = null; }
     return this.ctx;
   }
-  setVolumes() { if (!this.ctx) return; this.master.gain.value = 0.6 * this.sfxVol; this.musicBus.gain.value = 1.0 * this.musVol; this.ambBus.gain.value = 0.9 * this.ambVol; }
+  setVolumes() { if (!this.ctx) return; this.master.gain.value = 0.6 * this.sfxVol; this.musicBus.gain.value = 1.0 * this.musVol; this.ambBus.gain.value = 1.2 * this.ambVol; }
   tone(f: number, d: number, type: OscillatorType = 'sine', v = 0.2, slide = 0, delay = 0, bus?: GainNode) {
     const c = this.ensure(); if (!c || !this.on) return; if (!Number.isFinite(f) || !Number.isFinite(slide) || !Number.isFinite(v)) return;
     const o = c.createOscillator(), g = c.createGain(); const t = c.currentTime + delay;

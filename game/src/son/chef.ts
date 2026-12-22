@@ -6,7 +6,7 @@ import { BOUCLES, SR_AMB, VOIX, rendreBoucle, rendreVague, rendreVoix, type Bouc
 
 interface Piste { gain: GainNode; pan: StereoPannerNode; src: AudioBufferSourceNode }
 interface Lieu { d: number; x: number; z: number }
-const TIC = 0.3;   // secondes entre deux réglages
+const TIC = 0.3;   // secondes entre deux réglages (le vrai temps écoulé est mesuré : un PC lent n'espace pas les vagues)
 const doux = (a: number, b: number, v: number) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
 /** 1 tout près, 0 à partir de r mètres */
 const proche = (l: Lieu | null, r: number, plein = 1) => (l ? (1 - doux(plein, r, l.d)) ** 1.5 : 0);
@@ -17,7 +17,7 @@ export class ChefAmbiance {
   private tampons = new Map<string, AudioBuffer>();
   private filtre!: BiquadFilterNode; private bus!: GainNode; private pret = false;
   private arbres: { x: number; z: number }[] = []; private arbresT = 0; private arbresIle: any = null;
-  private vagueT = 2; private voixT = 3; private nuitT = 12; private t = Math.random() * 100;
+  private vagueT = 2; private voixT = 3; private nuitT = 12; private t = Math.random() * 100; private avant = 0;
   private mer: Lieu | null = null; private riviere: Lieu | null = null; private mare: Lieu | null = null; private cx = 1e9; private cz = 1e9; private terrain: any = null;
   /** dernier état calculé, pour les tests */
   etat: Record<string, number> = {};
@@ -79,14 +79,14 @@ export class ChefAmbiance {
   tic() {
     const g = this.g, S = g.sfx, c: AudioContext | null = S.ctx; if (!c || c.state !== 'running' || !g.started || !g.island) return;
     if (!this.pret) this.monter(c);
-    this.t += TIC; const now = c.currentTime, dedans = !!g.interior, P = dedans ? g.outPos : g.pos, x = P.x, z = P.z;
+    const now = c.currentTime, dt = Math.min(2, Math.max(0, now - (this.avant || now))); this.avant = now; this.t += dt; const dedans = !!g.interior, P = dedans ? g.outPos : g.pos, x = P.x, z = P.z;
     // dans une pièce, on entend l'île à travers les murs ; pendant un dialogue, elle se fait plus discrète
     this.bus.gain.setTargetAtTime(!S.on || document.hidden ? 0 : (dedans ? 0.4 : 1) * (g.ui?.dialogOpen ? 0.7 : 1), now, 0.35);
     this.filtre.frequency.setTargetAtTime(dedans ? 520 : 12000, now, 0.25);
 
     const W = window as any, h: number = W.__forceHour ?? (g.alwaysDay ? 13 : gameTime().h), nuit = 1 - doux(5, 6.5, h) * (1 - doux(18.6, 20, h)), aube = doux(5, 5.8, h) * (1 - doux(8, 9.5, h));
     const neige = g.theme?.ground === 'snow', saison: string = neige ? 'hiver' : g.island.season, pluie = Math.max(0, Math.min(1, +W.__pluie || 0));
-    this.chercherEau(x, z); this.arbresT -= TIC; if (this.arbresT <= 0 || this.arbresIle !== g.island) { this.arbresT = 6; this.arbresIle = g.island; this.listerArbres(); }
+    this.chercherEau(x, z); this.arbresT -= dt; if (this.arbresT <= 0 || this.arbresIle !== g.island) { this.arbresT = 6; this.arbresIle = g.island; this.listerArbres(); }
     const autour = this.arbres.filter((a) => Math.hypot(a.x - x, a.z - z) < 26), feuillage = Math.min(1, autour.reduce((s, a) => s + 1 / (6 + (a.x - x) ** 2 + (a.z - z) ** 2), 0) * 4);
 
     // vent : une brise qui va et vient, plus forte au bord de la mer, en hauteur et en hiver
@@ -94,34 +94,34 @@ export class ChefAmbiance {
     this.vent = Number.isFinite(W.__vent) ? Math.max(0, Math.min(1, W.__vent)) : brise;
     const mer = proche(this.mer, 24, 2), hauteur = Math.min(1, Math.max(0, P.y) / 4.5);
     this.regler('vent', (0.1 + 0.34 * this.vent) * (0.55 + 0.25 * mer + 0.35 * hauteur + (saison === 'hiver' ? 0.25 : 0)), null, 1.2);
-    this.regler('feuilles', this.vent ** 1.5 * feuillage * ({ printemps: 0.42, ete: 0.5, automne: 0.6, hiver: 0.12 } as any)[saison], null, 0.9);
+    this.regler('feuilles', this.vent ** 1.5 * feuillage * ({ printemps: 0.7, ete: 0.8, automne: 0.95, hiver: 0.2 } as any)[saison], null, 0.9);
     this.regler('mer', 0.5 * mer, this.mer);
     this.regler('riviere', 0.6 * proche(this.riviere, 13), this.riviere);
     const chute = this.plusProche(g.island.falls ?? [], x, z), jet = this.plusProche(g.island.fountains ?? [], x, z);
     const eauVive = proche(chute, 17), eauJet = 0.45 * proche(jet, 9); this.regler('cascade', Math.max(0.8 * eauVive, eauJet), 0.8 * eauVive >= eauJet ? chute : jet);
     const feu = this.plusProche((g.island.lamps ?? []).filter((l: any) => l.light.intensity > 0 && /barbecue|feu_de_camp/.test(g.island.objs.get(l.id)?.k)).map((l: any) => l.light), x, z);
     this.regler('feu', 0.7 * proche(feu, 8), feu);
-    this.regler('grillons', nuit * (1 - pluie) * ({ printemps: 0.16, ete: 0.32, automne: 0.2, hiver: 0 } as any)[saison] * (0.8 + 0.2 * Math.sin(this.t * 0.3)) * (1 - 0.6 * mer), null, 1.5);
+    this.regler('grillons', nuit * (1 - pluie) * ({ printemps: 0.25, ete: 0.5, automne: 0.32, hiver: 0 } as any)[saison] * (0.8 + 0.2 * Math.sin(this.t * 0.3)) * (1 - 0.6 * mer), null, 1.5);
     this.regler('pluie', 0.8 * pluie, null, 1.5);
 
     // les vagues arrivent une par une, chacune un peu ailleurs sur le rivage
-    if ((this.vagueT -= TIC) <= 0) { this.vagueT = hasard(4.2, 7.5); const m = this.mer; if (m && mer > 0.03) this.jouer('vague' + Math.floor(hasard(0, 3)), 0.85 * mer * hasard(0.7, 1.05), m.x + hasard(-4, 4), m.z + hasard(-4, 4), hasard(0.9, 1.1)); }
+    if ((this.vagueT -= dt) <= 0) { this.vagueT = hasard(4.2, 7.5); const m = this.mer; if (m && mer > 0.03) this.jouer('vague' + Math.floor(hasard(0, 3)), 0.85 * mer * hasard(0.7, 1.05), m.x + hasard(-4, 4), m.z + hasard(-4, 4), hasard(0.9, 1.1)); }
     // le jour : oiseaux, surtout à l'aube et au printemps, silencieux sous la pluie
-    if ((this.voixT -= TIC) <= 0) {
+    if ((this.voixT -= dt) <= 0) {
       const vie = ({ printemps: 1, ete: 0.75, automne: 0.5, hiver: 0.25 } as any)[saison] * (1 + aube) * (1 - 0.85 * pluie); this.voixT = hasard(2.2, 6.5) / Math.max(0.25, vie);
       if (nuit < 0.5) {
         const arb = autour.length ? autour[Math.floor(Math.random() * autour.length)] : null;
         const choix: Voix[] = saison === 'hiver' ? ['mesange', 'moineau'] : saison === 'printemps' ? ['merle', 'merle', 'mesange', 'moineau', 'coucou'] : saison === 'ete' ? ['merle', 'moineau', 'mesange', 'tourterelle'] : ['mesange', 'moineau', 'tourterelle'];
-        if (this.mer && mer > 0.25 && Math.random() < 0.4) this.chanter('goeland', this.mer.x + hasard(-9, 9), this.mer.z + hasard(-9, 9), x, z, 0.3);
-        else if (arb) this.chanter(choix[Math.floor(Math.random() * choix.length)], arb.x, arb.z, x, z, 0.5);
+        if (this.mer && mer > 0.25 && Math.random() < 0.4) this.chanter('goeland', this.mer.x + hasard(-9, 9), this.mer.z + hasard(-9, 9), x, z, 0.5);
+        else if (arb) this.chanter(choix[Math.floor(Math.random() * choix.length)], arb.x, arb.z, x, z, 0.9);
       }
     }
     // la nuit : une chouette de temps en temps, des grenouilles près de l'eau douce à la belle saison
-    if ((this.nuitT -= TIC) <= 0) {
+    if ((this.nuitT -= dt) <= 0) {
       this.nuitT = hasard(7, 20);
       if (nuit > 0.6) { const eau = this.mare && (!this.riviere || this.mare.d < this.riviere.d) ? this.mare : this.riviere;
-        if ((saison === 'printemps' || saison === 'ete') && eau && eau.d < 14 && Math.random() < 0.7) { this.chanter('grenouille', eau.x, eau.z, x, z, 0.4); this.nuitT *= 0.5; }
-        else if (autour.length && Math.random() < 0.45) { const a = autour[Math.floor(Math.random() * autour.length)]; this.chanter('chouette', a.x, a.z, x, z, 0.4); } }
+        if ((saison === 'printemps' || saison === 'ete') && eau && eau.d < 14 && Math.random() < 0.7) { this.chanter('grenouille', eau.x, eau.z, x, z, 0.6); this.nuitT *= 0.5; }
+        else if (autour.length && Math.random() < 0.45) { const a = autour[Math.floor(Math.random() * autour.length)]; this.chanter('chouette', a.x, a.z, x, z, 0.75); } }
     }
     Object.assign(this.etat, { h, nuit, pluie, brise: this.vent, dedans: +dedans });
   }

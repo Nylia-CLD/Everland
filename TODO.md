@@ -310,3 +310,13 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 
 ## 22/12 (1 h 20) — caméra plus basse (références de jeux d'île cosy, REGLES_COSY.md)
 - [x] Vue par défaut plus basse et plus proche, derrière le personnage, avec l'horizon (au lieu de presque à la verticale). L'ancienne vue haute reste dans le cycle de la touche V (normale → haute → épaule → première personne). La caméra ne passe jamais sous une colline. Captures avant/après : /mnt/project-files/camera/. (À juger en jouant ; molette = zoom, glisser = tourner, comme avant)
+
+## Sons de l'île (22/12, étape 2 de la feuille de route)
+- [x] 2.1 Bruits de pas selon le sol — à juger à l'oreille par la créatrice (les pas demandent la branche des animations de personnages)
+- [x] 2.2 Ambiance : mer, vagues, rivière, cascade, vent, oiseaux le jour, grillons la nuit — à juger à l'oreille
+- [x] Bruit de porte (il était muet)
+- [ ] 2.3 Musiques : variante matin, jour, soir, nuit par saison, plus boutique, musée, mairie, aéroport
+- [ ] 2.4 Actions, objets et boutons encore muets
+- [ ] 2.5 Petites voix des habitants par personnalité
+- [ ] 2.6 Réglages séparés : musique, ambiance et bruitages sont faits ; volumes à juger par la créatrice
+- [ ] Pluie : le son est prêt, il attend la météo (4.2)

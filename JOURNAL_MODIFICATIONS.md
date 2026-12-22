@@ -9,6 +9,21 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `interior.ts` `houseInterior` : les 2 petits carrés bleus sont remplacés par `cosyRoom`.
 - Vérifié sur l'île TEST : captures maison 10×10 jour/nuit, caméra tournée, maison d'habitant 7×7 ; aucune erreur JS. Pas vérifié : à deux joueurs (les meubles de départ passent par le même chemin que les meubles posés).
 
+## 22/12 (6 h) — sons de l'île : bruits de pas et ambiance (branche claude/project-thread-yl6f8t)
+Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demandé par le jeu mais n'existait pas (`play('door')` sans cas dans `sfx.ts`, donc muet).
+- Nouveau dossier `game/src/son/`. Tout est calculé par le code, aucun fichier audio, marche hors ligne.
+  - `dsp.ts` : outils (bruit, filtres, résonances, grains, mise au bon volume). Fonctions pures, utilisables dans Node.
+  - `pas.ts` : 10 sols (herbe, sable, sable mouillé, neige, terre, gravier, pierre, bois, tapis, eau) × 6 variantes, jamais deux fois la même d'affilée.
+  - `ambiance.ts` : boucles (mer, vent, feuilles, rivière, cascade, grillons, feu, pluie), vagues une par une, chants (merle, mésange, moineau, coucou, tourterelle, goéland, chouette, grenouille).
+  - `chef.ts` : règle tout selon le lieu, l'heure, la saison ; distance et côté gauche/droite ; étouffé dans les bâtiments, plus discret pendant un dialogue, coupé si l'onglet est caché.
+  - `index.ts` : `window.__son` (journal des sons joués, pour les tests) et `window.__sonPas`.
+- **Dépendance** : les pas sont déclenchés par `animPersos.ts` de la branche claude/project-thread-hb333j (événement au contact du pied). Tant qu'elle n'est pas dans main, les pas restent muets ; l'ambiance marche sans elle.
+- Branchements pour les autres fils : `window.__vent` (0 à 1) commande le vent entendu ; `window.__pluie` (0 à 1) fait entendre la pluie et taire les oiseaux. Absents = brise automatique, pas de pluie.
+- Réglages : Paramètres → Son → nouveau curseur « Ambiance (vagues, vent, oiseaux) » (`settings.amb`, 70 par défaut).
+- Bruit de porte ajouté dans `core/sfx.ts`.
+- Vérifié (vrai jeu, île TEST, avec la branche des animations fusionnée) : bons sons à la plage, rivière, cascade, forêt, nuit d'été et d'hiver ; pas sur neige, sable, sable mouillé et parquet ; tapis reconnu ; aucune erreur. Outils : `animations/films_sons/`.
+- Pas vérifié : le rendu à l'oreille (personne ici ne peut écouter), les vrais haut-parleurs, à deux joueurs. La pluie n'a pas encore de météo pour la déclencher.
+
 ## Où est la version à jour (important) — CHANGÉ le 21/12 à 5 h
 - **Le code source à jour est maintenant dans `game/`** (Vite + TypeScript + three.js). Les 2 HTML à la racine sont **construits depuis ce source** :
   `cd game && npm install && npm run build && node scripts_single.mjs` (écrit les 2 HTML à la racine ; `OUT=/autre/dossier` pour écrire ailleurs).
