@@ -15,7 +15,7 @@
   // ---------- gels : notre propre compteur d'images + celui du jeu ----------
   X.gels = []; X.framesJeu = 0; X.contextePerdu = 0;
   let last = performance.now();
-  const tick = () => { const t = performance.now(); const gap = t - last; last = t; if (gap > 900 && !document.hidden) X.gels.push({ ms: Math.round(gap), quand: X.etape ?? '', t: Math.round(t / 1000) }); requestAnimationFrame(tick); };
+  const hist = []; const tick = () => { const t = performance.now(); const gap = t - last; last = t; const s = [...hist].sort((a, b) => a - b), med = s.length ? s[s.length >> 1] : 50; if (gap > Math.max(1500, med * 4) && !document.hidden) X.gels.push({ ms: Math.round(gap), image: Math.round(med), quand: X.etape ?? '', t: Math.round(t / 1000) }); hist.push(gap); if (hist.length > 60) hist.shift(); requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
   const oFrame = g.frame.bind(g); g.frame = (...a) => { X.framesJeu++; return oFrame(...a); };
   g.renderer.domElement.addEventListener('webglcontextlost', () => { X.contextePerdu++; });
@@ -42,8 +42,15 @@
       const r = demande; demande = null; r({ sombre: Math.round((sombre / n) * 100), fond: Math.round((fond / n) * 100) });
     }
   };
-  X.pixels = () => new Promise((r) => { demande = r; setTimeout(() => { if (demande === r) { demande = null; r(null); } }, 3000); });
+  X.pixels0 = () => new Promise((r) => { demande = r; setTimeout(() => { if (demande === r) { demande = null; r(null); } }, 3000); });
 
+  /** analyse de la vraie capture d'écran (PNG en base64) : part d'image presque noire */
+  X.analyse = async (b64) => {
+    const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 36; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, 64, 36);
+    const d = cx.getImageData(0, 0, 64, 36).data; let sombre = 0; for (let i = 0; i < d.length; i += 4) if (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] < 40) sombre++;
+    return { sombre: Math.round((sombre / (64 * 36)) * 100) };
+  };
   // ---------- boîtes englobantes ----------
   const corners = (bb) => { const r = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) r.push(new V(x, y, z)); return r; };
   const visibleChain = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
@@ -103,6 +110,17 @@
     const ds = g.island.drops.filter((d) => d.id === id);
     return ds.map((d) => { const b = X.box(d.mesh); if (!b) return null; const sol = hAt(d.mesh.position.x, d.mesh.position.z); return { taille: r2(maxDim(b)), bas: r2(b.min.y - sol), haut: r2(b.max.y - sol) }; }).filter(Boolean);
   };
+  X.viderSol0 = 1;
+
+  /** vrai test : on fait tomber des objets comme le jeu (island.drop) sur une zone d'herbe dégagée */
+  X.lacher = (ids) => {
+    const M = window.__map, occ = new Set([...g.island.things.values()].map((t) => t.i + ',' + t.j));
+    let best = null; for (let j = 4; j < M.H - 4 && !best; j++) for (let i = 4; i < M.W - 12; i++) { let ok = true; for (let a = -1; a <= 9 && ok; a++) for (let b = -1; b <= 3 && ok; b++) { const k = M.idx(i + a, j + b); if (M.cell[k] !== 'grass' || occ.has((i + a) + ',' + (j + b)) || M.level[k] !== M.level[M.idx(i, j)]) ok = false; } if (ok) { best = { i, j }; break; } }
+    if (!best) return 0; const V3 = g.pos.constructor; X.viderSol();
+    ids.forEach((id, k) => { const w = M.toWorld(best.i + (k % 8), best.j + Math.floor(k / 8) % 3); const y = hAt(w.x, w.z); try { g.island.drop(id, new V3(w.x, y + 1.6, w.z), new V3(w.x, y + 0.1, w.z), 1); } catch (e) { /* */ } });
+    const w0 = M.toWorld(best.i, best.j); X.place(w0.x + 3.5, w0.z + 3.2); return ids.length;
+  };
+  X.mesureLaches = () => g.island.drops.map((d) => { const b = X.box(d.mesh); if (!b) return null; const sol = hAt(d.mesh.position.x, d.mesh.position.z); return { id: d.id, taille: r2(maxDim(b)), bas: r2(b.min.y - sol), haut: r2(b.max.y - sol) }; }).filter(Boolean);
   X.viderSol = () => { for (const d of g.island.drops.splice(0)) d.mesh.parent?.remove(d.mesh); };
   /** tous les objets du jeu, construits comme quand ils tombent par terre (itemMesh × 1,3) */
   X.tousLesObjets = () => {
@@ -125,7 +143,15 @@
     if (b) { const c = new V(Math.max(b.min.x, Math.min(h.x, b.max.x)), Math.max(b.min.y, Math.min(h.y, b.max.y)), Math.max(b.min.z, Math.min(h.z, b.max.z))); main = c.distanceTo(h); }
     const tete = X.box(g.player.head);
     let dansTete = 0; if (b && tete) { const ix = Math.max(0, Math.min(b.max.x, tete.max.x) - Math.max(b.min.x, tete.min.x)), iy = Math.max(0, Math.min(b.max.y, tete.max.y) - Math.max(b.min.y, tete.min.y)), iz = Math.max(0, Math.min(b.max.z, tete.max.z) - Math.max(b.min.z, tete.min.z)); dansTete = ix * iy * iz / Math.max(1e-6, tete.size.x * tete.size.y * tete.size.z); }
-    return { outil: t, taille: r2(maxDim(b)), rapport: r2(maxDim(b) / H), main: r2(main), dansTete: r2(dansTete), bas: b ? r2(b.min.y - g.pos.y) : 0 };
+    // points de l'outil dans la tête (sphère de la tête) ou devant le visage
+    const hm = g.player.headMesh ?? g.player.head; const hb = X.box(hm); let dedans = 0, visage = 0, tot = 0;
+    if (hb) {
+      const c = new V((hb.min.x + hb.max.x) / 2, (hb.min.y + hb.max.y) / 2, (hb.min.z + hb.max.z) / 2), R = Math.min(hb.size.x, hb.size.y, hb.size.z) / 2;
+      const fwd = new V(Math.sin(g.player.root.rotation.y), 0, Math.cos(g.player.root.rotation.y)); const v = new V();
+      g.player.toolSlot.traverse((m) => { if (!m.isMesh || !m.geometry?.attributes?.position) return; const P = m.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 400));
+        for (let i = 0; i < P.count; i += st) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); tot++; const d = v.clone().sub(c); if (d.length() < R * 0.92) dedans++; else { const av = d.dot(fwd); const lat = d.clone().addScaledVector(fwd, -av).length(); if (av > 0 && av < R * 1.6 && lat < R * 0.6) visage++; } } });
+    }
+    return { outil: t, taille: r2(maxDim(b)), rapport: r2(maxDim(b) / H), main: r2(main), dansTete: r2(tot ? dedans / tot : 0), devantVisage: r2(tot ? visage / tot : 0), bas: b ? r2(b.min.y - g.pos.y) : 0 };
   };
 
   // ---------- 2. objets coupés par la caméra (plan proche) ----------
@@ -154,6 +180,43 @@
   X.batimentsAvecInterieur = () => g.island.buildings.filter((b) => b.kind !== 'hydravion').map((b, k) => ({ k, kind: b.kind }));
   X.entrer = (k) => { const b = g.island.buildings.filter((q) => q.kind !== 'hydravion')[k]; if (g.interior) g.exitInterior(); g.enter(b); };
   X.piece = () => { const I = g.interior; if (!I) return null; return { kind: I.kind, w: I.w ?? 10, d: I.d ?? 10, ox: 3000, oz: 3000 }; };
+
+
+  // ---------- 4. matières : chaque outil sur chaque matière (son, geste, effet, message) ----------
+  X.ev = null;
+  const oPlay = g.sfx.play.bind(g.sfx); g.sfx.play = (n, ...r) => { if (X.ev) X.ev.sons.push(n); return oPlay(n, ...r); };
+  const oAct = g.player.act.bind(g.player); g.player.act = (n, ...r) => { if (X.ev) X.ev.gestes.push(n); return oAct(n, ...r); };
+  const oToast2 = g.ui.toast.bind(g.ui); g.ui.toast = (m, ...r) => { if (X.ev) X.ev.messages.push(String(m).slice(0, 90)); return oToast2(m, ...r); };
+  X.debutEv = () => { X.ev = { sons: [], gestes: [], messages: [], objets0: g.scene.children.length, drops0: g.island.drops.length, things0: g.island.things.size }; };
+  X.finEv = () => { const e = X.ev; X.ev = null; let maxObj = 0; e.effets = Math.max(0, g.scene.children.length - e.objets0); e.tombes = g.island.drops.length - e.drops0; e.change = g.island.things.size - e.things0; e.dialogue = !!g.ui.dialogOpen; return e; };
+  X.cibles = () => {
+    const M = window.__map, T = [...g.island.things.values()];
+    const occ = new Set(T.map((t) => t.i + ',' + t.j));
+    const libre = (i, j, r = 1) => { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (occ.has((i + a) + ',' + (j + b))) return false; return true; };
+    const L = []; const pres = g.pos;
+    const plusProche = (arr) => arr.sort((a, b) => Math.hypot(a.x - pres.x, a.z - pres.z) - Math.hypot(b.x - pres.x, b.z - pres.z))[0];
+    const cellules = (k, f = () => true) => { const r = []; for (let j = 2; j < M.H - 2; j += 1) for (let i = 2; i < M.W - 2; i += 1) if (M.cell[M.idx(i, j)] === k && f(i, j)) { const w = M.toWorld(i, j); r.push({ i, j, x: w.x, z: w.z }); } return r; };
+    // sol devant soi : on se place sur la case voisine (sud) et on regarde vers le nord
+    const sol = (nom, c) => c && L.push({ matiere: nom, x: c.x, z: c.z + 1.0, cx: c.x, cz: c.z });
+    sol('herbe', plusProche(cellules('grass', (i, j) => libre(i, j, 2) && M.cell[M.idx(i, j + 1)] === 'grass' && M.level[M.idx(i, j)] === M.level[M.idx(i, j + 1)])));
+    sol('sable', plusProche(cellules('sand', (i, j) => libre(i, j, 2) && M.cell[M.idx(i, j + 1)] === 'sand' && M.cell[M.idx(i, j - 1)] === 'sand' && M.cell[M.idx(i, j - 2)] === 'sand')));
+    const mer = plusProche(cellules('sea', (i, j) => M.cell[M.idx(i, j + 1)] === 'sand' && libre(i, j + 1, 1)));
+    if (mer) L.push({ matiere: 'eau (mer)', x: mer.x, z: mer.z + 1.0, cx: mer.x, cz: mer.z });
+    const ch = plusProche(T.filter((t) => t.type === 'path' && t.mesh).map((t) => ({ x: t.mesh.position.x, z: t.mesh.position.z })));
+    sol('chemin posé', ch);
+    const arbre = plusProche(T.filter((t) => t.type === 'tree' && t.mesh && !['stump', 'palm', 'bamboo'].includes(t.data?.kind)).map((t) => ({ x: t.mesh.position.x, z: t.mesh.position.z + 1.25, cx: t.mesh.position.x, cz: t.mesh.position.z })));
+    if (arbre) L.push({ matiere: 'arbre', ...arbre });
+    const souche = plusProche(T.filter((t) => t.type === 'tree' && t.data?.kind === 'stump' && t.mesh).map((t) => ({ x: t.mesh.position.x, z: t.mesh.position.z + 1.1, cx: t.mesh.position.x, cz: t.mesh.position.z })));
+    if (souche) L.push({ matiere: 'souche', ...souche });
+    const roc = plusProche(T.filter((t) => t.type === 'rock' && t.mesh).map((t) => ({ x: t.mesh.position.x, z: t.mesh.position.z + 1.1, cx: t.mesh.position.x, cz: t.mesh.position.z })));
+    if (roc) L.push({ matiere: 'caillou', ...roc });
+    const fl = plusProche(T.filter((t) => t.type === 'flower' && t.mesh).map((t) => ({ x: t.mesh.position.x, z: t.mesh.position.z + 0.9, cx: t.mesh.position.x, cz: t.mesh.position.z })));
+    if (fl) L.push({ matiere: 'fleur', ...fl });
+    const b = g.island.buildings.find((q) => q.kind === 'boutique' || q.kind === 'house');
+    if (b && g.island.wallRect) { const r = g.island.wallRect(b); const x0 = r.x0 ?? r.minX ?? r[0], x1 = r.x1 ?? r.maxX ?? r[2], z0 = r.z0 ?? r.minZ ?? r[1], z1 = r.z1 ?? r.maxZ ?? r[3]; if ([x0, x1, z0, z1].every((v) => typeof v === 'number')) L.push({ matiere: 'mur de bâtiment', x: x1 + 0.6, z: (z0 + z1) / 2, cx: x1 - 0.5, cz: (z0 + z1) / 2 }); }
+    return L;
+  };
+  X.viser = (c, outil) => { X.place(c.x, c.z); const yaw = Math.atan2(c.cx - c.x, c.cz - c.z); g.player.root.rotation.y = yaw; g.facing = yaw; g.setTool ? g.setTool(outil) : g.player.setTool(outil); for (let i = 0; i < 6; i++) g.ui.closeDialog?.(); };
 
   // ---------- 3. caméra autour des obstacles ----------
   X.cam = () => { const c = g.camera.position, t = g.player.root.position; return { yaw: g.camYaw, cx: c.x, cy: c.y, cz: c.z, tx: t.x, ty: t.y, tz: t.z, d: Math.hypot(c.x - t.x, c.z - t.z), h: c.y - t.y, az: Math.atan2(c.x - t.x, c.z - t.z) }; };

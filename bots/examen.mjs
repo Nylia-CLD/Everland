@@ -21,7 +21,7 @@ const arg = (n, d) => { const k = process.argv.indexOf('--' + n); return k > 0 ?
 const HTML = path.resolve(arg('html', path.join(ICI, '..', 'Petite Ile a Deux - TEST.html')));
 const NEUVE = path.resolve(arg('neuve', path.join(ICI, '..', 'Petite Ile a Deux - jeu.html')));
 const SORTIE = path.resolve(arg('sortie', path.join(ICI, 'rapports', new Date().toISOString().slice(0, 10) + '-examen')));
-const SEUL = arg('seulement', 'dialogues,tailles,outils,interieurs,camera,neuve').split(',');
+const SEUL = arg('seulement', 'dialogues,tailles,outils,matieres,interieurs,camera,neuve').split(',');
 fs.mkdirSync(path.join(SORTIE, 'photos'), { recursive: true });
 const EXAM = fs.readFileSync(path.join(ICI, 'navigateur', 'examen.js'), 'utf8');
 
@@ -172,9 +172,23 @@ async function examenTailles(page) {
       if (L.length >= 4 && r < 0.45 && k !== 'furniture') constat('tailles', 'gene', `« ${o.nom} » (${k}) beaucoup plus petit que les autres de sa famille : ${o.taille} m contre ~${med} m`);
       if (L.length >= 4 && r > 2.3 && k !== 'furniture') constat('tailles', 'gene', `« ${o.nom} » (${k}) beaucoup plus gros que les autres de sa famille : ${o.taille} m contre ~${med} m`);
       if (o.taille < 0.06) constat('tailles', 'gene', `« ${o.nom} » presque invisible par terre (${o.taille} m)`);
-      if (o.bas < -0.1) constat('tailles', 'gene', `« ${o.nom} » : le modèle descend sous son point de pose (${o.bas} m), il sera enfoncé dans le sol`);
     }
   }
+  // vrai test de chute, 24 objets à la fois
+  const ids = objs.filter((o) => !o.erreur && o.kind !== 'furniture' && o.kind !== 'plan').map((o) => o.id);
+  const sol = {};
+  for (let k = 0; k < ids.length; k += 24) {
+    await page.evaluate((L) => window.__exam.lacher(L), ids.slice(k, k + 24));
+    let m = [], prev = ''; for (let q = 0; q < 15; q++) { await wait(1000); m = await page.evaluate(() => window.__exam.mesureLaches()); const sg = JSON.stringify(m); if (q > 2 && sg === prev) break; prev = sg; }
+    for (const d of m) sol[d.id] = d;
+    if (k === 0) await photo(page, 'chute-objets-1');
+  }
+  const nom = Object.fromEntries(objs.map((o) => [o.id, o.nom]));
+  const flotte = Object.values(sol).filter((d) => d.bas > 0.08), enfonce = Object.values(sol).filter((d) => d.haut < Math.max(0.03, d.taille * 0.35) && d.bas < -0.02);
+  if (flotte.length) constat('tailles', 'bug', `${flotte.length} objet(s) qui flottent après être tombés par terre`, { objets: flotte.slice(0, 25).map((d) => `${nom[d.id]} (${d.bas} m)`) });
+  if (enfonce.length) constat('tailles', 'gene', `${enfonce.length} objet(s) à moitié enfoncés dans le sol après être tombés`, { objets: enfonce.slice(0, 25).map((d) => `${nom[d.id]} (dépasse de ${d.haut} m sur ${d.taille} m)`) });
+  for (const t of tab) if (sol[t.id]) Object.assign(t, { sol: sol[t.id] });
+  mesures['objets lâchés par terre'] = Object.keys(sol).length;
   fs.writeFileSync(path.join(SORTIE, 'tailles-objets.json'), JSON.stringify(tab, null, 1));
   mesures['objets mesurés'] = tab.length;
 }
@@ -189,7 +203,8 @@ async function examenOutils(page) {
   for (const t of outils) {
     const m = await page.evaluate((t) => window.__exam.mesureOutil(t), t); L.push(m);
     if (m.main > 0.12) constat('outils', 'bug', `${t} : la main ne tient pas l'outil (${m.main} m entre la main et l'outil)`);
-    if (m.dansTete > 0.08) constat('outils', 'gene', `${t} : l'outil rentre dans la tête (${Math.round(m.dansTete * 100)} % du volume de la tête)`);
+    if (m.dansTete > 0.03) constat('outils', 'bug', `${t} : l'outil traverse la tête (${Math.round(m.dansTete * 100)} % de l'outil est dans la tête)`, {}, 'photos/outil-' + t + '-face.jpg');
+    if (m.devantVisage > 0.05) constat('outils', 'bug', `${t} : l'outil est tenu devant le visage (${Math.round(m.devantVisage * 100)} % de l'outil cache la figure)`, {}, 'photos/outil-' + t + '-face.jpg');
     if (m.rapport < 0.25) constat('outils', 'gene', `${t} : outil minuscule par rapport au personnage (${Math.round(m.rapport * 100)} % de sa taille)`);
     if (m.bas < -0.02) constat('outils', 'gene', `${t} : l'outil passe sous les pieds / dans le sol (${m.bas} m)`);
     // photos de près : de face (3/4) et de côté, puis pendant le geste
@@ -206,6 +221,35 @@ async function examenOutils(page) {
   }
   await page.evaluate(() => window.__game.setTool?.('none'));
   mesures['outils en main'] = L;
+}
+
+
+// ======================================================================
+// 4 bis. MATIÈRES : chaque outil sur chaque matière (grille REGLES_COSY)
+// ======================================================================
+async function examenMatieres(page) {
+  const cibles = await page.evaluate(() => window.__exam.cibles());
+  const outils = ['none', ...(await page.evaluate(() => window.__exam.outils())).filter((t) => !/ladder|pole/.test(t))];
+  mesures['matières trouvées'] = cibles.map((c) => c.matiere);
+  const grille = {};
+  for (const t of outils) for (const c of cibles) {
+    await page.evaluate(({ c, t }) => window.__exam.viser(c, t), { c, t }); await wait(500);
+    await page.evaluate(() => window.__exam.debutEv()); await page.keyboard.press('e'); await wait(1400);
+    const e = await page.evaluate(() => window.__exam.finEv());
+    if (e.dialogue) await finirDialogue(page, { choix: 99 });
+    const k = `${t} → ${c.matiere}`; grille[k] = e;
+    const rien = !e.sons.length && !e.gestes.length && !e.messages.length && !e.effets && !e.tombes && !e.change && !e.dialogue;
+    if (rien) constat('matieres', 'gene', `Outil « ${t === 'none' ? 'mains nues' : t} » sur ${c.matiere} : aucune réaction (ni geste, ni son, ni effet, ni message)`);
+    else if (!e.sons.length && (e.gestes.length || e.effets)) constat('matieres', 'gene', `Outil « ${t === 'none' ? 'mains nues' : t} » sur ${c.matiere} : geste ou effet mais aucun son`);
+  }
+  // matières qui réagissent pareil (ex. pelle : sable = herbe)
+  for (const t of outils) {
+    const sig = (m) => { const e = grille[`${t} → ${m}`]; return e ? JSON.stringify([e.sons.sort(), e.gestes.sort(), e.messages, e.effets > 0]) : null; };
+    for (const [a, b] of [['herbe', 'sable'], ['herbe', 'chemin posé'], ['arbre', 'caillou'], ['mur de bâtiment', 'caillou']]) {
+      const sa = sig(a), sb = sig(b); if (sa && sb && sa === sb && sa !== JSON.stringify([[], [], [], false])) constat('matieres', 'gene', `Outil « ${t === 'none' ? 'mains nues' : t} » : ${b} réagit exactement comme ${a} (même son, même geste, même effet)`);
+    }
+  }
+  mesures['matières (son / geste / message)'] = Object.fromEntries(Object.entries(grille).map(([k, e]) => [k, `sons ${e.sons.join(',') || '—'} · geste ${e.gestes.join(',') || '—'} · effets ${e.effets} · tombés ${e.tombes} · ${e.messages[0] ?? ''}`]));
 }
 
 // ======================================================================
@@ -227,7 +271,7 @@ async function examenInterieurs(page) {
       await page.evaluate(({ sx, sz, P }) => { const X = window.__exam; X.place(P.ox + sx * (P.w / 2 - 1.3), P.oz + sz * (P.d / 2 - 1.4)); }, { sx, sz, P });
       await page.keyboard.down(sz < 0 ? 'ArrowUp' : 'ArrowDown'); await wait(500); await page.keyboard.up(sz < 0 ? 'ArrowUp' : 'ArrowDown'); await wait(1300);
       const c = await page.evaluate(() => window.__exam.coupes());
-      const px = await page.evaluate(() => window.__exam.pixels());
+      const px = await page.evaluate((b) => window.__exam.analyse(b), (await page.screenshot({ type: 'png' })).toString('base64'));
       if (px && px.sombre > 18) { vides.push({ b: b.kind, nomP, px }); if (!videPhoto[b.kind]) videPhoto[b.kind] = { nomP, px, ph: await photo(page, `vide-${b.kind}-${nomP.replace(/ /g, '-')}`) }; }
       res.push({ batiment: P?.kind ?? b.kind, point: nomP, ...c, nb: c.objets.length });
       if (c.objets.length && (!pire || c.objets.length > pire.c.objets.length)) pire = { c, nomP, ph: await photo(page, `coupe-${b.kind}-${nomP.replace(/ /g, '-')}`) };
@@ -325,7 +369,7 @@ console.log('📄 ' + path.relative(process.cwd(), path.join(SORTIE, 'EXAMEN.md'
 console.log('📋 Examen joueur — ' + path.basename(HTML) + ' → ' + path.relative(process.cwd(), SORTIE));
 const { ctx, page } = await ouvrir(HTML);
 await wait(2500); await injecter(page);
-for (const [nom, f] of [['dialogues', () => examenDialogues(page, 'île TEST')], ['tailles', () => examenTailles(page)], ['outils', () => examenOutils(page)], ['interieurs', () => examenInterieurs(page)], ['camera', () => examenCamera(page)]]) {
+for (const [nom, f] of [['dialogues', () => examenDialogues(page, 'île TEST')], ['tailles', () => examenTailles(page)], ['outils', () => examenOutils(page)], ['matieres', () => examenMatieres(page)], ['interieurs', () => examenInterieurs(page)], ['camera', () => examenCamera(page)]]) {
   if (!SEUL.includes(nom)) continue;
   console.log('— ' + nom); await page.evaluate((n) => { window.__exam.etape = n; }, nom);
   try { await f(); } catch (e) { constat(nom, 'bug', 'L\'examen « ' + nom + ' » s\'est arrêté : ' + e.message.split('\n')[0]); }
@@ -333,7 +377,7 @@ for (const [nom, f] of [['dialogues', () => examenDialogues(page, 'île TEST')],
 }
 const gels = await page.evaluate(() => window.__exam.gels).catch(() => []);
 const parEtape = {}; for (const g of gels) (parEtape[g.quand] ??= []).push(g.ms);
-for (const [k, L] of Object.entries(parEtape)) constat('gels', L.some((v) => v > 2000) ? 'bug' : 'gene', `Jeu figé ${L.length} fois pendant « ${k} » (jusqu'à ${Math.max(...L)} ms)`, { durées: L.slice(0, 12) });
+for (const [k, L] of Object.entries(parEtape)) constat('gels', L.some((v) => v > 2000) ? 'bug' : 'gene', `Jeu figé ${L.length} fois pendant « ${k || 'démarrage'} » (jusqu'à ${Math.max(...L)} ms, 4 fois plus qu'une image normale ou plus)`, { durées: L.slice(0, 12) });
 if (await page.evaluate(() => window.__exam.contextePerdu).catch(() => 0)) constat('gels', 'bloquant', 'L\'affichage 3D a été perdu (contexte WebGL perdu)');
 const errTest = [...new Set(erreurs.map((e) => e.m))]; for (const m of errTest.slice(0, 8)) if (!F.some((f) => f.titre.includes(m.slice(0, 60)))) constat('erreurs', 'bloquant', 'Erreur du jeu : ' + m.slice(0, 160));
 await ctx.close();

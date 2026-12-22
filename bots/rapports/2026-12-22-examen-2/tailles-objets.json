@@ -1,0 +1,4931 @@
+[
+ {
+  "id": "plat26_0",
+  "nom": "Poêlée du jardin",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_0",
+   "taille": 0.62,
+   "bas": -0.21,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "plat26_1",
+  "nom": "Pain de campagne",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_1",
+   "taille": 0.63,
+   "bas": -0.21,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "plat26_2",
+  "nom": "Confiture de fraises",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_2",
+   "taille": 0.63,
+   "bas": -0.22,
+   "haut": 0.42
+  }
+ },
+ {
+  "id": "plat26_3",
+  "nom": "Ratatouille",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_3",
+   "taille": 0.53,
+   "bas": -0.15,
+   "haut": 0.35
+  }
+ },
+ {
+  "id": "plat26_4",
+  "nom": "Tarte aux pommes",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_4",
+   "taille": 0.58,
+   "bas": -0.16,
+   "haut": 0.36
+  }
+ },
+ {
+  "id": "plat26_5",
+  "nom": "Salade fraîche",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_5",
+   "taille": 0.59,
+   "bas": -0.2,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "plat26_6",
+  "nom": "Velouté de courge",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_6",
+   "taille": 0.65,
+   "bas": -0.22,
+   "haut": 0.42
+  }
+ },
+ {
+  "id": "plat26_7",
+  "nom": "Pain au maïs",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_7",
+   "taille": 0.45,
+   "bas": -0.11,
+   "haut": 0.31
+  }
+ },
+ {
+  "id": "plat26_8",
+  "nom": "Tarte aux myrtilles",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_8",
+   "taille": 0.62,
+   "bas": -0.21,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "plat26_9",
+  "nom": "Coleslaw",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_9",
+   "taille": 0.55,
+   "bas": -0.17,
+   "haut": 0.37
+  }
+ },
+ {
+  "id": "plat26_10",
+  "nom": "Poêlée de racines",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_10",
+   "taille": 0.61,
+   "bas": -0.19,
+   "haut": 0.39
+  }
+ },
+ {
+  "id": "plat26_11",
+  "nom": "Limonade",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_11",
+   "taille": 0.65,
+   "bas": -0.23,
+   "haut": 0.43
+  }
+ },
+ {
+  "id": "plat26_12",
+  "nom": "Sardines au citron",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_12",
+   "taille": 0.65,
+   "bas": -0.22,
+   "haut": 0.42
+  }
+ },
+ {
+  "id": "plat26_13",
+  "nom": "Compote de poires",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_13",
+   "taille": 0.62,
+   "bas": -0.21,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "plat26_14",
+  "nom": "Gâteau aux cerises",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_14",
+   "taille": 0.59,
+   "bas": -0.2,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "plat26_15",
+  "nom": "Soupe du soleil",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_15",
+   "taille": 0.5,
+   "bas": -0.13,
+   "haut": 0.33
+  }
+ },
+ {
+  "id": "plat26_16",
+  "nom": "Tartines de fraises",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_16",
+   "taille": 0.64,
+   "bas": -0.22,
+   "haut": 0.42
+  }
+ },
+ {
+  "id": "plat26_17",
+  "nom": "Gratin du verger",
+  "kind": "food",
+  "taille": 0.4,
+  "haut": 0.32,
+  "bas": -0.16,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1,
+  "sol": {
+   "id": "plat26_17",
+   "taille": 0.6,
+   "bas": -0.19,
+   "haut": 0.39
+  }
+ },
+ {
+  "id": "popcorn25",
+  "nom": "Pop-corn",
+  "kind": "food",
+  "taille": 0.35,
+  "haut": 0.35,
+  "bas": 0,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.87,
+  "sol": {
+   "id": "popcorn25",
+   "taille": 0.45,
+   "bas": -0.02,
+   "haut": 0.43
+  }
+ },
+ {
+  "id": "biscuit25",
+  "nom": "Biscuit",
+  "kind": "food",
+  "taille": 0.33,
+  "haut": 0.19,
+  "bas": 0,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.83,
+  "sol": {
+   "id": "biscuit25",
+   "taille": 0.45,
+   "bas": -0.05,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "chou",
+  "nom": "Chou",
+  "kind": "food",
+  "taille": 0.47,
+  "haut": 0.4,
+  "bas": 0.03,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.17,
+  "sol": {
+   "id": "chou",
+   "taille": 0.48,
+   "bas": -0.13,
+   "haut": 0.34
+  }
+ },
+ {
+  "id": "canne",
+  "nom": "Canne à sucre",
+  "kind": "food",
+  "taille": 0.68,
+  "haut": 0.41,
+  "bas": 0,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.7,
+  "sol": {
+   "id": "canne",
+   "taille": 0.76,
+   "bas": -0.03,
+   "haut": 0.49
+  }
+ },
+ {
+  "id": "grillade22",
+  "nom": "Brochette grillée",
+  "kind": "food",
+  "taille": 0.47,
+  "haut": 0.07,
+  "bas": 0.01,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.17,
+  "sol": {
+   "id": "grillade22",
+   "taille": 0.47,
+   "bas": 0.1,
+   "haut": 0.19
+  }
+ },
+ {
+  "id": "pousse",
+  "nom": "Pousse de bambou",
+  "kind": "food",
+  "taille": 0.39,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.98,
+  "sol": {
+   "id": "pousse",
+   "taille": 0.42,
+   "bas": -0.15,
+   "haut": 0.19
+  }
+ },
+ {
+  "id": "champi_rouge",
+  "nom": "Champignon rouge",
+  "kind": "food",
+  "taille": 0.35,
+  "haut": 0.26,
+  "bas": -0.01,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.87,
+  "sol": {
+   "id": "champi_rouge",
+   "taille": 0.38,
+   "bas": 0.05,
+   "haut": 0.39
+  }
+ },
+ {
+  "id": "champi_brun",
+  "nom": "Cèpe",
+  "kind": "food",
+  "taille": 0.34,
+  "haut": 0.25,
+  "bas": -0.01,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.85,
+  "sol": {
+   "id": "champi_brun",
+   "taille": 0.43,
+   "bas": -0.04,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "champi_rare",
+  "nom": "Champignon lumineux",
+  "kind": "food",
+  "taille": 0.34,
+  "haut": 0.34,
+  "bas": -0.01,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.85,
+  "sol": {
+   "id": "champi_rare",
+   "taille": 0.5,
+   "bas": -0.27,
+   "haut": 0.24
+  }
+ },
+ {
+  "id": "miel",
+  "nom": "Pot de miel",
+  "kind": "food",
+  "taille": 0.54,
+  "haut": 0.54,
+  "bas": 0,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.35,
+  "sol": {
+   "id": "miel",
+   "taille": 0.63,
+   "bas": -0.18,
+   "haut": 0.35
+  }
+ },
+ {
+  "id": "melon",
+  "nom": "Melon",
+  "kind": "food",
+  "taille": 0.52,
+  "haut": 0.52,
+  "bas": 0,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.3,
+  "sol": {
+   "id": "melon",
+   "taille": 0.69,
+   "bas": -0.28,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "pasteque",
+  "nom": "Pastèque",
+  "kind": "food",
+  "taille": 0.62,
+  "haut": 0.41,
+  "bas": 0,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.55,
+  "sol": {
+   "id": "pasteque",
+   "taille": 0.75,
+   "bas": -0.13,
+   "haut": 0.62
+  }
+ },
+ {
+  "id": "aubergine",
+  "nom": "Aubergine",
+  "kind": "food",
+  "taille": 0.44,
+  "haut": 0.24,
+  "bas": 0.01,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.1,
+  "sol": {
+   "id": "aubergine",
+   "taille": 0.48,
+   "bas": -0.03,
+   "haut": 0.42
+  }
+ },
+ {
+  "id": "poivron",
+  "nom": "Poivron",
+  "kind": "food",
+  "taille": 0.36,
+  "haut": 0.36,
+  "bas": -0.02,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.9,
+  "sol": {
+   "id": "poivron",
+   "taille": 0.41,
+   "bas": 0.03,
+   "haut": 0.44
+  }
+ },
+ {
+  "id": "radis",
+  "nom": "Radis",
+  "kind": "food",
+  "taille": 0.39,
+  "haut": 0.35,
+  "bas": 0,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.98,
+  "sol": {
+   "id": "radis",
+   "taille": 0.46,
+   "bas": -0.29,
+   "haut": 0.17
+  }
+ },
+ {
+  "id": "betterave",
+  "nom": "Betterave",
+  "kind": "food",
+  "taille": 0.44,
+  "haut": 0.44,
+  "bas": -0.03,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.1,
+  "sol": {
+   "id": "betterave",
+   "taille": 0.52,
+   "bas": 0.06,
+   "haut": 0.58
+  }
+ },
+ {
+  "id": "courgette",
+  "nom": "Courgette",
+  "kind": "food",
+  "taille": 0.49,
+  "haut": 0.11,
+  "bas": 0,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.22,
+  "sol": {
+   "id": "courgette",
+   "taille": 0.5,
+   "bas": 0.04,
+   "haut": 0.25
+  }
+ },
+ {
+  "id": "ble",
+  "nom": "Blé",
+  "kind": "food",
+  "taille": 0.65,
+  "haut": 0.25,
+  "bas": 0.03,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.63,
+  "sol": {
+   "id": "ble",
+   "taille": 0.63,
+   "bas": -0.22,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "myrtille",
+  "nom": "Myrtille",
+  "kind": "food",
+  "taille": 0.31,
+  "haut": 0.15,
+  "bas": 0,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.77,
+  "sol": {
+   "id": "myrtille",
+   "taille": 0.4,
+   "bas": -0.11,
+   "haut": 0.28
+  }
+ },
+ {
+  "id": "carotte",
+  "nom": "Carotte",
+  "kind": "food",
+  "taille": 0.57,
+  "haut": 0.25,
+  "bas": -0.1,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.42,
+  "sol": {
+   "id": "carotte",
+   "taille": 0.56,
+   "bas": -0.24,
+   "haut": 0.32
+  }
+ },
+ {
+  "id": "tomate",
+  "nom": "Tomate",
+  "kind": "food",
+  "taille": 0.34,
+  "haut": 0.29,
+  "bas": -0.14,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.85,
+  "sol": {
+   "id": "tomate",
+   "taille": 0.53,
+   "bas": -0.07,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "citrouille",
+  "nom": "Citrouille",
+  "kind": "food",
+  "taille": 0.39,
+  "haut": 0.34,
+  "bas": -0.14,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.98,
+  "sol": {
+   "id": "citrouille",
+   "taille": 0.48,
+   "bas": -0.08,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "navet",
+  "nom": "Navet",
+  "kind": "food",
+  "taille": 0.42,
+  "haut": 0.42,
+  "bas": -0.05,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.05,
+  "sol": {
+   "id": "navet",
+   "taille": 0.45,
+   "bas": 0.11,
+   "haut": 0.56
+  }
+ },
+ {
+  "id": "mais",
+  "nom": "Maïs",
+  "kind": "food",
+  "taille": 0.46,
+  "haut": 0.46,
+  "bas": -0.25,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 1.15,
+  "sol": {
+   "id": "mais",
+   "taille": 0.46,
+   "bas": -0.06,
+   "haut": 0.36
+  }
+ },
+ {
+  "id": "truffe",
+  "nom": "Truffe",
+  "kind": "food",
+  "taille": 0.31,
+  "haut": 0.21,
+  "bas": -0.01,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.77,
+  "sol": {
+   "id": "truffe",
+   "taille": 0.38,
+   "bas": 0.03,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "graine_tournesol",
+  "nom": "Graines de tournesol",
+  "kind": "food",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "food",
+  "mediane": 0.4,
+  "rapport": 0.77,
+  "sol": {
+   "id": "graine_tournesol",
+   "taille": 0.37,
+   "bas": 0.12,
+   "haut": 0.28
+  }
+ },
+ {
+  "id": "citron",
+  "nom": "Citron",
+  "kind": "fruit",
+  "taille": 0.42,
+  "haut": 0.3,
+  "bas": 0,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 0.95,
+  "sol": {
+   "id": "citron",
+   "taille": 0.48,
+   "bas": -0.05,
+   "haut": 0.27
+  }
+ },
+ {
+  "id": "peche",
+  "nom": "Pêche",
+  "kind": "fruit",
+  "taille": 0.56,
+  "haut": 0.56,
+  "bas": 0,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 1.27,
+  "sol": {
+   "id": "peche",
+   "taille": 0.63,
+   "bas": -0.2,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "pomme",
+  "nom": "Pomme",
+  "kind": "fruit",
+  "taille": 0.44,
+  "haut": 0.42,
+  "bas": 0,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 1,
+  "sol": {
+   "id": "pomme",
+   "taille": 0.71,
+   "bas": -0.17,
+   "haut": 0.52
+  }
+ },
+ {
+  "id": "orange",
+  "nom": "Orange",
+  "kind": "fruit",
+  "taille": 0.55,
+  "haut": 0.55,
+  "bas": 0,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 1.25,
+  "sol": {
+   "id": "orange",
+   "taille": 0.73,
+   "bas": -0.4,
+   "haut": 0.33
+  }
+ },
+ {
+  "id": "fraise",
+  "nom": "Fraise",
+  "kind": "fruit",
+  "taille": 0.34,
+  "haut": 0.21,
+  "bas": 0,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 0.77,
+  "sol": {
+   "id": "fraise",
+   "taille": 0.41,
+   "bas": -0.17,
+   "haut": 0.24
+  }
+ },
+ {
+  "id": "framboise",
+  "nom": "Framboise",
+  "kind": "fruit",
+  "taille": 0.25,
+  "haut": 0.22,
+  "bas": 0,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 0.57,
+  "sol": {
+   "id": "framboise",
+   "taille": 0.38,
+   "bas": 0,
+   "haut": 0.38
+  }
+ },
+ {
+  "id": "cerise",
+  "nom": "Cerise",
+  "kind": "fruit",
+  "taille": 0.55,
+  "haut": 0.55,
+  "bas": 0,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 1.25,
+  "sol": {
+   "id": "cerise",
+   "taille": 0.68,
+   "bas": 0.01,
+   "haut": 0.69
+  }
+ },
+ {
+  "id": "coco",
+  "nom": "Noix de coco",
+  "kind": "fruit",
+  "taille": 0.5,
+  "haut": 0.5,
+  "bas": 0,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 1.14,
+  "sol": {
+   "id": "coco",
+   "taille": 0.73,
+   "bas": -0.07,
+   "haut": 0.65
+  }
+ },
+ {
+  "id": "banane",
+  "nom": "Banane",
+  "kind": "fruit",
+  "taille": 0.44,
+  "haut": 0.13,
+  "bas": 0.01,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 1,
+  "sol": {
+   "id": "banane",
+   "taille": 0.42,
+   "bas": -0.07,
+   "haut": 0.35
+  }
+ },
+ {
+  "id": "poire",
+  "nom": "Poire",
+  "kind": "fruit",
+  "taille": 0.61,
+  "haut": 0.61,
+  "bas": 0,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 1.39,
+  "sol": {
+   "id": "poire",
+   "taille": 0.71,
+   "bas": -0.1,
+   "haut": 0.61
+  }
+ },
+ {
+  "id": "fraise",
+  "nom": "Fraise",
+  "kind": "fruit",
+  "taille": 0.34,
+  "haut": 0.21,
+  "bas": 0,
+  "famille": "fruit",
+  "mediane": 0.44,
+  "rapport": 0.77,
+  "sol": {
+   "id": "fraise",
+   "taille": 0.41,
+   "bas": -0.17,
+   "haut": 0.24
+  }
+ },
+ {
+  "id": "graine_chou",
+  "nom": "Graines de chou",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_chou",
+   "taille": 0.38,
+   "bas": -0.19,
+   "haut": 0.19
+  }
+ },
+ {
+  "id": "graine_canne",
+  "nom": "Bouture de canne à sucre",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_canne",
+   "taille": 0.32,
+   "bas": 0,
+   "haut": 0.25
+  }
+ },
+ {
+  "id": "sac_poufs",
+  "nom": "Sac de Poufs",
+  "kind": "misc",
+  "taille": 0.52,
+  "haut": 0.46,
+  "bas": 0,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1.68,
+  "sol": {
+   "id": "sac_poufs",
+   "taille": 0.78,
+   "bas": -0.29,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "pousse_poufs",
+  "nom": "Pousse dorée",
+  "kind": "misc",
+  "taille": 0.36,
+  "haut": 0.36,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1.16,
+  "sol": {
+   "id": "pousse_poufs",
+   "taille": 0.37,
+   "bas": -0.02,
+   "haut": 0.22
+  }
+ },
+ {
+  "id": "graine_fraise",
+  "nom": "Semences · Fraise",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_fraise",
+   "taille": 0.36,
+   "bas": 0.05,
+   "haut": 0.42
+  }
+ },
+ {
+  "id": "graine_melon",
+  "nom": "Semences · Melon",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_melon",
+   "taille": 0.38,
+   "bas": 0.07,
+   "haut": 0.18
+  }
+ },
+ {
+  "id": "graine_pasteque",
+  "nom": "Semences · Pastèque",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_pasteque",
+   "taille": 0.38,
+   "bas": 0.02,
+   "haut": 0.25
+  }
+ },
+ {
+  "id": "graine_aubergine",
+  "nom": "Semences · Aubergine",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_aubergine",
+   "taille": 0.29,
+   "bas": 0.08,
+   "haut": 0.37
+  }
+ },
+ {
+  "id": "graine_poivron",
+  "nom": "Semences · Poivron",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_poivron",
+   "taille": 0.34,
+   "bas": 0.07,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "graine_radis",
+  "nom": "Semences · Radis",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_radis",
+   "taille": 0.34,
+   "bas": -0.22,
+   "haut": 0.12
+  }
+ },
+ {
+  "id": "graine_betterave",
+  "nom": "Semences · Betterave",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_betterave",
+   "taille": 0.36,
+   "bas": 0.05,
+   "haut": 0.35
+  }
+ },
+ {
+  "id": "graine_courgette",
+  "nom": "Semences · Courgette",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_courgette",
+   "taille": 0.31,
+   "bas": 0.06,
+   "haut": 0.37
+  }
+ },
+ {
+  "id": "graine_ble",
+  "nom": "Semences · Blé",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_ble",
+   "taille": 0.38,
+   "bas": 0.07,
+   "haut": 0.15
+  }
+ },
+ {
+  "id": "graine_myrtille",
+  "nom": "Semences · Myrtille",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_myrtille",
+   "taille": 0.31,
+   "bas": 0.07,
+   "haut": 0.34
+  }
+ },
+ {
+  "id": "graine_carotte",
+  "nom": "Graines de carotte",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_carotte",
+   "taille": 0.32,
+   "bas": 0.03,
+   "haut": 0.24
+  }
+ },
+ {
+  "id": "graine_tomate",
+  "nom": "Graines de tomate",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_tomate",
+   "taille": 0.32,
+   "bas": 0.07,
+   "haut": 0.21
+  }
+ },
+ {
+  "id": "graine_citrouille",
+  "nom": "Graines de citrouille",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_citrouille",
+   "taille": 0.34,
+   "bas": -0.06,
+   "haut": 0.21
+  }
+ },
+ {
+  "id": "graine_navet",
+  "nom": "Graines de navet",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_navet",
+   "taille": 0.37,
+   "bas": 0.1,
+   "haut": 0.43
+  }
+ },
+ {
+  "id": "graine_mais",
+  "nom": "Graines de maïs",
+  "kind": "misc",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1,
+  "sol": {
+   "id": "graine_mais",
+   "taille": 0.33,
+   "bas": 0.12,
+   "haut": 0.45
+  }
+ },
+ {
+  "id": "sac_pieces",
+  "nom": "Bourse de Poufs",
+  "kind": "misc",
+  "taille": 0.44,
+  "haut": 0.43,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1.42,
+  "sol": {
+   "id": "sac_pieces",
+   "taille": 0.6,
+   "bas": -0.04,
+   "haut": 0.54
+  }
+ },
+ {
+  "id": "pouf_piece",
+  "nom": "Pouf",
+  "kind": "misc",
+  "taille": 0.36,
+  "haut": 0.36,
+  "bas": -0.02,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1.16,
+  "sol": {
+   "id": "pouf_piece",
+   "taille": 0.4,
+   "bas": -0.16,
+   "haut": 0.18
+  }
+ },
+ {
+  "id": "pouf_pile",
+  "nom": "Pile de Poufs",
+  "kind": "misc",
+  "taille": 0.5,
+  "haut": 0.3,
+  "bas": 0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1.61,
+  "sol": {
+   "id": "pouf_pile",
+   "taille": 0.52,
+   "bas": -0.1,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "pouf_bourse",
+  "nom": "Bourse de Poufs",
+  "kind": "misc",
+  "taille": 0.44,
+  "haut": 0.43,
+  "bas": -0.01,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1.42,
+  "sol": {
+   "id": "pouf_bourse",
+   "taille": 0.69,
+   "bas": -0.22,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "pouf_boite",
+  "nom": "Boîte de Poufs",
+  "kind": "misc",
+  "taille": 0.54,
+  "haut": 0.41,
+  "bas": -0.03,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1.74,
+  "sol": {
+   "id": "pouf_boite",
+   "taille": 0.74,
+   "bas": -0.11,
+   "haut": 0.63
+  }
+ },
+ {
+  "id": "pouf_coffret",
+  "nom": "Coffret de couple",
+  "kind": "misc",
+  "taille": 0.65,
+  "haut": 0.48,
+  "bas": -0.04,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 2.1,
+  "sol": {
+   "id": "pouf_coffret",
+   "taille": 0.81,
+   "bas": -0.07,
+   "haut": 0.73
+  }
+ },
+ {
+  "id": "cadeau",
+  "nom": "Cadeau",
+  "kind": "misc",
+  "taille": 0.36,
+  "haut": 0.36,
+  "bas": 0,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1.16,
+  "sol": {
+   "id": "cadeau",
+   "taille": 0.85,
+   "bas": -0.32,
+   "haut": 0.53
+  }
+ },
+ {
+  "id": "ticket",
+  "nom": "Billet d'avion",
+  "kind": "misc",
+  "taille": 0.34,
+  "haut": 0.05,
+  "bas": 0.03,
+  "famille": "misc",
+  "mediane": 0.31,
+  "rapport": 1.1,
+  "sol": {
+   "id": "ticket",
+   "taille": 0.33,
+   "bas": 0.02,
+   "haut": 0.25
+  }
+ },
+ {
+  "id": "coquillage",
+  "nom": "Coquillage",
+  "kind": "shell",
+  "taille": 0.31,
+  "haut": 0.11,
+  "bas": 0,
+  "famille": "shell",
+  "mediane": 0.6,
+  "rapport": 0.52,
+  "sol": {
+   "id": "coquillage",
+   "taille": 0.42,
+   "bas": -0.14,
+   "haut": 0.28
+  }
+ },
+ {
+  "id": "conque",
+  "nom": "Conque",
+  "kind": "shell",
+  "taille": 0.6,
+  "haut": 0.51,
+  "bas": 0,
+  "famille": "shell",
+  "mediane": 0.6,
+  "rapport": 1,
+  "sol": {
+   "id": "conque",
+   "taille": 0.92,
+   "bas": -0.39,
+   "haut": 0.47
+  }
+ },
+ {
+  "id": "etoile",
+  "nom": "Étoile de mer",
+  "kind": "shell",
+  "taille": 0.6,
+  "haut": 0.12,
+  "bas": 0,
+  "famille": "shell",
+  "mediane": 0.6,
+  "rapport": 1,
+  "sol": {
+   "id": "etoile",
+   "taille": 0.6,
+   "bas": 0,
+   "haut": 0.33
+  }
+ },
+ {
+  "id": "nacre",
+  "nom": "Nacre",
+  "kind": "shell",
+  "taille": 0.31,
+  "haut": 0.24,
+  "bas": -0.07,
+  "famille": "shell",
+  "mediane": 0.6,
+  "rapport": 0.52,
+  "sol": {
+   "id": "nacre",
+   "taille": 0.4,
+   "bas": -0.08,
+   "haut": 0.26
+  }
+ },
+ {
+  "id": "oursin",
+  "nom": "Oursin",
+  "kind": "shell",
+  "taille": 0.51,
+  "haut": 0.4,
+  "bas": -0.07,
+  "famille": "shell",
+  "mediane": 0.6,
+  "rapport": 0.85,
+  "sol": {
+   "id": "oursin",
+   "taille": 0.51,
+   "bas": -0.08,
+   "haut": 0.43
+  }
+ },
+ {
+  "id": "poulpe",
+  "nom": "Petit poulpe",
+  "kind": "shell",
+  "taille": 0.85,
+  "haut": 0.6,
+  "bas": -0.04,
+  "famille": "shell",
+  "mediane": 0.6,
+  "rapport": 1.42,
+  "sol": {
+   "id": "poulpe",
+   "taille": 1.18,
+   "bas": -0.44,
+   "haut": 0.73
+  }
+ },
+ {
+  "id": "saint_jacques",
+  "nom": "Coquille Saint-Jacques",
+  "kind": "shell",
+  "taille": 0.35,
+  "haut": 0.07,
+  "bas": -0.01,
+  "famille": "shell",
+  "mediane": 0.6,
+  "rapport": 0.58,
+  "sol": {
+   "id": "saint_jacques",
+   "taille": 0.4,
+   "bas": -0.03,
+   "haut": 0.37
+  }
+ },
+ {
+  "id": "hippocampe",
+  "nom": "Hippocampe",
+  "kind": "shell",
+  "taille": 0.66,
+  "haut": 0.66,
+  "bas": -0.17,
+  "famille": "shell",
+  "mediane": 0.6,
+  "rapport": 1.1,
+  "sol": {
+   "id": "hippocampe",
+   "taille": 0.67,
+   "bas": -0.02,
+   "haut": 0.64
+  }
+ },
+ {
+  "id": "crevette",
+  "nom": "Crevette",
+  "kind": "shell",
+  "taille": 1.02,
+  "haut": 0.28,
+  "bas": -0.12,
+  "famille": "shell",
+  "mediane": 0.6,
+  "rapport": 1.7,
+  "sol": {
+   "id": "crevette",
+   "taille": 1.02,
+   "bas": -0.18,
+   "haut": 0.46
+  }
+ },
+ {
+  "id": "concombre",
+  "nom": "Concombre de mer",
+  "kind": "shell",
+  "taille": 0.44,
+  "haut": 0.16,
+  "bas": 0.01,
+  "famille": "shell",
+  "mediane": 0.6,
+  "rapport": 0.73,
+  "sol": {
+   "id": "concombre",
+   "taille": 0.44,
+   "bas": -0.08,
+   "haut": 0.33
+  }
+ },
+ {
+  "id": "bois",
+  "nom": "Bois",
+  "kind": "material",
+  "taille": 0.44,
+  "haut": 0.3,
+  "bas": -0.01,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.96,
+  "sol": {
+   "id": "bois",
+   "taille": 0.59,
+   "bas": -0.12,
+   "haut": 0.46
+  }
+ },
+ {
+  "id": "branche",
+  "nom": "Branche",
+  "kind": "material",
+  "taille": 1.09,
+  "haut": 0.16,
+  "bas": 0,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 2.37,
+  "sol": {
+   "id": "branche",
+   "taille": 1.04,
+   "bas": -0.23,
+   "haut": 0.58
+  }
+ },
+ {
+  "id": "pierre",
+  "nom": "Pierre",
+  "kind": "material",
+  "taille": 0.36,
+  "haut": 0.26,
+  "bas": -0.01,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.78,
+  "sol": {
+   "id": "pierre",
+   "taille": 0.56,
+   "bas": -0.09,
+   "haut": 0.47
+  }
+ },
+ {
+  "id": "pepite",
+  "nom": "Pépite d'or",
+  "kind": "material",
+  "taille": 0.31,
+  "haut": 0.2,
+  "bas": -0.01,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.67,
+  "sol": {
+   "id": "pepite",
+   "taille": 0.42,
+   "bas": -0.09,
+   "haut": 0.32
+  }
+ },
+ {
+  "id": "herbe",
+  "nom": "Mauvaise herbe",
+  "kind": "material",
+  "taille": 0.78,
+  "haut": 0.54,
+  "bas": -0.01,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1.7,
+  "sol": {
+   "id": "herbe",
+   "taille": 0.98,
+   "bas": -0.53,
+   "haut": 0.45
+  }
+ },
+ {
+  "id": "buisson",
+  "nom": "Buisson",
+  "kind": "material",
+  "taille": 2.45,
+  "haut": 0.89,
+  "bas": 0,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 5.33,
+  "sol": {
+   "id": "buisson",
+   "taille": 2.51,
+   "bas": -1.33,
+   "haut": 1.18
+  }
+ },
+ {
+  "id": "bambou",
+  "nom": "Bambou",
+  "kind": "material",
+  "taille": 0.84,
+  "haut": 0.84,
+  "bas": 0,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1.83,
+  "sol": {
+   "id": "bambou",
+   "taille": 0.81,
+   "bas": 0.01,
+   "haut": 0.35
+  }
+ },
+ {
+  "id": "cristal",
+  "nom": "Cristal de glace",
+  "kind": "material",
+  "taille": 0.39,
+  "haut": 0.39,
+  "bas": -0.02,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.85,
+  "sol": {
+   "id": "cristal",
+   "taille": 0.58,
+   "bas": -0.06,
+   "haut": 0.52
+  }
+ },
+ {
+  "id": "flocon",
+  "nom": "Flocon géant",
+  "kind": "material",
+  "taille": 0.39,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.85,
+  "sol": {
+   "id": "flocon",
+   "taille": 0.5,
+   "bas": -0.33,
+   "haut": 0.17
+  }
+ },
+ {
+  "id": "argile",
+  "nom": "Argile",
+  "kind": "material",
+  "taille": 0.35,
+  "haut": 0.22,
+  "bas": 0,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.76,
+  "sol": {
+   "id": "argile",
+   "taille": 0.43,
+   "bas": -0.03,
+   "haut": 0.39
+  }
+ },
+ {
+  "id": "fer",
+  "nom": "Pépite de fer",
+  "kind": "material",
+  "taille": 0.36,
+  "haut": 0.29,
+  "bas": -0.02,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.78,
+  "sol": {
+   "id": "fer",
+   "taille": 0.46,
+   "bas": -0.1,
+   "haut": 0.33
+  }
+ },
+ {
+  "id": "or",
+  "nom": "Pépite d'or",
+  "kind": "material",
+  "taille": 0.36,
+  "haut": 0.26,
+  "bas": -0.01,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.78,
+  "sol": {
+   "id": "or",
+   "taille": 0.52,
+   "bas": -0.22,
+   "haut": 0.3
+  }
+ },
+ {
+  "id": "ruche_sauvage",
+  "nom": "Ruche sauvage",
+  "kind": "material",
+  "taille": 1.03,
+  "haut": 1.03,
+  "bas": -0.05,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 2.24,
+  "sol": {
+   "id": "ruche_sauvage",
+   "taille": 1.1,
+   "bas": -0.48,
+   "haut": 0.46
+  }
+ },
+ {
+  "id": "pomme_pin",
+  "nom": "Pomme de pin",
+  "kind": "material",
+  "taille": 0.48,
+  "haut": 0.45,
+  "bas": 0,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1.04,
+  "sol": {
+   "id": "pomme_pin",
+   "taille": 0.57,
+   "bas": -0.14,
+   "haut": 0.34
+  }
+ },
+ {
+  "id": "laine",
+  "nom": "Pelote de laine",
+  "kind": "material",
+  "taille": 0.36,
+  "haut": 0.24,
+  "bas": -0.01,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.78,
+  "sol": {
+   "id": "laine",
+   "taille": 0.47,
+   "bas": -0.01,
+   "haut": 0.46
+  }
+ },
+ {
+  "id": "trefle",
+  "nom": "Trèfle à quatre feuilles",
+  "kind": "material",
+  "taille": 0.34,
+  "haut": 0.28,
+  "bas": -0.12,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.74,
+  "sol": {
+   "id": "trefle",
+   "taille": 0.36,
+   "bas": -0.03,
+   "haut": 0.34
+  }
+ },
+ {
+  "id": "friandise_lion",
+  "nom": "Croquettes dorées",
+  "kind": "material",
+  "taille": 0.46,
+  "haut": 0.46,
+  "bas": -0.21,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1,
+  "sol": {
+   "id": "friandise_lion",
+   "taille": 0.51,
+   "bas": -0.16,
+   "haut": 0.35
+  }
+ },
+ {
+  "id": "friandise_panda",
+  "nom": "Bambou au miel",
+  "kind": "material",
+  "taille": 0.46,
+  "haut": 0.46,
+  "bas": -0.21,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1,
+  "sol": {
+   "id": "friandise_panda",
+   "taille": 0.59,
+   "bas": -0.2,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "friandise_renard",
+  "nom": "Baies des bois",
+  "kind": "material",
+  "taille": 0.46,
+  "haut": 0.46,
+  "bas": -0.21,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1,
+  "sol": {
+   "id": "friandise_renard",
+   "taille": 0.61,
+   "bas": -0.2,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "friandise_cerf",
+  "nom": "Mousse de la forêt",
+  "kind": "material",
+  "taille": 0.46,
+  "haut": 0.46,
+  "bas": -0.21,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1,
+  "sol": {
+   "id": "friandise_cerf",
+   "taille": 0.52,
+   "bas": -0.16,
+   "haut": 0.36
+  }
+ },
+ {
+  "id": "friandise_chat",
+  "nom": "Bonbons au thon",
+  "kind": "material",
+  "taille": 0.46,
+  "haut": 0.46,
+  "bas": -0.21,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1,
+  "sol": {
+   "id": "friandise_chat",
+   "taille": 0.59,
+   "bas": -0.2,
+   "haut": 0.39
+  }
+ },
+ {
+  "id": "friandise_chien",
+  "nom": "Biscuit en os",
+  "kind": "material",
+  "taille": 0.46,
+  "haut": 0.46,
+  "bas": -0.21,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1,
+  "sol": {
+   "id": "friandise_chien",
+   "taille": 0.59,
+   "bas": -0.12,
+   "haut": 0.33
+  }
+ },
+ {
+  "id": "friandise_vache",
+  "nom": "Foin parfumé",
+  "kind": "material",
+  "taille": 0.46,
+  "haut": 0.46,
+  "bas": -0.21,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1,
+  "sol": {
+   "id": "friandise_vache",
+   "taille": 0.57,
+   "bas": -0.19,
+   "haut": 0.38
+  }
+ },
+ {
+  "id": "friandise_alpaga",
+  "nom": "Herbes des montagnes",
+  "kind": "material",
+  "taille": 0.46,
+  "haut": 0.46,
+  "bas": -0.21,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1,
+  "sol": {
+   "id": "friandise_alpaga",
+   "taille": 0.56,
+   "bas": -0.17,
+   "haut": 0.39
+  }
+ },
+ {
+  "id": "os",
+  "nom": "Os à mâcher",
+  "kind": "material",
+  "taille": 0.46,
+  "haut": 0.25,
+  "bas": -0.12,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 1,
+  "sol": {
+   "id": "os",
+   "taille": 0.51,
+   "bas": -0.01,
+   "haut": 0.21
+  }
+ },
+ {
+  "id": "lait",
+  "nom": "Bouteille de lait",
+  "kind": "material",
+  "taille": 0.4,
+  "haut": 0.4,
+  "bas": -0.21,
+  "famille": "material",
+  "mediane": 0.46,
+  "rapport": 0.87,
+  "sol": {
+   "id": "lait",
+   "taille": 0.43,
+   "bas": -0.13,
+   "haut": 0.29
+  }
+ },
+ {
+  "id": "rose_bleue",
+  "nom": "Rose bleue",
+  "kind": "flower",
+  "taille": 0.46,
+  "haut": 0.46,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.63,
+  "sol": {
+   "id": "rose_bleue",
+   "taille": 0.52,
+   "bas": -0.21,
+   "haut": 0.25
+  }
+ },
+ {
+  "id": "tulipe_noire",
+  "nom": "Tulipe noire",
+  "kind": "flower",
+  "taille": 0.49,
+  "haut": 0.49,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.67,
+  "sol": {
+   "id": "tulipe_noire",
+   "taille": 0.52,
+   "bas": 0,
+   "haut": 0.23
+  }
+ },
+ {
+  "id": "lys_dore",
+  "nom": "Lys doré",
+  "kind": "flower",
+  "taille": 0.49,
+  "haut": 0.49,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.67,
+  "sol": {
+   "id": "lys_dore",
+   "taille": 0.6,
+   "bas": -0.01,
+   "haut": 0.59
+  }
+ },
+ {
+  "id": "fleur_rose",
+  "nom": "Fleur rose",
+  "kind": "flower",
+  "taille": 0.58,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.79,
+  "sol": {
+   "id": "fleur_rose",
+   "taille": 0.84,
+   "bas": -0.03,
+   "haut": 0.62
+  }
+ },
+ {
+  "id": "fleur_jaune",
+  "nom": "Fleur jaune",
+  "kind": "flower",
+  "taille": 0.81,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.11,
+  "sol": {
+   "id": "fleur_jaune",
+   "taille": 0.67,
+   "bas": 0.11,
+   "haut": 0.71
+  }
+ },
+ {
+  "id": "fleur_blanche",
+  "nom": "Fleur blanche",
+  "kind": "flower",
+  "taille": 0.82,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.12,
+  "sol": {
+   "id": "fleur_blanche",
+   "taille": 0.55,
+   "bas": -0.13,
+   "haut": 0.39
+  }
+ },
+ {
+  "id": "graine_rose",
+  "nom": "Graines de fleurs roses",
+  "kind": "flower",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.42,
+  "sol": {
+   "id": "graine_rose",
+   "taille": 0.38,
+   "bas": 0.02,
+   "haut": 0.4
+  }
+ },
+ {
+  "id": "graine_jaune",
+  "nom": "Graines de fleurs jaunes",
+  "kind": "flower",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.42,
+  "sol": {
+   "id": "graine_jaune",
+   "taille": 0.33,
+   "bas": 0.08,
+   "haut": 0.41
+  }
+ },
+ {
+  "id": "graine_blanche",
+  "nom": "Graines de fleurs blanches",
+  "kind": "flower",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.42,
+  "sol": {
+   "id": "graine_blanche",
+   "taille": 0.32,
+   "bas": -0.17,
+   "haut": 0.14
+  }
+ },
+ {
+  "id": "graine_orange",
+  "nom": "Graines de fleurs orange",
+  "kind": "flower",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.42,
+  "sol": {
+   "id": "graine_orange",
+   "taille": 0.38,
+   "bas": 0.03,
+   "haut": 0.14
+  }
+ },
+ {
+  "id": "graine_violette",
+  "nom": "Graines de fleurs violettes",
+  "kind": "flower",
+  "taille": 0.31,
+  "haut": 0.31,
+  "bas": -0.01,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.42,
+  "sol": {
+   "id": "graine_violette",
+   "taille": 0.32,
+   "bas": -0.15,
+   "haut": 0.14
+  }
+ },
+ {
+  "id": "fl_tulipe_rouge",
+  "nom": "Tulipe rouge",
+  "kind": "flower",
+  "taille": 0.61,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.84,
+  "sol": {
+   "id": "fl_tulipe_rouge",
+   "taille": 0.84,
+   "bas": -0.12,
+   "haut": 0.32
+  }
+ },
+ {
+  "id": "fl_tulipe_blanche",
+  "nom": "Tulipe blanche",
+  "kind": "flower",
+  "taille": 0.86,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.18,
+  "sol": {
+   "id": "fl_tulipe_blanche",
+   "taille": 0.56,
+   "bas": -0.09,
+   "haut": 0.48
+  }
+ },
+ {
+  "id": "fl_tulipe_jaune",
+  "nom": "Tulipe jaune",
+  "kind": "flower",
+  "taille": 0.71,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.97,
+  "sol": {
+   "id": "fl_tulipe_jaune",
+   "taille": 0.62,
+   "bas": -0.39,
+   "haut": 0.23
+  }
+ },
+ {
+  "id": "fl_tulipe_rose",
+  "nom": "Tulipe rose",
+  "kind": "flower",
+  "taille": 0.49,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.67,
+  "sol": {
+   "id": "fl_tulipe_rose",
+   "taille": 0.46,
+   "bas": -0.09,
+   "haut": 0.36
+  }
+ },
+ {
+  "id": "fl_tulipe_orange",
+  "nom": "Tulipe orange",
+  "kind": "flower",
+  "taille": 0.54,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.74,
+  "sol": {
+   "id": "fl_tulipe_orange",
+   "taille": 0.78,
+   "bas": -0.07,
+   "haut": 0.71
+  }
+ },
+ {
+  "id": "fl_tulipe_violette",
+  "nom": "Tulipe violette",
+  "kind": "flower",
+  "taille": 0.82,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.12,
+  "sol": {
+   "id": "fl_tulipe_violette",
+   "taille": 0.84,
+   "bas": -0.35,
+   "haut": 0.49
+  }
+ },
+ {
+  "id": "fl_tulipe_noire",
+  "nom": "Tulipe noire",
+  "kind": "flower",
+  "taille": 0.51,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.7,
+  "sol": {
+   "id": "fl_tulipe_noire",
+   "taille": 0.66,
+   "bas": -0.16,
+   "haut": 0.5
+  }
+ },
+ {
+  "id": "fl_rose_rouge",
+  "nom": "Rose rouge",
+  "kind": "flower",
+  "taille": 0.74,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.01,
+  "sol": {
+   "id": "fl_rose_rouge",
+   "taille": 0.68,
+   "bas": -0.17,
+   "haut": 0.51
+  }
+ },
+ {
+  "id": "fl_rose_blanche",
+  "nom": "Rose blanche",
+  "kind": "flower",
+  "taille": 0.57,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.78,
+  "sol": {
+   "id": "fl_rose_blanche",
+   "taille": 0.53,
+   "bas": 0.07,
+   "haut": 0.49
+  }
+ },
+ {
+  "id": "fl_rose_jaune",
+  "nom": "Rose jaune",
+  "kind": "flower",
+  "taille": 0.77,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.05,
+  "sol": {
+   "id": "fl_rose_jaune",
+   "taille": 0.62,
+   "bas": -0.17,
+   "haut": 0.3
+  }
+ },
+ {
+  "id": "fl_rose_rose",
+  "nom": "Rose rose",
+  "kind": "flower",
+  "taille": 0.68,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.93,
+  "sol": {
+   "id": "fl_rose_rose",
+   "taille": 0.72,
+   "bas": 0.1,
+   "haut": 0.53
+  }
+ },
+ {
+  "id": "fl_rose_orange",
+  "nom": "Rose orange",
+  "kind": "flower",
+  "taille": 0.8,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.1,
+  "sol": {
+   "id": "fl_rose_orange",
+   "taille": 0.81,
+   "bas": -0.15,
+   "haut": 0.58
+  }
+ },
+ {
+  "id": "fl_rose_violette",
+  "nom": "Rose violette",
+  "kind": "flower",
+  "taille": 0.86,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.18,
+  "sol": {
+   "id": "fl_rose_violette",
+   "taille": 0.61,
+   "bas": -0.01,
+   "haut": 0.6
+  }
+ },
+ {
+  "id": "fl_rose_bleue",
+  "nom": "Rose bleue",
+  "kind": "flower",
+  "taille": 0.8,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.1,
+  "sol": {
+   "id": "fl_rose_bleue",
+   "taille": 0.85,
+   "bas": 0.07,
+   "haut": 0.5
+  }
+ },
+ {
+  "id": "fl_rose_noire",
+  "nom": "Rose noire",
+  "kind": "flower",
+  "taille": 0.79,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.08,
+  "sol": {
+   "id": "fl_rose_noire",
+   "taille": 0.82,
+   "bas": 0.05,
+   "haut": 0.57
+  }
+ },
+ {
+  "id": "fl_cosmos_rouge",
+  "nom": "Cosmos rouge",
+  "kind": "flower",
+  "taille": 0.74,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.01,
+  "sol": {
+   "id": "fl_cosmos_rouge",
+   "taille": 0.89,
+   "bas": -0.15,
+   "haut": 0.67
+  }
+ },
+ {
+  "id": "fl_cosmos_blanche",
+  "nom": "Cosmos blanche",
+  "kind": "flower",
+  "taille": 0.66,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.9,
+  "sol": {
+   "id": "fl_cosmos_blanche",
+   "taille": 0.64,
+   "bas": -0.05,
+   "haut": 0.5
+  }
+ },
+ {
+  "id": "fl_cosmos_jaune",
+  "nom": "Cosmos jaune",
+  "kind": "flower",
+  "taille": 0.82,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.12,
+  "sol": {
+   "id": "fl_cosmos_jaune",
+   "taille": 0.66,
+   "bas": 0.05,
+   "haut": 0.55
+  }
+ },
+ {
+  "id": "fl_cosmos_rose",
+  "nom": "Cosmos rose",
+  "kind": "flower",
+  "taille": 0.75,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.03,
+  "sol": {
+   "id": "fl_cosmos_rose",
+   "taille": 0.75,
+   "bas": -0.42,
+   "haut": 0.15
+  }
+ },
+ {
+  "id": "fl_cosmos_orange",
+  "nom": "Cosmos orange",
+  "kind": "flower",
+  "taille": 0.8,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.1,
+  "sol": {
+   "id": "fl_cosmos_orange",
+   "taille": 0.78,
+   "bas": -0.18,
+   "haut": 0.6
+  }
+ },
+ {
+  "id": "fl_cosmos_noire",
+  "nom": "Cosmos noire",
+  "kind": "flower",
+  "taille": 0.44,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.6,
+  "sol": {
+   "id": "fl_cosmos_noire",
+   "taille": 0.51,
+   "bas": 0.08,
+   "haut": 0.55
+  }
+ },
+ {
+  "id": "fl_pensee_rouge",
+  "nom": "Pensée rouge",
+  "kind": "flower",
+  "taille": 0.66,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.9,
+  "sol": {
+   "id": "fl_pensee_rouge",
+   "taille": 0.71,
+   "bas": -0.14,
+   "haut": 0.57
+  }
+ },
+ {
+  "id": "fl_pensee_blanche",
+  "nom": "Pensée blanche",
+  "kind": "flower",
+  "taille": 0.85,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.16,
+  "sol": {
+   "id": "fl_pensee_blanche",
+   "taille": 0.73,
+   "bas": -0.03,
+   "haut": 0.67
+  }
+ },
+ {
+  "id": "fl_pensee_jaune",
+  "nom": "Pensée jaune",
+  "kind": "flower",
+  "taille": 0.46,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.63,
+  "sol": {
+   "id": "fl_pensee_jaune",
+   "taille": 0.58,
+   "bas": -0.01,
+   "haut": 0.57
+  }
+ },
+ {
+  "id": "fl_pensee_violette",
+  "nom": "Pensée violette",
+  "kind": "flower",
+  "taille": 0.76,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.04,
+  "sol": {
+   "id": "fl_pensee_violette",
+   "taille": 0.84,
+   "bas": -0.11,
+   "haut": 0.5
+  }
+ },
+ {
+  "id": "fl_pensee_bleue",
+  "nom": "Pensée bleue",
+  "kind": "flower",
+  "taille": 0.55,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.75,
+  "sol": {
+   "id": "fl_pensee_bleue",
+   "taille": 0.93,
+   "bas": -0.23,
+   "haut": 0.7
+  }
+ },
+ {
+  "id": "fl_pensee_orange",
+  "nom": "Pensée orange",
+  "kind": "flower",
+  "taille": 0.57,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.78,
+  "sol": {
+   "id": "fl_pensee_orange",
+   "taille": 0.75,
+   "bas": -0.41,
+   "haut": 0.27
+  }
+ },
+ {
+  "id": "fl_anemone_rouge",
+  "nom": "Anémone rouge",
+  "kind": "flower",
+  "taille": 0.7,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.96,
+  "sol": {
+   "id": "fl_anemone_rouge",
+   "taille": 0.66,
+   "bas": -0.05,
+   "haut": 0.6
+  }
+ },
+ {
+  "id": "fl_anemone_blanche",
+  "nom": "Anémone blanche",
+  "kind": "flower",
+  "taille": 0.86,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.18,
+  "sol": {
+   "id": "fl_anemone_blanche",
+   "taille": 0.52,
+   "bas": -0.32,
+   "haut": 0.17
+  }
+ },
+ {
+  "id": "fl_anemone_orange",
+  "nom": "Anémone orange",
+  "kind": "flower",
+  "taille": 0.85,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.16,
+  "sol": {
+   "id": "fl_anemone_orange",
+   "taille": 0.75,
+   "bas": 0,
+   "haut": 0.44
+  }
+ },
+ {
+  "id": "fl_anemone_rose",
+  "nom": "Anémone rose",
+  "kind": "flower",
+  "taille": 0.82,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.12,
+  "sol": {
+   "id": "fl_anemone_rose",
+   "taille": 0.78,
+   "bas": -0.35,
+   "haut": 0.43
+  }
+ },
+ {
+  "id": "fl_anemone_bleue",
+  "nom": "Anémone bleue",
+  "kind": "flower",
+  "taille": 0.74,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.01,
+  "sol": {
+   "id": "fl_anemone_bleue",
+   "taille": 0.59,
+   "bas": 0.06,
+   "haut": 0.59
+  }
+ },
+ {
+  "id": "fl_anemone_violette",
+  "nom": "Anémone violette",
+  "kind": "flower",
+  "taille": 0.85,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.16,
+  "sol": {
+   "id": "fl_anemone_violette",
+   "taille": 0.5,
+   "bas": 0.04,
+   "haut": 0.52
+  }
+ },
+ {
+  "id": "fl_lys_rouge",
+  "nom": "Lys rouge",
+  "kind": "flower",
+  "taille": 0.85,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.16,
+  "sol": {
+   "id": "fl_lys_rouge",
+   "taille": 0.72,
+   "bas": -0.12,
+   "haut": 0.34
+  }
+ },
+ {
+  "id": "fl_lys_blanche",
+  "nom": "Lys blanche",
+  "kind": "flower",
+  "taille": 0.84,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.15,
+  "sol": {
+   "id": "fl_lys_blanche",
+   "taille": 0.55,
+   "bas": -0.29,
+   "haut": 0.26
+  }
+ },
+ {
+  "id": "fl_lys_jaune",
+  "nom": "Lys jaune",
+  "kind": "flower",
+  "taille": 0.86,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.18,
+  "sol": {
+   "id": "fl_lys_jaune",
+   "taille": 0.61,
+   "bas": 0,
+   "haut": 0.58
+  }
+ },
+ {
+  "id": "fl_lys_rose",
+  "nom": "Lys rose",
+  "kind": "flower",
+  "taille": 0.77,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.05,
+  "sol": {
+   "id": "fl_lys_rose",
+   "taille": 0.73,
+   "bas": -0.03,
+   "haut": 0.64
+  }
+ },
+ {
+  "id": "fl_lys_orange",
+  "nom": "Lys orange",
+  "kind": "flower",
+  "taille": 0.66,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.9,
+  "sol": {
+   "id": "fl_lys_orange",
+   "taille": 0.54,
+   "bas": 0.05,
+   "haut": 0.5
+  }
+ },
+ {
+  "id": "fl_lys_noire",
+  "nom": "Lys noire",
+  "kind": "flower",
+  "taille": 0.49,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.67,
+  "sol": {
+   "id": "fl_lys_noire",
+   "taille": 0.51,
+   "bas": -0.01,
+   "haut": 0.43
+  }
+ },
+ {
+  "id": "fl_jacinthe_rouge",
+  "nom": "Jacinthe rouge",
+  "kind": "flower",
+  "taille": 0.78,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.07,
+  "sol": {
+   "id": "fl_jacinthe_rouge",
+   "taille": 0.82,
+   "bas": 0.05,
+   "haut": 0.56
+  }
+ },
+ {
+  "id": "fl_jacinthe_blanche",
+  "nom": "Jacinthe blanche",
+  "kind": "flower",
+  "taille": 0.89,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.22,
+  "sol": {
+   "id": "fl_jacinthe_blanche",
+   "taille": 0.9,
+   "bas": -0.01,
+   "haut": 0.57
+  }
+ },
+ {
+  "id": "fl_jacinthe_jaune",
+  "nom": "Jacinthe jaune",
+  "kind": "flower",
+  "taille": 0.87,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.19,
+  "sol": {
+   "id": "fl_jacinthe_jaune",
+   "taille": 0.75,
+   "bas": -0.28,
+   "haut": 0.47
+  }
+ },
+ {
+  "id": "fl_jacinthe_rose",
+  "nom": "Jacinthe rose",
+  "kind": "flower",
+  "taille": 0.48,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.66,
+  "sol": {
+   "id": "fl_jacinthe_rose",
+   "taille": 0.78,
+   "bas": -0.46,
+   "haut": 0.31
+  }
+ },
+ {
+  "id": "fl_jacinthe_orange",
+  "nom": "Jacinthe orange",
+  "kind": "flower",
+  "taille": 0.57,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.78,
+  "sol": {
+   "id": "fl_jacinthe_orange",
+   "taille": 0.55,
+   "bas": -0.23,
+   "haut": 0.32
+  }
+ },
+ {
+  "id": "fl_jacinthe_bleue",
+  "nom": "Jacinthe bleue",
+  "kind": "flower",
+  "taille": 0.49,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.67,
+  "sol": {
+   "id": "fl_jacinthe_bleue",
+   "taille": 0.81,
+   "bas": -0.35,
+   "haut": 0.44
+  }
+ },
+ {
+  "id": "fl_jacinthe_violette",
+  "nom": "Jacinthe violette",
+  "kind": "flower",
+  "taille": 0.65,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.89,
+  "sol": {
+   "id": "fl_jacinthe_violette",
+   "taille": 0.64,
+   "bas": -0.03,
+   "haut": 0.61
+  }
+ },
+ {
+  "id": "fl_chrysantheme_rouge",
+  "nom": "Chrysanthème rouge",
+  "kind": "flower",
+  "taille": 0.86,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.18,
+  "sol": {
+   "id": "fl_chrysantheme_rouge",
+   "taille": 0.55,
+   "bas": 0.14,
+   "haut": 0.62
+  }
+ },
+ {
+  "id": "fl_chrysantheme_blanche",
+  "nom": "Chrysanthème blanche",
+  "kind": "flower",
+  "taille": 0.75,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.03,
+  "sol": {
+   "id": "fl_chrysantheme_blanche",
+   "taille": 0.54,
+   "bas": 0.12,
+   "haut": 0.59
+  }
+ },
+ {
+  "id": "fl_chrysantheme_jaune",
+  "nom": "Chrysanthème jaune",
+  "kind": "flower",
+  "taille": 0.72,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.99,
+  "sol": {
+   "id": "fl_chrysantheme_jaune",
+   "taille": 0.65,
+   "bas": -0.4,
+   "haut": 0.14
+  }
+ },
+ {
+  "id": "fl_chrysantheme_rose",
+  "nom": "Chrysanthème rose",
+  "kind": "flower",
+  "taille": 0.73,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1,
+  "sol": {
+   "id": "fl_chrysantheme_rose",
+   "taille": 0.55,
+   "bas": -0.07,
+   "haut": 0.47
+  }
+ },
+ {
+  "id": "fl_chrysantheme_violette",
+  "nom": "Chrysanthème violette",
+  "kind": "flower",
+  "taille": 0.81,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 1.11,
+  "sol": {
+   "id": "fl_chrysantheme_violette",
+   "taille": 0.57,
+   "bas": 0.15,
+   "haut": 0.63
+  }
+ },
+ {
+  "id": "fl_chrysantheme_verte",
+  "nom": "Chrysanthème verte",
+  "kind": "flower",
+  "taille": 0.72,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "flower",
+  "mediane": 0.73,
+  "rapport": 0.99,
+  "sol": {
+   "id": "fl_chrysantheme_verte",
+   "taille": 0.81,
+   "bas": -0.17,
+   "haut": 0.44
+  }
+ },
+ {
+  "id": "fossile",
+  "nom": "Fossile mystère",
+  "kind": "fossil",
+  "taille": 0.62,
+  "haut": 0.27,
+  "bas": -0.04,
+  "famille": "fossil",
+  "mediane": 0.65,
+  "rapport": 0.95,
+  "sol": {
+   "id": "fossile",
+   "taille": 0.68,
+   "bas": -0.17,
+   "haut": 0.48
+  }
+ },
+ {
+  "id": "ammonite",
+  "nom": "Ammonite",
+  "kind": "fossil",
+  "taille": 0.22,
+  "haut": 0.22,
+  "bas": 0.07,
+  "famille": "fossil",
+  "mediane": 0.65,
+  "rapport": 0.34,
+  "sol": {
+   "id": "ammonite",
+   "taille": 0.23,
+   "bas": 0.03,
+   "haut": 0.17
+  }
+ },
+ {
+  "id": "dent",
+  "nom": "Dent de dino",
+  "kind": "fossil",
+  "taille": 0.41,
+  "haut": 0.41,
+  "bas": -0.03,
+  "famille": "fossil",
+  "mediane": 0.65,
+  "rapport": 0.63,
+  "sol": {
+   "id": "dent",
+   "taille": 0.48,
+   "bas": 0.02,
+   "haut": 0.39
+  }
+ },
+ {
+  "id": "trilobite",
+  "nom": "Trilobite",
+  "kind": "fossil",
+  "taille": 0.65,
+  "haut": 0.15,
+  "bas": -0.05,
+  "famille": "fossil",
+  "mediane": 0.65,
+  "rapport": 1,
+  "sol": {
+   "id": "trilobite",
+   "taille": 0.67,
+   "bas": -0.07,
+   "haut": 0.33
+  }
+ },
+ {
+  "id": "crane",
+  "nom": "Crâne de tricératops",
+  "kind": "fossil",
+  "taille": 0.75,
+  "haut": 0.56,
+  "bas": -0.01,
+  "famille": "fossil",
+  "mediane": 0.65,
+  "rapport": 1.15,
+  "sol": {
+   "id": "crane",
+   "taille": 1.05,
+   "bas": -0.61,
+   "haut": 0.44
+  }
+ },
+ {
+  "id": "oeuf",
+  "nom": "Œufs de dino",
+  "kind": "fossil",
+  "taille": 0.67,
+  "haut": 0.24,
+  "bas": -0.04,
+  "famille": "fossil",
+  "mediane": 0.65,
+  "rapport": 1.03,
+  "sol": {
+   "id": "oeuf",
+   "taille": 0.71,
+   "bas": -0.05,
+   "haut": 0.52
+  }
+ },
+ {
+  "id": "plume",
+  "nom": "Griffe de raptor",
+  "kind": "fossil",
+  "taille": 0.52,
+  "haut": 0.52,
+  "bas": -0.01,
+  "famille": "fossil",
+  "mediane": 0.65,
+  "rapport": 0.8,
+  "sol": {
+   "id": "plume",
+   "taille": 0.58,
+   "bas": 0.04,
+   "haut": 0.62
+  }
+ },
+ {
+  "id": "oeuf",
+  "nom": "Œufs de dino",
+  "kind": "fossil",
+  "taille": 0.67,
+  "haut": 0.24,
+  "bas": -0.04,
+  "famille": "fossil",
+  "mediane": 0.65,
+  "rapport": 1.03,
+  "sol": {
+   "id": "oeuf",
+   "taille": 0.71,
+   "bas": -0.05,
+   "haut": 0.52
+  }
+ },
+ {
+  "id": "plan_mairie",
+  "nom": "Plan de la mairie",
+  "kind": "plan",
+  "taille": 0.43,
+  "haut": 0.16,
+  "bas": -0.08,
+  "famille": "plan",
+  "mediane": 0.43,
+  "rapport": 1
+ },
+ {
+  "id": "plan_maison",
+  "nom": "Plan de ta maison",
+  "kind": "plan",
+  "taille": 0.43,
+  "haut": 0.16,
+  "bas": -0.08,
+  "famille": "plan",
+  "mediane": 0.43,
+  "rapport": 1
+ },
+ {
+  "id": "plan_musee",
+  "nom": "Plan du musée",
+  "kind": "plan",
+  "taille": 0.43,
+  "haut": 0.16,
+  "bas": -0.08,
+  "famille": "plan",
+  "mediane": 0.43,
+  "rapport": 1
+ },
+ {
+  "id": "plan_boutique",
+  "nom": "Plan de la boutique",
+  "kind": "plan",
+  "taille": 0.43,
+  "haut": 0.16,
+  "bas": -0.08,
+  "famille": "plan",
+  "mediane": 0.43,
+  "rapport": 1
+ },
+ {
+  "id": "plan_parcelle",
+  "nom": "Kit de parcelle",
+  "kind": "plan",
+  "taille": 0.43,
+  "haut": 0.16,
+  "bas": -0.08,
+  "famille": "plan",
+  "mediane": 0.43,
+  "rapport": 1
+ },
+ {
+  "id": "plan_camping",
+  "nom": "Plan du camping",
+  "kind": "plan",
+  "taille": 0.43,
+  "haut": 0.16,
+  "bas": -0.08,
+  "famille": "plan",
+  "mediane": 0.43,
+  "rapport": 1
+ },
+ {
+  "id": "plan_pont",
+  "nom": "Kit de pont",
+  "kind": "plan",
+  "taille": 0.43,
+  "haut": 0.16,
+  "bas": -0.08,
+  "famille": "plan",
+  "mediane": 0.43,
+  "rapport": 1
+ },
+ {
+  "id": "plan_rampe",
+  "nom": "Kit de rampe",
+  "kind": "plan",
+  "taille": 0.43,
+  "haut": 0.16,
+  "bas": -0.08,
+  "famille": "plan",
+  "mediane": 0.43,
+  "rapport": 1
+ },
+ {
+  "id": "o_banc",
+  "nom": "Banc du parc",
+  "kind": "furniture",
+  "taille": 1.95,
+  "haut": 1.21,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.26
+ },
+ {
+  "id": "o_banc_bois",
+  "nom": "Banc en bois",
+  "kind": "furniture",
+  "taille": 2.24,
+  "haut": 1.19,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.45
+ },
+ {
+  "id": "o_fontaine",
+  "nom": "Fontaine",
+  "kind": "furniture",
+  "taille": 3.59,
+  "haut": 1.95,
+  "bas": -0.07,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.32
+ },
+ {
+  "id": "o_lampadaire",
+  "nom": "Lampadaire",
+  "kind": "furniture",
+  "taille": 2.99,
+  "haut": 2.99,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.93
+ },
+ {
+  "id": "o_haie",
+  "nom": "Haie",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 1.04,
+  "bas": -0.02,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "o_haie_coin",
+  "nom": "Haie (coin)",
+  "kind": "furniture",
+  "taille": 1.04,
+  "haut": 1.04,
+  "bas": -0.02,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.67
+ },
+ {
+  "id": "o_cloture",
+  "nom": "Clôture en bois",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 1.12,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "o_portillon",
+  "nom": "Portillon",
+  "kind": "furniture",
+  "taille": 1.4,
+  "haut": 1.4,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.9
+ },
+ {
+  "id": "o_boite",
+  "nom": "Boîte aux lettres",
+  "kind": "furniture",
+  "taille": 1.43,
+  "haut": 1.43,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.92
+ },
+ {
+  "id": "o_poubelle",
+  "nom": "Poubelle du parc",
+  "kind": "furniture",
+  "taille": 1.22,
+  "haut": 1.22,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.79
+ },
+ {
+  "id": "o_buisson",
+  "nom": "Buisson",
+  "kind": "furniture",
+  "taille": 2.41,
+  "haut": 0.89,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.55
+ },
+ {
+  "id": "o_buisson_fleuri",
+  "nom": "Buisson fleuri",
+  "kind": "furniture",
+  "taille": 1.3,
+  "haut": 1.05,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.84
+ },
+ {
+  "id": "o_etabli",
+  "nom": "Établi",
+  "kind": "furniture",
+  "taille": 2.34,
+  "haut": 2.34,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.51
+ },
+ {
+  "id": "o_coffre",
+  "nom": "Coffre",
+  "kind": "furniture",
+  "taille": 1.17,
+  "haut": 0.76,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.75
+ },
+ {
+  "id": "o_banc_parc",
+  "nom": "Banc de parc en bois",
+  "kind": "furniture",
+  "taille": 2.23,
+  "haut": 1.34,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.44
+ },
+ {
+  "id": "o_statue_cerf",
+  "nom": "Statue : squelette de mégacéros",
+  "kind": "furniture",
+  "taille": 5.78,
+  "haut": 5.78,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 3.73
+ },
+ {
+  "id": "o_ruche_bois",
+  "nom": "Ruche ouvragée (bois)",
+  "kind": "furniture",
+  "taille": 1.24,
+  "haut": 1.24,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.8
+ },
+ {
+  "id": "o_ruche_bleue",
+  "nom": "Ruche ouvragée (bleue)",
+  "kind": "furniture",
+  "taille": 1.24,
+  "haut": 1.24,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.8
+ },
+ {
+  "id": "o_ruche_noyer",
+  "nom": "Ruche ouvragée (noyer)",
+  "kind": "furniture",
+  "taille": 1.24,
+  "haut": 1.24,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.8
+ },
+ {
+  "id": "o_ruche_verte",
+  "nom": "Ruche ouvragée (menthe)",
+  "kind": "furniture",
+  "taille": 1.24,
+  "haut": 1.24,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.8
+ },
+ {
+  "id": "o_ruche_rose",
+  "nom": "Ruche ouvragée (rose)",
+  "kind": "furniture",
+  "taille": 1.24,
+  "haut": 1.24,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.8
+ },
+ {
+  "id": "o_ruche_jaune",
+  "nom": "Ruche ouvragée (miel)",
+  "kind": "furniture",
+  "taille": 1.24,
+  "haut": 1.24,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.8
+ },
+ {
+  "id": "o_etal_miel",
+  "nom": "Étal de miel",
+  "kind": "furniture",
+  "taille": 3.84,
+  "haut": 3.81,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.48
+ },
+ {
+  "id": "o_tonneau",
+  "nom": "Tonneau",
+  "kind": "furniture",
+  "taille": 1.11,
+  "haut": 1.11,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.72
+ },
+ {
+  "id": "o_pots_miel",
+  "nom": "Pot de miel en grès",
+  "kind": "furniture",
+  "taille": 0.67,
+  "haut": 0.59,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.43
+ },
+ {
+  "id": "o_paves",
+  "nom": "Pas japonais",
+  "kind": "furniture",
+  "taille": 1.04,
+  "haut": 0.06,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.67
+ },
+ {
+  "id": "f_armchair",
+  "nom": "Fauteuil",
+  "kind": "furniture",
+  "taille": 1.4,
+  "haut": 0.95,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.9
+ },
+ {
+  "id": "f_armchair_pillows",
+  "nom": "Fauteuil à coussins",
+  "kind": "furniture",
+  "taille": 1.4,
+  "haut": 0.95,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.9
+ },
+ {
+  "id": "f_bed_double_A",
+  "nom": "Grand lit bleu",
+  "kind": "furniture",
+  "taille": 2.42,
+  "haut": 0.78,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.56
+ },
+ {
+  "id": "f_bed_double_B",
+  "nom": "Grand lit jaune",
+  "kind": "furniture",
+  "taille": 2.42,
+  "haut": 0.78,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.56
+ },
+ {
+  "id": "f_bed_single_A",
+  "nom": "Lit simple bleu",
+  "kind": "furniture",
+  "taille": 2.34,
+  "haut": 0.78,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.51
+ },
+ {
+  "id": "f_bed_single_B",
+  "nom": "Lit simple jaune",
+  "kind": "furniture",
+  "taille": 2.34,
+  "haut": 0.78,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.51
+ },
+ {
+  "id": "f_book_set",
+  "nom": "Pile de livres",
+  "kind": "furniture",
+  "taille": 0.61,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.39
+ },
+ {
+  "id": "f_cabinet_medium",
+  "nom": "Commode",
+  "kind": "furniture",
+  "taille": 1.56,
+  "haut": 0.78,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.01
+ },
+ {
+  "id": "f_cabinet_medium_decorated",
+  "nom": "Commode décorée",
+  "kind": "furniture",
+  "taille": 1.59,
+  "haut": 1.43,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.03
+ },
+ {
+  "id": "f_cabinet_small",
+  "nom": "Petit meuble",
+  "kind": "furniture",
+  "taille": 0.78,
+  "haut": 0.78,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.5
+ },
+ {
+  "id": "f_cabinet_small_decorated",
+  "nom": "Petit meuble décoré",
+  "kind": "furniture",
+  "taille": 1.26,
+  "haut": 1.26,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "f_cactus_medium_A",
+  "nom": "Cactus en pot",
+  "kind": "furniture",
+  "taille": 0.69,
+  "haut": 0.65,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.45
+ },
+ {
+  "id": "f_cactus_small_A",
+  "nom": "Petit cactus",
+  "kind": "furniture",
+  "taille": 0.43,
+  "haut": 0.43,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.28
+ },
+ {
+  "id": "f_chair_A",
+  "nom": "Chaise bleue",
+  "kind": "furniture",
+  "taille": 0.98,
+  "haut": 0.98,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.63
+ },
+ {
+  "id": "f_chair_A_wood",
+  "nom": "Chaise en bois",
+  "kind": "furniture",
+  "taille": 0.98,
+  "haut": 0.98,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.63
+ },
+ {
+  "id": "f_chair_C",
+  "nom": "Chaise moderne",
+  "kind": "furniture",
+  "taille": 0.94,
+  "haut": 0.94,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.61
+ },
+ {
+  "id": "f_chair_stool_wood",
+  "nom": "Tabouret",
+  "kind": "furniture",
+  "taille": 0.62,
+  "haut": 0.62,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.4
+ },
+ {
+  "id": "f_couch",
+  "nom": "Canapé bleu",
+  "kind": "furniture",
+  "taille": 2.34,
+  "haut": 0.95,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.51
+ },
+ {
+  "id": "f_couch_pillows",
+  "nom": "Canapé jaune",
+  "kind": "furniture",
+  "taille": 2.34,
+  "haut": 0.95,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.51
+ },
+ {
+  "id": "f_lamp_standing",
+  "nom": "Lampadaire de salon",
+  "kind": "furniture",
+  "taille": 1.97,
+  "haut": 1.97,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.27
+ },
+ {
+  "id": "f_lamp_table",
+  "nom": "Lampe de chevet",
+  "kind": "furniture",
+  "taille": 0.68,
+  "haut": 0.68,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.44
+ },
+ {
+  "id": "f_pictureframe_large_A",
+  "nom": "Grand tableau",
+  "kind": "furniture",
+  "taille": 0.94,
+  "haut": 0.94,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.61
+ },
+ {
+  "id": "f_pictureframe_standing_A",
+  "nom": "Cadre photo",
+  "kind": "furniture",
+  "taille": 0.48,
+  "haut": 0.48,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.31
+ },
+ {
+  "id": "f_rug_oval_A",
+  "nom": "Tapis ovale",
+  "kind": "furniture",
+  "taille": 2.34,
+  "haut": 0.08,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.51
+ },
+ {
+  "id": "f_rug_rectangle_stripes_A",
+  "nom": "Tapis rayé",
+  "kind": "furniture",
+  "taille": 2.34,
+  "haut": 0.08,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.51
+ },
+ {
+  "id": "f_shelf_B_large_decorated",
+  "nom": "Étagère décorée",
+  "kind": "furniture",
+  "taille": 1.56,
+  "haut": 0.64,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.01
+ },
+ {
+  "id": "f_shelf_B_small_decorated",
+  "nom": "Petite étagère",
+  "kind": "furniture",
+  "taille": 0.79,
+  "haut": 0.79,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.51
+ },
+ {
+  "id": "f_table_medium",
+  "nom": "Table",
+  "kind": "furniture",
+  "taille": 1.56,
+  "haut": 0.78,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.01
+ },
+ {
+  "id": "f_table_small",
+  "nom": "Petite table",
+  "kind": "furniture",
+  "taille": 0.78,
+  "haut": 0.78,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.5
+ },
+ {
+  "id": "f_table_low",
+  "nom": "Table basse",
+  "kind": "furniture",
+  "taille": 1.87,
+  "haut": 0.39,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.21
+ },
+ {
+  "id": "f_fridge",
+  "nom": "Frigo",
+  "kind": "furniture",
+  "taille": 1.64,
+  "haut": 1.64,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.06
+ },
+ {
+  "id": "f_stove",
+  "nom": "Cuisinière",
+  "kind": "furniture",
+  "taille": 1.09,
+  "haut": 0.71,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.7
+ },
+ {
+  "id": "f_countertop_sink",
+  "nom": "Évier",
+  "kind": "furniture",
+  "taille": 1.09,
+  "haut": 0.96,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.7
+ },
+ {
+  "id": "f_countertop_straight_A",
+  "nom": "Plan de travail",
+  "kind": "furniture",
+  "taille": 1.09,
+  "haut": 0.55,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.7
+ },
+ {
+  "id": "f_kettle",
+  "nom": "Bouilloire",
+  "kind": "furniture",
+  "taille": 0.44,
+  "haut": 0.33,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.28
+ },
+ {
+  "id": "g_banc_fer_noir",
+  "nom": "Banc en fer forgé",
+  "kind": "furniture",
+  "taille": 1.95,
+  "haut": 1.21,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.26
+ },
+ {
+  "id": "g_banc_fer_blanc",
+  "nom": "Banc en fer blanc",
+  "kind": "furniture",
+  "taille": 1.95,
+  "haut": 1.21,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.26
+ },
+ {
+  "id": "g_banc_rondin",
+  "nom": "Banc rondin",
+  "kind": "furniture",
+  "taille": 1.98,
+  "haut": 0.62,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.28
+ },
+ {
+  "id": "g_banc_pierre",
+  "nom": "Banc en pierre",
+  "kind": "furniture",
+  "taille": 1.95,
+  "haut": 0.64,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.26
+ },
+ {
+  "id": "g_pique_nique_nature",
+  "nom": "Table de pique-nique",
+  "kind": "furniture",
+  "taille": 2.47,
+  "haut": 0.99,
+  "bas": 0.12,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.59
+ },
+ {
+  "id": "g_pique_nique_clair",
+  "nom": "Table de pique-nique claire",
+  "kind": "furniture",
+  "taille": 2.47,
+  "haut": 0.99,
+  "bas": 0.12,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.59
+ },
+ {
+  "id": "g_pique_nique_sombre",
+  "nom": "Table de pique-nique sombre",
+  "kind": "furniture",
+  "taille": 2.47,
+  "haut": 0.99,
+  "bas": 0.12,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.59
+ },
+ {
+  "id": "g_table_bois_fer",
+  "nom": "Table en bois de fer",
+  "kind": "furniture",
+  "taille": 2.34,
+  "haut": 1.05,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.51
+ },
+ {
+  "id": "g_lampadaire_noir",
+  "nom": "Lampadaire noir",
+  "kind": "furniture",
+  "taille": 3.67,
+  "haut": 3.67,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.37
+ },
+ {
+  "id": "g_lampadaire_blanc",
+  "nom": "Lampadaire blanc",
+  "kind": "furniture",
+  "taille": 3.67,
+  "haut": 3.67,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.37
+ },
+ {
+  "id": "g_lampadaire_vert",
+  "nom": "Lampadaire vert",
+  "kind": "furniture",
+  "taille": 3.67,
+  "haut": 3.67,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.37
+ },
+ {
+  "id": "g_lampadaire_brun",
+  "nom": "Lampadaire brun",
+  "kind": "furniture",
+  "taille": 3.67,
+  "haut": 3.67,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.37
+ },
+ {
+  "id": "g_lampadaire_triple",
+  "nom": "Lampadaire à trois lanternes",
+  "kind": "furniture",
+  "taille": 3.31,
+  "haut": 3.31,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.14
+ },
+ {
+  "id": "g_lampadaire_triple_vert",
+  "nom": "Lampadaire vert à trois lanternes",
+  "kind": "furniture",
+  "taille": 3.31,
+  "haut": 3.31,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.14
+ },
+ {
+  "id": "g_lanterne_crosse",
+  "nom": "Lanterne sur crosse",
+  "kind": "furniture",
+  "taille": 3.39,
+  "haut": 3.39,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.19
+ },
+ {
+  "id": "g_guirlande",
+  "nom": "Guirlande lumineuse",
+  "kind": "furniture",
+  "taille": 2.56,
+  "haut": 2.56,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.65
+ },
+ {
+  "id": "g_lanterne_pierre",
+  "nom": "Lanterne de pierre",
+  "kind": "furniture",
+  "taille": 2.03,
+  "haut": 2.03,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.31
+ },
+ {
+  "id": "g_lanterne_mousse",
+  "nom": "Lanterne de pierre moussue",
+  "kind": "furniture",
+  "taille": 2.03,
+  "haut": 2.03,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.31
+ },
+ {
+  "id": "g_fontaine_grande",
+  "nom": "Grande fontaine",
+  "kind": "furniture",
+  "taille": 3.25,
+  "haut": 2.04,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.1
+ },
+ {
+  "id": "g_fontaine_etages",
+  "nom": "Fontaine à étages",
+  "kind": "furniture",
+  "taille": 3.25,
+  "haut": 2.76,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.1
+ },
+ {
+  "id": "g_fontaine_rocher",
+  "nom": "Fontaine rocheuse",
+  "kind": "furniture",
+  "taille": 3.38,
+  "haut": 1.47,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.18
+ },
+ {
+  "id": "g_treillis",
+  "nom": "Clôture en treillis",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 1.25,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_cloture_campagne",
+  "nom": "Clôture campagne",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 1.12,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_grille_volutes",
+  "nom": "Grille à volutes",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 1.25,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_grille_fer",
+  "nom": "Grille en fer",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 1.25,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_muret_briques",
+  "nom": "Muret de briques",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 1.01,
+  "bas": 0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_muret_pierre",
+  "nom": "Muret de pierre",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 0.96,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_haie",
+  "nom": "Haie taillée",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 1.04,
+  "bas": -0.02,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_arche_pierre",
+  "nom": "Arche en pierre",
+  "kind": "furniture",
+  "taille": 3.5,
+  "haut": 3.5,
+  "bas": -0.05,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.26
+ },
+ {
+  "id": "g_corde",
+  "nom": "Clôture de corde",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 1.04,
+  "bas": -0.06,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_parterre_rouge",
+  "nom": "Parterre de fleurs rouges",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 0.66,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_parterre_bleu",
+  "nom": "Parterre de fleurs bleues",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 0.56,
+  "bas": -0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_parterre_violet",
+  "nom": "Parterre de fleurs violettes",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 0.72,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_parterre_rose",
+  "nom": "Parterre de fleurs roses",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 0.61,
+  "bas": -0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_parterre_tournesol",
+  "nom": "Parterre de tournesols",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 0.63,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_jardiniere_briques",
+  "nom": "Jardinière en briques",
+  "kind": "furniture",
+  "taille": 1.25,
+  "haut": 0.75,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.81
+ },
+ {
+  "id": "g_brouette",
+  "nom": "Brouette fleurie",
+  "kind": "furniture",
+  "taille": 2.27,
+  "haut": 0.96,
+  "bas": -0.03,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.46
+ },
+ {
+  "id": "g_nain_rouge",
+  "nom": "Nain de jardin rouge",
+  "kind": "furniture",
+  "taille": 1.07,
+  "haut": 1.07,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.69
+ },
+ {
+  "id": "g_nain_vert",
+  "nom": "Nain de jardin vert",
+  "kind": "furniture",
+  "taille": 1.07,
+  "haut": 1.07,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.69
+ },
+ {
+  "id": "g_nain_orange",
+  "nom": "Nain de jardin orange",
+  "kind": "furniture",
+  "taille": 1.07,
+  "haut": 1.07,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.69
+ },
+ {
+  "id": "g_nain_bleu",
+  "nom": "Nain de jardin bleu",
+  "kind": "furniture",
+  "taille": 1.07,
+  "haut": 1.07,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.69
+ },
+ {
+  "id": "g_nain_violet",
+  "nom": "Nain de jardin violet",
+  "kind": "furniture",
+  "taille": 1.07,
+  "haut": 1.07,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.69
+ },
+ {
+  "id": "g_nain_brun",
+  "nom": "Nain de jardin brun",
+  "kind": "furniture",
+  "taille": 1.07,
+  "haut": 1.07,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.69
+ },
+ {
+  "id": "g_flamant_rose",
+  "nom": "Flamant rose",
+  "kind": "furniture",
+  "taille": 1.5,
+  "haut": 1.5,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.97
+ },
+ {
+  "id": "g_flamant_clair",
+  "nom": "Flamant rose pâle",
+  "kind": "furniture",
+  "taille": 1.5,
+  "haut": 1.5,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.97
+ },
+ {
+  "id": "g_feu_de_camp",
+  "nom": "Feu de camp",
+  "kind": "furniture",
+  "taille": 1.36,
+  "haut": 0.79,
+  "bas": -0.05,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.88
+ },
+ {
+  "id": "g_tente_jaune",
+  "nom": "Tente jaune",
+  "kind": "furniture",
+  "taille": 2.46,
+  "haut": 2.46,
+  "bas": -0.04,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.59
+ },
+ {
+  "id": "g_tente_bleue",
+  "nom": "Tente bleue",
+  "kind": "furniture",
+  "taille": 2.5,
+  "haut": 1.21,
+  "bas": -0.07,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.61
+ },
+ {
+  "id": "g_tente_verte",
+  "nom": "Tente verte",
+  "kind": "furniture",
+  "taille": 2.5,
+  "haut": 1.21,
+  "bas": -0.07,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.61
+ },
+ {
+  "id": "g_barbecue_rouge",
+  "nom": "Barbecue rouge",
+  "kind": "furniture",
+  "taille": 1.49,
+  "haut": 1.49,
+  "bas": -0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.96
+ },
+ {
+  "id": "g_barbecue_vert",
+  "nom": "Barbecue vert",
+  "kind": "furniture",
+  "taille": 1.49,
+  "haut": 1.49,
+  "bas": -0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.96
+ },
+ {
+  "id": "g_tabouret_bois",
+  "nom": "Tabouret en bois",
+  "kind": "furniture",
+  "taille": 0.63,
+  "haut": 0.63,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.41
+ },
+ {
+  "id": "g_tabouret_clair",
+  "nom": "Tabouret clair",
+  "kind": "furniture",
+  "taille": 0.63,
+  "haut": 0.63,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.41
+ },
+ {
+  "id": "g_panneau_bienvenue",
+  "nom": "Panneau Bienvenue",
+  "kind": "furniture",
+  "taille": 1.55,
+  "haut": 1.55,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1
+ },
+ {
+  "id": "g_panneau_message",
+  "nom": "Panneau à message",
+  "kind": "furniture",
+  "taille": 1.55,
+  "haut": 1.55,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1
+ },
+ {
+  "id": "g_panneau_carte",
+  "nom": "Panneau carte de l'île",
+  "kind": "furniture",
+  "taille": 1.55,
+  "haut": 1.55,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1
+ },
+ {
+  "id": "g_pont_pierre",
+  "nom": "Pont décoratif en pierre",
+  "kind": "furniture",
+  "taille": 4.66,
+  "haut": 1.08,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 3.01
+ },
+ {
+  "id": "g_pont_zen",
+  "nom": "Pont zen en bois",
+  "kind": "furniture",
+  "taille": 6.07,
+  "haut": 1.75,
+  "bas": 0.03,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 3.92
+ },
+ {
+  "id": "g_pont_fer",
+  "nom": "Pont en fer",
+  "kind": "furniture",
+  "taille": 6.07,
+  "haut": 1.75,
+  "bas": 0.03,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 3.92
+ },
+ {
+  "id": "f_ile_banc_rondins",
+  "nom": "Banc en rondins et lin",
+  "kind": "furniture",
+  "taille": 2.24,
+  "haut": 1.19,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.45
+ },
+ {
+  "id": "f_ile_canape_diner",
+  "nom": "Banquette rétro cerise",
+  "kind": "furniture",
+  "taille": 2.34,
+  "haut": 1.24,
+  "bas": 0.04,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.51
+ },
+ {
+  "id": "f_ile_commode",
+  "nom": "Commode chêne et fer",
+  "kind": "furniture",
+  "taille": 2.03,
+  "haut": 1.25,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.31
+ },
+ {
+  "id": "f_ile_armoire",
+  "nom": "Armoire chêne et fer",
+  "kind": "furniture",
+  "taille": 2.14,
+  "haut": 2.14,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.38
+ },
+ {
+  "id": "f_ile_lanterne",
+  "nom": "Lanterne en papier",
+  "kind": "furniture",
+  "taille": 1.05,
+  "haut": 1.05,
+  "bas": -0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.68
+ },
+ {
+  "id": "f_ile_champignon",
+  "nom": "Champignon d’automne",
+  "kind": "furniture",
+  "taille": 0.96,
+  "haut": 0.87,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.62
+ },
+ {
+  "id": "f_ile_livres",
+  "nom": "Livres reliés",
+  "kind": "furniture",
+  "taille": 0.76,
+  "haut": 0.65,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.49
+ },
+ {
+  "id": "f_ile_table",
+  "nom": "Table chêne et fer",
+  "kind": "furniture",
+  "taille": 2.36,
+  "haut": 1.01,
+  "bas": -0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.52
+ },
+ {
+  "id": "f_ile_cadeaux",
+  "nom": "Cadeaux de fête",
+  "kind": "furniture",
+  "taille": 1.03,
+  "haut": 0.73,
+  "bas": -0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.66
+ },
+ {
+  "id": "f_ile_ours",
+  "nom": "Ourson cannelle",
+  "kind": "furniture",
+  "taille": 1.27,
+  "haut": 1.27,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.82
+ },
+ {
+  "id": "f_ile_bambou",
+  "nom": "Clôture de bambou",
+  "kind": "furniture",
+  "taille": 2.37,
+  "haut": 1.44,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.53
+ },
+ {
+  "id": "f_ile_horloge",
+  "nom": "Horloge marine",
+  "kind": "furniture",
+  "taille": 0.99,
+  "haut": 0.99,
+  "bas": 0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.64
+ },
+ {
+  "id": "f_ile_tonneau",
+  "nom": "Tonneau du port",
+  "kind": "furniture",
+  "taille": 1.07,
+  "haut": 1.07,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.69
+ },
+ {
+  "id": "f_ile_bibliotheque",
+  "nom": "Bibliothèque",
+  "kind": "furniture",
+  "taille": 2.12,
+  "haut": 1.94,
+  "bas": -0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.37
+ },
+ {
+  "id": "f_ile_rug_tapissauge",
+  "nom": "Tapis botanique",
+  "kind": "furniture",
+  "taille": 2.44,
+  "haut": 0.02,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.57
+ },
+ {
+  "id": "f_ile_rug_tapispatch",
+  "nom": "Tapis patchwork",
+  "kind": "furniture",
+  "taille": 2.44,
+  "haut": 0.02,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.57
+ },
+ {
+  "id": "f_ile_ammonite",
+  "nom": "Ammonite sur socle",
+  "kind": "furniture",
+  "taille": 1.04,
+  "haut": 1.04,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.67
+ },
+ {
+  "id": "f_ile_retro",
+  "nom": "Table rétro cerise",
+  "kind": "furniture",
+  "taille": 2.03,
+  "haut": 0.97,
+  "bas": 0.01,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.31
+ },
+ {
+  "id": "f_ile_rug_tapismer",
+  "nom": "Tapis marin",
+  "kind": "furniture",
+  "taille": 2.44,
+  "haut": 0.02,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.57
+ },
+ {
+  "id": "o_roue22",
+  "nom": "Grande roue du port",
+  "kind": "furniture",
+  "taille": 6.43,
+  "haut": 6.43,
+  "bas": -0.07,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 4.15
+ },
+ {
+  "id": "o_pop",
+  "nom": "Chariot à pop-corn",
+  "kind": "furniture",
+  "taille": 2.37,
+  "haut": 2.37,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.53
+ },
+ {
+  "id": "o_manege",
+  "nom": "Carrousel des marées",
+  "kind": "furniture",
+  "taille": 3.8,
+  "haut": 3.8,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 2.45
+ },
+ {
+  "id": "o_snack",
+  "nom": "Distributeur de goûters",
+  "kind": "furniture",
+  "taille": 2.64,
+  "haut": 2.64,
+  "bas": -0.07,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.7
+ },
+ {
+  "id": "o_four26",
+  "nom": "Cuisine du verger",
+  "kind": "furniture",
+  "taille": 2.47,
+  "haut": 1.72,
+  "bas": -0.04,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.59
+ },
+ {
+  "id": "o_rondin26",
+  "nom": "Clôture en rondins",
+  "kind": "furniture",
+  "taille": 2.59,
+  "haut": 0.91,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.67
+ },
+ {
+  "id": "o_corde26",
+  "nom": "Clôture à cordes",
+  "kind": "furniture",
+  "taille": 2.42,
+  "haut": 1.18,
+  "bas": 0,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.56
+ },
+ {
+  "id": "g_feu_de_camp_braise",
+  "nom": "Bivouac de poche",
+  "kind": "furniture",
+  "taille": 0.98,
+  "haut": 0.57,
+  "bas": -0.04,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 0.63
+ },
+ {
+  "id": "g_feu_de_camp_veillee",
+  "nom": "Feu de veillée",
+  "kind": "furniture",
+  "taille": 1.99,
+  "haut": 1.15,
+  "bas": -0.08,
+  "famille": "furniture",
+  "mediane": 1.55,
+  "rapport": 1.28
+ }
+]

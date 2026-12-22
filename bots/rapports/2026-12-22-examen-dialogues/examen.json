@@ -1,0 +1,105 @@
+{
+ "constats": [
+  {
+   "examen": "gels",
+   "gravite": "bug",
+   "titre": "Jeu figé 539 fois pendant « dialogues » (jusqu'à 7215 ms)",
+   "details": {
+    "durées": [
+     928,
+     1168,
+     933,
+     1019,
+     1228,
+     1019,
+     1073,
+     998,
+     973,
+     1309,
+     1378,
+     1109
+    ]
+   },
+   "photo": null
+  },
+  {
+   "examen": "neuve",
+   "gravite": "bug",
+   "titre": "Jeu figé 910 ms (partie neuve)",
+   "details": {
+    "ms": 910,
+    "quand": "",
+    "t": 38
+   },
+   "photo": null
+  },
+  {
+   "examen": "neuve",
+   "gravite": "bug",
+   "titre": "Jeu figé 975 ms (partie neuve)",
+   "details": {
+    "ms": 975,
+    "quand": "",
+    "t": 39
+   },
+   "photo": null
+  },
+  {
+   "examen": "neuve",
+   "gravite": "bug",
+   "titre": "Jeu figé 1010 ms (partie neuve)",
+   "details": {
+    "ms": 1010,
+    "quand": "",
+    "t": 40
+   },
+   "photo": null
+  },
+  {
+   "examen": "neuve",
+   "gravite": "bug",
+   "titre": "Jeu figé 948 ms (partie neuve)",
+   "details": {
+    "ms": 948,
+    "quand": "",
+    "t": 42
+   },
+   "photo": null
+  },
+  {
+   "examen": "neuve",
+   "gravite": "bug",
+   "titre": "Jeu figé 922 ms (partie neuve)",
+   "details": {
+    "ms": 922,
+    "quand": "",
+    "t": 51
+   },
+   "photo": null
+  },
+  {
+   "examen": "gels",
+   "gravite": "gene",
+   "titre": "Jeu figé 3 fois pendant «  » (jusqu'à 1251 ms)",
+   "details": {
+    "durées": [
+     1251,
+     1021,
+     938
+    ]
+   },
+   "photo": null
+  }
+ ],
+ "mesures": {
+  "habitants (île TEST)": 7,
+  "habitants muets (Action ne lance pas de dialogue)": [
+   "Mochi",
+   "Praline",
+   "Noisette"
+  ],
+  "dialogues joués (île TEST)": 49,
+  "habitants (partie neuve)": 1,
+  "dialogues joués (partie neuve)": 1
+ }
+}
