@@ -1254,11 +1254,57 @@ export class Game {
       key = st.key.startsWith('house:') && c && c.includes(this.net.me) ? 'couple' : st.key;
     return (this.sfx.play('door'), this.ui.openChest(key), true);
   }
-  craft(r: { out: string; n?: number; needs: [string, number][] }) {
-    if (r.needs.some(([id, n]) => this.count(id) < n)) { this.ui.toast('Il manque des matériaux.'); return false; }
-    for (const [id, n] of r.needs) this.take(id, n);
-    if (!this.give(r.out, r.n ?? 1)) { for (const [id, n] of r.needs) this.give(id, n); this.ui.toast('Ton sac est plein !'); return false; }
-    this.sfx.play('fanfare'); this.player.act('raise'); this.ui.toast(`Tu as fabriqué : ${itemDef(r.out).name}${(r.n ?? 1) > 1 ? ' ×' + r.n : ''} ✨`); this.persist(); this.ui.refresh(); return true;
+  craft(r: { out: string; n?: number; needs: [string, number][] }) { void this.craftMany37(r, 1); return true; }
+  // ---------- 9.3 fabrication confortable (22/12) : on fabrique avec le sac ET les coffres de l'île, plusieurs à la fois ----------
+  /** coffres de l'île que je peux utiliser (les miens, ceux partagés avec moi, le coffre du couple) */
+  myChests37(): string[] {
+    if (this.where !== 'home') return [];
+    const sh: any = this.shared, all = Object.keys(sh.chests ?? {}), c = sh.couple;
+    return all.filter((key) => {
+      if (key === 'couple') return !!c && c.includes(this.net.me);
+      if (key.startsWith('obj:')) { const id = key.slice(4); return this.island?.objs.has(id) && this.allowed(this.edits[key]?.by); }
+      if (key.startsWith('house:')) { const b = this.island?.buildings.find((x) => x.id === key.slice(6)); return !!b && this.allowed(b.owner); }
+      return false;
+    });
+  }
+  /** combien de cet objet il y a dans mes coffres */
+  inChests37(id: string) { let n = 0; for (const k of this.myChests37()) for (const e of this.chestItems(k)) if (e.id === id) n += e.n; return n; }
+  /** combien de fois on peut fabriquer cette recette avec le sac + les coffres */
+  craftMax37(r: { needs: [string, number][] }) { return Math.max(0, Math.min(...r.needs.map(([id, n]) => Math.floor((this.count(id) + this.inChests37(id)) / n)))); }
+  crafting37 = false;
+  /** fabriquer « times » fois : on prend d'abord dans le sac, puis dans les coffres ; rien n'est perdu si ça échoue */
+  async craftMany37(r: { out: string; n?: number; needs: [string, number][] }, times: number): Promise<boolean> {
+    if (this.crafting37) return false; times = Math.max(1, Math.floor(times));
+    if (this.craftMax37(r) < times) { this.refuse('Il manque des matériaux.'); return false; }
+    const total = (r.n ?? 1) * times;
+    this.crafting37 = true;
+    const fromBag: [string, number][] = [], fromChest: { key: string; id: string; n: number }[] = [];
+    try {
+      // 1. ce qui vient du sac, ce qui viendra des coffres
+      for (const [id, per] of r.needs) {
+        let need = per * times; const b = Math.min(need, this.count(id)); if (b) fromBag.push([id, b]); need -= b;
+        for (const key of this.myChests37()) { if (need <= 0) break; const e = this.chestItems(key).find((x) => x.id === id); if (!e) continue; const k = Math.min(need, e.n); fromChest.push({ key, id, n: k }); need -= k; }
+      }
+      // 2. le sac doit pouvoir recevoir le résultat une fois les matériaux du sac utilisés
+      for (const [id, n] of fromBag) this.take(id, n);
+      if (!this.bagRoom(Array(total).fill(r.out))) { for (const [id, n] of fromBag) this.give(id, n); this.refuse('Ton sac est plein : fais de la place avant de fabriquer.'); return false; }
+      // 3. on retire des coffres (à deux, c'est l'île de l'hôte qui tranche) ; si quelqu'un a pris entre-temps, on remet tout
+      const got: { key: string; id: string; n: number }[] = [];
+      let short = false;
+      for (const c of fromChest) { const g = +(await this.net.op('chest', { key: c.key, id: c.id, n: -c.n })) || 0; if (g) got.push({ key: c.key, id: c.id, n: g }); if (g < c.n) { short = true; break; } }
+      if (short) {
+        for (const c of got) await this.net.op('chest', { key: c.key, id: c.id, n: c.n });
+        for (const [id, n] of fromBag) this.give(id, n);
+        this.refuse(this.net.mode === 'guest' && !this.net.online ? 'Pas de connexion avec ton amie : les coffres sont fermés.' : 'Un coffre vient de changer : réessaie.'); return false;
+      }
+      // 4. le résultat, par piles de 30 au plus
+      let left = total; const d = itemDef(r.out), stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
+      while (left > 0) { const k = stack ? Math.min(30, left) : 1; if (!this.give(r.out, k)) break; left -= k; }
+      this.sfx.play('fanfare'); this.player.act('raise');
+      const fromC = fromChest.length ? ' (avec ce qu\'il y avait dans tes coffres)' : '';
+      this.ui.toast(`Tu as fabriqué : ${d.name}${total > 1 ? ' ×' + total : ''}${fromC}`);
+      this.persist(); this.ui.refresh(); return true;
+    } finally { this.crafting37 = false; }
   }
   chestItems(key: string): { id: string; n: number }[] { const sh: any = this.shared; sh.chests = sh.chests ?? {}; return sh.chests[key] ?? (sh.chests[key] = []); }
   /** coffre : dépôt (n > 0) ou retrait (n < 0). Tranché par l'île (chez celle qui héberge quand on joue à deux) :
