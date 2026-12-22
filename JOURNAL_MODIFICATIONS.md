@@ -634,3 +634,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game.ts cutWalls : ne cache plus que ce qui est collé à un mur (≤ 0,8 m dehors). Avant, le poteau des lampadaires du jardin était pris pour un mur et caché.
 - Suite : mairie, puis musée, aéroport, camping, maisons d'habitants.
 - vent.ts : le balancement au vent tient compte de instanceMatrix (USE_INSTANCING). Sans ça, les feuillages des arbres instanciés du jardin (abords.ts) étaient tous dessinés au même endroit, au milieu de la pièce, et les arbres n'avaient que leur tronc.
+## 22/12 — la hache refaite (modèle et prise en main)
+- game/src/actors/toy.ts, toolMeshBase('axe') : nouveau modèle de 0,78 m à taille réelle (échelle de la main 1 au lieu de 1,3). Manche galbé en bois verni, poignée en cuir vert sauge avec coutures, liane, fer en un seul volume lissé (talon arrondi, œil, lame évasée en barbe), fil doré au tranchant, petite fleur crème sur chaque face.
+- Prise en main : userData.spin = 45° (setTool tourne le modèle autour du manche). userData.tip = bout du tranchant. toolRest inchangé (1.3), donc les gestes actuels du fil des animations restent dans la même direction.
+- Avant/après en jeu de profil, de face et de dos : planches/Hache-avant-apres.jpg.
+- Non testé en jouant : couper un arbre avec la nouvelle hache (le geste vient du fil des animations).

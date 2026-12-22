@@ -431,3 +431,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Jardin des intérieurs : les lampadaires n'avaient que leur tête (la caméra prenait leur poteau pour un mur et le cachait). (vérifié en capture)
 - [x] Jardin des intérieurs : les arbres n'avaient que leur tronc ; tous les feuillages s'empilaient au milieu de la pièce (en mairie, un gros buisson cachait le bureau du maire). Cause : le vent des feuillages (vent.ts) ignorait la position de chaque arbre dessiné en série. (vérifié en capture)
 - [ ] Mairie, musée (accueil), aéroport, camping, maisons d'habitants : à meubler un par un.
+## 22/12 — outils un par un : 2. la hache
+- [x] Modèle 3D refait dans la famille de la pelle (bois verni, vert sauge, or, fleur crème, liane), fer agrandi pour se lire vu de haut (planches/Hache-avant-apres.jpg)
+- [x] Prise en main : fer tourné de 45° autour du manche (essayé 0°, 45°, 90°, de profil, de face et de dos)
+- [ ] Planche ChatGPT de la hache (fil « Créer les planches d'objets avec ChatGPT », quand le navigateur sera disponible) : adapter le modèle si besoin
+- [ ] Animations de la hache par matière (arbre, souche, caillou, mur, sol) : fil « Animer les outils et les récoltes »
+- [ ] Vu de face (personnage tourné vers la caméra), la hache reste peu visible : à revoir avec le geste de repos
