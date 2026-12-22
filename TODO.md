@@ -563,9 +563,9 @@ Sur main c18537d (PR 53), du plus gênant au moins gênant :
 - [ ] 🔴 Toit plat immense entre la caméra et le perso sur la place (près de la mairie), silhouette crème (visuel 10-12, examen-3 camera-saut-3)
 - [ ] 🔴 Caméra qui saute en tournant à la souris : maison 3,9 m et ne suit plus la souris, mairie 3,1 m, camping 1,7, boutique 1,4, aéroport 1,2 (examen-3)
 - [ ] 🔴 Silhouette crème sur le ponton de l'aéroport alors que rien ne cache le perso ; tache crème sur la tête quand l'outil passe derrière
-- [ ] 🟠 Fruits énormes et plus gros au sol que dans l'arbre (c18537d) : pomme 0,53 → 0,89 m, coco 0,65 → 1,09 m, poire 0,57 → 0,68, pêche, cerise, citron ~0,54 au sol (45 à 78 % de la taille du perso) — envoyé au fil des modèles 3D
-- [ ] 🟠 Après une chute (c18537d) : 8 objets flottent 9-17 cm (fleurs, ammonite) ; pensée violette entièrement sous le sol ; tulipes, pouf, cosmos jaune, chrysanthème vert à moitié enfoncés. (Ammonite, branche, buisson : tailles corrigées, vérifié)
-- [ ] 🟠 Arrosoir (-0,20 m), canne, perche passent dans le sol quand on les tient
+- [x] (PR 79, vérifié par les bots : 28-31 cm dans l'arbre, 30-40 cm au sol ; coco 0,30 → 0,40) Fruits énormes et plus gros au sol que dans l'arbre (c18537d) : pomme 0,53 → 0,89 m, coco 0,65 → 1,09 m, poire 0,57 → 0,68, pêche, cerise, citron ~0,54 au sol (45 à 78 % de la taille du perso) — envoyé au fil des modèles 3D
+- [ ] 🟠 (6c22835 : 3 objets en l'air sur une case sans voisin, pas les mêmes à chaque essai → envoyé au fil stabilité) Après une chute (c18537d) : 8 objets flottent 9-17 cm (fleurs, ammonite) ; pensée violette entièrement sous le sol ; tulipes, pouf, cosmos jaune, chrysanthème vert à moitié enfoncés. (Ammonite, branche, buisson : tailles corrigées, vérifié)
+- [ ] 🟠 Arrosoir (-0,20 m), canne, perche passent dans le sol quand on les tient (après PR 81 : perche et canne OK, arrosoir encore -6 cm et petit, 24 % de la taille du perso)
 - [ ] 🟠 Même grand arbre en pot au centre de chaque intérieur, il cache le perso
 - [ ] 🟠 Maison du joueur presque vide à l'arrivée
 - [ ] 🟠 Une réponse par matière manque (examen-matieres) : mains nues = petit saut sans son partout ; pelle = mêmes mottes sur sable, chemin posé et herbe ; hache = coup dans le vide sans son sur herbe/sable/chemin/fleur, rien sur le mur ; filet et arrosoir identiques partout (on arrose la mer) ; canne refuse de lancer face à la mer depuis la plage (à vérifier)
