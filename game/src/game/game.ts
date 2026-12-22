@@ -500,8 +500,8 @@ export class Game {
     const c = this.pickRare40(pool);
     const things = [...this.island.things.values()];
     let base: THREE.Vector3 | null = null; let mode = c.where;
-    if (c.where === 'fleur') { const f = things.filter((t) => t.type === 'flower'); if (f.length) base = f[Math.floor(Math.random() * f.length)].mesh.position.clone().add(new THREE.Vector3(0, 0.22, 0)); else mode = 'air'; }
-    if (c.where === 'arbre') { const f = things.filter((t) => t.type === 'tree' && t.data.kind !== 'stump' && t.data.kind !== 'bamboo'); if (f.length) { const t = f[Math.floor(Math.random() * f.length)]; base = t.mesh.position.clone().add(new THREE.Vector3(0, 0.75, 0.16)); } else mode = 'air'; }
+    if (c.where === 'fleur') { const f = things.filter((t) => t.type === 'flower'); if (f.length) { const fl = f[Math.floor(Math.random() * f.length)].mesh; base = fl.position.clone(); base.y = Math.max(base.y + 0.22, new THREE.Box3().setFromObject(fl).max.y - 0.02); } else mode = 'air'; }   // posé sur la fleur, pas dedans
+    if (c.where === 'arbre') { const f = things.filter((t) => t.type === 'tree' && t.data.kind !== 'stump' && t.data.kind !== 'bamboo'); if (f.length) { const t = f[Math.floor(Math.random() * f.length)]; base = t.mesh.position.clone().add(new THREE.Vector3(0, 0.75, 0)); const tr = new THREE.Raycaster(new THREE.Vector3(base.x, base.y, base.z + 1.2), new THREE.Vector3(0, 0, -1), 0, 1.2).intersectObject(t.mesh, true)[0]; base.z = tr ? tr.point.z + 0.005 : base.z + 0.3; } else mode = 'air'; }   // sur l'écorce, quelle que soit la grosseur du tronc
     if (c.where === 'souche') { const f = things.filter((t) => t.type === 'tree' && t.data.kind === 'stump'); if (!f.length) return; base = f[Math.floor(Math.random() * f.length)].mesh.position.clone().add(new THREE.Vector3(0, 0.32, 0)); mode = 'rocher'; }
     if (c.where === 'rocher') { const f = things.filter((t) => t.type === 'rock'); if (f.length) { const rk = f[Math.floor(Math.random() * f.length)].mesh; const bb = new THREE.Box3().setFromObject(rk); base = rk.position.clone(); base.y = bb.max.y - 0.03; } else return; }
     for (let k = 0; !base && k < 60; k++) {
@@ -3878,9 +3878,10 @@ export class Game {
       else if (b.mode === 'eau') { const air = b.c.look.shape !== 'strider'; m.position.set(b.base.x + Math.sin(b.ph * 0.6) * 0.8, b.base.y + (air ? 0.5 + Math.sin(b.ph * 3) * 0.1 : 0), b.base.z + Math.cos(b.ph * 0.4) * 0.8); }
       else if (b.mode === 'plage') { const x = b.base.x + Math.sin(b.ph * 0.5) * 1.4, z = b.base.z + Math.sin(b.ph * 0.23) * 0.4; m.position.set(x, heightAt(x, z) + 0.02, z); }
       else if (b.mode === 'sol') { const x = b.base.x + Math.sin(b.ph * 0.3) * 1.2, z = b.base.z + Math.cos(b.ph * 0.2) * 1.2; m.position.set(x, heightAt(x, z) + 0.02 + Math.max(0, Math.sin(b.ph * 4)) * (b.c.look.shape === 'grasshopper' ? 0.15 : 0), z); }
-      else { m.position.copy(b.base); }
+      else { m.position.copy(b.base); if (b.mode === 'arbre') m.rotation.set(Math.PI / 2, Math.PI, 0); }   // sur un tronc : tête en haut, dos vers nous
       { const u = m.userData; if (u.lx !== undefined) { const dx = m.position.x - u.lx, dz = m.position.z - u.lz; if (dx * dx + dz * dz > 1e-7) { const want = Math.atan2(dx, dz) + (b.mode === 'plage' ? Math.PI / 2 : 0); /* regarde où il va ; le crabe marche de côté */ let a = want - m.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); m.rotation.y += a * Math.min(1, dt * 8); } } u.lx = m.position.x; u.lz = m.position.z; }
       const wl = m.getObjectByName('wl'), wr = m.getObjectByName('wr'); if (wl && wr && (b.mode === 'air' || b.mode === 'eau')) { wl.rotation.z = Math.sin(b.ph * 25) * 0.8; wr.rotation.z = -wl.rotation.z; }
+      else if (wl && wr && /butterfly|moth/.test(b.c.look.shape)) { wr.rotation.z = 0.55 + Math.sin(b.ph * 2.4) * 0.5; wl.rotation.z = -wr.rotation.z; }   // posé : les ailes s'ouvrent et se ferment doucement
       if (running && m.position.distanceTo(this.pos) < 2.6) { b.flee = 0.01; }
     }
     for (const b of this.bugs) if (b.c.rare && b.c.rare < 0.5 && !b.mesh.userData.sp) { b.mesh.userData.sp = 1; }
