@@ -523,6 +523,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Salon : canapés, fauteuils, chaises, tables (lot 1)
 - [x] Chambre : lits, commodes, petits meubles (lot 2)
 - [x] Cuisine : frigo, cuisinière, évier, plan de travail, bouilloire (lot 3)
-- [ ] Luminaires, cadres, étagères, tapis, livres
-- [ ] Plantes d'intérieur (cactus)
-- [ ] Icônes du catalogue à refaire d'après les nouveaux modèles
+- [x] Luminaires, cadres, étagères, tapis, livres (lot 4)
+- [x] Plantes d'intérieur : cactus refaits + 3 nouvelles (monstera, caoutchouc, palmier)
+- [x] Icônes du catalogue : rendues depuis les modèles, rien à faire

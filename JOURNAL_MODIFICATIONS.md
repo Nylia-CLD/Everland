@@ -812,3 +812,13 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Frigo rétro crème aux angles arrondis, poignées dorées, aimants (fleur, feuille, citron, dessin) ; cuisinière émaillée crème et vert sauge à 4 feux en fonte, boutons dorés, four à hublot ; évier-timbre en céramique crème, robinet col de cygne doré, rideau à carreaux dessous ; plan de travail sauge à plan en bois massif avec planche à pain, pot à ustensiles et tomates ; bouilloire émaillée corail sur dessous de plat.
 - Les meubles bas font presque 1 case de large (0,97 m) : alignés, ils se touchent comme une vraie cuisine (avant, 16 cm de vide entre chacun).
 - Planches : planches/Meubles-cuisine-avant-apres.jpg, Meubles-cuisine-en-jeu.jpg.
+
+## 22/12 — Étape 8.4, lot 4 : luminaire, tableaux, étagères, tapis, livres, plantes (meubles3d.ts)
+- Lampadaire de salon : pied tourné sur trépied, abat-jour plissé crème légèrement lumineux, liserés corail, tirette dorée (pas de vraie lampe : chaque lumière ajoutée recompile toutes les matières et fige le jeu).
+- « Grand tableau » = chevalet avec un paysage peint (île, mer, maisonnette) et pots de peinture ; « Cadre photo » = cadre doré avec photo de deux amis et fleur.
+- Pile de livres reliés (pages, filets dorés, marque-page, tasse posée dessus) ; étagères basses garnies de livres de couleurs, plante et bocal de bonbons.
+- Tapis tressé ovale (anneaux crème, corail, sauge, miel) et tapis rayé à franges.
+- Cactus côtelés à épines crème et fleur rose dans des pots en terre cuite peints.
+- NOUVEAU : 3 plantes d'intérieur au catalogue (f_plante_monstera, f_plante_caoutchouc, f_plante_palmier, 1 case, intérieur).
+- Les icônes du catalogue sont rendues depuis les modèles (ui/thumbs.ts) : elles suivent toutes seules.
+- Planches : planches/Meubles-deco-plantes-avant-apres.jpg, Meubles-deco-en-jeu.jpg. La lampe de chevet et le tabouret gardent leur modèle déjà refait (decoMesh).
