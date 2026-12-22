@@ -418,8 +418,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] 6.5 Robe : ourlet remonté, on voit les jambes marcher ; la jupe se balance et s'envole un peu en courant.
 - [x] 6.5 Coudes : chaque bras devient un maillage à deux os (épaule, coude), la main et l'outil suivent l'avant-bras. Coudes pliés en courant (bras qui pompent), un peu en marchant, assis, en mangeant, en saluant ; tendus pendant les gestes d'outils.
 - [x] 6.6 Manger : il n'y avait aucune animation. On porte l'aliment à la bouche à deux mains, trois bouchées (il rétrécit), miettes, cœur, petite tape sur le ventre.
-- [ ] 6.6 Montrer un objet, émotions à la caméra du jeu : à revoir.
-- [ ] 6.4 Nage, plongée, combinaison : revérifier en vitesse réelle et vus par l'autre joueur.
+- [x] 6.6 Émotions lisibles de loin : bulle dessinée au-dessus de la tête (surpris « ! », joyeux note de musique, triste traits bleus et goutte, fâché veine rouge, amoureux cœurs, endormi « Z ») + coudes selon l'humeur. Montrer un objet : bras tendus (inchangé).
+- [x] 6.4 Nage et plongée : aucune saccade mesurée à 60 images/s ; la plongée de l'autre joueur passe par l'action 'dive' (déjà relayée).
 - [ ] Tapis à l'intérieur (sol 'tapis' pour le son des pas) : quand le fil du son aura sa détection.
 ## 22/12 — tailles des objets (trouvailles des bots)
 - [x] Objets ramassés de tailles incohérentes : ammonite 17 cm, framboise 19 cm, branche 84 cm, ruche 80 cm, crevette 79 cm, buisson 1,35 m (plus grand que le personnage). Corrigé : fourchette de taille par famille (planches/Tailles-objets-avant-apres.jpg)
