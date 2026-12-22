@@ -275,3 +275,12 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Pelle, filet vérifiés en caméra du jeu : lame, trou et coup de filet bien visibles ; retour à la marche sans à-coup
 - [ ] Modèles des outils en main : refaits dans le fil « Refaire les modèles 3D ratés » (les gestes s'adaptent tout seuls à la forme du modèle)
 - [ ] Bugs généraux du jeu : autres fils (bots, intégrateur)
+
+## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
+Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
+- [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
+- [ ] Herbes hautes, fleurs et buissons
+- [ ] Rochers et souches
+- [ ] Bâtiments un par un : mairie, boutique, musée, maisons (3 niveaux), aéroport, camping
+- [ ] Ponts, rampes et échelles accordés aux nouvelles falaises
+- [ ] Squelette de cerf de la place : très grand, bois cassés visuellement, à refaire
