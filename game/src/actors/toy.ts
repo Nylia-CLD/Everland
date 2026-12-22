@@ -186,13 +186,44 @@ function toolMeshBase(kind: string): THREE.Group {
     const edge = plate(gloss(0xdfe6ee, 0.2), smoothOutline([[0.13, 0.36], [0.155, 0.38], [0.168, 0.45], [0.155, 0.52], [0.13, 0.54], [0.145, 0.45], [0.13, 0.36]], 24), 0.012, 0.003); edge.rotation.y = -Math.PI / 2; g.add(edge);
   }
   else if (kind === 'axe_old') { stick(0.5, 0.018); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.13, -0.04); sh.quadraticCurveTo(0.17, 0.05, 0.13, 0.14); sh.lineTo(0, 0.1); sh.lineTo(0, 0); const head = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2 }), M); head.position.set(0.01, 0.32, -0.015); g.add(head); }
-  else if (kind === 'rod') {   // canne en bambou : poignée en liège, moulinet, nœuds du bambou, anneaux
-    const BB = plush(0xd8b46a, 0.6), ND = plush(0xb08a48, 0.6); g.add(taper(plush(0xc89a6a, 0.85), [[0, -0.09, 0], [0, 0.1, 0]], 0.022, 0.02, 4, 12));
-    const pts: [number, number, number][] = []; for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push([0, 0.1 + t * 1.0, t * t * 0.09]); }
-    g.add(taper(BB, pts, 0.016, 0.006, 40, 8)); const cv = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
-    for (let k = 1; k < 7; k++) { const q = cv.getPointAt(k / 7); const n = cyl(ND, 0.0175 - k * 0.0015, 0.012); n.position.copy(q); g.add(n); }
-    const reel = cyl(gloss(0xe0675c, 0.35), 0.036, 0.026); reel.rotation.z = Math.PI / 2; reel.position.set(0.04, 0.05, 0.01); g.add(reel); const ax = cyl(gloss(0xd8d8de, 0.3), 0.008, 0.05); ax.rotation.z = Math.PI / 2; ax.position.set(0.02, 0.05, 0.01); g.add(ax);
-    const kn = cyl(gloss(0xf4efe4, 0.4), 0.008, 0.03); kn.position.set(0.055, 0.075, 0.01); g.add(kn);
+  else if (kind === 'rod') {   // 22/12 — canne refaite, même famille que la pelle, la hache et le filet ; 1,4 m, échelle 1
+    // origine = la main (sur la poignée) ; canne vers +y, qui ploie vers +z (au repos +z regarde le sol) ; moulinet et anneaux côté +z
+    const Wv = varnish(TOOL_COLORS.wood), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
+    // poignée en liège crème, bagues vert sauge et dorées, talon doré
+    g.add(taper(varnish(0xe6cf9e, 0.75), [[0, -0.1, 0], [0, 0.0, 0], [0, 0.13, 0]], 0.021, 0.019, 10, 14));
+    for (let k = 0; k < 6; k++) { const r2 = torus(varnish(0xd2b47e, 0.8), 0.0205, 0.0018); r2.rotation.x = Math.PI / 2; r2.position.y = -0.085 + k * 0.04; g.add(r2); }   // grain du liège
+    g.add(ell(Au, 0, -0.112, 0, 0.022, 0.016, 0.022));
+    for (const [y, m] of [[0.135, Sg], [0.16, Au]] as [number, THREE.Material][]) { const c = cyl(m, 0.019, 0.024, 0.017, 16); c.position.y = y; g.add(c); }
+    // brin en bois verni qui ploie, 5 anneaux dorés côté +z
+    const pts: [number, number, number][] = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push([0, 0.17 + t * 1.12, t * t * 0.16]); }
+    g.add(taper(Wv, pts, 0.0165, 0.0055, 50, 10));
+    const cv = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+    const guides: THREE.Vector3[] = [];
+    for (const t of [0.12, 0.33, 0.52, 0.7, 0.86, 0.995]) { const q = cv.getPointAt(t), tg = cv.getTangentAt(t), n = new THREE.Vector3(0, -tg.z, tg.y).normalize(), rr = 0.012 - t * 0.006;
+      const ring = torus(Au, rr, 0.0018); ring.position.copy(q).addScaledVector(n, 0.012 + rr); ring.lookAt(ring.position.clone().add(tg)); g.add(ring);
+      const foot = cyl(Au, 0.002, 0.012); foot.position.copy(q).addScaledVector(n, 0.007); foot.lookAt(foot.position.clone().add(n)); foot.rotateX(Math.PI / 2); g.add(foot); guides.push(ring.position.clone()); }
+    { const tipC = cyl(Au, 0.0055, 0.016, 0.004, 10); tipC.position.copy(cv.getPointAt(1)); g.add(tipC); }
+    // bagues vert sauge le long du brin, liane avec 3 feuilles au-dessus de la poignée
+    for (const t of [0.06, 0.4, 0.62]) { const q = cv.getPointAt(t); const b2 = torus(Sg, 0.0145 - t * 0.008, 0.0028); b2.position.copy(q); b2.lookAt(q.clone().add(cv.getTangentAt(t))); g.add(b2); }
+    { const vp: [number, number, number][] = []; for (let k = 0; k <= 18; k++) { const t = k / 18, a = t * Math.PI * 2.6 + 0.3, q = cv.getPointAt(0.04 + t * 0.14), r = 0.017 - t * 0.002; vp.push([q.x + Math.sin(a) * r, q.y, q.z + Math.cos(a) * r]); }
+      g.add(taper(Lf, vp, 0.0042, 0.0028, 40, 6));
+      for (const [k, d] of [[3, Lf], [9, LfD], [15, Lf]] as [number, THREE.Material][]) { const [x, y, z] = vp[k], a = (k / 18) * Math.PI * 2.6 + 0.3; const l = ell(d, x + Math.sin(a) * 0.014, y + 0.004, z + Math.cos(a) * 0.014, 0.016, 0.007, 0.0038); l.rotation.y = a; l.rotation.z = 0.5; g.add(l); } }
+    // moulinet vert sauge et or, côté +z, manivelle à bouton crème
+    const RP = new THREE.Vector3(0, 0.06, 0.05);
+    { const foot = cyl(Au, 0.005, 0.035); foot.rotation.x = Math.PI / 2; foot.position.set(0, 0.06, 0.03); g.add(foot);
+      const drum = cyl(Sg, 0.034, 0.03, 0.034, 24); drum.rotation.z = Math.PI / 2; drum.position.copy(RP); g.add(drum);
+      for (const sx of [-1, 1]) { const rim = torus(Au, 0.034, 0.004); rim.rotation.y = Math.PI / 2; rim.position.set(sx * 0.015, RP.y, RP.z); g.add(rim); }
+      const spool = cyl(Cr, 0.024, 0.026, 0.024, 20); spool.rotation.z = Math.PI / 2; spool.position.copy(RP); g.add(spool);
+      const ax = cyl(Au, 0.006, 0.02); ax.rotation.z = Math.PI / 2; ax.position.set(0.024, RP.y, RP.z); g.add(ax);
+      const arm = cyl(Au, 0.004, 0.04); arm.position.set(0.034, RP.y + 0.016, RP.z); g.add(arm);
+      g.add(ell(Cr, 0.044, RP.y + 0.036, RP.z, 0.008, 0.011, 0.008));
+      const f = new THREE.Group(); f.position.set(-0.018, RP.y, RP.z); f.rotation.y = -Math.PI / 2; f.scale.setScalar(1.1);   // petite fleur crème sur le flanc du moulinet
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.009, Math.cos(a) * 0.009, 0, 0.0075, 0.0075, 0.0035)); }
+      f.add(ell(Au, 0, 0, 0.003, 0.0042, 0.0042, 0.0035)); g.add(f); }
+    { // fil crème du moulinet au bout, en passant par les anneaux
+      const lp = [RP.clone().add(new THREE.Vector3(0, 0.0, 0.026)), ...guides, cv.getPointAt(1).add(new THREE.Vector3(0, 0.004, 0.002))];
+      const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lp), 60, 0.0011, 4, false), varnish(0xfaf4e6, 0.6)); g.add(line); }
+    g.userData.tip = cv.getPointAt(1);
   }
   else if (kind === 'rod_old') { let y = -0.08; for (let k = 0; k < 6; k++) { const s = cyl(k < 2 ? Wd : W, 0.014 - k * 0.0018, 0.18); s.position.set(0, y + 0.09, k * k * 0.004); s.rotation.x = k * 0.05; g.add(s); y += 0.175; } const reel = cyl(gloss(0xf05a5a), 0.035, 0.03); reel.rotation.z = Math.PI / 2; reel.position.set(0.03, 0.06, 0); g.add(reel); }
   else if (kind === 'net') {
@@ -629,7 +660,8 @@ export class Toy {
     // 22/12 : pelle portée par le milieu du manche, lame devant légèrement relevée, poignée en D derrière (visible depuis la caméra de jeu)
     { const t = this.toolSlot.children[0]; if (t && t.userData.carry) { t.position.y = -t.userData.carry; } }
     if (kind === 'shovel') this.toolRest = 1.75;
-    this.toolSlot.rotation.set(this.toolRest, 0, kind === 'can' ? 0 : -0.22); this.toolSlot.position.set(0.05, 0, 0); this.toolSlot.scale.setScalar(kind === 'ladder' || kind === 'pole' || kind === 'shovel' ? 1 : 1.3);   // pelle : modèle à taille réelle (1,05 m)
+    if (kind === 'rod') this.toolRest = 1.05;   // canne tenue un peu relevée devant (30° au-dessus de l'horizontale), le bout ploie vers l'avant : ne traîne plus par terre
+    this.toolSlot.rotation.set(this.toolRest, 0, kind === 'can' ? 0 : -0.22); this.toolSlot.position.set(0.05, 0, 0); this.toolSlot.scale.setScalar(kind === 'ladder' || kind === 'pole' || kind === 'shovel' || kind === 'rod' ? 1 : 1.3);   // pelle : modèle à taille réelle (1,05 m)
   }
 
   // ---------- émotions ----------
