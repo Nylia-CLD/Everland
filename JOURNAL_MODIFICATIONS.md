@@ -114,6 +114,10 @@ Récolte vérifiée de bout en bout (Playwright) : semer une tomate, la laisser 
 `game/src/ui/ui.ts` : l'encyclopédie affiche les heures et ne marque « en ce moment » que si l'heure convient.
 Difficulté de la pêche : jauge de l'autre fil (PR 2, 62) gardée telle quelle.
 Testé (Playwright) : don d'un thon au 10e don → texte + billet ; fossile ; apparition sans erreur.
+## 22/12 (14 h 30) — objets tombés : posés exactement au sol (relevé par les bots)
+- **Cause** : un objet tombé s'arrêtait toujours à 10 cm du sol, mesurés depuis son point d'origine et dans une inclinaison au hasard. Selon sa forme il flottait (brochette, navet, graines) ou s'enfonçait (flocon, cosmos).
+- **Correctif** : `world/pose.ts` (nouveau) calcule le point le plus bas du vrai modèle ; `pickups.js` s'en sert pendant la chute et au repos. L'objet se remet debout, ou se couche s'il est haut et fin. Même chose pour le cadeau du ballon et les fruits que l'autre joueur fait tomber. Les objets tombés ont une ombre.
+- **Mesuré** : 445 objets, écart 0,00 cm ; 7 sortes d'arbres fruitiers secoués pour de vrai, 21 fruits, écart 0. Pas testés en jeu : le cadeau du ballon et la partie à deux.
 
 ## 22/12 (11 h 30) — objets qui flottent, tailles, pentes (feuille de route 0.4, 0.5, 0.6)
 - **Flottants** (recherche automatique par petits cubes de 6 cm reliés au sol ; île TEST, 6 bâtiments, 6 îles de voyage) : banc de la boutique, sachets, pots, caisse, sacs à dos et combinaison dans la boutique, écrans de l'aéroport, lanternes du camping (pendues dans le vide, maintenant sur les poteaux), chapeaux des piliers de pont (`lowCaps`), bâche de l'étal de miel (`honeyStall`), flocon.
