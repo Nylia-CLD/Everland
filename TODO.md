@@ -279,6 +279,12 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [ ] Modèles des outils en main : refaits dans le fil « Refaire les modèles 3D ratés » (les gestes s'adaptent tout seuls à la forme du modèle)
 - [ ] Bugs généraux du jeu : autres fils (bots, intégrateur)
 
+## Message du 22/12 1h19 — un outil à la fois, en commençant par la pelle (une animation par surface)
+- [x] Pelle : la surface touchée est reconnue (terre/herbe, sable, neige, chemin posé, eau, souche, arbre, caillou, mur)
+- [x] Terre : mottes + brins d'herbe, croc sourd ; sable : grains clairs, souffle, trou couleur sable ; neige : poudre blanche, crissement
+- [x] Chemin posé : la lame racle, éclats de la couleur du sol ; mur : rebond, poussière, toc mat ; arbre : tronc qui tremble, feuilles, toc de bois ; caillou : étincelles, tintement ; eau : « non » de la tête
+- [x] Fossile : l'objet sort du trou en tournant (terre et étincelles) et vole jusqu'aux mains
+- [ ] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
 Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
 - [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
@@ -321,3 +327,9 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] 2.5 Petites voix des habitants par personnalité — à juger à l'oreille
 - [ ] 2.6 Réglages séparés : musique, ambiance et bruitages sont faits ; volumes à juger par la créatrice
 - [ ] Pluie : le son est prêt, il attend la météo (4.2)
+
+## 22/12 — outils un par un (message du 22/12 0 h 19) : 1. la pelle
+- [x] Planche du modèle (planches/Pelle-1-planche.png) puis modèle 3D (style vert sauge, bois, or, fleur, liane) et prise en main : portée par le milieu du manche, lame devant (planches/Pelle-avant-apres.jpg)
+- [ ] Animations de la pelle sur chaque sol (terre, sable, neige, chemin, mur, arbre, caillou, eau) : fil « Animer les outils et les récoltes »
+- [ ] Ensuite : hache, filet, canne, arrosoir, lance-pierre, échelle, perche, un par un
+- [ ] Trouvailles des bots à vérifier : outils dans la tête, tailles (coquillages, ammonite, graines, branche, buisson, sac de Poufs), objets enfoncés (tentes, feu de veillée, grande roue, distributeur, clôture de corde)
