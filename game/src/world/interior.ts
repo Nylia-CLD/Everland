@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { solidBoxOf } from './solidBox';
 import { miniTent } from './objets3d';
 import * as P from './props';
 import * as D from './deco';
@@ -176,8 +177,12 @@ export function houseInterior(id, big, furn, villager, style) {
 export function addFurn(I: Interior, f: { id: string; x: number; z: number; r: number }) {
   const od = D.objDef(f.id);
   const m = od ? od.make() : P.furniture(f.id); m.position.set(f.x, 0, f.z); m.rotation.y = f.r; m.userData.furn = f; I.furnGroup!.add(m);
-  const sz: [number, number] = od ? (/rug/.test(f.id) ? [0, 0] : [od.w * 0.9, od.h * 0.9]) : (P.FURN_SIZE[f.id.replace('m_', '')] ?? [0.6, 0.6]);
-  if (sz[0] > 0) { const rot = Math.abs(Math.sin(f.r)) > 0.5; I.solids.push({ x0: f.x - (rot ? sz[1] : sz[0]) / 2, x1: f.x + (rot ? sz[1] : sz[0]) / 2, z0: f.z - (rot ? sz[0] : sz[1]) / 2, z1: f.z + (rot ? sz[0] : sz[1]) / 2 }); }
+  // on bute sur ce qui se voit, pas sur la taille des cases ; rien si l'objet est plat (tapis) ou en hauteur
+  const b = solidBoxOf(f.id, m); if (!b) return;
+  const side = Math.abs(Math.sin(f.r)) > 0.5, push = (x0: number, x1: number, z0: number, z1: number) => I.solids.push({ x0: f.x + x0, x1: f.x + x1, z0: f.z + z0, z1: f.z + z1 });
+  if (/arche|guirlande/.test(f.id)) {   // on passe dessous : seuls les deux montants bloquent
+    const t = 0.28; if (side) { push(b.min.x, b.max.x, b.min.z, b.min.z + t); push(b.min.x, b.max.x, b.max.z - t, b.max.z); } else { push(b.min.x, b.min.x + t, b.min.z, b.max.z); push(b.max.x - t, b.max.x, b.min.z, b.max.z); }
+  } else push(b.min.x, b.max.x, b.min.z, b.max.z);
 }
 function villagerFurniture(vi: number) {
   const beds = ['f_bed_single_A', 'f_bed_single_B', 'f_bed_double_A', 'f_bed_double_B'], seats = ['f_couch', 'f_couch_pillows', 'f_armchair', 'f_armchair_pillows'], shelves = ['f_shelf_B_large_decorated', 'f_cabinet_medium_decorated', 'f_cabinet_small_decorated', 'f_shelf_B_small_decorated'];
@@ -708,7 +713,7 @@ export function museumInterior(museum) {
     const sg = sign(sx < 0 ? '← Aquarium' : 'Insectes →', 2.2);
     (sg.position.set(x - sx * 0.17, 3.75, 0), (sg.rotation.y = (-sx * Math.PI) / 2), g.add(sg));
   }
-  (block(-35, -7, 6.55, 8), block(7, 28, 6.2, 8), g.add(box(M(0xc3b89e), 0, 0.28, -6.91, 13.97, 0.56, 0.11)));
+  (g.add(box(M(0xc3b89e), 0, 0.28, -6.91, 13.97, 0.56, 0.11)));
   const N = 10,
     rise = 0.21,
     run = 0.34,
