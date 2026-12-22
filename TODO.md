@@ -485,3 +485,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Raretés par heure (41 bestioles) et par saison, heures dans l'encyclopédie.
 - [x] Don au musée : petit mot sur la trouvaille, progression, billets d'avion aux paliers.
 - [ ] Difficulté de pêche et d'insectes : à juger en jouant (jauge de pêche gardée).
+
+## 22/12 — taille des fruits (bots : « énormes », 51 à 89 cm)
+- [x] Fruits d'arbre ramenés à 30-35 cm, la même taille dans l'arbre, au sol et en main (taille choisie le 22/12 : intermédiaire, ronds et lisibles) (planches/Fruits-taille-avant-apres.jpg)

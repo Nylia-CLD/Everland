@@ -656,6 +656,9 @@ export class Island {
     else t = D.tree(kind, se as any, i * 7 + j * 3, fruit);
     P.bakeStatic(t); windy(t, kind === 'palm' || kind === 'bamboo' || kind === 'banana' ? 0.09 : 0.055, 3, (n) => !/trunk|tronc|fruit/i.test(n)); const p = this.at(i, j); t.position.copy(p); t.rotation.y = (i * 7 + j * 3) % 6;
     this.scene.add(t); this.occ[idx(i, j)] = 1;
+    { // 22/12 : chaque fruit de l'arbre a la même taille visible qu'au sol (FRUIT_SIZE), quelle que soit l'échelle de l'arbre
+      const fg = kind === 'pine' ? null : t.getObjectByName('fruits');
+      if (fg) { t.updateMatrixWorld(true); for (const f of fg.children) { const sz = new THREE.Box3().setFromObject(f).getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); if (m > 1e-3) f.scale.multiplyScalar(P.FRUIT_SIZE / m); } } }
     this.things.set(key, { key, type: 'tree', i, j, mesh: t, data: { kind, fruit } });
   }
   addBerry(i: number, j: number, fruit: 'fraise' | 'framboise') { const key = this.key('berry', i, j); const picked = this.edits['picked:' + i + ',' + j] === today(); const m = N.berryBush(fruit, i * 7 + j, !picked && this.season !== 'hiver'); windy(m, 0.03, 0.8); m.position.copy(this.at(i, j)); m.rotation.y = i + j; this.scene.add(m); this.occ[idx(i, j)] = 1; this.things.set(key, { key, type: 'berry', i, j, mesh: m, data: { fruit } }); }

@@ -744,3 +744,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/actors/toy.ts, toolMeshBase('ladder') : montants en bois verni légèrement resserrés en haut, 6 barreaux plus foncés cerclés d'or, patins vert sauge, embouts dorés, petite fleur crème sur le dernier barreau, liane sur un montant. Même taille et même repère qu'avant.
 - toolMeshBase('pole') : bambou verni couleur naturelle, nœuds vert sauge cerclés d'or avec une petite feuille, poignée en tissu crème au niveau de la main, embouts vert sauge. Même longueur (1,5 m) et même repère.
 - Non fait : l'échelle posée contre une falaise (autre modèle, game.ladders), à refaire ensuite dans le même style.
+
+## 22/12 — taille des fruits : 30 à 35 cm partout
+- Relevé par les bots : 51 à 71 cm dans l'arbre et jusqu'à 89 cm au sol, aussi gros que la tête du personnage.
+- game/src/world/props.ts : ITEM_SIZE des fruits d'arbre (citron, pomme, orange, poire, pêche, cerise, coco, banane) ramené à 0,24-0,26 (× 1,3 au sol = 31-34 cm). Nouvelle constante FRUIT_SIZE = 0,31 m.
+- game/src/world/island.ts, addTree : chaque fruit accroché à l'arbre est mis à FRUIT_SIZE en taille visible, quelle que soit l'échelle de l'arbre (la forme des arbres ne change pas).
+- Mesuré en secouant 7 arbres : 28 à 31 cm dans l'arbre, 30 à 36 cm au sol (avant 51-65 et 51-73).
