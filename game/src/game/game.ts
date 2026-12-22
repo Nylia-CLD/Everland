@@ -2007,7 +2007,7 @@ export class Game {
     if (kind === 'boutique')
       return this.ui.say(
         STAFF.boutique.name,
-        "Bienvenue à la boutique ! Je rachète tout ce que tu trouves, et j'ai de nouveaux meubles chaque jour.",
+        "Bienvenue à la boutique ! Je rachète tout ce que tu trouves, et j'ai de nouveaux meubles chaque jour. " + this.marketNews40(),
         toy,
         'happy',
         [
@@ -2511,9 +2511,21 @@ export class Game {
       ));
   }
   // ---------- économie ----------
+  // ---------- 9.6 (22/12) : des prix qui varient un peu chaque jour, et un « article du jour » mieux payé ----------
+  /** multiplicateur du jour pour une famille d'objets (poissons, insectes, fruits, plats…), entre 0,85 et 1,2, le même pour les deux joueuses */
+  dayMult40(kind: string) { if (kind === 'furniture' || kind === 'plan') return 1; const h = hashStr(today() + ':' + kind) % 1000; return Math.round((0.85 + (h / 1000) * 0.35) * 100) / 100; }
+  /** article du jour : une bestiole ou un produit payé 1,5 fois */
+  featured40(): string { const pool = [...FISH, ...BUGS].filter((c) => !c.only).map((c) => c.id).concat(['pomme', 'poire', 'cerise', 'coco', 'citron', 'fraise', 'tomate', 'melon']); return pool[hashStr('vedette:' + today()) % pool.length]; }
+  sellPrice40(id: string) { const d = itemDef(id); return Math.max(1, Math.round(d.price * (d.kind === 'furniture' ? 0.25 : 1) * this.dayMult40(d.kind) * (id === this.featured40() ? 1.5 : 1))); }
+  /** une phrase pour Bastien : la famille la mieux payée aujourd'hui et l'article du jour */
+  marketNews40() {
+    const K: Record<string, string> = { fish: 'les poissons', bug: 'les insectes', fruit: 'les fruits', food: 'les plats et légumes', fossil: 'les fossiles', material: 'les matériaux', shell: 'les coquillages' };
+    const best = Object.keys(K).sort((a, b) => this.dayMult40(b) - this.dayMult40(a))[0], pct = Math.round((this.dayMult40(best) - 1) * 100);
+    return `Aujourd'hui, ${K[best]} se vendent bien${pct > 0 ? ` (+${pct} %)` : ''}, et je paie très cher : ${itemDef(this.featured40()).name}.`;
+  }
   sell(i: number, all = false) {
     const s = this.save.inv[i]; if (!s) return; const def = itemDef(s.id); if (def.kind === 'plan') { this.ui.toast('On ne vend pas un plan de construction !'); return; } const n = all ? s.n : 1;
-    this.save.money += Math.round(def.price * (def.kind === 'furniture' ? 0.25 : 1)) * n; s.n -= n; if (s.n <= 0) this.save.inv.splice(i, 1);
+    this.save.money += this.sellPrice40(s.id) * n; s.n -= n; if (s.n <= 0) this.save.inv.splice(i, 1);
     this.sfx.play('coin'); this.ui.refresh(); this.persist();
   }
   buyItem(id: string) { const p = itemDef(id).price; if (this.save.money < p) return this.ui.toast(`Il te manque ${p - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= p; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} est dans ton sac ! Pose-le chez toi.`, true); }

@@ -496,3 +496,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Caméra qui saute quand on tourne : mesuré sur maison, mairie, camping, boutique, aéroport ; après la première image, chaque pas suit la souris (pas plus que l'arc normal).
 - [x] Silhouette crème sans obstacle sur le ponton : les sols et pontons ne comptent plus. Tache crème sur la tête quand l'outil passe derrière : tout le corps est dessiné après la silhouette.
 - [ ] Feuillages au premier plan qui cachent le personnage : laissé tel quel, car la caméra ne doit pas bouger à cause des arbres (sa règle du 22/12). À reparler avec elle si ça la gêne.
+
+## 22/12 — feuille de route 9.6
+- [x] Prix qui varient un peu chaque jour + article du jour annoncé par Bastien.
+- [x] Équilibre des métiers vérifié sur le papier (écart max ≈ ×3,8).
+- [ ] Commandes d'habitants : PR 65 (fil des habitants).
