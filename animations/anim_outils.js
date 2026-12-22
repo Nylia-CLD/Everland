@@ -386,6 +386,9 @@
         if (Rz.t >= 0.5) { this.held.scale.copy(Rz.s); this.held.position.set(0, this.held.position.y, 0.05); this.__rise = null; }
       } else if (Rz) this.__rise = null;
       var S = this.__ao;
+      if (!S && String(this.tool || '').indexOf('can') === 0 && this.toolSlot) {   // arrosoir porté avant-bras relevé : il ne traîne plus au sol, on garde le balancement de la marche
+        var sw = this.armR.rotation.x + 0.35; this.armR.rotation.x = -1.2 + sw * 0.35; this.toolSlot.rotation.x = this.toolRest - this.armR.rotation.x - 0.35 + 0.0;
+      }
       if (!S) { var t0 = this.toolSlot && this.toolSlot.children[0]; if (t0 && t0.userData.carry && t0.position.y !== -t0.userData.carry) t0.position.y = -t0.userData.carry; return; }   // geste interrompu : la main revient au milieu du manche
       if (S.hold > 0) S.hold -= dt; else S.t += dt;   // petit arrêt au moment du choc (hitStop)
       try {

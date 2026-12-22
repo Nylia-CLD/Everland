@@ -556,5 +556,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 
 ## Relevé des bots du 22/12 (mains nues)
 - [x] Mains nues : réponse par matière au lieu du saut identique sans son
-- [ ] Revérifier sur main actuel : pelle sur le sable, hache dans le vide (tableau des bots fait avant la PR 59)
-- [ ] Arrosoir : pose de port avant-bras relevé (demande du fil des modèles)
+- [x] Revérifié : pelle sur le sable = grains et son sable (le son terre du jeu est coupé) ; hache dans le vide = fouettement (sons hors g.sfx, maintenant dans window.__aoSndLog)
+- [x] Arrosoir : pose de port avant-bras relevé (demande du fil des modèles)
