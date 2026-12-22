@@ -259,7 +259,7 @@ export class UI {
     // petits ronds pour les places vides, bulle d'actions sur l'objet choisi, Poufs et garde-robe en pastilles.
     this.page = 0; this.selInv = -1; let first = true;
     const draw = () => {
-      const s = this.g.save; const N = s.bag; const COLS = N > 28 ? 14 : N > 20 ? 10 : Math.max(5, Math.ceil(N / 2)); const rows = Math.ceil(N / COLS);
+      const s = this.g.save; const N = s.bag; const fit = Math.max(4, Math.floor((innerWidth / (parseFloat(getComputedStyle(this.root).zoom) || 1) - (innerWidth < 700 ? 40 : 140)) / (innerWidth < 700 ? 50 : innerWidth < 1150 ? 60 : 70))); const COLS = Math.min(fit, N > 28 ? 14 : N > 20 ? 10 : Math.max(5, Math.ceil(N / 2))); const rows = Math.ceil(N / COLS);
       this.panelKind = mode; this.pageCount = 1; this.panel.className = 'bag2' + (first ? ' pop' : ''); this.veil.classList.remove('hidden'); this.root.classList.add('modal', 'bagmode');
       const cells: string[] = [];
       for (let i = 0; i < N; i++) {
