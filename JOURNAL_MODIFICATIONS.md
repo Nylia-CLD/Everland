@@ -899,3 +899,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Les sons d'anim_outils sont notés dans window.__aoSndLog (ils ne passent pas par g.sfx : les bots ne les voyaient pas).
 - Vérifié en jeu (caméra basse) : mur, caillou, eau, chemin, sable ; 0 erreur. Non testé : sons, vrai PC. Vu de dos, l'accroupissement reste discret.
 - Arrosoir porté avant-bras relevé (bras droit à -1,2 rad, l'arrosoir garde son inclinaison) : la main passe d'environ 19 cm à environ 32 cm du sol, pour que le fil des modèles remette l'arrosoir à sa vraie taille. Le geste d'arroser part de cette pose sans à-coup (vérifié en jeu sur le sable).
+
+## 22/12 — statues du musée jugées pièce par pièce (7.4)
+- interior.ts (liste stat) : louve, nefertiti, dogu ne tournent plus le dos aux visiteurs (ry PI → face à la salle et à la caméra).
+- blender/statues2.py : nefertiti() et guerrier() refaits ; game/public/statues.glb régénéré (bpy 5.3 via pip, mêmes autres statues, compression gltf-transform meshopt comme pack.sh).
+- Astuce : `pip install bpy` marche dans le conteneur (pas besoin de Blender) ; lien /home/claude/blender → dépôt/blender pour les chemins des scripts.
+- Squelettes (9) et autres statues : vérifiés en photo, gardés.
