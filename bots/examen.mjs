@@ -43,7 +43,7 @@ async function ouvrir(html, neuve = false) {
   return { ctx, page };
 }
 const photo = async (page, nom) => { const f = path.join(SORTIE, 'photos', nom + '.jpg'); await page.screenshot({ path: f, type: 'jpeg', quality: 72 }); return 'photos/' + nom + '.jpg'; };
-const injecter = async (page) => { await page.addScriptTag({ content: EXAM }); };
+const injecter = async (page) => { await page.addScriptTag({ content: EXAM }); if (!(await page.evaluate(() => !!window.__exam))) throw new Error('examen.js n\'a pas pu démarrer dans la page : ' + (erreurs.at(-1)?.m ?? '?')); };
 const etat = (page) => page.evaluate(() => window.__exam.etat());
 const nouvellesErreurs = (depuis) => erreurs.filter((e) => e.t >= depuis);
 

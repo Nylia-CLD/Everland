@@ -18,6 +18,107 @@
    "photo": null
   },
   {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 2.4 m d'un coup en tournant à côté de mairie",
+   "details": {
+    "lieu": "à côté de mairie",
+    "sautMax": 2.4,
+    "distMin": 6,
+    "distMax": 8.3,
+    "colle": 0,
+    "ecartRotation": 0.32,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-3.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 1.39 m d'un coup en tournant à côté de boutique",
+   "details": {
+    "lieu": "à côté de boutique",
+    "sautMax": 1.39,
+    "distMin": 6.3,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0.21,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-5.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 2.06 m d'un coup en tournant à côté de camping",
+   "details": {
+    "lieu": "à côté de camping",
+    "sautMax": 2.06,
+    "distMin": 6.7,
+    "distMax": 8.1,
+    "colle": 0,
+    "ecartRotation": 0.29,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-6.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 3.93 m d'un coup en tournant à côté de house",
+   "details": {
+    "lieu": "à côté de house",
+    "sautMax": 3.93,
+    "distMin": 6.9,
+    "distMax": 8.4,
+    "colle": 0,
+    "ecartRotation": 0.83,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-7.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "La caméra ne suit plus la souris à côté de house (écart 0.83 rad)",
+   "details": {
+    "lieu": "à côté de house",
+    "sautMax": 3.93,
+    "distMin": 6.9,
+    "distMax": 8.4,
+    "colle": 0,
+    "ecartRotation": 0.83,
+    "tourne": 3.04
+   },
+   "photo": null
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 2.65 m d'un coup en tournant à côté de house",
+   "details": {
+    "lieu": "à côté de house",
+    "sautMax": 2.65,
+    "distMin": 6.1,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0.51,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-9.jpg"
+  },
+  {
+   "examen": "gels",
+   "gravite": "bug",
+   "titre": "Jeu figé 1 fois pendant « outils » (jusqu'à 5109 ms, 4 fois plus qu'une image normale ou plus)",
+   "details": {
+    "durées": [
+     5109
+    ]
+   },
+   "photo": null
+  },
+  {
    "examen": "tailles",
    "gravite": "gene",
    "titre": "1 objet(s) à moitié enfoncés dans le sol après être tombés",
@@ -40,6 +141,17 @@
    "gravite": "gene",
    "titre": "pole : l'outil passe sous les pieds / dans le sol (-0.04 m)",
    "details": {},
+   "photo": null
+  },
+  {
+   "examen": "gels",
+   "gravite": "gene",
+   "titre": "Jeu figé 1 fois pendant « camera » (jusqu'à 1826 ms, 4 fois plus qu'une image normale ou plus)",
+   "details": {
+    "durées": [
+     1826
+    ]
+   },
    "photo": null
   }
  ],
@@ -213,6 +325,89 @@
     "photoFace": "photos/outil-slingshot-face.jpg",
     "photoCote": "photos/outil-slingshot-cote.jpg",
     "photoGeste": "photos/outil-slingshot-geste.jpg"
+   }
+  ],
+  "caméra (tour complet)": [
+   {
+    "lieu": "terrain dégagé (référence)",
+    "sautMax": 1.21,
+    "distMin": 6.3,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0.17,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de aeroport",
+    "sautMax": 0.91,
+    "distMin": 5.7,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0.11,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de mairie",
+    "sautMax": 2.4,
+    "distMin": 6,
+    "distMax": 8.3,
+    "colle": 0,
+    "ecartRotation": 0.32,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de musee",
+    "sautMax": 0.98,
+    "distMin": 5.7,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0.11,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de boutique",
+    "sautMax": 1.39,
+    "distMin": 6.3,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0.21,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de camping",
+    "sautMax": 2.06,
+    "distMin": 6.7,
+    "distMax": 8.1,
+    "colle": 0,
+    "ecartRotation": 0.29,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de house",
+    "sautMax": 3.93,
+    "distMin": 6.9,
+    "distMax": 8.4,
+    "colle": 0,
+    "ecartRotation": 0.83,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de house",
+    "sautMax": 0.91,
+    "distMin": 6.8,
+    "distMax": 8,
+    "colle": 0,
+    "ecartRotation": 0.11,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de house",
+    "sautMax": 2.65,
+    "distMin": 6.1,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0.51,
+    "tourne": 3.04
    }
   ]
  }
