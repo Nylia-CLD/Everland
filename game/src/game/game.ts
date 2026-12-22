@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
+import { METEO, Meteo } from '../world/meteo';
+import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { CAMPEURS } from '../actors/habitants3d';
@@ -3101,7 +3103,7 @@ export class Game {
     if (!t) { if (this.decoRing) this.decoRing.visible = false; if (this.ringKey36) { this.ringKey36 = ''; if (!this.carry) this.ui.setHint(''); } return; }
     if (!this.decoRing) {
       // anneau doré plus épais, avec un liseré blanc, dessiné par-dessus le sol (21/12 nuit : l'ancien se perdait dans l'herbe)
-      const g = new THREE.Group(), mk = (r0: number, r1: number, c: number, o: number) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); m.renderOrder = 30; return m; };
+      const g = new THREE.Group(), mk = (r0: number, r1: number, c: number, o: number) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide })); m.renderOrder = 30; return m; };
       g.add(mk(0.8, 1, 0xffc93a, 0.9), mk(1, 1.06, 0xffffff, 0.9)); g.rotation.x = -Math.PI / 2; this.decoRing = g as any; this.scene.add(g);
     }
     const b = new THREE.Box3().setFromObject(t.mesh); const c = b.getCenter(new THREE.Vector3()); const s = Math.max(0.55, Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.6);
@@ -3214,7 +3216,7 @@ export class Game {
   /** dalles lumineuses sous l'objet porté (même dessin que l'aperçu des plans) */
   decoTiles36(cells: { x: number; z: number; y: number }[], ok: boolean) {
     if (!this.tileTex35) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; g.fillStyle = 'rgba(255,255,255,.28)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.beginPath(); (g as any).roundRect(5, 5, 54, 54, 12); g.fill(); g.stroke(); this.tileTex35 = new THREE.CanvasTexture(c); }
-    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: this.tileTex35, color: ok ? 0x8fd8ff : 0xff8a80, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false }), geo = new THREE.PlaneGeometry(0.92, 0.92);
+    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: this.tileTex35, color: ok ? 0x8fd8ff : 0xff8a80, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), geo = new THREE.PlaneGeometry(0.92, 0.92);
     for (const c of cells) { const t = new THREE.Mesh(geo, mat); t.rotation.x = -Math.PI / 2; t.position.set(c.x, c.y, c.z); t.renderOrder = 30; grp.add(t); }
     grp.userData.tiles36 = true; return grp;
   }
@@ -3266,7 +3268,10 @@ export class Game {
       this.clearGhost36();
       const base = C.type === 'bld' ? (C.k === 'house' ? D.playerHouse(0xffffff) : C.k === 'mairie' ? D.townHall2() : C.k === 'musee' ? P.museumBuilding() : C.k === 'boutique' ? P.shopBuilding() : P.tent(0xffffff)) : (D.objDef(C.k)?.make() ?? P.furniture(C.k));
       const root = new THREE.Group(), hold = new THREE.Group(), turn = new THREE.Group();
-      turn.add(this.tint36(base, ok)); hold.add(turn); root.add(hold); root.userData.mk = mk; root.userData.hold36 = hold; root.userData.turn36 = turn;
+      turn.add(this.tint36(base, ok));
+      // reflet très léger visible à travers le personnage : avec la caméra basse, l'objet porté est souvent caché par sa tête (22/12)
+      const xr = base.clone(), xm = new THREE.MeshBasicMaterial({ color: ok ? 0xbfe9ff : 0xffb3ab, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false });
+      xr.traverse((o: any) => { if (o.isMesh) { o.material = xm; o.renderOrder = 24; } }); turn.add(xr); hold.add(turn); root.add(hold); root.userData.mk = mk; root.userData.hold36 = hold; root.userData.turn36 = turn;
       hold.position.copy(from ?? d.pos); hold.userData.spin36 = spin; hold.userData.born36 = from && !prev ? 0 : 1;   // on part de l'endroit où l'objet était posé
       this.scene.add(root); this.ghost = root;
     }
@@ -3333,6 +3338,7 @@ export class Game {
       this.safe('anim', () => {
         if (!this.interior) {
           this.water?.animate(this.t);
+          (ICI.x = this.pos.x), (ICI.z = this.pos.z);
           this.island.animate(this.t);
         }
         if (this.where === 'home' && this.fc % 120 === 0 && !this.interior && !this.ui.blocking()) {
@@ -3607,12 +3613,28 @@ export class Game {
         (mt as any).emissive && ((mt as any).emissive.setHex(16760944), ((mt as any).emissiveIntensity = off ? 0 : on ? 2.4 : 0.15));
       }
     }
+    const dark = Math.max(0, Math.min(1, (night - 0.3) * 2));
+    for (const l of this.island.lamps) { const q = (l as any).pool; if (q) { q.material.opacity = l.light.intensity > 0 ? dark * 0.8 : 0; q.visible = q.material.opacity > 0.01; } }
+    for (const q of this.island.pools) { (q.material as THREE.MeshBasicMaterial).opacity = dark * 0.75; q.visible = dark > 0.01; }
     // performances : seules les 8 lampes allumées les plus proches éclairent vraiment (les autres gardent leur lueur).
     // Chaque vraie lumière coûte sur chaque pixel, et en changer le nombre fait recalculer tous les matériaux.
     const P0 = this.pos, lit = this.island.lamps.filter((l) => l.light.intensity > 0);
     lit.sort((a, b) => a.light.position.distanceToSquared(P0) - b.light.position.distanceToSquared(P0));
     const keep = new Set(lit.slice(0, 8));
     for (const l of this.island.lamps) l.light.visible = keep.has(l);
+  }
+  meteo?: Meteo;
+  /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
+  updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
+    if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
+    const ile = this.theme ? (this.theme.ground === 'snow' ? 'hiver' : 'ete') : this.island.season;
+    this.meteo.update(this.t, this.pos, this.camera.position, ile, day, !this.interior);
+    const g = Math.max(METEO.pluie.value, METEO.neige.value * 0.7), m = Math.max(g, METEO.mouille.value * 0.35), C = (x: number) => new THREE.Color(x);
+    u.couv.value = m; u.arc.value = METEO.arc.value;
+    if (m > 0.005) { const nuit = 0.16 + 0.84 * day;
+      hor.lerp(C(0xb4c6d4).multiplyScalar(nuit), g * 0.8); top.lerp(C(0x7f9ab4).multiplyScalar(nuit), g * 0.85); u.hor.value.copy(hor); u.top.value.copy(top); u.lit.value.lerp(C(0xd3dde6).multiplyScalar(nuit), g * 0.8); u.shade.value.lerp(C(0x93a6b8).multiplyScalar(nuit), g * 0.8);
+      (this.scene.background as THREE.Color).copy(hor); this.scene.fog!.color.copy(hor); this.sun.intensity *= 1 - 0.55 * g; this.sun.color.lerp(C(0xdde8f2), g * 0.6); this.hemi.intensity *= 1 + 0.12 * g; }
+    METEO.ciel.value.copy(hor).lerp(top, 0.35);
   }
   updateLight() {
     const h = (window as any).__forceHour ?? (this.alwaysDay || this.interior ? 13 : gameTime().h),
@@ -3654,6 +3676,7 @@ export class Game {
         (u.night.value = night),
         (u.t.value = this.t),
         (this.renderer.toneMappingExposure = 1.3),
+        this.updateMeteo(day, hor, top, u),
         this.updateLamps(night),
         (GLASS.emissiveIntensity = 0.12 + 1.1 * night),
         this.post && (this.post.grade.uniforms.night.value = 0.39 * night));
