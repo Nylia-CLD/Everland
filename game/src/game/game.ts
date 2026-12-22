@@ -423,7 +423,7 @@ export class Game {
       const n = new NPC(v.id, v.name, { species: v.species, outfit: v.outfit, acc: v.acc, hab: v.id }, p, v.phrases); this.npcs.push(n); this.scene.add(n.toy.root);
       n.toy.root.visible = !this.isHome(v.id);
     }
-    if (this.started && b.owner === this.net.me) this.ui.toast('Ta maison est construite ! 🏠', true);
+    if (this.started && b.owner === this.net.me) this.ui.toast('Ta maison est prête. Bienvenue chez toi !', true);
   }
   isHome(vid: string) { return this.vie.chezLui(vid); }
   newSave(name: string, look: Look): Save { return { name, look, money: 1000, inv: [], tools: TOOLS.map((t) => t.id), tool: 'none', bag: 20, upgrades: [], caught: [], friends: {}, day: today(), daily: {}, created: Date.now(), outfits: ['tshirt', 'dress', 'overalls', 'sweater', 'none'], v: 2 }; }
@@ -2393,7 +2393,7 @@ export class Game {
       FAC = ['Briques', 'Bois', 'Pierre', 'Crépi'],
       ROOF = ['Tuiles orange', 'Ardoise bleue', 'Violet', 'Vert', 'Ocre', 'Rose', 'Turquoise', 'Brun', 'Bleu lavande', 'Rouge', 'Vert pomme', 'Terre cuite'],
       apply = (patch) => {
-        if (this.save.money < PRICE) return this.ui.toast('Il faut 5 000 Poufs pour les travaux.');
+        if (this.save.money < PRICE) return this.ui.toast('Les travaux coûtent 5 000 Poufs.');
         ((this.save.money -= PRICE),
           this.net.edit(key, { ...this.island.edits[key], ...patch }),
           this.ui.refresh(),
@@ -2785,7 +2785,7 @@ export class Game {
     if (!s) return;
     const def = itemDef(s.id);
     if (s.id.startsWith('friandise_')) {
-      return this.ui.toast('Les visites d’animaux sont désactivées.');
+      return this.ui.toast('Les animaux ne passeront plus te voir.');
       if (this.where !== 'home' || this.interior) return this.ui.toast('Pose la friandise dehors, sur notre île.');
       const a = ANIMALS.find((x) => x.lure === s.id);
       if (!a) return;
@@ -2939,7 +2939,7 @@ export class Game {
       else this.ui.toast(`Miam ! ${def.name}`);
       return;
     }
-    this.ui.toast('Cet objet se vend à la boutique (ou se donne au musée).');
+    this.ui.toast('Celui-là se vend à la boutique, ou se confie au musée.');
   }
   rampRebuild = false;
   /** reconstruit l'île principale (après l'ajout / le retrait d'une rampe) en gardant le joueur à sa place */
@@ -2948,7 +2948,7 @@ export class Game {
     const d = this.dir(); const p = this.pos; const o = worldToUV(p.x, p.z); const du = d.x, dv = -d.z;
     const h0 = naturalH(o.u, o.v); let te = -1, sign = 0;
     for (let t = 0.3; t <= 5; t += 0.1) { const h = naturalH(o.u + du * t, o.v + dv * t); if (Math.abs(h - h0) > 0.7) { te = t; sign = Math.sign(h - h0); break; } }
-    if (te < 0) return this.ui.toast('Mets-toi face à une falaise (en bas ou en haut), assez près, puis utilise le kit de rampe.');
+    if (te < 0) return this.ui.toast('Approche-toi tout près d’une falaise, puis sors le kit de rampe.');
     // fin de la pente de la falaise : là où le sol redevient plat (le haut de la rampe doit être sur du plat, sinon on reste bloqué)
     let tf = te; { let prev = naturalH(o.u + du * te, o.v + dv * te); for (let t = te + 0.1; t <= te + 5; t += 0.1) { const h = naturalH(o.u + du * t, o.v + dv * t); if (Math.abs(h - prev) < 0.004) { tf = t; break; } prev = h; tf = t; } }
     let ts = te; { let prev = naturalH(o.u + du * te, o.v + dv * te); for (let t = te - 0.1; t >= te - 5; t -= 0.1) { const h = naturalH(o.u + du * t, o.v + dv * t); if (Math.abs(h - prev) < 0.004) { ts = t; break; } prev = h; ts = t; } }
@@ -2960,7 +2960,7 @@ export class Game {
     const cur = this.edits['ramps'] ?? { add: [], off: [] };
     const r = { u0: +a.u.toFixed(2), v0: +a.v.toFixed(2), u1: +b.u.toFixed(2), v1: +b.v.toFixed(2), w: 1.8, h0: 0, h1: 0, id: 'u' + Date.now().toString(36) };
     this.take(this.save.inv[slot].id, 1); this.ui.closeAll(); this.sfx.play('fanfare'); this.player.act('raise');
-    this.net.edit('ramps', { add: [...(cur.add ?? []), r], off: cur.off ?? [] }); this.ui.toast('Nouvelle rampe construite ! 🪜', true);
+    this.net.edit('ramps', { add: [...(cur.add ?? []), r], off: cur.off ?? [] }); this.ui.toast('Nouvelle rampe, ça grimpe !', true);
   }
   /** retirer la rampe sous / devant le joueur (on récupère le kit) */
   removeRampHere() {
@@ -2976,7 +2976,7 @@ export class Game {
       const x = p.x + d.x * dist, z = p.z + d.z * dist; const w = waterAt(x, z);
       if (w && w.kind === 'mer') break;
       if (w && !start) start = new THREE.Vector3(p.x + d.x * Math.max(0, dist - 0.7), 0, p.z + d.z * Math.max(0, dist - 0.7));
-      if (!w && start) { const e = new THREE.Vector3(x + d.x * 0.7, 0, z + d.z * 0.7); if (Math.abs(heightAt(e.x, e.z) - heightAt(start.x, start.z)) > 0.5) break; const s = this.save.inv[slot]; this.take(s.id, 1); this.net.edit('bridge:' + Date.now().toString(36), { x0: +start.x.toFixed(2), z0: +start.z.toFixed(2), x1: +e.x.toFixed(2), z1: +e.z.toFixed(2) }); this.sfx.play('fanfare'); this.ui.closeAll(); this.ui.toast('Le pont est construit ! 🌉', true); return; }
+      if (!w && start) { const e = new THREE.Vector3(x + d.x * 0.7, 0, z + d.z * 0.7); if (Math.abs(heightAt(e.x, e.z) - heightAt(start.x, start.z)) > 0.5) break; const s = this.save.inv[slot]; this.take(s.id, 1); this.net.edit('bridge:' + Date.now().toString(36), { x0: +start.x.toFixed(2), z0: +start.z.toFixed(2), x1: +e.x.toFixed(2), z1: +e.z.toFixed(2) }); this.sfx.play('fanfare'); this.ui.closeAll(); this.ui.toast('Le pont est prêt, tu peux traverser !', true); return; }
     }
     this.ui.toast('Mets-toi au bord d\'une rivière, face à l\'autre rive, puis utilise le kit de pont.');
   }
@@ -3305,7 +3305,7 @@ export class Game {
           this.cancelPlacing(),
           this.sfx.play('fanfare'),
           this.player.act('raise'),
-          setTimeout(() => this.ui.toast('La tente de Mme Brindille est installée ! ⛺', true), 600));
+          setTimeout(() => this.ui.toast('Mme Brindille a planté sa tente.', true), 600));
         return;
       }
       const me = this.net.me;
@@ -3417,7 +3417,7 @@ export class Game {
   }
   // ---------- aménagement : déplacer, tourner, ranger ----------
   toggleDeco() {
-    if (this.deco) { if (this.topView) this.toggleTopView(false); this.deco = false; this.carry = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.restoreCarried(); this.ui.setHint(''); this.ui.refresh(); this.ui.toast('Aménagement terminé.'); return; }
+    if (this.deco) { if (this.topView) this.toggleTopView(false); this.deco = false; this.carry = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.restoreCarried(); this.ui.setHint(''); this.ui.refresh(); this.ui.toast('Voilà, c’est rangé.'); return; }
     if (this.where !== 'home') return this.ui.toast('On aménage seulement notre île.');
     if (this.interior && (this.interiorBld?.kind !== 'house' || this.interiorBld?.villager)) return this.ui.toast('Tu ne peux aménager que ta maison et l\'île.');
     this.cancelPlacing(); this.deco = true; this.ui.refresh();
@@ -5690,10 +5690,10 @@ stow22() {
     if (t.ramp) {
       const all = this.edits.ramps ?? { add: [], off: [] };
       this.net.edit('ramps', { add: [...(all.add ?? []), { ...t.ramp, id: 'u' + Date.now().toString(36) }], off: all.off ?? [] });
-      this.ui.toast('Nouvelle rampe construite ! 🪜', true);
+      this.ui.toast('Nouvelle rampe, ça grimpe !', true);
     } else {
       this.net.edit('bridge:' + Date.now().toString(36), t.bridge);
-      this.ui.toast('Le pont est construit ! 🌉', true);
+      this.ui.toast('Le pont est prêt, tu peux traverser !', true);
     }
   }
 

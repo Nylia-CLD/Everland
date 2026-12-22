@@ -637,6 +637,9 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 0h45 : textes (5.12, petite étape)
+- 10 messages réécrits plus courts et plus chaleureux, sans emoji (game/game.ts, ui/ui.ts) : pont, rampe, maison, tente de Mme Brindille, travaux, visites d'animaux, île fermée, kit de rampe, objet à vendre, fin d'aménagement.
+
 ### 23/12 0h30 : deuxième passe de qualité sur l'étape 5 (fil interface)
 - 5.9 Écran de chargement (game/src/main.ts, ui/loading.ts, ui/theme-clair.css) : une seule barre du début à l'arrivée sur l'île (avant : 0 à 100 % puis retour à 0 pour la deuxième partie). Mesuré : 2, 9, 15, 40, 59, 72, 81, 87, 100 %. Style clair : titre Nunito blanc sans gros contour, sous-titre en pastille, astuce au centre au-dessus de la barre, oiseaux qui passent, îlot au loin. Astuce « touches F/Tab » remplacée au doigt par « bouton Outils ».
 - 5.10 Création du perso et choix de l'île (theme-clair.css) : au téléphone, perso en haut et fiche pleine largeur en bas (avant : fiche coupée à droite) ; grille 4 colonnes qui défile ; boutons de confirmation l'un sous l'autre ; choix de l'île en 2 colonnes lisibles. Entrée animée sur PC et téléphone.
