@@ -559,9 +559,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — examen « comme une joueuse » (bots/examen.mjs, revue : bots/rapports/2026-12-22-REVUE.md)
 Jeu affiché, vrai clavier et vraie souris. Sur la version qu'elle a testée (ecc1db8) il retrouve seul citrons minuscules, objets coupés dans les bâtiments, caméra qui saute, outils mal tenus. Pas le plantage des dialogues (103 dialogues au clavier sans erreur, ancienne et nouvelle version).
 Sur main c18537d (PR 53), du plus gênant au moins gênant :
-- [ ] 🔴 Caméra derrière l'épaule (V) collée au mur du musée : écran entier gris, perso en silhouette, reste ainsi en ouvrant sac/téléphone/menu (rapports/2026-12-22-visuel 41, 50-55)
+- [x] (FAUSSE ALERTE : erreur du script photo, V fait 4 vues et les photos 50-55 étaient prises en première personne ; script corrigé) Caméra derrière l'épaule (V) collée au mur du musée
 - [ ] 🔴 Toit plat immense entre la caméra et le perso sur la place (près de la mairie), silhouette crème (visuel 10-12, examen-3 camera-saut-3)
-- [ ] 🔴 Caméra qui saute en tournant à la souris : maison 3,9 m et ne suit plus la souris, mairie 3,1 m, camping 1,7, boutique 1,4, aéroport 1,2 (examen-3)
+- [ ] 🔴 (à remesurer : une partie venait du glissement de la caméra après la téléportation du bot, examen corrigé) Caméra qui saute en tournant à la souris : maison 3,9 m et ne suit plus la souris, mairie 3,1 m, camping 1,7, boutique 1,4, aéroport 1,2 (examen-3)
 - [ ] 🔴 Silhouette crème sur le ponton de l'aéroport alors que rien ne cache le perso ; tache crème sur la tête quand l'outil passe derrière
 - [x] (PR 79, vérifié par les bots : 28-31 cm dans l'arbre, 30-40 cm au sol ; coco 0,30 → 0,40) Fruits énormes et plus gros au sol que dans l'arbre (c18537d) : pomme 0,53 → 0,89 m, coco 0,65 → 1,09 m, poire 0,57 → 0,68, pêche, cerise, citron ~0,54 au sol (45 à 78 % de la taille du perso) — envoyé au fil des modèles 3D
 - [x] (fausse alerte en partie : objets encore en train de tomber, la chute avançait à la vitesse des images ; chute en temps réel : PR 95 ; script des bots corrigé, mesure seulement quand d.t >= 1) Après une chute (c18537d) : 8 objets flottent 9-17 cm (fleurs, ammonite) ; pensée violette entièrement sous le sol ; tulipes, pouf, cosmos jaune, chrysanthème vert à moitié enfoncés. (Ammonite, branche, buisson : tailles corrigées, vérifié)
@@ -573,7 +573,7 @@ Sur main c18537d (PR 53), du plus gênant au moins gênant :
 - [ ] 🟡 Bulle « Objectif » et Poufs toujours affichés ; boîte de dialogue très haute ; neige avec taches vertes à l'arrivée ; arbres vus à travers les murs du camping
 - [ ] 🟡 Habitants qui ne répondent pas toujours à Action juste à côté (à vérifier)
 - [ ] Gels : non mesurables ici (pas de carte graphique, ~1 image/s) → à mesurer sur le PC de la créatrice
-- [ ] Contrôle 17 h 30 (f7bccd7) : toit plat, vue V au mur, caméra qui saute (maison 3,9 m, mairie 2,4) TOUJOURS LÀ ; dialogue avec Balun filmé contre un mur (ni perso ni Balun visibles) ; 7 objets encore au-dessus du sol après chute ; arrosoir et perche dans le sol (PR 63, 66 à fusionner) ; phrase étrange de Balun (« réveillée deux jours plus tard »)
+- [ ] Contrôle 17 h 30 (f7bccd7) : toit plat, vue V au mur, caméra qui saute (maison 3,9 m, mairie 2,4) TOUJOURS LÀ ; 7 objets encore au-dessus du sol après chute ; arrosoir et perche dans le sol (PR 63, 66 à fusionner) ; phrase étrange de Balun (« réveillée deux jours plus tard »)
 
 ## 21/12 — bots testeurs automatiques (dossier `bots/`)
 - [x] Système de bots qui jouent tout seuls dans un navigateur sans fenêtre et écrivent un rapport (bots/LISEZMOI.md)
