@@ -188,3 +188,6 @@ body:has(.ui.mm-on) .pickups { bottom: 214px !important; }
 /* roue : pastille corail des numéros plus discrète, combinaison unie */
 .wheel .wt kbd { background: #fff !important; color: var(--cl-ink) !important; box-shadow: 0 1px 5px rgba(0, 0, 0, .18) !important; }
 .wheel .wt[data-suit] { background: #dff1f5 !important; box-shadow: 0 3px 10px rgba(60, 40, 20, .14) !important; }
+
+/* pendant un dialogue, le bouton téléphone disparaît (il ouvrait le téléphone derrière la bulle et bloquait le jeu) */
+.ui.talking .tel22 { opacity: 0 !important; pointer-events: none !important; }
