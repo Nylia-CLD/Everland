@@ -341,6 +341,11 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 ## 22/12 — feuille de route 9.1
 - [x] Objectif du moment affiché (court), flèche vers Mme Brindille quand il faut lui parler.
 - [ ] Vérifier sur une vraie partie neuve de bout en bout.
+## 22/12 (6 h) — stabilité (feuille de route, étape 0)
+- [x] Gels en entrant dans les bâtiments : Rosalie 5,7 s → 0,02 s, aéroport, boutique (0.2)
+- [x] Changer d'outil en pleine action : 292 essais au hasard sans erreur (0.7)
+- [ ] Musée : 0,3 à 0,6 s de préparation, cachée par l'écran noir (à alléger si ça se sent)
+- [ ] 30 minutes de jeu d'affilée sans arrêt de plus d'une demi-seconde, à mesurer sur un vrai PC
 ## 22/12 — outils un par un (message du 22/12 0 h 19) : 1. la pelle
 - [x] Planche du modèle (planches/Pelle-1-planche.png) puis modèle 3D (style vert sauge, bois, or, fleur, liane) et prise en main : portée par le milieu du manche, lame devant (planches/Pelle-avant-apres.jpg)
 - [ ] Animations de la pelle sur chaque sol (terre, sable, neige, chemin, mur, arbre, caillou, eau) : fil « Animer les outils et les récoltes »
@@ -350,6 +355,7 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] Aménagement revérifié avec la caméra basse : objet porté visible à travers le perso, anneau et cases plus dessinés par-dessus les objets.
 ## 22/12 — feuille de route 9.3
 - [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).
+- [x] Collisions : murs invisibles du musée et du camping retirés, meubles bloquants là où on les voit (0.3)
 ## Message du 22/12 (1 h 04 à 1 h 34) — « le jeu bugue énormément, les animations ne sont pas assez bien faites » (fil « Animer les personnages et la plongée », feuille de route 6.1 à 6.6)
 - [x] Vérifier si mes enveloppes talkTo / UI.next peuvent causer le crash des dialogues : 6 habitants, toutes les répliques et choix, Échap pendant la frappe : aucune erreur (info envoyée au fil du crash).
 - [x] Mesurer les saccades image par image (détecteur 60 images/s : animations/films_persos/saccades.mjs) : 13 trouvées au départ.

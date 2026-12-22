@@ -10,7 +10,7 @@ if (TEST) { try { if (localStorage.getItem('TEST:__version') !== TEST_V) { const
 if (TEST) { const gi = Storage.prototype.getItem, si = Storage.prototype.setItem; Storage.prototype.getItem = function (k: string) { return gi.call(this, 'TEST:' + k); }; Storage.prototype.setItem = function (k: string, v: string) { return si.call(this, 'TEST:' + k, v); }; (window as any).claude = undefined; document.title = '[TEST] ' + document.title; }
 for (const k of Object.keys(ART)) if (k.startsWith('ui_')) document.documentElement.style.setProperty('--' + k.split('_').join('-'), `url(${ART[k]})`);
 import { getRamps, heightAt, level, cell, idx, W, H, toWorld, SPOTS, GEN } from './world/map';
-import { THEMES, ITEMS, itemDef, ALL_CRITTERS } from './core/data';
+import { THEMES, ITEMS, itemDef, ALL_CRITTERS, STAFF, VISITORS } from './core/data';
 import { itemMesh } from './world/props';
 import * as THREE from 'three';
 import * as N from './world/nature';
@@ -66,7 +66,11 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
       const l2 = new Loader(String(cfg.name), 'on rejoint ton île…'); l2.set(0.04, 'Génération du terrain…');
       await new Promise((r) => setTimeout(r, 30));
       // l'île se construit par étapes : la barre avance pour de vrai au lieu de rester bloquée puis de sauter à 100 %
-      try { await game.setIsland(cfg, (p, label) => l2.set(0.04 + p * 0.84, label)); l2.set(0.9, 'Réveil des habitants…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); begin(save); } catch (e) { console.error(e); showErr(e); } finally { await l2.done(); }
+      try { await game.setIsland(cfg, (p, label) => l2.set(0.04 + p * 0.84, label)); l2.set(0.9, 'Réveil des habitants…');
+        // les têtes sculptées (castor, hérisson…) demandent jusqu'à 1 s de calcul : on les prépare ici plutôt qu'au premier passage en boutique
+        const cast = [...new Set([...Object.values(STAFF).map((x) => x.species), 'duckling', VISITORS[game.island.season].species])];
+        for (let i = 0; i < cast.length; i++) { await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { new Toy({ species: cast[i] } as any); } catch (e) { console.warn(e); } l2.set(0.9 + 0.08 * (i + 1) / cast.length, 'Réveil des habitants…'); }
+        begin(save); } catch (e) { console.error(e); showErr(e); } finally { await l2.done(); }
     };
     const own = game.net.mode === 'guest' ? game.net.ownSave() : null;
     if (saved && saved.look) go(saved);
