@@ -386,6 +386,9 @@
         if (Rz.t >= 0.5) { this.held.scale.copy(Rz.s); this.held.position.set(0, this.held.position.y, 0.05); this.__rise = null; }
       } else if (Rz) this.__rise = null;
       var S = this.__ao;
+      if (!S && String(this.tool || '').indexOf('can') === 0 && this.toolSlot) {   // arrosoir porté avant-bras relevé : il ne traîne plus au sol, on garde le balancement de la marche
+        var sw = this.armR.rotation.x + 0.35; this.armR.rotation.x = -1.2 + sw * 0.35; this.toolSlot.rotation.x = this.toolRest - this.armR.rotation.x - 0.35 + 0.0;
+      }
       if (!S) { var t0 = this.toolSlot && this.toolSlot.children[0]; if (t0 && t0.userData.carry && t0.position.y !== -t0.userData.carry) t0.position.y = -t0.userData.carry; return; }   // geste interrompu : la main revient au milieu du manche
       if (S.hold > 0) S.hold -= dt; else S.t += dt;   // petit arrêt au moment du choc (hitStop)
       try {
@@ -482,7 +485,7 @@
         rustle: function () { nz('highpass', 2500, 4000, 0.6, 0.35, 0.1, 0, 0.05); }
       };
     })();
-    function snd(n, a, b) { try { SND[n](a, b); } catch (e) { } }
+    function snd(n, a, b) { try { (window.__aoSndLog = window.__aoSndLog || []).push({ n: n, t: performance.now() }); if (window.__aoSndLog.length > 200) window.__aoSndLog.shift(); SND[n](a, b); } catch (e) { } }   // __aoSndLog : les bots peuvent compter ces sons (ils ne passent pas par g.sfx)
 
     // ------------------------------------------------------------------
     // PELLE — le trou se creuse en deux pelletées
@@ -1007,6 +1010,42 @@
       [0.17, R({ aR: -1.0, aL: -1.0, aRz: 0.22, aLz: -0.22, bx: 0.55, bpy: -0.08, hx: 0.3 }), 'out'],
       [0.28, R({ aR: -1.05, aL: -1.05, aRz: 0.2, aLz: -0.2, bx: 0.5, bpy: -0.07, hx: 0.25 })],
       [0.55, R({})]] };
+    // ------------------------------------------------------------------
+    // MAINS NUES : Action sans rien devant — une réponse par matière (au lieu d'un saut identique partout)
+    // ------------------------------------------------------------------
+    POSES.touch = { dur: 0.85, keys: [   // on s'accroupit bien bas, le bras sort sur le côté et la main tâte le sol deux fois
+      [0, R({})],
+      [0.22, R({ aR: -1.1, aL: -0.45, aRz: 0.55, aLz: -0.2, bx: 0.5, by: -0.12, bpy: -0.13, hx: 0.35, lL: 0.45, lR: -0.45 }), 'out'],
+      [0.32, R({ aR: -0.85, aL: -0.45, aRz: 0.5, aLz: -0.2, bx: 0.55, by: -0.12, bpy: -0.14, hx: 0.38, lL: 0.45, lR: -0.45 }), 'in'],
+      [0.42, R({ aR: -1.1, aL: -0.45, aRz: 0.55, aLz: -0.2, bx: 0.52, by: -0.1, bpy: -0.13, hx: 0.35, lL: 0.45, lR: -0.45 })],
+      [0.52, R({ aR: -0.85, aL: -0.45, aRz: 0.5, aLz: -0.2, bx: 0.55, by: -0.1, bpy: -0.14, hx: 0.38, lL: 0.45, lR: -0.45 }), 'in'],
+      [0.85, R({})]] };
+    POSES.pat = { dur: 0.85, keys: [   // le bras sort sur le côté et la main tapote ce qui est devant (mur, rocher), deux petits coups
+      [0, R({})],
+      [0.18, R({ aR: -1.5, aRz: 0.7, aL: -0.3, bx: 0.15, by: -0.45, hx: 0.05 }), 'out'],
+      [0.27, R({ aR: -1.7, aRz: 0.45, aL: -0.3, bx: 0.22, by: -0.25, hx: 0.08 }), 'in'],
+      [0.36, R({ aR: -1.5, aRz: 0.7, aL: -0.3, bx: 0.15, by: -0.4 })],
+      [0.45, R({ aR: -1.7, aRz: 0.45, aL: -0.3, bx: 0.22, by: -0.25 }), 'in'],
+      [0.56, R({ aR: -1.5, aRz: 0.65, aL: -0.3, bx: 0.12, by: -0.35 })],
+      [0.85, R({})]] };
+    var DROPM = mat(0x9fd8f0, { transparent: true, opacity: 0.85 });
+    GP.bareTouch = function () {
+      var me = this, fc = me.frontCell(1), surf = digSurface(me, fc), f = me.dir(), P = me.player;
+      if (surf === 'tree' || surf === 'stump') surf = 'wall';
+      var high = surf === 'wall' || surf === 'rock';
+      P.act(high ? 'pat' : 'touch'); setBusy(850);
+      var hit = me.pos.clone().addScaledVector(f, high ? 0.5 : 0.42); hit.y = high ? me.pos.y + 0.55 : hAt(hit.x, hit.z) + 0.03;
+      var hits = high ? [270, 450] : [320, 520];
+      hits.forEach(function (ms, n) { setTimeout(function () {
+        if (surf === 'wall') { snd('toc', 0.5); if (!n) puff(hit, 2, 0xe2dccd, 0.05); }
+        else if (surf === 'rock') { snd('knock'); if (!n) burst(hit, 3, { mats: STONE, size: function () { return rnd(0.01, 0.018); }, up0: 0.3, up1: 0.8, sp0: 0.2, sp1: 0.6 }); }
+        else if (surf === 'water') { snd('splash', 0.35); for (var i = 0; i < 6; i++) spawn({ geo: GEO.chip, mat: DROPM, pos: hit.clone(), vel: new V3(rnd(-0.5, 0.5), rnd(0.8, 1.6), rnd(-0.5, 0.5)), size: 0.02, life: 0.5, grav: 3, bounce: 0 }); }
+        else if (surf === 'sand') { snd('sandy', 0.5); burst(hit, 5, { mats: SAND, geo: GEO.lump, size: function () { return rnd(0.01, 0.02); }, up0: 0.4, up1: 1.0, sp0: 0.2, sp1: 0.6, bounce: 0.05 }); }
+        else if (surf === 'snow') { snd('snowy', 0.5); burst(hit, 5, { mats: SNOW, geo: GEO.lump, size: function () { return rnd(0.012, 0.022); }, up0: 0.4, up1: 1.0, sp0: 0.2, sp1: 0.6, bounce: 0 }); }
+        else if (surf === 'path') { snd('toc', 0.3, 0.8); }
+        else { snd('rustle', 0.45); burst(hit, 4, { mats: GRASS, geo: GEO.leaf, size: function () { return rnd(0.025, 0.04); }, up0: 0.4, up1: 1.0, sp0: 0.2, sp1: 0.5, bounce: 0 }); }
+      }, ms); });
+    };
     var pickN = 0, pickT = 0, origCollect = GP.collectDrops;
     if (origCollect) GP.collectDrops = function () {
       var I = this.island, me = this; if (!I || !I.drops) return origCollect.apply(this, arguments);

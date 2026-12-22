@@ -895,7 +895,7 @@ export class Game {
           return;
         }
       }
-      return bld ? this.enter(bld) : this.player.act('jump');
+      return bld ? this.enter(bld) : this.bareTouch ? this.bareTouch() : this.player.act('jump');   // mains nues : réponse selon la matière (animations/anim_outils.js)
     }
     if (tool === 'shovel') return this.dig();
     if (tool === 'rod') return this.cast();
