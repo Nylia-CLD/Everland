@@ -294,6 +294,7 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] (à valider) Aéroport vu de dehors : toit, verrière, tour, hydravion, ponton (7.5).
 - [x] (à valider) Objets d'extérieur refaits : jardin, clôtures, tentes, ponts, panneaux, manèges (8.5).
 - [x] (à valider) Dresser aussi les tables à l'intérieur des maisons, et manger assis sur une chaise.
+- [x] (à valider) 8.8 : papiers peints, parquets, pierre et tapis refaits, visibles dès qu'on les choisit au catalogue.
 - [x] (à valider) Les 18 plats cuisinés ont leur modèle 3D (avant : un cube bleu).
 Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
 - [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)
@@ -575,3 +576,12 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 — Étape 8.6 : styles
 - [x] 10 objets de style refaits (rétro, bois et fer, zen, nautique)
 - [x] 14 nouveaux objets (zen, féerie, rétro, nautique, espace, château)
+
+## 22/12 (soir) — étape 10 à deux (fil « Rendre le jeu jouable à deux »)
+- [x] Objets tombés (fruits, branches, minerais, cadeaux de ballon) visibles des deux côtés ; un seul joueur peut ramasser chacun
+- [x] Horloge commune : l'invitée suit l'heure de l'hôte (heure du jeu, météo, saisons, habitants, fêtes, marchands identiques même si un PC n'est pas à l'heure)
+- [x] 10.2 Liberté : l'une dans un menu ou un bâtiment, l'autre joue normalement (vérifié à deux navigateurs)
+- [ ] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte
+- [ ] 10.3 Coupure et retour (reconnexion vérifiée ; voyages à revoir)
+- [ ] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île
+- [x] 7.4 Musée, statues jugées une par une (photos de près) : Louve, Néfertiti et Dogū tournaient le dos aux visiteurs (tournés vers le mur) → retournés ; Néfertiti refaite (buste étroit coupé droit au lieu d'épaules rondes en forme de pot, collier peint seulement sur le devant, uræus sur la couronne) ; Guerrier en terre cuite refait (il ressemblait à une femme en robe longue : cuirasse à plaquettes rivetées tout autour, épaulières, tunique courte, pantalon, jambières, visage sculpté, bras le long du corps et avant-bras tendu). Les 9 squelettes et les 9 autres statues ressemblent à leur modèle : gardés.

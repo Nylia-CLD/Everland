@@ -1057,6 +1057,9 @@ export function maison26(g, tier, color, style = 3, hab?: LookMaison) {
   if (hab) hab.details(home);
   return home;
 }
+// 22/12 — meubles refaits (meubles3d.ts) : appliqué ici, après tous les ajouts au catalogue
+for (const o of OBJECTS) if (MEUBLES[o.id]) o.make = MEUBLES[o.id];
+for (const [id, name, price, make, icon, w, h, where] of MEUBLES_NOUVEAUX) OBJECTS.push(D(id, name, icon ?? '🪴', price, w ?? 1, h ?? 1, make, where ?? 'in'));
 // objets de jardin refaits (22/12) : le nouveau modèle remplace l'ancien, l'id, le prix et la taille ne changent pas
 import { JARDIN } from './jardin3d';
 import { LOISIRS } from './loisirs3d';
@@ -1064,9 +1067,6 @@ for (const o of OBJECTS) { const f = JARDIN[o.id] ?? LOISIRS[o.id]; if (f) o.mak
 // plats cuisinés en vraie 3D (branché ici, et pas dans props.ts, pour éviter un import en boucle au démarrage)
 import { platMesh } from './plats3d';
 (WORLD_MAKE as any).plat = platMesh;
-// 22/12 — meubles refaits (meubles3d.ts) : appliqué ici, après tous les ajouts au catalogue
-for (const o of OBJECTS) if (MEUBLES[o.id]) o.make = MEUBLES[o.id];
-for (const [id, name, price, make, icon, w, h, where] of MEUBLES_NOUVEAUX) OBJECTS.push(D(id, name, icon ?? '🪴', price, w ?? 1, h ?? 1, make, where ?? 'in'));
 // 22/12, étape 8.8 : tapis refaits et nouveaux tapis
 import { TAPIS, TAPIS_NOUVEAUX } from './tapis3d';
 for (const o of OBJECTS) if (TAPIS[o.id]) o.make = TAPIS[o.id];

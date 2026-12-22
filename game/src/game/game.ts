@@ -227,7 +227,8 @@ export class Game {
         ((this.peers = peers), this.updatePeers());
       }),
       (this.net.onEmote = (from, d) => this.remoteEmote(from, d)),
-      (this.net.onOp = (op, a) => (op === 'chest' ? this.chestOp(a) : null)),
+      (this.net.onOp = (op, a) => (op === 'chest' ? this.chestOp(a) : op === 'pick' ? this.pickOp(a) : null)),
+      this.duoDrops(),
       (this.net.onStatus = (t, big) => this.ui?.toast(t, !!big)),
       await this.net.init(),
       window.addEventListener('resize', () => this.resize()),
@@ -1572,7 +1573,7 @@ export class Game {
     const FG = tree.mesh.getObjectByName('fruits'), FL: { m: THREE.Object3D; p: THREE.Vector3 }[] = [];
     if (FG) { tree.mesh.updateMatrixWorld(true); for (const q of [...FG.children]) { const sz = new THREE.Box3().setFromObject(q).getSize(new THREE.Vector3()); FL.push({ m: q, p: q.getWorldPosition(new THREE.Vector3()), s: Math.max(sz.x, sz.y, sz.z) } as any); } FG.name = 'fruits_tombent'; }
     const n = money ? 3 : Math.max(3, Math.min(8, FL.length));
-    this.doEdit(key, money ? 'fini' : today());
+    (this.island as any).__shookLocal = tree.i + ',' + tree.j; this.doEdit(key, money ? 'fini' : today()); (this.island as any).__shookLocal = '';
     for (let k = 0; k < n; k++) {
       const F = FL[k % Math.max(1, FL.length)], real = F && k < FL.length, a = this.facing + Math.PI + (k - 1) * 0.8,
         from = real ? F.p.clone() : tree.mesh.position.clone().add(new THREE.Vector3(Math.sin(a) * 0.7, 2.2, Math.cos(a) * 0.7)),
@@ -3595,7 +3596,35 @@ export class Game {
     for (const [id, r] of this.remotes) if (!seen.has(id)) { this.scene.remove(r.toy.root); r.label.remove(); r.chat?.remove(); this.remotes.delete(id); }
     this.ui.refresh();
   }
+  // ---------- objets tombés, à deux : chacune voit les mêmes, et un seul joueur peut ramasser chacun ----------
+  dropN = 0; dropFromNet = false; picked = new Set<string>();
+  duo() { const m = this.net.mode; return (m === 'host' || m === 'guest' || m === 'claude') && this.net.online; }
+  duoDrops() {
+    const G = this, od = (Island.prototype as any).drop;
+    if ((Island.prototype as any).__duo) return; (Island.prototype as any).__duo = true;
+    (Island.prototype as any).drop = function (id: string, from: THREE.Vector3, to: THREE.Vector3, n = 1) {
+      const r = od.call(this, id, from, to, n); const D: any = this.drops[this.drops.length - 1];
+      if (D && !G.dropFromNet && this === G.island && G.where === 'home' && G.duo()) {
+        D.key = G.net.me + ':' + (++G.dropN);
+        G.net.emote({ drop: { id, n, k: D.key, f: [from.x, from.y, from.z], t: [D.to.x, D.to.y, D.to.z], s: D.slow ? 1 : 0 } });
+      }
+      return r;
+    };
+    (window as any).__ileDuoDrops = () => this.duo();
+  }
+  /** l'île tranche : ce premier ramassage gagne, le second reçoit « non » */
+  pickOp(a: any) { const k = String(a?.k ?? ''); if (!k || this.picked.has(k)) return false; this.picked.add(k); if (this.picked.size > 3000) this.picked = new Set([...this.picked].slice(-1500)); return true; }
+  remoteDrop(d: any) {
+    if (d.drop) {
+      const x = d.drop; if (this.where !== 'home' || !this.island || !Array.isArray(x.f) || !Array.isArray(x.t)) return;
+      this.dropFromNet = true;
+      try { this.island.drop(String(x.id), new THREE.Vector3(x.f[0], x.f[1], x.f[2]), new THREE.Vector3(x.t[0], x.t[1], x.t[2]), +x.n || 1); const D: any = this.island.drops[this.island.drops.length - 1]; if (D) { D.key = String(x.k); if (x.s) D.slow = true; } }
+      finally { this.dropFromNet = false; }
+    }
+    if (d.pick) { const k = String(d.pick); this.picked.add(k); const i = this.island?.drops.findIndex((q: any) => q.key === k) ?? -1; if (i >= 0) { this.island.scene.remove(this.island.drops[i].mesh); this.island.drops.splice(i, 1); } }
+  }
   remoteEmote(from: string, d: any) {
+    if (d && (d.drop || d.pick)) return this.remoteDrop(d);
     const r = this.remotes.get(from); if (!r || !d) return;
     if (d.chat) { r.chat?.remove(); r.chat = this.ui.makeBubble(String(d.chat).slice(0, 80)); r.chatT = 5; r.toy.talk(1.4); }
     if (d.emote) this.applyEmote(r.toy, String(d.emote));
@@ -3612,7 +3641,7 @@ export class Game {
   /** une partie qui plante ne doit pas figer tout le jeu : erreur signalée une fois, le reste continue */
   safe(part: string, f: () => void) { try { f(); } catch (e: any) { const m = part + ' : ' + String(e?.message ?? e); if (!this.safeErr.has(m)) { this.safeErr.add(m); console.error(e); try { this.ui?.toast('Petit souci (' + m.slice(0, 120) + ')'); } catch { /* */ } } } }
   frame() {
-    const dt = Math.min(0.05, this.clock.getDelta());
+    const vrai = this.clock.getDelta(), dt = Math.min(0.05, vrai);
     if (((this.t += dt), !this.island)) {
       this.renderer.render(this.scene, this.camera);
       return;
@@ -3664,7 +3693,7 @@ export class Game {
         this.safe('pêche', () => this.updateFishing(dt)),
         this.interior ||
           this.safe('objets', () => {
-            (this.updateBalloon(dt), this.island.updateDrops(dt), this.collectDrops());
+            (this.updateBalloon(dt), this.island.updateDrops(Math.min(0.5, vrai)), this.collectDrops());
           })),
       this.interior)
     ) {
@@ -4197,6 +4226,18 @@ export class Game {
   setSwim(on: boolean) { this.swimming = on; this.player.setWetsuit(on || !!(this.save as any).suitOn); if (on) { this.player.setTool('none'); this.sfx.play('splash'); } else this.player.setTool(this.toolKey()); }
   collectDrops() {
     for (let n = this.island.drops.length - 1; n >= 0; n--) { const d: any = this.island.drops[n]; if (d.t < 1) continue; if (Math.hypot(d.mesh.position.x - this.pos.x, d.mesh.position.z - this.pos.z) > 0.8) continue;
+      if (String(d.key ?? '').includes(':') && this.where === 'home' && this.duo()) {
+        // à deux : on demande d'abord à l'île si personne ne l'a ramassé avant nous (rien n'est donné deux fois)
+        if (d.claim) continue; if (!isPouf(d.id) && !this.bagRoom(Array(d.n).fill(d.id))) { this.give(d.id, d.n); continue; }
+        d.claim = 1; const D = d;
+        this.net.op('pick', { k: D.key }).then((ok) => {
+          const i = this.island.drops.indexOf(D); if (i >= 0) { this.island.scene.remove(D.mesh); this.island.drops.splice(i, 1); }
+          if (ok === false) return;
+          this.net.emote({ pick: D.key });
+          if (isPouf(D.id)) { this.save.money += D.n; this.sfx.play('coin'); (window as any).__ilePickup?.('__poufs', D.n); this.ui.refresh(); this.persist(); } else { this.give(D.id, D.n); this.sfx.play('pop'); }
+        });
+        this.player.act('pickup'); continue;
+      }
       if (isPouf(d.id)) { this.save.money += d.n; this.sfx.play('coin'); (window as any).__ilePickup?.('__poufs', d.n); this.ui.refresh(); }
       else { if (!this.give(d.id, d.n)) continue; this.sfx.play('pop'); }
       this.island.scene.remove(d.mesh); this.island.drops.splice(n, 1); this.player.act('pickup'); }
