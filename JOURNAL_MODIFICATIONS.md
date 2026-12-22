@@ -16,6 +16,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 (1 h 20) — vue normale basse (branche claude/project-thread-jpuch8)
+- `game.ts` : nouveau `camMode` 'bas' (par défaut). Distance horizontale camDist×0,8×0,62, hauteur camDist×0,26, on regarde 1,25 m au-dessus des pieds (~19° vers le bas). Touche V : bas → iso (ancienne vue haute) → tps → fps.
+- `camGround()` : en vue basse, la caméra monte si une colline coupe la ligne vers le personnage. `camClear(…, rise)` : en vue basse, l'aide contre les toits monte jusqu'à 6 m (2,5 m en vue haute).
+- Captures avant/après : /mnt/project-files/camera/.
+
 ## 22/12 (1 h) — dialogues : jeu bloqué après une conversation (PR 30 incluse)
 - Signalé par la créatrice : « le dialogue fait crash le jeu ». **Pas reproduit tel quel** : sur le HTML livré (ecc1db8), toutes les réponses de tous les personnages (TEST + partie neuve), marchands sur 25 jours, voyages, outils en main et Espace martelé n'ont donné aucune erreur. À confirmer avec elle (à qui elle parlait, figé ou noir).
 - Correction d'une fausse piste : la PR 30 disait que des habitants passent une LISTE de phrases à say(). Faux, la liste est suivie de [index]. Son String() reste comme simple protection.

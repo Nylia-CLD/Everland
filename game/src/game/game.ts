@@ -67,7 +67,7 @@ export class Game {
   fishing: { state: 'wait' | 'approach' | 'nibble' | 'bite' | 'gone' | 'empty' | 'fight' | 'escaped'; [k: string]: any; t: number; bob: THREE.Object3D; line: THREE.Line; target: THREE.Vector3; sh?: any; nibbles: number } | null = null;
   placing: { kind: 'path' | 'fence' | 'build' | 'furn' | 'plan35'; style?: string; bkind?: string; item?: string; [k: string]: any } | null = null; ghost: THREE.Object3D | null = null; ghostKey = '';
   busy = false; started = false; hint = '';
-  growT = 0; camYaw = 0; camDist = 14; camH = 7.2; camMode: 'iso' | 'tps' | 'fps' = 'iso'; camPitch = 0;
+  growT = 0; camYaw = 0; camDist = 14; camH = 7.2; camMode: 'bas' | 'iso' | 'tps' | 'fps' = 'bas'; camPitch = 0;
   where: 'home' | 'myst' = 'home'; theme: Theme | null = null; interior: Interior | null = null; interiorBld: Bld | null = null; intNpc: Toy | null = null; outPos = new THREE.Vector3();
   moveAnim: { from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; arc: number } | null = null;
   respawnT = 8; homeCheckT = 0; exiting = false; intNpc2: Toy | null = null;
@@ -110,7 +110,7 @@ export class Game {
       (this.camYaw = 0),
       (this.camDist = 14),
       (this.camH = 7.2),
-      (this.camMode = 'iso'),
+      (this.camMode = 'bas'),
       (this.camPitch = 0),
       (this.where = 'home'),
       (this.theme = null),
@@ -552,11 +552,13 @@ export class Game {
           return;
         }
         (k === 'v' &&
-          ((this.camMode = this.camMode === 'iso' ? 'tps' : this.camMode === 'tps' ? 'fps' : 'iso'),
-          this.camMode !== 'iso' && (this.camYaw = this.facing + Math.PI),
+          // 22/12 : nouvelle vue par défaut « bas » (caméra basse derrière le personnage, on voit le ciel et l'horizon) ;
+          // l'ancienne vue haute reste dans le cycle de la touche V.
+          ((this.camMode = this.camMode === 'bas' ? 'iso' : this.camMode === 'iso' ? 'tps' : this.camMode === 'tps' ? 'fps' : 'bas'),
+          (this.camMode === 'tps' || this.camMode === 'fps') && (this.camYaw = this.facing + Math.PI),
           (this.camPitch = 0),
           this.ui.toast(
-            { iso: '🎥 Vue de dessus', tps: '🎥 Vue troisième personne', fps: '🎥 Vue première personne (glisse la souris pour regarder)' }[this.camMode],
+            { bas: 'Vue normale', iso: 'Vue de haut', tps: 'Vue derrière l\'épaule', fps: 'Vue à la première personne (glisse la souris pour regarder)' }[this.camMode],
           )),
           k >= '1' && k <= '9' && this.setTool(TOOLS[+k - 1]?.id ?? 'none'),
           k === 'm' && this.toggleDeco(),
@@ -4121,21 +4123,23 @@ export class Game {
         this.mouseXY && this.aimTop(this.mouseXY[0], this.mouseXY[1]));
       return;
     }
-    const k = Math.max(1, Math.min(1.9, 1.25 / (innerWidth / innerHeight))),
-      dist = this.interior ? (this.interior.camFull ? 13 : 11) : this.camDist,
-      hgt = this.interior ? (this.interior.camFull ? 7.5 : 5) : this.camH,
+    const low = !this.interior && mode === 'bas',   // vue normale basse : plus loin à l'horizontale, moins haut, on regarde vers l'horizon
+      k = Math.max(1, Math.min(1.9, 1.25 / (innerWidth / innerHeight))),
+      dist = this.interior ? (this.interior.camFull ? 13 : 11) : low ? this.camDist * 0.8 : this.camDist,
+      hgt = this.interior ? (this.interior.camFull ? 7.5 : 5) : low ? this.camDist * 0.26 : this.camH,
       yaw = this.interior ? 0 : this.camYaw,
       cx = target.x + Math.sin(yaw) * dist * 0.62 * k,
       cz = target.z + Math.cos(yaw) * dist * 0.62 * k,
       want = new THREE.Vector3(cx, target.y + hgt * k, cz),
       lead21 = this.interior && !this.interior.camFull ? Math.max(0, target.z - INT_ORIGIN.z - this.interior.d / 2 + 2.42) : 0;
     want.z -= lead21;
-    if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt));
+    if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5));
+    if (low) this.safe('caméra sol', () => this.camGround(target, want));
     (this.interior && !this.interior.camFull && (want.x = INT_ORIGIN.x + (target.x - INT_ORIGIN.x) * 0.6),
       this.camera.position.lerp(want, Math.min(1, dt * 5)),
       this.camera.lookAt(
         this.interior && !this.interior.camFull ? INT_ORIGIN.x + (target.x - INT_ORIGIN.x) * 0.6 : target.x,
-        target.y + 0.6,
+        target.y + (low ? 1.25 : 0.6),
         target.z - (this.interior ? 0.8 : 0) - lead21,
       ));
   }
@@ -4171,7 +4175,16 @@ export class Game {
       this.camObs = L;
     }
   }
-  camClear(target: THREE.Vector3, want: THREE.Vector3, dt: number) {
+  /** Vue basse : la caméra ne passe jamais sous le terrain, et une colline entre elle et le personnage la fait monter. */
+  camGround(target: THREE.Vector3, want: THREE.Vector3) {
+    const hy = target.y + 1.0; let need = want.y;
+    for (let i = 1; i <= 8; i++) {
+      const t = i / 8, x = target.x + (want.x - target.x) * t, z = target.z + (want.z - target.z) * t, g = heightAt(x, z) + (i === 8 ? 1.2 : 0.35);
+      if (g > hy + (want.y - hy) * t) need = Math.max(need, hy + (g - hy) / t);   // hauteur qu'il faut au bout pour que la ligne passe au-dessus du sol ici
+    }
+    want.y = Math.min(need, target.y + 14);
+  }
+  camClear(target: THREE.Vector3, want: THREE.Vector3, dt: number, rise = 2.5) {
     this.camObsUpdate(dt);
     let need = 0;
     if (!this.camManual()) {
@@ -4180,12 +4193,12 @@ export class Game {
       const waist = new THREE.Vector3(target.x, target.y + 0.3, target.z);
       const cut = (o: THREE.Vector3) => { const len = cand.distanceTo(o); ray.origin.copy(o); ray.direction.copy(cand).sub(o).normalize();
         for (const b of near) { if (b.containsPoint(o)) continue; if (ray.intersectBox(b, hit) && hit.distanceTo(o) < len) return true; } return false; };
-      const blocked = (f: number) => { cand.set(head.x + (want.x - head.x) * (1 - f), want.y + f * 2.5, head.z + (want.z - head.z) * (1 - f)); return cut(head) || cut(waist); };
+      const blocked = (f: number) => { cand.set(head.x + (want.x - head.x) * (1 - f), want.y + f * rise, head.z + (want.z - head.z) * (1 - f)); return cut(head) || cut(waist); };
       for (const f of [0, 0.2, 0.35, 0.5]) { need = f; if (!blocked(f)) break; }
     }
     this.camPull += (need - this.camPull) * Math.min(1, dt * 1.5);   // toujours doux, dans les deux sens
     const f = this.camPull; if (f < 0.01) return;
-    want.set(target.x + (want.x - target.x) * (1 - f), want.y + f * 2.5, target.z + (want.z - target.z) * (1 - f));
+    want.set(target.x + (want.x - target.x) * (1 - f), want.y + f * rise, target.z + (want.z - target.z) * (1 - f));
   }
   updateHint() {
     if (this.gridOn && !this.placing && !this.deco) { this.gridOn = false; this.island?.setGrid(this.topView); }   // le quadrillage s'éteint en quittant la construction
