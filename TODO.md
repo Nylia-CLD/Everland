@@ -472,3 +472,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Prix qui varient un peu chaque jour + article du jour annoncé par Bastien.
 - [x] Équilibre des métiers vérifié sur le papier (écart max ≈ ×3,8).
 - [ ] Commandes d'habitants : PR 65 (fil des habitants).
+
+## 22/12 — feuille de route 9.7
+- [x] Marchands à jour fixe, programme chez Mme Brindille, stock tourné vers ce qui manque.
+- [x] Visiteuse de passage trois jours (mercredi à vendredi) avec une demande et un cadeau.

@@ -65,6 +65,13 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 22/12 — 9.7 marchands et visiteurs (branche claude/roadmap-9-7, par-dessus 9.6)
+`game/src/game/game.ts` (méthodes *40 avant spawnDaily) :
+- Emploi du temps fixe des marchands (MERCH40) : lundi fleuriste, mardi tisserande, mercredi colporteur, jeudi verger, vendredi plans, samedi art, dimanche matin navets. Ils viennent chaque jour (avant : tirés au hasard, absents 1 jour sur 5). Mme Brindille donne le programme (« Qui vient sur la place ? »).
+- Stock : ce que la joueuse n'a pas encore (sac, maison, île : owned40) passe devant.
+- Visiteuse de passage (VISIT40, 4 personnages, une par semaine) du mercredi au vendredi près du camping ou de la mairie : elle se présente, demande une bestiole ou un fruit de saison, offre un meuble si on le lui apporte, dit au revoir le vendredi. État dans save.visit40.
+Testé (Playwright, jour simulé) : visiteuse, demande, don, cadeau reçu ; programme ; stock trié.
+
 ## 22/12 — 9.6 économie de base (branche claude/roadmap-9-6, par-dessus 9.5)
 `game/src/game/game.ts` : dayMult40 (prix du jour par famille, ×0,85 à ×1,2, mêmes chiffres pour les deux joueuses car tirés de la date), featured40 (article du jour ×1,5), sellPrice40 utilisé par la vente, marketNews40 annoncé par Bastien et en titre de la fenêtre de vente.
 Équilibre vérifié sur le papier : /mnt/project-files/conception/economie-9-6.md (pêche ≈ ×3,8 le potager seul, depuis que les poissons rares sont vraiment rares). Commandes d'habitants : fil des habitants (PR 65).
