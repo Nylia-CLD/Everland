@@ -829,11 +829,11 @@
         me.pos.copy(pos); me.player.root.position.copy(pos); me.facing = Math.atan2(dir.x, dir.z); me.player.root.rotation.y = me.facing;
         me.player.__ao = { name: 'vaultL', t: 0, p: p };
         if (pole) {
-          if (hand && p < 0.84) {
+          if (hand && p < 0.82) {
             var base = p < 0.2 ? hand.clone().addScaledVector(dir, 1.0).setY(hand.y - 0.6).lerp(plant, run) : plant;
             var v = hand.clone().sub(base), L = v.length() + 0.3; pole.position.copy(base); pole.quaternion.setFromUnitVectors(UP, v.normalize());
             pole.scale.set(1, Math.max(1, L / (pole.userData.len || 1.5)), 1); pole.visible = true;
-          } else pole.visible = false;
+          } else { pole.visible = false; me.player.toolSlot.visible = true; }   // à l'atterrissage la perche est déjà ramenée en main (avant : elle disparaissait un instant)
         }
         if (!splashed && p >= 0.2) { splashed = true; splash(plant.clone().setY(plant.y + 0.3), 10); snd('splash'); }
       };
