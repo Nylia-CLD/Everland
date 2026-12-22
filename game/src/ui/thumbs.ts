@@ -17,9 +17,10 @@ function render(id: string): HTMLCanvasElement {
   if (id.startsWith('tool:')) { const m = toolMesh(id.slice(5)); m.rotation.set(0.2, -0.6, -0.75); const b = new THREE.Box3().setFromObject(m); const ctr = b.getCenter(new THREE.Vector3()); const sz = b.getSize(new THREE.Vector3()); const r = Math.max(sz.x, sz.y, sz.z) || 0.3; const wr = new THREE.Group(); m.position.sub(ctr); wr.add(m); scene.add(wr); cam.position.set(0, 0, r * 1.9); cam.lookAt(0, 0, 0); const undo = toonify(wr); R!.render(scene, cam); undo(); scene.remove(wr); return inkOutline(R!.domElement); }
   const def = itemDef(id); const c = [...FISH, ...BUGS].find((x) => x.id === id);
   const m = itemMesh(id, def, c?.look, c?.size); if (def.kind === 'fish') m.rotation.y = Math.PI / 2;
-  // objets plats (plats cuisinés, assiettes, tapis…) : vus plus d'en haut, sinon on ne voit qu'une fine ellipse (23/12)
-  const s0 = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()), plat = def.kind !== 'bug' && def.kind !== 'fish' && def.kind !== 'furniture' && s0.y < 0.42 * Math.max(s0.x, s0.z);
-  m.rotation.x += def.kind === 'bug' || def.kind === 'shell' ? 0.95 : plat ? 0.85 : 0.35; m.rotation.y += def.kind === 'bug' ? Math.PI + 0.35 : -0.5;
+  const profil = ['escargot', 'chenille', 'scorpion', 'mante', 'mante_orchidee', 'fourmi', 'bernard', 'bernard_rose', 'ermite', 'ermite_rose'].includes(id);   // plus parlants de trois quarts que vus de dessus
+  // objets plats (plats cuisinés…) : vus plus d'en haut, sinon on ne voit qu'une fine ellipse (23/12)
+  const s0 = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()), plat = !profil && !['bug', 'fish', 'furniture', 'shell', 'fossil'].includes(def.kind) && s0.y < 0.42 * Math.max(s0.x, s0.z);
+  m.rotation.x += profil ? 0.4 : def.kind === 'bug' || def.kind === 'shell' ? 0.95 : def.kind === 'fossil' ? (id === 'crane' ? 0.3 : 0.75) : plat ? 0.85 : 0.35; m.rotation.y += profil ? 0.95 : def.kind === 'bug' ? Math.PI + 0.35 : def.kind === 'fossil' ? 0.25 : id === 'hippocampe' ? -1.3 : -0.5;
   const b = new THREE.Box3().setFromObject(m); const ctr = b.getCenter(new THREE.Vector3()); const sz = b.getSize(new THREE.Vector3()); const r = Math.max(sz.x, sz.y, sz.z) || 0.3;
   m.position.sub(ctr); scene.add(m);
   cam.position.set(0, r * 0.35, r * 2.3); cam.lookAt(0, 0, 0);
