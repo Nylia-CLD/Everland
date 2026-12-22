@@ -289,7 +289,7 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Terre : mottes + brins d'herbe, croc sourd ; sable : grains clairs, souffle, trou couleur sable ; neige : poudre blanche, crissement
 - [x] Chemin posé : la lame racle, éclats de la couleur du sol ; mur : rebond, poussière, toc mat ; arbre : tronc qui tremble, feuilles, toc de bois ; caillou : étincelles, tintement ; eau : « non » de la tête
 - [x] Fossile : l'objet sort du trou en tournant (terre et étincelles) et vole jusqu'aux mains
-- [ ] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
+- [x] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
 Méthode demandée : planche → modèle → intégration → vérification en jeu, puis élément suivant.
 - [x] (à valider) Lumière, ciel, falaises, herbe, eau, neige, murs de côté et toits (planches/Decor-1-*.jpg)

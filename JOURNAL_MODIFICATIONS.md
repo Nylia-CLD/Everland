@@ -627,3 +627,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - game/src/world/props.ts : itemMesh passe maintenant toujours par itemFit. En plus de la table ITEM_SIZE (tailles exactes), une fourchette par famille (KIND_FIT) ramène le côté le plus long entre un minimum et un maximum : fossiles 40-55 cm, fruits 28-45, fleurs 40-52, coquillages 24-48, matériaux, nourriture, divers 24-50. Les meubles, poissons et insectes ne changent pas.
 - Mesuré sur les 345 objets : plus aucun objet hors fourchette. Planche : planches/Tailles-objets-avant-apres.jpg.
 - Non testé en jouant : l'aspect dans le musée et dans les mains lors de la « présentation » d'une trouvaille (agrandie ×1,8 comme avant).
+
+## 22/12 — Pelle v2 : gestes revus pour le nouveau modèle (anim-outils)
+- Creuser : on soulève la pelle lame vers le sol (avant : lame vers le ciel), on la plante en biais devant soi, le pied appuie, levier, on jette la motte.
+- Pendant creuser, racler et piquer, la main glisse du milieu du manche jusqu'à la poignée (userData.carry → 0), puis revient : la lame se plante assez loin devant pour se voir de dos (caméra basse). Si un geste est coupé, la main revient au milieu du manche.
+- Vérifié en jeu (caméra basse) : sable, neige, arbre, caillou, mur, chemin, eau ; 0 erreur. Non testé : sons, vrai PC.
