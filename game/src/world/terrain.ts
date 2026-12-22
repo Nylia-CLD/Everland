@@ -314,7 +314,7 @@ function semisTex(season: Season) {
 export function snowRoof(g: THREE.Object3D, y0: number) {
   const done = new Map<THREE.Material, THREE.Material>(), base = { value: y0 };
   g.traverse((o: any) => {
-    const m = o.material as THREE.MeshStandardMaterial; if (!o.isMesh || Array.isArray(m) || !m.isMeshStandardMaterial || m.transparent || o.name) return;
+    const m = o.material as THREE.MeshStandardMaterial; if (!o.isMesh || Array.isArray(m) || !m.isMeshStandardMaterial || m.transparent || o.name || m.userData.abri) return;   // `abri` : matière sous un toit, la neige n'y tombe pas
     let c = done.get(m) as THREE.MeshStandardMaterial;
     if (!c) { c = m.clone(); done.set(m, c);
       c.onBeforeCompile = (sh) => { sh.uniforms.snB = base;
@@ -335,15 +335,16 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
   const seaMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, transparent: true, opacity: 0.74, roughness: 0.15, metalness: 0.05, depthWrite: false });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshBasicMaterial({ color: 0x2a7cac })); floor.rotation.x = -Math.PI / 2; floor.position.y = -1.64; group.add(floor);
   // mer façon AC : couleur selon la profondeur (turquoise clair près du sable → bleu au large) + lignes de vagues qui longent la côte
-  const dep = new Uint8Array(NX * NY); for (let k = 0; k < NX * NY; k++) dep[k] = Math.round(255 * Math.max(0, Math.min(1, (SEA_Y - hG[k]) / 1.6)));
-  const depTex = new THREE.DataTexture(dep, NX, NY, THREE.RedFormat, THREE.UnsignedByteType); depTex.unpackAlignment = 1; depTex.magFilter = depTex.minFilter = THREE.LinearFilter; depTex.needsUpdate = true;
+  // rouge : profondeur ; vert : embouchure des rivières, où la mer apparaît en fondu (sinon un carré d'écume et une ligne nette s'y dessinaient)
+  const dep = new Uint8Array(NX * NY * 2); for (let k = 0; k < NX * NY; k++) { const p = SEA_Y - hG[k], r = Math.min(1, Math.max(0, mG[k]) * 1.5); dep[k * 2] = Math.round(255 * Math.max(0.46 * r, Math.min(1, p / 1.6))); dep[k * 2 + 1] = Math.round(255 * r * (1 - THREE.MathUtils.smoothstep(p, 0.02, 0.27))); }
+  const depTex = new THREE.DataTexture(dep, NX, NY, THREE.RGFormat, THREE.UnsignedByteType); depTex.unpackAlignment = 1; depTex.magFilter = depTex.minFilter = THREE.LinearFilter; depTex.needsUpdate = true;
   const seaT = { value: 0 };
   seaMat.onBeforeCompile = (sh) => {
     sh.uniforms.pluie = METEO.pluie; sh.uniforms.tCau = { value: causticTex() }; sh.uniforms.depTex = { value: depTex }; sh.uniforms.seaT = seaT; sh.uniforms.gridO = { value: new THREE.Vector4(OX, OY, NX, NY) }; sh.uniforms.gridS = { value: S };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeaP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSeaP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeaP; uniform sampler2D depTex; uniform float seaT; uniform vec4 gridO; uniform float gridS;\n' + WATER_GLSL)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        vec2 gq = vec2((vSeaP.x - gridO.x) * gridS, (-vSeaP.z - gridO.y) * gridS) / gridO.zw; float d = (gq.x < 0.0 || gq.y < 0.0 || gq.x > 1.0 || gq.y > 1.0) ? 1.0 : texture2D(depTex, gq).r;
+        vec2 gq = vec2((vSeaP.x - gridO.x) * gridS, (-vSeaP.z - gridO.y) * gridS) / gridO.zw; vec2 dg = (gq.x < 0.0 || gq.y < 0.0 || gq.x > 1.0 || gq.y > 1.0) ? vec2(1.0, 0.0) : texture2D(depTex, gq).rg; float d = dg.r;
         float far = smoothstep(0.0, 1.0, d);
         vec3 shallow = vec3(0.50, 0.88, 0.84), mid = vec3(0.20, 0.70, 0.80), deepc = vec3(0.08, 0.42, 0.70);
         vec3 sc = mix(shallow, mid, smoothstep(0.0, 0.35, d)); sc = mix(sc, deepc, smoothstep(0.35, 1.0, d));
@@ -353,7 +354,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
         float cau = caustic(vSeaP.xz * 0.9, seaT) * smoothstep(0.3, 0.7, wn2(vSeaP.xz * 0.45 + seaT * 0.1)) * (1.0 - smoothstep(0.45, 0.95, d)); diffuseColor.rgb += vec3(0.10, 0.12, 0.10) * cau;
         diffuseColor.rgb += 0.05 * caustic(vSeaP.xz * 0.16 + 9.0, seaT * 0.6) * smoothstep(0.5, 1.0, d) * smoothstep(90.0, 30.0, length(vSeaP.xz - cameraPosition.xz));
         if (pluie > 0.01) diffuseColor.rgb += 0.3 * pluie * ronds(vSeaP.xz, seaT) * smoothstep(34.0, 14.0, length(vSeaP.xz - cameraPosition.xz));
-        diffuseColor.a = mix(0.55, 0.92, far) + line * 0.3;`);
+        diffuseColor.a = (mix(0.55, 0.92, far) + line * 0.3) * (1.0 - dg.g);`);
   };
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.y = SEA_Y; sea.renderOrder = 1; sea.userData.noAO = true; group.add(sea);
   // écume du rivage : une bande blanche qui respire au bord du sable
@@ -375,7 +376,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
   const F = FINE ?? fineBanks(), wfine = new Int32Array(F.n).fill(-1);
   const put = (x: number, y: number, mm: number, wy: number, fall: number) => {
     tmp.copy(edgeC).lerp(deepC, THREE.MathUtils.smoothstep(mm, 0.45, 0.95)); wm.push(mm, fall); wpos.push(OX + x / S, Math.max(wy, SEA_Y - 0.005), -(OY + y / S));
-    wcol.push(tmp.r, tmp.g, tmp.b, Math.min(1, mm * 2.2) * THREE.MathUtils.smoothstep(wy, SEA_Y + 0.04, SEA_Y + 0.4)); return wpos.length / 3 - 1; };
+    wcol.push(tmp.r, tmp.g, tmp.b, Math.min(1, mm * 2.2) * THREE.MathUtils.smoothstep(wy, SEA_Y + 0.02, SEA_Y + 0.26)); return wpos.length / 3 - 1; };
   const wv = (k: number) => {
     if (wmap[k] >= 0) return wmap[k]; const gi = k % NX, gj = Math.floor(k / NX);
     const sl = gi > 0 && gj > 0 && gi < NX - 1 && gj < NY - 1 ? Math.max(Math.abs(wG[k + 1] - wG[k - 1]), Math.abs(wG[k + NX] - wG[k - NX])) * S / 2 : 0;
@@ -405,7 +406,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
         float br = smoothstep(0.35, 0.7, wn2(fp * 0.55 + vec2(seaT * 0.12, -seaT * 0.2)));   // reflets par plaques, jamais un filet complet
         diffuseColor.rgb += vec3(0.075, 0.09, 0.075) * c1 * br + vec3(0.015, 0.022, 0.025) * c2;
         float wob = 0.018 * sin(seaT * 1.5 + fp.x * 2.1 + fp.y * 1.7) + 0.012 * sin(fp.x * 6.0 - fp.y * 5.0);
-        float foamE = 1.0 - smoothstep(0.42, 0.455, vWm.x + wob); float ring = smoothstep(0.50, 0.515, vWm.x + wob * 1.6) * (1.0 - smoothstep(0.525, 0.545, vWm.x + wob * 1.6)) * (0.5 + 0.5 * sin(seaT * 0.9 + fp.x + fp.y));
+        float foamE = (1.0 - smoothstep(0.42, 0.455, vWm.x + wob)) * smoothstep(-0.1, 0.25, vSeaP.y); float ring = smoothstep(0.50, 0.515, vWm.x + wob * 1.6) * (1.0 - smoothstep(0.525, 0.545, vWm.x + wob * 1.6)) * (0.5 + 0.5 * sin(seaT * 0.9 + fp.x + fp.y));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.96, 1.0, 1.0), max(foamE * 0.85, ring * 0.45) * (1.0 - vWm.y));
         if (pluie > 0.01) diffuseColor.rgb += 0.35 * pluie * (1.0 - vWm.y) * ronds(fp, seaT) * smoothstep(34.0, 14.0, length(fp - cameraPosition.xz));
         diffuseColor.a *= mix(0.62, 1.0, max(smoothstep(0.4, 0.75, vWm.x), foamE));

@@ -81,6 +81,13 @@ Testé (Playwright, état de partie simulé) : les 5 premières étapes donnent 
 - `game.ts` `enter()` : la pièce se construit une fois l'écran noir, plus devant la porte. `keepPrograms()` : les réglages graphiques déjà préparés ne sont plus jetés en quittant une pièce (0 à refaire au 2e passage, 7 avant à la boutique).
 - Reste : le musée demande 0,3 à 0,6 s, caché par l'écran noir. Pas testé sur une vraie carte graphique, ni 30 minutes d'affilée.
 - Outils : 292 changements au hasard en pleine action, 0 erreur, jamais bloqué.
+## 22/12 — camping et embouchure des rivières (branche claude/project-thread-goumd8)
+- Nouveau `game/src/world/camping3d.ts` : `receptionCamping()` (chalet de rondins fini sur ses quatre faces, remplace `campReception` d'island.ts), `archeCamping()`, `piquet()`, `lanterne()`, `rondin()`. L'emplacement, les collisions, la porte et les réglages (taille, style) du camping ne changent pas. Clôture et arche fondues en quelques objets (`bakeStatic`).
+- `snowRoof` (terrain.ts) : une matière marquée `userData.abri` (sous un toit) ne reçoit pas de neige.
+- Embouchures : un carré blanc apparaissait car le fond y est plat, donc toute la zone passait en même temps pour « le bord du sable ». La carte de profondeur a maintenant un 2e canal qui y fait apparaître la mer en fondu.
+- Panneaux (`sign`) : coins noirs retirés.
+- Vérifié : tsc, construction, captures été/hiver, jour/nuit, quatre faces. PAS vérifié : entrer dans la réception en jouant, fluidité sur une vraie carte graphique, styles 2 et 3 de clôture.
+
 ## 22/12 — météo : pluie, neige qui tombe, arc-en-ciel (branche claude/project-thread-goumd8, PR 41)
 - Nouveau `game/src/world/meteo.ts`. `prevision(saison, ms)` : temps calculé depuis la date et l'heure réelles (rien à synchroniser à deux joueurs) ; au plus une averse de 35 à 85 min par tranche de 3 h, début et fin progressifs. Part du temps sur 60 jours simulés : printemps 10 %, été 6 %, automne 12 %, hiver (neige) 17 %. Purement décoratif, aucun effet sur le jeu.
 - Classe `Meteo` : gouttes / flocons calculés par la carte graphique autour du joueur (1 dessin), éclaboussures au sol (1 dessin). Cachés dans les bâtiments.

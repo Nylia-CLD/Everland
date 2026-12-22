@@ -6,6 +6,7 @@ import * as D from './deco';
 import { wallMat } from './house2';
 import { WATER_GLSL, snowRoof } from './terrain';
 import { METEO } from './meteo';
+import { archeCamping, piquet, receptionCamping } from './camping3d';
 import { WIND, brise, windy } from './vent';
 import * as N from './nature';
 import { ROCHE, souche3d } from './roches3d';
@@ -26,95 +27,6 @@ export function rngFrom(seed: string) { let h = 2166136261; for (const c of seed
 
 export interface Thing { [key: string]: any; key: string; type: string; i: number; j: number; mesh: THREE.Object3D; data: any }
 export interface Bld { [key: string]: any; id: string; name: string; kind: string; i: number; j: number; w: number; h: number; door: THREE.Vector3; group: THREE.Object3D; owner?: string; villager?: string }
-/** camping niveau 3 : petite maison d'accueil en briques et colombages, avec enseigne « Réception » */
-function campReception() {
-  const g = new THREE.Group();
-  for (let i = 0; i < 8; i++) {
-    let wood = M(i % 2 ? 0xa35e37 : 0xb8764b);
-    for (let d of [-1, 1]) g.add(box(wood, d * 1.25, 0.25 + i * 0.12, 1.518, 1.44, 0.113, 0.025));
-  }
-  const M_ = M,
-    brick = M_(11558974, 0.9),
-    beam = M_(5913124, 0.8),
-    plaster = M_(15786692, 0.95),
-    roof = M_(4876858, 0.8),
-    stone = M_(10130054, 0.9),
-    bx = (m, x, y, z, w, h, x_) => {
-      const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, x_), m);
-      return (o.position.set(x, y, z), (o.castShadow = o.receiveShadow = true), g.add(o), o);
-    };
-  (bx(stone, 0, 0.12, 0, 4.4, 0.24, 3.4), bx(brick, 0, 0.75, 0, 4, 1.1, 3), bx(plaster, 0, 1.75, 0, 4, 0.9, 3));
-  for (const x of [-1.95, -1, 0, 1, 1.95]) bx(beam, x, 1.75, 1.51, 0.1, 0.9, 0.04);
-  (bx(beam, 0, 1.32, 1.52, 4, 0.1, 0.05), bx(beam, 0, 2.18, 1.52, 4, 0.1, 0.05));
-  for (const s of [-1, 1]) {
-    const d = bx(beam, s * 0.5, 1.75, 1.53, 0.08, 1.1, 0.03);
-    d.rotation.z = s * 0.7;
-  }
-  const ang = 0.62,
-    half = 1.5 / Math.cos(ang) + 0.2;
-  for (const sd of [-1, 1]) {
-    const r = bx(roof, 0, 2.2 + (Math.sin(ang) * half) / 2, (sd * Math.cos(ang) * half) / 2, 4.5, 0.12, half);
-    r.rotation.x = sd * ang;
-    for (let k = 0; k < 6; k++) {
-      const t = bx(M_(4086834, 0.85), 0, 0, 0, 4.5, 0.04, 0.06);
-      (t.position.copy(r.position), t.rotation.copy(r.rotation), t.translateY(0.08), t.translateZ(-half / 2 + ((k + 0.5) * half) / 6));
-    }
-  }
-  bx(M_(5913124), 0, 2.2 + Math.tan(ang) * 1.5 + 0.06, 0, 4.6, 0.12, 0.16);
-  for (const sx of [-1, 1]) {
-    const sh = new THREE.Shape();
-    (sh.moveTo(-1.5, 0), sh.lineTo(1.5, 0), sh.lineTo(0, Math.tan(ang) * 1.5), sh.closePath());
-    const gm = new THREE.Mesh(new THREE.ShapeGeometry(sh), plaster);
-    ((gm.rotation.y = (sx * Math.PI) / 2), gm.position.set(sx * 2, 2.2, 0), g.add(gm));
-    const gb = gm.clone();
-    ((gb.rotation.y += Math.PI), (gb.position.x -= sx * 0.01), g.add(gb));
-  }
-  (bx(brick, 1.2, 3.2, -0.4, 0.4, 1, 0.4), bx(beam, 0, 0.62, 1.51, 0.8, 1.05, 0.06), bx(M_(2759184), 0, 0.6, 1.52, 0.62, 0.92, 0.05));
-  for (const x of [-1.3, 1.3])
-    (bx(M_(10146024, 0.2), x, 0.85, 1.51, 0.6, 0.55, 0.04), bx(beam, x, 0.85, 1.53, 0.66, 0.06, 0.04), bx(M_(9067062), x, 0.52, 1.6, 0.7, 0.12, 0.22));
-  for (const x of [-0.9, 0.9]) bx(M_(10146024, 0.2), x, 1.78, 1.52, 0.45, 0.4, 0.03);
-  const aw = bx(M_(3967578, 0.8), 0, 1.28, 1.85, 1.3, 0.06, 0.7);
-  aw.rotation.x = 0.35;
-  const cv = document.createElement('canvas');
-  ((cv.width = 256), (cv.height = 64));
-  const c = cv.getContext('2d');
-  ((c.fillStyle = '#6a4428'),
-    c.fillRect(0, 0, 256, 64),
-    (c.strokeStyle = '#e8c890'),
-    (c.lineWidth = 5),
-    c.strokeRect(5, 5, 246, 54),
-    (c.fillStyle = '#f6e6c0'),
-    (c.font = 'bold 34px Georgia, serif'),
-    (c.textAlign = 'center'),
-    (c.textBaseline = 'middle'),
-    c.fillText('Réception', 128, 34));
-  const tx = new THREE.CanvasTexture(cv);
-  tx.colorSpace = THREE.SRGBColorSpace;
-  const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.38), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.8 }));
-  (bx(beam, 0, 1.83, 1.65, 1.58, 0.44, 0.12), sg.position.set(0, 1.83, 1.72), g.add(sg));
-  for (const x of [-0.6, 0.6]) {
-    const l = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), M_(16765056, 0.4, { emissive: 16752704, emissiveIntensity: 1.2 }));
-    (l.position.set(x, 1.15, 1.62), g.add(l));
-  }
-  for (let side of [-1, 1]) {
-    for (let y of [0.35, 0.58, 0.81, 1.04, 1.27]) bx(beam, side * 1.95, y, 1.54, 0.18, 0.19, 0.23);
-    bx(beam, side * 1.3, 0.86, 1.56, 0.04, 0.57, 0.05);
-    for (let k = 0; k < 4; k++) {
-      let plant = flowerClump([0xffdf8a, 0xd64638][k % 2], k);
-      plant.position.set(side * 1.3 - 0.26 + k * 0.17, 0.58, 1.62);
-      plant.scale.multiplyScalar(0.48);
-      g.add(plant);
-    }
-    bx(beam, side * 0.54, 0.64, 2.1, 0.084, 1.18, 0.084);
-    bx(beam, side * 1.31, 1.33, 1.73, 1.58, 0.11, 0.46);
-    for (let i = 0; i < 8; i++) bx(brick, side * (0.58 + i * 0.2), 1.54, 1.923, 0.075, 0.39, 0.066);
-    bx(beam, side * 1.28, 1.73, 1.923, 1.54, 0.077, 0.09);
-    bx(beam, side * 1.53, 2.16, 1.61, 1.38, 0.14, 0.18);
-  }
-  for (let k = 0; k < 9; k++) bx(k % 2 ? beam : brick, 0, 2.23 + k * 0.095, 1.59, 2.1 - k * 0.235, 0.097, 0.12);
-  for (let side of [-1, 1]) bx(roof, side * 0.6, 2.7, 1.62, 1.58, 0.12, 1.03).rotation.z = -side * 0.68;
-  return g;
-}
 let _museW = 0;
 /** largeur de la façade du musée (référence de taille pour la mairie et la boutique) */
 export function museumWidth() { if (!_museW) { const m = P.museumBuilding(); m.scale.setScalar(0.75); const s = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()); _museW = Math.min(s.x, 7.2); } return _museW; }
@@ -257,7 +169,7 @@ export class Island {
     else if (kind === 'tente') ((g = mayorTent3()), (name = 'Mairie (tente provisoire)'), this.flags.push(g.getObjectByName('flag')));
     else if (kind === 'boutique') ((g = shopFront()), (name = 'Boutique'));
     else if (kind === 'musee') ((g = D.museeFacade(museumBuilding())), g.scale.setScalar(0.75), (name = 'Musée'));
-    else if (kind === 'camping' && (this.edits['camping:lvl'] ?? 0) >= 2) ((g = campReception()), (name = 'Camping – Réception'));
+    else if (kind === 'camping' && (this.edits['camping:lvl'] ?? 0) >= 2) ((g = receptionCamping()), (name = 'Camping – Réception'));
     else if (kind === 'camping') {
       ((g = tent(this.season === 'hiver' ? 5933792 : 15769680, this.edits['camping:lvl'] ?? 0)), (name = 'Camping'));
       const fl = g.getObjectByName('flame');
@@ -451,9 +363,8 @@ export class Island {
       ok = pts.map(([k, z]) => !gate(k, z) && okAt(k, z));
     pts.forEach(([k, z], b) => {
       if (!ok[b]) return;
-      const sx = heightAt(k, z),
-        p = cyl(wood, k, sx, z, 0.06, 0.75, 0.07, 8);
-      (G.add(p), G.add(cyl(dark, k, sx + 0.75, z, 0.075, 0.05, 0.06, 8)));
+      const sx = heightAt(k, z);
+      G.add(piquet(wood, rope, k, sx, z, look22 === 1 ? [] : [0.62, 0.38], b));
       const x = (b + 1) % pts.length;
       this.solids.push(({ tag: 'campPerimeter', x0: k - 0.105, x1: k + 0.105, z0: z - 0.105, z1: z + 0.105 } as any));
       if (!ok[x]) return;
@@ -476,7 +387,7 @@ export class Island {
           const bar = box(rope, (k + x2) / 2, (y2 + sx) / 2 + hh, (z + z2) / 2, 1.25, 0.124, 0.088);
           bar.rotation.y = -Math.atan2(z2 - z, x2 - k);
           G.add(bar);
-        } else G.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 6, look22 === 2 ? 0.036 : 0.021, 5, false), rope));
+        } else G.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 6, look22 === 2 ? 0.036 : 0.026, 5, false), rope));
       }
     });
     const gz = c.z + front;
@@ -484,21 +395,10 @@ export class Island {
       const k = heightAt(c.x, gz);
       for (const v of [-1, 1]) {
         this.solids.push(({ tag: 'campPerimeter', x0: c.x + v * 1.3 - 0.13, x1: c.x + v * 1.3 + 0.13, z0: gz - 0.13, z1: gz + 0.13 } as any));
-        G.add(cyl(wood, c.x + v * 1.3, k, gz, 0.1, 2.5, 0.11, 10));
-        const lan = new THREE.Group();
-        lan.add(box(M(2763310, 0.5), 0, 0, 0, 0.18, 0.04, 0.18));
-        const x = box(new THREE.MeshStandardMaterial({ color: 16767120, emissive: 16756816, emissiveIntensity: 0.8 }), 0, 0.12, 0, 0.13, 0.2, 0.13);
-        ((x.name = 'lamp_camp'),
-          lan.add(x),
-          lan.add(box(M(2763310, 0.5), 0, 0.25, 0, 0.2, 0.05, 0.2)),
-          lan.position.set(c.x + v * 1.3, k + 1.9, gz + 0.16),
-          G.add(lan));
       }
-      const beam = box(wood, c.x, k + 2.5, gz, 3, 0.16, 0.18);
-      (G.add(beam), G.add(box(dark, c.x, k + 2.62, gz, 3.2, 0.08, 0.24)));
-      const b = sign('Camping', 1.6);
-      (b.position.set(c.x, k + 2.18, gz + 0.1), G.add(b));
+      const arche = archeCamping(wood, dark, rope); arche.position.set(c.x, k, gz); G.add(arche);
     }
+    bakeStatic(G);
     ((this.campArea = G), this.scene.add(G));
     const rails = this.solids.filter((v) => v.tag === 'campPerimeter');
     for (let rock of [...this.things.values()]) {

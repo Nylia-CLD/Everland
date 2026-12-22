@@ -300,7 +300,8 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
 - [x] (à valider) Rochers et souches
 - [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
-- [ ] Camping : façade et clôture
+- [x] (à valider) Camping : chalet de rondins (réception), arche, clôture de corde (planches/Decor-6-camping.jpg)
+- [x] Embouchure des rivières : carré blanc et ligne nette dans l'eau retirés
 - [x] (à valider) Pluie, neige qui tombe, arc-en-ciel, sol mouillé (planches/Decor-5-meteo.jpg)
 - [ ] Météo : sons de pluie (fil des sons, lire window.__pluie / window.__neige), habitants sous la pluie (parapluies)
 - [ ] Ponts, rampes et échelles accordés aux nouvelles falaises

@@ -375,7 +375,7 @@ function signTex(text: string, bg = '#fff6e0', fg = '#5a4632') {
   x.fillStyle = bg; x.beginPath(); x.roundRect(4, 4, 248, 56, 16); x.fill(); x.fillStyle = fg; let fs = 34; do { x.font = `bold ${fs}px Fredoka, Nunito, sans-serif`; fs -= 2; } while (fs > 12 && x.measureText(text).width > 228); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 34);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-export function sign(text: string, w = 1.6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: signTex(text), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 })); return m; }
+export function sign(text: string, w = 1.6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: signTex(text), alphaTest: 0.5, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 })); return m; }
 /** fenêtre lumineuse sans scintillement (décalée du mur + polygonOffset) */
 /** vitres partagées par tous les bâtiments : elles s'allument doucement le soir (voir updateLight) */
 export const GLASS = new THREE.MeshStandardMaterial({ color: 0xbfe6f6, emissive: 0xffc878, emissiveIntensity: 0.12, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.75, depthWrite: false });
