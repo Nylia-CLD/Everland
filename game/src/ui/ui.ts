@@ -81,14 +81,24 @@ export class UI {
     // petite carte : même règle que l'heure (seulement dehors, sur l'île)
     this.minimap.el.classList.toggle('show', showClock);
     if (showClock) this.minimap.draw(this.g, performance.now());
+<<<<<<< HEAD
+    this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off'));
+    // 9.1 : objectif du moment — visible à l'arrêt (comme l'heure), et 7 s quand il change
+    { const g: any = this.g, goal = !this.blocking() && !g.placing && !g.deco ? g.goal38?.() : null, txt = goal?.text ?? '';
+      if (!this.goalEl) { this.goalEl = h('div', 'goal38', '<small>Objectif</small><b></b>'); this.root.append(this.goalEl); }
+      if (txt && txt !== this.goalTxt) { const first = !this.goalTxt; this.goalTxt = txt; this.goalEl.querySelector('b')!.textContent = txt; if (!first) { this.goalT = 7; this.goalEl.classList.remove('new'); void this.goalEl.offsetWidth; this.goalEl.classList.add('new'); this.g.sfx.play('blip'); } }
+      this.goalT = Math.max(0, this.goalT - dt);
+      this.goalEl.classList.toggle('show', !!txt && (showClock || this.goalT > 0) && !(g.settings as any)?.hideGoal); }
+=======
     this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off')); this.root.classList.toggle('clk-on', showClock);
+>>>>>>> origin/main
     const s = this.g.save; if (!s) return;
     if (this.lastMoney >= 0 && s.money !== this.lastMoney) { this.moneyT = 3.2; const b = this.hud.querySelector('.moneybadge'); b?.classList.remove('bump'); void (b as HTMLElement)?.offsetWidth; b?.classList.add('bump'); }
     this.lastMoney = s.money; this.moneyT = Math.max(0, this.moneyT - dt);
     const need = this.moneyT > 0 || ['sell', 'shop', 'upgrades', 'seeds', 'accs'].includes(this.panelKind) || this.moneyHold || (this.g as any).interiorBld?.kind === 'boutique' || !!(this.g.settings as any).moneyAlways || (this.dialogOpen && /Poufs|Acheter|Vendre|Payer|prix/i.test(this.fullText + (this.dialog.querySelector('.choices')?.textContent ?? '')));
     this.hud.classList.toggle('show-money', need);
   }
-  moneyHold = false;
+  moneyHold = false; goalEl: HTMLElement | null = null; goalTxt = ''; goalT = 0;
   private hudHtml = '';
   toggleMenu(on?: boolean) { this.root.classList.toggle('menu-open', on ?? !this.root.classList.contains('menu-open')); }
   refresh() {

@@ -199,6 +199,15 @@ body:has(.ui.mm-on) .pickups { bottom: 214px !important; }
 
 /* pendant un dialogue, le bouton téléphone disparaît (il ouvrait le téléphone derrière la bulle et bloquait le jeu) */
 .ui.talking .tel22 { opacity: 0 !important; pointer-events: none !important; }
+
+/* 9.1 objectif du moment : petite étiquette en haut à gauche, à côté du téléphone */
+.goal38 { position: absolute; left: 104px; top: 26px; max-width: min(420px, 52vw); display: flex; flex-direction: column; gap: 1px; padding: 8px 16px 9px; border-radius: 20px; background: #fff; box-shadow: 0 3px 12px rgba(30, 25, 15, .2); color: var(--cl-ink); pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity .35s, transform .35s; z-index: 3; }
+.goal38.show { opacity: 1; transform: none; }
+.goal38 small { font-size: 12px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: #d79a1e; }
+.goal38 b { font-size: 16px; font-weight: 900; line-height: 1.2; }
+.goal38.new { animation: goal38pop .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes goal38pop { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: none; } }
+@media (max-width: 760px) { .goal38 { left: 84px; top: 18px; padding: 6px 12px; } .goal38 b { font-size: 14px; } }
 /* ---------- objectifs à tampons ---------- */
 .win.objwin { width: min(1060px, 95vw) !important; padding-top: 38px !important; overflow: hidden !important; }
 .win.objwin::before { content: '' !important; display: block !important; position: absolute; left: 0; right: 0; top: 0; height: 26px; border: 0 !important; border-radius: 0 !important; inset: 0 0 auto 0 !important;
