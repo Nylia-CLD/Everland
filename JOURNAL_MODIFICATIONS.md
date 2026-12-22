@@ -840,3 +840,4 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Ids, prix et cases inchangés (deco.ts remplace seulement la fonction make). Maillages fusionnés par matière (2 à 5 par meuble).
 - Vérifié en jeu : posés dans la maison, la joueuse s'assoit sur le canapé et sur une chaise (useSeat). Planches : planches/Meubles-salon-avant-apres.jpg, Meubles-salon-en-jeu.jpg.
 - Pas testé : achat en boutique et icônes du catalogue (elles viennent d'images déjà faites, pas du modèle).
+- 22/12 19 h 15 : relecture des paroles des habitants (paroles.ts, amis.ts, PR 65). La phrase bizarre de Balun (« réveillée deux jours plus tard ») est remplacée, ainsi qu'une dizaine d'autres trop longues ou confuses (vouvoiement isolé, « il comprendra, ou elle »…). Les lignes sont remplacées sur place, jamais supprimées, parce que leur numéro sert à ne pas redire la même phrase le même jour.

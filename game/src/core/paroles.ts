@@ -16,7 +16,7 @@ export const PAROLES: Record<string, string> = {
 | Un câlin ? Allez, juste un petit !
 | J'ai trois tiroirs dans ma cuisine. Les trois sont pour les biscuits.
 | Quand je serai grand, je serai goûteur de tartes. C'est un vrai métier, j'ai vérifié.
-| Mon ventre fait un bruit de tambour. C'est qu'il est bientôt l'heure de manger. Il est toujours bientôt l'heure.
+| Mon ventre fait du tambour. C'est bientôt l'heure de manger. C'est toujours bientôt l'heure.
 | J'ai rangé ma maison ! Enfin, j'ai mis les miettes toutes ensemble.
 | Si tu as un creux, viens me voir. Si tu n'as pas de creux, viens quand même.
 | Les bambous, c'est bon, mais avec de la confiture c'est mieux.
@@ -108,14 +108,14 @@ hiver | L'hiver, c'est ma saison. Personne ne me demande pourquoi je suis sous u
 ami | Avec toi je bâille moins, {nom}. C'est un grand compliment.
 ami | J'ai brodé un petit nuage sur un mouchoir. Je pensais à toi. Et à un nuage.
 @pistache | Pistache marche encore plus lentement que moi. On met une heure à se dire bonjour, c'est délicieux.
-@caramel | Caramel a crié « bouh » derrière moi. Je me suis réveillée deux jours plus tard.
+@caramel | Caramel m'a fait « bouh » pendant ma sieste. Je me suis rendormie tout de suite.
 cava | Reposée. À peu près. À refaire.
 cava | Tout doux, tout va bien.
 cava | Je flotte un peu. C'est agréable.
 cava | J'ai dormi onze heures, je me sens presque prête à faire une sieste.
 secret | Je fais semblant de dormir quand il faut porter des choses lourdes. Pas toujours semblant.
 secret | Mon écharpe, c'est ma grand-mère qui l'a tricotée. Quand je suis triste, je compte les mailles.
-secret | Une nuit, j'ai vu les lucioles danser autour de la fontaine. Je n'ai réveillé personne. C'était pour moi, et maintenant pour toi.
+secret | Une nuit, j'ai vu des lucioles danser autour de la fontaine. Je ne l'ai dit à personne. Sauf à toi.
 `,
   caramel: `
 | Hé hé, devine ce que j'ai caché sous ce rocher !
@@ -123,7 +123,7 @@ secret | Une nuit, j'ai vu les lucioles danser autour de la fontaine. Je n'ai r�
 | Tu as vu mon joli pull rayé ? Les rayures, ça fait courir plus vite.
 | Tu as un truc, là… non, là… Ha ! Ça marche à tous les coups !
 | J'ai un plan. Il est très bon. Je ne peux rien te dire, sauf qu'il y a une ficelle et un seau vide.
-| Mon sac à dos contient tout ce qu'il faut pour l'aventure : une corde, une loupe, et mon doudou. Oublie le doudou.
+| Dans mon sac d'aventure : une corde, une loupe et mon doudou. Le doudou, tu ne l'as pas vu.
 | Je m'entraîne à marcher sans bruit. Tu ne m'avais pas entendu, avoue !
 | J'ai trouvé un raccourci. Il est plus long, mais beaucoup plus amusant.
 | Pile je gagne, face tu perds. On joue ?
@@ -158,7 +158,7 @@ hiver | En hiver, mes traces me trahissent. Alors je marche à reculons.
 +insecte | Tu as attrapé des insectes aujourd'hui ? Relâche-les près de chez Gaston, pour voir sa tête. Mais non, je plaisante.
 +pierre | C'est toi qui tapes sur les rochers ? Moi je leur raconte des blagues. Ils restent de marbre.
 +argent | Tu as les poches qui tintent ! Je joue à pile ou face ? Sans tricher. Presque sans tricher.
-ami | Je ne fais plus de blagues à tout le monde. Seulement aux gens que j'aime. Tiens, tu as un papillon sur la tête. Non !
+ami | Je ne fais plus de blagues qu'aux gens que j'aime. Tiens, tu as un papillon sur la tête. Non !
 ami | {nom}, si je fonde une bande secrète, tu es dedans. On est deux. Le mot de passe, c'est « tartine ».
 @gaston | J'ai dit à Gaston que sa casquette était à l'envers. Il l'a tournée quatre fois.
 @noisette | Noisette sait tout sur tout, sauf que j'ai mis un caillou peint dans sa collection.
@@ -379,7 +379,7 @@ cava | On ne peut mieux, je vous remercie de votre sollicitude.
 cava | Le moral est au beau fixe et le pli du pantalon aussi. Enfin, si j'en portais un.
 cava | Fort bien. Et vous-même ? Et la famille ? Et le potager ?
 cava | Une légère raideur dans le col. C'est l'amidon.
-secret | Je répète mes compliments devant la glace. Celui sur votre allure, tout à l'heure, était au point depuis lundi.
+secret | Je répète mes compliments devant la glace. Celui pour toi est prêt depuis lundi.
 secret | Un jour, j'ai mangé une glace avec les doigts. Que cela reste entre nous.
 secret | J'ai fait glisser mon ventre sur la pente enneigée, une nuit. C'était… splendide.
 `,
@@ -426,7 +426,7 @@ hiver | L'hiver, c'est la terre qui respire en dedans.
 +fleurs | Les fleurs que tu as arrosées se tiennent plus droites ce soir. Toi aussi.
 ami | Il y a des gens qu'on connaît longtemps en peu de jours. Toi, par exemple.
 ami | {nom}, si tu vas trop vite un jour, viens marcher avec moi. On ralentira à deux.
-@praline | Praline m'a demandé une course. J'ai dit oui. Elle a déjà gagné trois fois, je n'ai pas encore commencé.
+@praline | Praline m'a proposé une course. Elle avait déjà fini quand j'ai lacé mes chaussures.
 @oscar | Oscar parle beaucoup de poissons. Les poissons, eux, ne parlent jamais d'Oscar. C'est leur délicatesse.
 cava | Ça va comme ça va, et c'est très bien ainsi.
 cava | Mes genoux grincent un peu. Je leur réponds.
@@ -446,7 +446,7 @@ secret | L'eau de la fontaine n'a jamais le même goût le soir. Je crois qu'ell
 | Je connais chaque courant de la rivière par son petit nom.
 | Une loutre qui n'aime pas l'eau, ça n'existe pas. J'ai un cousin qui préfère le thé, mais bon.
 | Ne tire pas dès que le bouchon frémit. Attends qu'il plonge pour de bon !
-| J'ai réparé mon filet avec du fil à broder. Il est plus joli qu'avant, je suis bien embêté.
+| J'ai réparé mon filet avec du fil à broder. Il est plus joli qu'avant, et il attrape pareil.
 | Un poisson raté, c'est un poisson qui grandira. Voilà ce que je me dis. Très souvent.
 matin | Levé avant les mouettes ! C'est là que ça mord le mieux.
 matin | Brume sur l'eau ce matin. Les poissons croient qu'on ne les voit pas.
