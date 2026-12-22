@@ -107,7 +107,7 @@
     const p = t.mesh.position; X.place(p.x, p.z + 1.4, Math.PI); g.shake(t);
   };
   X.mesureSol = (id) => {
-    const ds = g.island.drops.filter((d) => d.id === id);
+    const ds = g.island.drops.filter((d) => d.id === id && (d.t == null || d.t >= 1));  // d.t >= 1 : chute finie
     return ds.map((d) => { const b = X.box(d.mesh); if (!b) return null; const sol = hAt(d.mesh.position.x, d.mesh.position.z); return { taille: r2(maxDim(b)), bas: r2(b.min.y - sol), haut: r2(b.max.y - sol) }; }).filter(Boolean);
   };
   X.viderSol0 = 1;
@@ -127,7 +127,8 @@
     for (let j = 6; j < M.H - 6; j++) for (let i = 6; i < M.W - 6; i++) { let ok = true; for (let a = -4; a <= 4 && ok; a++) for (let b = -4; b <= 4 && ok; b++) { const k = M.idx(i + a, j + b); if (M.cell[k] !== 'grass' || occ.has((i + a) + ',' + (j + b)) || M.level[k] !== M.level[M.idx(i, j)]) ok = false; } if (ok) { const w = M.toWorld(i, j); if (bat.every((d) => !d || Math.hypot(d.x - w.x, d.z - w.z) > 9)) return w; } }
     return null;
   };
-  X.mesureLaches = () => g.island.drops.map((d) => { const b = X.box(d.mesh); if (!b) return null; const sol = hAt(d.mesh.position.x, d.mesh.position.z); return { id: d.id, taille: r2(maxDim(b)), bas: r2(b.min.y - sol), haut: r2(b.max.y - sol) }; }).filter(Boolean);
+  X.chutesEnCours = () => g.island.drops.filter((d) => d.t != null && d.t < 1).length;
+  X.mesureLaches = () => g.island.drops.filter((d) => d.t == null || d.t >= 1).map((d) => { const b = X.box(d.mesh); if (!b) return null; const sol = hAt(d.mesh.position.x, d.mesh.position.z); return { id: d.id, taille: r2(maxDim(b)), bas: r2(b.min.y - sol), haut: r2(b.max.y - sol) }; }).filter(Boolean);
   X.viderSol = () => { for (const d of g.island.drops.splice(0)) d.mesh.parent?.remove(d.mesh); };
   /** tous les objets du jeu, construits comme quand ils tombent par terre (itemMesh × 1,3) */
   X.tousLesObjets = () => {

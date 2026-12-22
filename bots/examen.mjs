@@ -144,7 +144,8 @@ async function examenTailles(page) {
     const avant = await page.evaluate((c) => window.__exam.mesureArbre(c), a.cle);
     await page.evaluate((c) => window.__exam.secouer(c), a.cle);
     // on attend que les fruits aient fini de tomber (le jeu va moins vite sans carte graphique)
-    let sol = [], prev = ''; for (let k = 0; k < 20; k++) { await wait(1000); sol = await page.evaluate((f) => window.__exam.mesureSol(f), fruit); const sig = JSON.stringify(sol); if (k > 2 && sig === prev) break; prev = sig; }
+    let sol = []; for (let k = 0; k < 60; k++) { await wait(1000); if (k > 1 && !(await page.evaluate(() => window.__exam.chutesEnCours()))) break; }
+    sol = await page.evaluate((f) => window.__exam.mesureSol(f), fruit);
     // photo : arbre, fruits par terre et personnage pour l'échelle
     await page.evaluate(({ x, z }) => { const X = window.__exam, h = window.__hAt(x, z); X.camPhoto(x + 0.6, h + 1.5, z + 5.2, x, h + 0.55, z + 1.2); }, a);
     await wait(500); const ph = await photo(page, 'taille-' + fruit); await page.evaluate(() => window.__exam.camJeu());
@@ -179,7 +180,8 @@ async function examenTailles(page) {
   const sol = {};
   for (let k = 0; k < ids.length; k += 24) {
     await page.evaluate((L) => window.__exam.lacher(L), ids.slice(k, k + 24));
-    let m = [], prev = ''; for (let q = 0; q < 15; q++) { await wait(1000); m = await page.evaluate(() => window.__exam.mesureLaches()); const sg = JSON.stringify(m); if (q > 2 && sg === prev) break; prev = sg; }
+    let m = []; for (let q = 0; q < 90; q++) { await wait(1000); if (q > 1 && !(await page.evaluate(() => window.__exam.chutesEnCours()))) break; }
+    m = await page.evaluate(() => window.__exam.mesureLaches());  // seulement les objets dont la chute est finie (d.t >= 1)
     for (const d of m) sol[d.id] = d;
     if (k === 0) await photo(page, 'chute-objets-1');
   }
