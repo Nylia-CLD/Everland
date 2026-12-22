@@ -162,7 +162,7 @@ export class Game {
       (this.safeErr = new Set()),
       (this.alwaysDay = false),
       (this.settings = (() => {
-        const d = { music: 60, sfx: 80, quality: 'moyenne', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false };
+        const d = { music: 60, amb: 70, sfx: 80, quality: 'moyenne', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false };
         try {
           const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') };
           return (s.hintsV2 || ((s.hints = false), (s.hintsV2 = true)), s);
@@ -3657,11 +3657,11 @@ export class Game {
     }
   }
   alwaysDay = false;
-  settings: { music: number; sfx: number; quality: string; shadows: boolean; cam: number; alwaysDay: boolean; textSpeed: number; hints: boolean } = (() => { const d = { music: 60, sfx: 80, quality: 'moyenne', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false }; try { const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') }; if (!s.hintsV2) { s.hints = false; s.hintsV2 = true; } return s; } catch { return d; } })();
+  settings: { music: number; amb: number; sfx: number; quality: string; shadows: boolean; cam: number; alwaysDay: boolean; textSpeed: number; hints: boolean } = (() => { const d = { music: 60, amb: 70, sfx: 80, quality: 'moyenne', shadows: true, cam: 14, alwaysDay: false, textSpeed: 2, hints: false }; try { const s = { ...d, ...JSON.parse(localStorage.getItem('ile-reglages') || '{}') }; if (!s.hintsV2) { s.hints = false; s.hintsV2 = true; } return s; } catch { return d; } })();
   setSetting(k: string, v: any) { (this.settings as any)[k] = k === 'shadows' || k === 'alwaysDay' || k === 'hints' || k === 'clockAlways' || k === 'moneyAlways' ? !!v : v; try { localStorage.setItem('ile-reglages', JSON.stringify(this.settings)); } catch { /* */ } this.applySettings(); }
   applySettings() {
     const S = this.settings;
-    ((this.sfx.musVol = S.music / 100), (this.sfx.sfxVol = S.sfx / 100), this.sfx.setVolumes());
+    ((this.sfx.musVol = S.music / 100), (this.sfx.ambVol = S.amb / 100), (this.sfx.sfxVol = S.sfx / 100), this.sfx.setVolumes());
     const pr = S.quality === 'basse' ? 0.75 : S.quality === 'moyenne' ? 1 : Math.min(2, devicePixelRatio || 1);
     if ((this.renderer.setPixelRatio(pr), this.resize(), this.sun)) {
       this.sun.castShadow = S.shadows;
