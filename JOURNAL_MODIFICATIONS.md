@@ -969,3 +969,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Fusionnées : 91 (mains nues), 88 (derniers textes des habitants), 92 (styles et 14 objets), 93 (aéroport vu de dehors, objets d'extérieur), 94 (jeu à deux : objets tombés partagés), 95 (chutes d'objets sans ralenti), 96 (statues du musée), 97 (taille des fruits tombés). La 80 a été fermée, car elle était déjà dans main.
 - Conflit réglé dans deco.ts (PR 93) : on garde les meubles refaits (meubles3d) et les objets de jardin et de loisirs refaits (jardin3d, loisirs3d).
 - Contrôles après chaque fusion : tsc, build, démarrage, 5 actions, 362/362 objets avec un modèle, aucune erreur JS. Les HTML sont copiés dans /mnt/project-files/jeu/.
+
+## 22/12 — boutique : vrais vêtements (7.1)
+- interior.ts : nouveau dressForm(kind) (Toy panda sans tête ni jambes, peau en lin, toy.addOutfit du vrai vêtement, couleurs FORM_COL) ; remplace mannequin20 pour les tenues à vendre et la vitrine (mannequin20 gardé, plus utilisé ici).
