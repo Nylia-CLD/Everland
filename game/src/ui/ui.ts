@@ -17,11 +17,12 @@ import { RECIPES } from '../world/craft';
 import './style.css';
 import './theme-ile.css';
 import './theme-clair.css';
-import { ileIcon, appIcon, appColor } from './iconsIle';
+import { ileIcon, appIcon, appColor, upIcon, setIcon } from './iconsIle';
 // AUCUN emoji dans l'interface (demande de la créatrice, 21/12) : on les retire de tout texte affiché
 // (alertes, indices, dialogues, choix), où qu'ils soient dans la phrase.
 const stripEmoji = (t: string) => t.replace(/[\u2600-\u2664\u2666-\u26FF\u2700-\u27BF\u2B50\u{1F000}-\u{1FAFF}\uFE0F\u200D]\s?/gu, '');
 const noEmoji = (t: string) => t.replace(/[\u2600-\u26FF\u2700-\u27BF\u2B50\u2B06\u2934\u2935\u{1F000}-\u{1FAFF}\uFE0F\u200D]/gu, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([!?.,:;)»])/g, (m, c) => (c === '!' || c === '?' || c === ':' || c === ';' || c === '»' ? ' ' + c : c)).trim();
+import { objectifsHtml, claimStamp } from './objectifs';
 import { MiniMap } from './minimap';
 
 const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -80,7 +81,7 @@ export class UI {
     // petite carte : même règle que l'heure (seulement dehors, sur l'île)
     this.minimap.el.classList.toggle('show', showClock);
     if (showClock) this.minimap.draw(this.g, performance.now());
-    this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off'));
+    this.root.classList.toggle('mm-on', showClock && !this.minimap.el.classList.contains('off')); this.root.classList.toggle('clk-on', showClock);
     const s = this.g.save; if (!s) return;
     if (this.lastMoney >= 0 && s.money !== this.lastMoney) { this.moneyT = 3.2; const b = this.hud.querySelector('.moneybadge'); b?.classList.remove('bump'); void (b as HTMLElement)?.offsetWidth; b?.classList.add('bump'); }
     this.lastMoney = s.money; this.moneyT = Math.max(0, this.moneyT - dt);
@@ -214,13 +215,13 @@ export class UI {
 
   // ---------- fenêtres (sans défilement : pages) ----------
   private open(kind: string, title: string, ic: string, body: string, opts: { foot?: string; cls?: string } = {}) {
-    this.panelKind = kind; this.panel.className = 'win ' + (opts.cls ?? '') ; this.veil.classList.remove('hidden'); this.root.classList.add('modal');
+    this.panelKind = kind; this.panel.className = 'win ' + (opts.cls ?? '') ; this.veil.classList.remove('hidden'); this.root.classList.add('modal'); this.root.classList.remove('bagmode');
     this.panel.innerHTML = `<header>${icon(ic, 30)}<h3>${esc(title)}</h3><button class="x" aria-label="Fermer">${icon('close', 22)}</button></header><div class="body">${stripEmoji(body)}</div>${opts.foot !== undefined ? `<footer>${opts.foot}</footer>` : ''}`;
     this.panel.querySelector<HTMLElement>('.x')!.onclick = () => this.closeAll();
     fillThumbs(this.panel);
   }
   openPanel(kind: string, html: string) { this.open(kind, '', 'star', html); }
-  closeAll() { if (!this.panelKind && this.wheel.classList.contains('hidden')) return false; this.panel.className = 'win hidden'; this.veil.classList.add('hidden'); this.root.classList.remove('modal'); this.wheel.classList.add('hidden'); this.panelKind = ''; this.selInv = -1; this.rerender = null; this.pageCount = 1; return true; }
+  closeAll() { if (!this.panelKind && this.wheel.classList.contains('hidden')) return false; this.panel.className = 'win hidden'; this.veil.classList.add('hidden'); this.root.classList.remove('modal', 'bagmode'); this.wheel.classList.add('hidden'); this.panelKind = ''; this.selInv = -1; this.rerender = null; this.pageCount = 1; return true; }
   private turn(d: number) { this.page = Math.max(0, Math.min(this.pageCount - 1, this.page + d)); this.rerender?.(); this.g.sfx.play('blip'); }
   /** grille de cartes paginée (flèches ‹ › et points) */
   private pages(cards: Card[], cols: number, rows: number, cls = 'cards') {
@@ -253,27 +254,47 @@ export class UI {
   // ---------- sac ----------
   toggleInventory() { if (this.dialogOpen) return; if (this.panelKind === 'inv') return this.closeAll(); this.invWin('inv'); }
   private invWin(mode: 'inv' | 'sell' | 'donate', toy?: Toy) {
-    this.page = 0; this.selInv = -1;
+    // sac en « bulle » (22/12, d'après la référence de la créatrice) : grande bulle de forme libre au-dessus du personnage,
+    // jeu visible derrière (pas de flou), gros objets posés sans cases sur des rangées légèrement courbes,
+    // petits ronds pour les places vides, bulle d'actions sur l'objet choisi, Poufs et garde-robe en pastilles.
+    this.page = 0; this.selInv = -1; let first = true;
     const draw = () => {
-      const s = this.g.save; const per = Math.max(1, s.bag); const pages = Math.max(1, Math.ceil(s.bag / per)); this.pageCount = pages; this.page = Math.min(this.page, pages - 1);
+      const s = this.g.save; const N = s.bag; const fit = Math.max(4, Math.floor((innerWidth / (parseFloat(getComputedStyle(this.root).zoom) || 1) - (innerWidth < 700 ? 40 : 140)) / (innerWidth < 700 ? 50 : innerWidth < 1150 ? 60 : 70))); const COLS = Math.min(fit, N > 28 ? 14 : N > 20 ? 10 : Math.max(5, Math.ceil(N / 2))); const rows = Math.ceil(N / COLS);
+      this.panelKind = mode; this.pageCount = 1; this.panel.className = 'bag2' + (first ? ' pop' : ''); this.veil.classList.remove('hidden'); this.root.classList.add('modal', 'bagmode');
       const cells: string[] = [];
-      for (let i = this.page * per; i < Math.min(s.bag, this.page * per + per); i++) { const it = s.inv[i]; const dim = it && mode === 'donate' && !itemDef(it.id).museum; cells.push(it ? `<button class="slot${i === this.selInv ? ' sel' : ''}${dim ? ' dim' : ''}" data-i="${i}">${thumb(it.id)}${it.n > 1 ? `<b>${it.n}</b>` : ''}</button>` : '<span class="slot empty"></span>'); }
+      for (let i = 0; i < N; i++) {
+        const it = s.inv[i]; const c = i % COLS, r = Math.floor(i / COLS);
+        const arch = Math.round(-Math.sin((c / Math.max(1, COLS - 1)) * Math.PI) * 12 + (r % 2 ? 6 : 0));
+        const dim = it && mode === 'donate' && !itemDef(it.id).museum;
+        const st = `style="--y:${arch}px;--d:${(i * 14) % 420}ms"`;
+        cells.push(it ? `<div role="button" tabindex="0" class="slot b2${i === this.selInv ? ' sel' : ''}${dim ? ' dim' : ''}" data-i="${i}" ${st}>${thumb(it.id, 'big')}${it.n > 1 ? `<b>${it.n}</b>` : ''}${i === this.selInv ? '<i class="b2-sel"></i>' : ''}</div>` : `<span class="slot b2 empty" ${st}></span>`);
+      }
       const sel = s.inv[this.selInv]; const d = sel ? itemDef(sel.id) : null; const price = d ? Math.round(d.price * (d.kind === 'furniture' ? 0.25 : 1)) : 0;
-      let side = `<div class="side empty">${icon(mode === 'sell' ? 'coin' : mode === 'donate' ? 'museum' : 'bag', 56)}<p>${mode === 'sell' ? 'Choisis ce que tu veux vendre.' : mode === 'donate' ? 'Choisis un poisson, un insecte ou un fossile.' : 'Choisis un objet.'}</p></div>`;
+      let pop = '';
       if (sel && d) {
         const btns: string[] = [];
-        if (mode === 'inv') { const u = useLabel(sel.id); if (u) btns.push(`<button class="btn" data-a="use">${u}</button>`); btns.push(`<button class="btn soft" data-a="drop">Jeter</button>`); }
-        if (mode === 'sell') { btns.push(`<button class="btn" data-a="sell1">Vendre 1 · ${money(price)}</button>`); if (sel.n > 1) btns.push(`<button class="btn" data-a="sellall">Tout · ${money(price * sel.n)}</button>`); }
-        if (mode === 'donate') btns.push(d.museum ? `<button class="btn" data-a="give">${this.g.shared.museum[sel.id] ? 'Déjà exposé' : 'Donner au musée'}</button>` : '<p class="small">Ça ne va pas au musée.</p>');
-        side = `<div class="side">${thumb(sel.id, 'big')}<h4>${esc(d.name)}</h4><p class="small">${d.kind === 'plan' ? 'Plan de construction' : d.kind === 'furniture' ? 'Meuble / décoration' : 'Vaut ' + money(price) + ' Poufs'}${sel.n > 1 ? ' · ×' + sel.n : ''}</p><div class="btns">${btns.join('')}</div></div>`;
+        if (mode === 'inv') { const u = useLabel(sel.id); if (u) btns.push(`<button data-a="use">${u}</button>`); btns.push(`<button data-a="drop">Jeter</button>`); }
+        if (mode === 'sell') { btns.push(`<button data-a="sell1">Vendre 1 · ${money(price)}</button>`); if (sel.n > 1) btns.push(`<button data-a="sellall">Tout vendre · ${money(price * sel.n)}</button>`); }
+        if (mode === 'donate') btns.push(d.museum ? `<button data-a="give">${this.g.shared.museum[sel.id] ? 'Déjà exposé' : 'Donner au musée'}</button>` : '<p>Ça ne va pas au musée.</p>');
+        btns.push(`<button data-a="cancel" class="no">Fermer</button>`);
+        const c = this.selInv % COLS, r = Math.floor(this.selInv / COLS);
+        pop = `<div class="b2-pop" style="--c:${c};--r:${r};--cols:${COLS}"><h4>${esc(d.name)}${sel.n > 1 ? ` <small>×${sel.n}</small>` : ''}</h4><p>${d.kind === 'plan' ? 'Plan de construction' : d.kind === 'furniture' ? 'Meuble / décoration' : 'Vaut ' + money(price) + ' Poufs'}</p><div class="b2-acts">${btns.join('')}</div></div>`;
       }
-      const title = mode === 'sell' ? 'Vendre à Bastien' : mode === 'donate' ? 'Dons au musée' : 'Mon sac';
-      this.open(mode, title, mode === 'sell' ? 'coin' : mode === 'donate' ? 'museum' : 'bag', `<div class="inv"><div class="slots compact20" style="--bagrows:${Math.ceil(s.bag / 8)}">${cells.join('')}</div>${side}</div>${pages > 1 ? `<div class="pager"><button class="pg" data-d="-1" ${this.page === 0 ? 'disabled' : ''}>${icon('left', 22)}</button>${Array.from({ length: pages }, (_, i) => `<i class="${i === this.page ? 'on' : ''}"></i>`).join('')}<button class="pg" data-d="1" ${this.page >= pages - 1 ? 'disabled' : ''}>${icon('right', 22)}</button></div>` : ''}`, { foot: `${icon('coin', 22)}<b>${money(s.money)}</b> <span class="small">· ${s.inv.length}/${s.bag} places</span>`, cls: 'wide' });
-      this.panel.querySelectorAll<HTMLElement>('.pg').forEach((b) => (b.onclick = () => this.turn(+b.dataset.d!)));
-      this.panel.querySelectorAll<HTMLElement>('.slot[data-i]').forEach((b) => (b.onclick = () => { this.selInv = +b.dataset.i!; this.g.sfx.play('blip'); draw(); }));
+      const label = mode === 'sell' ? 'Vendre à Bastien' : mode === 'donate' ? 'Dons au musée' : '';
+      this.panel.innerHTML = `<div class="b2-wrap" style="--cols:${COLS};--rows:${rows}">
+        <svg class="b2-blob" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path d="M70 60C200 4 470 24 640 18 820 12 950 40 978 130 1000 214 968 300 880 338 780 380 640 352 500 366 350 380 210 392 110 352 24 318 6 240 14 160 20 104 30 80 70 60Z"/></svg>
+        ${label ? `<span class="b2-label">${label}</span>` : ''}
+        <div class="b2-grid">${cells.join('')}</div>${pop}
+        <div class="b2-foot"><span class="b2-money">${icon('coin', 30)}<b>${money(s.money)}</b></span><button class="b2-round" data-wear title="Garde-robe">${appIcon('garde', 34)}</button><span class="b2-count">${s.inv.length} / ${N}</span></div>
+        <button class="b2-x" aria-label="Fermer">${icon('close', 20)}</button></div>`;
+      fillThumbs(this.panel); if (first) this.g.sfx.play('pop'); first = false;
+      this.panel.querySelector<HTMLElement>('.b2-x')!.onclick = () => this.closeAll();
+      this.panel.querySelector<HTMLElement>('[data-wear]')!.onclick = () => { this.closeAll(); this.togglePhone(); this.openPhoneApp('garde'); };
+      this.panel.querySelectorAll<HTMLElement>('.slot[data-i]').forEach((b) => (b.onclick = () => { const i = +b.dataset.i!; this.selInv = this.selInv === i ? -1 : i; this.g.sfx.play('blip'); draw(); }));
       const A = (k: string, f: () => void) => this.panel.querySelector<HTMLElement>(`[data-a="${k}"]`)?.addEventListener('click', f);
+      A('cancel', () => { this.selInv = -1; draw(); });
       A('use', () => { const i = this.selInv; this.selInv = -1; this.g.useItem(i); if (this.panelKind === 'inv') draw(); });
-      A('drop', () => { s.inv.splice(this.selInv, 1); this.selInv = -1; this.g.persist(); this.refresh(); draw(); });
+      A('drop', () => { s.inv.splice(this.selInv, 1); this.selInv = -1; this.g.persist(); this.refresh(); this.g.sfx.play('pop'); draw(); });
       A('sell1', () => { this.g.sell(this.selInv); toy?.setMood('happy', 1); if (!s.inv[this.selInv]) this.selInv = -1; draw(); });
       A('sellall', () => { this.g.sell(this.selInv, true); toy?.setMood('happy', 1); this.selInv = -1; draw(); });
       A('give', () => { const m = this.g.donate(this.selInv); this.closeAll(); if (m) this.say('Prof. Mottie', m, toy ?? null, 'happy'); });
@@ -288,10 +309,10 @@ export class UI {
     const g = this.g;
     this.listWin('up', where === 'mairie' ? 'Projets de l\'île' : 'Articles spéciaux', where === 'mairie' ? 'museum' : 'star', () => UPGRADES.filter((u) => u.where === where).map((u) => {
       const own = g.has(u.id); const build = own && ['chemins', 'paves', 'briques', 'dalles', 'clotures'].includes(u.id);
-      return { cls: own ? 'own' : '', html: `<div class="ctitle">${esc(u.name)}</div><p class="small">${esc(u.desc)}</p><div class="cfoot">${own ? (build ? '<button class="btn" data-act="build">Poser</button>' : `<span class="tag">${icon('check', 16)} Acquis</span>`) : `<span class="price">${icon('coin', 18)}${money(u.cost)}</span><button class="btn" data-act="buy">Acheter</button>`}</div>`,
+      return { cls: own ? 'own up2' : 'up2', html: `${upIcon(u.id, 64)}<div class="ctitle">${esc(u.name)}</div><p class="small">${esc(u.desc)}</p><div class="cfoot">${own ? (build ? '<button class="btn" data-act="build">Poser</button>' : `<span class="tag">${icon('check', 16)} Acquis</span>`) : `<span class="price">${icon('coin', 18)}${money(u.cost)}</span><button class="btn" data-act="buy">Acheter</button>`}</div>`,
         buy: () => { const m = g.buy(u.id); this.toast(m, true); toy?.setMood('happy', 1.5); this.rerender?.(); },
         build: () => { if (u.id === 'clotures') g.startPlacing('fence', 'bois'); else g.startPlacing('path', u.id === 'chemins' ? 'terre' : u.id); } } as any;
-    }), 220, 150, () => `${icon('coin', 22)}<b>${money(g.save.money)}</b>`);
+    }), 240, 200, () => `${icon('coin', 22)}<b>${money(g.save.money)}</b>`);
   }
   openSeeds() {
     const g = this.g; const seeds = ITEMS.filter((x) => x.id.startsWith('graine_'));
@@ -337,7 +358,7 @@ export class UI {
     if (tab === 'jeu') body = choice('alwaysDay', 'Lumière', [['0', 'Cycle jour / nuit'], ['1', 'Toujours de jour']], S.alwaysDay ? '1' : '0') + choice('clockAlways', 'Heure et date', [['0', 'Quand je m\'arrête'], ['1', 'Toujours']], (S as any).clockAlways ? '1' : '0') + choice('moneyAlways', 'Poufs', [['0', 'Quand c\'est utile'], ['1', 'Toujours']], (S as any).moneyAlways ? '1' : '0') + choice('textSpeed', 'Vitesse du texte', [['1', 'Lente'], ['2', 'Normale'], ['5', 'Rapide']], String(S.textSpeed)) + choice('hints', 'Aides à l\'écran', [['1', 'Affichées'], ['0', 'Cachées']], S.hints ? '1' : '0');
     if (tab === 'commandes') body = `<div class="keys">${[['ZQSD / flèches', 'Se déplacer'], ['Maj', 'Courir'], ['Espace / E', 'Action, parler, entrer'], ['Tab', 'Roue des outils'], ['F', 'Menu rapide'], ['V', 'Changer de vue (dessus, 3e personne, 1re personne)'], ['Glisser la souris', 'Tourner la caméra'], ['R', 'Tourner un objet (45°)'], ['1 à 9', 'Choisir un outil'], ['I', 'Sac'], ['T', 'Téléphone'], ['M', 'Aménager (déplacer les objets)'], ['R', 'Tourner l\'objet porté'], ['X', 'Ranger l\'objet porté'], ['C', 'Gestes et discussion'], ['Échap', 'Menu / fermer'], ['← →', 'Pages des fenêtres']].map(([k, l]) => `<div><kbd>${k}</kbd><span>${l}</span></div>`).join('')}</div>`;
     if (tab === 'partie') body = `<div class="rz-box"><h4>Recommencer à zéro</h4><p>Efface ton personnage, ton sac, tes Poufs et toute l'île, puis te ramène au tout début : choix de l'île et création du personnage.</p><button class="rz-btn" data-reset>Recommencer mon île à zéro…</button></div><p class="rz-ver">${(window as any).__ILE_V__ ?? 'version de développement'}</p>`;
-    this.open('settings', 'Paramètres', 'gear', `<nav class="tabs">${tabs.map(([k, ic, l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${icon(ic, 20)}${l}</button>`).join('')}</nav><div class="sets">${body}</div>`, { cls: 'wide settings' });
+    this.open('settings', 'Paramètres', 'gear', `<nav class="tabs">${tabs.map(([k, , l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${setIcon(k, 26)}${l}</button>`).join('')}</nav><div class="sets">${body}</div>`, { cls: 'wide settings' });
     this.panel.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => (b.onclick = () => this.openSettings(b.dataset.tab!)));
     const rb = this.panel.querySelector<HTMLElement>('[data-reset]'); if (rb) rb.onclick = () => this.confirmReset();
     this.panel.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((r) => (r.oninput = () => { (r.nextElementSibling as HTMLElement).textContent = r.value; g.setSetting(r.dataset.k!, +r.value); }));
@@ -363,8 +384,18 @@ export class UI {
   }
 
   // ---------- établi et coffre ----------
+  /** objectifs à tampons (22/12) : grande fenêtre de cartes pastel, d'après les références de la créatrice */
+  openObjectifs() {
+    const draw = () => {
+      const o = objectifsHtml(this.g);
+      this.open('objectifs', 'Objectifs', 'star', o.html, { cls: 'wide objwin' });
+      this.panel.querySelectorAll<HTMLElement>('[data-claim]').forEach((b) => (b.onclick = () => { const gain = claimStamp(this.g, b.dataset.claim!); if (gain) { this.g.sfx.play('coin'); this.toast(`Tampon récupéré : +${money(gain)} Poufs`); this.refresh(); } draw(); }));
+    };
+    this.rerender = draw; draw();
+  }
   openCraft() {
     // établi façon fiche (22/12) : grille d'objets à gauche, fiche de la recette choisie à droite avec ses ingrédients
+<<<<<<< HEAD
     // 9.3 (22/12) : on compte aussi ce qu'il y a dans les coffres de l'île, et on peut fabriquer plusieurs à la fois
     const g: any = this.g; let sel = 0, qty = 1;
     const draw = () => {
@@ -382,6 +413,24 @@ export class UI {
       this.panel.querySelectorAll<HTMLElement>('.cr-cell').forEach((b) => (b.onclick = () => { if (sel !== +b.dataset.k!) qty = 1; sel = +b.dataset.k!; this.g.sfx.play('blip'); draw(); }));
       this.panel.querySelectorAll<HTMLButtonElement>('.cr-q').forEach((b) => (b.onclick = () => { const v = b.dataset.q!; qty = v === 'max' ? mx : qty + +v; this.g.sfx.play('tick'); draw(); }));
       const c = this.panel.querySelector<HTMLButtonElement>('[data-craft]'); if (c) c.onclick = async () => { c.disabled = true; await g.craftMany37(r, qty); qty = 1; if (this.panelKind === 'craft') draw(); };
+=======
+    const g = this.g; let sel = 0; let cat = 'tout';
+    const CATS: [string, string, (id: string) => boolean][] = [['tout', 'Tout', () => true], ['maison', 'Maison', (id) => id.startsWith('f_')], ['jardin', 'Jardin', (id) => id.startsWith('o_') && !/ruche|miel/.test(id)], ['miel', 'Ruches et miel', (id) => /ruche|miel/.test(id)]];
+    const draw = () => {
+      const can = (r: typeof RECIPES[number]) => r.needs.every(([id, n]) => g.count(id) >= n);
+      const inCat = CATS.find((c) => c[0] === cat)![2];
+      if (!inCat(RECIPES[sel].out)) sel = Math.max(0, RECIPES.findIndex((q) => inCat(q.out)));
+      const r = RECIPES[sel]; const d = itemDef(r.out); const ok = can(r);
+      const tabs = `<nav class="cr-tabs">${CATS.map(([k, l, f]) => `<button data-cat="${k}" class="${k === cat ? 'on' : ''}">${l} <small>${RECIPES.filter((q) => f(q.out)).length}</small></button>`).join('')}</nav>`;
+      const cells = RECIPES.map((q, k) => !inCat(q.out) ? '' : `<button class="cr-cell${k === sel ? ' sel' : ''}${can(q) ? ' ok' : ''}" data-k="${k}" title="${esc(itemDef(q.out).name)}">${thumb(q.out)}${can(q) ? '<i class="cr-ok"></i>' : ''}</button>`).join('');
+      const needs = r.needs.map(([id, n]) => { const have = g.count(id); return `<div class="cr-need${have >= n ? ' ok' : ''}">${thumb(id)}<span>${esc(itemDef(id).name)}</span><i></i><b>${Math.min(have, 999)} / ${n}</b></div>`; }).join('');
+      const side = `<div class="cr-sheet"><div class="cr-big">${thumb(r.out, 'big')}</div><h4>${esc(d.name)}${(r.n ?? 1) > 1 ? ' ×' + r.n : ''}</h4><p class="small">Il te faut :</p><div class="cr-needs">${needs}</div><button class="btn" data-craft ${ok ? '' : 'disabled'}>${ok ? 'Fabriquer' : 'Il manque des matériaux'}</button></div>`;
+      this.open('craft', 'Établi', 'hammer', `${tabs}<div class="craft2"><div class="cr-grid">${cells}</div>${side}</div>`, { cls: 'wide craftwin', foot: `<span class="small">Matériaux : bois, branches, pierres, argile, fer, herbes… ramasse-les sur l'île !</span> <button class="btn soft sm" data-skins>${icon('star', 18)} Personnaliser mes outils</button>` });
+      fillThumbs(this.panel);
+      this.panel.querySelectorAll<HTMLElement>('.cr-cell').forEach((b) => (b.onclick = () => { sel = +b.dataset.k!; this.g.sfx.play('blip'); draw(); }));
+      this.panel.querySelectorAll<HTMLElement>('[data-cat]').forEach((b) => (b.onclick = () => { cat = b.dataset.cat!; this.g.sfx.play('blip'); draw(); }));
+      const c = this.panel.querySelector<HTMLButtonElement>('[data-craft]'); if (c) c.onclick = () => { if (g.craft(r)) { this.panel.querySelector('.cr-big')?.classList.add('made'); setTimeout(draw, 450); } };
+>>>>>>> origin/main
       const b = this.panel.querySelector<HTMLElement>('[data-skins]'); if (b) b.onclick = () => this.openToolSkins();
     };
     this.rerender = draw; draw();
@@ -415,12 +464,13 @@ export class UI {
   togglePhone() { if (this.dialogOpen) return; if (this.panelKind.startsWith('phone')) return this.closeAll(); this.openPhoneApp(''); }
   openPhoneApp(app: string, sub = '') {
     const g = this.g, s = g.save, se = seasonOf();
-    const apps: [string, string, string, string][] = [['carte', 'map', 'Carte', 'linear-gradient(#93d06e,#6db14e)'], ['demandes', 'list', 'Demandes', 'linear-gradient(#ffd66a,#efb53a)'], ['garde', 'shirt', 'Garde-robe', 'linear-gradient(#f7a0bc,#e57699)'], ['encyclo', 'book', 'Encyclo', 'linear-gradient(#86baf0,#5f98dc)'], ['musee', 'museum', 'Musée', 'linear-gradient(#bda4ee,#9a7fd6)'], ['projets', 'path', 'Construire', 'linear-gradient(#f2b27a,#de8a4e)'], ['amis', 'house', 'Habitants', 'linear-gradient(#f79a8a,#e9705f)'], ['joueurs', 'users', 'Joueurs', 'linear-gradient(#6fd2d0,#3fb1b0)'], ['amenager', 'hammer', 'Aménager', 'linear-gradient(#a7b6cc,#8094b2)'], ['catalogue', 'bag', 'Catalogue', 'linear-gradient(#ffb7d0,#f08aae)'], ['reglages', 'gear', 'Paramètres', 'linear-gradient(#cfa47a,#b0855a)']];
+    if (app === 'objectifs') return this.openObjectifs();
+    const apps: [string, string, string, string][] = [['carte', 'map', 'Carte', 'linear-gradient(#93d06e,#6db14e)'], ['demandes', 'list', 'Demandes', 'linear-gradient(#ffd66a,#efb53a)'], ['garde', 'shirt', 'Garde-robe', 'linear-gradient(#f7a0bc,#e57699)'], ['encyclo', 'book', 'Encyclo', 'linear-gradient(#86baf0,#5f98dc)'], ['musee', 'museum', 'Musée', 'linear-gradient(#bda4ee,#9a7fd6)'], ['projets', 'path', 'Construire', 'linear-gradient(#f2b27a,#de8a4e)'], ['amis', 'house', 'Habitants', 'linear-gradient(#f79a8a,#e9705f)'], ['joueurs', 'users', 'Joueurs', 'linear-gradient(#6fd2d0,#3fb1b0)'], ['amenager', 'hammer', 'Aménager', 'linear-gradient(#a7b6cc,#8094b2)'], ['catalogue', 'bag', 'Catalogue', 'linear-gradient(#ffb7d0,#f08aae)'], ['reglages', 'gear', 'Paramètres', 'linear-gradient(#cfa47a,#b0855a)'], ['objectifs', 'star', 'Objectifs', '']];
     if (app === 'amenager') { this.closeAll(); g.toggleDeco(); return; }
     if (app === 'reglages') { this.openSettings('son'); return; }
     if (!sub) this.page = 0;
     const frame = (title: string, body: string) => {
-      this.panelKind = 'phone'; this.panel.className = 'win phone'; this.veil.classList.remove('hidden'); this.root.classList.add('modal');
+      this.panelKind = 'phone'; this.panel.className = 'win phone'; this.panel.style.setProperty('--ac', appColor(app || 'telephone')); this.panel.dataset.app = app || 'home'; this.veil.classList.remove('hidden'); this.root.classList.add('modal'); this.root.classList.remove('bagmode');
       // même heure que l'horloge du jeu (avant : l'heure du PC, différente)
       this.panel.innerHTML = `<div class="ph-top"><span>${fmtHour(gameTime().h)}</span><span class="ph-title">${esc(title)}</span><span>●●●</span></div><div class="ph-body">${stripEmoji(body)}</div><div class="ph-bot">${app ? `<button class="ph-back">${icon('left', 22)} Retour</button>` : ''}<button class="ph-home" aria-label="Fermer"></button></div>`;
       this.panel.querySelector<HTMLElement>('.ph-back')?.addEventListener('click', () => this.openPhoneApp(''));
@@ -431,10 +481,20 @@ export class UI {
     this.rerender = () => this.openPhoneApp(app, 'x');
     if (!app) {
       // accueil du téléphone : applis rangées par thème
+      if (sub !== 'pg' && sub !== 'x') this.page = 0;
       this.pageCount = 1; apps.push(['relief', 'map', 'Paysage', '#418777']);
-      const sections: [string, number[]][] = [['Mon quotidien', [0, 2, 9, 1]], ['Mon île', [5, 8, 11, 6]], ['Collections et amis', [3, 4, 7, 10]]];
-      if (g.interiorBld?.kind === 'house' && !g.interiorBld.villager && g.has('pieces20')) { apps.push(['pieces20', 'house', 'Pièces', '#97633e']); sections.unshift(['Ma maison', [12]]); }
-      frame('Mon téléphone', `<div class="apps flat">${[...sections.flatMap(([, ids]) => ids.map((k) => apps[k])), ['catalogue22', '', 'Tout le catalogue', ''], ['keys22', '', 'Touches', '']].map(([key, , label]) => `<button data-app="${key}"><i style="background:${appColor(key)}">${appIcon(key, 50)}</i><span>${label}</span></button>`).join('')}</div>`);
+      const sections: [string, number[]][] = [['Mon quotidien', [0, 2, 9, 1, 11]], ['Mon île', [5, 8, 12, 6]], ['Collections et amis', [3, 4, 7, 10]]];
+      if (g.interiorBld?.kind === 'house' && !g.interiorBld.villager && g.has('pieces20')) { apps.push(['pieces20', 'house', 'Pièces', '#97633e']); sections.unshift(['Ma maison', [13]]); }
+      const ORDER = ['carte', 'demandes', 'objectifs', 'garde', 'catalogue', 'projets', 'amis', 'encyclo', 'musee', 'amenager', 'relief', 'joueurs', 'reglages', 'catalogue22', 'keys22', 'pieces20'];
+      const LBL: Record<string, string> = { catalogue22: 'Tout le catalogue', keys22: 'Touches' };
+      const all = ORDER.map((k) => apps.find((a) => a[0] === k) ?? (LBL[k] ? [k, '', LBL[k], ''] : null)).filter(Boolean) as string[][];
+      const PER = 9; this.pageCount = Math.ceil(all.length / PER); this.page = Math.min(this.page, this.pageCount - 1);
+      const pg = all.slice(this.page * PER, this.page * PER + PER);
+      frame('Mon téléphone', `<div class="apps flat big">${pg.map(([key, , label], n) => `<button data-app="${key}" data-label="${esc(label)}" style="--ac:${appColor(key)};--d:${n * 30}ms"><i style="background:${appColor(key)}">${appIcon(key, 60)}</i><span>${label}</span></button>`).join('')}</div><div class="ph-dots">${Array.from({ length: this.pageCount }, (_, k) => `<button data-pg="${k}" class="${k === this.page ? 'on' : ''}" aria-label="Page ${k + 1}"></button>`).join('')}</div>`);
+      const tt = this.panel.querySelector<HTMLElement>('.ph-title')!;
+      this.panel.querySelectorAll<HTMLElement>('[data-label]').forEach((b) => { b.onmouseenter = () => { tt.textContent = b.dataset.label!; this.g.sfx.play('blip'); }; b.onmouseleave = () => (tt.textContent = 'Mon téléphone'); });
+      this.panel.querySelectorAll<HTMLElement>('[data-pg]').forEach((b) => (b.onclick = () => { this.page = +b.dataset.pg!; this.g.sfx.play('blip'); this.openPhoneApp('', 'pg'); }));
+      this.panel.querySelector<HTMLElement>('.ph-body')!.onwheel = (e) => { const d = Math.sign(e.deltaY); if (d && this.page + d >= 0 && this.page + d < this.pageCount) { this.page += d; this.openPhoneApp('', 'pg'); } };
       this.panel.querySelectorAll<HTMLElement>('[data-app]').forEach((b) => (b.onclick = () => this.openPhoneApp(b.dataset.app!))); return;
     }
     if (app === 'keys22') { frame('Commandes', '<p><b>I</b> Sac · <b>Tab</b> Outils · <b>T</b> Téléphone</p><p><b>Espace</b> Interagir, acheter ou s’asseoir</p><p><b>X</b> Ranger le meuble devant soi</p><p><b>M</b> Aménager · <b>Espace</b> Prendre ou poser · <b>R</b> Tourner · <b>Échap</b> Annuler</p><p>En boutique, vise un objet central et appuie sur Espace. Bastien rachète les objets et vend des plans. Lison vend les graines.</p>'); return; }
