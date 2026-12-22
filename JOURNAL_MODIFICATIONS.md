@@ -32,6 +32,11 @@ Fichiers : `game/src/game/game.ts` (méthodes *36 + decoAction, updateDecoGhost,
 5. **Échap en portant un objet** : il retourne à sa place (avant : quittait tout le mode). Bouton « Tourner » à l'écran aussi pour l'objet porté (téléphone). Maj+R tourne dans l'autre sens.
 6. **Intérieur** : un meuble pris dans le sac passe par l'aperçu (avant : posé d'un coup devant soi). Les meubles ne peuvent plus se chevaucher (les tapis si), taille réelle en cases (2×2 calé sur les lignes), passage devant la porte gardé libre.
 Testé (Playwright, île TEST) : prendre/tourner/poser un banc, refus sur la statue (non de la tête), Échap remet en place, tapis posé dans la maison avec aperçu, aucune erreur console. Pas testé : téléphone tactile, jeu à deux.
+## 22/12 (1 h) — caméra qui obéit, objets coupés dans les intérieurs (branche claude/project-thread-jpuch8)
+- `game.ts` `camClear` : seuls les bâtiments comptent (plus les arbres) ; `camManual()` détecte qu'elle tourne/zoome → l'aide s'efface, revient 2,5 s après son dernier geste ; montée max 0,5, toujours douce.
+- `game.ts` `camWall` (vue V) : se rapproche seulement devant un mur de bâtiment (min 1,2 m), recule doucement ; plus de saut au-dessus de la tête.
+- `game.ts` `cutWalls()` + `updateCamera` : dans les intérieurs (sauf musée), `camera.near` = 0,2 au lieu de « 2,55 m devant le personnage » (ça coupait les meubles du bas de l'écran). Les murs du côté de la caméra sont cachés à la place (repérés une fois par pièce : maillages hauts et fins posés sur le bord de la pièce, `interior.cut22`).
+
 ## 21/12 (midi) — caméra et critique visuelle des bots (branche claude/project-thread-jpuch8)
 - `game/src/game/game.ts` : `camClear` (caméra normale) teste toutes les 1,5 s les boîtes des bâtiments et des couronnes d'arbres (`camObsUpdate`) ; si la tête ou le bas du corps est caché, la caméra monte et se rapproche (`camPull`, 0 à 0,8), puis revient doucement. `camWall` (caméra V) : se rapproche devant l'obstacle, essaie plus haut, et passe au-dessus de la tête si on est collé à un mur. Pas de transparence.
 - Heure du téléphone et notifications au-dessus du menu F : déjà corrigées en parallèle sur main (theme-ile.css), mon doublon a été retiré à la fusion.
