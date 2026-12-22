@@ -298,7 +298,10 @@ Méthode demandée : planche → modèle → intégration → vérification en j
 - [x] (à valider) Berges des rivières et étangs : bords lisses
 - [x] Buissons : gardés tels quels (elle les aime)
 - [x] (à valider) Lune à sa vraie phase, fumée des cheminées, mouettes au loin, pétales / graines / feuilles au vent (planches/Decor-8-vie-portes.jpg)
-- [ ] Vérifier les quatre saisons au même niveau, puis 8 îles différentes (falaises, eau)
+- [x] (à valider) Quatre saisons au même niveau ; 4 îles de départ et 6 îles de voyage regardées (falaises, eau)
+- [x] (à valider) Cascades : vraie écume, brume, bon sens vers la mer ; îles de voyage plus fournies (planches/Decor-9-cascades-iles.jpg)
+- [x] (à valider) Maisons des habitants : dix façades différentes, enseigne, objets et boîte aux lettres (planches/Decor-10-maisons-habitants.jpg)
+- [ ] Mesurer la fluidité sur une vraie carte graphique
 - [x] (à valider) Sol moins vide : trèfles, pâquerettes, pétales, feuilles d'automne
 - [x] (à valider) Rochers et souches
 - [x] (à valider) Façades de tous les côtés : mairie, boutique, musée, maisons, aéroport
@@ -410,6 +413,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).
 - [x] Collisions : murs invisibles du musée et du camping retirés, meubles bloquants là où on les voit (0.3)
 - [x] Objets qui flottent : boutique, aéroport, camping, ponts, étal de miel (0.4)
+- [x] Objets tombés : posés au ras du sol d'après leur vraie forme (brochette, fleurs, graines, navet flottaient ; flocon et fleurs enfoncés) (445 objets mesurés, 22/12)
 - [x] Même taille dans l'arbre, au sol et en main ; insectes plus grands (0.5)
 - [x] Bête posée au sol qui devenait un cube bleu
 - [x] Aucune fausse pente ; une seule plante par case ; carré mal peint en haut des falaises (0.6)
