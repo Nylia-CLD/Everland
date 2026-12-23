@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { softLook } from './props';
+import { grain } from './grainMeubles';
 
 // ---------- matières ----------
 const MC = new Map<string, THREE.Material>();
@@ -35,10 +36,10 @@ export function fabric(color: number) {
 /** bois verni (même recette que les outils) */
 export function wood(color = 0xc48c56, rough = 0.42) {
   const k = 'w' + color + rough; let m = MC.get(k);
-  if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.45, clearcoatRoughness: 0.35 }); softLook(m as any, 0.16); MC.set(k, m); }
+  if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.45, clearcoatRoughness: 0.35 }); softLook(m as any, 0.16); grain(m, 3); MC.set(k, m); }
   return m;
 }
-export function gold() { let m = MC.get('au'); if (!m) { m = new THREE.MeshPhysicalMaterial({ color: 0xd4a636, roughness: 0.25, metalness: 0.55, clearcoat: 0.6 }); MC.set('au', m); } return m; }
+export function gold() { let m = MC.get('au'); if (!m) { m = grain(new THREE.MeshPhysicalMaterial({ color: 0xd4a636, roughness: 0.25, metalness: 0.55, clearcoat: 0.6 }), 2); MC.set('au', m); } return m; }
 
 // ---------- assemblage : pièces regroupées puis fusionnées par matière ----------
 class Kit {
@@ -293,7 +294,7 @@ function drawers(W: number, H: number, D: number, n: number, deco: 'none' | 'big
 // =====================================================================
 // CUISINE — émail vert sauge et crème, plan en bois massif, touches dorées
 // =====================================================================
-export function enamel(color: number) { const k = 'e' + color; let m = MC.get(k); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.2 }); softLook(m as any, 0.14); MC.set(k, m); } return m; }
+export function enamel(color: number) { const k = 'e' + color; let m = MC.get(k); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.2 }); softLook(m as any, 0.14); grain(m, 1); MC.set(k, m); } return m; }
 const KH = 0.52, KW = 0.97, KD = 0.6;   // largeur ≈ 1 case : les meubles se touchent quand on les aligne   // hauteur, largeur, profondeur des meubles bas
 const iron = () => { let m = MC.get('fe'); if (!m) { m = new THREE.MeshStandardMaterial({ color: 0x3a3634, roughness: 0.5, metalness: 0.4 }); MC.set('fe', m); } return m; };
 const glassDark = () => { let m = MC.get('gd'); if (!m) { m = new THREE.MeshPhysicalMaterial({ color: 0x2c3a3a, roughness: 0.08, clearcoat: 1 }); MC.set('gd', m); } return m; };

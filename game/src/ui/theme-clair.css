@@ -452,7 +452,7 @@ body:has(.loading) .pickups, body:has(.creator2) .pickups, body:has(.screen.pick
 .ph-body .plist .pl-ava { width: 30px; height: 30px; object-fit: contain; }
 
 /* Boîte de dialogue plus basse et plus large (22/12, retour des bots : « très haute ») */
-.dialog { padding: 26px 48px 18px !important; min-height: 0 !important; width: min(860px, 94vw) !important; bottom: 22px !important; }
+.dialog { padding: 40px 48px 18px !important;   /* 23/12 : 26 px laissait le ruban du nom couvrir la 1re ligne */ min-height: 0 !important; width: min(860px, 94vw) !important; bottom: 22px !important; }
 .dialog p { font-size: 20px !important; line-height: 1.4 !important; min-height: 2.8em !important; }
 .dialog .nx { bottom: 14px !important; right: 30px !important; }
 @media (max-width: 700px) { .dialog { padding: 32px 20px 14px !important; bottom: 14px !important; } .dialog p { font-size: 16px !important; } }
@@ -659,3 +659,33 @@ body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
 }
 .screen.picker .isle-lbl { font-size: 17px !important; font-weight: 900 !important; }
 @media (max-width: 700px) { .screen.picker .isle-lbl { font-size: 14px !important; } }
+
+/* =====================================================================
+   5.2 SAC, 2e passe (23/12) : objets plus gros, bulle jamais coupée en haut,
+   au téléphone 6 colonnes au lieu de 7 et croix posée sur le bord (elle cachait un objet)
+   ===================================================================== */
+@media (min-width: 1151px) {
+  .bag2 { --cell: 76px; top: 22px !important; }
+  .slot.b2 canvas, .slot.b2 img, .slot.b2 .thumb { width: 64px !important; height: 64px !important; }
+  .b2-pop { top: calc(40px + (var(--r) + 1) * var(--cell) + 4px); }
+}
+@media (max-width: 700px) {
+  .bag2 { --cell: 56px; top: 84px !important; }
+  .slot.b2 canvas, .slot.b2 img, .slot.b2 .thumb { width: 48px !important; height: 48px !important; }
+  .slot.b2.empty::before { width: 24px; height: 24px; }
+  .b2-wrap { padding: 30px 18px 58px !important; }
+  .b2-pop { left: clamp(100px, calc(18px + (var(--c) + .5) * var(--cell)), calc(100% - 100px)) !important; top: calc(30px + (var(--r) + 1) * var(--cell) + 4px) !important; }
+  .b2-x { right: 2px !important; top: -16px !important; }
+}
+
+/* =====================================================================
+   5.3 TÉLÉPHONE, 2e passe (23/12) : au téléphone debout, le téléphone du jeu prend toute la hauteur libre
+   (avant : 560 px, les cartes du catalogue, des habitants et de l'encyclopédie étaient coupées)
+   ===================================================================== */
+@media (max-width: 520px) and (min-height: 640px) {
+  .win.phone:not(.hidden) { height: min(760px, calc(100vh - 96px)) !important; top: calc(50% + 30px) !important; }
+  .ph-top .ph-title { font-size: 24px !important; white-space: nowrap; }
+  .win.phone .card > canvas.thumb { width: 60px !important; height: 60px !important; }
+  .win.phone .card .sil, .win.phone .card .sil canvas { width: 66px !important; height: 66px !important; }
+}
+@media (min-width: 521px) and (min-height: 461px) { .win.phone:not(.hidden) { height: min(700px, 92vh) !important; } }

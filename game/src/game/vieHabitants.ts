@@ -55,7 +55,7 @@ export function programme(vids: string[], creneau = Math.floor(Date.now() / CREN
   const plan = new Map<string, { act: Act; avec: string[] }>(), bavards: string[] = [];
   for (const v of ids) {
     if (dort(v, h)) { plan.set(v, { act: 'dormir', avec: [] }); continue; }
-    const r = alea(v + creneau), g: Gouts = { maison: 1.6, ...RYTHME[v].gouts }, L: [Act, number][] = [];
+    const r = alea(v + creneau), g: Gouts = { maison: 0.9, ...RYTHME[v].gouts }, L: [Act, number][] = [];
     for (const [a, w] of Object.entries(g) as [Act, number][]) {
       let k = w * (MOMENT[m][a] ?? 1);
       if (a === 'etoiles' && !nuit) k = 0;
@@ -168,8 +168,19 @@ export class Vie {
     }
     return null;
   }
+  /** lieu de rencontre du moment, le même pour tout le monde : devant la boutique, la mairie, le musée ou le camping */
+  private lieu(creneau: number) {
+    const L = this.g.island.buildings.filter((b: any) => /^(boutique|mairie|musee|camping)$/.test(b.kind)).sort((a: any, b: any) => (a.id < b.id ? -1 : 1));
+    return L.length ? (L[hash('lieu' + creneau) % L.length].door as THREE.Vector3).clone().add(new THREE.Vector3(0, 0, 3)) : null;
+  }
+  /** comme `autour`, mais pas collé à quelqu'un qui est déjà là ou qui y va */
+  private place(n: any, r: () => number, d0: number, d1: number, c: THREE.Vector3) {
+    for (let k = 0; k < 5; k++) { const q = this.autour(n, r, d0, d1, c); if (q && !this.g.npcs.some((x: any) => x !== n && x.vie && !x.vie.dedans && x.vie.spot?.p.distanceTo(q) < 1.1)) return q; }
+    return null;
+  }
   private choisir(n: any): { p: THREE.Vector3; ry?: number; vers?: THREE.Vector3 } | null {
     const V = n.vie, r = alea([n.id, V.creneau, V.act, V.tour].join()), un = (L: any[]) => L[Math.floor(r() * L.length)];
+    const lieu = this.lieu(V.creneau), sort = lieu && hash('sortie' + n.id + V.creneau) % 100 < 55 ? lieu : null;   // une fois sur deux, on va là où il y a du monde
     switch (V.act as Act) {
       case 'jardin': case 'filet': {
         const L = this.plantes(n, V.act === 'jardin' ? /^(flower|plant|berry)$/ : /^flower$/, V.act === 'jardin' ? 16 : 24);
@@ -185,14 +196,14 @@ export class Vie {
       case 'discute': {
         // même lieu pour tout le groupe : près de chez le premier, en rond
         const G: string[] = V.avec, chef = this.g.npcs.find((x: any) => x.id === G[0]); if (!chef) break;
-        const q = this.autour(n, alea('rdv' + V.creneau + G[0]), 3, 9, chef.home); if (!q) break;
+        const R = alea('rdv' + V.creneau + G[0]), q = (lieu && R() < 0.65 && this.autour(n, R, 0.5, 3.5, lieu)) || this.autour(n, R, 3, 9, chef.home); if (!q) break;
         const a = (G.indexOf(n.id) / G.length) * 6.283 + 0.6, d = G.length > 3 ? 1.05 : G.length > 2 ? 0.72 : 0.6, s = this.pres(n, q.x + Math.cos(a) * d, q.z + Math.sin(a) * d, 0.5);
         if (s) return { p: s, ry: Math.atan2(q.x - s.x, q.z - s.z) };
         break;
       }
-      case 'etoiles': case 'gouter': case 'chante': case 'lire': case 'banc': { const q = this.autour(n, r, 2.5, 9); if (q) return { p: q, ry: (r() - 0.5) * 2.2 }; break; }
+      case 'etoiles': case 'gouter': case 'chante': case 'lire': case 'banc': { const q = (sort && this.place(n, r, 1.5, 5.5, sort)) || this.autour(n, r, 2.5, 9); if (q) return { p: q, ry: (r() - 0.5) * 2.2 }; break; }
     }
-    const q = this.autour(n, r, 4, V.act === 'balade' ? 26 : 10); return q && { p: q };
+    const q = (sort && V.act === 'balade' && V.tour < 2 && this.place(n, r, 1, 6, sort)) || this.autour(n, r, 4, V.act === 'balade' ? 26 : 10); return q && { p: q };
   }
 
   // ---- entrer, sortir ----

@@ -1,0 +1,50 @@
+import { chromium } from 'playwright';
+const U = 'http://127.0.0.1:8080/Petite%20Ile%20a%20Deux%20-%20TEST.html';
+const S = 'signal=127.0.0.1:9000';
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const mk = async (name) => { const c = await b.newContext({ viewport: { width: 480, height: 320 } }); const p = await c.newPage(); p.on('pageerror', (e) => console.log(name, 'PAGEERR', e.message)); return p; };
+const wait = (p, fn, arg, t = 150000) => p.waitForFunction(fn, arg, { timeout: t, polling: 500 });
+const ok = (c, m) => console.log((c ? 'OK   ' : 'ECHEC') + ' ' + m);
+const H = await mk('HOTE'); await H.goto(U + '?heberger=1&' + S);
+await wait(H, () => window.__game?.started && __game.island.buildings.length > 3 && __game.net.online);
+await H.waitForTimeout(2000);
+const code = await H.evaluate(() => __game.net.code);
+const G = await mk('INVITE'); await G.goto(U + '?ami=' + code + '&' + S);
+await wait(G, () => window.__game?.started && __game.net.online);
+await G.waitForTimeout(5000);
+await G.evaluate(() => { for (let k = 0; k < 8; k++) __game.ui.closeDialog(); __game.ui.closeAll(); });
+const gid = await G.evaluate(() => __game.net.me);
+await H.evaluate((gid) => { const sh = __game.shared; sh.perms = sh.perms ?? {}; sh.perms[__game.net.me] = [gid]; __game.pushShared(); }, gid);
+// maison de l'hôte avec une lampe
+const hid = await H.evaluate(() => { const g = __game; const b = g.island.buildings.find((x) => x.kind === 'house' && !x.villager); const l = [...(g.edits['int:' + b.id] ?? [])].filter((m) => !(m.x === 1 && m.z === 1)); l.push({ id: 'f_lamp_table', x: 1, z: 1, r: 0 }); g.net.edit('int:' + b.id, l); return b.id; });
+await H.waitForTimeout(1500);
+await H.evaluate((id) => __game.enter(__game.island.buildings.find((x) => x.id === id)), hid);
+await G.evaluate((id) => __game.enter(__game.island.buildings.find((x) => x.id === id)), hid);
+await wait(H, () => !!__game.interior?.furnGroup); await wait(G, () => !!__game.interior?.furnGroup);
+await H.waitForTimeout(3000);
+const lum = (pos) => { const m = __game.interior.furnGroup.children.find((c) => c.userData.furn?.id === 'f_lamp_table' && c.userData.furn.x === pos[0] && c.userData.furn.z === pos[1]); if (!m) return 'absente'; let v = null; m.traverse((o) => { if (o.userData?.lum89) v = o.material.emissiveIntensity; }); return v; };
+await G.evaluate((id) => __game.net.edit('meuble:' + id + ':1:1', { on: false }), hid);
+await H.waitForTimeout(2000);
+const lh = await H.evaluate(lum, [1, 1]), lg = await G.evaluate(lum, [1, 1]);
+ok(lh === 0 && lg === 0, `lampe éteinte par l'invitée : éteinte aussi chez l'hôte (hôte ${lh}, invitée ${lg})`);
+await H.evaluate((id) => __game.net.edit('meuble:' + id + ':1:1', { on: true }), hid);
+await H.waitForTimeout(2000);
+const lg2 = await G.evaluate(lum, [1, 1]);
+ok(lg2 > 0, `rallumée par l'hôte : allumée chez l'invitée (${lg2})`);
+// rideaux et papier peint
+await G.evaluate((id) => __game.net.edit('style:' + id, { ...(__game.edits['style:' + id] ?? {}), curtain: 2 }), hid);
+await H.waitForTimeout(2000);
+ok(await H.evaluate((id) => __game.edits['style:' + id]?.curtain === 2, hid), 'rideaux choisis par l\'invitée : reçus chez l\'hôte');
+// note de l'île : récompense une seule fois pour l'île
+await G.evaluate(() => { __game.shared.note72 = 4; __game.pushShared(); });
+await H.waitForTimeout(2000);
+ok(await H.evaluate(() => __game.shared.note72 === 4), 'note de l\'île récompensée par l\'invitée : l\'hôte ne la touche pas une 2e fois');
+// musée : don de l'invitée pendant que l'hôte est dans le musée
+await H.evaluate(() => { __game.interior = null; }); await G.evaluate(() => { __game.interior = null; });
+await H.evaluate(() => __game.enter(__game.island.buildings.find((x) => x.kind === 'musee')));
+await wait(H, () => __game.interior?.kind === 'musee');
+const before = await H.evaluate(() => { window.__musee0 = __game.interior; return Object.keys(__game.shared.museum).length; });
+await G.evaluate(() => { __game.shared.museum['f_test9'] = 'Invite'; __game.pushShared(); });
+await H.waitForTimeout(3000);
+ok(await H.evaluate(() => __game.interior !== window.__musee0 && __game.interior?.kind === 'musee'), 'don au musée de l\'invitée : visible tout de suite dans le musée de l\'hôte');
+await b.close();

@@ -9,8 +9,10 @@ import { METEO, Meteo } from '../world/meteo';
 import { Lueurs } from '../world/lueurs';
 import { VITRINE } from '../world/airport';
 import { DetailsVivants } from '../world/details3d';
+import { PetitsOiseaux } from '../world/oiseaux3d';
 import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
+import { MATIERE } from '../world/sols';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { CAMPEURS } from '../actors/habitants3d';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
@@ -285,6 +287,7 @@ export class Game {
     out.upgrades = uni(mine.upgrades, theirs.upgrades);
     out.animals = uni(mine.animals, theirs.animals); if (!out.animals.length && !theirs.animals) delete out.animals;
     out.names = { ...(mine.names ?? {}), ...(theirs.names ?? {}) };
+    if (mine.note72 || theirs.note72) out.note72 = Math.max(mine.note72 ?? 0, theirs.note72 ?? 0);
     const lv: any = { ...(mine.love ?? {}) }; for (const [a, n] of Object.entries(theirs.love ?? {})) lv[a] = Math.max(lv[a] ?? 0, n as number); out.love = lv;
     const qm = mine.quest ?? {}, qt = theirs.quest ?? {}; const q: any = { ...qm, ...qt };
     for (const f of ['mairieGiven', 'decoGiven', 'museeGiven', 'boutiqueGiven', 'parcelsGiven', 'campingGiven']) q[f] = !!(qm[f] || qt[f]);
@@ -301,9 +304,9 @@ export class Game {
       const mode = this.net.mode;
       // deux ordinateurs : l'île de celle qui héberge fait foi. Les coffres ne changent que par ses soins (chestOp), jamais par un envoi en bloc.
       if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; merged.rights = (this.shared as any).rights ?? {}; if ((this.shared as any).perms?.[this.net.me]) (merged.perms ??= {})[this.net.me] = (this.shared as any).perms[this.net.me];   // droits et accès de l'hôte : seule l'hôte les change
-         this.setSharedState(merged); this.pushShared(); return; }
+         this.setSharedState(merged); this.pushShared(); if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); return; }   // à deux aussi, le don de l'autre se voit tout de suite au musée
       this.setSharedState(merged);
-      if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); return; }
+      if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); return; }
       if (this.started && JSON.stringify(merged) !== JSON.stringify(v)) this.pushShared();
       if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); // musée : dons visibles tout de suite
       return;
@@ -311,6 +314,7 @@ export class Game {
     if (!k.startsWith('shared:') && ((this.edits[k] = v), this.where === 'home')) {
       this.interior?.kind === 'house' && 'style:' + this.interior.id === k && rhabiller(this.interior, v as any);
       this.interior?.kind === 'house' && 'style:' + this.interior.id === k && (v as any)?.curtain != null && CURTAIN_CHOICES[(v as any).curtain] && recolorerRideaux(this.interior.group, CURTAIN_CHOICES[(v as any).curtain][1]);   // rideaux (7.7)   // papier peint choisi au catalogue : visible tout de suite
+      if (k.startsWith('meuble:')) { if (this.interior) restaurerMeubles(this); return; }   // lampe allumée, frigo ouvert… par l'autre joueuse (8.9)
       if (k.startsWith('int:')) {
         this.interior && 'int:' + this.interior.id === k && this.refreshInterior();
         return;
@@ -408,10 +412,11 @@ export class Game {
       (this.npcs.push(n), this.scene.add(n.toy.root));
     }
     yield [0.86, 'Réveil des habitants…'];
-    this.spawnCritters();
+    // un souci avec une surprise du jour ne doit jamais empêcher la partie de commencer
+    this.safe('bestioles', () => this.spawnCritters());
     yield [0.93, 'Réveil des habitants…'];
-    (this.spawnDaily(), this.spawnAnimals(), (this.scene.background as any)?.set?.(11460854));
-    if (!theme) this.syncLadders35();   // les échelles posées restent après un rechargement de l'île
+    (this.safe('surprises du jour', () => this.spawnDaily()), this.safe('animaux', () => this.spawnAnimals()), (this.scene.background as any)?.set?.(11460854));
+    if (!theme) this.safe('échelles', () => this.syncLadders35());   // les échelles posées restent après un rechargement de l'île
   }
   onBuilt(b: Bld) {
     if (this.started) this.syncMayorOutside();
@@ -427,15 +432,20 @@ export class Game {
   }
   isHome(vid: string) { return this.vie.chezLui(vid); }
   newSave(name: string, look: Look): Save { return { name, look, money: 1000, inv: [], tools: TOOLS.map((t) => t.id), tool: 'none', bag: 20, upgrades: [], caught: [], friends: {}, day: today(), daily: {}, created: Date.now(), outfits: ['tshirt', 'dress', 'overalls', 'sweater', 'none'], v: 2 }; }
-  start(save: Save) {
+  /** complète et installe la partie. À appeler AVANT de construire l'île : visiteuses, marchands et fêtes du jour la lisent
+   *  (23/12 : sans elle, le jeu ne démarrait plus du mercredi au samedi, personnage absent) */
+  prepareSave(save: Save, seed = this.seed) {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
-    if (save.island !== this.seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: this.seed }); }
+    if (save.island !== seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: seed }); }
     save.tools = TOOLS.map((t) => t.id); save.accs ??= [];
     // sauvegarde ancienne ou incomplète : on complète ce qui manque (sinon parler à un habitant faisait planter la conversation)
     save.friends ??= {}; save.daily ??= {}; save.inv ??= []; save.upgrades ??= []; save.caught ??= []; save.outfits ??= ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.tool ??= 'none'; save.name ||= 'Moi'; save.money ??= 1000; save.bag ??= 20;
     // 21/12 : le papillon Citron avait le même id que le fruit citron (une prise devenait un citron dans le sac). Ancien id dans l'encyclopédie → nouvel id.
     if (save.caught?.includes('citron')) save.caught = [...new Set(save.caught.map((c: string) => (c === 'citron' ? 'papillon_citron' : c)))];
     this.save = save; if (save.day !== today()) { save.day = today(); save.daily = {}; }
+  }
+  start(save: Save) {
+    this.prepareSave(save);
     if (this.player) this.player.root.removeFromParent();
     this.player = new Toy({ ...save.look, wetsuit: !!(save as any).suitOn }); this.scene.add(this.player.root);
     const st = SPOTS.start; const s0 = this.island.at(st.i, st.j); let p = save.x !== undefined ? new THREE.Vector3(save.x, 0, save.z) : s0;
@@ -475,7 +485,8 @@ export class Game {
   /** mesure les vraies images par seconde (pas le dt plafonné du jeu) et ajuste le niveau en « auto » */
   qTick() { const t = performance.now(), d = this.qT ? (t - this.qT) / 1000 : 0; this.qT = t; if (this.settings.quality !== 'auto' || !this.started || document.hidden) return; if (this.qEff() && this.qAuto!.mesure(d)) this.applySettings(); }
   resize() { const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight; const pr = finesse(this.qEff(), w, h); this.renderer.getPixelRatio() !== pr && this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post?.setSize(w, h); }
-  persist() { if (!this.save) return; if (this.where === 'home' && !this.interior) { this.save.x = this.pos.x; this.save.z = this.pos.z; } this.net.save(this.save); }
+  persist() { if (!this.save || !this.started) return;   // avant le démarrage, la position n'est pas encore connue
+    if (this.where === 'home' && !this.interior) { this.save.x = this.pos.x; this.save.z = this.pos.z; } this.net.save(this.save); }
   doEdit(k: string, v: any) { if (this.where === 'home') this.net.edit(k, v); else this.island.applyEdit(k, v); }
   built(kind: string) { return this.island && this.where === 'home' ? this.island.buildings.some((b) => b.kind === kind) : !!Object.values(this.edits).find((v: any) => v && v.kind === kind); }
   villagersIn() { return Object.values(this.edits).filter((v: any) => v && v.villager).map((v: any) => v.villager as string); }
@@ -645,7 +656,7 @@ export class Game {
             this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.006;
             return;
           }
-          ((this.camInputT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
+          ((this.camInputT = this.camRotT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
         }),
         this.canvas.addEventListener('contextmenu', (e) => e.preventDefault()));
       this.bindTouchCam();
@@ -709,7 +720,7 @@ export class Game {
       if (this.aim) { this.aim.yaw -= dx * 0.006; this.aim.pitch = Math.max(0.15, Math.min(1.35, this.aim.pitch - dy * 0.006)); return; }
       if (this.topView && !this.interior) return;
       if (this.interior) { this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.008; return; }
-      this.camYaw -= dx * 0.008; this.camInputT = performance.now();
+      this.camYaw -= dx * 0.008; this.camInputT = this.camRotT = performance.now();
       if (this.camMode === 'fps') this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.006));
     });
     const up = (e: PointerEvent) => { if (pts.delete(e.pointerId) && pts.size === 2) { pinch0 = gap(); dist0 = zoomRef(); } };
@@ -749,6 +760,7 @@ export class Game {
   /** caché derrière un arbre ou une maison : on voit la silhouette du personnage à travers (pas de transparence du décor, refusée).
    *  La silhouette est dessinée juste avant le personnage, seulement là où le décor le cache. */
   private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0;
+  _silRc: THREE.Raycaster | null = null;
   updateSilhouette() {
     // 22/12 : la silhouette ne s'affiche plus que si un BÂTIMENT cache le personnage (avant : dès qu'un feuillage passait devant,
     // et parfois sans rien devant). Test toutes les 6 images sur les boîtes des bâtiments (camObs) ; jamais à l'intérieur.
@@ -757,6 +769,16 @@ export class Game {
       if (!this.interior && this.island && this.camNear.length) {
         const c = this.camera.position;
         for (const dy of [0.4, 0.95]) { const o = new THREE.Vector3(this.pos.x, this.pos.y + dy, this.pos.z); if (this.camHit(c, o) < c.distanceTo(o) - 0.25) { hid = true; break; } }
+      }
+      // 3.2 (22/12 soir) : feuillage d'un arbre qui cache TOUT le personnage (tête et taille) → silhouette aussi.
+      // Les arbres ne bougent jamais la caméra et ne deviennent pas transparents (règles de la créatrice) : la silhouette suffit à ne pas le perdre.
+      if (!hid && !this.interior && this.island) {
+        const c = this.camera.position, P = this.pos;
+        const trees: THREE.Object3D[] = []; for (const t of this.island.things.values() as any) { if (t.type === 'tree' && t.mesh?.visible && Math.hypot(t.mesh.position.x - P.x, t.mesh.position.z - P.z) < 9) trees.push(t.mesh); }
+        if (trees.length) {
+          const rc = (this._silRc ??= new THREE.Raycaster());
+          hid = [0.45, 1.0].every((dy) => { const o = new THREE.Vector3(P.x, P.y + dy, P.z), d = o.clone().sub(c), L = d.length(); rc.set(c, d.divideScalar(L)); rc.near = 0.1; rc.far = L - 0.3; return rc.intersectObjects(trees, true).some((h: any) => h.object.visible && h.object.isMesh); });
+        }
       }
       this.silMat!.visible = hid;
     });
@@ -3643,7 +3665,7 @@ export class Game {
   /** droits sur l'île choisis par l'hôte pour chaque joueuse : 'ami' (tout, par défaut) ou 'visite' (se promener, cueillir, pêcher, mais ne rien construire ni changer) */
   rightsOf(id: string): 'ami' | 'visite' { return (this.shared as any).rights?.[id] === 'visite' ? 'visite' : 'ami'; }
   visitorOk(k: string, v: any, from: string) {
-    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
+    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone|meuble):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
     if (k.startsWith('int:')) { const b = this.island?.buildings.find((x) => 'int:' + x.id === k); return !!b && b.owner === from; }   // chez soi
     if (k.startsWith('bld:')) { const cur = this.edits[k]; return (v && v.owner === from && v.kind === 'house') || (!!cur && cur.owner === from && cur.kind === 'house'); }
     return false;
@@ -3837,6 +3859,9 @@ export class Game {
           tail && (tail.rotation.y = (tail.userData.rest24 ??= tail.rotation.y) + Math.sin(this.t * (6 + u.cur * 14) + u.off) * 0.39);
         } else if (o.name === 'crawl') {
           const u = o.userData;
+          // 23/12 : deux insectes d'un même terrarium ne se chevauchent plus (ils s'écartent et changent de but)
+          u.mates23 ??= this.interior.live29.filter((v) => v !== o && v.name === 'crawl' && v.userData.x0 === u.x0 && v.userData.z0 === u.z0);
+          for (const v of u.mates23) { const dx = o.position.x - v.position.x, dz = o.position.z - v.position.z, dd = Math.hypot(dx, dz); if (dd < 0.22 && dd > 1e-4) { const k = ((0.22 - dd) / dd) * Math.min(1, dt * 4); o.position.x += dx * k; o.position.z += dz * k; if (dd < 0.15) u.tx = 0; } }
           if (
             ((!u.tx || Math.hypot(u.tx - o.position.x, u.tz - o.position.z) < 0.04) &&
               ((u.tx = u.x0 + (Math.random() - 0.5) * u.w),
@@ -3994,6 +4019,7 @@ export class Game {
     const S = this.settings;
     ((this.sfx.musVol = S.music / 100), (this.sfx.ambVol = S.amb / 100), (this.sfx.sfxVol = S.sfx / 100), this.sfx.setVolumes());
     const Q = this.qEff();
+    MATIERE.value = Q === 'basse' ? 0 : 1; // grain et relief fins du sol : seulement si la machine suit
     if ((this.resize(), this.sun)) {
       this.sun.castShadow = S.shadows;
       const m = Q === 'haute' ? 2048 : Q === 'moyenne' ? 1536 : 1024;
@@ -4027,13 +4053,14 @@ export class Game {
     for (const l of this.island.lamps) l.light.visible = false;
     const o = toWorld(0, H - 1); this.lueurs.update(this.t, dark, () => this.island.lueurs(), this.island.cleLueurs(), o.x - 0.5, o.z - 0.5, W, H);
   }
-  lueurs?: Lueurs; meteo?: Meteo; details?: DetailsVivants;
+  lueurs?: Lueurs; meteo?: Meteo; details?: DetailsVivants; oiseaux?: PetitsOiseaux;
   /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
   updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
     if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
     const ile = this.theme ? (this.theme.ground === 'snow' ? 'hiver' : 'ete') : this.island.season;
     this.meteo.update(this.t, this.pos, this.camera.position, ile, day, !this.interior);
     if (!this.details) { this.details = new DetailsVivants(); this.scene.add(this.details.group); } this.details.update(this.t, this.pos, ile, day, !this.interior, this.island.buildings);
+    if (!this.oiseaux) { this.oiseaux = new PetitsOiseaux(); this.scene.add(this.oiseaux.group); } this.oiseaux.update(this.t, this.pos, this.interior ? null : this.island, day, Math.max(METEO.pluie.value, METEO.neige.value) < 0.35);
     const g = Math.max(METEO.pluie.value, METEO.neige.value * 0.7), m = Math.max(g, METEO.mouille.value * 0.35), C = (x: number) => new THREE.Color(x);
     u.couv.value = m; u.phase.value = ((Date.now() / 86400000 - 10962.76) / 29.530588) % 1; u.arc.value = METEO.arc.value;
     if (m > 0.005) { const nuit = 0.16 + 0.84 * day;
@@ -4062,7 +4089,7 @@ export class Game {
         this.post && (this.post.grade.uniforms.night.value = 0));
     else {
       ((this.sun.intensity = 0.62 + 1.78 * day * (1 - gold * 0.3) + 1.15 * gold * (1 - 0.55 * day)),
-        (this.hemi.intensity = 1.6 - 0.45 * day + 0.12 * gold),
+        (this.hemi.intensity = 1.28 - 0.13 * day + 0.12 * gold),
         this.sun.color.copy(C(11846911).lerp(C(16773336), day)).lerp(C(0xffa566), gold * 0.9),
         this.hemi.color.copy(C(0x8fa8f0).lerp(C(0xdcecff), day)).lerp(C(0xf2b4cc), gold * 0.72),
         this.hemi.groundColor.copy(C(0x46568c).lerp(C(0xa8c48c), day)).lerp(C(0xc89a90), gold * 0.5));
@@ -4444,10 +4471,11 @@ export class Game {
     ];
     const avg = crit.reduce((a, c) => a + c[0], 0) / crit.length, stars = Math.max(1, Math.min(5, Math.round(1 + avg * 4)));
     const weak = crit.slice().sort((a, b) => a[0] - b[0])[0];
-    const best = (this.save as any).note72 ?? 1, gain = stars > best ? (stars - best) * 1000 : 0;
+    // la récompense est pour l'île : à deux, elle n'est donnée qu'une fois (meilleure note gardée dans l'état partagé)
+    const best = Math.max((this.save as any).note72 ?? 1, (this.shared as any).note72 ?? 1), gain = stars > best ? (stars - best) * 1000 : 0;
     let txt = `Note de l'île : ${stars} étoile${stars > 1 ? 's' : ''} sur 5. `;
     txt += stars === 5 ? 'C\'est parfait ! L\'île est magnifique, tout le monde en parle.' : 'Conseil : ' + weak[1];
-    if (gain) { (this.save as any).note72 = stars; this.save.money += gain; this.sfx.play('coin' as any); this.persist(); this.ui.refresh(); txt += ` Pour te remercier d'avoir embelli l'île : ${gain.toLocaleString('fr-FR')} Poufs.`; }
+    if (gain) { (this.save as any).note72 = stars; (this.shared as any).note72 = stars; this.pushShared(); this.save.money += gain; this.sfx.play('coin' as any); this.persist(); this.ui.refresh(); txt += ` Pour te remercier d'avoir embelli l'île : ${gain.toLocaleString('fr-FR')} Poufs.`; }
     this.ui.say('Note de l\'île', txt, null, gain ? 'happy' : 'smile');
   }
   defiDuJour() {
@@ -4664,7 +4692,8 @@ export class Game {
   private camObs: THREE.Box3[] = []; private camObsT = 0; private camObsIsl: any = null; camPull = 0; camWallD = 99;
   private camLast = { yaw: 0, dist: 0, mode: '' }; private camTouch = 0;
   /** vrai pendant 2,5 s après que la joueuse a tourné ou zoomé la caméra */
-  camInputT = -1e9;
+  camInputT = -1e9;   // dernier geste (rotation, molette, pincer) : l'aide anti-toit se tait 2,5 s
+  camRotT = -1e9;     // 23/12 : essai « aide active pendant la rotation » retiré (mesure des bots : sauts de 3 m et caméra sous le ponton)
   camManual() {
     // 22/12 soir : seulement un vrai geste (souris, molette, doigt). Avant, tout changement de camYaw / camDist comptait,
     // même posé par le jeu ou un test : l'aide restait coupée et le toit du musée cachait le personnage (photo des bots sur la place).
@@ -4744,7 +4773,8 @@ export class Game {
     const need = this.camNeed;
     // temps réel (pas le dt plafonné du jeu) : sur un ordinateur lent la vue mettait plusieurs secondes à se dégager du toit
     const now = performance.now(), rdt = Math.min(0.25, Math.max(dt, (now - (this.camPullT || now)) / 1000)); this.camPullT = now;
-    this.camPull += (need - this.camPull) * (1 - Math.exp(-rdt * (need > this.camPull ? 5 : 1.5)));   // vite pour dégager la vue, doux pour revenir
+    const tourne = now - this.camRotT < 600;   // pendant qu'elle tourne : plus doux, pour que la caméra glisse au lieu de sauter
+    this.camPull += (need - this.camPull) * (1 - Math.exp(-rdt * (need > this.camPull ? (tourne ? 3 : 5) : 1.5)));   // vite pour dégager la vue, doux pour revenir
     const f = this.camPull; if (f < 0.01) return;
     want.set(target.x + (want.x - target.x) * (1 - f), this.camUnder ? want.y + (target.y + 1.45 - want.y) * Math.min(1, f / 0.6) : want.y + f * rise, target.z + (want.z - target.z) * (1 - f));
   }

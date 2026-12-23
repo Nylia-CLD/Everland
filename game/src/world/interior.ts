@@ -13,14 +13,15 @@ import { FISH, BUGS, itemDef, FURNITURE, OUTFITS, VILLAGERS, ACCS } from '../cor
 import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, sph } from './props';
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
-import { cosyRoom, CURTAIN_CHOICES } from './cosy';
+import { cosyRoom, CURTAIN_CHOICES, isNight } from './cosy';
 import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception, wallClock } from './shopdeco';
 import { abords } from './abords';
 import { solTex, murTex, rugosite, type SolKind, type MurKind } from './matieres';
 import { tapisHabitant } from './tapis3d';
+import { detailler } from './grain';
 import { comptoir, tapisRond, grandTapis, cheminMarche } from './publics3d';
 const posé = (o: THREE.Object3D, x: number, z: number, y = 0.002) => (o.position.set(x, y, z), o);
-import { dressVillager } from './villagerdeco';
+import { dressVillager, STYLE_HABITANT } from './villagerdeco';
 import { Toy } from '../actors/toy';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
@@ -153,6 +154,8 @@ export function houseInterior(id, big, furn, villager, style) {
     ((pal[0] = W2[1]), (pal[1] = W2[2]), (pal[2] = W2[3]));
   }
   let fk;
+  const vs = villager ? STYLE_HABITANT[villager] : undefined;   // 7.8 : papier peint, sol et rideaux propres à chaque habitant
+  if (vs) { ((pal[0] = vs.mur[0]), (pal[1] = vs.mur[1]), (pal[2] = vs.mur[2]), (pal[3] = vs.sol[0]), (pal[4] = vs.sol[1]), (fk = vs.sol[2])); }
   if (style?.floor != null && FLOORINGS[style.floor]) {
     const F2 = FLOORINGS[style.floor];
     ((pal[3] = F2[1]), (pal[4] = F2[2]), (fk = F2[4]));
@@ -164,7 +167,7 @@ export function houseInterior(id, big, furn, villager, style) {
   const list = villager ? villagerFurniture(vi) : furn;
   for (const f of list) addFurn(I, f);
   // pièce chaleureuse : lambris, colombages, vraies fenêtres à rideaux, appliques, tableau, paillasson (rien de solide, rien au plafond)
-  cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager, curtain: villager ? undefined : CURTAIN_CHOICES[style?.curtain ?? -1]?.[1] });   // rideaux choisis au catalogue (7.7)
+  cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager, curtain: villager ? vs?.rideau : CURTAIN_CHOICES[style?.curtain ?? -1]?.[1] });   // rideaux choisis au catalogue (7.7)
   // jardin de la maison tout autour (herbe, allée, fleurs, buissons, arbres) au lieu du vide
   abords(g, w, d, { seed: [...String(id)].reduce((v, x) => (v * 17 + x.charCodeAt(0)) >>> 0, 3) % 997 + 1 });
   if (villager) dressVillager(g, (x0, x1, z0, z1) => I.solids.push({ x0, x1, z0, z1 }), villager, w, d);
@@ -689,6 +692,18 @@ function garment(seed: number, col?: number) {
   const bar = P.cyl(P.M(0x9a7a5a, 0.6), 0, -0.03, 0, 0.008, 0.3, 0.008, 6); bar.rotation.z = Math.PI / 2; bar.position.set(0, -0.03, 0); g.add(bar);
   return g;
 }
+/** sol de terrarium peint : terre, gravillons, brindilles et taches de mousse (image, donc pas de veinage de bois) */
+let _solT: THREE.MeshStandardMaterial | null = null;
+function solTerrarium() {
+  if (_solT) return _solT; const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d')!; let sd = 5; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  x.fillStyle = '#5a3e28'; x.fillRect(0, 0, N, N);
+  for (let k = 0; k < 900; k++) { x.fillStyle = `rgba(${R() < 0.5 ? '40,26,16' : '120,90,60'},${0.15 + R() * 0.3})`; x.beginPath(); x.arc(R() * N, R() * N, 2 + R() * 7, 0, 7); x.fill(); }
+  for (let k = 0; k < 260; k++) { const g = 140 + R() * 60; x.fillStyle = `rgb(${g},${g - 8},${g - 20})`; x.beginPath(); x.ellipse(R() * N, R() * N, 1.5 + R() * 3, 1 + R() * 2.5, R() * 3, 0, 7); x.fill(); }
+  for (let k = 0; k < 18; k++) { x.fillStyle = `rgba(${90 + R() * 30},${130 + R() * 30},60,0.55)`; const cx = R() * N, cy = R() * N; for (let q = 0; q < 14; q++) { x.beginPath(); x.arc(cx + (R() - 0.5) * 40, cy + (R() - 0.5) * 30, 4 + R() * 6, 0, 7); x.fill(); } }
+  x.strokeStyle = 'rgba(150,110,70,0.8)'; for (let k = 0; k < 40; k++) { x.lineWidth = 1 + R() * 2; const a = R() * N, b = R() * N, t = R() * 6; x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(t) * 30, b + Math.sin(t) * 30); x.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); t.anisotropy = 8;
+  return (_solT = new THREE.MeshStandardMaterial({ map: t, roughness: 1 }));
+}
 /** MUSÉE : rez-de-chaussée (grand hall + aile Aquarium à gauche + aile Insectes à droite) et 1er étage (galerie des fossiles) */
 export function museumInterior(museum) {
   const g = new THREE.Group(),
@@ -957,7 +972,12 @@ export function museumInterior(museum) {
   (tanks.forEach(([x, z, w, d], ti) => {
     (g.add(rbox(M(6964784, 0.6), x, 0, z, w + 0.2, 0.6, d + 0.2, 0.05)),
       g.add(box(M(9068094, 0.6), x, 0.633, z, w + 0.26, 0.052, d + 0.26)),
-      g.add(box(M(5914152, 0.95), x, 0.735, z, w - 0.07, 0.16, d - 0.07)));
+      g.add(box(solTerrarium(), x, 0.735, z, w - 0.07, 0.16, d - 0.07)));
+    // 23/12 : habitat plus riche (le sol était un aplat brun) : cailloux, coussins de mousse, écorce, feuilles mortes
+    for (let k = 0; k < 4; k++) { const px = x - w / 2 + 0.5 + ((k * 0.37 + ti * 0.21) % 1) * (w - 1), pz = z + ((k % 2 ? 1 : -1) * (d / 2 - 0.35)) * 0.8; g.add(sph(M([0x9a958c, 0xb8b0a2, 0x7f7a72][k % 3], 0.9), px, 0.82, pz, 0.09 + (k % 2) * 0.05, 0.05, 0.07 + (k % 3) * 0.02)); }
+    for (let k = 0; k < 3; k++) { const px = x - w / 2 + 0.7 + k * (w - 1.4) / 2, pz = z + (k === 1 ? -d / 2 + 0.4 : d / 2 - 0.45); g.add(sph(M([0x5f8a3a, 0x7a9a40, 0x4f7a3a][k], 0.98), px, 0.815, pz, 0.24, 0.06, 0.17)); }
+    const ec = cyl(M(0x6a4a30, 0.95), 0, 0, 0, 0.11, 0.55, 0.11, 10, ); ec.rotation.set(0, 0.5 + ti, Math.PI / 2); ec.scale.set(1, 1, 0.45); ec.position.set(x + w / 4, 0.83, z + d / 5); g.add(ec);
+    for (let k = 0; k < 10; k++) { const lf = new THREE.Mesh(new THREE.CircleGeometry(0.045, 7), M([0xb0743a, 0xc8923e, 0x8a5a2a, 0xa8682e][k % 4], 0.95)); lf.scale.set(1, 1.7, 1); lf.rotation.set(-Math.PI / 2, 0, k * 1.9); lf.position.set(x - w / 2 + 0.25 + ((k * 0.618 + ti * 0.3) % 1) * (w - 0.5), 0.817, z - d / 2 + 0.2 + ((k * 0.382 + ti * 0.17) % 1) * (d - 0.4)); g.add(lf); }
     for (let k = 0; k < 5; k++) {
       const px = x - w / 2 + 0.3 + (k * (w - 0.6)) / 4,
         pz = z - d / 2 + 0.25 + (((k * 7 + ti) % 3) * (d - 0.5)) / 2,
@@ -1242,7 +1262,7 @@ export function museumInterior(museum) {
     big = [
       ['dent', () => wrapM('SKEL_trex'), UP - 15.6, -4, 0, 'Tyrannosaure (grandeur nature, 12 m)'],
       ['fossile', () => wrapM('SKEL_stego'), UP - 4.2, -4, 0, 'Stégosaure (grandeur nature, 8,5 m)'],
-      ['crane', () => wrapM('SKEL_tricera'), UP - 16.5, 3.4, Math.PI, 'Tricératops (grandeur nature, 8,5 m)'],
+      ['crane', () => wrapM('SKEL_tricera'), UP - 16.8, 3.4, Math.PI, 'Tricératops (grandeur nature, 8,5 m)'],
       ['ammonite', () => wrapM('SKEL_cerf'), UP - 5.2, 3.6, Math.PI, 'Mégacéros, le cerf géant'],
     ];
   for (const [id, mk, x, z, ry, nm] of big)
@@ -1310,7 +1330,7 @@ export function museumInterior(museum) {
   I.southUp = southUp;
   for (let [id, x, z, label] of [
     ['para', 59.3, 3.55, 'Parasaurolophus · Sa longue crête creuse prolonge le crâne.'],
-    ['anky', 73.93, 3.55, 'Ankylosaurus · Des plaques osseuses et une queue en massue.'],
+    ['anky', 74.18, 3.55, 'Ankylosaurus · Des plaques osseuses et une queue en massue.'],
   ]) {
     if (!hasModel('SKEL_' + id)) continue;
     let animal = wrapM('SKEL_' + id);
@@ -1677,6 +1697,15 @@ function canvasPlane(w: number, h: number, px: number, draw: (x: CanvasRendering
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: glow ? 0xffffff : 0x000000, emissiveMap: glow ? t : null, emissiveIntensity: glow }));
 }
 const seaView = (x: CanvasRenderingContext2D, W: number, H: number) => {
+  if (isNight()) {   // 22/12 : la nuit, les fenêtres des lieux publics montrent la mer sous la lune (plus de ciel bleu à 22 h)
+    const sky = x.createLinearGradient(0, 0, 0, H * 0.62); sky.addColorStop(0, '#1a2550'); sky.addColorStop(1, '#3a4a7e'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#fff6d8'; for (let k = 0; k < 40; k++) { const sx = ((k * 0.618) % 1) * W, sy = ((k * 0.377) % 1) * H * 0.55, r = k % 5 ? 1 : 1.8; x.fillRect(sx, sy, r, r); }
+    x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(W * 0.74, H * 0.2, W * 0.065, 0, 7); x.fill(); x.fillStyle = '#2a3866'; x.beginPath(); x.arc(W * 0.765, H * 0.185, W * 0.058, 0, 7); x.fill();
+    const sea = x.createLinearGradient(0, H * 0.62, 0, H); sea.addColorStop(0, '#24406e'); sea.addColorStop(1, '#152a50'); x.fillStyle = sea; x.fillRect(0, H * 0.62, W, H);
+    x.fillStyle = '#1e3a2a'; x.beginPath(); x.ellipse(W * 0.3, H * 0.63, W * 0.12, H * 0.06, 0, Math.PI, 0); x.fill();
+    x.fillStyle = 'rgba(255,240,190,.55)'; for (let k = 0; k < 8; k++) { const yy = H * (0.66 + k * 0.042); x.fillRect(W * (0.72 - 0.02 * (k % 3)), yy, W * (0.05 + 0.012 * (k % 3)), 2); }
+    return;
+  }
   const sky = x.createLinearGradient(0, 0, 0, H * 0.62); sky.addColorStop(0, '#8fd0f4'); sky.addColorStop(1, '#d8f0fa'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
   x.fillStyle = 'rgba(255,255,255,.9)'; for (const [cx, cy, r] of [[0.2, 0.18, 0.06], [0.28, 0.2, 0.05], [0.7, 0.12, 0.05], [0.78, 0.15, 0.06]]) { x.beginPath(); x.arc(cx * W, cy * H, r * W, 0, 7); x.fill(); }
   const sea = x.createLinearGradient(0, H * 0.62, 0, H); sea.addColorStop(0, '#4ab8d8'); sea.addColorStop(1, '#2a8cb8'); x.fillStyle = sea; x.fillRect(0, H * 0.62, W, H);
@@ -1928,12 +1957,29 @@ export function airportInterior() {
   return I;
 }
 export function tentInterior(): Interior {
-  const g = new THREE.Group(); const w = 5, d = 5;
+  const g = new THREE.Group(); const w = 5, d = 5, solTente: any[] = [], I_solid = (x0: number, x1: number, z0: number, z1: number) => solTente.push({ x0, x1, z0, z1 });
   const f = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), P.M(0x8a6a4a, 0.9)); f.position.y = -0.1; g.add(f);
   const t = new THREE.Mesh(new THREE.ConeGeometry(3.6, 3.4, 4, 1, true), P.M(0xf0a050, 0.8, { side: THREE.BackSide })); t.position.y = 1.7; t.rotation.y = Math.PI / 4; g.add(t);
   const l = new THREE.PointLight(0xffd8a0, 10, 10, 1.6); l.position.set(0, 2.2, 0); g.add(l);
   const lan = P.furniture('m_lanterne'); lan.position.set(1.5, 0, -1.2); g.add(lan); const bag = P.furniture('m_coffre'); bag.position.set(-1.4, 0, -1.2); g.add(bag);
-  const I = make('camping', 'camping', w, d, g); I.solids.push({ x0: -1.9, x1: -0.9, z0: -1.5, z1: -0.9 }); I.npc = new THREE.Vector3(0, 0, -0.6);
+  // 23/12 : la tente du début n'était qu'un plancher nu avec un coffre et une lanterne : tapis tissé, sac de couchage roulé,
+  // caisse-table avec théière et tasses, tabouret pliant, sac à dos, guirlande de fanions le long du bas de la toile
+  g.add(posé(grandTapis(2.6, 1.8, [0xe9d3a8, 0xa84e2a, 0x3f6e48, 0xe8a23a], 'kilim'), 0, 0.5));
+  const toile = M(0x3f6e8a, 0.95), toile2 = M(0xe8c070, 0.95), bois = M(0xa0703f, 0.8);
+  const sac = new THREE.Group(); sac.add(rbox(toile, 0, 0, 0, 0.7, 0.12, 1.5, 0.05), rbox(toile2, 0, 0.12, -0.55, 0.62, 0.1, 0.36, 0.05));
+  const roul = cyl(toile, 0, 0, 0, 0.13, 0.7, 0.13, 14); roul.rotation.z = Math.PI / 2; roul.position.set(0, 0.13, 0.72); sac.add(roul);
+  sac.position.set(-1.55, 0, 0.75); g.add(sac); I_solid(-1.9, -1.2, 0, 1.5);
+  const tab = new THREE.Group(); tab.add(rbox(bois, 0, 0, 0, 0.62, 0.38, 0.44, 0.02));
+  for (const sx of [-1, 1]) tab.add(box(M(0x7a5133, 0.8), sx * 0.2, 0.2, 0.225, 0.14, 0.04, 0.01));
+  tab.add(cyl(M(0x4f8a6a, 0.5), 0.08, 0.38, 0, 0.09, 0.12, 0.07, 14), sph(M(0x4f8a6a, 0.5), 0.08, 0.52, 0, 0.03), cyl(M(0xf2e4c8, 0.6), -0.16, 0.38, 0.08, 0.035, 0.07, 0.035, 10), cyl(M(0xd86a4a, 0.6), -0.18, 0.38, -0.1, 0.035, 0.07, 0.035, 10));
+  const bec = cyl(M(0x4f8a6a, 0.5), 0.19, 0.44, 0, 0.012, 0.09, 0.02, 6); bec.rotation.z = -1.0; bec.position.set(0.2, 0.44, 0); tab.add(bec);
+  tab.position.set(0.9, 0, 0.6); g.add(tab); I_solid(0.55, 1.25, 0.35, 0.85);
+  const tb = new THREE.Group(); for (const sx of [-1, 1]) { const p = box(bois, sx * 0.1, 0.17, 0, 0.03, 0.38, 0.03); p.rotation.z = sx * 0.4; tb.add(p); }
+  tb.add(box(toile2, 0, 0.33, 0, 0.32, 0.03, 0.26)); tb.position.set(0.95, 0, 1.25); g.add(tb);
+  const dos = new THREE.Group(); dos.add(rbox(M(0xb0443a, 0.85), 0, 0, 0, 0.36, 0.5, 0.24, 0.08), rbox(M(0x8a3028, 0.85), 0, 0.12, 0.13, 0.26, 0.2, 0.06, 0.04), cyl(toile, 0, 0.5, 0, 0.07, 0.05, 0.07, 10));
+  dos.position.set(-0.5, 0, -1.6); dos.rotation.y = 0.3; g.add(dos);
+  for (let k = 0; k < 9; k++) { const t = (k + 0.5) / 9, x = -1.35 + t * 2.7, fl = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 3), M([0xd86a4a, 0xe8c070, 0x4f9a68, 0x5a8ac8][k % 4], 0.9)); fl.rotation.x = Math.PI; fl.position.set(x, 1.28 - Math.sin(t * Math.PI) * 0.1, -1.5); g.add(fl); }
+  const I = make('camping', 'camping', w, d, g); I.solids.push({ x0: -1.9, x1: -0.9, z0: -1.5, z1: -0.9 }, ...solTente); I.npc = new THREE.Vector3(0, 0, -0.6);
   abords(g, w, d, { skin: false, centre: 'feu', pins: true, seed: 13 });
   return I;
 }
@@ -2126,31 +2172,9 @@ export function campReceptionInterior(island) {
   return I;
 }
 
-/** veinage du bois : texture claire qui multiplie la couleur des meubles en bois (effet bois véritable) */
-let _grain: THREE.Texture | null = null;
-function grainTex() {
-  if (_grain) return _grain; const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d')!;
-  c.fillStyle = '#f2ece4'; c.fillRect(0, 0, N, N); let s = 7; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  for (let k = 0; k < 90; k++) { const y0 = R() * N, a = 1.5 + R() * 4, f = 0.01 + R() * 0.03, ph = R() * 6; c.strokeStyle = `rgba(110,70,40,${0.06 + R() * 0.14})`; c.lineWidth = 0.6 + R() * 1.8; c.beginPath();
-    for (let x = 0; x <= N; x += 4) { const y = y0 + Math.sin(x * f + ph) * a + Math.sin(x * f * 3.1 + ph) * a * 0.3; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
-  for (let k = 0; k < 5; k++) { const x = R() * N, y = R() * N; c.strokeStyle = 'rgba(100,60,30,0.25)'; for (let r = 2; r < 9; r += 2.2) { c.beginPath(); c.ellipse(x, y, r * 2.2, r, 0, 0, 6.3); c.stroke(); } }   // nœuds
-  _grain = new THREE.CanvasTexture(cv); _grain.wrapS = _grain.wrapT = THREE.RepeatWrapping; _grain.colorSpace = THREE.SRGBColorSpace; _grain.anisotropy = 4; return _grain;
-}
-/** applique le veinage à tous les matériaux « bois » d'un intérieur (couleurs brunes/ocres sans texture) */
-export function woodify(root: THREE.Object3D) {
-  const done = new Map<THREE.Material, THREE.Material>(); const hsl = { h: 0, s: 0, l: 0 };
-  root.traverse((o: any) => {
-    if (!o.isMesh || o.isInstancedMesh) return; const mats = Array.isArray(o.material) ? o.material : [o.material];
-    const out = mats.map((m: any) => {
-      if (!m || !m.isMeshStandardMaterial || m.map || m.transparent || (m.emissive && m.emissive.getHex() !== 0) || m.vertexColors) return m;
-      if (done.has(m)) return done.get(m); m.color.getHSL(hsl);
-      if (!(hsl.h > 0.03 && hsl.h < 0.13 && hsl.s > 0.3 && hsl.l > 0.14 && hsl.l < 0.62)) return m;
-      const g = o.geometry as THREE.BufferGeometry; if (!g.attributes.uv) return m;
-      const w = m.clone(); w.map = grainTex(); w.color = m.color.clone().multiplyScalar(1.08); w.roughness = Math.max(0.55, m.roughness ?? 0.7); done.set(m, w); return w;
-    });
-    o.material = Array.isArray(o.material) ? out : out[0];
-  });
-}
+/** matière vue de près (bois veiné, marbre, tissu, métal brossé, enduit) pour tout le décor sans image d'un intérieur.
+ *  Nom gardé (appelé par game.ts à chaque entrée) ; le travail est fait par detailler() de grain.ts (23/12). */
+export function woodify(root: THREE.Object3D) { detailler(root); }
 
 /** modèle Blender enveloppé dans un groupe : on peut le tourner/placer sans casser sa rotation d'origine */
 export function wrapM(name: string) {
