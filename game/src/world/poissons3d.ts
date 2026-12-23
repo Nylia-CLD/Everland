@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { grain } from './grainMeubles';   /* 23/12 (8.3) : écailles (sorte 6) sur le corps des poissons */
 // 22/12, étape 8.3 : poissons. Chaque espèce a son profil, ses nageoires et sa robe peinte de côté, d'après le vrai poisson.
 // Tête vers +z, dos vers +y. Trois maillages par poisson (corps, nageoires, yeux), pour que le banc du musée reste léger.
 type C2 = CanvasRenderingContext2D;
@@ -125,7 +126,7 @@ function construit(id: string): [THREE.BufferGeometry, THREE.Material][] {
   // œil : bague claire, pupille, reflet
   const [ot, ok, or] = e.oeil, r = or * L * 1.12; for (const s of [-1, 1]) { const x = s * larg(e, ot, ok) * 0.97, y = Y(e, ot, ok), z = (0.5 - ot) * L; yeux.boule(x, y, z, r * 0.45, r, r, e.iris ?? 0xf6e2a0, 16); yeux.boule(x + s * r * 0.24, y, z + r * 0.05, r * 0.34, r * 0.66, r * 0.66, 0x0c0b10, 14); yeux.boule(x + s * r * 0.5, y + r * 0.27, z + r * 0.26, r * 0.13, r * 0.2, r * 0.2, 0xffffff, 8); }
   mNag ??= new THREE.MeshStandardMaterial({ map: rayons(), vertexColors: true, side: THREE.DoubleSide, roughness: 0.55 }); mOeil ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12 });
-  return [[corps.fini(), new THREE.MeshPhysicalMaterial({ map: robe(e, id), roughness: 0.38, clearcoat: 0.45, clearcoatRoughness: 0.3 })], [nag.fini(), mNag], [yeux.fini(), mOeil]];
+  return [[corps.fini(), grain(new THREE.MeshPhysicalMaterial({ map: robe(e, id), roughness: 0.38, clearcoat: 0.45, clearcoatRoughness: 0.3 }), 6)], [nag.fini(), mNag], [yeux.fini(), mOeil]];
 }
 /** le poisson, ou null si l'espèce n'est pas dans la table */
 export function poissonMesh(id: string): THREE.Group | null {

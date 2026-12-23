@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { grain } from './grainMeubles';   /* 23/12 (8.3) : os et pierre grenés (sorte 1) */
 import { Geo } from './poissons3d';
 // 22/12, étape 8.3 : les sept fossiles à trouver. Chacun tient dans 0,34 m de large : au musée il est doublé dans une vitrine de 0,72 m.
 const OS = 0xf0e4c6, OS2 = 0xcdb488, CREUX = 0x6a5238, ROC = 0x8f7b63, ROC2 = 0x655341;
@@ -53,6 +54,6 @@ const F: Record<string, (g: Geo) => void> = {
 let MAT: THREE.Material | undefined; const faits = new Map<string, THREE.Mesh>();
 /** le fossile, ou null si l'id n'est pas dans la table (forme et matière partagées) */
 export function fossile3d(id: string): THREE.Group | null {
-  if (!F[id]) return null; let m = faits.get(id); if (!m) { const g = new Geo(); F[id](g); MAT ??= new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.78 }); m = new THREE.Mesh(g.fini(), MAT); m.castShadow = true; faits.set(id, m); }
+  if (!F[id]) return null; let m = faits.get(id); if (!m) { const g = new Geo(); F[id](g); MAT ??= grain(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.78 }), 1); m = new THREE.Mesh(g.fini(), MAT); m.castShadow = true; faits.set(id, m); }
   const o = new THREE.Group(); o.add(m.clone()); return o;
 }

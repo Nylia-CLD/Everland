@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { grain } from './grainMeubles';   /* 23/12 (8.3) : carapace grenée sous le vernis (sorte 1), parties velues en poil fin (sorte 5) */
 import { Geo } from './poissons3d';
 // 22/12, étape 8.3 : insectes et petites bêtes, espèce par espèce. Avant = +z, haut = +y, pattes posées à y = 0.
 // Les ailes qui battent s'appellent 'wl' et 'wr' (game.ts les fait tourner autour de z).
@@ -11,7 +12,7 @@ const bout = (t: number, k = 12) => Math.min(1, Math.sqrt(t * k + 0.01), Math.sq
 /** un insecte en cours de fabrication : parties vernies, mates (velues) ou métalliques, puis ailes */
 class Bete { v = new Geo(); m = new Geo(); k = new Geo(); ailes: THREE.Object3D[] = []; }
 let MV: THREE.Material, MM: THREE.Material, MK: THREE.Material;
-const matieres = () => { MV ??= new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.15 }); MM ??= new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 }); MK ??= new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.28, metalness: 0.45, clearcoat: 1, clearcoatRoughness: 0.1 }); };
+const matieres = () => { MV ??= grain(new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.15 }), 1); MM ??= grain(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 }), 5); MK ??= new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.28, metalness: 0.45, clearcoat: 1, clearcoatRoughness: 0.1 }); };
 /** six pattes (ou plus) coudées : z de départ, écart, hauteur du genou */
 function pattes(g: Geo, zs: number[], o: { x: number; y: number; l: number; r: number; c: number; bout?: number; genou?: number; ouvre?: number }) {
   zs.forEach((z, i) => { const e = (zs.length === 1 ? 0 : i / (zs.length - 1) * 2 - 1) * -(o.ouvre ?? 0.45) * o.l; for (const s of [-1, 1]) g.boyau([[s * o.x, o.y, z], [s * (o.x + o.l * 0.45), o.y + (o.genou ?? 0.35) * o.l, z + e * 0.45], [s * (o.x + o.l * 0.8), o.y * 0.45, z + e * 0.85], [s * (o.x + o.l), 0.001, z + e * 1.15]], (t) => o.r * (1 - t * 0.6), (t) => mel(o.c, o.bout ?? o.c, lisse(0.55, 0.8, t)), 1, 14, 6); });

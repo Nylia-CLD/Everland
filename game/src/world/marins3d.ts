@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { grain } from './grainMeubles';   /* 23/12 (8.3) : carapace grenée (sorte 1) */
 import { Geo } from './poissons3d';
 // 22/12, étape 8.3 : faune marine (crabes, crevette, poulpe, raie, hippocampe, oursin…). Un seul maillage peint par bête. Avant = +z, haut = +y, pattes posées à y = 0.
 const col = (c: number | THREE.Color) => new THREE.Color(c as any), mel = (a: number | THREE.Color, b: number | THREE.Color, t: number) => col(a).lerp(col(b), Math.max(0, Math.min(1, t))), M4 = () => new THREE.Matrix4();
@@ -159,6 +160,6 @@ const faits = new Map<string, THREE.BufferGeometry>(); let mat: THREE.Material |
 /** la bête marine, ou null si elle n'est pas dans la table */
 export function marinMesh(id: string): THREE.Group | null {
   if (!F[id]) return null; let geo = faits.get(id); if (!geo) faits.set(id, (geo = F[id]().fini()));
-  mat ??= new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+  mat ??= grain(new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 }), 1);
   const o = new THREE.Mesh(geo, mat), g = new THREE.Group(); o.castShadow = true; g.add(o); return g;
 }

@@ -41,8 +41,13 @@ const GRAIN_CODE = [
   `float gf = gN3(vec3(vGp.x * 340.0, vGp.y * 70.0, vGp.z * 340.0)) * gAA(340.0), gt = gN3(vGp * 45.0) * gAA(45.0);
    float gH = 0.6 * smoothstep(0.2, 0.8, gf) + 0.4 * gt;
    diffuseColor.rgb *= 0.95 + 0.07 * gt + 0.05 * (gf - 0.5); float gR = (gf - 0.5) * 0.08, gK = 0.3;`,
+  /* 6 écailles : rangées d'écailles arrondies qui se chevauchent, sur le plan qui fait face à la surface ; bord un peu plus sombre */
+  `vec3 gan6 = abs(vGn); vec2 gq = (gan6.x > gan6.y && gan6.x > gan6.z ? vGp.zy : (gan6.y > gan6.z ? vGp.xz : vGp.xy)) * 90.0;
+   gq.x += 0.5 * mod(floor(gq.y), 2.0); vec2 gc = fract(gq) - vec2(0.5, 0.0); float gd = length(gc * vec2(1.0, 1.3));
+   float ga6 = gAA(90.0), gH = (1.0 - smoothstep(0.35, 0.55, gd)) * ga6;
+   diffuseColor.rgb *= 0.9 + 0.12 * gH; float gR = (0.5 - gH) * 0.12, gK = 0.4;`
 ];
-export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3 | 4 | 5): T {
+export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3 | 4 | 5 | 6): T {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
     prev.call(m, sh, r);
@@ -64,7 +69,7 @@ export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3 | 4 | 
  *  le reste la sorte demandée (1 = grain fin de peau, d'écorce ou de pierre ; 3 = planches). On laisse tel quel
  *  ce qui a une image, de la transparence, ce qui luit (hors métal) ou qui a déjà une matière. */
 const autoCache = new Map<string, THREE.Material>();
-export function grainAuto(root: THREE.Object3D, kind: 0 | 1 | 3 | 4 = 1, minRough = 0) {   // minRough : les matières plus brillantes (peau lisse et vernie : poivron, aubergine) restent lisses
+export function grainAuto(root: THREE.Object3D, kind: 0 | 1 | 3 | 4 | 6 = 1, minRough = 0) {   // minRough : les matières plus brillantes (peau lisse et vernie : poivron, aubergine) restent lisses
   const one = (m: any) => {
     if (!m || !m.isMeshStandardMaterial || m.map || m.transparent || m.userData?.detail) return m;
     const metal = (m.metalness ?? 0) >= 0.12;
