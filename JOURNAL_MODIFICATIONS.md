@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — nuit : personnages et décors sous les lampes (branche claude/project-thread-goumd8)
+- Défaut : sous une lampe, le personnage vu de dos, les bacs de pierre et les fleurs restaient bleus. Cause : la lampe est derrière eux par rapport à la caméra, et rien ne représentait la lumière renvoyée par le sol.
+- `lueurs.ts` : les faces tournées à l'opposé de la lampe reçoivent maintenant 42 % de sa lumière. Aucun calcul en plus.
+- Vérifié par captures, été et hiver, à quatre endroits de l'île.
+
 ## 23/12 — habitants plus souvent visibles (branche claude/project-thread-goumd8)
 - Cause : chacun restait à moins de 10 m de chez lui pour presque tout, donc le centre du village semblait vide.
 - `vieHabitants.ts` : toutes les 4 minutes, un lieu de rencontre commun est tiré au sort devant la boutique, la mairie, le musée ou le camping (`lieu()`). Environ une fois sur deux, un habitant va y goûter, lire, chanter ou se promener ; les discussions s'y tiennent deux fois sur trois. Un peu moins de temps enfermé à la maison le jour.
