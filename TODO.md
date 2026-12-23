@@ -550,6 +550,15 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 22/12 (soir) — feuille de route 10.5 : sauvegarde
 - [x] Exporter sa partie dans un fichier .json (Paramètres → Ma partie → Exporter) et la recharger (Importer). Copie de secours gardée avant chaque import. Testé : export, modification, import, la partie revient.
 - [x] Une nouvelle version n'efface plus la partie TEST. On ne repart de zéro que si le lancement précédent n'a jamais abouti, et la partie est alors gardée de côté (TEST:__secours).
+- [x] 23/12 : le lancement réussi n'était jamais noté (« ok » écrit dans une mauvaise case) : la version suivante mettait donc la partie TEST de côté au lieu de la garder. Corrigé.
+- [x] 23/12 : copie de secours automatique de toute la partie à chaque nouvelle version (les 2 dernières gardées), plus celle d'avant un import. Bouton « Revenir à cette copie » dans Paramètres → Ma partie.
+- [x] 23/12 : sauvegarde abîmée (coupure pendant l'écriture) : avant, le jeu repartait d'un personnage neuf et écrasait tout. Maintenant le personnage est repris de la dernière copie, l'abîmée est gardée à part, et un message le dit.
+- [x] 23/12 : sauvegarde d'une ancienne version sans numéro d'île : le sac et les Poufs étaient remis à zéro. Gardés maintenant.
+- [x] 23/12 : import qui échoue au milieu (navigateur plein) : la partie restait à moitié écrite. Maintenant l'ancienne est remise à l'identique.
+- [x] 23/12 : navigateur plein pendant le jeu : la partie cessait d'être enregistrée sans rien dire. On libère les copies de secours, sinon un message demande d'exporter.
+- [x] 23/12 : l'export contient aussi les parties faites sur l'île d'une amie, et plus les copies de secours (elles s'emboîtaient à chaque import).
+- [x] 23/12 : fenêtre « Charger cette partie ? » et « Tout recommencer » : les boutons sortaient de l'écran sur un petit écran. On peut défiler.
+- [ ] Pas vérifié : Firefox et Safari avec le fichier ouvert depuis l'ordinateur (chaque fichier HTML peut avoir sa propre sauvegarde) : l'export / import reste la solution sûre.
 
 ## 22/12 (soir) — feuille de route 10.6 : performances
 - [x] Qualité « Auto » (par défaut) : premier niveau deviné d'après la carte graphique, puis mesure des images par seconde ; baisse d'un cran sous 38 images/s, remonte au-dessus de 57 (jamais au-dessus d'un niveau qui a ramé). Le niveau trouvé est gardé pour la prochaine fois.

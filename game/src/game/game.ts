@@ -432,6 +432,8 @@ export class Game {
    *  (23/12 : sans elle, le jeu ne démarrait plus du mercredi au samedi, personnage absent) */
   prepareSave(save: Save, seed = this.seed) {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
+    // une sauvegarde d'une ancienne version sans numéro d'île garde son sac et ses Poufs (avant : tout était remis à zéro)
+    if (save.island == null && (save as any).created) save.island = seed;
     if (save.island !== seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: seed }); }
     save.tools = TOOLS.map((t) => t.id); save.accs ??= [];
     // sauvegarde ancienne ou incomplète : on complète ce qui manque (sinon parler à un habitant faisait planter la conversation)
