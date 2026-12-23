@@ -665,3 +665,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Échelle 1 en main une fois la PR 110 fusionnée (aujourd'hui 0,72 : trop petit, caché derrière la robe)
 ## 23/12 — lance-pierre v3
 - [x] Modèle d'après la planche : cuir croisé, bagues à rivets, élastiques enroulés, pochette matelassée (planches/Lance-pierre-v3-avant-apres.jpg)
+## 23/12 — échelle v3
+- [x] Modèle d'après la planche : montants parallèles épais, bagues à rivets, chapeaux et patins vert sauge, fleur (planches/Echelle-v3-avant-apres.jpg)

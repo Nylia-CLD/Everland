@@ -38,6 +38,9 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `actors/toy.ts`, bloc `slingshot`, refait d'après la planche interne lance-pierre.png : fourche plus épaisse, poignée en cuir vert croisé à larges bandes en relief, grosses bagues dorées à 6 rivets, gros embouts dorés, élastiques corail enroulés deux fois sous les embouts, pochette en cuir crème matelassée avec couture en pointillés, grande fleur crème au creux et liane sur l'autre branche.
 - Même origine (la main), même `userData.tip` (la pochette). `RoundedBoxGeometry` importé dans toy.ts.
 - Vérifié : planche 4 vues Lance-pierre-v3-avant-apres.jpg, tsc. Pas vérifié : en jeu (tir).
+## 23/12 (nuit) — Échelle v3 (branche claude/echelle-v3)
+- `actors/toy.ts`, bloc `ladder`, refait d'après la planche interne echelle.png : montants parallèles plus épais (rayon 2,7 cm, écart 20 cm), barreaux plus gros, bague dorée à rivets à chaque barreau, chapeaux et patins vert sauge bombés à rivets, fleur crème sur une traverse en haut, liane à grandes feuilles autour du montant gauche. Hauteur 0,9 m gardée, même `userData.tip`.
+- Vérifié : planche 4 vues et prise en main (Echelle-v3-avant-apres.jpg), tsc. Pas vérifié : la pose de l'échelle contre une falaise en jeu.
 
 ## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
 - Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
