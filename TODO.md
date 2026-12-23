@@ -635,3 +635,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Chemise, jupe plissée, béret, bob (planche 9)
 - [ ] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) ne propose pas encore les nouveaux
 - [ ] La grenouille : un bonnet lui cache les yeux
+
+## 23/12 — couleurs des outils (feuille de route 1.11)
+- [x] Les 8 couleurs de l'établi repeignent le vert sauge et l'or des outils refaits (palettes de la planche des 5 pelles), bois, feuilles et fleur gardés (planches/Outils-couleurs.jpg)
+- [ ] Échelle et perche : presque pas de couleur principale, la variante se voit peu
+- [ ] Bonbon (arc-en-ciel) : reprendre avec la version nette de la planche quand elle arrive

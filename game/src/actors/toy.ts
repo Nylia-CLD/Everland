@@ -83,23 +83,46 @@ function plate(m: THREE.Material, outline: [number, number][], depth: number, be
 }
 /** contour lisse : points de contrôle → courbe fermée échantillonnée */
 function smoothOutline(pts: [number, number][], n = 48): [number, number][] { const c = new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))); return c.getPoints(n).map((v) => [v.x, v.y]); }
-/** variantes de couleur des outils (personnalisation à l'établi) : manche, métal, accent */
-export const TOOL_SKINS: { name: string; h: number; m: number; a: number }[] = [
-  { name: 'Naturel', h: 0xc48c56, m: 0xc8ced8, a: -1 }, { name: 'Cerise', h: 0xd9534f, m: 0xd0d6de, a: 0xf6e7c8 }, { name: 'Lagon', h: 0x4f8fd9, m: 0xd0d6de, a: 0xf6d36a },
-  { name: 'Sapin', h: 0x4f9a5a, m: 0xc8ced8, a: 0xe8c070 }, { name: 'Bonbon', h: 0xf29bb8, m: 0xe6eaf0, a: 0x9ad8e8 }, { name: 'Doré', h: 0x7a4f30, m: 0xd8b048, a: 0xd8b048 },
-  { name: 'Forge', h: 0x5e4029, m: 0x5c626b, a: 0xb84a3a }, { name: 'Lilas', h: 0xb49be0, m: 0xe0e4ec, a: 0xf6b0c8 },
+/** variantes de couleur des outils (personnalisation à l'établi). 23/12 : palettes de la planche des couleurs de pelle.
+ *  h = couleur principale (remplace le vert sauge), m = bagues et rivets (remplacent l'or). Le bois, les feuilles et la fleur ne changent pas.
+ *  L'ordre est enregistré dans les sauvegardes (save.toolSkin) : ajouter seulement à la fin. */
+export const TOOL_SKINS: { name: string; h: number; m: number; a: number; rainbow?: boolean }[] = [
+  { name: 'Naturel', h: 0x6f8f5e, m: 0xd4a636, a: -1 }, { name: 'Cerise', h: 0xe88f98, m: 0xf2e4c8, a: -1 }, { name: 'Lagon', h: 0x7fa8d8, m: 0xc9d1dc, a: -1 },
+  { name: 'Sapin', h: 0x3f6e4a, m: 0xd4a636, a: -1 }, { name: 'Bonbon', h: 0xc4a6e6, m: 0xa8dcc8, a: -1, rainbow: true }, { name: 'Doré', h: 0xf3ead8, m: 0xe0b23a, a: -1 },
+  { name: 'Forge', h: 0x7a4a2c, m: 0xc8784a, a: -1 }, { name: 'Lilas', h: 0xb49be0, m: 0xe0e4ec, a: -1 },
 ];
-const TOOL_METALS = new Set([0xc8ced8, 0x8a929e, 0x9aa6b4, 0xdfe6ee, 0xd8d8de]);
-const TOOL_ACCENTS = new Set([0xe0675c, 0x58a8e0, 0xf07f72, 0xf05a5a, 0xe0504a, 0x58b8e8, 0x3f98c8]);
+/* familles de couleurs des outils v3 : vert sauge (couleur principale) et or (bagues, rivets) */
+const SKIN_MAIN = new Set([0x6f8f5e, 0x9cc285, 0x86ad72, 0x7f9f6e, 0x5f7f4e]), SKIN_MAIN_BASE = 0x6f8f5e;
+const SKIN_METAL = new Set([0xd4a636, 0xe0b862, 0xe8c46a, 0xc8962c, 0xe6b84a]), SKIN_METAL_BASE = 0xd4a636;
+/** même écart de clarté que la couleur d'origine avec sa famille, mais teinte et saturation de la palette */
+function skinShift(c: number, base: number, to: number) {
+  const hc = new THREE.Color(c).getHSL({ h: 0, s: 0, l: 0 }), hb = new THREE.Color(base).getHSL({ h: 0, s: 0, l: 0 }), ht = new THREE.Color(to).getHSL({ h: 0, s: 0, l: 0 });
+  const l = Math.min(0.95, Math.max(0.08, ht.l + (hc.l - hb.l) * (ht.l > 0.85 ? 0.45 : 0.9)));
+  return new THREE.Color().setHSL(ht.h, Math.min(1, ht.s * (hb.s > 0 ? hc.s / hb.s : 1)), l);
+}
+const skinCache = new Map<string, THREE.Material>();
 export function toolMesh(key: string): THREE.Group {
   const [kind, vs] = key.split('#'); const g = toolMeshBase(kind); const V = TOOL_SKINS[+vs || 0];
-  if (V && +vs) { const tint = (c: number, to: number, k: number) => new THREE.Color(c).lerp(new THREE.Color(to), k).getHex();
-    g.traverse((o) => { const me = o as THREE.Mesh; if (!me.isMesh) return; const mt = me.material as THREE.MeshPhysicalMaterial; if (!mt?.color || mt.map) return; const c = mt.color.getHex(), r = mt.roughness;
-      const sheen = (mt as any).sheen > 0;
-      if (c === TOOL_COLORS.wood || c === 0xd8b46a || c === 0xa8c870 || c === 0xa8744a) me.material = sheen ? plush(V.h, r) : gloss(V.h, r);
-      else if (c === 0x8a5a36 || c === 0xb08a48 || c === 0x84a454 || c === 0x7a5232) me.material = sheen ? plush(tint(V.h, 0x000000, 0.3), r) : gloss(tint(V.h, 0x000000, 0.3), r);
-      else if (TOOL_METALS.has(c)) me.material = gloss(tint(c, V.m, 0.75), r);
-      else if (V.a >= 0 && TOOL_ACCENTS.has(c)) me.material = sheen ? plush(V.a, r) : gloss(V.a, r); }); }
+  if (!V || !+vs) return g;
+  const fam = (c: number) => SKIN_MAIN.has(c) ? 1 : SKIN_METAL.has(c) ? 2 : 0;
+  const recol = (c: THREE.Color, y = 0) => { const h = c.getHex(), f = fam(h); if (!f) return null;
+    if (f === 1 && V.rainbow) { const r = new THREE.Color().setHSL(((y * 1.6) % 1 + 1) % 1, 0.55, 0.8); return r; }
+    return f === 1 ? skinShift(h, SKIN_MAIN_BASE, V.h) : skinShift(h, SKIN_METAL_BASE, V.m); };
+  g.traverse((o) => { const me = o as THREE.Mesh; if (!me.isMesh) return; const mt = me.material as THREE.MeshPhysicalMaterial; if (!mt) return;
+    if (mt.vertexColors && me.geometry.attributes.color) {   // lames et fers peints dans les sommets : on repeint chaque sommet
+      const geo = me.geometry.clone(), col = geo.attributes.color, pos = geo.attributes.position, c = new THREE.Color(); let any = false;
+      for (let i = 0; i < col.count; i++) { c.setRGB(col.getX(i), col.getY(i), col.getZ(i));
+        /* couleurs des sommets mélangées : on cherche la famille la plus proche */
+        const dM = c.clone().sub(new THREE.Color(0x9cc285)), dG = c.clone().sub(new THREE.Color(0xe0b862)), dm = dM.r * dM.r + dM.g * dM.g + dM.b * dM.b, dg = dG.r * dG.r + dG.g * dG.g + dG.b * dG.b;
+        const isGreen = c.g > c.r && c.g > c.b; if (!isGreen && dg > 0.05) continue;
+        const n = isGreen && dm <= dg ? (V.rainbow ? new THREE.Color().setHSL(((pos.getX(i) * 4 + 0.5) % 1 + 1) % 1, 0.6, 0.78) : skinShift(c.getHex(), SKIN_MAIN_BASE, V.h)) : skinShift(c.getHex(), SKIN_METAL_BASE, V.m);
+        col.setXYZ(i, n.r, n.g, n.b); any = true; }
+      if (any) { col.needsUpdate = true; me.geometry = geo; } return; }
+    if (!mt.color || mt.map) return; const h = mt.color.getHex(); if (!fam(h)) return;
+    const box = new THREE.Box3().setFromObject(me), y = (box.min.y + box.max.y) / 2;
+    const ck = mt.uuid + '|' + vs + (V.rainbow ? '|' + Math.round(y * 20) : ''); let nm = skinCache.get(ck);
+    if (!nm) { nm = mt.clone(); (nm as THREE.MeshPhysicalMaterial).color.copy(recol(mt.color, y)!); skinCache.set(ck, nm); }
+    me.material = nm; });
   return g;
 }
 function varnish(color: number, rough = 0.42) { const key = 'w' + color + rough; let m = matCache.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.45, clearcoatRoughness: 0.35 }); matCache.set(key, m); } return m; }
