@@ -1338,6 +1338,12 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Correctif : ui.ts showChoices ajoute la classe « many » au-delà de 5 réponses ; theme-clair.css la met sur 2 colonnes (une seule sur téléphone, avec défilement). Les flèches haut/bas font défiler jusqu'à la réponse choisie.
 - Testé : les 9 réponses visibles (haut à 190 px), premier don au musée accepté. Pas testé sur un vrai téléphone.
 - 23/12 PR 110 remise à jour avec main (nouveaux modèles d'outils et palettes de couleurs de main gardés). Arrosoir à sa vraie taille (échelle 1 au lieu de 0,72, trop petit vu de dessus) : la main reste à ~40 cm du sol en marchant, le dessous de l'arrosoir passe à 7 cm du sol au plus bas (mesuré). GIF persos-23-12/arrosoir-taille-reelle.gif.
+
+## 23/12 10 h — Partie neuve, jours 1 à 3 (fil Repérer les problèmes)
+- Cause 1 : Mme Brindille ne prenait qu'une trouvaille par conversation ; avec 4 trouvailles dans le sac il fallait lui reparler 4 fois. Correctif : questMusee prend toutes les trouvailles utiles d'un coup.
+- Cause 2 : les 4 trouvailles données pour faire venir le Prof. Mottie n'étaient pas comptées au musée (« 0 trouvailles sur 107 » juste après). Correctif : syncQuestMuseum les expose, et l'objectif les compte.
+- Testé : jour 1 complet (maison, mairie, boutique, 4 trouvailles, musée, 3 parcelles, camping) puis jours 2 et 3 (horloge avancée) : aucune erreur, objectif « 4 trouvailles sur 107 ».
+- Correctif caméra anti-claquement : NON poussé (les bots mesurent qu'il ne règle pas la mairie). Patch gardé dans /mnt/project-files/camera/.
 ## 23/12 — maison de la joueuse (7.7) : milieu de pièce
 - cosy.ts starterFurniture : le centre de la maison neuve restait vide. Ajout d'un grand tapis patchwork au centre avec un chat en peluche, d'un monstera et d'une radio entre les deux fenêtres du fond, d'un caoutchouc devant à gauche (rien devant la porte). Seulement pour une maison neuve ; tout se déplace et se range.
 ## 23/12 — musée, galerie des fossiles (7.4) : mur du fond
