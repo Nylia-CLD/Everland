@@ -325,6 +325,7 @@ function install(g: any) {
     if (A.sit && !A.action) { mode = 'sit'; sitPose(T, S, t); }
     else if (lying && !A.swim) { mode = 'lie'; liePose(T, S, t, dt); }
     else if (S.lieT) { S.lieT = 0; if (S.slept) { S.slept = false; T.setMood('smile'); } }
+    if (mode !== 'lie' && T.__blanket) T.__blanket.visible = false;
     if (A.action === 'wave') wavePose(T, A.actionT);
     else if (A.action === 'no') noPose(T, A.actionT);
     else if (A.action === 'jump') jumpPose(T, A.actionT);
@@ -583,8 +584,25 @@ function install(g: any) {
     add(T, 'body.rx', 0.06); add(T, 'body.ry', noise(t * 0.25, S.seed) * 0.06);
     put(T, 'head.ry', noise(t * 0.32, S.seed + 7) * 0.55); put(T, 'head.rx', 0.05 + noise(t * 0.4, S.seed + 2) * 0.08); add(T, 'head.rz', Math.sin(t * 0.9) * 0.05);
   }
+  // 23/12 : couverture quand on s'allonge dans un lit. La tête, très grosse, repose sur le matelas et le corps flottait au-dessus :
+  // la couverture bordée remplit cet espace, comme dans les jeux d'île cosy. Motif à carreaux doux, dessinée une seule fois.
+  const BLANKET_TEX = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d')!;
+    x.fillStyle = '#fbf3e6'; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(240,160,170,0.35)'; x.fillRect(0, 0, 32, 64); x.fillRect(0, 0, 64, 32);
+    x.fillStyle = 'rgba(255,255,255,0.7)'; for (let i = 0; i < 64; i += 8) { x.fillRect(i, 31, 4, 2); x.fillRect(31, i, 2, 4); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 4); return t; })();
+  function blanket(T: any, S: any) {
+    if (!T.__lie) return;
+    let B = T.__blanket;
+    if (!B) {
+      B = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.3, 6, 18), new THREE.MeshStandardMaterial({ map: BLANKET_TEX, roughness: 0.95 }));
+      B.castShadow = true; B.receiveShadow = true; B.name = 'couverture'; T.root.add(B); T.__blanket = B;
+    }
+    // repère du perso : y = des pieds vers la tête, z = côté du ventre (vers le plafond une fois allongé)
+    const k = smr(S.lieT / 0.45); B.visible = true;
+    B.position.set(0, 0.2 * k, -0.04); B.scale.set(1.4, 0.84 * Math.max(0.05, k), 0.9);
+  }
   function liePose(T: any, S: any, t: number, dt: number) {
-    S.lieT += dt;
+    S.lieT += dt; blanket(T, S);
     put(T, 'armL.rx', 0.05); put(T, 'armR.rx', 0.05); put(T, 'armL.rz', -0.16); put(T, 'armR.rz', 0.16);
     put(T, 'legL.rx', 0); put(T, 'legR.rx', 0); put(T, 'legL.rz', -0.05); put(T, 'legR.rz', 0.05);
     const br = Math.sin(t * (S.slept ? 1.25 : 1.8)); set(T, C('body.sx'), 1 + 0.025 * br); set(T, C('body.sz'), 1 + 0.03 * br); set(T, C('body.sy'), 1); set(T, C('body.py'), 0);
@@ -926,7 +944,7 @@ function install(g: any) {
   };
   // les habitants vont parfois s'asseoir sur un banc proche de chez eux
   const benchTaken = new Set<any>();
-  const BENCH = /banc|bench|rondin/;
+  const BENCH = /banc|bench/; // 23/12 : « rondin » faisait asseoir les habitants sur la clôture en rondins
   function seatOf(obj: any) {
     const bb = new THREE.Box3().setFromObject(obj), ctr = bb.getCenter(new THREE.Vector3()), h = bb.max.y - bb.min.y, ry = obj.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry);
     let y = bb.min.y + Math.min(0.5, h * 0.42), off = 0.08; const rc = new THREE.Raycaster();

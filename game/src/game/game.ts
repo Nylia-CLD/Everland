@@ -1373,7 +1373,7 @@ export class Game {
   seat: { lie: boolean } | null = null;
   /** s'asseoir (bancs, tables, tabourets, chaises, canapés, fauteuils, rondins) ou s'allonger (lits) */
   useSeat() {
-    const SEAT = /banc|pique_nique|table_bois|tabouret|chaise|chair|canape|sofa|couch|fauteuil|rondin|stool|bench|lit|bed|couchette/,
+    const SEAT = /banc|pique_nique|tabouret|chaise|chair|canape|sofa|couch|fauteuil|stool|bench|lit|bed|couchette/, // 23/12 : ni la table en bois de fer (pas de banc), ni la clôture en rondins
       LIE = /(^|_)lit|bed|couchette/;
     let obj = null,
       k = '';
@@ -1403,7 +1403,7 @@ export class Game {
       hgt = bb.max.y - bb.min.y,
       lie = LIE.test(k),
       ry = obj.rotation.y,
-      tableSeat = /pique_nique|table_bois/.test(k),
+      tableSeat = /pique_nique/.test(k),
       fx = Math.sin(ry),
       fz = Math.cos(ry);
     let off = lie ? 0 : 0.08;
@@ -1428,7 +1428,11 @@ export class Game {
         }
       }
     }
-    const o2 = off + (lie || tableSeat ? 0 : 0.04),
+    // 23/12 : allongé, les pieds sont à la position du joueur et la tête (oreilles comprises) s'étend sur ~1,33 m vers la tête du lit :
+    // on recule vers le pied du lit pour que la tête se pose sur l'oreiller au lieu de traverser la tête de lit
+    const lenL = Math.abs(fx) > 0.5 ? bb.max.x - bb.min.x : bb.max.z - bb.min.z,
+      lieOff = lie ? Math.max(0, Math.min(1.38 - lenL / 2, lenL / 2 - 0.1)) : 0;
+    const o2 = off + lieOff + (lie || tableSeat ? 0 : 0.04),
       old = this.pos.clone(),
       shift = lie
         ? 0
@@ -4869,9 +4873,9 @@ export class Game {
       const obj = this.nearSeat27() ?? this.front22();
       if (obj)
         h =
-          (/pique_nique|table_bois/.test(obj.k)
+          (/pique_nique/.test(obj.k)
             ? 'Espace · Mettre le couvert   Avance pour t’asseoir   '
-            : /^f_(table_(medium|small|low)|ile_(table|retro))$/.test(obj.k)
+            : /^f_(table_(medium|small|low)|ile_(table|retro))$|table_bois/.test(obj.k)
             ? 'Espace · Mettre le couvert   '
             : obj.k === 'g_brouette'
             ? 'Espace · Pousser ou charger   '
@@ -4994,7 +4998,7 @@ nearSeat27() {
     let nearest = null,
       best = 1.36;
     for (let ob of this.island.objs.values()) {
-      if (!ob.mesh.visible || !/(banc|pique_nique|table_bois|tabouret|chaise|chair|canape|sofa|couch|fauteuil|stool|bench|^f_lit|bed|couchette)/.test(ob.k))
+      if (!ob.mesh.visible || !/(banc|pique_nique|tabouret|chaise|chair|canape|sofa|couch|fauteuil|stool|bench|^f_lit|bed|couchette)/.test(ob.k))
         continue;
       let b = ((ob as any).box22 ??= new THREE.Box3().setFromObject(ob.mesh)),
         p = this.pos;
