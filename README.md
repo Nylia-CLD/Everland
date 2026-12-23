@@ -57,5 +57,5 @@ Les deux HTML contiennent le jeu autonome. Fermer puis rouvrir après sauvegarde
 - Dans la boutique, regarder la nouveauté, Espace puis Acheter. Bastien vend la grande roue et les plans. Demander les graines à Lison.
 - Espace devant le barbecue pour allumer puis cuisiner avec un aliment du sac. Espace devant la grande roue pour monter, Espace pour descendre.
 - V inverse la vue dans la galerie de paléontologie. Utiliser Espace à la porte du jardin aux papillons et au fond du tunnel pour revenir au hall.
-- Le capitaine vend des billets de 800 Poufs et donne priorité à un billet en sac. La destination est tirée au sort. Le jour du jeu dure six heures réelles. Le marché des navets dépend du dimanche de 6 h à 13 h sur l’horloge locale.
+- Le capitaine vend des billets de 800 Poufs et donne priorité à un billet en sac. La destination est tirée au sort. Le jour du jeu dure 60 minutes réelles. Le marché des navets dépend du dimanche de 6 h à 13 h sur l’horloge locale.
 "# Everland" 

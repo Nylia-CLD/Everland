@@ -7,7 +7,7 @@ const SEG: [Phase, number, number, number][] = [   // phase, minutes réelles, h
 ];
 export const CYCLE_MIN = 60;
 export function gameTime(now = Date.now()) {
-  let m = ((now / 360000) % CYCLE_MIN + CYCLE_MIN) % CYCLE_MIN;
+  let m = ((now / 60000) % CYCLE_MIN + CYCLE_MIN) % CYCLE_MIN;
   for (const [phase, len, h0, h1] of SEG) {
     if (m < len) { const f = m / len; const h = (h0 + (h1 - h0) * f) % 24; return { h, phase, f, min: Math.floor((h % 1) * 60) }; }
     m -= len;
