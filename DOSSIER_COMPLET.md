@@ -329,7 +329,7 @@ La liste complète est dans `TODO.md`. Certaines vieilles cases y sont restées 
 - Justesse des squelettes, statues et fiches du musée.
 
 ### Choix qui reviennent à la créatrice
-- **Durée d'une journée** : 6 heures réelles dans le code, 60 minutes dans la description du projet.
+- **Durée d'une journée** : tranché le 23/12, 60 minutes réelles.
 - **Petite carte** : en bas à droite, ou ronde en bas à gauche comme avant.
 - **Volumes** : musique, ambiance et bruitages, à juger à l'oreille.
 - **Feuillages devant le personnage** : laissés tels quels, car la caméra ne doit pas bouger à cause des arbres.
