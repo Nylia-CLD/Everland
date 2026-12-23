@@ -7,6 +7,26 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - `world/sprites.gen.ts` + `world/spriteobj.ts` → `game/archives/` (aucun id `sp_…` dans le jeu) ; `ui/thumbs.ts` et `world/interior.ts` n'y font plus appel. Code du jeu 4,11 → 3,29 Mo, chaque HTML 26,3 → 25,5 Mo.
 - Supprimés car exportés mais jamais utilisés nulle part (recherche sur tout le dépôt, tests et bots compris) : PRICES (data), clockOffset (net), mayorTent et airport2 (deco), FACADE_NAME (house2), mannequin20 et potAncien (interior), preview et waterLevel (map), recolor (models), OBJETS3D, PRODUITS3D, grassTuft, moneySpot, townHall, boardwalk, lureBowl, FURN_SIZE, dinoSkeleton (props), unionS (sdf), tRex, triceratops, longNeck (skeleton). Rien de visible ne change (Vite les enlevait déjà du fichier final).
 - Essais : bots/duo/duo.mjs 10/10, game/tests/demarrage.mjs --rapide 8/8.
+## 23/12 (matin) — nouveautés vérifiées à deux (branche claude/duo-solo-verif)
+- `game.ts claimDuo(key, fn)` : à deux sur l'île, l'hôte attribue l'action à la première (net.op('pick')). Utilisé pour légumes, baies, buissons, pickUp (coquillages, objets spéciaux, fleurs, herbes), fossiles, Poufs enterrés, souches.
+- Présence : `sit` et `lie` envoyés, appliqués chez l'autre (anim.sit, rotation.x). `useSeat` refuse une place déjà prise par l'autre.
+- `actors/animPersos.ts doorBrain` : les portes s'ouvrent aussi devant les autres joueuses.
+- Essai : bots/duo/duo8.mjs (11 à 12 sur 13 ; échecs restants = enchaînement de l'essai, voir TODO).
+## 23/12 — l'eau qui bouge et les îles de voyage (branche claude/project-thread-goumd8)
+- Constat, en filmant le jeu : au bord de la mer, une bande blanche clignotait sur place ; la rivière ne semblait pas couler (rien n'indiquait un sens) ; les îles de voyage se ressemblaient, avec beaucoup d'herbe vide.
+- Mer (`terrain.ts`) : la vague monte sur le sable puis se retire, avec un ourlet d'écume, une fine pellicule d'eau et du sable mouillé derrière elle. La ligne de vague au large est plus fine et morcelée.
+- Rivières : filets clairs et bandes sombres qui descendent vers la mer en suivant les virages ; remous blancs sous les cascades.
+- Îles de voyage (`world/iles3d.ts`, nouveau, posés par `reperes()` dans `island.ts`) : deux squelettes de dinosaure (fossiles), champignons géants en trois couleurs, igloo et gerbes de cristaux (givrée), lanternes de pierre allumées la nuit (bambous), arches fleuries où l'on passe et buissons en fleurs (fleurs), barque échouée, hibiscus et grandes feuilles (tropicale). Tous solides, mêmes endroits pour les deux joueurs.
+- Vérifié : marche au clavier sous une arche, contre un squelette et contre l'igloo ; aucune erreur de dessin. Coût sans carte graphique : rivière et plage à peu près pareil, îles +11 % environ.
+- Pas vérifié : vraie carte graphique, jeu à deux, voyage complet par l'hydravion.
+
+## 23/12 — hiver et crépuscule, d'après la note des bots (15,5/20) (branche claude/project-thread-goumd8)
+- Crépuscule : la lumière du ciel était rose, ce qui rendait la neige violette ; elle est maintenant pêche (`game.ts`, hemi).
+- Toits en tuiles l'hiver (`snowRoof`) : congères, tuiles découvertes par endroits, tranche de neige bleutée au bord. Seulement pour les matières marquées `tiles` (mairie, boutique, musée).
+- Pied des murs l'hiver (`murs.ts`, `muN`) : neige accumulée, aussi sur les piliers et bacs du parvis. Pas sur le tapis rouge.
+- Neige au sol (`sols.ts`) : petits tas en relief et pistes de bottes, creux plus bleus.
+- Camping : panneau « Réception » monté au-dessus de la traverse.
+- Vérifié : captures hiver jour, crépuscule et nuit, été au crépuscule, sans erreur de shader. Coût inchangé face à la mairie en été, sans carte graphique ; pas mesuré en hiver. Planche : `planches/Decor-20-hiver-et-crepuscule.jpg` (première image = avant).
 ## 23/12 (matin) — 10.7 suite : fenêtres au doigt (branche claude/tactile-107b)
 - Nouveau robot `bots/tactile/audit.mjs` : ouvre 45 écrans (menu, sac, roue, téléphone et ses 17 applis, 5 onglets de Paramètres, boutique, mairie, établi, dialogues…) sur iPhone couché (750×342) et petit Android (740×360), relève boutons hors de l'écran, texte coupé, boutons de moins de 34 px, et prend une photo de chaque écran.
 - `ui/theme-clair.css` (fin) : sur écran bas ou étroit, `.win .body` défile (Paramètres Jeu / Graphismes / Ma partie étaient coupés sans recours) ; `.modebar` caché pendant une fenêtre ; `.seg` 48 px et points du téléphone plus faciles à toucher au doigt ; hauteur du téléphone limitée à l'écran.
@@ -1318,6 +1338,12 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Cause : dans la mairie, Mme Brindille propose jusqu'à 9 réponses empilées en une colonne au-dessus du dialogue ; en 960×540 les deux premières (« Pour le musée », « Agrandir l'île ») sortaient par le haut de l'écran. Impossible de donner ses trouvailles à la souris.
 - Correctif : ui.ts showChoices ajoute la classe « many » au-delà de 5 réponses ; theme-clair.css la met sur 2 colonnes (une seule sur téléphone, avec défilement). Les flèches haut/bas font défiler jusqu'à la réponse choisie.
 - Testé : les 9 réponses visibles (haut à 190 px), premier don au musée accepté. Pas testé sur un vrai téléphone.
+
+## 23/12 10 h — Partie neuve, jours 1 à 3 (fil Repérer les problèmes)
+- Cause 1 : Mme Brindille ne prenait qu'une trouvaille par conversation ; avec 4 trouvailles dans le sac il fallait lui reparler 4 fois. Correctif : questMusee prend toutes les trouvailles utiles d'un coup.
+- Cause 2 : les 4 trouvailles données pour faire venir le Prof. Mottie n'étaient pas comptées au musée (« 0 trouvailles sur 107 » juste après). Correctif : syncQuestMuseum les expose, et l'objectif les compte.
+- Testé : jour 1 complet (maison, mairie, boutique, 4 trouvailles, musée, 3 parcelles, camping) puis jours 2 et 3 (horloge avancée) : aucune erreur, objectif « 4 trouvailles sur 107 ».
+- Correctif caméra anti-claquement : NON poussé (les bots mesurent qu'il ne règle pas la mairie). Patch gardé dans /mnt/project-files/camera/.
 ## 23/12 — maison de la joueuse (7.7) : milieu de pièce
 - cosy.ts starterFurniture : le centre de la maison neuve restait vide. Ajout d'un grand tapis patchwork au centre avec un chat en peluche, d'un monstera et d'une radio entre les deux fenêtres du fond, d'un caoutchouc devant à gauche (rien devant la porte). Seulement pour une maison neuve ; tout se déplace et se range.
 ## 23/12 — musée, galerie des fossiles (7.4) : mur du fond

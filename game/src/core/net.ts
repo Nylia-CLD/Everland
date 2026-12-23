@@ -7,7 +7,7 @@
 import { Peer as PeerJS } from 'peerjs';
 declare global { interface Window { claude?: { use: (n: string) => Promise<any> } } }
 
-export interface Peer { id: string; name: string; look: any; x: number; z: number; y: number; ry: number; speed: number; swim: boolean; action: string; mood: string; tool: string; chat?: string; chatT?: number; you?: boolean; where?: string }
+export interface Peer { id: string; name: string; look: any; x: number; z: number; y: number; ry: number; speed: number; swim: boolean; action: string; mood: string; tool: string; sit?: boolean; lie?: boolean; chat?: string; chatT?: number; you?: boolean; where?: string }
 export type NetMode = 'solo' | 'claude' | 'host' | 'guest';
 
 const clone = (v: any) => (v == null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
