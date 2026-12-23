@@ -685,3 +685,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Kimono : petites fleurs imprimées sur les manches (planche)
 ## 23/12 — robes et jupes d'après la planche
 - [x] Robe : ourlet crème festonné, boutons dorés, nœud dans le dos ; jupe plissée : ceinture à boucle dorée (planches/Robes-jupes-planche.jpg)
+## 23/12 — lunettes d'après la planche
+- [x] Monture épaisse, verres plus grands, rivets dorés, fleur crème, même style pour les 5 lunettes (planches/Lunettes-planche.jpg)

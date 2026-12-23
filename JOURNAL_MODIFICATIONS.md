@@ -61,6 +61,9 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 ## 23/12 (nuit) — Robe et jupe d'après la planche robes-jupes.png (branche claude/robes-planche)
 - `actors/toy.ts`, `addOutfit` : robe avec ourlet crème festonné (suit la jupe quand elle bouge, enfant du mesh « jupe »), deux boutons dorés et nœud crème dans le dos ; haut et jupe plissée avec ceinture à boucle dorée.
 - Vérifié : planche Robes-jupes-planche.jpg (face, dos, 3/4), tsc. Pas vérifié : l'ourlet pendant la marche en jeu.
+## 23/12 (nuit) — Lunettes d'après la planche lunettes.png (branche claude/lunettes-planche)
+- `actors/toy.ts`, lunettes procédurales (rondes, carrées, papillon, cœur, soleil) : monture plus épaisse, verres plus grands (sauf grenouille, qui garde ses yeux sur le dessus), rivet doré au coin extérieur de chaque verre et sur les branches, petite fleur crème avec feuilles sur le verre de gauche. Les lunettes rondes n'utilisent plus le modèle Blender : toutes les lunettes ont le même style.
+- Vérifié : planche Lunettes-planche.jpg (lapin et grenouille, face ; lapin 3/4), tsc. Pas vérifié : en jeu, couleurs choisies dans la boutique.
 
 ## 23/12 (nuit) — Couleurs des outils (1.11) (branche claude/outils-couleurs)
 - Cause : les 8 couleurs de l'établi (`TOOL_SKINS`, `toolMesh` dans `actors/toy.ts`) repeignaient les anciennes couleurs des outils (bois clair, gris métal, rouge). Les outils refaits en vert sauge et or ne changeaient presque plus.
