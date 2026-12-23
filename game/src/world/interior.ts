@@ -1824,6 +1824,7 @@ export function airportInterior() {
   put(pottedPalm(), -4.58, 0.49, 1.68).scale.setScalar(0.38);
   // Comptoir
   box_(teal, 6.45, 0.49, 0.18, 1.05, 0.98, 4.25);
+  panneauxSocle(rk, 6.45, 0.18, 1.05, 4.25, 0, 0.92, 0x3d9a98, 0x25686a);   // 23/12 (7.5) : façade du bar à panneaux et filet doré (était un bloc uni)
   box_(wood, 6.45, 1, 0.18, 1.2, 0.1, 4.36);
   solid(6.45, 0.18, 1.19, 4.36);
   for (let k of [1.32, 1.98]) {
@@ -1835,7 +1836,7 @@ export function airportInterior() {
   }
   for (let z of [-1.3, -0.31, 0.68, 1.67]) {
     let st = new THREE.Group();
-    st.add(cyl(metal, 0, 0, 0, 0.219, 0.05), cyl(metal, 0, 0.05, 0, 0.044, 0.61), cyl(wood, 0, 0.64, 0, 0.248, 0.082), cyl(teal, 0, 0.72, 0, 0.22, 0.07));
+    st.add(cyl(metal, 0, 0, 0, 0.219, 0.05), cyl(metal, 0, 0.05, 0, 0.044, 0.61), cyl(wood, 0, 0.64, 0, 0.248, 0.082), cyl(M(0x328788, 0.92), 0, 0.72, 0, 0.22, 0.07), sph(M(0x25686a, 0.9), 0, 0.79, 0, 0.03, 0.012, 0.03));   // coussin en tissu capitonné
     bench(st, 5.15, z, Math.PI / 2, 0.45, 0.45);
     st.userData.furn = { id: 'tabouret' }; // tabouret haut du bar : on s'assoit dessus, pas dedans
     add(cyl(ivory, 6.15, 1.06, z, 0.09, 0.13));
