@@ -282,7 +282,7 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
       vec3 snowCol = mix(vec3(0.66, 0.76, 0.90), vec3(0.82, 0.865, 0.92), smoothstep(0.25, 0.6, snField)) * mix(0.97, 1.03, d3);
       snowCol *= 1.0 + 0.05 * fin * (sBri.a - 0.5);
       { vec4 sm = texture2D(tSem, mat2(0.8, 0.6, -0.6, 0.8) * vWP.xz * 0.1); snowCol = mix(snowCol, pow(sm.rgb / max(sm.a, 0.004), vec3(2.2)), snow * sm.a * (1.0 - smoothstep(0.1, 0.35, px)) * 0.8); }   // pas dans la neige, aiguilles, feuilles
-      diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(0.56, 0.53, 0.36), 0.62 * gk), snow);   // sous la neige qui s'amincit : herbe d'hiver, paille pâle (avant : taches vert vif)
+      diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(0.56, 0.53, 0.36), 0.62 * max(gk, smoothstep(0.02, 0.12, diffuseColor.g - diffuseColor.r) * (1.0 - vRock))), snow);   // sous la neige qui s'amincit : herbe d'hiver, paille pâle (avant : taches vert vif)
       kNei = sn; kSab *= 1.0 - sn; kHer *= 1.0 - snow;
       diffuseColor.rgb = mix(diffuseColor.rgb, snowCol, sn);
       // après l'averse : sol plus foncé et satiné, flaques qui reflètent le ciel, ronds des gouttes
@@ -465,7 +465,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
 /** petits détails posés par milliers (touffes d'herbe, trèfles, galets, feuilles mortes) — instanciés pour rester légers */
 /** texture de détail tuilable (r : grandes taches, g : touffes, b : brins fins) */
 let _det: THREE.Texture | null = null;
-function detailTex() {
+export function detailTex() {
   if (_det) return _det;
   const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d')!; const img = x.createImageData(N, N);
   const L = (f: number, seed: number) => { const g = new Float32Array(f * f); let s = seed; for (let i = 0; i < f * f; i++) { s = (s * 16807) % 2147483647; g[i] = s / 2147483647; } return (u: number, v: number) => { const X = u * f, Y = v * f, i = Math.floor(X), j = Math.floor(Y), tx = X - i, ty = Y - j, a = (ii: number, jj: number) => g[((jj % f + f) % f) * f + ((ii % f + f) % f)]; const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty); return (a(i, j) * (1 - sx) + a(i + 1, j) * sx) * (1 - sy) + (a(i, j + 1) * (1 - sx) + a(i + 1, j + 1) * sx) * sy; }; };

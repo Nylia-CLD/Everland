@@ -3,13 +3,20 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — décor, deuxième passe : murs et toits des bâtiments (branche claude/project-thread-goumd8)
+- Nouveau fichier `game/src/world/murs.ts` : `matiereMurs(groupe, hauteur, force)`, appelé dans `island.ts` pour chaque bâtiment, après la neige. Grain de l'enduit, veines du bois, nuances larges, bas des murs patiné, coulures légères, mousse sur les tuiles. Force 0,5 sur le musée, dont l'extérieur plaît déjà.
+- Les portes et les pièces mobiles gardent leur ancienne matière. Coupé en qualité « basse ».
+- Le coin vert l'hiver entre falaise et plage a disparu.
+- Coût sans carte graphique, face à la mairie : environ +10 % en moyenne et haute, +3 % en basse, même nombre d'objets dessinés.
+- Vérifié par captures, été de jour et hiver de nuit. Planche : `planches/Decor-17-murs-et-toits.jpg`.
+
 ## 23/12 — décor, deuxième passe : sols, chemins et falaises (branche claude/project-thread-goumd8)
 - Nouveau fichier `game/src/world/sols.ts` : cartes de matière peintes en code. Herbe à vrais brins, sable avec grains, rides du vent, galets et algues, neige avec relief, traces d'oiseau et de lapin, aiguilles de pin.
-- Bords neige/sable et neige/herbe fondus ; les taches vert vif sous la neige et le liseré vert des falaises ont disparu, sauf un petit coin entre falaise et plage (à finir).
+- Bords neige/sable et neige/herbe fondus ; les taches vert vif sous la neige et le liseré vert des falaises ont disparu.
 - Chemins : pierres un peu bombées, grain, usure, mousse dans les joints. Falaises : grain, taches, relief.
 - Matières fines coupées en qualité « basse » (`MATIERE`, réglé dans `applySettings`). Essais : `window.__matiere.value = 1`.
 - Coût mesuré sans carte graphique, sol plein écran : +8 à +14 % en qualité basse, +18 à +28 % en moyenne et haute. Pas mesuré sur une vraie carte graphique.
-- Reste : toits et murs des maisons, plus de vie à l'écran. Planche : `planches/Decor-16-sols.jpg`.
+- Reste : plus de vie à l'écran. Planche : `planches/Decor-16-sols.jpg`.
 
 ## 23/12 — décor, deuxième passe : toits et nuit (branche claude/project-thread-goumd8)
 - Toit du musée : ardoises (`ardoises()` dans `deco.ts`, qui pose la texture d'après la pente) et neige l'hiver. Il restait sans neige car `snowRoof` saute les pièces qui ont un nom, réservées aux parties animées. La façade ne change pas.

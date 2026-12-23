@@ -6,6 +6,7 @@ import * as P from './props';
 import * as D from './deco';
 import { wallMat } from './house2';
 import { WATER_GLSL, snowRoof } from './terrain';
+import { matiereMurs } from './murs';
 import { METEO } from './meteo';
 import type { Lueur } from './lueurs';
 import { LOOKS, BOITE } from './maisonsHab';
@@ -205,6 +206,7 @@ export class Island {
       bakeStatic(g));
     const pos = this.at(i, j, w, h);
     if (this.season === 'hiver' && !this.theme) snowRoof(g, pos.y);
+    matiereMurs(g, pos.y, kind === 'musee' ? 0.5 : 1);
     (g.position.copy(pos),
       this.scene.add(g),
       this.block(i, j, w, h, 3),
