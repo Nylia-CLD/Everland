@@ -289,10 +289,10 @@ export const TOOLS = [
 export const OUTFITS: { id: string; name: string; price: number }[] = [
   { id: 'tshirt', name: 'T-shirt', price: 0 }, { id: 'dress', name: 'Robe', price: 0 }, { id: 'overalls', name: 'Salopette', price: 0 }, { id: 'sweater', name: 'Pull', price: 0 },
   { id: 'hoodie', name: 'Sweat à capuche', price: 1200 }, { id: 'hawaii', name: 'Chemise à fleurs', price: 1400 }, { id: 'kimono', name: 'Yukata', price: 2400 },
-  { id: 'coat', name: 'Manteau d\'hiver', price: 2600 }, { id: 'raincoat', name: 'Ciré', price: 1600 }, { id: 'none', name: 'Rien', price: 0 },
+  { id: 'coat', name: 'Manteau d\'hiver', price: 2600 }, { id: 'raincoat', name: 'Ciré', price: 1600 }, { id: 'shirt', name: 'Chemise à col', price: 1300 }, { id: 'skirtset', name: 'Haut et jupe plissée', price: 1500 }, { id: 'none', name: 'Rien', price: 0 },
 ];
 export const ACCS: { id: string; name: string; price: number }[] = [
-  { id: 'strawhat', name: 'Chapeau de paille', price: 900 }, { id: 'cap', name: 'Casquette', price: 700 }, { id: 'beanie', name: 'Bonnet', price: 800 }, { id: 'bow', name: 'Nœud', price: 500 },
+  { id: 'strawhat', name: 'Chapeau de paille', price: 900 }, { id: 'cap', name: 'Casquette', price: 700 }, { id: 'beanie', name: 'Bonnet', price: 800 }, { id: 'bow', name: 'Nœud', price: 500 }, { id: 'beret', name: 'Béret', price: 1100 }, { id: 'bucket', name: 'Bob', price: 1000 },
   { id: 'glasses', name: 'Lunettes rondes', price: 1200 }, { id: 'glasses_sq', name: 'Lunettes carrées', price: 1200 }, { id: 'glasses_cat', name: 'Lunettes papillon', price: 1500 }, { id: 'glasses_heart', name: 'Lunettes cœur', price: 1600 }, { id: 'sunglasses', name: 'Lunettes de soleil', price: 1800 }, { id: 'flowercrown', name: 'Couronne de fleurs', price: 1500 }, { id: 'scarf', name: 'Écharpe', price: 1000 },
 ];
 export const PATTERNS: [string, string][] = [['uni', 'Uni'], ['rayures', 'Rayures'], ['pois', 'Pois'], ['vichy', 'Vichy'], ['fleurs', 'Fleurs'], ['coeurs', 'Cœurs']];

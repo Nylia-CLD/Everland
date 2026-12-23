@@ -1,0 +1,42 @@
+import { chromium } from 'playwright';
+const U = 'http://127.0.0.1:8080/Petite%20Ile%20a%20Deux%20-%20TEST.html';
+const S = 'signal=127.0.0.1:9000';
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const mk = async (name) => { const c = await b.newContext({ viewport: { width: 480, height: 320 } }); const p = await c.newPage(); p.on('console', (m) => { if (/\[duo\]|ERROR PeerJS/.test(m.text())) console.log('LOG', name, m.text().slice(0, 160)); }); p.on('pageerror', (e) => console.log(name, 'PAGEERR', e.message)); return p; };
+const wait = (p, fn, arg, t = 150000) => p.waitForFunction(fn, arg, { timeout: t, polling: 500 });
+const ok = (c, m) => console.log((c ? 'OK   ' : 'ECHEC') + ' ' + m);
+const H = await mk('HOTE'); await H.goto(U + '?heberger=1&' + S);
+await wait(H, () => window.__game?.started && __game.island.buildings.length > 3 && __game.net.online);
+await H.waitForTimeout(2000);
+const code = await H.evaluate(() => __game.net.code);
+const G = await mk('INVITE'); await G.goto(U + '?ami=' + code + '&' + S);
+await wait(G, () => window.__game?.started && __game.net.online);
+await G.waitForTimeout(5000);
+await G.evaluate(() => { for (let k = 0; k < 8; k++) __game.ui.closeDialog(); __game.ui.closeAll(); });
+const ss = [await H.evaluate(() => [__game.island.season, Math.floor(window.__gt ? 0 : (new Date().getTime() / 60000))]), await G.evaluate(() => [__game.island.season, Math.floor(window.__gt ? 0 : (new Date().getTime() / 60000))])];
+ok(JSON.stringify(ss[0]) === JSON.stringify(ss[1]), 'même saison et même heure des deux côtés ' + JSON.stringify(ss));
+const free = (n) => { const g = __game, I = g.island; const kind = 'g_tente_jaune'; let c = 0; for (let r = 3; r < 40; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const i = Math.round(g.pos.x) + 61 + a, j = Math.round(g.pos.z) + 55 + b; if (!I.canPlaceObj(kind, i, j, 0) && c++ === n) return { kind, i, j }; } };
+// voyage de l'invitée pendant que l'hôte construit
+await G.evaluate(() => __game.travel(__THEMES[0]));
+await wait(G, () => __game.where !== 'home' && !__game.traveling && __game.island?.buildings);
+await G.waitForTimeout(3000);
+const s1 = await H.evaluate(free, 0);
+await H.evaluate((s) => __game.net.edit('obj:hv1', { k: s.kind, i: s.i, j: s.j, r: 0, by: __game.net.me }), s1);
+await H.waitForTimeout(2000);
+const away = await H.evaluate(() => __game.remotes.size);
+await G.evaluate(() => __game.travel(null));
+await wait(G, () => __game.where === 'home' && !__game.traveling);
+await G.waitForTimeout(6000);
+const back = await G.evaluate(() => [!!__game.edits['obj:hv1'], !!(__game.island.objs?.get?.('hv1') ?? [...(__game.island.objs?.keys?.() ?? [])].find((k) => String(k).includes('hv1'))), __game.net.online, __game.remotes.size]);
+ok(away === 0 && back[0] && back[2] && back[3] === 1, `voyage de l'invitée : invisible chez l'hôte pendant le vol, retour connecté, construction de l'hôte retrouvée (${JSON.stringify(back)})`);
+// coupure : l'invitée perd la connexion, chacune construit pendant ce temps
+await G.evaluate(() => __game.net.hostConn.close());
+await G.waitForTimeout(800);
+const s2 = await H.evaluate(free, 3), s3 = await H.evaluate(free, 6);
+await H.evaluate((s) => __game.net.edit('obj:hv2', { k: s.kind, i: s.i, j: s.j, r: 0, by: __game.net.me }), s2);
+await G.evaluate((s) => __game.net.edit('obj:gv9', { k: s.kind, i: s.i, j: s.j, r: 0, by: __game.net.me }), s3);
+for (let k = 0; k < 14; k++) { if (await G.evaluate(() => __game.net.online)) break; await G.waitForTimeout(5000); }
+await G.waitForTimeout(4000);
+const r = [await H.evaluate(() => [!!__game.edits['obj:hv2'], !!__game.edits['obj:gv9']]), await G.evaluate(() => [!!__game.edits['obj:hv2'], !!__game.edits['obj:gv9']])];
+ok(JSON.stringify(r) === '[[true,true],[true,true]]', 'coupure : reconnexion seule, ce que chacune a construit pendant la coupure est gardé des deux côtés ' + JSON.stringify(r));
+await b.close();
