@@ -1,5 +1,5 @@
-/** Matière procédurale des outils, meubles et vêtements : bois veiné, cuir/peinture grenés, or brossé, tissu.
- *  (À ne pas confondre avec grain.ts, le détail des intérieurs : les matières passées ici portent userData.detail, que detailler() laisse tel quel.) */
+// (23/12, intégration) même rôle que grain.ts mais venu de la PR 129 : grain() pour les meubles, outils et vêtements. Renommé car la PR 125 avait déjà créé grain.ts (detailler pour les intérieurs).
+/** Matière procédurale partagée (outils, meubles) : bois veiné, cuir/peinture grenés, or brossé. */
 import * as THREE from 'three';
 
 /* 23/12 — matière des outils : veinage du bois, grain du cuir et de la peinture, brossé de l'or.
@@ -51,6 +51,6 @@ export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3 | 4): 
           float gdet = dot(gsx, r1) * faceDirection; vec3 ggr = sign(gdet) * (dFdx(gH) * r1 + dFdy(gH) * r2) * gK; normal = normalize(abs(gdet) * normal - ggr); }`);
   };
   m.customProgramCacheKey = () => prevKey + '|grain' + kind;
-  m.userData = { ...m.userData, detail: 'grain' + kind };
+  m.userData = { ...m.userData, detail: 'grain' + kind };   // detailler() (grain.ts, intérieurs) laisse ces matières telles quelles : pas de double détail
   return m;
 }
