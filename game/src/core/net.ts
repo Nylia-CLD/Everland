@@ -45,6 +45,7 @@ export function setClock(off: number) {
   }
 }
 export const clockOffset = () => clockOff;
+const dbg = (...a: any[]) => { if ((globalThis as any).__duoLog) console.log('[duo]', ...a); };
 export class Net {
   room: any = null; db: any = null; user: any = null;
   /** identifiant du joueur : gardé d'une partie à l'autre (avant il changeait à chaque chargement hors de Claude) */
@@ -72,7 +73,7 @@ export class Net {
   private peer: any = null; private hostConn: any = null; private conns = new Map<string, any>();
   private others = new Map<string, any>(); private myPres: any = null;
   private remoteShared: Record<string, any> = {}; private waitingWelcome: any[] = [];
-  private gen = 0; private pingT: any = 0; private pending = new Map<string, (r: any) => void>(); private outbox: any[] = []; private reconnectT: any = 0; private closing = false;
+  private gen = 0; private pingT: any = 0; private pingAt = 0; private heard = 0; private lostFn: (() => void) | null = null; private watchT: any = 0; private pending = new Map<string, (r: any) => void>(); private outbox: any[] = []; private reconnectT: any = 0; private closing = false;
   myName = '';
 
   static store(k: string) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -134,6 +135,8 @@ export class Net {
       });
     };
     start();
+    // une amie dont on n'a plus aucune nouvelle depuis 2 minutes (coupure brutale) quitte l'île
+    if (!this.watchT) this.watchT = setInterval(() => { const t = RealDate.now(); for (const c of [...this.conns.values()]) if (t - (c.__seen ?? t) > 120000) { try { c.close(); } catch { /* */ } const id = c.__pid; if (this.conns.get(id) === c) { this.conns.delete(id); this.others.delete(id); this.broadcast({ t: 'bye', id }); this.emitPeers(); } } }, 10000);
     return code;
   }
   closeIsland() {
@@ -142,7 +145,9 @@ export class Net {
     setTimeout(() => { try { this.peer?.destroy(); } catch { /* */ } this.peer = null; this.conns.clear(); this.others.clear(); this.emitPeers(); this.online = false; this.mode = 'solo'; }, 300);
   }
   private hostAccept(conn: any) {
-    conn.on('data', (m: any) => { try { this.hostData(conn, m); } catch (e) { console.warn(e); } });
+    dbg('hôte : connexion entrante', conn.peer); conn.on('iceStateChanged', (st: any) => dbg('hôte : ice', st)); conn.on('open', () => dbg('hôte : conn ouverte'));
+    conn.__seen = RealDate.now();
+    conn.on('data', (m: any) => { conn.__seen = RealDate.now(); try { this.hostData(conn, m); } catch (e) { console.warn(e); } });
     const bye = () => { const id = conn.__pid; if (id && this.conns.get(id) === conn) { this.conns.delete(id); this.others.delete(id); this.broadcast({ t: 'bye', id }); this.emitPeers(); this.onStatus(`${conn.__name || 'Ton amie'} a quitté l'île.`); } };
     conn.on('close', bye); conn.on('error', bye);
   }
@@ -196,17 +201,18 @@ export class Net {
       // chaque tentative a son numéro : une ancienne tentative qui se ferme ne doit pas couper la nouvelle
       const gen = ++this.gen; const live = () => gen === this.gen;
       let done = false, won = false; const end = (v: boolean) => { if (done) return; done = true; won = v; clearTimeout(to); if (!v && live()) { try { p.destroy(); } catch { /* */ } } resolve(v); };
-      const to = setTimeout(() => end(false), first ? 20000 : 15000);
+      const to = setTimeout(() => end(false), first ? 25000 : 30000);   // un ordinateur chargé (jeu en cours) met parfois longtemps à rétablir la liaison
       try { this.peer?.destroy(); } catch { /* */ }
       const p = new PeerJS(this.signal() as any); this.peer = p;
-      p.on('error', (e: any) => { if (live() && e?.type === 'peer-unavailable') end(false); });
+      p.on('error', (e: any) => { dbg('invitée : erreur peer', e?.type, String(e)); if (live() && e?.type === 'peer-unavailable') end(false); });
       p.on('open', () => {
         if (!live()) return;
         const conn = p.connect(PREFIX + this.code, { reliable: true, serialization: 'json' }); this.hostConn = conn;
+        dbg('invitée : connexion demandée', gen); conn.on('iceStateChanged', (st: any) => dbg('invitée : ice', st)); conn.on('error', (e: any) => dbg('invitée : erreur conn', String(e))); conn.on('close', () => dbg('invitée : conn fermée', gen));
         conn.on('open', () => conn.send({ t: 'hello', id: this.me, name: this.myName, proto: PROTO }));
-        conn.on('data', (m: any) => { if (!live()) return; try { if (m?.t === 'welcome') { this.welcome(m, first); end(true); } else this.guestData(m); } catch (e) { console.warn(e); } });
+        conn.on('data', (m: any) => { if (!live()) return; this.heard = RealDate.now(); try { if (m?.t === 'welcome') { this.welcome(m, first); end(true); } else this.guestData(m); } catch (e) { console.warn(e); } });
         const lost = () => { if (!live() || this.hostConn !== conn) return; this.online = false; this.others.clear(); this.emitPeers(); const wasOn = won; end(false); if (!this.closing && wasOn) this.guestLost(); };
-        conn.on('close', lost); conn.on('error', lost);
+        conn.on('close', lost); conn.on('error', lost); this.lostFn = () => { try { conn.close(); } catch { /* */ } lost(); };
       });
     });
   }
@@ -219,7 +225,13 @@ export class Net {
   private welcome(m: any, first: boolean) {
     this.online = true; this.hostName = String(m.host ?? '');
     if (typeof m.now === 'number') setClock(m.now - RealDate.now());
-    if (!this.pingT) { this.pingT = setInterval(() => this.toHost({ t: 'ping', c: RealDate.now() }), 30000); setTimeout(() => this.toHost({ t: 'ping', c: RealDate.now() }), 6000); }
+    // battement de cœur : une coupure d'internet ne prévient pas toujours ; sans réponse à un ping depuis 12 s, on se reconnecte
+    this.pingAt = 0; this.heard = RealDate.now();
+    if (!this.pingT) this.pingT = setInterval(() => {
+      if (this.mode !== 'guest' || this.closing) return; const t = RealDate.now();
+      if (this.online && this.pingAt && this.heard < this.pingAt && t - this.pingAt > 12000) { this.pingAt = 0; this.lostFn?.(); return; }
+      if (this.online && (!this.pingAt || this.heard >= this.pingAt)) { this.pingAt = t; this.toHost({ t: 'ping', c: t }); }
+    }, 4000);
     this.toHost({ t: 'ping', c: RealDate.now() });   // mesure précise juste après (le message d'arrivée peut être lu en retard pendant le chargement)
     if (m.cfg) this.remoteShared['island'] = m.cfg;
     if (m.seed && m.shared) this.remoteShared['shared_' + m.seed] = m.shared;

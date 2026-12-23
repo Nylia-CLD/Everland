@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { grandTapis } from './publics3d';
 import { M, box, cyl, rbox, sph, bench } from './props';
 import { produceMesh } from './produits3d';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -12,62 +13,16 @@ import { gameTime } from '../core/clock';
 // lesquels on peut buter renvoient leur boîte pour être ajoutés aux zones solides.
 
 const rnd = (s: number) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
-const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
 type Solid = (x0: number, x1: number, z0: number, z1: number) => void;
 
 const wood = () => M(0xa9744a, 0.75);
 const woodD = () => M(0x7a5133, 0.7);
 
-/** tapis tissé : fond, bordure, motif de losanges ou de rayures */
-function rugTex(bg: number, border: number, motif: number, kind: 'losanges' | 'rayures', ratio: number) {
-  const cv = document.createElement('canvas');
-  cv.width = 256;
-  cv.height = Math.max(64, Math.round(256 / ratio));
-  const c = cv.getContext('2d')!,
-    W = cv.width,
-    H = cv.height;
-  c.fillStyle = hex(bg);
-  c.fillRect(0, 0, W, H);
-  c.fillStyle = hex(border);
-  c.fillRect(0, 0, W, 14);
-  c.fillRect(0, H - 14, W, 14);
-  c.fillRect(0, 0, 14, H);
-  c.fillRect(W - 14, 0, 14, H);
-  c.fillStyle = hex(motif);
-  c.fillRect(20, 20, W - 40, 4);
-  c.fillRect(20, H - 24, W - 40, 4);
-  c.fillRect(20, 20, 4, H - 40);
-  c.fillRect(W - 24, 20, 4, H - 40);
-  if (kind === 'losanges') {
-    const s = 26;
-    for (let y = 40; y < H - 30; y += s)
-      for (let x = 40; x < W - 30; x += s) {
-        c.beginPath();
-        c.moveTo(x, y - 8);
-        c.lineTo(x + 8, y);
-        c.lineTo(x, y + 8);
-        c.lineTo(x - 8, y);
-        c.closePath();
-        c.fill();
-      }
-  } else {
-    for (let x = 34; x < W - 30; x += 22) c.fillRect(x, 30, 8, H - 60);
-  }
-  // fibres
-  const r = rnd(5);
-  for (let k = 0; k < 900; k++) {
-    c.fillStyle = r() < 0.5 ? '#ffffff14' : '#00000012';
-    c.fillRect(r() * W, r() * H, 2, 1);
-  }
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 function rug(w: number, d: number, bg: number, border: number, motif: number, kind: 'losanges' | 'rayures') {
-  const m = new THREE.MeshStandardMaterial({ map: rugTex(bg, border, motif, kind, w / d), roughness: 1 });
-  const o = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), [M(border, 1), M(border, 1), m, M(border, 1), M(border, 1), M(border, 1)]);
-  o.position.y = 0.012;
-  o.receiveShadow = true;
+  // 22/12 : vrai grand tapis tissé (publics3d.ts) à la place du pavé plat ; même appel, même encombrement
+  const r = Math.max(w, d) / Math.min(w, d), genre = kind === 'losanges' ? 'persan' : r > 1.7 ? 'chemin' : 'kilim';
+  const o = grandTapis(w, d, [bg, border, motif, 0xe2b860], genre);
+  o.position.y = 0.002;
   return o;
 }
 

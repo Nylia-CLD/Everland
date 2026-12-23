@@ -1,6 +1,9 @@
 // Insectes v3 : ailes dessinées (formes + motifs peints), corps segmentés, yeux brillants, carapaces vernies.
 // Avant = +z, haut = +y. Les ailes qui battent s'appellent 'wl' / 'wr'.
 import * as THREE from 'three';
+import { BUGS } from '../core/data';
+import { insecteMesh } from './insectes3d';
+import { marinMesh } from './marins3d';
 
 const hx = (c: number) => '#' + c.toString(16).padStart(6, '0');
 const mat = (c: number, r = 0.5, extra: any = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra });
@@ -84,6 +87,8 @@ function lepido(g: THREE.Group, look: any, kind: string) {
 }
 
 export function bugMesh3(look: { shape?: string; c: number; c2?: number; c3?: number }) {
+  const id = (look as any).id ?? BUGS.find((b) => b.look.shape === look.shape && b.look.c === look.c && b.look.c2 === look.c2)?.id ?? '';
+  { const m = marinMesh(id) ?? insecteMesh(id); if (m) return m; }   // crabes (marins3d.ts), insectes (insectes3d.ts)
   const g = new THREE.Group(); const sh = look.shape ?? 'butterfly'; const c1 = look.c, c2 = look.c2 ?? 0x222222;
   const K = mat(0x1c1820, 0.5);
   if (sh === 'butterfly' || sh === 'swallowtail' || sh === 'moth') lepido(g, look, sh);
@@ -179,16 +184,7 @@ export function bugMesh3(look: { shape?: string; c: number; c2?: number; c3?: nu
       const lip = new THREE.Mesh(new THREE.TorusGeometry(rad[0], 0.004, 8, 22), gloss(new THREE.Color(c1).lerp(new THREE.Color(0xffffff), 0.35).getHex(), 0.1)); lip.position.copy(o0); lip.lookAt(look0); shellG.add(lip);
       // pivot sur l'ouverture : on tourne la coquille pour que l'ouverture regarde vers l'avant, là où sort le crabe
       const piv = new THREE.Group(); piv.position.copy(o0); shellG.position.copy(o0).multiplyScalar(-1); piv.add(shellG); piv.rotation.y = -0.75; piv.position.z += 0.012; g.add(piv); }
-    const bm = gloss(c2 ?? 0xe86a4a, 0.1); g.add(ball(bm, 0, 0.022, 0.04, 0.026, 0.02, 0.024)); for (const s of [-1, 1]) g.add(ball(bm, s * 0.03, 0.02, 0.062, 0.018, 0.013, 0.022));
-    for (const s of [-1, 1]) { const b = new THREE.Vector3(s * 0.012, 0.06, 0.06); g.add(stick(bm, new THREE.Vector3(s * 0.008, 0.03, 0.05), b, 0.0025)); g.add(ball(mat(0x101010, 0.2), b.x, b.y, b.z, 0.006)); }
-  } else if (sh === 'crab') {
-    const bm = gloss(c1, 0.1), cm = gloss(c2 ?? c1, 0.1);
-    g.add(ball(bm, 0, 0.03, 0, 0.065, 0.03, 0.05));
-    for (const s of [-1, 1]) {
-      const a = new THREE.Vector3(s * 0.05, 0.03, 0.03), k = new THREE.Vector3(s * 0.075, 0.045, 0.06); g.add(stick(bm, a, k, 0.007)); g.add(ball(cm, s * 0.08, 0.05, 0.08, 0.022, 0.016, 0.026));
-      for (let i = 0; i < 3; i++) { const z = 0.015 - i * 0.022; const p0 = new THREE.Vector3(s * 0.055, 0.025, z), p1 = new THREE.Vector3(s * 0.09, 0.04, z - 0.005), p2 = new THREE.Vector3(s * 0.11, 0.0, z - 0.01); g.add(stick(bm, p0, p1, 0.005)); g.add(stick(bm, p1, p2, 0.004)); }
-      const st = new THREE.Vector3(s * 0.016, 0.07, 0.04); g.add(stick(bm, new THREE.Vector3(s * 0.012, 0.05, 0.035), st, 0.003)); g.add(ball(mat(0x101010, 0.2), st.x, st.y, st.z, 0.008)); g.add(ball(new THREE.MeshBasicMaterial({ color: 0xffffff }), st.x + s * 0.002, st.y + 0.004, st.z + 0.006, 0.0025));
-    }
+    g.add(...marinMesh(id === 'bernard_rose' ? 'ermite_rose' : 'ermite')!.children);
   } else if (sh === 'firefly') {
     const glow = look.c2 ?? 0xfff060;
     g.add(ball(mat(c1, 0.6), 0, 0.02, 0.0, 0.012, 0.012, 0.03)); g.add(ball(mat(glow, 0.3, { emissive: glow, emissiveIntensity: 2.5 }), 0, 0.018, -0.03, 0.016, 0.014, 0.02)); g.add(ball(mat(0xd84a3a, 0.6), 0, 0.024, 0.03, 0.011));
