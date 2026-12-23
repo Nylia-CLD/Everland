@@ -1220,6 +1220,13 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Les sons d'anim_outils sont notés dans window.__aoSndLog (ils ne passent pas par g.sfx : les bots ne les voyaient pas).
 - Vérifié en jeu (caméra basse) : mur, caillou, eau, chemin, sable ; 0 erreur. Non testé : sons, vrai PC. Vu de dos, l'accroupissement reste discret.
 - Arrosoir porté avant-bras relevé (bras droit à -1,2 rad, l'arrosoir garde son inclinaison) : la main passe d'environ 19 cm à environ 32 cm du sol, pour que le fil des modèles remette l'arrosoir à sa vraie taille. Le geste d'arroser part de cette pose sans à-coup (vérifié en jeu sur le sable).
+- Mains nues (suite) : au sol, le perso plie nettement les genoux (le corps descend de 27 cm) au lieu de se pencher en avant : l'accroupissement se lit de dos.
+
+## 22/12 soir — Lance-pierre : caméra de visée ; arrosoir porté plus haut
+- Lance-pierre (game.ts, updateCamera branche « aim ») : la caméra regardait le ciel depuis 1,5 m au-dessus de la tête, le perso et le lance-pierre étaient hors de l'écran. Maintenant : caméra de trois quarts dos (3,6 m derrière, 1 m sur le côté, 1,6 m de haut, champ élargi à 58° pendant la visée puis retour à 38°), elle monte moins que le tir, et le viseur est placé chaque image sur le point visé (projection). Visée de départ 0,45 rad au lieu de 0,75 quand aucun ballon n'est là.
+- Pose de visée (anim_outils aimPose) : bras plus levés et écartés, le lance-pierre dépasse de la tête vu de dos.
+- Arrosoir porté : posé après l'animation des persos (qui fait rebondir le corps) ; le bras compense le rebond, la main reste entre 0,39 et 0,40 m du sol en marchant (avant : 0,25 à 0,31 m). L'arrosoir peut reprendre l'échelle 1.
+- Non vérifié à l'œil : la position du viseur à l'écran (les films masquent l'interface). Non testé : souris, vrai PC.
 
 ## 22/12 — meubles qu'on utilise (8.9)
 - Nouveau game/src/game/meubles89.ts : utiliserMeuble (appelé dans action() en intérieur), restaurerMeubles (après chaque construction de l'intérieur), musiqueMeuble. État dans save.meubles89['maison:x:z'].
@@ -1274,6 +1281,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Mesuré sur le TEST : tunnel, 0,62 m minimum entre deux poissons ; bassins (28 poissons), plus aucun chevauchement profond pendant 15 s.
 ## 22/12 — mairie : note de l'île (7.2)
 - game.ts : noteIle() (critères sur island.things, objs, lamps, habitants ; meilleure note dans save.note72), ajoutée au menu du panneau. interior.ts : 4 étiquettes sur le panneau mural (Projets, Défi du jour, Note de l'île, Fêtes). Pas de caractère étoile : le filtre anti-emoji l'efface, on écrit « 4 étoiles sur 5 ».
+- Perche : à l'atterrissage elle est déjà ramenée en main (avant : elle disparaissait quelques images entre la fin du saut et le retour en main).
+- Échelle (modèle PR 66) : vérifiée en jeu avec la caméra basse, pose contre la falaise puis montée ; rien à corriger. Non testé : la reprise avec X.
+- Cueillette à la main (fleur, herbe, coquillage, objet spécial) : avant, la plante disparaissait d'un coup avant même que le perso se baisse. Maintenant une copie reste en place, la tige se tend quand la main arrive, un peu de terre saute, puis elle monte jusqu'aux mains en rapetissant (anim_outils, enveloppe de game.pickUp). Vérifié en jeu sur une fleur et une herbe ; pas de coquillage sur l'île TEST.
 ## 22/12 — Étape 8.1 : objets du sac revérifiés (objets3d.ts, poufs.ts)
 - Planche de tous les objets du sac (pierres, minerais, bois, coquillages, graines, Poufs, friandises) : la plupart gardés.
 - Refaits : pépite d'or (bloc brun-noir à pointes → pépite lisse or chaud), minerais d'or et de fer (paillettes en faux métal brun → or et argent francs), crevette (c'était un poisson rose → vraie crevette en C, queue en éventail, antennes, pattes), bouteille de lait (verre à épaule ronde, capsule, étiquette LAIT), trèfle à quatre feuilles (4 cœurs avec nervure, tige courbe), bourse de Poufs (vraie bourse froncée, cordon noué, écusson cousu, pièces renversées), pièces de Poufs (plus de métal gris foncé : couleurs franches vernies), 8 friandises des animaux (avant : 8 bocaux identiques, étiquette qui flottait à côté → bocal en verre, couvercle en bois et ficelle, étiquette collée autour, contenu propre à chacun : croquettes, bambou et miel, baies, mousse, bonbons poissons, biscuits en os, foin, herbes et fleurs).
@@ -1299,6 +1309,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Kimono : on aurait dit un pull à bande blanche. Il a maintenant un col croisé qui descend jusqu'à l'obi, et un nœud d'obi dans le dos.
 - Nouveau, d'après la planche 9 : chemise à col (pointes de col, patte boutonnée, poche), haut et jupe plissée, béret penché, bob surpiqué. Ils sont en vente avec les autres tenues et accessoires, et les mannequins de la boutique les portent.
 - Planche : planches/Vetements-avant-apres.jpg. Vérifié : tsc, tests/scen.mjs. Non vérifié : achat en boutique, menu « Mon look ».
+- Variantes de couleur (établi) : l'arrosoir (corps émaillé) et la perche (bambou) ne changeaient pas de couleur avec les nouveaux modèles ; ajoutés à la liste des couleurs de manche (toy.ts toolMesh). Les 8 outils vérifiés avec 4 variantes : /mnt/project-files/animations/gif/variantes-outils.jpg.
 ## 23/12 — matière vue de près dans les intérieurs + nuit
 - Nouveau game/src/world/grain.ts : detailler(root). Tout le décor sans image d'un intérieur reçoit un détail projeté dans l'espace du monde (3 axes), donc jamais étiré : bois veiné (cernes, pores), marbre et pierre claire veinés, trame de tissu, métal brossé, enduit léger. Famille devinée d'après la couleur, la rugosité et le métal. Personnages, vitres, lumières et objets déjà texturés : pas touchés.
 - interior.ts : woodify() (appelé par game.ts à chaque entrée, nom gardé) appelle detailler ; l'ancien veinage étiré (grainTex) est retiré.
@@ -1315,6 +1326,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Béret et bob : une fleur crème à cœur doré, avec sa feuille, posée sur le côté (comme sur la planche).
 - Nouveau : capeline (Capeline, 1 700) avec un très large bord souple ondulé, une calotte basse, un ruban de couleur, un grand nœud dans le dos et une fleur.
 - Planche : planches/Chapeaux-planche.jpg. Le chapeau de paille, la casquette et le bonnet sont des modèles Blender : on peut y ajouter la fleur plus tard.
+- Hache v3 (PR 117) : gestes revérifiés (élan levé derrière l'épaule, tranchant qui mène au coup avec userData.spin → π/2) ; rien à changer.
 ## 22/12 — Filet v3 d'après la planche planches-chatgpt/filet.png (toy.ts)
 - Cerceau deux fois plus épais, en vert sauge, avec 22 rivets dorés sur les deux faces. L'ourlet vert clair est retiré.
 - Vraie maille : des cordes crème épaisses en losanges, en relief sur la poche (le tulle reste en fond, plus léger).
@@ -1332,6 +1344,17 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 23/12 — maisons des habitants (7.8) : chacune son décor
 - villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
 - interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
+- 23/12 6.1 Marche et course : détecteur de saccades relancé (2448 images, 0 vraie saccade : les 2 signalées sont des téléportations du script). Traces de pattes plus grandes (0,15 × 0,18 m) et plus marquées dans le sable, la neige et la terre (animPersos.ts PRINT_COL), lisibles à la caméra du jeu. GIF animations/gif/persos-23-12/marche-traces-sable.gif.
+- 23/12 6.2 S'asseoir, s'allonger, dormir : nouveau banc d'essai animations/films_persos/s_sieges.mjs (pose chacun des 32 sièges et lits du catalogue dans la maison du joueur, s'assoit, mesure la rotation par image, photographie la pose). Tous fonctionnent, demi-tour étalé sur ~0,2 s. Défauts trouvés et corrigés :
+  - Lit : les pieds étaient au milieu du lit, la tête et les oreilles traversaient la tête de lit. On recule maintenant vers le pied du lit (game.ts useSeat, lieOff).
+  - Lit : la grosse tête repose sur le matelas et le corps flottait au-dessus. Ajout d'une couverture à carreaux qui borde le perso (animPersos.ts blanket, mesh « couverture »), qui se déplie en 0,45 s.
+  - « Table en bois de fer » (sans banc) : on s'asseyait dans le vide. Retirée des sièges (reste une table pour mettre le couvert).
+  - « Clôture en rondins » : comptée comme siège dans les maisons, et les habitants pouvaient s'y asseoir dehors (BENCH /rondin/). Retirée ; les bancs en rondins restent des bancs.
+  GIF : animations/gif/persos-23-12/lit-couverture.gif.
+- 23/12 6.3 Portes : les 12 bâtiments de l'île de test ont un battant « porte » qui pivote (s_portesliste.mjs). Refilmé sur la maison du joueur et le camping : la porte s'ouvre quand on marche vers elle, reste ouverte pendant l'entrée et la sortie, puis se referme. GIF persos-23-12/porte-maison.gif. Rien à changer.
+- 23/12 6.4 Nage et plongée : refilmées à vitesse réelle (25 images/s, horloge pas à pas) : brasse avec tuba et palmes, plongée, bulles, remontée. Nouveau s_nage_vu.mjs : un faux pair injecté dans game.peers (même chemin que les messages réseau) montre ce que voit l'autre joueur : combinaison, nage, plongée et remontée s'affichent bien. Pas testé avec deux vrais navigateurs reliés (essai à deux très lent ici). GIF nage.gif, plongee.gif, nage-vue-par-amie.gif.
+- 23/12 6.5 Corps : film de profil de près (s_corps.mjs, perso piloté comme un « autre joueur » pour une trajectoire exacte). La robe touchait le sol : aucune patte visible, ni debout ni en marchant. Ourlet remonté à 0,1 (au lieu de 0,065) et bordure crème remontée d'autant (toy.ts, géométries skirt3 / hem3) : les pattes se voient debout, en marchant et en courant. Salut : le bras montait derrière la grosse tête et ne se voyait pas de face ; il s'écarte maintenant sur le côté (animPersos.ts wavePose, armR.rz 0,95). GIF persos-23-12/corps-profil.gif.
+- 23/12 6.6 Manger, montrer : filmé à la vraie caméra du jeu (de dos). Montrer une trouvaille : lisible (poisson au-dessus de la tête). Manger : on ne voyait que des miettes, la grosse tête cachait le plat. Le perso se tourne maintenant en douceur vers la caméra pour manger (animPersos.ts faceCamera, comme pour montrer une trouvaille), l'aliment est plus grand (0,2 m) et penché vers la caméra : une assiette plate se voit de face et rétrécit à chaque bouchée. Note : les fruits ne se mangent pas (ils se plantent) ; c'est un choix de jeu, pas une animation. GIF persos-23-12/manger-face-camera.gif, montrer-poisson.gif.
 ## 23/12 — mairie (7.2) : lambris à panneaux
 - interior.ts mairieInterior : le lambris (une planche plate sur 3 murs) reçoit des panneaux à cadre en relief (13 au fond, 9 de chaque côté) et une plinthe moulurée. Testé sur le TEST, aucune erreur JS.
 ## 23/12 — musée (7.3, 7.4) : cloisons et socles
@@ -1374,6 +1397,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 23/12 — meubles à thème (8.6) : famille zen
 - meubles3d.ts : nouveaux objets Table basse zen (f_zen_table, service à thé), Lanterne de pierre (f_zen_lanterne_pierre, dedans et dehors, foyer allumé), Jardin de sable (f_zen_jardin_sable, sillons ratissés autour de 3 pierres). Le coussin zen a maintenant une théière et deux tasses sur son plateau (c'était un bol seul). Helpers pierre() et teaSet().
 - Les autres objets zen déjà refaits (lanterne en papier, paravent bambou, bonsaï, pont rouge, tapis sauge) sont gardés : revus sur planche, corrects.
+- 23/12 PR 110 remise à jour avec main (nouveaux modèles d'outils et palettes de couleurs de main gardés). Arrosoir à sa vraie taille (échelle 1 au lieu de 0,72, trop petit vu de dessus) : la main reste à ~40 cm du sol en marchant, le dessous de l'arrosoir passe à 7 cm du sol au plus bas (mesuré). GIF persos-23-12/arrosoir-taille-reelle.gif.
 
 ## 23/12 10 h — Partie neuve, jours 1 à 3 (fil Repérer les problèmes)
 - Cause 1 : Mme Brindille ne prenait qu'une trouvaille par conversation ; avec 4 trouvailles dans le sac il fallait lui reparler 4 fois. Correctif : questMusee prend toutes les trouvailles utiles d'un coup.
