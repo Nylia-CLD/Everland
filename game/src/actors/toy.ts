@@ -716,10 +716,10 @@ export class Toy {
   addAccessory(kind: string, c = 0xf06e78, pat?: string) {
     // grenouille : ses yeux sont sur le dessus de la tête → les couvre-chefs se posent au-dessus des yeux
     const n0 = this.head.children.length; this.addAccessory0(kind, c, pat);
-    if (this.sp.extra === 'frog' && ['strawhat', 'cap', 'beanie', 'flowercrown', 'beret', 'bucket'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.y += 0.07; o.position.z -= 0.11; o.rotation.x -= 0.32; }
+    if (this.sp.extra === 'frog' && ['strawhat', 'cap', 'beanie', 'flowercrown', 'beret', 'bucket', 'sunhat'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.y += 0.07; o.position.z -= 0.11; o.rotation.x -= 0.32; }
     // têtes plus volumineuses (piquants du hérisson, laine du mouton) : le couvre-chef est posé plus haut et un peu plus grand, par-dessus
     const FIT: Record<string, [number, number]> = { wool: [0.05, 1.1] }; const fit = FIT[this.sp.extra ?? ''];
-    if (fit && ['strawhat', 'cap', 'beanie', 'beret', 'bucket'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.multiplyScalar(fit[1]); o.position.y += fit[0]; o.scale.multiplyScalar(fit[1]); }
+    if (fit && ['strawhat', 'cap', 'beanie', 'beret', 'bucket', 'sunhat'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.multiplyScalar(fit[1]); o.position.y += fit[0]; o.scale.multiplyScalar(fit[1]); }
   }
   addAccessory0(kind: string, c = 0xf06e78, pat?: string) {
     // version modélisée dans Blender (paille tressée, tricot, coutures…) : les pièces « tint » prennent la couleur choisie
@@ -748,12 +748,22 @@ export class Toy {
     if (kind === 'strawhat') { // calotte + large bord posé bien sur la tête, ruban de couleur
       const f = (x: number, y: number, z: number) => { const r = Math.hypot(x, z); const brim = smaxF(Math.abs(y - 0.19 + r * 0.06) - 0.016, r - 0.5, 0.02); const crown = smaxF(ellipsoidF(0, 0.25, 0, 0.27, 0.2, 0.27)(x, y, z), 0.18 - y, 0.02); return Math.min(smaxF(brim, 0.25 - r, 0.02) , crown); };
       put(H, 'hat:straw:' + c, f, [-0.55, 0.1, -0.55], [0.55, 0.48, 0.55], 0.012, (x, y, z) => { const r = Math.hypot(x, z); if (y > 0.19 && y < 0.26 && r > 0.22 && r < 0.29) return col.clone(); return new THREE.Color(0xf2d488).multiplyScalar(0.9 + 0.1 * Math.sin(r * 90 + y * 40)); }); }
+    // petite fleur crème à cœur doré posée sur le chapeau (comme sur la planche des chapeaux) : 5 pétales tournés vers dir
+    const hatFlower = (p: THREE.Vector3, dir: THREE.Vector3, s = 1) => { const gF = new THREE.Group(); const Pm = plush(0xfbf1da, 0.7), Cm = plush(0xf0b43a, 0.5), Lm = plush(0x6f9a4e, 0.7);
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; gF.add(ell(Pm, Math.cos(a) * 0.026, Math.sin(a) * 0.026, 0, 0.022, 0.022, 0.009)); }
+      gF.add(ell(Cm, 0, 0, 0.008, 0.012, 0.012, 0.008)); const lf = ell(Lm, -0.045, -0.02, -0.004, 0.028, 0.012, 0.006); lf.rotation.z = 0.5; gF.add(lf);
+      gF.position.copy(p); gF.lookAt(p.clone().add(dir)); gF.scale.setScalar(s); gF.traverse((o: any) => { if (o.isMesh) o.castShadow = true; }); H.add(gF); this.accParts.push(gF); };
+    if (kind === 'sunhat') { // 22/12 capeline : très large bord souple ondulé, calotte basse, ruban et grand nœud dans le dos
+      const f = (x: number, y: number, z: number) => { const r = Math.hypot(x, z), a = Math.atan2(z, x); const yb = 0.18 - Math.max(0, r - 0.3) * 0.25 + 0.025 * Math.sin(a * 5) * Math.max(0, r - 0.32) / 0.25; const brim = smaxF(smaxF(Math.abs(y - yb) - 0.013, r - 0.58, 0.015), 0.26 - r, 0.02); const crown = smaxF(smaxF(HF(x, y, z) - 0.03, 0.15 - y, 0.015), y - 0.36, 0.05); return Math.min(brim, crown); };
+      put(H, 'acc:sunhat:' + c, f, [-0.62, 0.0, -0.62], [0.62, 0.42, 0.62], 0.012, (x, y, z) => { const r = Math.hypot(x, z); return r < 0.34 && y > 0.17 && y < 0.23 ? col.clone() : new THREE.Color(0xf4e6c4).multiplyScalar(0.95 + 0.05 * Math.sin(r * 70)); });
+      const bow = new THREE.Group(); const Bm = plush(c, 0.7); for (const sx of [-1, 1]) { const l = ell(Bm, sx * 0.05, 0, 0, 0.055, 0.03, 0.016); l.rotation.z = sx * 0.25; bow.add(l); const t = ell(Bm, sx * 0.03, -0.065, 0, 0.016, 0.05, 0.01); t.rotation.z = sx * -0.3; bow.add(t); } bow.add(ell(Bm, 0, 0, 0.01, 0.022, 0.024, 0.016)); bow.position.set(0, 0.235, -0.36); bow.rotation.y = Math.PI; bow.scale.setScalar(1.5); H.add(bow); this.accParts.push(bow);
+      hatFlower(new THREE.Vector3(0.25, 0.225, 0.22), new THREE.Vector3(0.6, 0.3, 0.75), 1.7); }
     if (kind === 'beret') { // 22/12 (6.12) béret : galette souple penchée sur le côté, petite queue, bord resserré
       const f = (x: number, y: number, z: number) => { const c0 = Math.cos(0.22), s0 = Math.sin(0.22); const xr = x * c0 + (y - 0.26) * s0, yr = -x * s0 + (y - 0.26) * c0; const disc = ellipsoidF(-0.03, 0.04, 0, 0.33, 0.07, 0.32)(xr, yr, z); const band = smaxF(HF(x, y, z) - 0.028, 0.17 - y, 0.012); const tip = ellipsoidF(-0.03, 0.14, 0, 0.014, 0.03, 0.014)(xr, yr, z); return Math.min(smin2(disc, band, 0.06), tip); };
-      put(H, 'acc:beret:' + c, f, [-0.45, 0.1, -0.42], [0.42, 0.5, 0.42], 0.011, (x, y) => (y < 0.2 ? col.clone().multiplyScalar(0.82) : col.clone())); }
+      put(H, 'acc:beret:' + c, f, [-0.45, 0.1, -0.42], [0.42, 0.5, 0.42], 0.011, (x, y) => (y < 0.2 ? col.clone().multiplyScalar(0.82) : col.clone())); hatFlower(new THREE.Vector3(-0.2, 0.27, 0.26), new THREE.Vector3(-0.5, 0.35, 0.8), 1.7); }
     if (kind === 'bucket') { // 22/12 (6.12) bob : calotte plate, bord tombant surpiqué
       const f = (x: number, y: number, z: number) => { const r = Math.hypot(x, z); const crown = smaxF(smaxF(HF(x, y, z) - 0.035, 0.11 - y, 0.015), y - 0.33, 0.04); const brim = smaxF(smaxF(Math.abs(y - (0.14 - Math.max(0, r - 0.3) * 0.45)) - 0.014, r - 0.45, 0.01), 0.28 - r, 0.02); return Math.min(crown, brim); };
-      put(H, 'acc:bucket:' + c, f, [-0.5, 0.0, -0.5], [0.5, 0.42, 0.5], 0.011, (x, y, z) => { const r = Math.hypot(x, z); const st = (r > 0.31 && Math.abs(Math.sin(r * 160)) > 0.92) || (y > 0.13 && y < 0.16 && r < 0.34) ? 0.8 : 1; return col.clone().multiplyScalar(st); }); }
+      put(H, 'acc:bucket:' + c, f, [-0.5, 0.0, -0.5], [0.5, 0.42, 0.5], 0.011, (x, y, z) => { const r = Math.hypot(x, z); const st = (r > 0.31 && Math.abs(Math.sin(r * 160)) > 0.92) || (y > 0.13 && y < 0.16 && r < 0.34) ? 0.8 : 1; return col.clone().multiplyScalar(st); }); hatFlower(new THREE.Vector3(0.25, 0.24, 0.23), new THREE.Vector3(0.65, 0.1, 0.75), 1.7); }
     if (kind === 'cap') { // calotte qui épouse la tête + visière arrondie
       const f = (x: number, y: number, z: number) => { const dome = smaxF(HF(x, y, z) - 0.022, 0.1 - y + z * 0.15, 0.015); const vis = smaxF(ellipsoidF(0, 0.13, 0.33, 0.2, 0.02, 0.15)(x, y, z), 0.24 - z, 0.02); const btn = ellipsoidF(0, 0.355, 0, 0.03, 0.02, 0.03)(x, y, z); return Math.min(dome, vis, btn); };
       put(H, 'acc:cap:' + c, f, [-0.42, 0.0, -0.42], [0.42, 0.4, 0.5], 0.011, (x, y, z) => (z > 0.3 && y < 0.16 ? col.clone().multiplyScalar(0.85) : col.clone())); }
