@@ -872,6 +872,34 @@ function anchorStatue() {
   K.tube(Rp, [[0.04, 0.74, 0], [0.12, 0.6, 0.04], [0.02, 0.48, 0.05], [-0.08, 0.4, 0.04], [-0.02, 0.28, 0.03], [0.08, 0.18, 0.06]], 0.012, 0, 0, 0, 40);
   return K.build();
 }
+/** lampe planète : globe à bandes (canvas) avec anneau incliné, sur un pied en croissant de lune, petites étoiles */
+function planetLamp() {
+  const K = new Kit(), Au = gold(), Wd = wood(0x2e3a5a, 0.4);
+  const bands = canvasMat('planete', 128, 64, (x, w, h) => { const c = ['#f2c98a', '#e8a86a', '#f6dcb0', '#d98c5a', '#f2c98a', '#fbe6c4', '#e0a070']; for (let k = 0; k < 7; k++) { x.fillStyle = c[k]; x.fillRect(0, k * h / 7, w, h / 7 + 1); }
+    for (let k = 0; k < 60; k++) { x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(Math.random() * w, Math.random() * h, 6, 1); } x.fillStyle = '#c8704a'; x.beginPath(); x.ellipse(80, 38, 9, 5, 0, 0, 7); x.fill(); }, 0.6);
+  (bands as THREE.MeshStandardMaterial).emissive = new THREE.Color(0xffc880); (bands as THREE.MeshStandardMaterial).emissiveIntensity = 0.35; (bands as THREE.MeshStandardMaterial).emissiveMap = (bands as THREE.MeshStandardMaterial).map;
+  K.cyl(Wd, 0.14, 0.04, 0, 0, 0, 0.15, 0, 0, 0, 28); K.ring(Au, 0.145, 0.008, 0, 0.04, 0, Math.PI / 2);
+  K.turned(Au, [[0, 0], [0.02, 0], [0.014, 0.1], [0.012, 0.26], [0.05, 0.31], [0.06, 0.33], [0, 0.33]], 0, 0.04, 0);   // pied doré et coupelle
+  K.add(new THREE.SphereGeometry(0.15, 32, 20), bands, 0, 0.5, 0, 0, 0, 0.35);
+  K.add(new THREE.TorusGeometry(0.235, 0.035, 6, 48), enamel(0xc9b4f0), 0, 0.5, 0, Math.PI / 2 - 0.6, 0, 0, 1, 1, 0.3);   // anneau
+  for (const [x, y, z] of [[0.12, 0.08, 0.1], [-0.13, 0.06, 0.08]]) star(K, Au, x, y, z, 0.025);
+  return K.build();
+}
+/** lunette astronomique sur trépied en bois, tube bleu nuit à bagues dorées, chercheur */
+function telescope() {
+  const K = new Kit(), Wd = wood(0xa8703e), Tb = enamel(0x2e3a5a), Au = gold(), Bk = enamel(0x2a2422);
+  for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; K.tube(Wd, [[0, 0.62, 0], [Math.sin(a) * 0.28, 0.0, Math.cos(a) * 0.28]], 0.016, 0, 0, 0, 2); K.ball(Bk, 0.02, Math.sin(a) * 0.28, 0.01, Math.cos(a) * 0.28, 1, 0.5, 1); }
+  K.cyl(Wd, 0.012, 0.02, 0, 0.3, 0, 0.012); K.ring(Au, 0.13, 0.006, 0, 0.3, 0, Math.PI / 2);                           // tablette d'accessoires
+  K.cyl(Au, 0.04, 0.06, 0, 0.62, 0, 0.035); K.box(Bk, 0.08, 0.06, 0.06, 0, 0.7, 0, 0.01);                              // monture
+  const tilt = -0.55, L = 0.8, cy = 0.76;
+  const dir = [Math.cos(tilt), -Math.sin(tilt)];   // le long de x, levé vers le ciel
+  K.cyl(Tb, 0.055, L, 0, cy, 0, 0.045, 0, 0, -Math.PI / 2 - tilt);                                                     // tube (plus large devant)
+  for (const t of [-0.38, 0.1, 0.36]) K.cyl(Au, 0.058 + t * 0.012, 0.025, dir[0] * t, cy + dir[1] * t, 0, 0.058 + t * 0.012, 0, 0, -Math.PI / 2 - tilt);   // bagues
+  K.cyl(Bk, 0.064, 0.09, dir[0] * 0.43, cy + dir[1] * 0.43, 0, 0.062, 0, 0, -Math.PI / 2 - tilt);                    // pare-buée
+  K.cyl(Bk, 0.018, 0.08, -dir[0] * 0.44, cy - dir[1] * 0.44, 0, 0.014, 0, 0, -Math.PI / 2 - tilt);                   // oculaire
+  K.cyl(Tb, 0.016, 0.22, dir[0] * 0.05 + 0.03, cy + dir[1] * 0.05 + 0.07, 0, 0.016, 0, 0, -Math.PI / 2 - tilt);      // chercheur
+  return K.build();
+}
 function ufoLamp() {
   const K = new Kit(), Cr = chrome(), Sg = enamel(0x86a874);
   let dome = MC.get('dome'); if (!dome) { dome = new THREE.MeshStandardMaterial({ color: 0xbfe8e0, emissive: 0x9fe0d0, emissiveIntensity: 0.5, roughness: 0.2 }); MC.set('dome', dome); }
@@ -1254,6 +1282,8 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D, st
   ['f_nautique_ancre', 'Ancre sur socle', 2400, anchorStatue, '⚓', 1, 1, 'both'],
   ['f_espace_soucoupe', 'Lampe soucoupe', 2200, ufoLamp, '🛸'],
   ['f_espace_fusee', 'Fusée jouet', 1900, toyRocket, '🚀'],
+  ['f_espace_lampe_planete', 'Lampe planète', 2600, planetLamp, '🪐'],
+  ['f_espace_telescope', 'Lunette astronomique', 4800, telescope, '🔭'],
   ['f_chateau_fauteuil_trone', 'Trône du château', 7200, throne, '👑'],
   ['f_chateau_chandelier', 'Chandelier en fer', 2600, candelabra, '🕯️'],
   ['f_chateau_banniere', 'Bannière du château', 1700, banner, '🚩', 1, 1, 'both'],
