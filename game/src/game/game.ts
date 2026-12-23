@@ -988,7 +988,8 @@ export class Game {
     const week = Math.floor((Date.now() / 86400000 + 3) / 7), V = (Game as any).VISIT40, v = V[week % V.length], se = seasonOf();
     const pool = [...FISH, ...BUGS].filter((c) => !c.only && c.seasons.includes(se) && (c.rare ?? 1) >= 0.5 && !c.night).map((c) => c.id).concat(['pomme', 'poire', 'cerise', 'coco']);
     const want = pool[hashStr(v.id + week) % pool.length], gift = v.gift[week % v.gift.length];
-    const S: any = this.save; if (!S.visit40 || S.visit40.w !== week) S.visit40 = { w: week, met: false, done: false };
+    // 23/12 : appelé aussi pendant la construction de l'île, avant que la sauvegarde soit chargée (mercredi à vendredi) : ne pas planter
+    const S: any = this.save ?? {}; if (!S.visit40 || S.visit40.w !== week) S.visit40 = { w: week, met: false, done: false };
     return { v, day, want, gift, st: S.visit40 };
   }
   spawnVisitor40() {
