@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — 10.8, 2e passe : code mort (branche claude/leger-108)
+- `world/sprites.gen.ts` + `world/spriteobj.ts` → `game/archives/` (aucun id `sp_…` dans le jeu) ; `ui/thumbs.ts` et `world/interior.ts` n'y font plus appel. Code du jeu 4,11 → 3,29 Mo, chaque HTML 26,3 → 25,5 Mo.
+- Supprimés car exportés mais jamais utilisés nulle part (recherche sur tout le dépôt, tests et bots compris) : PRICES (data), clockOffset (net), mayorTent et airport2 (deco), FACADE_NAME (house2), mannequin20 et potAncien (interior), preview et waterLevel (map), recolor (models), OBJETS3D, PRODUITS3D, grassTuft, moneySpot, townHall, boardwalk, lureBowl, FURN_SIZE, dinoSkeleton (props), unionS (sdf), tRex, triceratops, longNeck (skeleton). Rien de visible ne change (Vite les enlevait déjà du fichier final).
+- Essais : bots/duo/duo.mjs 10/10, game/tests/demarrage.mjs --rapide 8/8.
+
 ## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
 - Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
 - `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.

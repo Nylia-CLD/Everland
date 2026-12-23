@@ -8,7 +8,6 @@ import { tentRoom3 } from './tent';
 import * as SK from './skeleton';
 import { natureTree, natureBush, flowerClump, atelierIle } from './nature';
 import { cell as MCELL, level as MLEVEL, W as MW, H as MH, H, W, cell, idx, level } from './map';
-import { spriteMesh, spriteInfo } from './spriteobj';
 import { FISH, BUGS, itemDef, FURNITURE, OUTFITS, VILLAGERS, ACCS } from '../core/data';
 import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, sph } from './props';
 import { mammoth, pterosaur } from './skeleton';
@@ -2214,31 +2213,6 @@ export function dressForm(kind: string, scale = 1.25) {
   g.userData.form71 = kind; return g;
 }
 
-export function mannequin20(k, color) {
-  const obj = new THREE.Group(),
-    fabric = M(color ?? [0xc04b48, 0x35857d, 0xeabf62, 0x536aa0][k % 4]),
-    band = M(0xffe6bf),
-    wood = M(0xaf7847),
-    dress = k % 3 === 1;
-  obj.add(
-    cyl(fabric, 0, -0.45, 0, 0.175, 0.397, 0.148, 18),
-    sph(fabric, 0, -0.105, 0, 0.202, 0.084, 0.144),
-    cyl(band, 0, -0.062, 0, 0.099, 0.039),
-    cyl(wood, 0, -0.024, 0, 0.069, 0.08),
-  );
-  if (dress) obj.add(cyl(fabric, 0, -0.626, 0, 0.264, 0.36, 0.15, 18));
-  for (let a of [-1, 1]) {
-    let arm = cyl(fabric, 0, 0, 0, 0.076, k % 2 ? 0.33 : 0.191, 0.093, 14);
-    arm.position.set(0.215 * a, k % 2 ? -0.225 : -0.15, 0);
-    arm.rotation.z = a * 0.43;
-    obj.add(arm);
-  }
-  for (let i = 0; i < 3; i++) obj.add(sph(band, 0, -0.104 - i * 0.083, 0.16, 0.017));
-  obj.add(cyl(band, 0, -0.349, 0, dress ? 0.187 : 0.179, 0.031));
-  obj.scale.z = 0.82;
-  return obj;
-}
-
 export function shark20(size) {
   let g = new THREE.Group(),
     gray = M(0x456479, 0.52),
@@ -2602,19 +2576,4 @@ export function reef26(group, x, z, w, sea, tunnel = false) {
       shoal.add(pack);
     });
   }
-}
-
-export function potAncien() {
-  const a = new THREE.Group();
-  (a.add(cyl(M(13137226, 0.8), 0, 0, 0, 0.3, 0.5, 0.23, 20)),
-    a.add(cyl(M(11558970, 0.8), 0, 0.46, 0, 0.33, 0.07, 0.33, 20)),
-    a.add(cyl(M(4861984, 0.9), 0, 0.5, 0, 0.28, 0.02, 0.28, 16)));
-  const e = natureBush(Math.floor(Math.random() * 50));
-  (e.scale.multiplyScalar(0.62), (e.position.y = 0.5), a.add(e));
-  for (let t = 0; t < 4; t++) {
-    const n = (t / 4) * Math.PI * 2 + 0.4,
-      i = flowerClump([16747188, 16513264, 16765498, 14692410][t], t * 7 + 3, ['rose', 'cosmos', 'tulipe', 'rose'][t]);
-    (i.scale.multiplyScalar(0.7), i.position.set(Math.cos(n) * 0.16, 0.72, Math.sin(n) * 0.16), a.add(i));
-  }
-  return a;
 }

@@ -322,7 +322,6 @@ export const UPGRADES: Upgrade[] = [
   { id: 'agrandir', name: 'Agrandir ma maison', desc: 'Une pièce bien plus grande.', cost: 15000, where: 'mairie' },
   { id: 'pieces20', name: 'Atelier et étage', desc: 'Deux pièces à meubler. Chez toi, ouvre le téléphone puis Pièces.', cost: 24000, where: 'mairie', needs: ['agrandir'] },
 ];
-export const PRICES = { sellRatio: 1 };
 
 /** animaux en peluche à apprivoiser avec leur nourriture préférée */
 export const ANIMALS = [

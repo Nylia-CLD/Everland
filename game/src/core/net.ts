@@ -45,7 +45,6 @@ export function setClock(off: number) {
     (globalThis as any).Date = DuoDate;
   }
 }
-export const clockOffset = () => clockOff;
 const dbg = (...a: any[]) => { if ((globalThis as any).__duoLog) console.log('[duo]', ...a); };
 export class Net {
   room: any = null; db: any = null; user: any = null;

@@ -776,8 +776,6 @@ export function miniTent(color: number): THREE.Group {
   }
   return g;
 }
-
-export const OBJETS3D = Object.keys(B);
 /** Modèle de déco posable refait ici (deco.ts), ou null. */
 export function decoMesh(id: string): THREE.Group | null { return objetMesh('deco_' + id); }
 /** Modèle 3D d'un objet du sac (2e lot), ou null si l'id n'est pas géré ici. */
