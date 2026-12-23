@@ -355,8 +355,8 @@
       applyPose(toy, o, w); toy.body.position.y += -0.1 * Math.sin(land * Math.PI);
     }
     function aimPose(toy, t, pitch) {   // tenir le lance-pierre à bout de bras, tirer l'élastique
-      var pull = seg(t, 0.1, 0.55), lift = (pitch - 0.4) * 0.7, aR = -1.5 - lift;
-      applyPose(toy, { aR: aR, aL: aR + 0.35 + 0.3 * pull, aRz: 0.05, aLz: -0.15 - 0.2 * pull, bx: -0.05 - 0.1 * pull - lift * 0.15, by: -0.15 * pull, hx: -lift * 0.5 }, seg(t, 0, 0.15));
+      var pull = seg(t, 0.1, 0.55), lift = (pitch - 0.4) * 0.6, aR = Math.max(-2.85, -2.15 - lift);   // bras levés au-dessus de la tête : le lance-pierre se voit de dos (la grosse tête le cachait)
+      applyPose(toy, { aR: aR, aL: aR + 0.35 + 0.3 * pull, aRz: 0.4, aLz: -0.15 - 0.2 * pull, bx: -0.05 - 0.1 * pull - lift * 0.15, by: -0.15 * pull, hx: -lift * 0.5 }, seg(t, 0, 0.15));
       toy.toolSlot.rotation.x = -aR; toy.toolSlot.rotation.z = 0;   // fourche droite vers le ciel quel que soit l'angle du bras
       var info = toolInfo(toy); if (!info) return;   // la main gauche tient la pochette et tire vers la poitrine
       toy.root.updateMatrixWorld(true);
@@ -386,9 +386,6 @@
         if (Rz.t >= 0.5) { this.held.scale.copy(Rz.s); this.held.position.set(0, this.held.position.y, 0.05); this.__rise = null; }
       } else if (Rz) this.__rise = null;
       var S = this.__ao;
-      if (!S && String(this.tool || '').indexOf('can') === 0 && this.toolSlot) {   // arrosoir porté avant-bras relevé : il ne traîne plus au sol, on garde le balancement de la marche
-        var sw = this.armR.rotation.x + 0.35; this.armR.rotation.x = -1.2 + sw * 0.35; this.toolSlot.rotation.x = this.toolRest - this.armR.rotation.x - 0.35 + 0.0;
-      }
       if (!S) { var t0 = this.toolSlot && this.toolSlot.children[0]; if (t0 && t0.userData.carry && t0.position.y !== -t0.userData.carry) t0.position.y = -t0.userData.carry; return; }   // geste interrompu : la main revient au milieu du manche
       if (S.hold > 0) S.hold -= dt; else S.t += dt;   // petit arrêt au moment du choc (hitStop)
       try {
@@ -410,6 +407,17 @@
       } catch (e) { this.__ao = null; console.error('[anim-outils]', e); }
     };
 
+    // ARROSOIR PORTÉ : avant-bras relevé, et le bras compense le rebond du corps pour que la main reste à ~40 cm du sol.
+    // Posé en tout dernier (après l'animation des persos, qui fait rebondir le corps) : on enveloppe Toy.update une fois tout chargé.
+    function canCarry(toy) {
+      if (toy.__ao || String(toy.tool || '').indexOf('can') !== 0 || !toy.toolSlot || !toy.root.parent) return;
+      toy.armR.rotation.x = -1.3;
+      toy.root.updateMatrixWorld(true);
+      var hw = toy.hand.getWorldPosition(new V3()), dy = 0.42 - (hw.y - hAt(hw.x, hw.z));
+      toy.armR.rotation.x -= clamp(dy / 0.2, -0.3, 0.7);
+      toy.toolSlot.rotation.x = toy.toolRest - toy.armR.rotation.x - 0.35;   // l'arrosoir garde son inclinaison
+    }
+    setTimeout(function () { var u = PROTO.update; PROTO.update = function (dt) { u.call(this, dt); try { canCarry(this); } catch (e) { } }; }, 1500);
     var GP = Object.getPrototypeOf(g), IP = Object.getPrototypeOf(g.island);
     var origShowOff = GP.showOff;
     if (origShowOff) GP.showOff = function () {
@@ -821,11 +829,11 @@
         me.pos.copy(pos); me.player.root.position.copy(pos); me.facing = Math.atan2(dir.x, dir.z); me.player.root.rotation.y = me.facing;
         me.player.__ao = { name: 'vaultL', t: 0, p: p };
         if (pole) {
-          if (hand && p < 0.84) {
+          if (hand && p < 0.82) {
             var base = p < 0.2 ? hand.clone().addScaledVector(dir, 1.0).setY(hand.y - 0.6).lerp(plant, run) : plant;
             var v = hand.clone().sub(base), L = v.length() + 0.3; pole.position.copy(base); pole.quaternion.setFromUnitVectors(UP, v.normalize());
             pole.scale.set(1, Math.max(1, L / (pole.userData.len || 1.5)), 1); pole.visible = true;
-          } else pole.visible = false;
+          } else { pole.visible = false; me.player.toolSlot.visible = true; }   // à l'atterrissage la perche est déjà ramenée en main (avant : elle disparaissait un instant)
         }
         if (!splashed && p >= 0.2) { splashed = true; splash(plant.clone().setY(plant.y + 0.3), 10); snd('splash'); }
       };
@@ -1013,12 +1021,12 @@
     // ------------------------------------------------------------------
     // MAINS NUES : Action sans rien devant — une réponse par matière (au lieu d'un saut identique partout)
     // ------------------------------------------------------------------
-    POSES.touch = { dur: 0.85, keys: [   // on s'accroupit bien bas, le bras sort sur le côté et la main tâte le sol deux fois
+    POSES.touch = { dur: 0.85, keys: [   // on plie les genoux (le corps descend nettement, lisible de dos), le bras sort sur le côté et tâte le sol deux fois
       [0, R({})],
-      [0.22, R({ aR: -1.1, aL: -0.45, aRz: 0.55, aLz: -0.2, bx: 0.5, by: -0.12, bpy: -0.13, hx: 0.35, lL: 0.45, lR: -0.45 }), 'out'],
-      [0.32, R({ aR: -0.85, aL: -0.45, aRz: 0.5, aLz: -0.2, bx: 0.55, by: -0.12, bpy: -0.14, hx: 0.38, lL: 0.45, lR: -0.45 }), 'in'],
-      [0.42, R({ aR: -1.1, aL: -0.45, aRz: 0.55, aLz: -0.2, bx: 0.52, by: -0.1, bpy: -0.13, hx: 0.35, lL: 0.45, lR: -0.45 })],
-      [0.52, R({ aR: -0.85, aL: -0.45, aRz: 0.5, aLz: -0.2, bx: 0.55, by: -0.1, bpy: -0.14, hx: 0.38, lL: 0.45, lR: -0.45 }), 'in'],
+      [0.22, R({ aR: -0.7, aL: -0.3, aRz: 0.75, aLz: -0.35, bx: 0.22, by: -0.2, bpy: -0.24, hx: 0.25, lL: 0.9, lR: -0.9 }), 'out'],
+      [0.32, R({ aR: -0.45, aL: -0.3, aRz: 0.7, aLz: -0.35, bx: 0.28, by: -0.2, bpy: -0.27, hx: 0.3, lL: 0.95, lR: -0.95 }), 'in'],
+      [0.42, R({ aR: -0.7, aL: -0.3, aRz: 0.75, aLz: -0.35, bx: 0.24, by: -0.18, bpy: -0.24, hx: 0.25, lL: 0.9, lR: -0.9 })],
+      [0.52, R({ aR: -0.45, aL: -0.3, aRz: 0.7, aLz: -0.35, bx: 0.28, by: -0.18, bpy: -0.27, hx: 0.3, lL: 0.95, lR: -0.95 }), 'in'],
       [0.85, R({})]] };
     POSES.pat = { dur: 0.85, keys: [   // le bras sort sur le côté et la main tapote ce qui est devant (mur, rocher), deux petits coups
       [0, R({})],
@@ -1045,6 +1053,27 @@
         else if (surf === 'path') { snd('toc', 0.3, 0.8); }
         else { snd('rustle', 0.45); burst(hit, 4, { mats: GRASS, geo: GEO.leaf, size: function () { return rnd(0.025, 0.04); }, up0: 0.4, up1: 1.0, sp0: 0.2, sp1: 0.5, bounce: 0 }); }
       }, ms); });
+    };
+    // CUEILLETTE (fleur, herbe, coquillage, objet spécial) : la plante ne disparaît plus d'un coup avant même qu'on se baisse ;
+    // une copie reste en place, la main la prend au moment où le corps est penché, puis elle monte jusqu'aux mains en rapetissant
+    var origPick = GP.pickUp;
+    if (origPick) GP.pickUp = function (t) {
+      var me = this, src = t && t.mesh, ghost = null;
+      if (src && src.parent) { src.updateMatrixWorld(true); ghost = src.clone(true); src.matrixWorld.decompose(ghost.position, ghost.quaternion, ghost.scale); }
+      var r = origPick.apply(this, arguments);
+      if (!ghost) return r;
+      var gone = !src.parent || !src.visible || !me.scene.getObjectById(src.id);
+      if (!gone) return r;
+      me.scene.add(ghost); var p0 = ghost.position.clone(), s0 = ghost.scale.clone(), q0 = ghost.quaternion.clone();
+      var tug = t.type === 'flower' || t.type === 'weed';
+      tween(0.62, function (e, T) {
+        if (T < 0.17) { if (tug) { var k = T / 0.17; ghost.scale.set(s0.x, s0.y * (1 + 0.12 * Math.sin(k * Math.PI)), s0.z); } return; }   // la main arrive : la tige se tend un peu
+        var u = ease(clamp((T - 0.17) / 0.4)), hw = me.player.hand.getWorldPosition(new V3());
+        ghost.position.lerpVectors(p0, hw, u); ghost.position.y += Math.sin(u * Math.PI) * 0.18;
+        ghost.scale.copy(s0).multiplyScalar(Math.max(0.05, 1 - 0.85 * u)); ghost.quaternion.copy(q0); ghost.rotateY(u * 2.5);
+      }, function () { me.scene.remove(ghost); });
+      if (tug) setTimeout(function () { burst(p0.clone().setY(p0.y + 0.04), 4, { mats: t.type === 'weed' ? GRASS : DIRT, geo: GEO.lump, size: function () { return rnd(0.01, 0.02); }, up0: 0.5, up1: 1.1, sp0: 0.2, sp1: 0.6 }); }, 190);
+      return r;
     };
     var pickN = 0, pickT = 0, origCollect = GP.collectDrops;
     if (origCollect) GP.collectDrops = function () {
