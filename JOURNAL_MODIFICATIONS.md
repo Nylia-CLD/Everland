@@ -3,6 +3,13 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — 10.7 suite : fenêtres au doigt (branche claude/tactile-107b)
+- Nouveau robot `bots/tactile/audit.mjs` : ouvre 45 écrans (menu, sac, roue, téléphone et ses 17 applis, 5 onglets de Paramètres, boutique, mairie, établi, dialogues…) sur iPhone couché (750×342) et petit Android (740×360), relève boutons hors de l'écran, texte coupé, boutons de moins de 34 px, et prend une photo de chaque écran.
+- `ui/theme-clair.css` (fin) : sur écran bas ou étroit, `.win .body` défile (Paramètres Jeu / Graphismes / Ma partie étaient coupés sans recours) ; `.modebar` caché pendant une fenêtre ; `.seg` 48 px et points du téléphone plus faciles à toucher au doigt ; hauteur du téléphone limitée à l'écran.
+- Faux positifs connus du robot : avec `zoom` (fenêtres à 0,78, téléphone à 0,62), Chrome donne des positions décalées : Retour du téléphone et bouton rond du sac signalés « hors écran » alors qu'ils se voient sur la photo. Toujours regarder la photo.
+- Sac couché : `.b2-x` posé sur le bord (max-height 460 px, largeur > 700 px). Robot : `ECRANS=sac,tel-encyclo TEL=iphone-couche` pour ne refaire que quelques écrans.
+- Pas vérifié : vrai téléphone (doigt, barre d'adresse qui se cache, encoche).
+
 ## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
 - Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
 - `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.
@@ -1324,3 +1331,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 23/12 — meubles à thème (8.6) : famille zen
 - meubles3d.ts : nouveaux objets Table basse zen (f_zen_table, service à thé), Lanterne de pierre (f_zen_lanterne_pierre, dedans et dehors, foyer allumé), Jardin de sable (f_zen_jardin_sable, sillons ratissés autour de 3 pierres). Le coussin zen a maintenant une théière et deux tasses sur son plateau (c'était un bol seul). Helpers pierre() et teaSet().
 - Les autres objets zen déjà refaits (lanterne en papier, paravent bambou, bonsaï, pont rouge, tapis sauge) sont gardés : revus sur planche, corrects.
+## 23/12 — maison de la joueuse (7.7) : milieu de pièce
+- cosy.ts starterFurniture : le centre de la maison neuve restait vide. Ajout d'un grand tapis patchwork au centre avec un chat en peluche, d'un monstera et d'une radio entre les deux fenêtres du fond, d'un caoutchouc devant à gauche (rien devant la porte). Seulement pour une maison neuve ; tout se déplace et se range.
+## 23/12 — musée, galerie des fossiles (7.4) : mur du fond
+- interior.ts : le mur du fond de la galerie (aplat bleu-vert de 48 m) reçoit 14 travées entre les pilastres : soubassement à panneaux, grands cadres clairs, cimaise et plinthe. Squelettes vérifiés : aucune boîte qui en croise une autre (fait plus tôt dans la PR 125).
