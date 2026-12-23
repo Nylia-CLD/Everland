@@ -3,6 +3,10 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (nuit) — Échelle v3 (branche claude/echelle-v3)
+- `actors/toy.ts`, bloc `ladder`, refait d'après la planche interne echelle.png : montants parallèles plus épais (rayon 2,7 cm, écart 20 cm), barreaux plus gros, bague dorée à rivets à chaque barreau, chapeaux et patins vert sauge bombés à rivets, fleur crème sur une traverse en haut, liane à grandes feuilles autour du montant gauche. Hauteur 0,9 m gardée, même `userData.tip`.
+- Vérifié : planche 4 vues et prise en main (Echelle-v3-avant-apres.jpg), tsc. Pas vérifié : la pose de l'échelle contre une falaise en jeu.
+
 ## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
 - Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
 - Le code source est dans game/ ; les HTML se reconstruisent avec `cd game && npm install && npm run build && node scripts_single.mjs`. Ne jamais modifier les HTML à la main.

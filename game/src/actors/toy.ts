@@ -308,21 +308,30 @@ function toolMeshBase(kind: string): THREE.Group {
       g.add(ell(Sg, 0, HC - 0.055, 0.328, 0.012, 0.012, 0.012)); }
     g.userData.tip = new THREE.Vector3(0, HC, 0);
   }
-  else if (kind === 'ladder') {   // 22/12 — échelle refaite, même famille que la pelle (bois verni, vert sauge, or, fleur crème, liane) ; 0,9 m portée à la main
+  else if (kind === 'ladder') {   // 23/12 — échelle v3 d'après la planche interne echelle.png : montants parallèles épais, bagues dorées à rivets à chaque barreau, chapeaux et patins vert sauge, fleur crème en haut, liane ; 0,9 m portée à la main
     const Wv = varnish(TOOL_COLORS.wood), WvD = varnish(0xa8703e, 0.45), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
-    for (const x of [-0.085, 0.085]) { g.add(taper(Wv, [[x, -0.06, 0], [x * 0.97, 0.36, 0], [x * 0.93, 0.78, 0]], 0.017, 0.015, 16, 10));                     // montants, un peu resserrés en haut
-      const foot = cyl(Sg, 0.02, 0.04, 0.018, 12); foot.position.set(x, -0.075, 0); g.add(foot);                                                                 // patins vert sauge
-      g.add(ell(Au, x * 0.93, 0.79, 0, 0.017, 0.012, 0.017)); }                                                                                                    // embouts dorés
-    for (let k = 0; k < 6; k++) { const y = 0.0 + k * 0.14, w = 0.085 * (1 - (y + 0.06) / 0.84 * 0.07);
-      const st = cyl(WvD, 0.012, w * 2, 0.012, 10); st.rotation.z = Math.PI / 2; st.position.y = y; g.add(st);
-      for (const sx of [-1, 1]) { const b2 = torus(Au, 0.0175, 0.0035); b2.rotation.x = Math.PI / 2; b2.position.set(sx * w, y, 0); g.add(b2); } }
-    { const f = new THREE.Group(); f.position.set(0, 0.70 + 0.012, 0.014); f.scale.setScalar(1.3);                                                            // petite fleur crème sur le dernier barreau
-      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0, 0.009, 0.009, 0.0035)); }
-      f.add(ell(Au, 0, 0, 0.003, 0.005, 0.005, 0.004)); g.add(f);
-      const vp: [number, number, number][] = []; for (let k = 0; k <= 30; k++) { const t = k / 30, a = t * Math.PI * 7; vp.push([-0.085 * (1 - t * 0.07) + Math.sin(a) * 0.02, 0.05 + t * 0.6, Math.cos(a) * 0.02]); }
-      g.add(taper(Lf, vp, 0.004, 0.003, 90, 6));
-      for (const k of [4, 11, 18, 25]) { const [x, y, z] = vp[k]; const l = ell(k % 2 ? LfD : Lf, x - 0.012, y + 0.004, z + 0.008, 0.017, 0.007, 0.0035); l.rotation.z = 0.6; g.add(l); } }
-    g.userData.tip = new THREE.Vector3(0, 0.79, 0);
+    const X = 0.1, R = 0.027, TOP = 0.77;
+    for (const x of [-X, X]) { g.add(taper(Wv, [[x, -0.05, 0], [x, 0.36, 0], [x, TOP, 0]], R, R * 0.96, 16, 14));        // montants parallèles
+      // chapeau vert sauge arrondi avec un rivet doré
+      const cap = cyl(Sg, R + 0.004, 0.03, R + 0.004, 18); cap.position.set(x, TOP + 0.008, 0); g.add(cap); g.add(ell(Sg, x, TOP + 0.023, 0, R + 0.004, 0.014, R + 0.004)); g.add(ell(Au, x, TOP + 0.01, R + 0.004, 0.005, 0.005, 0.003));
+      // patin vert sauge bombé avec deux rivets
+      const foot = cyl(Sg, R + 0.006, 0.036, R + 0.011, 18); foot.position.set(x, -0.062, 0); g.add(foot); g.add(ell(Sg, x, -0.08, 0, R + 0.011, 0.006, R + 0.011));
+      for (const a2 of [-0.5, 0.5]) g.add(ell(Au, x + Math.sin(a2) * (R + 0.01), -0.062, Math.cos(a2) * (R + 0.01), 0.0048, 0.0048, 0.003)); }
+    for (let k = 0; k < 6; k++) { const y = 0.03 + k * 0.13;
+      const st = cyl(WvD, 0.019, X * 2, 0.019, 14); st.rotation.z = Math.PI / 2; st.position.y = y; g.add(st);
+      for (const sx of [-1, 1]) { const band = cyl(Au, R + 0.003, 0.036, R + 0.003, 20); band.position.set(sx * X, y, 0); g.add(band);
+        for (const a2 of [-0.45, 0.45]) g.add(ell(Au, sx * X + Math.sin(a2) * (R + 0.003), y, Math.cos(a2) * (R + 0.003), 0.0042, 0.0042, 0.0028)); } }
+    { // fleur crème entre les chapeaux, sur une traverse du haut, deux feuilles
+      const tb = cyl(WvD, 0.014, X * 2, 0.014, 12); tb.rotation.z = Math.PI / 2; tb.position.y = TOP - 0.012; g.add(tb);
+      const f = new THREE.Group(); f.position.set(0, TOP - 0.008, 0.02); f.scale.setScalar(1.9);
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0, 0.009, 0.009, 0.0038)); }
+      f.add(ell(Au, 0, 0, 0.003, 0.0052, 0.0052, 0.0042)); g.add(f);
+      for (const sx of [-1, 1]) { const l = ell(sx > 0 ? Lf : LfD, sx * 0.042, TOP - 0.012, 0.018, 0.02, 0.009, 0.0045); l.rotation.z = sx * 0.2; g.add(l); }
+      // liane qui monte autour du montant gauche, grandes feuilles
+      const vp: [number, number, number][] = []; for (let k = 0; k <= 36; k++) { const t = k / 36, a = t * Math.PI * 6; vp.push([-X + Math.sin(a) * (R + 0.006), 0.0 + t * 0.66, Math.cos(a) * (R + 0.006)]); }
+      g.add(taper(Lf, vp, 0.005, 0.0038, 110, 6));
+      for (const k of [3, 9, 15, 21, 27, 33]) { const [x, y, z] = vp[k]; const l = ell(k % 4 === 1 ? LfD : Lf, x - 0.016, y + 0.006, z + 0.008, 0.021, 0.0095, 0.0042); l.rotation.z = 0.55; g.add(l); } }
+    g.userData.tip = new THREE.Vector3(0, TOP + 0.03, 0);
   }
   else if (kind === 'pole') {   // 22/12 — perche refaite : bambou verni, nœuds vert sauge cerclés d'or, poignée crème au milieu, embouts vert sauge ; 1,5 m
     const Bb = varnish(0xd8c27a, 0.4), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.6), Lf = varnish(0x7fa856, 0.5);
