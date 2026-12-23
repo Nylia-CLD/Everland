@@ -848,19 +848,61 @@ function star(K: Kit, m: THREE.Material, x: number, y: number, z: number, r: num
 function starLamp() {
   const K = new Kit(), Au = gold();
   let glow = MC.get('etoile'); if (!glow) { glow = new THREE.MeshStandardMaterial({ color: 0xbfe3f8, emissive: 0x9fd3f2, emissiveIntensity: 0.6, roughness: 0.35 }); MC.set('etoile', glow); }
-  K.turned(wood(0xf2e4c8), [[0, 0], [0.12, 0], [0.12, 0.03], [0.05, 0.05], [0, 0.05]], 0, 0, 0); K.cyl(Au, 0.012, 0.3, 0, 0.2, 0, 0.012);
-  star(K, glow, 0, 0.5, 0, 0.17, 0.5); for (let k = 0; k < 3; k++) star(K, Au, Math.sin(k * 2.1) * 0.16, 0.34 + k * 0.1, Math.cos(k * 2.1) * 0.05 + 0.06, 0.025);
+  // 23/12 : socle en petit nuage (était un disque de bois) et étoile plus bombée
+  const Cl = fabric(0xf6f4ff); for (const [x, z, r] of [[0, 0, 0.11], [0.09, 0.03, 0.08], [-0.09, 0.02, 0.085], [0.02, -0.08, 0.075], [-0.03, 0.08, 0.07]]) K.ball(Cl, r, x, 0.05, z, 1, 0.62, 1);
+  K.cyl(Au, 0.012, 0.3, 0, 0.1, 0, 0.012);
+  star(K, glow, 0, 0.5, 0, 0.17, 0.75); K.ring(Au, 0.022, 0.006, 0, 0.365, 0, Math.PI / 2); for (let k = 0; k < 3; k++) star(K, Au, Math.sin(k * 2.1) * 0.16, 0.34 + k * 0.1, Math.cos(k * 2.1) * 0.05 + 0.06, 0.025);
   return K.build();
 }
 function peachChair() {
-  const K = new Kit(), Pc = fabric(0xf7b3a0), Pc2 = fabric(0xf9c9b4), Cr = fabric(0xfbefd6), Lf = fabric(0x7fa856);
-  const shell = new THREE.SphereGeometry(0.38, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.68);
-  K.add(shell, Pc, 0, 0.55, -0.05, -Math.PI / 2 + 0.45, 0, 0, 1, 1.05, 1);                                                                     // coque ouverte vers l'avant et le haut
-  K.add(new THREE.SphereGeometry(0.37, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.68), Pc2, 0, 0.55, -0.05, -Math.PI / 2 + 0.45, 0, 0, 0.98, 1.03, 0.98);
-  K.add(new THREE.SphereGeometry(0.04, 10, 8), fabric(0xe89888), 0, 0.9, -0.2, 0, 0, 0, 0.5, 2.4, 0.5);                                          // sillon de la pêche
-  K.add(new RoundedBoxGeometry(0.42, 0.1, 0.36, 3, 0.05), Cr, 0, 0.34, 0.05);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.add(new THREE.CylinderGeometry(0.02, 0.016, 0.3, 10), Lf, sx * 0.17, 0.13, sz * 0.15, -sz * 0.3, 0, sx * 0.3);
-  K.add(new THREE.SphereGeometry(0.06, 10, 6), Lf, 0.0, 0.92, -0.08, 0.3, 0, 0, 1.5, 0.3, 0.8);                                             // feuille en haut
+  // 23/12 : refait. Avant : une coque fine posée au-dessus d'un tabouret à pattes vertes (on voyait le bord de la coque, ça faisait coquille vide).
+  // Maintenant : une demi-pêche rembourrée pour s'asseoir, une coque épaisse derrière comme un dossier enveloppant, bourrelet au bord, tige et feuille.
+  const K = new Kit(), Pc = fabric(0xf7b3a0), Pc2 = fabric(0xfbd3bf), Pr = fabric(0xf09a88), Cr = fabric(0xfbefd6), Lf = fabric(0x7fa856), St = wood(0x7a5434, 0.6);
+  K.ball(Pc, 0.37, 0, 0.2, 0, 1, 0.46, 1);                                                            // assise : demi-pêche bombée
+  K.ball(Pr, 0.3, 0, 0.12, 0, 1.18, 0.35, 1.18);                                                      // dessous plus rosé
+  K.add(new THREE.CylinderGeometry(0.31, 0.31, 0.06, 32), Cr, 0, 0.36, 0.02); K.ring(Cr, 0.31, 0.03, 0, 0.36, 0.02);   // galette crème et son boudin
+  K.ball(fabric(0xead9b8), 0.018, 0, 0.395, 0.02, 1, 0.5, 1);                                         // bouton de capiton
+  const R = 0.42, cy = 0.36, cz = -0.04, tM = Math.PI * 0.56;
+  K.add(new THREE.SphereGeometry(R, 32, 16, Math.PI, Math.PI, 0, tM), Pc, 0, cy, cz);                 // coque arrière
+  const gIn = new THREE.SphereGeometry(R - 0.05, 32, 16, Math.PI, Math.PI, 0, tM);                    // garnissage intérieur clair, faces tournées vers le dedans
+  { const ix = gIn.index!.array as Uint16Array | Uint32Array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k]; ix[k] = ix[k + 2]; ix[k + 2] = t; } const nm = gIn.attributes.normal.array as Float32Array; for (let k = 0; k < nm.length; k++) nm[k] = -nm[k]; }
+  K.add(gIn, Pc2, 0, cy, cz);
+  K.ring(Pc, R - 0.025, 0.032, 0, cy, cz, 0, Math.PI);                                                // bourrelet du bord (cache l'épaisseur)
+  const pts: number[][] = []; for (let k = 0; k <= 10; k++) { const t = k / 10 * tM; pts.push([0, cy + Math.cos(t) * (R + 0.004), cz - Math.sin(t) * (R + 0.004)]); }
+  K.tube(Pr, pts, 0.012, 0, 0, 0, 20);                                                                // sillon de la pêche dans le dos
+  K.cyl(St, 0.018, 0.08, 0, cy + R - 0.01, cz - 0.02, 0.012, -0.3);                                   // tige
+  K.ball(Lf, 0.08, 0.06, cy + R + 0.06, cz - 0.04, 1.2, 0.22, 0.55);                                  // feuille
+  K.tube(fabric(0x5f8a46), [[0.0, cy + R + 0.06, cz - 0.04], [0.06, cy + R + 0.072, cz - 0.04], [0.14, cy + R + 0.06, cz - 0.04]], 0.005, 0, 0, 0, 8);   // nervure
+  return K.build();
+}
+/** table champignon : grand chapeau à pois posé sur un pied trapu, mousse et petits champignons au pied */
+function mushroomTable() {
+  const K = new Kit(), Cap = enamel(0xd8503a), Dot = enamel(0xfbefd6), Stem = fabric(0xf2e4c8), Gill = fabric(0xe8d2b0), Ms = fabric(0x7fa856), H = 0.56;
+  K.turned(Stem, [[0, 0], [0.2, 0], [0.22, 0.03], [0.16, 0.1], [0.12, 0.3], [0.13, H - 0.08], [0, H - 0.08]], 0, 0, 0);     // pied trapu
+  K.add(new THREE.CylinderGeometry(0.44, 0.44, 0.02, 40), Gill, 0, H - 0.07, 0);                                          // lamelles
+  K.add(new THREE.SphereGeometry(0.46, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), Cap, 0, H - 0.07, 0, 0, 0, 0, 1, 0.16, 1);   // chapeau bombé
+  K.add(new THREE.CylinderGeometry(0.4, 0.4, 0.01, 40), Cap, 0, H, 0);                                                    // plateau plat pour poser
+  for (let k = 0; k < 9; k++) { const a = k * 2.4, r = 0.13 + (k % 3) * 0.1; K.ball(Dot, 0.035 + (k % 2) * 0.012, Math.cos(a) * r, H + 0.004, Math.sin(a) * r, 1, 0.12, 1); }
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.3; K.ball(Dot, 0.03, Math.cos(a) * 0.43, H - 0.05, Math.sin(a) * 0.43, 1, 0.5, 1); }   // pois sur le bord
+  for (const [x, z, r] of [[0.2, 0.1, 0.06], [-0.18, 0.16, 0.05], [0.05, -0.22, 0.055]]) K.ball(Ms, r, x, 0.02, z, 1.5, 0.35, 1.3);
+  for (const [x, z, h] of [[0.26, -0.06, 0.08], [0.3, 0.02, 0.06]]) { K.cyl(Stem, 0.012, h, x, 0, z, 0.015); K.ball(Cap, 0.03, x, h, z, 1, 0.6, 1); }   // petits champignons
+  return K.build();
+}
+/** miroir de fée : ovale sur pied, cadre en liane dorée, fleurs et feuilles */
+function fairyMirror() {
+  const K = new Kit(), Au = gold(), Lf = fabric(0x7fa856), Wd = wood(0xf2e4c8, 0.45);
+  let glass = MC.get('miroirFee'); if (!glass) { glass = new THREE.MeshPhysicalMaterial({ color: 0xcfe6f2, roughness: 0.06, metalness: 0.2, clearcoat: 1, emissive: 0x8fb8d0, emissiveIntensity: 0.12 }); MC.set('miroirFee', glass); }
+  K.turned(Wd, [[0, 0], [0.18, 0], [0.18, 0.03], [0.07, 0.06], [0, 0.06]], 0, 0, 0);
+  for (const sx of [-1, 1]) K.tube(Wd, [[sx * 0.1, 0.05, 0], [sx * 0.2, 0.3, 0], [sx * 0.27, 0.62, 0]], 0.016, 0, 0, 0, 12);          // pied en lyre
+  const cy = 0.9, a = 0.27, b = 0.38;
+  K.add(new THREE.CircleGeometry(1, 40), glass, 0, cy, 0.01, 0, 0, 0, a, b, 1);
+  K.add(new THREE.CircleGeometry(1, 40), Wd, 0, cy, -0.012, 0, Math.PI, 0, a + 0.02, b + 0.02, 1);                                     // dos
+  K.add(new THREE.TorusGeometry(1, 0.06, 8, 48), Au, 0, cy, 0, 0, 0, 0, a + 0.012, b + 0.012, 0.5);                                   // cadre
+  for (let k = 0; k < 14; k++) { const t = k / 14 * Math.PI * 2, x = Math.sin(t) * (a + 0.02), y = cy + Math.cos(t) * (b + 0.02); K.ball(Lf, 0.03, x, y, 0.02, 1.4, 0.7, 0.4); }   // feuilles de la liane
+  const Fl = [0xf4b6c8, 0xfbe7a0, 0xc9b4f0];
+  for (let k = 0; k < 5; k++) { const t = (k / 5) * Math.PI * 2 + 0.4, x = Math.sin(t) * (a + 0.03), y = cy + Math.cos(t) * (b + 0.03);
+    for (let q = 0; q < 5; q++) { const u = q * Math.PI * 0.4; K.ball(fabric(Fl[k % 3]), 0.022, x + Math.cos(u) * 0.022, y + Math.sin(u) * 0.022, 0.035, 1, 1, 0.4); } K.ball(Au, 0.012, x, y, 0.045); }
+  star(K, Au, 0, cy + b + 0.06, 0, 0.04);
   return K.build();
 }
 function counterStool() {
@@ -1340,6 +1382,8 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D, st
   ['f_feerie_chaise_lune', 'Chaise croissant de lune', 3600, moonChair, '🌙'],
   ['f_feerie_etoile', 'Lampe étoile', 1800, starLamp, '⭐'],
   ['f_feerie_fauteuil_peche', 'Fauteuil pêche', 2800, peachChair, '🍑'],
+  ['f_feerie_table_champignon', 'Table champignon', 3000, mushroomTable, '🍄'],
+  ['f_feerie_miroir', 'Miroir de fée', 3800, fairyMirror, '🪞'],
   ['f_retro_tabouret', 'Tabouret de comptoir rétro', 1300, counterStool, '🪑'],
   ['f_retro_jukebox', 'Juke-box', 6800, jukebox, '🎵'],
   ['f_nautique_barre', 'Barre de navire', 2600, shipWheel, '⚓', 1, 1, 'both'],
