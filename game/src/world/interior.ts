@@ -19,7 +19,7 @@ import { abords } from './abords';
 import { solTex, murTex, rugosite, type SolKind, type MurKind } from './matieres';
 import { tapisHabitant } from './tapis3d';
 import { detailler } from './grain';
-import { comptoir, tapisRond, grandTapis, cheminMarche } from './publics3d';
+import { comptoir, tapisRond, grandTapis, cheminMarche, estrade } from './publics3d';
 const posé = (o: THREE.Object3D, x: number, z: number, y = 0.002) => (o.position.set(x, y, z), o);
 import { dressVillager, STYLE_HABITANT } from './villagerdeco';
 import { Toy } from '../actors/toy';
@@ -563,8 +563,7 @@ export function shopInterior(daily, seeds) {
     }
     (s2.position.set(-5.4, 0, 4.6), g.add(s2), solid(-5.7, -5.1, 4.3, 4.9));
     {
-      (g.add(rbox(M(9067062, 0.7), -3.6, 0, 2.2, 2.6, 0.78, 0.9, 0.04)),
-        g.add(rbox(M(16181972, 0.8), -3.6, 0.78, 2.2, 2.7, 0.04, 1, 0.02)),
+      (g.add(posé(comptoir(2.6, 9067062, 16181972, 0.755, false), -3.6, 2.2, 0)),   // 23/12 : meuble des accessoires mouluré comme les comptoirs
         solid(-3.6 - 1.35, -3.6 + 1.35, 2.2 - 0.5, 2.2 + 0.5));
       const kinds = ['strawhat', 'cap', 'beanie', 'glasses', 'bow', 'flowercrown', 'scarf'],
         z = [15255664, 4879080, 15761266, 3945006, 15223402, 16747188, 5939274];
@@ -607,8 +606,7 @@ export function shopInterior(daily, seeds) {
         z = -3.85 + row * 3.64,
         pw = 2.27,
         pd = 1.83;
-      (g.add(rbox(woodS, x, 0, z, pw, 0.22, pd, 0.05)),
-        g.add(rbox(M([15976128, 13625044, 16180404][row % 3], 0.9), x, 0.22, z, pw - 0.12, 0.03, pd - 0.12, 0.03)));
+      g.add(posé(estrade(pw, pd, 11565642, [0xc98a90, 0x7fa892, 0xcfae72][row % 3]), x, z, 0));   // 23/12 : vraie estrade (bois mouluré, feutrine, laiton) au lieu de deux pavés
       const c = b.getCenter(new THREE.Vector3());
       (hat.position.set(x - c.x, 0.25 - b.min.y, z - c.z), g.add(hat));
       const tag = sign(itemDef(id).price + ' P', 0.88);
@@ -622,8 +620,8 @@ export function shopInterior(daily, seeds) {
     (k.position.set(0.6, 3.1, -7.9), (k.visible = false), g.add(k));
   }
   {
-    const nv = rbox(M(7913200, 0.6), 7.5, 0, 5.6, 2.4, 0.85, 0.9, 0.05);
-    (g.add(nv), g.add(box(M(14218495, 0.05, { transparent: true, opacity: 0.22, depthWrite: false }), 7.5, 1.37, 5.6, 2.35, 1.04, 0.85)));
+    const nv = posé(comptoir(2.4, 0x4f7fa8, 0xf2e6cc, 0.785, false), 7.5, 5.6, 0);   // 23/12 : meuble mouluré peint en bleu
+    (g.add(nv), g.add(box(M(14218495, 0.05, { transparent: true, opacity: 0.22, depthWrite: false }), 7.5, 1.37, 5.6, 2.35, 1.04, 0.7)));
     const suit = new THREE.Group();
     suit.add(rbox(M(1976900, 0.4), 0, 0, 0, 0.42, 0.55, 0.16, 0.08));
     for (const cols of [-1, 1])
