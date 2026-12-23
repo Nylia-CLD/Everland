@@ -690,7 +690,7 @@ export class Game {
             this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.006;
             return;
           }
-          ((this.camInputT = this.camRotT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
+          ((this.camInputT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
         }),
         this.canvas.addEventListener('contextmenu', (e) => e.preventDefault()));
       this.bindTouchCam();
@@ -754,7 +754,7 @@ export class Game {
       if (this.aim) { this.aim.yaw -= dx * 0.006; this.aim.pitch = Math.max(0.15, Math.min(1.35, this.aim.pitch - dy * 0.006)); return; }
       if (this.topView && !this.interior) return;
       if (this.interior) { this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.008; return; }
-      this.camYaw -= dx * 0.008; this.camInputT = this.camRotT = performance.now();
+      this.camYaw -= dx * 0.008; this.camInputT = performance.now();
       if (this.camMode === 'fps') this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.006));
     });
     const up = (e: PointerEvent) => { if (pts.delete(e.pointerId) && pts.size === 2) { pinch0 = gap(); dist0 = zoomRef(); } };
@@ -4803,7 +4803,7 @@ export class Game {
     if (tp) { this.camClearN = 0; this.camObsT = 0; }
     const w0 = want.clone();
     if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5));
-    if (tp && !this.interior) { this.camPull = this.camNeed; this.camClearN = 1; want.copy(w0); this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5)); }
+    if (tp && !this.interior) { this.camPull = this.camNeed; this.camLow = +this.camUnder; this.camClearN = 1; want.copy(w0); this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5)); }
     if (low) this.safe('caméra sol', () => this.camGround(target, want));
     if (tp && !this.interior) this.camera.position.copy(want);
     // même lissage qu'avant à 60 images/s, mais compté en temps réel : sur un PC lent la caméra ne traîne plus derrière la souris
@@ -4825,7 +4825,7 @@ export class Game {
   private camLast = { yaw: 0, dist: 0, mode: '' }; private camTouch = 0;
   /** vrai pendant 2,5 s après que la joueuse a tourné ou zoomé la caméra */
   camInputT = -1e9;   // dernier geste (rotation, molette, pincer) : l'aide anti-toit se tait 2,5 s
-  camRotT = -1e9;     // 23/12 : essai « aide active pendant la rotation » retiré (mesure des bots : sauts de 3 m et caméra sous le ponton)
+  // 23/12 : essai « aide active pendant la rotation » retiré (mesure des bots : sauts de 3 m et caméra sous le ponton)
   camManual() {
     // 22/12 soir : seulement un vrai geste (souris, molette, doigt). Avant, tout changement de camYaw / camDist comptait,
     // même posé par le jeu ou un test : l'aide restait coupée et le toit du musée cachait le personnage (photo des bots sur la place).
@@ -4886,7 +4886,7 @@ export class Game {
     }
     want.y = Math.min(need, target.y + 14);
   }
-  private camNeed = 0; private camClearN = 0; private camUnder = false; private camPullT = 0; private camLerpT = 0; private camPrevT = new THREE.Vector3(1e9, 0, 0);
+  private camNeed = 0; private camClearN = 0; private camUnder = false; private camLow = 0; private camPullT = 0; private camLerpT = 0; private camPrevT = new THREE.Vector3(1e9, 0, 0);
   camClear(target: THREE.Vector3, want: THREE.Vector3, dt: number, rise = 2.5) {
     this.camObsUpdate(dt);
     if (this.camManual()) this.camNeed = 0;
@@ -4903,10 +4903,13 @@ export class Game {
     const need = this.camNeed;
     // temps réel (pas le dt plafonné du jeu) : sur un ordinateur lent la vue mettait plusieurs secondes à se dégager du toit
     const now = performance.now(), rdt = Math.min(0.25, Math.max(dt, (now - (this.camPullT || now)) / 1000)); this.camPullT = now;
-    const tourne = now - this.camRotT < 600;   // pendant qu'elle tourne : plus doux, pour que la caméra glisse au lieu de sauter
-    this.camPull += (need - this.camPull) * (1 - Math.exp(-rdt * (need > this.camPull ? (tourne ? 3 : 5) : 1.5)));   // vite pour dégager la vue, doux pour revenir
-    const f = this.camPull; if (f < 0.01) return;
-    want.set(target.x + (want.x - target.x) * (1 - f), this.camUnder ? want.y + (target.y + 1.45 - want.y) * Math.min(1, f / 0.6) : want.y + f * rise, target.z + (want.z - target.z) * (1 - f));
+    this.camPull += (need - this.camPull) * (1 - Math.exp(-rdt * (need > this.camPull ? 3.5 : 1.5)));   // vite pour dégager la vue, doux pour revenir
+    const f = this.camPull;
+    // de la vue au-dessus du toit (0) à la vue sous l'auvent (1) en glissant : le passage d'un coup faisait sauter la caméra de 5 m près de la mairie
+    this.camLow = f < 0.05 ? +this.camUnder : this.camLow + (+this.camUnder - this.camLow) * (1 - Math.exp(-rdt * 3));
+    if (f < 0.01) return;
+    const haut = want.y + f * rise, bas = want.y + (target.y + 1.45 - want.y) * Math.min(1, f / 0.6);
+    want.set(target.x + (want.x - target.x) * (1 - f), haut + (bas - haut) * this.camLow, target.z + (want.z - target.z) * (1 - f));
   }
   updateHint() {
     if (this.gridOn && !this.placing && !this.deco) { this.gridOn = false; this.island?.setGrid(this.topView); }   // le quadrillage s'éteint en quittant la construction

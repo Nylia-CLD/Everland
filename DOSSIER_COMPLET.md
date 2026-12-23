@@ -305,7 +305,6 @@ GitHub affiche encore les PR 159, 168 et 175 comme ouvertes : leur contenu est d
 |---|---|---|
 | Printemps, été, automne au niveau de l'hiver | `/mnt/project-files/decor/saisons/trois-saisons.patch` | Marcher en jeu et mesurer la fluidité |
 | Écailles, carapaces et os | branche `claude/matieres-faune`, sans PR | Vérification en image |
-| Claquement de caméra près de la mairie | rapports des bots du 23/12 | Trouver ce qui change la distance d'un coup |
 | Planches `pelle-couleurs`, `lunettes-grenouille`, `sacs` | `/mnt/project-files/planches-chatgpt/` | Modèles 3D |
 | Les bots eux-mêmes et leurs rapports | branche `claude/project-thread-o6copi` | **Pas dans la version principale** (seuls `duo` et `tactile` y sont) |
 
@@ -319,7 +318,6 @@ La liste complète est dans `TODO.md`. Certaines vieilles cases y sont restées 
 - Corriger ce qu'elle signale, un bug à la fois, surtout les images figées et les dialogues.
 - Partie neuve : argent bloqué à 1 000 Poufs alors que les projets coûtent 3 000 à 5 000, rien de nouveau les jours 2 et 3, objectifs intermédiaires après le camping.
 - Poser un bâtiment près du départ demande encore 3 à 8 essais.
-- Claquement de la caméra près de la mairie.
 
 ### Priorité 2 : finitions
 - Trois saisons à terminer, matières de la faune, petits insectes montrés trop petits.
