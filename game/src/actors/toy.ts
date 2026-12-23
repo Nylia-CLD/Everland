@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { headHit } from './headGrid';
 import { SPECIES_BY_ID, Species } from '../core/data';
 import { hasModel, rawModel } from '../world/models';
-import { grain } from '../world/grainProc';
+import { grain } from '../world/grainMeubles';
 import { HAB_FACE, HAB_POSE, hasHab, habPart } from './habitants3d';
 import { headGeo, torsoGeo, limbGeo, torsoSDF, armSDF, legSDF, clothShell, shellGeo, smax as smaxF, smin as smin2, ellipsoid as ellipsoidF } from './sculptBody';
 
