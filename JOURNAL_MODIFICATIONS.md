@@ -3,6 +3,13 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — 10.7 suite : fenêtres au doigt (branche claude/tactile-107b)
+- Nouveau robot `bots/tactile/audit.mjs` : ouvre 45 écrans (menu, sac, roue, téléphone et ses 17 applis, 5 onglets de Paramètres, boutique, mairie, établi, dialogues…) sur iPhone couché (750×342) et petit Android (740×360), relève boutons hors de l'écran, texte coupé, boutons de moins de 34 px, et prend une photo de chaque écran.
+- `ui/theme-clair.css` (fin) : sur écran bas ou étroit, `.win .body` défile (Paramètres Jeu / Graphismes / Ma partie étaient coupés sans recours) ; `.modebar` caché pendant une fenêtre ; `.seg` 48 px et points du téléphone plus faciles à toucher au doigt ; hauteur du téléphone limitée à l'écran.
+- Faux positifs connus du robot : avec `zoom` (fenêtres à 0,78, téléphone à 0,62), Chrome donne des positions décalées : Retour du téléphone et bouton rond du sac signalés « hors écran » alors qu'ils se voient sur la photo. Toujours regarder la photo.
+- Sac couché : `.b2-x` posé sur le bord (max-height 460 px, largeur > 700 px). Robot : `ECRANS=sac,tel-encyclo TEL=iphone-couche` pour ne refaire que quelques écrans.
+- Pas vérifié : vrai téléphone (doigt, barre d'adresse qui se cache, encoche).
+
 ## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
 - Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
 - `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.
@@ -1313,3 +1320,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Cause 2 : les 4 trouvailles données pour faire venir le Prof. Mottie n'étaient pas comptées au musée (« 0 trouvailles sur 107 » juste après). Correctif : syncQuestMuseum les expose, et l'objectif les compte.
 - Testé : jour 1 complet (maison, mairie, boutique, 4 trouvailles, musée, 3 parcelles, camping) puis jours 2 et 3 (horloge avancée) : aucune erreur, objectif « 4 trouvailles sur 107 ».
 - Correctif caméra anti-claquement : NON poussé (les bots mesurent qu'il ne règle pas la mairie). Patch gardé dans /mnt/project-files/camera/.
+## 23/12 — maison de la joueuse (7.7) : milieu de pièce
+- cosy.ts starterFurniture : le centre de la maison neuve restait vide. Ajout d'un grand tapis patchwork au centre avec un chat en peluche, d'un monstera et d'une radio entre les deux fenêtres du fond, d'un caoutchouc devant à gauche (rien devant la porte). Seulement pour une maison neuve ; tout se déplace et se range.
+## 23/12 — musée, galerie des fossiles (7.4) : mur du fond
+- interior.ts : le mur du fond de la galerie (aplat bleu-vert de 48 m) reçoit 14 travées entre les pilastres : soubassement à panneaux, grands cadres clairs, cimaise et plinthe. Squelettes vérifiés : aucune boîte qui en croise une autre (fait plus tôt dans la PR 125).
