@@ -265,6 +265,15 @@ export function mairieInterior(tent = false, flag22 = 0) {
     solid = (x0, x1, z0, z1) => I.solids.push({ x0: x0, x1: x1, z0: z0, z1: z1 });
   (g.add(box(woodL, 0, 0.5, -3.97, 11, 1, 0.05)), g.add(box(wood, 0, 1.02, -3.94, 11, 0.06, 0.08)));
   for (const sx of [-1, 1]) (g.add(box(woodL, sx * 5.47, 0.5, 0, 0.05, 1, 8)), g.add(box(wood, sx * 5.44, 1.02, 0, 0.08, 0.06, 8)));
+  // 23/12 (7.2) : le lambris était une planche plate : panneaux à cadre en relief, plinthe et cimaise moulurées
+  {
+    const pan = M(0xb8844e, 0.75), cad = M(0x8a5a32, 0.7);
+    const rangee = (n: number, L: number, place: (t: number, o: THREE.Object3D) => void) => { for (let k = 0; k < n; k++) { const t = -L / 2 + (k + 0.5) * (L / n); const a = rbox(cad, 0, 0.14, 0, L / n - 0.1, 0.72, 0.02, 0.008), b = rbox(pan, 0, 0.2, 0, L / n - 0.22, 0.6, 0.032, 0.012); place(t, a); place(t, b); } };
+    rangee(13, 11, (t, o) => { o.position.x = t; o.position.z = -3.94; g.add(o); });
+    for (const sx of [-1, 1]) rangee(9, 8, (t, o) => { o.rotation.y = Math.PI / 2; o.position.x = sx * 5.44; o.position.z = t; g.add(o); });
+    g.add(box(cad, 0, 0.06, -3.93, 11, 0.12, 0.04));
+    for (const sx of [-1, 1]) g.add(box(cad, sx * 5.43, 0.06, 0, 0.04, 0.12, 8));
+  }
   ((I.npc = reception(g, I, 0, -2.3, 9067062, 15983556, 3)),
     I.spots.push({ x: 0, z: -1.4, r: 1.2, kind: 'staff', label: 'Parler à Mme Brindille' }),
     g.add(rbox(M(16774880, 0.9), 0.7, 0.49, -2.25, 0.4, 0.06, 0.3, 0.01)),
