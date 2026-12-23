@@ -19,9 +19,15 @@ if (TEST) { try {
     try { localStorage.setItem('TEST:__secours', JSON.stringify(copie)); } catch { /* */ }
   }
   localStorage.setItem('TEST:__version', TEST_V); localStorage.setItem('TEST:__boot', 'en-cours');
-  const ok = setInterval(() => { if ((window as any).__game?.started) { clearInterval(ok); try { localStorage.setItem('TEST:__boot', 'ok'); } catch { /* */ } } }, 1000);
+  // 23/12 : la vraie fonction, car getItem/setItem sont remplacés juste après (avant, « ok » allait dans « TEST:TEST:__boot » :
+  // le lancement semblait toujours raté et la version suivante mettait la partie TEST de côté au lieu de la garder)
+  const set0 = Storage.prototype.setItem;
+  const ok = setInterval(() => { if ((window as any).__game?.started) { clearInterval(ok); try { set0.call(localStorage, 'TEST:__boot', 'ok'); } catch { /* */ } } }, 1000);
 } catch { /* */ } }
 if (TEST) { const gi = Storage.prototype.getItem, si = Storage.prototype.setItem; (window as any).__ileRawGet = gi; (window as any).__ileRawSet = si; Storage.prototype.getItem = function (k: string) { return gi.call(this, 'TEST:' + k); }; Storage.prototype.setItem = function (k: string, v: string) { return si.call(this, 'TEST:' + k, v); }; (window as any).claude = undefined; document.title = '[TEST] ' + document.title; }
+// 10.5 : copie de secours à chaque nouvelle version, sauvegarde abîmée réparée (core/partie.ts)
+const repare = gardeAuDemarrage(!!TEST);
+{ let vu = 0; addEventListener('ile-sauvegarde-ko', () => { const t = performance.now(); if (vu && t - vu < 180000) return; vu = t; (window as any).__game?.ui?.toast?.('Le navigateur est plein : ta partie ne s\'enregistre plus. Va dans Paramètres → Ma partie → Exporter ma partie pour la garder.', true); }); }
 for (const k of Object.keys(ART)) if (k.startsWith('ui_')) document.documentElement.style.setProperty('--' + k.split('_').join('-'), `url(${ART[k]})`);
 import { getRamps, heightAt, level, cell, idx, W, H, toWorld, SPOTS, GEN } from './world/map';
 import { THEMES, ITEMS, itemDef, ALL_CRITTERS, STAFF, VISITORS } from './core/data';
@@ -37,6 +43,7 @@ import { Toy } from './actors/toy';
 import { thumb, fillThumbs } from './ui/thumbs';
 import { icon } from './ui/icons';
 import { SonIle } from './son';
+import { gardeAuDemarrage } from './core/partie';
 import './game/pickups.js';
 import '../../animations/anim_outils.js';
 import './actors/animPersos'; // animations des personnages : nage, plongée, dialogues, s'asseoir, portes, attente (21/12) // animations des outils (PR 3) : module autonome, utilisé tel quel // notifications de ramassage, chute des objets, carte de collisions (21/12)
@@ -83,7 +90,7 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
     const saved = await Promise.race([game.net.loadSave().catch(() => null), new Promise((r) => setTimeout(() => r('timeout'), 6000))]).then((v) => v === 'timeout' ? game.net.localSave() : v) as any;
     // un seul écran de chargement du début à la fin quand on reprend sa partie (avant : 0 → 100 %, puis de nouveau 0 → 100 %)
     let first: Loader | null = loader; const doneFirst = async () => { if (first) { const f = first; first = null; await f.done(); } };
-    const begin = (save: any) => { game.start(save); const unlock = () => { game.sfx.ensure(); game.sfx.startMusic(game.island.season); removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); }; addEventListener('pointerdown', unlock); addEventListener('keydown', unlock); };
+    const begin = (save: any) => { game.start(save); if (repare) setTimeout(() => game.ui.toast(repare, true), 4000); const unlock = () => { game.sfx.ensure(); game.sfx.startMusic(game.island.season); removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); }; addEventListener('pointerdown', unlock); addEventListener('keydown', unlock); };
     (window as any).__openCreator = () => creator((name, look) => { game.save.name = name; game.setLook(look); }, { name: game.save.name, look: game.save.look });
     let cfg: any = await game.net.shared('island', null);
     if (TEST && !cfg) { const sq = /[?&]seed=(\d+)/.exec(location.search); cfg = { seed: sq ? +sq[1] : 84555, name: 'Doudou (test)' }; game.net.setShared('island', cfg); }
