@@ -690,6 +690,18 @@ function garment(seed: number, col?: number) {
   const bar = P.cyl(P.M(0x9a7a5a, 0.6), 0, -0.03, 0, 0.008, 0.3, 0.008, 6); bar.rotation.z = Math.PI / 2; bar.position.set(0, -0.03, 0); g.add(bar);
   return g;
 }
+/** sol de terrarium peint : terre, gravillons, brindilles et taches de mousse (image, donc pas de veinage de bois) */
+let _solT: THREE.MeshStandardMaterial | null = null;
+function solTerrarium() {
+  if (_solT) return _solT; const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d')!; let sd = 5; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  x.fillStyle = '#5a3e28'; x.fillRect(0, 0, N, N);
+  for (let k = 0; k < 900; k++) { x.fillStyle = `rgba(${R() < 0.5 ? '40,26,16' : '120,90,60'},${0.15 + R() * 0.3})`; x.beginPath(); x.arc(R() * N, R() * N, 2 + R() * 7, 0, 7); x.fill(); }
+  for (let k = 0; k < 260; k++) { const g = 140 + R() * 60; x.fillStyle = `rgb(${g},${g - 8},${g - 20})`; x.beginPath(); x.ellipse(R() * N, R() * N, 1.5 + R() * 3, 1 + R() * 2.5, R() * 3, 0, 7); x.fill(); }
+  for (let k = 0; k < 18; k++) { x.fillStyle = `rgba(${90 + R() * 30},${130 + R() * 30},60,0.55)`; const cx = R() * N, cy = R() * N; for (let q = 0; q < 14; q++) { x.beginPath(); x.arc(cx + (R() - 0.5) * 40, cy + (R() - 0.5) * 30, 4 + R() * 6, 0, 7); x.fill(); } }
+  x.strokeStyle = 'rgba(150,110,70,0.8)'; for (let k = 0; k < 40; k++) { x.lineWidth = 1 + R() * 2; const a = R() * N, b = R() * N, t = R() * 6; x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(t) * 30, b + Math.sin(t) * 30); x.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); t.anisotropy = 8;
+  return (_solT = new THREE.MeshStandardMaterial({ map: t, roughness: 1 }));
+}
 /** MUSÉE : rez-de-chaussée (grand hall + aile Aquarium à gauche + aile Insectes à droite) et 1er étage (galerie des fossiles) */
 export function museumInterior(museum) {
   const g = new THREE.Group(),
@@ -958,7 +970,12 @@ export function museumInterior(museum) {
   (tanks.forEach(([x, z, w, d], ti) => {
     (g.add(rbox(M(6964784, 0.6), x, 0, z, w + 0.2, 0.6, d + 0.2, 0.05)),
       g.add(box(M(9068094, 0.6), x, 0.633, z, w + 0.26, 0.052, d + 0.26)),
-      g.add(box(M(5914152, 0.95), x, 0.735, z, w - 0.07, 0.16, d - 0.07)));
+      g.add(box(solTerrarium(), x, 0.735, z, w - 0.07, 0.16, d - 0.07)));
+    // 23/12 : habitat plus riche (le sol était un aplat brun) : cailloux, coussins de mousse, écorce, feuilles mortes
+    for (let k = 0; k < 4; k++) { const px = x - w / 2 + 0.5 + ((k * 0.37 + ti * 0.21) % 1) * (w - 1), pz = z + ((k % 2 ? 1 : -1) * (d / 2 - 0.35)) * 0.8; g.add(sph(M([0x9a958c, 0xb8b0a2, 0x7f7a72][k % 3], 0.9), px, 0.82, pz, 0.09 + (k % 2) * 0.05, 0.05, 0.07 + (k % 3) * 0.02)); }
+    for (let k = 0; k < 3; k++) { const px = x - w / 2 + 0.7 + k * (w - 1.4) / 2, pz = z + (k === 1 ? -d / 2 + 0.4 : d / 2 - 0.45); g.add(sph(M([0x5f8a3a, 0x7a9a40, 0x4f7a3a][k], 0.98), px, 0.815, pz, 0.24, 0.06, 0.17)); }
+    const ec = cyl(M(0x6a4a30, 0.95), 0, 0, 0, 0.11, 0.55, 0.11, 10, ); ec.rotation.set(0, 0.5 + ti, Math.PI / 2); ec.scale.set(1, 1, 0.45); ec.position.set(x + w / 4, 0.83, z + d / 5); g.add(ec);
+    for (let k = 0; k < 10; k++) { const lf = new THREE.Mesh(new THREE.CircleGeometry(0.045, 7), M([0xb0743a, 0xc8923e, 0x8a5a2a, 0xa8682e][k % 4], 0.95)); lf.scale.set(1, 1.7, 1); lf.rotation.set(-Math.PI / 2, 0, k * 1.9); lf.position.set(x - w / 2 + 0.25 + ((k * 0.618 + ti * 0.3) % 1) * (w - 0.5), 0.817, z - d / 2 + 0.2 + ((k * 0.382 + ti * 0.17) % 1) * (d - 0.4)); g.add(lf); }
     for (let k = 0; k < 5; k++) {
       const px = x - w / 2 + 0.3 + (k * (w - 0.6)) / 4,
         pz = z - d / 2 + 0.25 + (((k * 7 + ti) % 3) * (d - 0.5)) / 2,
@@ -1243,7 +1260,7 @@ export function museumInterior(museum) {
     big = [
       ['dent', () => wrapM('SKEL_trex'), UP - 15.6, -4, 0, 'Tyrannosaure (grandeur nature, 12 m)'],
       ['fossile', () => wrapM('SKEL_stego'), UP - 4.2, -4, 0, 'Stégosaure (grandeur nature, 8,5 m)'],
-      ['crane', () => wrapM('SKEL_tricera'), UP - 16.5, 3.4, Math.PI, 'Tricératops (grandeur nature, 8,5 m)'],
+      ['crane', () => wrapM('SKEL_tricera'), UP - 16.8, 3.4, Math.PI, 'Tricératops (grandeur nature, 8,5 m)'],
       ['ammonite', () => wrapM('SKEL_cerf'), UP - 5.2, 3.6, Math.PI, 'Mégacéros, le cerf géant'],
     ];
   for (const [id, mk, x, z, ry, nm] of big)
@@ -1311,7 +1328,7 @@ export function museumInterior(museum) {
   I.southUp = southUp;
   for (let [id, x, z, label] of [
     ['para', 59.3, 3.55, 'Parasaurolophus · Sa longue crête creuse prolonge le crâne.'],
-    ['anky', 73.93, 3.55, 'Ankylosaurus · Des plaques osseuses et une queue en massue.'],
+    ['anky', 74.18, 3.55, 'Ankylosaurus · Des plaques osseuses et une queue en massue.'],
   ]) {
     if (!hasModel('SKEL_' + id)) continue;
     let animal = wrapM('SKEL_' + id);

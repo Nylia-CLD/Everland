@@ -3837,6 +3837,9 @@ export class Game {
           tail && (tail.rotation.y = (tail.userData.rest24 ??= tail.rotation.y) + Math.sin(this.t * (6 + u.cur * 14) + u.off) * 0.39);
         } else if (o.name === 'crawl') {
           const u = o.userData;
+          // 23/12 : deux insectes d'un même terrarium ne se chevauchent plus (ils s'écartent et changent de but)
+          u.mates23 ??= this.interior.live29.filter((v) => v !== o && v.name === 'crawl' && v.userData.x0 === u.x0 && v.userData.z0 === u.z0);
+          for (const v of u.mates23) { const dx = o.position.x - v.position.x, dz = o.position.z - v.position.z, dd = Math.hypot(dx, dz); if (dd < 0.22 && dd > 1e-4) { const k = ((0.22 - dd) / dd) * Math.min(1, dt * 4); o.position.x += dx * k; o.position.z += dz * k; if (dd < 0.15) u.tx = 0; } }
           if (
             ((!u.tx || Math.hypot(u.tx - o.position.x, u.tz - o.position.z) < 0.04) &&
               ((u.tx = u.x0 + (Math.random() - 0.5) * u.w),

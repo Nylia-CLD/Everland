@@ -1095,3 +1095,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Douille plus large avec rivets, fleur crème bien plus grande à la jonction, grandes feuilles.
 - Manche plus gros, cuir croisé en relief, grosses bagues dorées à rivets, bout en bois arrondi.
 - Même origine, même longueur (1,1 m), même pointe (userData.tip). Planche : planches/Filet-v3-avant-apres.jpg.
+## 23/12 — musée avec les nouvelles bestioles (après PR 111)
+- Terrariums des insectes : sol peint (terre, gravillons, brindilles, mousse ; solTerrarium dans interior.ts) au lieu d'un aplat brun, cailloux, coussins de mousse, morceau d'écorce, feuilles mortes. game.ts (animation crawl) : deux insectes d'un même terrarium s'écartent au lieu de se chevaucher.
+- Galerie des fossiles : le tricératops et l'ankylosaure se touchaient (0,4 m) : tricératops décalé de 0,3 m, ankylosaure de 0,25 m. Vérifié : plus aucune boîte de squelette qui en croise une autre.
+- Bassins et tunnel : déjà revus (poissons qui s'écartent, couloirs dans le tunnel).
