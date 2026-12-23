@@ -1154,3 +1154,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Terrariums des insectes : sol peint (terre, gravillons, brindilles, mousse ; solTerrarium dans interior.ts) au lieu d'un aplat brun, cailloux, coussins de mousse, morceau d'écorce, feuilles mortes. game.ts (animation crawl) : deux insectes d'un même terrarium s'écartent au lieu de se chevaucher.
 - Galerie des fossiles : le tricératops et l'ankylosaure se touchaient (0,4 m) : tricératops décalé de 0,3 m, ankylosaure de 0,25 m. Vérifié : plus aucune boîte de squelette qui en croise une autre.
 - Bassins et tunnel : déjà revus (poissons qui s'écartent, couloirs dans le tunnel).
+## 23/12 — boutique (7.1) : estrades et meubles
+- publics3d.ts : estrade(pw, pd, bois, feutrine) : socle en bois à plinthe et panneaux moulurés, plateau en feutrine (image de fibres teintée, feutreMat), passepoil, surpiqûre (un seul maillage instancié), coins en laiton. comptoir() accepte une hauteur et peut se passer de sonnette et registre.
+- interior.ts shopInterior : les 6 socles des nouveautés du jour (deux pavés rose, vert, jaune) deviennent des estrades aux couleurs adoucies ; le meuble des accessoires et celui de la plongée deviennent des meubles moulurés (comptoir sans objets, à leur hauteur).
+- Testé sur le TEST de jour et de nuit, aucune erreur JS.
