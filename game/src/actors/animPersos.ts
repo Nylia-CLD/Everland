@@ -175,14 +175,14 @@ function install(g: any) {
     grd(32, 40, 15, 13); grd(17, 19, 6.5, 8); grd(32, 13, 6.5, 8); grd(47, 19, 6.5, 8);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const PRINT_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-  const PRINT_COL: Record<string, [number, number]> = { sable: [0x9a7a48, 0.6], sable_mouille: [0x7a6040, 0.65], neige: [0x8a9ab8, 0.6], terre: [0x6a4a2e, 0.4] };
+  const PRINT_COL: Record<string, [number, number]> = { sable: [0x8a6a3a, 0.78], sable_mouille: [0x6a5236, 0.8], neige: [0x7a8cb0, 0.78], terre: [0x5a3e26, 0.5] };
   const prints: any[] = [];
   function footprint(x: number, z: number, ry: number, kind: string, sc: number) {
     const pc = PRINT_COL[kind]; if (!pc) return;
     let P = prints.length < 70 ? null : prints.reduce((a, b) => (a.t > b.t ? a : b));
     if (!P) { const m = new THREE.Mesh(PRINT_GEO, new THREE.MeshBasicMaterial({ map: PRINT_TEX, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.renderOrder = 2; P = { m, t: 0, life: 9, op: 0 }; prints.push(P); }
     const m = P.m; m.material.color.setHex(pc[0]); P.op = pc[1]; P.t = 0; P.life = kind === 'sable_mouille' ? 6 : 10;
-    m.position.set(x, heightAt(x, z) + 0.012, z); m.rotation.set(0, ry, 0); m.scale.set(0.11 * sc, 1, 0.13 * sc);
+    m.position.set(x, heightAt(x, z) + 0.012, z); m.rotation.set(0, ry, 0); m.scale.set(0.15 * sc, 1, 0.18 * sc); // 23/12 : plus grandes et plus marquées, lisibles à la caméra du jeu
     if (!m.parent) g.scene.add(m);
   }
   function stepPrints(dt: number) {
@@ -325,6 +325,7 @@ function install(g: any) {
     if (A.sit && !A.action) { mode = 'sit'; sitPose(T, S, t); }
     else if (lying && !A.swim) { mode = 'lie'; liePose(T, S, t, dt); }
     else if (S.lieT) { S.lieT = 0; if (S.slept) { S.slept = false; T.setMood('smile'); } }
+    if (mode !== 'lie' && T.__blanket) T.__blanket.visible = false;
     if (A.action === 'wave') wavePose(T, A.actionT);
     else if (A.action === 'no') noPose(T, A.actionT);
     else if (A.action === 'jump') jumpPose(T, A.actionT);
@@ -406,10 +407,10 @@ function install(g: any) {
   function startEat(T: any, id: string) {
     const S = st(T); if (S.eat && S.eat.m) S.eat.m.removeFromParent();
     let m = null, col = 0xd9a060;
-    try { m = W.__dbg.itemMesh(id, W.__dbg.itemDef(id)); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()); const k = 0.15 / Math.max(sz.x, sz.y, sz.z, 0.01); m.scale.multiplyScalar(k);
+    try { m = W.__dbg.itemMesh(id, W.__dbg.itemDef(id)); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()); const k = 0.2 / Math.max(sz.x, sz.y, sz.z, 0.01);   // 23/12 : 0,2 (au lieu de 0,15) pour se lire à la caméra du jeu m.scale.multiplyScalar(k);
       const c = bb.getCenter(new THREE.Vector3()).multiplyScalar(k); const w = new THREE.Group(); m.position.sub(c); w.add(m); m.traverse((o: any) => { if (o.isMesh && o.material && o.material.color && col === 0xd9a060) col = o.material.color.getHex(); o.castShadow = false; }); m = w;
     } catch { m = null; }
-    if (m) { m.position.set(0, T.HY - 0.16, 0.36); m.scale.setScalar(0.001); T.body.add(m); }
+    if (m) { m.position.set(0, T.HY - 0.15, 0.4); m.rotation.x = 0.85; m.scale.setScalar(0.001); T.body.add(m); }   // penché vers la caméra : une assiette plate se voit de face
     S.eat = { t: 0, m, col, bites: 0 };
   }
   const EAT_T = 2.5, BITES = [0.62, 1.08, 1.54];
@@ -583,8 +584,25 @@ function install(g: any) {
     add(T, 'body.rx', 0.06); add(T, 'body.ry', noise(t * 0.25, S.seed) * 0.06);
     put(T, 'head.ry', noise(t * 0.32, S.seed + 7) * 0.55); put(T, 'head.rx', 0.05 + noise(t * 0.4, S.seed + 2) * 0.08); add(T, 'head.rz', Math.sin(t * 0.9) * 0.05);
   }
+  // 23/12 : couverture quand on s'allonge dans un lit. La tête, très grosse, repose sur le matelas et le corps flottait au-dessus :
+  // la couverture bordée remplit cet espace, comme dans les jeux d'île cosy. Motif à carreaux doux, dessinée une seule fois.
+  const BLANKET_TEX = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d')!;
+    x.fillStyle = '#fbf3e6'; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(240,160,170,0.35)'; x.fillRect(0, 0, 32, 64); x.fillRect(0, 0, 64, 32);
+    x.fillStyle = 'rgba(255,255,255,0.7)'; for (let i = 0; i < 64; i += 8) { x.fillRect(i, 31, 4, 2); x.fillRect(31, i, 2, 4); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 4); return t; })();
+  function blanket(T: any, S: any) {
+    if (!T.__lie) return;
+    let B = T.__blanket;
+    if (!B) {
+      B = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.3, 6, 18), new THREE.MeshStandardMaterial({ map: BLANKET_TEX, roughness: 0.95 }));
+      B.castShadow = true; B.receiveShadow = true; B.name = 'couverture'; T.root.add(B); T.__blanket = B;
+    }
+    // repère du perso : y = des pieds vers la tête, z = côté du ventre (vers le plafond une fois allongé)
+    const k = smr(S.lieT / 0.45); B.visible = true;
+    B.position.set(0, 0.2 * k, -0.04); B.scale.set(1.4, 0.84 * Math.max(0.05, k), 0.9);
+  }
   function liePose(T: any, S: any, t: number, dt: number) {
-    S.lieT += dt;
+    S.lieT += dt; blanket(T, S);
     put(T, 'armL.rx', 0.05); put(T, 'armR.rx', 0.05); put(T, 'armL.rz', -0.16); put(T, 'armR.rz', 0.16);
     put(T, 'legL.rx', 0); put(T, 'legR.rx', 0); put(T, 'legL.rz', -0.05); put(T, 'legR.rz', 0.05);
     const br = Math.sin(t * (S.slept ? 1.25 : 1.8)); set(T, C('body.sx'), 1 + 0.025 * br); set(T, C('body.sz'), 1 + 0.03 * br); set(T, C('body.sy'), 1); set(T, C('body.py'), 0);
@@ -597,7 +615,7 @@ function install(g: any) {
   function wavePose(T: any, t: number) {   // salut : bras qui monte avec un petit rebond, 3 coucous du poignet, tête penchée
     const up = outBack(t / 0.3), down = 1 - sm((t - 1.1) / 0.3), e = Math.min(up, 1.08) * down;
     const wv = Math.sin((t - 0.25) * 15) * seg(t, 0.22, 0.35) * down;
-    set(T, C('armR.rx'), -2.55 * e); set(T, C('armR.rz'), (0.45 + wv * 0.38) * e); set(T, C('armR.ry'), wv * 0.25 * e);
+    set(T, C('armR.rx'), -2.55 * e); set(T, C('armR.rz'), (0.95 + wv * 0.38) * e); set(T, C('armR.ry'), wv * 0.25 * e);
     set(T, C('toolSlot.rx'), mix(T.toolRest, Math.PI, sm(e)));
     add(T, 'body.py', 0.05 * bump(t, 0, 0.35)); add(T, 'body.rz', -0.06 * e + 0.03 * wv); set(T, C('head.rz'), 0.14 * e); add(T, 'head.rx', -0.08 * e);
     set(T, C('armL.rz'), -0.18 * e);
@@ -909,9 +927,16 @@ function install(g: any) {
     try { food = !!(id && W.__dbg && W.__dbg.itemDef(id).kind === 'food'); } catch { /* */ }
     const n0 = food ? (this.count ? this.count(id) : 0) : 0;
     const r = origUse.apply(this, arguments);
-    try { if (food && this.player && (!this.count || this.count(id) < n0)) startEat(this.player, id); } catch (e) { console.error('[anim-persos] manger', e); }
+    try { if (food && this.player && (!this.count || this.count(id) < n0)) { startEat(this.player, id); faceCamera(this); } } catch (e) { console.error('[anim-persos] manger', e); }
     return r;
   };
+  // 23/12 (6.6) : vue de dos, la grosse tête cachait tout (aliment, bouchées) : on se tourne vers la caméra en douceur, comme pour montrer une trouvaille
+  function faceCamera(G: any) {
+    const P = G.player, c = G.camera; if (!P || !c || G.swimming || G.seat) return;
+    const R = P.root, ry0 = R.rotation.y, want = Math.atan2(c.position.x - R.position.x, c.position.z - R.position.z);
+    const d = wrapA(ry0 - want); if (Math.abs(d) < 0.3) return;
+    G.facing = want; R.rotation.y = want; const S = st(P); S.root.ry = { off: d, t: 0, T: 0.22 + Math.abs(d) * 0.1 };
+  }
   // tenue de plongée : pirouette + étincelles
   const origSuit = GP.toggleSuit;
   GP.toggleSuit = function () {
@@ -929,7 +954,7 @@ function install(g: any) {
   };
   // les habitants vont parfois s'asseoir sur un banc proche de chez eux
   const benchTaken = new Set<any>();
-  const BENCH = /banc|bench|rondin/;
+  const BENCH = /banc|bench/; // 23/12 : « rondin » faisait asseoir les habitants sur la clôture en rondins
   function seatOf(obj: any) {
     const bb = new THREE.Box3().setFromObject(obj), ctr = bb.getCenter(new THREE.Vector3()), h = bb.max.y - bb.min.y, ry = obj.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry);
     let y = bb.min.y + Math.min(0.5, h * 0.42), off = 0.08; const rc = new THREE.Raycaster();
