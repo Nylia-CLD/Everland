@@ -109,17 +109,11 @@ export function flower(color: number) {
   }
   return g;
 }
-export function grassTuft(season: Season) {
-  const g = new THREE.Group(); const c = season === 'hiver' ? 0xd8e4ea : season === 'automne' ? 0xb4b45a : 0x5eb04e;
-  for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.25, 4), M(c)); b.position.set((Math.random() - 0.5) * 0.25, 0.12, (Math.random() - 0.5) * 0.25); b.rotation.z = (Math.random() - 0.5) * 0.5; g.add(b); }
-  return g;
-}
 export function rock(big = false) { const g = new THREE.Group(); const r = new THREE.Mesh(new THREE.DodecahedronGeometry(big ? 0.55 : 0.3, 1), M(0xa8a8b2, 0.9)); r.scale.set(1.2, 0.75, 1); r.position.y = big ? 0.3 : 0.15; r.castShadow = true; g.add(r); return g; }
 let shellTex: THREE.Texture | null = null;
 export function shell(kind: string) { return natureShell(kind); }
 export function digSpot() { const g = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = box(M(0x6e4c34), 0, 0.012, 0, 0.45, 0.01, 0.05); b.rotation.y = (k * Math.PI) / 4; g.add(b); } return g; }
 export function hole() { const g = new THREE.Group(); g.add(cyl(M(0x4a3222), 0, 0, 0, 0.32, 0.02, 0.32, 16)); g.add(sph(M(0x8a6040), 0.35, 0.05, 0.1, 0.12, 0.06, 0.1)); return g; }
-export function moneySpot() { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CircleGeometry(0.3, 16), M(0xffe680, 0.3, { emissive: 0xffc030, emissiveIntensity: 0.6 })); s.rotation.x = -Math.PI / 2; s.position.y = 0.02; g.add(s); return g; }
 export function weed() { const g = new THREE.Group(); for (let k = 0; k < 5; k++) { const b = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.22, 4), M(0x6a9a3a)); b.position.set(Math.cos(k) * 0.08, 0.1, Math.sin(k) * 0.08); b.rotation.z = Math.cos(k * 2) * 0.4; g.add(b); } return g; }
 
 // ---------- chemins, clôtures, ponts ----------
@@ -180,26 +174,6 @@ export function house(wall: number, roofC: number, doorC = 0x6ea0e0) {
   for (const x of [-0.95, 0.95]) { g.add(rbox(M(0xc48c56), x, 0.75, 1.45, 0.8, 0.18, 0.22, 0.04)); for (let k = 0; k < 4; k++) g.add(sph(M([0xff7aa8, 0xfff07a, 0xff9a5a, 0xb48cf0][k], 0.6), x - 0.3 + k * 0.2, 1.0, 1.45, 0.07)); }
   // boîte aux lettres
   const mb = new THREE.Group(); mb.add(cyl(M(0x8a5a36), 0, 0, 0, 0.04, 0.8, 0.04, 6)); mb.add(rbox(M(roofC, 0.6), 0, 0.8, 0, 0.25, 0.22, 0.34, 0.06)); mb.position.set(-2.0, 0, 1.9); g.add(mb);
-  return g;
-}
-export function townHall() {
-  const g = new THREE.Group(); g.scale.setScalar(0.86); const wall = M(0xfaf0dc, 0.85), roofM = M(0x5aa078, 0.7), trim = M(0xffffff, 0.6);
-  g.add(rbox(M(0xc8b090, 0.9), 0, 0, 0, 10.4, 0.3, 7.4, 0.1));
-  g.add(rbox(wall, 0, 0.3, 0, 9.6, 3.2, 6.6, 0.15));
-  g.add(roof(roofM, 9.6, 6.6, 2.4, 3.5, 0.4));
-  // tour de l'horloge et drapeau
-  g.add(rbox(wall, 0, 5.2, 0.3, 2.0, 2.4, 2.0, 0.1));
-  const clock = cyl(M(0xffffff, 0.4), 0, 6.3, 1.32, 0.6, 0.08, 0.6, 24); clock.rotation.x = Math.PI / 2; clock.position.set(0, 6.4, 1.35); g.add(clock);
-  g.add(box(M(0x3c3434), 0, 6.55, 1.42, 0.05, 0.4, 0.02)); g.add(box(M(0x3c3434), 0.12, 6.4, 1.42, 0.28, 0.05, 0.02));
-  const spire = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1.6, 4), roofM); spire.position.set(0, 8.4, 0.3); spire.rotation.y = Math.PI / 4; g.add(spire);
-  g.add(cyl(M(0x8a5a36), 0, 9.2, 0.3, 0.04, 1.4, 0.04, 6)); g.add(box(M(0xf0705f, 0.7), 0.4, 10.25, 0.3, 0.75, 0.45, 0.03));
-  // porche à colonnes
-  for (const x of [-2.2, -0.75, 0.75, 2.2]) g.add(cyl(trim, x, 0.3, 4.0, 0.2, 2.9, 0.2, 16));
-  g.add(rbox(roofM, 0, 3.2, 4.0, 5.6, 0.25, 1.6, 0.08));
-  door(g, 0, 3.32, 1.6, 2.1, 0x7a4a2a); win(g, -3.2, 2.0, 3.32, 1.2, 1.0); win(g, 3.2, 2.0, 3.32, 1.2, 1.0);
-  for (const x of [-3.6, 3.6]) win(g, x, 2.0, -3.32 + 0.0, 0.9, 0.8);
-  // panneau
-  g.add(rbox(M(0x8a5a36), 0, 2.85, 4.55, 2.6, 0.5, 0.1, 0.04));
   return g;
 }
 export function shopBuilding() {
@@ -314,14 +288,6 @@ export function mushroom(kind: string) {
 export function crystal() { const g = new THREE.Group(); const m = M(0xbfe8ff, 0.1, { transparent: true, opacity: 0.85, emissive: 0x4a8ab0, emissiveIntensity: 0.4 }); for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.16 + k * 0.03, 0), m); c.scale.set(0.6, 1.6, 0.6); c.position.set(Math.cos(k * 1.7) * 0.12, 0.22, Math.sin(k * 1.7) * 0.12); c.rotation.z = (k - 1.5) * 0.25; c.castShadow = true; g.add(c); } return g; }
 export function snowflakeItem() { const g = new THREE.Group(); const m = M(0xffffff, 0.3, { emissive: 0x9ad8ff, emissiveIntensity: 0.4 }); for (let k = 0; k < 3; k++) { const b = box(m, 0, 0.19, 0, 0.36, 0.04, 0.04); b.rotation.z = (k * Math.PI) / 3; g.add(b); } g.userData.spin = true; return g; }
 export function rareFlower(color: number) { const g = flower(color); g.scale.setScalar(1.25); return g; }
-export function boardwalk(len: number) {
-  // passerelle en bois vers le sud (+z), posée sur pilotis
-  const g = new THREE.Group(); const w = M(0xc8925a, 0.8), d = M(0x8a5a36, 0.8);
-  for (let i = 0; i < len * 2; i++) g.add(box(w, 0, 0.05, i * 0.5 + 0.25, 1.9, 0.09, 0.44));
-  for (let i = 0; i < len; i += 1) for (const s2 of [-1, 1]) g.add(cyl(d, s2 * 0.9, -1.4, i + 0.25, 0.08, 1.9, 0.08, 8));
-  for (const s2 of [-1, 1]) { g.add(box(d, s2 * 0.95, 0.55, len / 2, 0.06, 0.06, len)); for (let i = 0; i <= len; i += 1) g.add(cyl(d, s2 * 0.95, 0, i, 0.04, 0.55, 0.04, 6)); }
-  return g;
-}
 /** coque lisse : sections elliptiques [position le long de l'axe z, centre y, demi-largeur, demi-hauteur], sur une plage d'angles (0 = droite, 90° = haut) */
 export function coque(m: THREE.Material, st: [number, number, number, number][], a0 = 0, a1 = Math.PI * 2, plus = 0, seg = 28) {
   const c = new THREE.CatmullRomCurve3(st.map((q) => new THREE.Vector3(q[1], q[2], q[3])), false, 'centripetal'), z = (u: number) => { const f = u * (st.length - 1), k = Math.min(st.length - 2, Math.floor(f)); return st[k][0] + (st[k + 1][0] - st[k][0]) * (f - k); };
@@ -447,7 +413,6 @@ const bugTexCache = new Map<string, THREE.Material>();
 export function bugMesh(look: { shape?: string; c: number; c2?: number; c3?: number }) {
   return bugMesh3(look);
 }
-export function lureBowl(col: number) { const g = new THREE.Group(); g.add(cyl(M(0xf07f72, 0.6), 0, 0, 0, 0.26, 0.12, 0.2, 18)); g.add(cyl(M(0xfff4e0, 0.7), 0, 0.1, 0, 0.23, 0.03, 0.23, 18)); for (let k = 0; k < 10; k++) g.add(sph(M(col, 0.4), Math.cos(k * 2.3) * 0.12, 0.13, Math.sin(k * 2.3) * 0.12, 0.05)); const sp = sph(M(0xffe060, 0.3, { emissive: 0xffc030, emissiveIntensity: 1 }), 0, 0.35, 0, 0.04); sp.name = 'spark'; g.add(sp); return g; }
 /** 22/12 — tailles des objets refaits (objets3d / produits3d) : modélisés à taille réelle, ils paraissaient minuscules
  *  à côté des anciens objets (pomme ~34 cm au sol, style « jouet »). Plus grande dimension visée, en mètres. */
 /** taille visible d'un fruit d'arbre, la même dans l'arbre, au sol et en main (22/12 : avant 53 à 89 cm, aussi gros que la tête) */
@@ -710,7 +675,6 @@ export function furniture(id: string) {
   else g.add(rbox(wood, 0, 0, 0, 0.6, 0.6, 0.6, 0.06));
   return g;
 }
-export const FURN_SIZE: Record<string, [number, number]> = { lit: [1.3, 2.1], table: [1.1, 1.1], chaise: [0.5, 0.5], canape: [1.7, 0.8], lampe: [0.6, 0.6], tapis: [0, 0], etagere: [1.0, 0.4], plante: [0.5, 0.5], coffre: [0.8, 0.5], radio: [0.6, 0.3], horloge: [0.5, 0.3], aquarium: [0.9, 0.5], cheminee: [1.5, 0.6], lanterne: [0.4, 0.4], ours: [0.5, 0.4], piano: [1.4, 0.8] };
 /** fantôme translucide pour le placement des bâtiments */
 export function ghost(obj: THREE.Object3D, ok: boolean) {
   const mat = new THREE.MeshBasicMaterial({ color: ok ? 0x6af08a : 0xff6a6a, transparent: true, opacity: 0.42, depthWrite: false });
@@ -802,24 +766,6 @@ function chain(g: THREE.Object3D, m: THREE.Material, pts: [number, number, numbe
 }
 /** fossiles : modèles dans fossiles3d.ts */
 export function fossilMesh(id: string): THREE.Group { return fossile3d(id) ?? fossile3d('fossile')!; }
-/** grand squelette de dinosaure pour le musée */
-export function dinoSkeleton() {
-  const g = new THREE.Group(); const bone = M(0xeee4cc, 0.7);
-  const seg = (a: THREE.Vector3, b: THREE.Vector3, r: number) => { const d = b.clone().sub(a); const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), bone); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); c.castShadow = true; g.add(c); };
-  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  // colonne : de la queue au cou
-  const spine: THREE.Vector3[] = []; for (let k = 0; k <= 16; k++) { const t = k / 16; spine.push(V(0, 1.2 + Math.sin(t * Math.PI) * 0.5 - (t < 0.3 ? (0.3 - t) * 1.6 : 0) + (t > 0.8 ? (t - 0.8) * 2 : 0), -2.0 + t * 3.8)); }
-  for (let k = 0; k < spine.length - 1; k++) { seg(spine[k], spine[k + 1], 0.05 + Math.sin((k / 16) * Math.PI) * 0.05); g.add(sph(bone, spine[k].x, spine[k].y, spine[k].z, 0.08)); }
-  // côtes
-  for (let k = 6; k < 11; k++) { const p = spine[k]; for (const s of [-1, 1]) { seg(p, V(s * 0.35, p.y - 0.35, p.z), 0.025); seg(V(s * 0.35, p.y - 0.35, p.z), V(s * 0.15, p.y - 0.7, p.z), 0.022); } }
-  // pattes
-  for (const [z, len] of [[-0.3, 1.0], [0.9, 0.9]] as const) for (const s of [-1, 1]) { const top = V(s * 0.22, 1.25, z); const knee = V(s * 0.25, 0.65, z + 0.15); const ft = V(s * 0.25, 0.08, z - 0.05); seg(top, knee, 0.06); seg(knee, ft, 0.05); g.add(sph(bone, ft.x, 0.05, ft.z + 0.1, 0.1, 0.05, 0.16)); void len; }
-  // crâne
-  const h = spine[16]; g.add(sph(bone, 0, h.y + 0.05, h.z + 0.25, 0.22, 0.2, 0.32)); g.add(sph(bone, 0, h.y - 0.1, h.z + 0.42, 0.14, 0.06, 0.2)); for (const s of [-1, 1]) g.add(sph(M(0x3a2e26, 0.9), s * 0.14, h.y + 0.1, h.z + 0.32, 0.05));
-  // socle
-  g.add(rbox(M(0x8a7a66, 0.8), 0, 0, -0.1, 1.6, 0.12, 4.6, 0.05));
-  return g;
-}
 
 /** poisson réaliste : corps profilé (proportions selon l'espèce), peau peinte (dos foncé, ventre clair, écailles,
  *  motifs : taches, bandes, ligne latérale), opercule, nageoires à rayons translucides, queue fourchue ou arrondie, yeux brillants */
