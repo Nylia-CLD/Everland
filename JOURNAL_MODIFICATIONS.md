@@ -34,6 +34,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
   - `style.css` : `.rz-veil` / `.rz-card` défilent sur petit écran (le bouton Charger était hors de l'écran en 480×320).
 - Essai : `bots/duo/sauvegarde.mjs` (une fenêtre, jeu TEST servi en local) : 18/18 (nouvelle version, ancienne sauvegarde, sauvegarde abîmée, 4 fichiers abîmés ou étrangers, export, import coupé au milieu, import, retour à une copie, navigateur plein).
 - Pas vérifié : vrai PC, Firefox / Safari en fichier local.
+## 23/12 (matin) — Matière des récoltes et des plats, étape 8.2 (branche claude/matieres-recoltes, empilée sur claude/matieres-sac)
+- `world/produits3d.ts` (`produceMesh`) et `world/plats3d.ts` (`platMesh`) passent par `grainAuto(objet, 1, 0.45)` : grain fin, sauf les matières brillantes (rugosité < 0,45 : poivron, aubergine), qui restaient sinon « peau d'orange ».
+- `grainAuto` reçoit un 3e paramètre `minRough`.
+- Vérifié : planche Recoltes-matiere.jpg et planche de 12 récoltes et plats, tsc. Pas vérifié : en jeu.
+
 ## 23/12 (matin) — Matière des objets du sac, étape 8.1 (branche claude/matieres-sac)
 - `world/grainMeubles.ts` : nouveau `grainAuto(objet, sorte)` : copie chaque matière avec grain (cache ; garde l'effet doux softLook que clone() perdait). Métal (metalness >= 0.12) : or brossé ; le reste : sorte demandée. Laisse tel quel ce qui a une image, de la transparence, ce qui luit (hors métal) ou a déjà une matière.
 - `world/objets3d.ts` : chaque objet fini passe par `grainAuto` (grain fin 1 ; planches 3 pour coffre, tabouret, portillon).
