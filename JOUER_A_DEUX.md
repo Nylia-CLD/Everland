@@ -1,7 +1,7 @@
 # Jouer à deux, chacune sur son ordinateur
 
 Pas de serveur à installer ni de compte à créer. Il faut juste internet et **le même fichier du jeu** des deux côtés
-(« Petite Ile a Deux - jeu.html » : envoie-le à ton amie, par exemple par mail ou clé USB).
+(« Everland - jeu.html » : envoie-le à ton amie, par exemple par mail ou clé USB).
 
 ## Celle qui reçoit (l'île est chez elle)
 1. Lance le jeu, ouvre le téléphone, appli **Joueurs**.

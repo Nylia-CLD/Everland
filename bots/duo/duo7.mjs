@@ -1,6 +1,6 @@
 // longue partie à deux : récolter, construire, coffre, musée, entrer/sortir, voyager, coupure — puis on compare les deux îles et les sacs
 import { chromium } from 'playwright';
-const U = 'http://127.0.0.1:8080/Petite%20Ile%20a%20Deux%20-%20TEST.html';
+const U = 'http://127.0.0.1:8080/Everland%20-%20TEST.html';
 const S = 'signal=127.0.0.1:9000';
 const ROUNDS = +(process.env.TOURS ?? 6);
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

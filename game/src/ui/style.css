@@ -1,6 +1,6 @@
 @font-face { font-family: 'Baloo 2'; src: url('./fonts/baloo-2-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
 @font-face { font-family: 'Baloo 2'; src: url('./fonts/baloo-2-latin-700-normal.woff2') format('woff2'); font-weight: 600 700; }
-/* Petite Île à Deux — interface « carnet de vacances »
+/* Everland — interface « carnet de vacances »
    crème + lagon + corail, Fredoka (titres) / Nunito (textes), rien ne défile : tout tient à l'écran. */
 :root {
   --cream: #fffaf0; --paper: #fff6e3; --paper2: #fbecd0; --line: #edd9b2; --ink: #5a4632; --ink2: #8a7258;

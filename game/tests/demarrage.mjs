@@ -51,7 +51,7 @@ async function un(c) {
   if (c.panne) await p.addInitScript(() => { const t = setInterval(() => { const g = window.__game; if (g) { clearInterval(t); g.spawnDaily = g.spawnAnimals = () => { throw new Error('panne volontaire'); }; } }, 1); });
   let r = '', etape = 'partie neuve';
   try {
-    await p.goto(pathToFileURL(path.join(dir, `Petite Ile a Deux - ${c.f}.html`)).href);
+    await p.goto(pathToFileURL(path.join(dir, `Everland - ${c.f}.html`)).href);
     if (c.f === 'jeu') {
       await p.waitForSelector('.c2-go', { timeout: 60000 }); await p.waitForTimeout(500); await p.locator('input:visible').first().fill('Lili'); await p.locator('.c2-go').click({ force: true }); await p.waitForTimeout(500);
       await p.locator('.c2-confirm .yes').click({ force: true }); await p.waitForSelector('.isle'); await p.waitForTimeout(500); await p.locator('.isle').first().click({ force: true }); await p.locator('.go').first().click({ force: true });

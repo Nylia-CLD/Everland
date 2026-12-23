@@ -1,4 +1,4 @@
-# Petite Île à Deux — tout ce qu'elle a demandé (à relire AVANT chaque étape, rien oublier)
+# Everland — tout ce qu'elle a demandé (à relire AVANT chaque étape, rien oublier)
 
 Légende : [ ] à faire · [x] fait et vérifié en capture
 

@@ -1,4 +1,4 @@
-# Historique complet — « Petite Île à Deux »
+# Historique complet — « Everland »
 
 Liste brute tirée du dépôt, version principale e20e6fc, heures de Paris. Pour comprendre, lire d'abord `DOSSIER_COMPLET.md` ; pour le détail d'un changement, `JOURNAL_MODIFICATIONS.md`.
 

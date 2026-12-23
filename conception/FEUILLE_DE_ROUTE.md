@@ -1,4 +1,4 @@
-# Feuille de route jusqu'à l'accès anticipé — « Petite Île à Deux »
+# Feuille de route jusqu'à l'accès anticipé — « Everland »
 
 Écrite le 22/12. Sources : tous les messages de la créatrice (chat du projet et fils), TODO.md, CONTEXTE_PROJET.md, l'analyse des jeux de référence, la revue du code et les critiques des bots.
 Règles de qualité communes : `conception/REGLES_COSY.md`.

@@ -1,5 +1,5 @@
 import { open } from './base.mjs'; import { prep, step, film, gif } from './lib.mjs'; import { SPOT } from './spot.mjs';
-const { browser, page } = await open(process.env.HTML || '/tmp/out6/Petite Ile a Deux - TEST.html'); await prep(page);
+const { browser, page } = await open(process.env.HTML || '/tmp/out6/Everland - TEST.html'); await prep(page);
 await page.evaluate(`{ const g = window.__game; const L = ${SPOT}; g.pos.set(L.x, 0, L.z); g.pos.y = window.__hAt(g.pos.x, g.pos.z); g.player.root.position.copy(g.pos); g.camYaw = 0; g.player.setTool('none');
   window.__cam = { yaw: Math.PI / 2 + 0.25, d: 4.2, h: 1.2, ly: 0.45 }; document.querySelectorAll('.toast').forEach(e => e.remove()); }`);
 await step(page, 20);

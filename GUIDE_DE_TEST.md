@@ -1,8 +1,8 @@
-# Guide de test — Petite Île à Deux (version du 23/12)
+# Guide de test — Everland (version du 23/12)
 
 ## Quel fichier ouvrir
-- **Petite Ile a Deux - jeu.html** : la vraie partie. On crée son personnage, on choisit son île, on commence de zéro.
-- **Petite Ile a Deux - TEST.html** : une île déjà finie (musée rempli, 999 999 Poufs, tous les bâtiments). C'est le plus rapide pour tout voir.
+- **Everland - jeu.html** : la vraie partie. On crée son personnage, on choisit son île, on commence de zéro.
+- **Everland - TEST.html** : une île déjà finie (musée rempli, 999 999 Poufs, tous les bâtiments). C'est le plus rapide pour tout voir.
 - Ouvre le fichier dans Chrome ou Edge (double-clic). Il n'y a rien à installer. Le premier chargement prend quelques secondes.
 - Ta partie est gardée dans le navigateur. Dans les réglages, l'onglet « Ma partie » permet de l'exporter dans un fichier et de la réimporter, par exemple dans une nouvelle version du jeu.
 
