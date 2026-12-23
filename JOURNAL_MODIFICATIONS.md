@@ -1319,6 +1319,12 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Cause : dans la mairie, Mme Brindille propose jusqu'à 9 réponses empilées en une colonne au-dessus du dialogue ; en 960×540 les deux premières (« Pour le musée », « Agrandir l'île ») sortaient par le haut de l'écran. Impossible de donner ses trouvailles à la souris.
 - Correctif : ui.ts showChoices ajoute la classe « many » au-delà de 5 réponses ; theme-clair.css la met sur 2 colonnes (une seule sur téléphone, avec défilement). Les flèches haut/bas font défiler jusqu'à la réponse choisie.
 - Testé : les 9 réponses visibles (haut à 190 px), premier don au musée accepté. Pas testé sur un vrai téléphone.
+
+## 23/12 10 h — Partie neuve, jours 1 à 3 (fil Repérer les problèmes)
+- Cause 1 : Mme Brindille ne prenait qu'une trouvaille par conversation ; avec 4 trouvailles dans le sac il fallait lui reparler 4 fois. Correctif : questMusee prend toutes les trouvailles utiles d'un coup.
+- Cause 2 : les 4 trouvailles données pour faire venir le Prof. Mottie n'étaient pas comptées au musée (« 0 trouvailles sur 107 » juste après). Correctif : syncQuestMuseum les expose, et l'objectif les compte.
+- Testé : jour 1 complet (maison, mairie, boutique, 4 trouvailles, musée, 3 parcelles, camping) puis jours 2 et 3 (horloge avancée) : aucune erreur, objectif « 4 trouvailles sur 107 ».
+- Correctif caméra anti-claquement : NON poussé (les bots mesurent qu'il ne règle pas la mairie). Patch gardé dans /mnt/project-files/camera/.
 ## 23/12 — maison de la joueuse (7.7) : milieu de pièce
 - cosy.ts starterFurniture : le centre de la maison neuve restait vide. Ajout d'un grand tapis patchwork au centre avec un chat en peluche, d'un monstera et d'une radio entre les deux fenêtres du fond, d'un caoutchouc devant à gauche (rien devant la porte). Seulement pour une maison neuve ; tout se déplace et se range.
 ## 23/12 — musée, galerie des fossiles (7.4) : mur du fond
