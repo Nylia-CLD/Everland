@@ -249,7 +249,20 @@ export class Island {
   cleLueurs() { let c = this.lanternes.length + '|'; for (const o of this.objsLumineux()) c += o.id + o.i + ',' + o.j + ',' + o.r + ';'; for (const l of this.lamps) if (l.light.intensity > 0) c += l.light.position.x.toFixed(1) + ',' + l.light.position.z.toFixed(1) + ';'; for (const b of this.buildings) c += b.id + b.group.position.x + ',' + b.group.position.z + ';'; return c; }
   lanternes: { x: number; y: number; z: number; tag: string }[] = [];
   /** parvis médiéval devant la mairie, le musée et la boutique : piliers de pierre à lanterne de part et d'autre de l'entrée, murets bas en pierre avec jardinières fleuries */
+  /** parvis pavé devant un bâtiment public : peint dans le sol, un chemin posé par le joueur passe par-dessus */
+  parvis = new Map<string, { id: string; style: string }>();
+  private paverParvis(b: any) {
+    const c = toCell(b.door.x, b.door.z), style = b.kind === 'boutique' ? 'paves_ocre' : 'pierre_taillee', d = PATHS[style];
+    for (let n = 0; n < 5; n++) for (let i = c.i - 4; i <= c.i + 4; i++) {
+      const j = b.j - 1 - n, ecart = Math.abs(this.at(i, j).x - b.door.x); if (!inside(i, j) || ecart > (n < 2 ? 2.6 : n < 4 ? 1.6 : 0.6)) continue;
+      const k = idx(i, j), cle = i + ',' + j; if ((cell[k] !== 'grass' && cell[k] !== 'sand') || this.occ[k] === 3 || this.parvis.has(cle) || Math.abs(this.at(i, j).y - b.group.position.y) > 0.25) continue;
+      this.parvis.set(cle, { id: b.id, style }); if (!this.things.has(this.key('path', i, j))) paintPath(i, j, d.color, d.color2, d.pat ?? 0);
+      const w = this.things.get(this.key('weed', i, j)); if (w) { this.scene.remove(w.mesh); this.things.delete(w.key); }
+    }
+  }
+  private retirerParvis(id: string) { for (const [cle, p] of this.parvis) if (p.id === id) { this.parvis.delete(cle); const [i, j] = cle.split(',').map(Number); if (!this.things.has(this.key('path', i, j))) paintPath(i, j, null); } }
   publicDecor(b) {
+    this.paverParvis(b);
     if (b.kind === 'boutique') return;
     const G = new THREE.Group();
     G.name = 'parvis';
@@ -458,7 +471,7 @@ export class Island {
     }
     this.align27?.();
   }
-  removeBuilding(id: string) { const n = this.buildings.findIndex((b) => b.id === id); if (n < 0) return; const b = this.buildings[n]; const ex = (b as any).extra as THREE.Object3D | undefined; if (ex) this.scene.remove(ex); this.solids = this.solids.filter((r: any) => r.tag !== id); this.scene.remove(b.group); this.block(b.i, b.j, b.w, b.h, 0); this.buildings.splice(n, 1); this.lanternes = this.lanternes.filter((q) => q.tag !== id);
+  removeBuilding(id: string) { const n = this.buildings.findIndex((b) => b.id === id); if (n < 0) return; const b = this.buildings[n]; const ex = (b as any).extra as THREE.Object3D | undefined; if (ex) this.scene.remove(ex); this.retirerParvis(id); this.solids = this.solids.filter((r: any) => r.tag !== id); this.scene.remove(b.group); this.block(b.i, b.j, b.w, b.h, 0); this.buildings.splice(n, 1); this.lanternes = this.lanternes.filter((q) => q.tag !== id);
     if (b.kind === 'camping' && this.campArea) { this.scene.remove(this.campArea); this.campArea = undefined; }   // la clôture et l'arche partent avec le camping
     this.flags = this.flags.filter((f) => f && !(b.group as any).getObjectById?.(f.id)); }
 
@@ -695,7 +708,7 @@ export class Island {
     const key = this.key('flower', i, j); const f = D.flowerModel(color, i * 7 + j, flowerSpecies(item)); if (item) f.scale.setScalar(1.2); windy(f, 0.05, 0.6); f.position.copy(this.at(i, j)); this.scene.add(f);
     this.things.set(key, { key, type: 'flower', i, j, mesh: f, data: { color, item: item ?? (color === 0xfff07a ? 'fleur_jaune' : color === 0xffffff ? 'fleur_blanche' : 'fleur_rose') } });
   }
-  addWeed(i: number, j: number) { if (this.edits['path:' + i + ',' + j] || this.things.has(this.key('flower', i, j))) return; const key = this.key('weed', i, j); const m = D.weed(i + j); windy(m, 0.06, 0.5); m.rotation.y = i; m.position.copy(this.at(i, j)); this.scene.add(m); this.things.set(key, { key, type: 'weed', i, j, mesh: m, data: {} }); }
+  addWeed(i: number, j: number) { if (this.edits['path:' + i + ',' + j] || this.parvis.has(i + ',' + j) || this.things.has(this.key('flower', i, j))) return; const key = this.key('weed', i, j); const m = D.weed(i + j); windy(m, 0.06, 0.5); m.rotation.y = i; m.position.copy(this.at(i, j)); this.scene.add(m); this.things.set(key, { key, type: 'weed', i, j, mesh: m, data: {} }); }
   addSpecial(kind: string, i: number, j: number, R: () => number) {
     this.clearPlant(i, j, ['weed', 'flower']);
     let mesh: THREE.Object3D, item = '';
@@ -837,6 +850,7 @@ export class Island {
         const wd = this.things.get(this.key('weed', si, sj));
         wd && (this.scene.remove(wd.mesh), this.things.delete(wd.key));
       }
+      const pv = !v && this.parvis.get(si + ',' + sj); if (pv) { const d = PATHS[pv.style]; paintPath(si, sj, d.color, d.color2, d.pat ?? 0); }
       if (v && PATHS[v]) {
         const d = PATHS[v];
         paintPath(si, sj, d.color, d.color2, d.pat ?? 0);

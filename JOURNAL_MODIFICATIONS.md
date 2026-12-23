@@ -3,6 +3,26 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
+- Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
+- `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.
+- `deco.ts` : enseigne avancée. `details3d.ts` : la fumée s'efface à moins de 8 m de la caméra.
+- Autre bug corrigé : les chemins peints sur l'île restaient en mémoire en partant en voyage (`oublierChemins`).
+- Vérifié : jeu joué au clavier de jour, chemin posé puis retiré, boutique déplacée, départ en voyage. Pas vérifié : jeu à deux. Planche : `planches/Decor-19-parvis.jpg`.
+
+## 23/12 — nuit : personnages et décors sous les lampes (branche claude/project-thread-goumd8)
+- Défaut : sous une lampe, le personnage vu de dos, les bacs de pierre et les fleurs restaient bleus. Cause : la lampe est derrière eux par rapport à la caméra, et rien ne représentait la lumière renvoyée par le sol.
+- `lueurs.ts` : les faces tournées à l'opposé de la lampe reçoivent maintenant 42 % de sa lumière. Aucun calcul en plus.
+- Vérifié par captures, été et hiver, à quatre endroits de l'île.
+## 23/12 (5 h 40) — entrées de bâtiments et caméra plus fluides (0.2)
+- **Caméra près des bâtiments** : chaque rayon testait les 150 000 à 280 000 triangles du bâtiment (jusqu'à 11 ms, plusieurs fois par image). `world/rayGrid.ts` (nouveau) range les triangles en cases de 50 cm : 0,7 ms au plus, 480 rayons comparés, résultats identiques.
+- **Entrée d'une pièce** : `prepareRoom()` fait préparer les matières par la carte graphique sous l'écran noir, sans figer ; `ui.fade` attend que la pièce soit prête. Le musée montrait une image figée de 2 s après le noir : 0,12 s au plus maintenant. La boutique garde une image de 0,2 à 0,3 s.
+- **Lampes** : 2 lampes au moins dans chaque pièce, pour réutiliser les matières déjà préparées (camping 2,9 s puis 1,8 s de noir).
+- **Préparé pendant le chargement** : vêtements de la vitrine et grilles de rayons. Bêtes du musée : une par une quand le jeu est au repos (`warmMuseum`).
+- Mesuré sans carte graphique : les durées absolues sont bien plus longues que sur un vrai ordinateur. À vérifier sur le PC de la créatrice.
+- Contrôle après les nouveautés : collisions, objets flottants dehors et dedans, 489 chutes, changements d'outil, dialogues. Rien de cassé.
+
+
 ## 23/12 — habitants plus souvent visibles (branche claude/project-thread-goumd8)
 - Cause : chacun restait à moins de 10 m de chez lui pour presque tout, donc le centre du village semblait vide.
 - `vieHabitants.ts` : toutes les 4 minutes, un lieu de rencontre commun est tiré au sort devant la boutique, la mairie, le musée ou le camping (`lieu()`). Environ une fois sur deux, un habitant va y goûter, lire, chanter ou se promener ; les discussions s'y tiennent deux fois sur trois. Un peu moins de temps enfermé à la maison le jour.
@@ -36,6 +56,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Nuit (`lueurs.ts`) : la lumière orange ajoutée au bleu de la lune donnait du rose sur la neige. Sous une lampe, le bleu s'efface maintenant et la flaque dorée a un bord lisible. Nuit un peu plus sombre (`hemi` dans `game.ts`).
 - Pêche faite au clavier du lancer à la prise (carpe) avec les nouveaux modèles : tout marche.
 - Vérifié par captures, été et hiver. Planche Decor-15-nuit-et-toits.jpg.
+## 23/12 (nuit) — Matière des chapeaux et accessoires (branche claude/matieres-chapeaux)
+- `actors/toy.ts` : `addAccessory` passe chaque pièce ajoutée (modèle Blender ou procédural) par `accWeave` : copie de la matière avec la trame de tissu (sorte 4 de `grainMeubles.ts`), mise en cache. Le béret (feutre) prend le grain fin (sorte 1) : la trame y faisait des marches dans le pli. Les lunettes ne changent pas. Ce qui a déjà une image, de la transparence ou qui luit reste tel quel (le chapeau de paille garde sa paille).
+- Vérifié : planche Chapeaux-matiere.jpg (béret, bob, capeline, paille de près) et planche des 8 accessoires, tsc. Pas vérifié : en jeu.
+
 ## 23/12 (nuit) — Trame de tissu des vêtements (branche claude/tissu-vetements, empilée sur claude/matieres-meubles)
 - `world/grainMeubles.ts` : nouvelle sorte 4 « tissu » (fils qui passent dessus/dessous, sur le plan qui fait face à la surface, et irrégularités du fil).
 - `actors/toy.ts` : `clothMat` (tissus à motifs) et nouveau `weave()` (tissu uni, copie de la peluche avec trame) pour les vêtements. La fourrure des personnages garde `plush()` sans trame.

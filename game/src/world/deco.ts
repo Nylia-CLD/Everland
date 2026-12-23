@@ -499,7 +499,7 @@ export function townHall2() {
   hingeDoor(g, { x0: -0.71, x1: -0.01, y0: 0.3, y1: 2.4, zMin: df + 0.004, zBack: df + 0.02, hinge: 'g' }); hingeDoor(g, { x0: 0.01, x1: 0.71, y0: 0.3, y1: 2.4, zMin: df + 0.004, zBack: df + 0.02, hinge: 'd' });   // double porte
   for (let k = 0; k < 3; k++) g.add(rbox(stone, 0, 0.35 - (k + 1) * 0.11, df + 0.2 + k * 0.28, 2.4 + k * 0.35, 0.11, 0.3, 0.03));
   for (const sx of [-1, 1]) { g.add(box(M(0x3a3a40, 0.5), sx * 1.05, 2.25, df + 0.08, 0.06, 0.06, 0.18)); g.add(rbox(M(0xfff0b0, 0.3, { emissive: 0xffc860, emissiveIntensity: 0.8 }), sx * 1.05, 1.95, df + 0.17, 0.18, 0.26, 0.18, 0.03)); g.add(box(M(0x3a3a40, 0.5), sx * 1.05, 2.23, df + 0.17, 0.22, 0.04, 0.22)); }
-  const sg = sign('Mairie', 1.9); sg.position.set(0, 3.25, df + 0.02); g.add(sg); g.add(rbox(timber, 0, 2.98, df - 0.03, 2.05, 0.56, 0.04, 0.02));
+  const sg = sign('Mairie', 1.9); sg.position.set(0, 3.25, df + 0.1); g.add(sg); g.add(rbox(timber, 0, 2.98, df + 0.045, 2.05, 0.56, 0.04, 0.02));   // devant le pignon : l'enseigne était à moitié noyée dans le mur
   // fenêtres à volets + jardinières fleuries
   for (const x of [-2.55, 2.55]) { const w = windowPane(1.0, 1.05); w.position.set(x, 2.0, F + 0.02); g.add(w);
     for (const sx of [-1, 1]) { const sh = rbox(M(0x5a9a8a, 0.7), x + sx * 0.78, 1.38, F + 0.05, 0.42, 1.25, 0.05, 0.02); g.add(sh); for (let k = 0; k < 4; k++) g.add(box(M(0x4a8a7a, 0.7), x + sx * 0.78, 1.55 + k * 0.28, F + 0.085, 0.36, 0.03, 0.01)); }
