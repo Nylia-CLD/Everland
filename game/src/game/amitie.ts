@@ -42,10 +42,12 @@ export class Amitie {
     const s = this.s, A = (s.amis[id] ??= { n: niveauDe(s.friends[id] ?? 0), gouts: [] }); s.friends[id] = (s.friends[id] ?? 0) + pts;
     const n = niveauDe(s.friends[id]);
     if (n > A.n) {
-      A.n = n; this.g.ui.toast(`${nomDe(id)} et toi : « ${PALIERS[n][1]} »`, true); this.g.sfx.play('fanfare');
-      this.souvenir(id, `Entre ${nomDe(id)} et toi : « ${PALIERS[n][1]} ».`);
+      const nom = this.g.npcs.find((x: any) => x.id === id)?.name ?? nomDe(id);
+      A.n = n; this.g.ui.toast(`${nom} et toi : « ${PALIERS[n][1]} »`, true); this.g.sfx.play('fanfare');
+      this.souvenir(id, `Entre ${nom} et toi : « ${PALIERS[n][1]} ».`);
       // un palier se fête : un petit colis arrive demain
-      const D = AMIS[id].dons; s.aVenir.push({ de: id, j: today(), t: this.tx(`{nom},\nje voulais marquer le coup. ${n >= 4 ? 'Tu fais un peu partie de ma maison, maintenant.' : 'Ça me fait du bien de te connaître.'}\nC'est peu de chose, mais ça vient du cœur.`), don: D[(n * 3) % D.length] });
+      // (campeurs, visiteuses et personnel n'ont pas de fiche d'ami : pas de colis. Avant, leur parler à ce moment-là faisait planter la conversation)
+      const D = AMIS[id]?.dons; if (D) s.aVenir.push({ de: id, j: today(), t: this.tx(`{nom},\nje voulais marquer le coup. ${n >= 4 ? 'Tu fais un peu partie de ma maison, maintenant.' : 'Ça me fait du bien de te connaître.'}\nC'est peu de chose, mais ça vient du cœur.`), don: D[(n * 3) % D.length] });
     }
     this.g.persist();
   }

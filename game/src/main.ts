@@ -68,7 +68,6 @@ import n3 from '@fontsource/nunito/files/nunito-latin-900-normal.woff2?inline';
 import frv from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?inline';
 import { maison26, OBJECTS } from './world/deco';
 import { bakeStatic } from './world/props';
-import { FORM_COL, dressForm } from './world/interior';
 import { LOOKS } from './world/maisonsHab';
 // polices chargées depuis le code (pas de réseau) : même rendu partout
 const toBuf = (d: string) => { const b = atob(d.slice(d.indexOf(',') + 1)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
@@ -94,7 +93,7 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
     (window as any).__openCreator = () => creator((name, look) => { game.save.name = name; game.setLook(look); }, { name: game.save.name, look: game.save.look });
     let cfg: any = await game.net.shared('island', null);
     if (TEST && !cfg) { const sq = /[?&]seed=(\d+)/.exec(location.search); cfg = { seed: sq ? +sq[1] : 84555, name: 'Doudou (test)' }; game.net.setShared('island', cfg); }
-    const go = async (save: any) => {
+    const go = async (save: any, finir?: () => void) => {
       if (!cfg || !cfg.seed) { await doneFirst(); cfg = await new Promise((res) => islandPicker(res)); game.net.setShared('island', cfg); }
       const base = first ? 0.4 : 0, l2 = first ?? new Loader(String(cfg.name), 'on rejoint ton île…'); if (first) first.retitle(String(cfg.name), 'on rejoint ton île…'); first = null;
       const S = (p: number) => base + p * (1 - base); l2.set(S(0.04), 'Génération du terrain…');
@@ -104,16 +103,20 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
         // les têtes sculptées (castor, hérisson…) demandent jusqu'à 1 s de calcul : on les prépare ici plutôt qu'au premier passage en boutique
         const cast = [...new Set([...Object.values(STAFF).map((x) => x.species), 'duckling', VISITORS[game.island.season].species])];
         for (let i = 0; i < cast.length; i++) { await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { new Toy({ species: cast[i] } as any); } catch (e) { console.warn(e); } l2.set(S(0.9 + 0.06 * (i + 1) / cast.length), 'Réveil des habitants…'); }
-        // vêtements de la vitrine et murs pour la caméra : préparés ici, sinon la boutique et l'approche d'un bâtiment faisaient saccader
-        const prets: (() => void)[] = [...Object.keys(FORM_COL).map((k) => () => { dressForm(k); }), ...game.island.buildings.filter((b: any) => b.group && b.kind !== 'hydravion').map((b: any) => () => { game.rayGrid(b.group); })];
+        // murs pour la caméra : préparés ici, sinon l'approche d'un bâtiment faisait saccader (vêtements de la vitrine : pendant les moments libres du jeu, warmMuseum)
+        const prets: (() => void)[] = [...game.island.buildings.filter((b: any) => b.group && b.kind !== 'hydravion').map((b: any) => () => { game.rayGrid(b.group); })];
         for (let i = 0; i < prets.length; i++) { if (i % 3 === 0) await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { prets[i](); } catch (e) { console.warn(e); } l2.set(S(0.96 + 0.02 * (i + 1) / prets.length), 'Réveil des habitants…'); }
         l2.set(S(0.98), 'Arrivée sur l\'île…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-        begin(save); } catch (e) { console.error(e); showErr(e); if (game.island && !game.started) try { begin(save); } catch (e2) { console.error(e2); showErr(e2); } } finally { await l2.done(); }
+        begin(save); if (finir) { l2.set(S(0.99), 'Construction des maisons…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30))); finir(); }
+        try { ui.minimap?.shoot(game, true); } catch (e) { console.warn('carte', e); }   // carte de l'île : première photo sous l'écran de chargement
+      } catch (e) { console.error(e); showErr(e); if (game.island && !game.started) try { begin(save); } catch (e2) { console.error(e2); showErr(e2); } } finally { await l2.done(); }
     };
     const own = game.net.mode === 'guest' ? game.net.ownSave() : null;
     if (saved && saved.look) go(saved);
     else if (own && own.look) go(game.newSave(own.name, own.look));   // chez une amie : on arrive avec son propre personnage
-    else if (TEST) { await go(game.newSave('Testeuse', { species: 'bunny', outfit: ['dress', 0xf07f72, 0x5a8ae0], acc: [['bow', 0xf07f72]] } as any)); setTimeout(() => { for (let k = 0; k < 6; k++) game.ui.closeDialog(); if (!/[?&]vide=1/.test(location.search) && game.net.mode !== 'guest') game.setupTestWorld(); }, 1500); }
+    else if (TEST) { await go(game.newSave('Testeuse', { species: 'bunny', outfit: ['dress', 0xf07f72, 0x5a8ae0], acc: [['bow', 0xf07f72]] } as any),
+      // l'île TEST est terminée sous l'écran de chargement (avant : on arrivait sur une île vide pendant 10 à 20 secondes)
+      () => { if (!/[?&]vide=1/.test(location.search) && game.net.mode !== 'guest') game.setupTestWorld(); }); }
     else { await doneFirst(); creator((name, look) => go(game.newSave(name, look))); }
   } catch (e) {
     console.error(e);

@@ -3,6 +3,22 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (11 h 30) — tenir 2 heures de jeu : mémoire, objets perdus, île TEST vide, dialogue qui plante
+**Plantages et blocages corrigés**
+- **Dialogue** : parler assez souvent à une personne sans fiche d'ami (campeur, visiteuse, personnel) faisait planter la conversation au moment où l'amitié montait (`amitie.gagner`). Trouvé par la partie accélérée. Son vrai nom s'affiche aussi, au lieu de « campeur_1 ».
+- **Ponton de l'aéroport** : reprendre sa partie là (ou refaire le terrain) mettait le personnage sous l'eau, bloqué. `standNear` connaît maintenant les pontons et les ponts, et ramène au point d'arrivée plutôt qu'en pleine mer.
+- **Île TEST vide** : les maisons étaient construites après l'arrivée (10 à 20 s d'île vide sur la machine de test, déjà avant les nouvelles matières). `setupTestWorld` se fait maintenant sous l'écran de chargement.
+
+**Objets perdus**
+- Ce qui était tombé par terre disparaissait après un voyage, une rampe posée ou un rechargement. Gardé maintenant (`auSol`, `remettreAuSol`, `save.sol`). Ce qui reste par terre sur une île de voyage rentre avec nous.
+- Sac plein : plans, cadeaux, billets et bois étaient perdus. `donner()` les met en attente (`save.attente`) et les livre dès qu'il y a de la place. À utiliser pour tout cadeau ; `give()` seulement si l'appelant gère le refus.
+
+**Mémoire et gels**
+- `world/menage.ts` (nouveau) : enlever un objet de la scène ne libère pas la carte graphique. Toutes les 20 s, ce qui n'est plus affiché depuis 45 s est libéré ; l'ancienne île l'est tout de suite. Avant : environ 1 000 modèles de plus par voyage, 350 par tour des outils.
+- Petite carte : la photo de l'île arrêtait le jeu toutes les 2 minutes et recompilait toutes les matières (brume enlevée). Lecture en différé, brume gardée, première photo pendant le chargement.
+- Vêtements de la vitrine : préparés pendant les moments libres au lieu du chargement.
+
+**Nouveau jour ou nouvelle saison pendant la partie** : l'île se refait sous un court écran « Un nouveau jour se lève… » dès qu'on est tranquille (avant : il fallait recharger).
 ## 23/12 (matin) — 10.8, 2e passe : code mort (branche claude/leger-108)
 - `world/sprites.gen.ts` + `world/spriteobj.ts` → `game/archives/` (aucun id `sp_…` dans le jeu) ; `ui/thumbs.ts` et `world/interior.ts` n'y font plus appel. Code du jeu 4,11 → 3,29 Mo, chaque HTML 26,3 → 25,5 Mo.
 - Supprimés car exportés mais jamais utilisés nulle part (recherche sur tout le dépôt, tests et bots compris) : PRICES (data), clockOffset (net), mayorTent et airport2 (deco), FACADE_NAME (house2), mannequin20 et potAncien (interior), preview et waterLevel (map), recolor (models), OBJETS3D, PRODUITS3D, grassTuft, moneySpot, townHall, boardwalk, lureBowl, FURN_SIZE, dinoSkeleton (props), unionS (sdf), tRex, triceratops, longNeck (skeleton). Rien de visible ne change (Vite les enlevait déjà du fichier final).
