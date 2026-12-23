@@ -7,7 +7,7 @@
 // L'état (allumé, ouvert) est une modification de l'île « meuble:maison:x:z » (partagée à deux) ; ailleurs (îles de voyage) : save.meubles89.
 import * as THREE from 'three';
 
-const LAMPE = /^f_lamp|lampe|lanterne|bougie|etoile|soucoupe|chandelier/;
+const LAMPE = /^f_lamp|lampe|lampadaire|lanterne|bougie|etoile|soucoupe|chandelier/;
 const OUVRIR = /^f_fridge|^f_cabinet/;
 const FEUX = /^f_stove/;
 const MUSIQUE = /^f_radio|^f_phono|jukebox/;
