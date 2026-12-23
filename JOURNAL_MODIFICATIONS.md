@@ -109,8 +109,8 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 
 ## 22/12 (nuit) — 3.2 personnage jamais perdu (en cours)
 - `game.ts` updateSilhouette : silhouette aussi quand le feuillage d'un arbre cache tout le personnage (tête et taille) ; la caméra ne bouge pas pour un arbre et rien ne devient transparent.
-- Caméra jamais sous la mer (vue normale et épaule : want.y ≥ max(SEA_Y, sol) + 0,9) : aéroport, la caméra passait sous l'eau en tournant.
-- Rotation à la souris / au doigt : ne coupe plus l'aide anti-toit (camRotT) ; seul le zoom la coupe 2,5 s (camInputT). Pendant la rotation l'aide est plus douce. Avant, la caméra traversait le toit de la mairie en tournant puis remontait d'un coup.
+- (RETIRÉ le 23/12) Caméra « jamais sous la mer » : elle se mettait juste sous le plancher du ponton de l'aéroport (heightAt ignore le ponton). Retour au comportement d'avant, mesuré meilleur par les bots.
+- (RETIRÉ le 23/12) Essai : aide anti-toit active pendant la rotation. Mesure des bots : sauts de 3 m et caméra sous le ponton de l'aéroport, moins bien que main. La rotation coupe de nouveau l'aide 2,5 s, comme avant.
 - Relevé : tests/_rv_cache.mjs (hors dépôt) — 56 endroits × 8 directions ; arbres = principale cause restante (silhouette désormais).
 
 ## 22/12 (soir) — caméra (toit de la place) et 10.7 téléphone
