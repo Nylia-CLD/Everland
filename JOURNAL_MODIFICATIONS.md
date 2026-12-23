@@ -190,7 +190,9 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - `dropFruits(tree, claimed)` : à deux, `net.op('pick', 'shook:i,j@jour@ancien')` d'abord ; un seul des deux fait tomber les fruits.
 - Autorisations : `shared.rights[id] = 'visite'` (sinon « ami », tout permis). `Game.visitorOk` : cueillir, ramasser, animaux, petits boulots, sa propre maison. Vérifié chez l'hôte (`checkVisitor`) et dès l'invitée (`Net.onLocalCheck`).
   Chez l'hôte, `rights` et `perms[hôte]` reçus d'une invitée sont ignorés. Boutons `data-droit` dans l'appli Joueurs (ui.ts).
-- Tests : `bots/duo/duo3.mjs` 4/4, `duo4.mjs` 6/6.
+- 10.3 : battement de cœur (net.ts) : l'invitée envoie un `ping` toutes les 4 s ; sans réponse depuis 12 s → `lostFn` → reconnexion. Robuste aux onglets en arrière-plan (on ne juge qu'un ping resté sans réponse).
+  L'hôte retire une amie sans nouvelles depuis 2 min. Délai d'une tentative de reconnexion : 30 s (un PC chargé met parfois > 15 s). `window.__duoLog = 1` affiche le détail de la connexion.
+- Tests : `bots/duo/duo.mjs` 10/10, `duo2.mjs` 10/10, `duo3.mjs` 4/4, `duo4.mjs` 6/6, `duo5.mjs` 3/3.
 
 ## 22/12 (soir) — à deux : objets tombés partagés, horloge commune
 - `Game.duoDrops` enveloppe `Island.prototype.drop` : sur l'île de la maison et à deux, chaque objet tombé reçoit une clé `<joueur>:<n>` et part aux autres (`net.emote({drop})`) ; `remoteDrop` le recrée chez eux.

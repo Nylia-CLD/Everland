@@ -44,7 +44,7 @@ await H.waitForTimeout(1500);
 const mu = await Promise.all([H.evaluate(() => JSON.stringify([__game.shared.museum, __game.shared.chests.cTest])), G.evaluate(() => JSON.stringify([__game.shared.museum, __game.shared.chests.cTest]))]);
 const srt=(x)=>JSON.stringify(Object.keys(JSON.parse(x)[0]).sort()); ok(srt(mu[0]) === srt(mu[1]) && mu[0].includes('f_test1') && mu[0].includes('f_test2') && !mu[0].includes('"or"'), 'musée en même temps, coffre non écrasé : ' + mu[0].slice(-120));
 // bâtiment posé par l'invitée
-await G.evaluate(() => __game.net.edit('obj:zz1', { k: 'o_banc', i: 10, j: 10, r: 0, by: __game.net.me }));
+await G.evaluate(() => { const g = __game, I = g.island, kind = 'g_tente_jaune'; for (let r = 3; r < 40; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const i = Math.round(g.pos.x) + 61 + a, j = Math.round(g.pos.z) + 55 + b; if (!I.canPlaceObj(kind, i, j, 0)) { g.net.edit('obj:zz1', { k: kind, i, j, r: 0, by: g.net.me }); return; } } });
 await H.waitForTimeout(1000); ok(await H.evaluate(() => !!__game.edits['obj:zz1']), 'objet posé par l\'invitée reçu chez l\'hôte');
 // coupure : l'hôte recharge la page
 await H.reload(); await wait(H, () => window.__game?.started && window.__game.net.online);
