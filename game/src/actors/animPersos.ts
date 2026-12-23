@@ -175,14 +175,14 @@ function install(g: any) {
     grd(32, 40, 15, 13); grd(17, 19, 6.5, 8); grd(32, 13, 6.5, 8); grd(47, 19, 6.5, 8);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const PRINT_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-  const PRINT_COL: Record<string, [number, number]> = { sable: [0x9a7a48, 0.6], sable_mouille: [0x7a6040, 0.65], neige: [0x8a9ab8, 0.6], terre: [0x6a4a2e, 0.4] };
+  const PRINT_COL: Record<string, [number, number]> = { sable: [0x8a6a3a, 0.78], sable_mouille: [0x6a5236, 0.8], neige: [0x7a8cb0, 0.78], terre: [0x5a3e26, 0.5] };
   const prints: any[] = [];
   function footprint(x: number, z: number, ry: number, kind: string, sc: number) {
     const pc = PRINT_COL[kind]; if (!pc) return;
     let P = prints.length < 70 ? null : prints.reduce((a, b) => (a.t > b.t ? a : b));
     if (!P) { const m = new THREE.Mesh(PRINT_GEO, new THREE.MeshBasicMaterial({ map: PRINT_TEX, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.renderOrder = 2; P = { m, t: 0, life: 9, op: 0 }; prints.push(P); }
     const m = P.m; m.material.color.setHex(pc[0]); P.op = pc[1]; P.t = 0; P.life = kind === 'sable_mouille' ? 6 : 10;
-    m.position.set(x, heightAt(x, z) + 0.012, z); m.rotation.set(0, ry, 0); m.scale.set(0.11 * sc, 1, 0.13 * sc);
+    m.position.set(x, heightAt(x, z) + 0.012, z); m.rotation.set(0, ry, 0); m.scale.set(0.15 * sc, 1, 0.18 * sc); // 23/12 : plus grandes et plus marquées, lisibles à la caméra du jeu
     if (!m.parent) g.scene.add(m);
   }
   function stepPrints(dt: number) {
