@@ -1265,3 +1265,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 23/12 — maisons des habitants (7.8) : chacune son décor
 - villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
 - interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
+## 23/12 — meubles à thème (8.6) : famille zen
+- meubles3d.ts : nouveaux objets Table basse zen (f_zen_table, service à thé), Lanterne de pierre (f_zen_lanterne_pierre, dedans et dehors, foyer allumé), Jardin de sable (f_zen_jardin_sable, sillons ratissés autour de 3 pierres). Le coussin zen a maintenant une théière et deux tasses sur son plateau (c'était un bol seul). Helpers pierre() et teaSet().
+- Les autres objets zen déjà refaits (lanterne en papier, paravent bambou, bonsaï, pont rouge, tapis sauge) sont gardés : revus sur planche, corrects.
