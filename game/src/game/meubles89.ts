@@ -4,7 +4,7 @@
 //  - cuisinière : allumer les feux (petites flammes bleues + bruit de mijotage) ; une 2e fois : ouvrir le four
 //  - radio, tourne-disque : faire jouer de la musique (le disque tourne, le cadran s'éclaire, l'air de fond se tait)
 //  - chaises, canapés, lits : s'asseoir ou s'allonger (déjà possible en poussant dedans ; le bouton marche aussi)
-// L'état (allumé, ouvert) est gardé dans la sauvegarde : save.meubles89['maison:x:z'].
+// L'état (allumé, ouvert) est une modification de l'île « meuble:maison:x:z » (partagée à deux) ; ailleurs (îles de voyage) : save.meubles89.
 import * as THREE from 'three';
 
 const LAMPE = /^f_lamp|lampe|lanterne|bougie|etoile|soucoupe|chandelier/;
@@ -16,6 +16,10 @@ const SIEGE = /banc|tabouret|chaise|chair|canape|sofa|couch|fauteuil|armchair|st
 type Etat = { on?: boolean; open?: boolean };
 const cle = (g: any, f: any) => (g.interiorBld?.id ?? 'maison') + ':' + f.x + ':' + f.z;
 function etats(g: any): Record<string, Etat> { return ((g.save as any).meubles89 ??= {}); }
+// à deux : l'état d'un meuble de l'île est une modification partagée (« meuble:… »), pour que les deux joueuses voient la même lampe allumée
+const partage = (g: any) => g.where === 'home' && !!g.net;
+function lire(g: any, k: string): Etat { if (partage(g)) { const v = g.edits?.['meuble:' + k]; if (v) return { ...v }; } return { ...(etats(g)[k] ?? {}) }; }
+function ecrire(g: any, k: string, e: Etat) { if (partage(g)) g.net.edit('meuble:' + k, { on: e.on, open: e.open }); else etats(g)[k] = e; }
 
 /** le meuble juste devant le personnage (dans la maison), ou null */
 export function meubleDevant(g: any): THREE.Object3D | null {
@@ -54,8 +58,8 @@ function feux(m: THREE.Object3D, on: boolean) { const f = m.getObjectByName('fla
 
 /** remet chaque meuble de la maison dans l'état sauvegardé (appelé après la construction de l'intérieur) */
 export function restaurerMeubles(g: any) {
-  const fg = g.interior?.furnGroup; if (!fg || !g.save) return; const E = etats(g);
-  for (const m of fg.children) { const f = m.userData.furn; if (!f?.id) continue; const e = E[cle(g, f)] ?? {};
+  const fg = g.interior?.furnGroup; if (!fg || !g.save) return;
+  for (const m of fg.children) { const f = m.userData.furn; if (!f?.id) continue; const e = lire(g, cle(g, f));
     if (LAMPE.test(f.id)) eclairer(m, e.on !== false);
     if (MUSIQUE.test(f.id)) jouer(m, !!e.on);
     if (FEUX.test(f.id)) feux(m, !!e.on);
@@ -66,8 +70,8 @@ export function restaurerMeubles(g: any) {
 /** le bouton d'action devant un meuble de la maison ; true si quelque chose s'est passé */
 export function utiliserMeuble(g: any): boolean {
   if (!g.interior?.furnGroup || g.deco || g.placing || g.carry) return false;
-  const m = meubleDevant(g); if (!m) return false; const f = m.userData.furn, id: string = f.id; const E = etats(g), k = cle(g, f), e = (E[k] ??= {});
-  const fin = (msg: string, son = 'pop', geste = 'raise') => { g.player.act?.(geste); g.sfx.play(son); g.ui.toast(msg); g.persist(); return true; };
+  const m = meubleDevant(g); if (!m) return false; const f = m.userData.furn, id: string = f.id; const k = cle(g, f), e = lire(g, k);
+  const fin = (msg: string, son = 'pop', geste = 'raise') => { ecrire(g, k, e); g.player.act?.(geste); g.sfx.play(son); g.ui.toast(msg); g.persist(); return true; };
   if (LAMPE.test(id)) { e.on = e.on === false; eclairer(m, e.on); return fin(e.on ? 'Lampe allumée' : 'Lampe éteinte', 'tick'); }
   if (MUSIQUE.test(id)) { e.on = !e.on; jouer(m, e.on); return fin(e.on ? (/phono/.test(id) ? 'Le disque tourne…' : /jukebox/.test(id) ? 'Le juke-box joue un petit air…' : 'La radio joue un petit air…') : 'Musique arrêtée', 'tick'); }
   if (FEUX.test(id)) {   // 1er appui : les feux ; 2e : le four s'ouvre ; 3e : tout se referme et s'éteint
