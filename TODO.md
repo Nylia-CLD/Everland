@@ -710,3 +710,14 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] 8.4 Salon, chambre, cuisine : contrôle des matières
 
 - [x] 23/12 Partie neuve : réponses nombreuses (Mme Brindille) hors de l'écran, maintenant sur 2 colonnes.
+
+## 23/12 — nouveautés vérifiées à deux (essai bots/duo/duo8.mjs)
+- [x] Cueillir un légume, des baies, un coquillage, une fleur, déterrer un fossile ou des Poufs, enlever une souche en même temps : les deux recevaient l'objet. Maintenant l'île décide qui arrive la première.
+- [x] L'autre joueuse voyait debout (flottant) celle qui est assise ou couchée : corrigé.
+- [x] Deux joueuses pouvaient s'asseoir au même endroit : message « déjà installée ».
+- [x] Les portes ne s'ouvraient que devant soi, pas devant l'autre : corrigé.
+- [x] Vérifié identique : parvis, couleur d'outil, tenue.
+- [x] Fêtes, événement du samedi, visiteuse, cadeaux et demandes des habitants : propres à chaque joueuse (chacune reçoit son cadeau une fois), comme prévu.
+- [ ] Essai « couchée puis relevée » : réussi seul, mais une fois sur deux dans l'enchaînement de duo8 (à revoir dans l'essai, pas dans le jeu).
+- [ ] Visiteuse : pas de place libre près du camping sur l'île TEST, donc pas vérifiée à deux.
+- [ ] Les habitants se promènent au hasard chez chacune : ils ne sont pas au même endroit sur les deux écrans (gros chantier, pas commencé).

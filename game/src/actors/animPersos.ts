@@ -811,6 +811,9 @@ function install(g: any) {
       if (b.__hasDoor == null) b.__hasDoor = doorsOf(b.group).length > 0; if (!b.__hasDoor) continue;
       if (!g.interior && !g.entering) { const dx = b.door.x - R.position.x, dz = b.door.z - R.position.z, d = Math.hypot(dx, dz);
         if (d < 1.7 && sp > 0.1 && Math.abs(wrapA(Math.atan2(dx, dz) - R.rotation.y)) < 0.9) b.__dHold = Math.max(b.__dHold || 0, 0.9); }
+      // à deux : la porte s'ouvre aussi devant l'autre joueuse (avant, elle traversait la porte fermée en entrant)
+      if (!g.interior && g.remotes) for (const [, r] of g.remotes) { const RR = r.toy.root, dx = b.door.x - RR.position.x, dz = b.door.z - RR.position.z;
+        if (Math.hypot(dx, dz) < 1.7 && (r.toy.anim.speed || 0) > 0.1 && Math.abs(wrapA(Math.atan2(dx, dz) - RR.rotation.y)) < 0.9) b.__dHold = Math.max(b.__dHold || 0, 0.9); }
       b.__dHold = (b.__dHold || 0) - dt; const want = b.__dHold > 0;
       if (want !== !!b.__dOpen) { b.__dOpen = want; swingDoor(b, want, 0, want ? 0.32 : 0.5); }
     }

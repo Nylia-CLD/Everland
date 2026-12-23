@@ -3,6 +3,12 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — nouveautés vérifiées à deux (branche claude/duo-solo-verif)
+- `game.ts claimDuo(key, fn)` : à deux sur l'île, l'hôte attribue l'action à la première (net.op('pick')). Utilisé pour légumes, baies, buissons, pickUp (coquillages, objets spéciaux, fleurs, herbes), fossiles, Poufs enterrés, souches.
+- Présence : `sit` et `lie` envoyés, appliqués chez l'autre (anim.sit, rotation.x). `useSeat` refuse une place déjà prise par l'autre.
+- `actors/animPersos.ts doorBrain` : les portes s'ouvrent aussi devant les autres joueuses.
+- Essai : bots/duo/duo8.mjs (11 à 12 sur 13 ; échecs restants = enchaînement de l'essai, voir TODO).
+
 ## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
 - Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
 - `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.
