@@ -652,7 +652,7 @@ export class Game {
             this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.006;
             return;
           }
-          ((this.camRotT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
+          ((this.camInputT = this.camRotT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
         }),
         this.canvas.addEventListener('contextmenu', (e) => e.preventDefault()));
       this.bindTouchCam();
@@ -716,7 +716,7 @@ export class Game {
       if (this.aim) { this.aim.yaw -= dx * 0.006; this.aim.pitch = Math.max(0.15, Math.min(1.35, this.aim.pitch - dy * 0.006)); return; }
       if (this.topView && !this.interior) return;
       if (this.interior) { this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.008; return; }
-      this.camYaw -= dx * 0.008; this.camRotT = performance.now();
+      this.camYaw -= dx * 0.008; this.camInputT = this.camRotT = performance.now();
       if (this.camMode === 'fps') this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.006));
     });
     const up = (e: PointerEvent) => { if (pts.delete(e.pointerId) && pts.size === 2) { pinch0 = gap(); dist0 = zoomRef(); } };
@@ -4678,9 +4678,8 @@ export class Game {
   private camObs: THREE.Box3[] = []; private camObsT = 0; private camObsIsl: any = null; camPull = 0; camWallD = 99;
   private camLast = { yaw: 0, dist: 0, mode: '' }; private camTouch = 0;
   /** vrai pendant 2,5 s après que la joueuse a tourné ou zoomé la caméra */
-  camInputT = -1e9;   // dernier zoom (molette, pincer) : l'aide anti-toit se tait 2,5 s pour ne pas contredire le zoom
-  camRotT = -1e9;     // dernière rotation : l'aide reste active (elle ne change jamais l'angle, seulement la distance et la hauteur),
-                      // sinon la caméra traversait les toits pendant qu'on tournait, puis remontait d'un coup (mairie, contrôle des bots)
+  camInputT = -1e9;   // dernier geste (rotation, molette, pincer) : l'aide anti-toit se tait 2,5 s
+  camRotT = -1e9;     // 23/12 : essai « aide active pendant la rotation » retiré (mesure des bots : sauts de 3 m et caméra sous le ponton)
   camManual() {
     // 22/12 soir : seulement un vrai geste (souris, molette, doigt). Avant, tout changement de camYaw / camDist comptait,
     // même posé par le jeu ou un test : l'aide restait coupée et le toit du musée cachait le personnage (photo des bots sur la place).
