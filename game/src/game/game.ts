@@ -755,7 +755,7 @@ export class Game {
   /** dans une maison : centre de la case (1 m) la plus proche, comme dehors (plus de demi-cases) */
   cellSnap(v: number, size: number) { return Math.floor(v + size / 2) - size / 2 + 0.5; }
   /** minuit passé pendant qu'on joue : les limites « une fois par jour » repartent à zéro, nouvelles surprises du jour */
-  checkNewDay() { if (!this.save || !this.started) return; const d = today(); if (this.save.day === d) return; this.save.day = d; this.save.daily = {}; this.persist(); if (this.where === 'home' && !this.interior) this.spawnDaily(); }
+  checkNewDay() { if (!this.save || !this.started) return; if (this.shared?.quest && this.shared.museum) this.syncQuestMuseum(); const d = today(); if (this.save.day === d) return; this.save.day = d; this.save.daily = {}; this.persist(); if (this.where === 'home' && !this.interior) this.spawnDaily(); }
   /** les insectes et poissons qui ne sont plus de leur heure (nuit / jour) ou de leur saison s'en vont tout seuls */
   critterTimeCheck() {
     const se = seasonOf(), night = this.isNight(), th = this.theme?.id;
@@ -901,12 +901,14 @@ export class Game {
         pl = this.island.things.get('plant:' + c.i + ',' + c.j);
       if (pl && pl.data?.kind === 'veg' && pl.data.stage === 2) {
         const n = 2 + Math.floor(Math.random() * 2);
-        if (!this.give(pl.data.veg, n)) return this.ui.toast('Ton sac est plein.');
-        (this.doEdit('plant:' + c.i + ',' + c.j, null),
-          this.player.act('pick'),
-          this.sfx.play('pop'),
-          this.persist());
-        return;
+        if (!this.bagRoom(Array(n).fill(pl.data.veg))) return this.ui.toast('Ton sac est plein.');
+        return void this.claimDuo('plant:' + c.i + ',' + c.j + '@' + (pl.data.t ?? ''), () => {
+          if (!this.give(pl.data.veg, n)) return this.ui.toast('Ton sac est plein.');
+          (this.doEdit('plant:' + c.i + ',' + c.j, null),
+            this.player.act('pick'),
+            this.sfx.play('pop'),
+            this.persist());
+        });
       }
     }
     if (this.interior) return this.interiorAction();
@@ -937,28 +939,31 @@ export class Game {
           this.ui.toast("Plus de baies aujourd'hui : reviens demain !");
           return;
         }
-        if (!this.give(berry.data.fruit, 3)) return;
-        (this.player.act('pickup'),
-          this.sfx.play('rustle'),
-          this.doEdit('picked:' + berry.i + ',' + berry.j, today()),
-          berry.mesh.getObjectByName('fruits')?.removeFromParent());
-        return;
+        return void this.claimDuo('picked:' + berry.i + ',' + berry.j + '@' + today(), () => {
+          if (!this.give(berry.data.fruit, 3)) return;
+          (this.player.act('pickup'),
+            this.sfx.play('rustle'),
+            this.doEdit('picked:' + berry.i + ',' + berry.j, today()),
+            berry.mesh.getObjectByName('fruits')?.removeFromParent());
+        });
       }
       const bush = this.nearest(['bush'], 1.3);
       if (bush) {
-        if (!this.give('buisson')) return;
-        (this.player.act('pickup'),
-          this.sfx.play('rustle'),
-          this.doEdit('gone:' + bush.i + ',' + bush.j, 1));
-        return;
+        return void this.claimDuo('gone:' + bush.i + ',' + bush.j, () => {
+          if (!this.give('buisson')) return;
+          (this.player.act('pickup'),
+            this.sfx.play('rustle'),
+            this.doEdit('gone:' + bush.i + ',' + bush.j, 1));
+        });
       }
       {
         const c = this.frontCell(1),
           pl = this.island.things.get('plant:' + c.i + ',' + c.j);
         if (pl && pl.data?.kind === 'bush') {
-          if (!this.give('buisson')) return;
-          this.doEdit('plant:' + c.i + ',' + c.j, null);
-          return;
+          return void this.claimDuo('plant:' + c.i + ',' + c.j + '@' + (pl.data.t ?? ''), () => {
+            if (!this.give('buisson')) return;
+            this.doEdit('plant:' + c.i + ',' + c.j, null);
+          });
         }
       }
       return bld ? this.enter(bld) : this.bareTouch ? this.bareTouch() : this.player.act('jump');   // mains nues : réponse selon la matière (animations/anim_outils.js)
@@ -1445,6 +1450,9 @@ export class Game {
               (old.x - ctr.x) * fz - (old.z - ctr.z) * fx,
             ),
           );
+    // à deux : la place est déjà prise par l'autre joueuse (avant, on s'asseyait l'une dans l'autre)
+    { const tx = ctr.x + fx * o2 + shift * fz, tz = ctr.z + fz * o2 - shift * fx;
+      for (const [, r] of this.remotes) if (((r as any).sit || (r as any).lie) && Math.hypot(r.target.x - tx, r.target.z - tz) < (lie ? 0.6 : 0.45)) { this.ui.toast(`${r.name} est déjà installé·e ici.`); return true; } }
     return (
       this.pos.set(ctr.x + fx * o2 + shift * fz, y, ctr.z + fz * o2 - shift * fx),
       this.player.root.position.copy(this.pos),
@@ -1589,6 +1597,8 @@ export class Game {
     setTimeout(() => { this.busy = false; }, 1850);
   }
   pickUp(t: any) {
+    // à deux : une seule des deux joueuses ramasse le coquillage, la fleur… (avant : les deux le recevaient en même temps)
+    if (!t.__claimed) return void this.claimDuo(t.type + ':' + t.i + ',' + t.j + '@' + today(), () => this.pickUp({ ...t, __claimed: true }));
     if (t.type === 'shell') { const id = t.data.kind; if (!this.give(id)) return; this.player.act('pickup'); this.doEdit('picked:' + t.i + ',' + t.j, today()); setTimeout(() => this.showOff(id, `J'ai trouvé : ${itemDef(id).name} !`), 350); return; }
     if (t.type === 'special') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.doEdit('picked:' + t.i + ',' + t.j, today()); setTimeout(() => this.showOff(id, `J'ai trouvé : ${itemDef(id).name} !`), 350); return; }
     if (t.type === 'flower') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.sfx.play('pop'); this.eventTick40('flower'); this.doEdit('gone:' + t.i + ',' + t.j, 1); return; }
@@ -1694,7 +1704,7 @@ export class Game {
     const { i, j } = this.frontCell(1.0); if (!inside(i, j)) return;
     const k = idx(i, j);
     const stump = this.island.things.get('tree:' + i + ',' + j);
-    if (stump && stump.data.kind === 'stump') { this.doEdit('tree:' + i + ',' + j, 'none'); this.give('bois'); return; }
+    if (stump && stump.data.kind === 'stump') return void this.claimDuo('stump:' + i + ',' + j, () => { this.doEdit('tree:' + i + ',' + j, 'none'); this.give('bois'); });
     const rock = this.nearest(['rock'], 1.5);
     if (rock) return this.hitRock(rock);
     if (cell[k] === 'ramp' && this.removeRampHere()) return;
@@ -1703,9 +1713,9 @@ export class Game {
     if (isWater(k) || cell[k] === 'sea' || cell[k] === 'river' || cell[k] === 'pond') return void this.ui.toast('On ne creuse pas dans l\'eau !');
     const dig = this.island.things.get('dig:' + i + ',' + j);
     setTimeout(() => this.sfx.play('dig'), 250);
-    if (dig) { const it = dig.data.item; if (this.give(it)) { this.doEdit('picked:' + i + ',' + j, today()); setTimeout(() => this.showOff(it, `J'ai déterré : ${itemDef(it).name} !`), 600); } return; }
+    if (dig) { const it = dig.data.item; return void this.claimDuo('dig:' + i + ',' + j + '@' + today(), () => { if (this.give(it)) { this.doEdit('picked:' + i + ',' + j, today()); setTimeout(() => this.showOff(it, `J'ai déterré : ${itemDef(it).name} !`), 600); } }); }
     const money = this.island.things.get('money:' + i + ',' + j);
-    if (money) { this.save.money += 1000; this.doEdit('picked:' + i + ',' + j, today()); this.ui.refresh(); const seed = Math.random() < 0.3 && this.give('pousse_poufs'); setTimeout(() => this.showOff(seed ? 'pousse_poufs' : 'pepite', seed ? '1 000 Poufs… et une Pousse dorée ! Plante-la : elle donnera 30 000 Poufs.' : '1 000 Poufs dans le trou brillant !'), 600); return; }
+    if (money) return void this.claimDuo('money:' + i + ',' + j + '@' + today(), () => { this.save.money += 1000; this.doEdit('picked:' + i + ',' + j, today()); this.ui.refresh(); const seed = Math.random() < 0.3 && this.give('pousse_poufs'); setTimeout(() => this.showOff(seed ? 'pousse_poufs' : 'pepite', seed ? '1 000 Poufs… et une Pousse dorée ! Plante-la : elle donnera 30 000 Poufs.' : '1 000 Poufs dans le trou brillant !'), 600); return; });
     const bush = this.island.things.get('bush:' + i + ',' + j) ?? this.nearest(['bush'], 1.2);
     if (bush) { if (!this.give('buisson')) return; this.doEdit('gone:' + bush.i + ',' + bush.j, 1); this.ui.toast('Buisson déterré : tu peux le replanter ailleurs.'); return; }
     const plant = this.island.things.get('plant:' + i + ',' + j); if (plant) { if (plant.data?.kind === 'bush' && !this.give('buisson')) return; this.doEdit('plant:' + i + ',' + j, null); this.ui.toast(plant.data?.kind === 'bush' ? 'Buisson déterré.' : 'Plante déterrée.'); return; }
@@ -2294,7 +2304,7 @@ export class Game {
           ['Au revoir', () => {}],
         ],
       );
-    if (kind === 'musee')
+    if (kind === 'musee' && this.syncQuestMuseum())
       return this.ui.say(STAFF.musee.name, "Ah, bienvenue au musée ! Tu m'apportes un fossile, un poisson ou un insecte ?", toy, 'smile', [
         ['Faire un don', () => this.ui.openMuseum(toy)],
         ['Voir la collection', () => this.ui.openPhoneApp('musee')],
@@ -2421,7 +2431,7 @@ export class Game {
     if (!q.parcelsGiven) return { text: 'Parle à Mme Brindille : des habitants veulent venir', talk: true };
     if (nb < 3) return { text: `Pose les parcelles des nouveaux habitants (${nb}/3)` };
     if (!this.built('camping')) return q.campingGiven ? { text: 'Pose le camping' } : { text: 'Parle à Mme Brindille du camping', talk: true };
-    const all = new Set([...ITEMS.filter((x) => x.museum).map((x) => x.id), ...FISH.map((x) => x.id), ...BUGS.map((x) => x.id)]).size, got = Object.keys(this.shared.museum).length;
+    const all = new Set([...ITEMS.filter((x) => x.museum).map((x) => x.id), ...FISH.map((x) => x.id), ...BUGS.map((x) => x.id)]).size, got = new Set([...Object.keys(this.shared.museum), ...(q.musee ?? [])]).size;   // + les 4 trouvailles données à Mme Brindille
     if (got < all) return { text: `Musée : ${got} trouvailles sur ${all}. Cherche-en une nouvelle` };
     return { text: 'Ton île est à toi : décore-la comme tu l\u2019aimes' };
   }
@@ -2667,15 +2677,22 @@ export class Game {
     (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), (this.festToday40() && choices.push(['La fête !', () => say(this.festGift40()!, undefined, 'happy')])), choices.push(['Qui vient sur la place ?', () => say('Chaque jour, un marchand s\'installe près de la mairie. ' + this.scheduleText40() + '. Et du mercredi au vendredi, une visiteuse passe souvent nous voir !', undefined)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
   }
   buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} rangé dans ton sac.`, true); }
+  /** les 4 trouvailles données à Mme Brindille pour faire venir le Prof. Mottie sont exposées au musée
+   *  (avant, une fois le musée posé, l'objectif affichait « 0 trouvailles » alors qu'on en avait donné 4) */
+  syncQuestMuseum() { const q = this.shared.quest, m = this.shared.museum; let ch = false; for (const id of q?.musee ?? []) if (!m[id]) { m[id] = this.save.name; ch = true; } if (ch) this.pushShared(); return true; }
   questMusee(toy: Toy) {
     const q = this.shared.quest; const want = this.save.inv.filter((s) => itemDef(s.id).museum && !q.musee.includes(s.id));
     if (!want.length) return this.ui.say(STAFF.mairie.name, `Pour convaincre le Prof. Mottie de venir, il me faut 4 trouvailles différentes : poissons, insectes ou fossiles. On en a ${q.musee.length}/4. Prends le filet, la canne et la pelle !`, toy, 'smile');
-    const s = want[0];
-    // 4e trouvaille : le plan doit pouvoir rentrer (si la trouvaille était seule dans sa case, sa case se libère)
-    if (q.musee.length >= 3 && s.n > 1 && !this.bagRoom(['plan_musee'])) return this.ui.say(STAFF.mairie.name, "Ton sac est plein ! Libère une place pour le plan du musée et reviens me voir.", toy, 'smile');
-    q.musee.push(s.id); this.take(s.id, 1);
-    if (q.musee.length >= 4) { q.museeGiven = true; this.pushShared(); this.give('plan_musee'); return this.ui.say(STAFF.mairie.name, `${itemDef(s.id).name} ! Ça fait 4 ! Le Prof. Mottie arrive : voici le plan du musée. Pose-le où tu veux sur l'île !`, toy, 'happy'); }
-    this.pushShared(); this.ui.say(STAFF.mairie.name, `Oh, ${itemDef(s.id).name} ! Merci ! Encore ${4 - q.musee.length} et on pourra construire le musée.`, toy, 'happy');
+    // tout ce qui est utile d'un coup (avant : une seule trouvaille par conversation, il fallait reparler 4 fois à Mme Brindille)
+    const ids = [...new Set(want.map((x) => x.id))].slice(0, 4 - q.musee.length);
+    const done = q.musee.length + ids.length >= 4;
+    // le plan doit pouvoir rentrer : une case se libère si une trouvaille donnée était seule dans sa case
+    if (done && !ids.some((id) => this.count(id) === 1) && !this.bagRoom(['plan_musee'])) return this.ui.say(STAFF.mairie.name, "Ton sac est plein ! Libère une place pour le plan du musée et reviens me voir.", toy, 'smile');
+    for (const id of ids) { q.musee.push(id); this.take(id, 1); }
+    this.syncQuestMuseum();
+    const names = ids.map((id) => itemDef(id).name); const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' et ' + names[names.length - 1] : names[0];
+    if (done) { q.museeGiven = true; this.pushShared(); this.give('plan_musee'); return this.ui.say(STAFF.mairie.name, `${list} ! Ça fait 4 ! Le Prof. Mottie arrive : voici le plan du musée. Pose-le où tu veux sur l'île !`, toy, 'happy'); }
+    this.pushShared(); this.ui.say(STAFF.mairie.name, `Oh, ${list} ! Merci ! Encore ${4 - q.musee.length} et on pourra construire le musée.`, toy, 'happy');
   }
   questBoutique(toy: Toy) {
     const q = this.shared.quest; const b = Math.min(15 - q.bois, this.count('bois')), p = Math.min(10 - q.pierre, this.count('pierre'));
@@ -3703,6 +3720,9 @@ export class Game {
       if (!r) { const toy = new Toy(p.look); this.scene.add(toy.root); r = { toy, target: new THREE.Vector3(p.x, p.y, p.z), ry: p.ry, name: String(p.name ?? 'Ami·e').slice(0, 20), label: this.ui.makeLabel(String(p.name ?? 'Ami·e').slice(0, 20)), lookKey: lk }; toy.root.position.copy(r.target); this.remotes.set(p.id, r); this.ui.toast(`${r.name} est là !`); }
       r.target.set(p.x, p.y, p.z); r.ry = p.ry; r.toy.anim.speed = p.speed; r.toy.anim.swim = !!p.swim;
       if (p.tool !== r.toy.tool) r.toy.setTool(p.tool);
+      // assise ou allongée chez l'autre aussi (avant : l'autre la voyait debout, flottant au-dessus du banc ou du lit)
+      (r as any).sit = !!p.sit; (r as any).lie = !!p.lie; r.toy.anim.sit = !!p.sit && !p.swim;
+      { const rx = p.lie ? -Math.PI / 2 : 0; if (r.toy.root.rotation.x !== rx) r.toy.root.rotation.x = rx; }
       if (p.action && p.action !== r.toy.anim.action && ['raise', 'dig', 'chop', 'swing', 'cast', 'shake', 'wave', 'water', 'pickup', 'jump', 'showoff', 'pocket', 'climb', 'vault', 'dive', 'no'].includes(p.action)) r.toy.act(p.action);
       if (p.mood && p.mood !== r.toy.mood) r.toy.setMood(p.mood as Mood, 2);
       if ((r as any).wetOn !== !!p.swim) { (r as any).wetOn = !!p.swim; r.toy.setWetsuit(!!p.swim); }   // avant : combinaison reconstruite à chaque message de l'autre joueur
@@ -3741,6 +3761,12 @@ export class Game {
   }
   // ---------- objets tombés, à deux : chacune voit les mêmes, et un seul joueur peut ramasser chacun ----------
   dropN = 0; dropFromNet = false; picked = new Set<string>();
+  /** à deux, sur l'île : l'île (l'hôte) dit qui arrive la première ; seule celle-là fait l'action (cueillir, ramasser, déterrer…).
+   *  Seule, ou sur une île de voyage : l'action se fait tout de suite, comme avant. */
+  claimDuo(key: string, fn: () => void) {
+    if (this.where !== 'home' || !this.duo()) return fn();
+    this.net.op('pick', { k: key }).then((ok) => { if (ok !== false) fn(); else this.ui.toast('Trop tard, quelqu\'un vient de le prendre !'); });
+  }
   duo() { const m = this.net.mode; return (m === 'host' || m === 'guest' || m === 'claude') && this.net.online; }
   duoDrops() {
     const G = this, od = (Island.prototype as any).drop;
@@ -4026,6 +4052,8 @@ export class Game {
           action: this.player.anim.action,
           mood: this.player.mood,
           tool: this.interior ? 'none' : this.toolKey(),
+          sit: !!this.player.anim.sit,
+          lie: !!(this.seat as any)?.lie,
         }),
         this.updateHint()));
   }
@@ -4140,7 +4168,7 @@ export class Game {
       ((this.sun.intensity = 0.62 + 1.78 * day * (1 - gold * 0.3) + 1.15 * gold * (1 - 0.55 * day)),
         (this.hemi.intensity = 1.28 - 0.13 * day + 0.12 * gold),
         this.sun.color.copy(C(11846911).lerp(C(16773336), day)).lerp(C(0xffa566), gold * 0.9),
-        this.hemi.color.copy(C(0x8fa8f0).lerp(C(0xdcecff), day)).lerp(C(0xf2b4cc), gold * 0.72),
+        this.hemi.color.copy(C(0x8fa8f0).lerp(C(0xdcecff), day)).lerp(C(0xf4cfb6), gold * 0.62),
         this.hemi.groundColor.copy(C(0x46568c).lerp(C(0xa8c48c), day)).lerp(C(0xc89a90), gold * 0.5));
       const winter = this.island.season === 'hiver' || this.theme?.ground === 'snow',
         hor = C(2897254)

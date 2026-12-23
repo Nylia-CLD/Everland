@@ -291,6 +291,8 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Fossile : l'objet sort du trou en tournant (terre et étincelles) et vole jusqu'aux mains
 - [x] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
+- [ ] En pause (23/12) : printemps, été, automne au niveau de l'hiver (pétales, prés fleuris, tapis de feuilles, lumière du soir). Presque fini : reste la marche en jeu et la mesure de fluidité. Travail gardé dans les fichiers du projet : decor/saisons/trois-saisons.patch (`git apply -3` après la fusion de la PR 159)
+- [x] 23/12 : vagues sur le sable, courant des rivières, remous des cascades ; grands repères sur les six îles de voyage (à valider en jouant)
 - [x] 23/12 deuxième passe : toit du musée, nuit, herbe, sable, neige, chemins, falaises (à valider)
 - [x] 23/12 deuxième passe : toits et murs des bâtiments (à valider)
 - [x] 23/12 deuxième passe : petits oiseaux au sol (à valider)
@@ -716,3 +718,20 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] 8.4 Salon, chambre, cuisine : contrôle des matières
 
 - [x] 23/12 Partie neuve : réponses nombreuses (Mme Brindille) hors de l'écran, maintenant sur 2 colonnes.
+
+## Partie neuve — à faire plus tard (23/12)
+- [ ] Caméra : claquement réel près de la mairie (2 à 3 sauts de plus de 3,5 m par tour, mesuré par les bots). Ça ne vient pas de la redescente : chercher ce qui change camNeed/camPull d'un coup quand l'angle passe devant le toit. Rapports bots/rapports/2026-12-23-camera-anticlaque-*.
+- [ ] Jours 2 et 3 : rien de nouveau ne se passe (pas de bouteille, pas d'événement vu), argent bloqué à 1 000 alors que les projets de l'île coûtent 3 000 à 5 000 : donner un objectif « vends tes trouvailles à Bastien » ou une première source d'argent guidée.
+- [ ] Après le camping, le seul objectif est « Musée : N sur 107 » : prévoir des objectifs intermédiaires (premier projet de l'île, première amitié...).
+- [ ] Partie neuve : poser un bâtiment demande 3 à 8 essais près du départ, même avec l'indice de place libre.
+- [x] Mme Brindille prend toutes les trouvailles d'un coup ; trouvailles de la quête comptées au musée.
+## 23/12 — nouveautés vérifiées à deux (essai bots/duo/duo8.mjs)
+- [x] Cueillir un légume, des baies, un coquillage, une fleur, déterrer un fossile ou des Poufs, enlever une souche en même temps : les deux recevaient l'objet. Maintenant l'île décide qui arrive la première.
+- [x] L'autre joueuse voyait debout (flottant) celle qui est assise ou couchée : corrigé.
+- [x] Deux joueuses pouvaient s'asseoir au même endroit : message « déjà installée ».
+- [x] Les portes ne s'ouvraient que devant soi, pas devant l'autre : corrigé.
+- [x] Vérifié identique : parvis, couleur d'outil, tenue.
+- [x] Fêtes, événement du samedi, visiteuse, cadeaux et demandes des habitants : propres à chaque joueuse (chacune reçoit son cadeau une fois), comme prévu.
+- [ ] Essai « couchée puis relevée » : réussi seul, mais une fois sur deux dans l'enchaînement de duo8 (à revoir dans l'essai, pas dans le jeu).
+- [ ] Visiteuse : pas de place libre près du camping sur l'île TEST, donc pas vérifiée à deux.
+- [ ] Les habitants se promènent au hasard chez chacune : ils ne sont pas au même endroit sur les deux écrans (gros chantier, pas commencé).
