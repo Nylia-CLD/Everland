@@ -260,6 +260,7 @@ export function hourOk(c: Critter, h: number) { if (!c.hours) return true; const
 /** « 6 h – 19 h » pour l'encyclopédie */
 export function hoursLabel(c: Critter) { return c.hours ? `${c.hours[0]} h – ${c.hours[1]} h` : ''; }
 export const ALL_CRITTERS = [...FISH, ...BUGS];
+for (const c of BUGS) (c.look as any).id = c.id;   // le modèle se choisit par espèce : piéride et aurore avaient le même look, donc le même modèle
 export const rarity = (c: { rare?: number }) => (c.rare ?? 1) <= 0.08 ? 'Collector' : (c.rare ?? 1) <= 0.2 ? 'Très rare' : (c.rare ?? 1) <= 0.4 ? 'Rare' : (c.rare ?? 1) < 1 ? 'Peu commun' : 'Commun';
 export const MUSEUM_IDS = [...FISH, ...BUGS].map((c) => c.id).concat(ITEMS.filter((i) => i.kind === 'fossil').map((i) => i.id));
 export function itemDef(id: string): ItemDef {

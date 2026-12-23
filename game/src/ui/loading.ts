@@ -5,7 +5,7 @@ const TIPS = [
   'Le sol qui scintille cache des Poufs : creuse avec la pelle.',
   'À l\'aube et au crépuscule, des créatures rares sortent se promener.',
   'Les ballons cadeaux passent au-dessus de l\'île : vise-les avec le lance-pierre.',
-  'Appuie sur F pour ouvrir le menu rapide, Tab pour la roue des outils.',
+  ('ontouchstart' in window || navigator.maxTouchPoints > 0) ? 'Le bouton Outils, en bas à droite, ouvre la roue des outils.' : 'Appuie sur F pour ouvrir le menu rapide, Tab pour la roue des outils.',
   'Mme Brindille a des plans de construction pour toi dans sa tente.',
   'Les habitants adorent qu\'on leur parle tous les jours.',
   'Le musée accepte tes poissons, insectes et fossiles.',
@@ -42,6 +42,8 @@ export class Loader {
     this.el.innerHTML = `
       <div class="ld-sky">${clouds}<i class="ld-sun"></i></div>
       <div class="ld-sea"><i class="w1"></i><i class="w2"></i><i class="w3"></i></div>
+      <svg class="ld-islet" viewBox="0 0 160 60"><path d="M6 50c18-12 46-16 74-16s56 4 74 16c-24 6-50 8-74 8s-50-2-74-8z" fill="#f3dc9e"/><path d="M34 44c6-20 26-30 46-30s40 10 46 30c-28 4-64 4-92 0z" fill="#8cc66a"/><circle cx="66" cy="30" r="9" fill="#6aae4e"/><circle cx="92" cy="28" r="7" fill="#79b95a"/></svg>
+      <i class="ld-bird b1"><svg viewBox="0 0 28 10"><path d="M1 8 Q7 1 14 7 Q21 1 27 8" fill="none" stroke="#4a5a66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i class="ld-bird b2"><svg viewBox="0 0 28 10"><path d="M1 8 Q7 1 14 7 Q21 1 27 8" fill="none" stroke="#4a5a66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i class="ld-bird b3"><svg viewBox="0 0 28 10"><path d="M1 8 Q7 1 14 7 Q21 1 27 8" fill="none" stroke="#4a5a66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
       ${ISLAND}
       <div class="ld-head"><h1 class="ld-title iv-t">${title.replace(/[<>&]/g, '')}</h1><span class="ld-sub iv-t">${sub.replace(/[<>&]/g, '')}</span></div>
       <div class="ld-prog"><div class="ld-row"><span class="ld-lbl">Préparation…</span><b class="ld-pct iv-t">0 %</b></div><div class="ld-track"><i></i></div></div>
@@ -65,6 +67,8 @@ export class Loader {
     let k = Math.floor(Math.random() * TIPS.length); if (TIPS.length > 1 && k === this.tipK) k = (k + 1) % TIPS.length; this.tipK = k;
     s.textContent = TIPS[k]; s.classList.add('in'); s.animate?.([{ opacity: 0.15 }, { opacity: 1 }], { duration: 350 });
   }
+  /** même écran, nouveau titre : on enchaîne « chargement du jeu » puis « on rejoint ton île » sans repartir de 0 % */
+  retitle(title: string, sub: string) { const t = this.el.querySelector('.ld-title'), u = this.el.querySelector('.ld-sub'); if (t) t.textContent = title; if (u) u.textContent = sub; }
   /** p de 0 à 1 */
   set(p: number, label?: string) { this.target = Math.max(this.target, Math.min(1, p)); this.cap = Math.min(0.97, this.target + 0.14); if (label) this.lbl.textContent = label; }
   async done() {
