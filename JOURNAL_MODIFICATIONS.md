@@ -5,12 +5,24 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 
 ## 23/12 (5 h 40) — entrées de bâtiments et caméra plus fluides (0.2)
 - **Caméra près des bâtiments** : chaque rayon testait les 150 000 à 280 000 triangles du bâtiment (jusqu'à 11 ms, plusieurs fois par image). `world/rayGrid.ts` (nouveau) range les triangles en cases de 50 cm : 0,7 ms au plus, 480 rayons comparés, résultats identiques.
-- **Entrée d'une pièce** : `prepareRoom()` fait préparer les matières par la carte graphique sous l'écran noir, sans figer ; `ui.fade` attend que la pièce soit prête. Le musée montrait une image figée de 2 s après le noir : plus rien au-dessus de 0,1 s.
+- **Entrée d'une pièce** : `prepareRoom()` fait préparer les matières par la carte graphique sous l'écran noir, sans figer ; `ui.fade` attend que la pièce soit prête. Le musée montrait une image figée de 2 s après le noir : 0,12 s au plus maintenant. La boutique garde une image de 0,2 à 0,3 s.
 - **Lampes** : 2 lampes au moins dans chaque pièce, pour réutiliser les matières déjà préparées (camping 2,9 s puis 1,8 s de noir).
 - **Préparé pendant le chargement** : vêtements de la vitrine et grilles de rayons. Bêtes du musée : une par une quand le jeu est au repos (`warmMuseum`).
 - Mesuré sans carte graphique : les durées absolues sont bien plus longues que sur un vrai ordinateur. À vérifier sur le PC de la créatrice.
 - Contrôle après les nouveautés : collisions, objets flottants dehors et dedans, 489 chutes, changements d'outil, dialogues. Rien de cassé.
 
+## 23/12 (nuit) — Matière des outils (branche claude/matieres-outils, empilée sur claude/outils-couleurs)
+- Demande : plus de matière partout au lieu d'aplats. Premier pas sur les outils : `grain()` dans `actors/toy.ts` ajoute au shader des outils un veinage de bois (fibres le long du manche, cernes), un grain de cuir ou de peinture satinée (vert sauge, lames), et un or brossé. Tout est calculé depuis la position dans l'objet : pas d'image, pas d'UV, aucun nouveau fichier.
+- Le relief s'efface tout seul quand l'outil est petit à l'écran (pas de scintillement). Le vernis reste lisse par-dessus. Les couleurs d'outils (PR 126) gardent la matière.
+- Le bois n'est veiné que s'il est brun ; la fleur crème et les feuilles prennent le grain fin.
+- Vérifié : planche Outils-matieres.jpg (gros plan du manche, pelle et hache entières), tsc. Pas vérifié : en jeu sur une vraie carte graphique ; scen échoue sur main aujourd'hui (démarrage du mercredi, signalé au fil stabilité).
+- Suite possible : même matière sur les meubles (meubles3d.ts), les vêtements et les objets du sac.
+
+## 23/12 (nuit) — Couleurs des outils (1.11) (branche claude/outils-couleurs)
+- Cause : les 8 couleurs de l'établi (`TOOL_SKINS`, `toolMesh` dans `actors/toy.ts`) repeignaient les anciennes couleurs des outils (bois clair, gris métal, rouge). Les outils refaits en vert sauge et or ne changeaient presque plus.
+- Maintenant chaque couleur remplace le vert sauge (couleur principale, y compris les lames peintes sommet par sommet) et l'or (bagues, rivets), en gardant les ombres et reflets d'origine. Le bois, les feuilles et la fleur crème ne bougent pas, comme sur la planche des 5 pelles. Palettes d'après cette planche : Cerise = rose et crème, Lagon = bleu ciel et argent, Forge = bois sombre et cuivre, Doré = blanc et or, Bonbon = arc-en-ciel pastel. Sapin et Lilas gardés. Mêmes 8 places : les choix déjà enregistrés restent valables.
+- Visible en main et dans les vignettes de l'établi (les deux passent par `toolMesh`). Planche Outils-couleurs.jpg (8 outils × 8 couleurs).
+- Pas vérifié : en jeu sur une vraie carte graphique. L'échelle et la perche changent peu (presque pas de vert sauge dessus).
 ## 23/12 (5 h) — le jeu ne démarrait plus du mercredi au samedi (personnage absent, impossible de bouger)
 - **Signalé par la créatrice** à 1 h 27, dans les deux versions, même île remise à zéro. Reproduit avec les fichiers livrés.
 - **Cause** : la visiteuse (mercredi à vendredi, 9.7) et l'événement du samedi (9.9) lisaient `this.save` pendant la construction de l'île, alors que la partie n'était installée qu'après, dans `start`. L'erreur arrêtait tout. Le mardi, rien ne se voyait.
@@ -40,6 +52,9 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Bug : la cigale était dans le tronc et les papillons dans les fleurs, car la distance était fixe quelle que soit la taille de l'arbre ou de la fleur. La vraie surface est mesurée. Sur un tronc : tête en haut ; posés, les papillons ouvrent et ferment les ailes doucement.
 - Images du sac : escargot, scorpion, mante, fourmi, chenille et bernards de trois quarts ; fossiles vus de plus haut.
 - Vérifié par captures : chaque modèle, les 107 images du sac, aquariums, tunnel, terrariums et vitrines du musée, quelques insectes sur l'île. Au clavier : poser un plat sur une table, se servir, manger. Filet essayé avec la touche Espace (machaon attrapé, montré, rangé). Saut du poisson et présentation lancés par script (thon, carpe). Pas vérifié : la jauge de pêche (code inchangé), à deux joueurs, fluidité sur une vraie carte graphique. Planches Creatures-*.jpg.
+## 23/12 (nuit) — Canne à pêche v3 (branche claude/canne-v3)
+- `actors/toy.ts`, bloc canne de `toolMeshBase` : refaite d'après la planche interne canne.png (même famille que la pelle, la hache et le filet v3). Poignée en cuir vert croisé en relief avec bagues dorées à rivets et bout en bois rond, canne plus effilée (0,023 → 0,0085), anneaux et pieds plus épais, bout en bille de bois, colliers dorés, moulinet plus gros (tambour 0,052, manivelle à bouton doré, fleur crème et feuilles). Longueur 1,4 m gardée.
+- Vérifié : planche 4 vues avant/après (Canne-v3-avant-apres.jpg), tsc, scen. Pas vérifié : prise en main pendant la pêche sur une vraie carte graphique.
 
 ## 22/12 (soir) — étape 8.8 : papiers peints, sols et tapis (branche claude/project-thread-goumd8)
 - Nouveau `world/matieres.ts` : 12 motifs de mur et 10 de sol, peints en 512 pixels et raccordés (avant : 64 pixels, le parquet ressemblait à des briques et les « parquets tressés » sortaient en moquette car ce motif n'existait pas dans le code). 12 papiers peints et 8 sols en plus au catalogue. Ajouter toujours à la FIN des listes `WALLPAPERS` et `FLOORINGS` : le numéro est enregistré dans les maisons.
@@ -90,6 +105,17 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Falaises de mer (`terrain.ts`, attribut `mer`) : plus de bande verte au milieu de la paroi.
 - Îles de voyage (`buildMystery`, `scatter`) : plus d'arbres, moins de rochers ; bambous en bosquets (une case libre autour de chacun), fleurs rares en massifs d'une couleur, cerisiers en fleurs sur l'île aux fleurs, sol de sous-bois sur l'île aux champignons (`ground: 'foret'`), herbe tropicale moins fluo, plus de fleurs dans la neige de l'île givrée. Mêmes quantités d'objets rares qu'avant.
 - Vu : 4 îles de départ différentes, les 6 îles de voyage, les 4 saisons. Planche : planches/Decor-9-cascades-iles.jpg. Pas vérifié : fluidité sur une vraie carte graphique, île visitée à deux.
+## 23/12 (nuit) — URGENT : le jeu ne démarrait plus du mercredi au vendredi
+- Cause : `visitInfo40()` (visiteuse de la semaine, PR 9.7, du mercredi au vendredi) lisait `this.save.visit40` alors que l'île se charge avant la lecture de la partie (`this.save` vide) → erreur au lancement, jeu bloqué sur le chargement. Le mardi la fonction s'arrêtait avant, d'où un bug invisible jusqu'au mercredi 23/12.
+- Correctif : `if (!this.save) return null;` en tête de visitInfo40 (game.ts). Vérifié : la version TEST démarre (12 s ici), aucune erreur.
+- Dialogue : padding haut 26 → 40 px (theme-clair.css) : le ruban du nom couvrait la 1re ligne, aussi en 960×540.
+
+## 22/12 (nuit) — 3.2 personnage jamais perdu (en cours)
+- `game.ts` updateSilhouette : silhouette aussi quand le feuillage d'un arbre cache tout le personnage (tête et taille) ; la caméra ne bouge pas pour un arbre et rien ne devient transparent.
+- Caméra jamais sous la mer (vue normale et épaule : want.y ≥ max(SEA_Y, sol) + 0,9) : aéroport, la caméra passait sous l'eau en tournant.
+- Rotation à la souris / au doigt : ne coupe plus l'aide anti-toit (camRotT) ; seul le zoom la coupe 2,5 s (camInputT). Pendant la rotation l'aide est plus douce. Avant, la caméra traversait le toit de la mairie en tournant puis remontait d'un coup.
+- Relevé : tests/_rv_cache.mjs (hors dépôt) — 56 endroits × 8 directions ; arbres = principale cause restante (silhouette désormais).
+
 ## 22/12 (soir) — caméra (toit de la place) et 10.7 téléphone
 - `game.ts` : camManual() se base sur camInputT (posé par la souris, la molette, le doigt) ; camClear : crans 0,8 et 0,92 + mode camUnder (sous un auvent) ; camPull et le lissage de la caméra en temps réel ; caméra posée d'un coup si la cible bouge de plus de 4 m (camPrevT) ; fps tourné vers ui.talkingTo en dialogue ; cycleCam() (touche V) ; bindTouchCam() (un doigt tourne, deux doigts zooment) ; slingReady().
 - `ui.ts` buildJoystick : classe .tactile, A sur pointerdown/up (lance-pierre), bouton .vuebtn. `theme-clair.css` : bloc « TÉLÉPHONE ET TABLETTE AU DOIGT » (.ui.tactile …) et dialogue sur écran bas.
@@ -653,6 +679,15 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 5h30 : téléphone et ses applis, 2e passe (5.3)
+- Téléphone du jeu plus haut (ui/theme-clair.css) : au téléphone debout, toute la hauteur libre ; sur PC 700 px au lieu de 560. Avant, les cartes du catalogue, des habitants et de l'encyclopédie étaient coupées (noms et prix cachés). Images des cartes plus grandes au téléphone. Titre sur une ligne.
+- Construire : « appuie sur le bouton A » au doigt au lieu de « Espace » (ui/ui.ts).
+- Vérifié une à une au téléphone (390×844) : carte, objectifs, catalogue, garde-robe, habitants, joueurs, encyclopédie, demandes, courrier, réglages, aménager, construire, musée.
+
+### 23/12 5h : sac, 2e passe (5.2)
+- PC : objets plus gros (vignettes 64 px au lieu de 58), bulle descendue pour ne plus être coupée en haut de l'écran (ui/theme-clair.css, colonnes calculées sur 76 px dans ui.ts).
+- Téléphone : 6 colonnes au lieu de 7 (objets plus gros), croix posée sur le bord de la bulle (elle cachait le dernier objet de la 1re rangée), fiche de l'objet jamais hors de l'écran.
+
 ### 23/12 4h45 : le jeu ne démarrait plus du mercredi au vendredi (corrigé)
 - Cause : visitInfo40() (visiteur de passage, game/game.ts) lisait this.save avant que la partie soit chargée. Le visiteur ne vient que du mercredi au vendredi : le 23/12 (mercredi), le démarrage plantait (« Cannot read properties of undefined (reading 'visit40') »), l'île restait vide, sans habitants. Vérifié aussi sur main e90bde4 : même plantage.
 - Correctif : visitInfo40 renvoie null tant que la partie n'est pas chargée. Démarrage vérifié : 6 habitants, 12 bâtiments, aucune erreur.
@@ -1087,6 +1122,12 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Kimono : on aurait dit un pull à bande blanche. Il a maintenant un col croisé qui descend jusqu'à l'obi, et un nœud d'obi dans le dos.
 - Nouveau, d'après la planche 9 : chemise à col (pointes de col, patte boutonnée, poche), haut et jupe plissée, béret penché, bob surpiqué. Ils sont en vente avec les autres tenues et accessoires, et les mannequins de la boutique les portent.
 - Planche : planches/Vetements-avant-apres.jpg. Vérifié : tsc, tests/scen.mjs. Non vérifié : achat en boutique, menu « Mon look ».
+## 23/12 — matière vue de près dans les intérieurs + nuit
+- Nouveau game/src/world/grain.ts : detailler(root). Tout le décor sans image d'un intérieur reçoit un détail projeté dans l'espace du monde (3 axes), donc jamais étiré : bois veiné (cernes, pores), marbre et pierre claire veinés, trame de tissu, métal brossé, enduit léger. Famille devinée d'après la couleur, la rugosité et le métal. Personnages, vitres, lumières et objets déjà texturés : pas touchés.
+- interior.ts : woodify() (appelé par game.ts à chaque entrée, nom gardé) appelle detailler ; l'ancien veinage étiré (grainTex) est retiré.
+- La nuit : les fenêtres de la mairie et de l'aéroport montrent la mer sous la lune et les étoiles (seaView) ; dans le jardin autour des pièces, ce qui luit (lanternes, lampadaires) n'est plus assombri et brille 2,5 fois plus.
+- Testé sur le TEST (avec la correction de la visiteuse du mercredi en local, PR 122 de l'autre fil) : mairie, musée, boutique, aéroport, camping, maison, maison d'habitant ; aucune erreur JS.
+- (même PR) grain.ts ne touche plus au jardin autour des pièces (les dallages beiges étaient pris pour du bois). Tente du camping (niveau de départ, tentInterior) : tapis tissé, sac de couchage, caisse-table avec théière et tasses, tabouret pliant, sac à dos, fanions sous la toile (avant : plancher nu, coffre, lanterne).
 
 ## 22/12 — Hache v3 d'après la planche planches-chatgpt/hache.png (toy.ts)
 - Fer plus grand (x1,3 en hauteur) et nettement plus épais et bombé (avant : plat et fin vu de face), vert sauge plus uni, tranchant doré.
@@ -1097,3 +1138,13 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Béret et bob : une fleur crème à cœur doré, avec sa feuille, posée sur le côté (comme sur la planche).
 - Nouveau : capeline (Capeline, 1 700) avec un très large bord souple ondulé, une calotte basse, un ruban de couleur, un grand nœud dans le dos et une fleur.
 - Planche : planches/Chapeaux-planche.jpg. Le chapeau de paille, la casquette et le bonnet sont des modèles Blender : on peut y ajouter la fleur plus tard.
+## 22/12 — Filet v3 d'après la planche planches-chatgpt/filet.png (toy.ts)
+- Cerceau deux fois plus épais, en vert sauge, avec 22 rivets dorés sur les deux faces. L'ourlet vert clair est retiré.
+- Vraie maille : des cordes crème épaisses en losanges, en relief sur la poche (le tulle reste en fond, plus léger).
+- Douille plus large avec rivets, fleur crème bien plus grande à la jonction, grandes feuilles.
+- Manche plus gros, cuir croisé en relief, grosses bagues dorées à rivets, bout en bois arrondi.
+- Même origine, même longueur (1,1 m), même pointe (userData.tip). Planche : planches/Filet-v3-avant-apres.jpg.
+## 23/12 — musée avec les nouvelles bestioles (après PR 111)
+- Terrariums des insectes : sol peint (terre, gravillons, brindilles, mousse ; solTerrarium dans interior.ts) au lieu d'un aplat brun, cailloux, coussins de mousse, morceau d'écorce, feuilles mortes. game.ts (animation crawl) : deux insectes d'un même terrarium s'écartent au lieu de se chevaucher.
+- Galerie des fossiles : le tricératops et l'ankylosaure se touchaient (0,4 m) : tricératops décalé de 0,3 m, ankylosaure de 0,25 m. Vérifié : plus aucune boîte de squelette qui en croise une autre.
+- Bassins et tunnel : déjà revus (poissons qui s'écartent, couloirs dans le tunnel).

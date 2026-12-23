@@ -655,7 +655,7 @@ export class Game {
             this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.006;
             return;
           }
-          ((this.camInputT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
+          ((this.camRotT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
         }),
         this.canvas.addEventListener('contextmenu', (e) => e.preventDefault()));
       this.bindTouchCam();
@@ -719,7 +719,7 @@ export class Game {
       if (this.aim) { this.aim.yaw -= dx * 0.006; this.aim.pitch = Math.max(0.15, Math.min(1.35, this.aim.pitch - dy * 0.006)); return; }
       if (this.topView && !this.interior) return;
       if (this.interior) { this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.008; return; }
-      this.camYaw -= dx * 0.008; this.camInputT = performance.now();
+      this.camYaw -= dx * 0.008; this.camRotT = performance.now();
       if (this.camMode === 'fps') this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.006));
     });
     const up = (e: PointerEvent) => { if (pts.delete(e.pointerId) && pts.size === 2) { pinch0 = gap(); dist0 = zoomRef(); } };
@@ -759,6 +759,7 @@ export class Game {
   /** caché derrière un arbre ou une maison : on voit la silhouette du personnage à travers (pas de transparence du décor, refusée).
    *  La silhouette est dessinée juste avant le personnage, seulement là où le décor le cache. */
   private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0;
+  _silRc: THREE.Raycaster | null = null;
   updateSilhouette() {
     // 22/12 : la silhouette ne s'affiche plus que si un BÂTIMENT cache le personnage (avant : dès qu'un feuillage passait devant,
     // et parfois sans rien devant). Test toutes les 6 images sur les boîtes des bâtiments (camObs) ; jamais à l'intérieur.
@@ -767,6 +768,16 @@ export class Game {
       if (!this.interior && this.island && this.camNear.length) {
         const c = this.camera.position;
         for (const dy of [0.4, 0.95]) { const o = new THREE.Vector3(this.pos.x, this.pos.y + dy, this.pos.z); if (this.camHit(c, o) < c.distanceTo(o) - 0.25) { hid = true; break; } }
+      }
+      // 3.2 (22/12 soir) : feuillage d'un arbre qui cache TOUT le personnage (tête et taille) → silhouette aussi.
+      // Les arbres ne bougent jamais la caméra et ne deviennent pas transparents (règles de la créatrice) : la silhouette suffit à ne pas le perdre.
+      if (!hid && !this.interior && this.island) {
+        const c = this.camera.position, P = this.pos;
+        const trees: THREE.Object3D[] = []; for (const t of this.island.things.values() as any) { if (t.type === 'tree' && t.mesh?.visible && Math.hypot(t.mesh.position.x - P.x, t.mesh.position.z - P.z) < 9) trees.push(t.mesh); }
+        if (trees.length) {
+          const rc = (this._silRc ??= new THREE.Raycaster());
+          hid = [0.45, 1.0].every((dy) => { const o = new THREE.Vector3(P.x, P.y + dy, P.z), d = o.clone().sub(c), L = d.length(); rc.set(c, d.divideScalar(L)); rc.near = 0.1; rc.far = L - 0.3; return rc.intersectObjects(trees, true).some((h: any) => h.object.visible && h.object.isMesh); });
+        }
       }
       this.silMat!.visible = hid;
     });
@@ -3874,6 +3885,9 @@ export class Game {
           tail && (tail.rotation.y = (tail.userData.rest24 ??= tail.rotation.y) + Math.sin(this.t * (6 + u.cur * 14) + u.off) * 0.39);
         } else if (o.name === 'crawl') {
           const u = o.userData;
+          // 23/12 : deux insectes d'un même terrarium ne se chevauchent plus (ils s'écartent et changent de but)
+          u.mates23 ??= this.interior.live29.filter((v) => v !== o && v.name === 'crawl' && v.userData.x0 === u.x0 && v.userData.z0 === u.z0);
+          for (const v of u.mates23) { const dx = o.position.x - v.position.x, dz = o.position.z - v.position.z, dd = Math.hypot(dx, dz); if (dd < 0.22 && dd > 1e-4) { const k = ((0.22 - dd) / dd) * Math.min(1, dt * 4); o.position.x += dx * k; o.position.z += dz * k; if (dd < 0.15) u.tx = 0; } }
           if (
             ((!u.tx || Math.hypot(u.tx - o.position.x, u.tz - o.position.z) < 0.04) &&
               ((u.tx = u.x0 + (Math.random() - 0.5) * u.w),
@@ -4627,7 +4641,7 @@ export class Game {
     const mode = this.interior ? 'iso' : this.camMode;
     if ((this.player && (this.player.root.visible = mode !== 'fps'), mode === 'tps')) {
       const want = new THREE.Vector3(target.x + Math.sin(this.camYaw) * 6.2, target.y + 2.7, target.z + Math.cos(this.camYaw) * 6.2),
-        gh = heightAt(want.x, want.z);
+        gh = Math.max(SEA_Y, heightAt(want.x, want.z));   // jamais sous la mer (aéroport, plage)
       want.y < gh + 0.8 && (want.y = gh + 0.8);
       this.safe('caméra épaule', () => this.camWall(target, want, dt));
       (this.camera.position.lerp(want, Math.min(1, dt * 6)), this.camera.lookAt(target.x, target.y + 1.1, target.z));
@@ -4673,6 +4687,8 @@ export class Game {
     if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5));
     if (tp && !this.interior) { this.camPull = this.camNeed; this.camClearN = 1; want.copy(w0); this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5)); }
     if (low) this.safe('caméra sol', () => this.camGround(target, want));
+    // jamais sous la surface de la mer ni sous un ponton au ras de l'eau (aéroport : l'image devenait un aplat bleu)
+    if (!this.interior) want.y = Math.max(want.y, Math.max(SEA_Y, heightAt(want.x, want.z)) + 0.9);
     if (tp && !this.interior) this.camera.position.copy(want);
     // même lissage qu'avant à 60 images/s, mais compté en temps réel : sur un PC lent la caméra ne traîne plus derrière la souris
     const nowL = performance.now(), rdtL = Math.min(0.25, Math.max(dt, (nowL - (this.camLerpT || nowL)) / 1000)); this.camLerpT = nowL;
@@ -4692,7 +4708,9 @@ export class Game {
   private camObs: THREE.Box3[] = []; private camObsT = 0; private camObsIsl: any = null; camPull = 0; camWallD = 99;
   private camLast = { yaw: 0, dist: 0, mode: '' }; private camTouch = 0;
   /** vrai pendant 2,5 s après que la joueuse a tourné ou zoomé la caméra */
-  camInputT = -1e9;
+  camInputT = -1e9;   // dernier zoom (molette, pincer) : l'aide anti-toit se tait 2,5 s pour ne pas contredire le zoom
+  camRotT = -1e9;     // dernière rotation : l'aide reste active (elle ne change jamais l'angle, seulement la distance et la hauteur),
+                      // sinon la caméra traversait les toits pendant qu'on tournait, puis remontait d'un coup (mairie, contrôle des bots)
   camManual() {
     // 22/12 soir : seulement un vrai geste (souris, molette, doigt). Avant, tout changement de camYaw / camDist comptait,
     // même posé par le jeu ou un test : l'aide restait coupée et le toit du musée cachait le personnage (photo des bots sur la place).
@@ -4770,7 +4788,8 @@ export class Game {
     const need = this.camNeed;
     // temps réel (pas le dt plafonné du jeu) : sur un ordinateur lent la vue mettait plusieurs secondes à se dégager du toit
     const now = performance.now(), rdt = Math.min(0.25, Math.max(dt, (now - (this.camPullT || now)) / 1000)); this.camPullT = now;
-    this.camPull += (need - this.camPull) * (1 - Math.exp(-rdt * (need > this.camPull ? 5 : 1.5)));   // vite pour dégager la vue, doux pour revenir
+    const tourne = now - this.camRotT < 600;   // pendant qu'elle tourne : plus doux, pour que la caméra glisse au lieu de sauter
+    this.camPull += (need - this.camPull) * (1 - Math.exp(-rdt * (need > this.camPull ? (tourne ? 3 : 5) : 1.5)));   // vite pour dégager la vue, doux pour revenir
     const f = this.camPull; if (f < 0.01) return;
     want.set(target.x + (want.x - target.x) * (1 - f), this.camUnder ? want.y + (target.y + 1.45 - want.y) * Math.min(1, f / 0.6) : want.y + f * rise, target.z + (want.z - target.z) * (1 - f));
   }
