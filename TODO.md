@@ -667,3 +667,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Modèle d'après la planche : cuir croisé, bagues à rivets, élastiques enroulés, pochette matelassée (planches/Lance-pierre-v3-avant-apres.jpg)
 ## 23/12 — échelle v3
 - [x] Modèle d'après la planche : montants parallèles épais, bagues à rivets, chapeaux et patins vert sauge, fleur (planches/Echelle-v3-avant-apres.jpg)
+## 23/12 — perche v3
+- [x] Modèle d'après la planche : bambou doré, nœuds vert sauge, poignée en cuir croisé, embouts à rivets, fleur (planches/Perche-v3-avant-apres.jpg)
