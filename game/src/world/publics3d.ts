@@ -139,3 +139,18 @@ export function comptoir(wdt: number, wood: number, top: number) {
   const pl = cyl(M(0xf2e4c8, 0.7), -wdt * 0.25 + 0.3, H + 0.1, -0.05, 0.004, 0.12, 0.003, 5); pl.rotation.z = 0.3; g.add(pl);
   return g;
 }
+
+/** panneaux à cadre en relief sur les 4 faces d'un socle (x, z centre ; w × d ; de y0 à y0 + h) + filet doré et plinthe */
+export function panneauxSocle(g: THREE.Object3D, x: number, z: number, w: number, d: number, y0: number, h: number, fond: number, cadre: number, dore = true) {
+  const F = M(fond, 0.6), C = M(cadre, 0.55), Au = M(0xd4a636, 0.3, { metalness: 0.5 });
+  for (const [sx, sz, L] of [[0, 1, w], [0, -1, w], [1, 0, d], [-1, 0, d]] as const) {
+    const n = Math.max(1, Math.round(L / 1.0)), pl = (L - 0.1) / n;
+    for (let k = 0; k < n; k++) {
+      const t = -L / 2 + 0.05 + (k + 0.5) * pl, px = sz ? x + t : x + sx * (w / 2 + 0.035), pz = sz ? z + sz * (d / 2 + 0.035) : z + t;
+      g.add(rbox(C, px, y0 + 0.09, pz, sz ? pl - 0.06 : 0.016, h - 0.2, sz ? 0.016 : pl - 0.06, 0.006));
+      g.add(rbox(F, sz ? px : px + sx * 0.006, y0 + 0.13, sz ? pz + sz * 0.006 : pz, sz ? pl - 0.16 : 0.016, h - 0.28, sz ? 0.016 : pl - 0.16, 0.006));
+    }
+  }
+  g.add(box(C, x, y0 + 0.03, z, w + 0.05, 0.06, d + 0.05));
+  if (dore) g.add(box(Au, x, y0 + h - 0.05, z, w + 0.03, 0.018, d + 0.03));
+}
