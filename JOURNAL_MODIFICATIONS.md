@@ -3,6 +3,10 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (nuit) — Lunettes d'après la planche lunettes.png (branche claude/lunettes-planche)
+- `actors/toy.ts`, lunettes procédurales (rondes, carrées, papillon, cœur, soleil) : monture plus épaisse, verres plus grands (sauf grenouille, qui garde ses yeux sur le dessus), rivet doré au coin extérieur de chaque verre et sur les branches, petite fleur crème avec feuilles sur le verre de gauche. Les lunettes rondes n'utilisent plus le modèle Blender : toutes les lunettes ont le même style.
+- Vérifié : planche Lunettes-planche.jpg (lapin et grenouille, face ; lapin 3/4), tsc. Pas vérifié : en jeu, couleurs choisies dans la boutique.
+
 ## 23/12 (nuit) — Couleurs des outils (1.11) (branche claude/outils-couleurs)
 - Cause : les 8 couleurs de l'établi (`TOOL_SKINS`, `toolMesh` dans `actors/toy.ts`) repeignaient les anciennes couleurs des outils (bois clair, gris métal, rouge). Les outils refaits en vert sauge et or ne changeaient presque plus.
 - Maintenant chaque couleur remplace le vert sauge (couleur principale, y compris les lames peintes sommet par sommet) et l'or (bagues, rivets), en gardant les ombres et reflets d'origine. Le bois, les feuilles et la fleur crème ne bougent pas, comme sur la planche des 5 pelles. Palettes d'après cette planche : Cerise = rose et crème, Lagon = bleu ciel et argent, Forge = bois sombre et cuivre, Doré = blanc et or, Bonbon = arc-en-ciel pastel. Sapin et Lilas gardés. Mêmes 8 places : les choix déjà enregistrés restent valables.
