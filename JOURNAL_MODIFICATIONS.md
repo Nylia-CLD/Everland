@@ -3,6 +3,10 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — 10.8, code compressé dans la page (branche claude/leger-108b)
+- `game/scripts_single.mjs` : le code (dist/assets/*.js) est mis en gzip + base64 ; un petit lanceur le décompresse (DecompressionStream, déjà nécessaire pour les modèles) puis l'ajoute en `<script type="module">` (même exécution qu'avant). Message simple si le navigateur est trop ancien.
+- Chaque HTML : −1,4 Mo. Essais : game/tests/demarrage.mjs --rapide 8/8 (fichiers ouverts en file://), bots/duo/duo.mjs 10/10.
+
 ## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
 - Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
 - `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.
