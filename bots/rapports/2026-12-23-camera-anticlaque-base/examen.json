@@ -1,0 +1,91 @@
+{
+ "constats": [
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 2.41 m d'un coup en tournant à côté de aeroport (médiane de 4 tours, 1.3 saut(s) anormal(aux) par tour)",
+   "details": {
+    "lieu": "à côté de aeroport",
+    "tours": 4,
+    "sautMax": 2.41,
+    "sautsParTour": 1.3,
+    "distMin": 4.8,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-2.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 3.76 m d'un coup en tournant à côté de mairie (médiane de 4 tours, 2.5 saut(s) anormal(aux) par tour)",
+   "details": {
+    "lieu": "à côté de mairie",
+    "tours": 4,
+    "sautMax": 3.76,
+    "sautsParTour": 2.5,
+    "distMin": 4.6,
+    "distMax": 6.9,
+    "colle": 4,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-3.jpg"
+  },
+  {
+   "examen": "gels",
+   "gravite": "bug",
+   "titre": "Jeu figé 6 fois pendant « camera » (jusqu'à 3578 ms, 4 fois plus qu'une image normale ou plus)",
+   "details": {
+    "durées": [
+     3053,
+     3138,
+     2583,
+     2076,
+     3263,
+     3578
+    ]
+   },
+   "photo": null
+  }
+ ],
+ "mesures": {
+  "caméra (tour complet)": [
+   {
+    "lieu": "terrain dégagé (référence)",
+    "tours": 4,
+    "sautMax": 0.92,
+    "sautsParTour": 0,
+    "distMin": 6.9,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de aeroport",
+    "tours": 4,
+    "sautMax": 2.41,
+    "sautsParTour": 1.3,
+    "distMin": 4.8,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de mairie",
+    "tours": 4,
+    "sautMax": 3.76,
+    "sautsParTour": 2.5,
+    "distMin": 4.6,
+    "distMax": 6.9,
+    "colle": 4,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   }
+  ]
+ }
+}

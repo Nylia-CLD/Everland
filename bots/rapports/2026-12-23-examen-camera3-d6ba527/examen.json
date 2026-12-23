@@ -1,0 +1,80 @@
+{
+ "constats": [
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 2.57 m d'un coup en tournant à côté de aeroport (médiane de 3 tours, 1.3 saut(s) anormal(aux) par tour)",
+   "details": {
+    "lieu": "à côté de aeroport",
+    "tours": 3,
+    "sautMax": 2.57,
+    "sautsParTour": 1.3,
+    "distMin": 3.8,
+    "distMax": 6.9,
+    "colle": 4,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-2.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 1.3 m d'un coup en tournant à côté de mairie (médiane de 3 tours, 2 saut(s) anormal(aux) par tour)",
+   "details": {
+    "lieu": "à côté de mairie",
+    "tours": 3,
+    "sautMax": 1.3,
+    "sautsParTour": 2,
+    "distMin": 5.7,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-3.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 1.17 m d'un coup en tournant à côté de boutique (médiane de 3 tours, 0.3 saut(s) anormal(aux) par tour)",
+   "details": {
+    "lieu": "à côté de boutique",
+    "tours": 3,
+    "sautMax": 1.17,
+    "sautsParTour": 0.3,
+    "distMin": 6.3,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-5.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 1.21 m d'un coup en tournant à côté de camping (médiane de 3 tours, 0.3 saut(s) anormal(aux) par tour)",
+   "details": {
+    "lieu": "à côté de camping",
+    "tours": 3,
+    "sautMax": 1.21,
+    "sautsParTour": 0.3,
+    "distMin": 6.3,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-6.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "L'examen « camera » s'est arrêté : mouse.move: Target page, context or browser has been closed",
+   "details": {},
+   "photo": null
+  }
+ ],
+ "mesures": {}
+}

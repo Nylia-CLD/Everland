@@ -21,6 +21,7 @@ const arg = (n, d) => { const k = process.argv.indexOf('--' + n); return k > 0 ?
 const HTML = path.resolve(arg('html', path.join(ICI, '..', 'Petite Ile a Deux - TEST.html')));
 const NEUVE = path.resolve(arg('neuve', path.join(ICI, '..', 'Petite Ile a Deux - jeu.html')));
 const SORTIE = path.resolve(arg('sortie', path.join(ICI, 'rapports', new Date().toISOString().slice(0, 10) + '-examen')));
+const LIEUX = arg('lieux', '') ? arg('lieux').split(',') : null;   // ex. --lieux aeroport,mairie
 const TOURS = Math.max(1, +arg('tours', '3'));   // tours de caméra par lieu (médiane)
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
 const SEUL = arg('seulement', 'dialogues,tailles,outils,matieres,interieurs,camera,neuve').split(',');
@@ -295,7 +296,7 @@ async function examenInterieurs(page) {
 // 5. CAMÉRA : tour complet à la souris
 // ======================================================================
 async function examenCamera(page) {
-  const spots = (await page.evaluate(() => window.__exam.spotsCamera())).slice(0, 8);
+  const spots = (await page.evaluate(() => window.__exam.spotsCamera())).slice(0, 8).filter((s) => !LIEUX || LIEUX.some((l) => s.nom.includes(l)));
   const res = []; let dRef = 0, pasRef = 0;
   for (const s of [{ nom: 'terrain dégagé (référence)', x: null }, ...spots]) {
     await page.evaluate((s) => { const g = window.__game, X = window.__exam; if (s.x != null) X.place(s.x, s.z); g.camYaw = 0; }, s);
