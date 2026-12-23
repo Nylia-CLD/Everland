@@ -697,3 +697,13 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Robe : ourlet crème festonné, boutons dorés, nœud dans le dos ; jupe plissée : ceinture à boucle dorée (planches/Robes-jupes-planche.jpg)
 ## 23/12 — lunettes d'après la planche
 - [x] Monture épaisse, verres plus grands, rivets dorés, fleur crème, même style pour les 5 lunettes (planches/Lunettes-planche.jpg)
+
+## Vérification en jeu (23/12, caméra normale) et matières de l'étape 8
+- [x] Outils en main vus en jeu de profil, face, dos (pelle, canne, filet, hache, échelle, perche) : bien tenus et lisibles
+- [ ] Arrosoir presque invisible de dessus et de dos (échelle 0.72, petit sous le corps) : passer à l'échelle 1 avec la PR 110 (arrosoir porté, autre fil)
+- [ ] Lance-pierre très petit à la caméra normale : à juger en jeu
+- [x] Vêtements en marchant : rien de cassé ; pose assise pas vérifiée en vrai (le test ne fait pas asseoir sur un vrai siège)
+- [x] 8.1 Objets du sac : grain de matière (peau des fruits, pierre, argile, métal brossé ; planches pour le bois travaillé) (planches/Objets-sac-matiere.jpg)
+- [ ] 8.2 Fruits, légumes et plats : même matière
+- [ ] 8.4 Salon, chambre, cuisine : contrôle des matières
+

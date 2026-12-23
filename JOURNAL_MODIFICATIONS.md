@@ -34,6 +34,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
   - `style.css` : `.rz-veil` / `.rz-card` défilent sur petit écran (le bouton Charger était hors de l'écran en 480×320).
 - Essai : `bots/duo/sauvegarde.mjs` (une fenêtre, jeu TEST servi en local) : 18/18 (nouvelle version, ancienne sauvegarde, sauvegarde abîmée, 4 fichiers abîmés ou étrangers, export, import coupé au milieu, import, retour à une copie, navigateur plein).
 - Pas vérifié : vrai PC, Firefox / Safari en fichier local.
+## 23/12 (matin) — Matière des objets du sac, étape 8.1 (branche claude/matieres-sac)
+- `world/grainMeubles.ts` : nouveau `grainAuto(objet, sorte)` : copie chaque matière avec grain (cache ; garde l'effet doux softLook que clone() perdait). Métal (metalness >= 0.12) : or brossé ; le reste : sorte demandée. Laisse tel quel ce qui a une image, de la transparence, ce qui luit (hors métal) ou a déjà une matière.
+- `world/objets3d.ts` : chaque objet fini passe par `grainAuto` (grain fin 1 ; planches 3 pour coffre, tabouret, portillon).
+- Vérifié : planche Objets-sac-matiere.jpg (bois, argile, noix de coco, citron, avant en haut) et planche de 18 objets, tsc. Pas vérifié : en jeu. Les bûches changent peu (écorce déjà peinte).
+- Vérif en jeu à la caméra normale (outils de profil/face/dos, vêtements en marchant) : voir TODO, arrosoir trop petit de dessus.
 
 ## 23/12 — habitants plus souvent visibles (branche claude/project-thread-goumd8)
 - Cause : chacun restait à moins de 10 m de chez lui pour presque tout, donc le centre du village semblait vide.
