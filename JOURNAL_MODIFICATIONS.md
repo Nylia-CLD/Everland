@@ -85,6 +85,17 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Falaises de mer (`terrain.ts`, attribut `mer`) : plus de bande verte au milieu de la paroi.
 - Îles de voyage (`buildMystery`, `scatter`) : plus d'arbres, moins de rochers ; bambous en bosquets (une case libre autour de chacun), fleurs rares en massifs d'une couleur, cerisiers en fleurs sur l'île aux fleurs, sol de sous-bois sur l'île aux champignons (`ground: 'foret'`), herbe tropicale moins fluo, plus de fleurs dans la neige de l'île givrée. Mêmes quantités d'objets rares qu'avant.
 - Vu : 4 îles de départ différentes, les 6 îles de voyage, les 4 saisons. Planche : planches/Decor-9-cascades-iles.jpg. Pas vérifié : fluidité sur une vraie carte graphique, île visitée à deux.
+## 23/12 (nuit) — URGENT : le jeu ne démarrait plus du mercredi au vendredi
+- Cause : `visitInfo40()` (visiteuse de la semaine, PR 9.7, du mercredi au vendredi) lisait `this.save.visit40` alors que l'île se charge avant la lecture de la partie (`this.save` vide) → erreur au lancement, jeu bloqué sur le chargement. Le mardi la fonction s'arrêtait avant, d'où un bug invisible jusqu'au mercredi 23/12.
+- Correctif : `if (!this.save) return null;` en tête de visitInfo40 (game.ts). Vérifié : la version TEST démarre (12 s ici), aucune erreur.
+- Dialogue : padding haut 26 → 40 px (theme-clair.css) : le ruban du nom couvrait la 1re ligne, aussi en 960×540.
+
+## 22/12 (nuit) — 3.2 personnage jamais perdu (en cours)
+- `game.ts` updateSilhouette : silhouette aussi quand le feuillage d'un arbre cache tout le personnage (tête et taille) ; la caméra ne bouge pas pour un arbre et rien ne devient transparent.
+- Caméra jamais sous la mer (vue normale et épaule : want.y ≥ max(SEA_Y, sol) + 0,9) : aéroport, la caméra passait sous l'eau en tournant.
+- Rotation à la souris / au doigt : ne coupe plus l'aide anti-toit (camRotT) ; seul le zoom la coupe 2,5 s (camInputT). Pendant la rotation l'aide est plus douce. Avant, la caméra traversait le toit de la mairie en tournant puis remontait d'un coup.
+- Relevé : tests/_rv_cache.mjs (hors dépôt) — 56 endroits × 8 directions ; arbres = principale cause restante (silhouette désormais).
+
 ## 22/12 (soir) — caméra (toit de la place) et 10.7 téléphone
 - `game.ts` : camManual() se base sur camInputT (posé par la souris, la molette, le doigt) ; camClear : crans 0,8 et 0,92 + mode camUnder (sous un auvent) ; camPull et le lissage de la caméra en temps réel ; caméra posée d'un coup si la cible bouge de plus de 4 m (camPrevT) ; fps tourné vers ui.talkingTo en dialogue ; cycleCam() (touche V) ; bindTouchCam() (un doigt tourne, deux doigts zooment) ; slingReady().
 - `ui.ts` buildJoystick : classe .tactile, A sur pointerdown/up (lance-pierre), bouton .vuebtn. `theme-clair.css` : bloc « TÉLÉPHONE ET TABLETTE AU DOIGT » (.ui.tactile …) et dialogue sur écran bas.

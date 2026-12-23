@@ -452,7 +452,7 @@ body:has(.loading) .pickups, body:has(.creator2) .pickups, body:has(.screen.pick
 .ph-body .plist .pl-ava { width: 30px; height: 30px; object-fit: contain; }
 
 /* Boîte de dialogue plus basse et plus large (22/12, retour des bots : « très haute ») */
-.dialog { padding: 26px 48px 18px !important; min-height: 0 !important; width: min(860px, 94vw) !important; bottom: 22px !important; }
+.dialog { padding: 40px 48px 18px !important;   /* 23/12 : 26 px laissait le ruban du nom couvrir la 1re ligne */ min-height: 0 !important; width: min(860px, 94vw) !important; bottom: 22px !important; }
 .dialog p { font-size: 20px !important; line-height: 1.4 !important; min-height: 2.8em !important; }
 .dialog .nx { bottom: 14px !important; right: 30px !important; }
 @media (max-width: 700px) { .dialog { padding: 32px 20px 14px !important; bottom: 14px !important; } .dialog p { font-size: 16px !important; } }
