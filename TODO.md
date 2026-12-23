@@ -660,3 +660,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Meubles (meubles3d.ts) : bois veiné le long des planches, or brossé, peinture grenée (planches/Meubles-matieres.jpg)
 - [ ] Vêtements et chapeaux : trame de tissu
 - [ ] Objets du sac et récoltes
+
+- [x] 23/12 Partie neuve : en posant un plan, dire où est la place libre la plus proche (freeSpotHint).
