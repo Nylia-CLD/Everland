@@ -61,6 +61,7 @@ import n3 from '@fontsource/nunito/files/nunito-latin-900-normal.woff2?inline';
 import frv from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?inline';
 import { maison26, OBJECTS } from './world/deco';
 import { bakeStatic } from './world/props';
+import { FORM_COL, dressForm } from './world/interior';
 import { LOOKS } from './world/maisonsHab';
 // polices chargées depuis le code (pas de réseau) : même rendu partout
 const toBuf = (d: string) => { const b = atob(d.slice(d.indexOf(',') + 1)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
@@ -95,7 +96,10 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
       try { game.prepareSave(save, cfg.seed); await game.setIsland(cfg, (p, label) => l2.set(S(0.04 + p * 0.84), label)); l2.set(S(0.9), 'Réveil des habitants…');
         // les têtes sculptées (castor, hérisson…) demandent jusqu'à 1 s de calcul : on les prépare ici plutôt qu'au premier passage en boutique
         const cast = [...new Set([...Object.values(STAFF).map((x) => x.species), 'duckling', VISITORS[game.island.season].species])];
-        for (let i = 0; i < cast.length; i++) { await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { new Toy({ species: cast[i] } as any); } catch (e) { console.warn(e); } l2.set(S(0.9 + 0.08 * (i + 1) / cast.length), 'Réveil des habitants…'); }
+        for (let i = 0; i < cast.length; i++) { await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { new Toy({ species: cast[i] } as any); } catch (e) { console.warn(e); } l2.set(S(0.9 + 0.06 * (i + 1) / cast.length), 'Réveil des habitants…'); }
+        // vêtements de la vitrine et murs pour la caméra : préparés ici, sinon la boutique et l'approche d'un bâtiment faisaient saccader
+        const prets: (() => void)[] = [...Object.keys(FORM_COL).map((k) => () => { dressForm(k); }), ...game.island.buildings.filter((b: any) => b.group && b.kind !== 'hydravion').map((b: any) => () => { game.rayGrid(b.group); })];
+        for (let i = 0; i < prets.length; i++) { if (i % 3 === 0) await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { prets[i](); } catch (e) { console.warn(e); } l2.set(S(0.96 + 0.02 * (i + 1) / prets.length), 'Réveil des habitants…'); }
         l2.set(S(0.98), 'Arrivée sur l\'île…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
         begin(save); } catch (e) { console.error(e); showErr(e); if (game.island && !game.started) try { begin(save); } catch (e2) { console.error(e2); showErr(e2); } } finally { await l2.done(); }
     };

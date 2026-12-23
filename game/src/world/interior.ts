@@ -21,7 +21,7 @@ import { tapisHabitant } from './tapis3d';
 import { detailler } from './grain';
 import { comptoir, tapisRond, grandTapis, cheminMarche } from './publics3d';
 const posé = (o: THREE.Object3D, x: number, z: number, y = 0.002) => (o.position.set(x, y, z), o);
-import { dressVillager } from './villagerdeco';
+import { dressVillager, STYLE_HABITANT } from './villagerdeco';
 import { Toy } from '../actors/toy';
 
 // Intérieurs : une pièce coupée (murs du fond et des côtés), posée loin de l'île. Le joueur entre par le bas.
@@ -154,6 +154,8 @@ export function houseInterior(id, big, furn, villager, style) {
     ((pal[0] = W2[1]), (pal[1] = W2[2]), (pal[2] = W2[3]));
   }
   let fk;
+  const vs = villager ? STYLE_HABITANT[villager] : undefined;   // 7.8 : papier peint, sol et rideaux propres à chaque habitant
+  if (vs) { ((pal[0] = vs.mur[0]), (pal[1] = vs.mur[1]), (pal[2] = vs.mur[2]), (pal[3] = vs.sol[0]), (pal[4] = vs.sol[1]), (fk = vs.sol[2])); }
   if (style?.floor != null && FLOORINGS[style.floor]) {
     const F2 = FLOORINGS[style.floor];
     ((pal[3] = F2[1]), (pal[4] = F2[2]), (fk = F2[4]));
@@ -165,7 +167,7 @@ export function houseInterior(id, big, furn, villager, style) {
   const list = villager ? villagerFurniture(vi) : furn;
   for (const f of list) addFurn(I, f);
   // pièce chaleureuse : lambris, colombages, vraies fenêtres à rideaux, appliques, tableau, paillasson (rien de solide, rien au plafond)
-  cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager, curtain: villager ? undefined : CURTAIN_CHOICES[style?.curtain ?? -1]?.[1] });   // rideaux choisis au catalogue (7.7)
+  cosyRoom(g, w, d, [...String(id)].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 17), { art: !villager, curtain: villager ? vs?.rideau : CURTAIN_CHOICES[style?.curtain ?? -1]?.[1] });   // rideaux choisis au catalogue (7.7)
   // jardin de la maison tout autour (herbe, allée, fleurs, buissons, arbres) au lieu du vide
   abords(g, w, d, { seed: [...String(id)].reduce((v, x) => (v * 17 + x.charCodeAt(0)) >>> 0, 3) % 997 + 1 });
   if (villager) dressVillager(g, (x0, x1, z0, z1) => I.solids.push({ x0, x1, z0, z1 }), villager, w, d);
@@ -2192,7 +2194,7 @@ export function wrapM(name: string) {
 // --- ajouts reportés depuis le HTML (21/12) ---
 /** buste de couturière qui porte le VRAI vêtement du jeu (le même que sur la joueuse) : corps en lin crème,
  *  sans tête ni jambes, sur un pied en bois (7.1). Origine au sol. */
-const FORM_COL: Record<string, [number, number, string]> = {
+export const FORM_COL: Record<string, [number, number, string]> = {
   hoodie: [0x6aa3d2, 0xf2e4c8, 'uni'], hawaii: [0xf07f72, 0xfff3d6, 'fleurs'], kimono: [0x3c4f86, 0xf2c0c8, 'fleurs'], coat: [0xb0443a, 0x5a3a2a, 'uni'],
   shirt: [0xa8c8e8, 0xffffff, 'vichy'], skirtset: [0xc85a6a, 0xfff3e0, 'vichy'],
   raincoat: [0xf2c43a, 0xffffff, 'uni'], dress: [0x86a874, 0xffffff, 'pois'], sweater: [0xeab345, 0xf2e4c8, 'uni'], tshirt: [0x9ccbe0, 0xffffff, 'rayures'], overalls: [0x5a7fb0, 0xf0705f, 'uni'],

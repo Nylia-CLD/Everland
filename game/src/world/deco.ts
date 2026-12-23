@@ -435,9 +435,20 @@ function flancs(g: THREE.Object3D, x: number, zc: number, depth: number, y0: num
   }
 }
 /** musée : vraies portes vitrées à la place du rectangle noir, tapis qui descend les marches, côtés et arrière habillés */
+/** pose des ardoises sur un toit lisse : les rangs suivent chaque pente (coordonnées de texture tirées de la forme) */
+function ardoises(o: THREE.Mesh, pas = 1.35) {
+  const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()), P = geo.attributes.position, uv = new Float32Array(P.count * 2), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), t = new THREE.Vector3(), h = new THREE.Vector3(); o.updateMatrix(); geo.applyMatrix4(o.matrix);
+  for (let k = 0; k < P.count; k += 3) {
+    a.fromBufferAttribute(P, k); b.fromBufferAttribute(P, k + 1); c.fromBufferAttribute(P, k + 2); n.copy(b).sub(a).cross(t.copy(c).sub(a)).normalize();
+    t.set(n.z, 0, -n.x); if (t.lengthSq() < 1e-4) t.set(1, 0, 0); t.normalize(); h.copy(n).cross(t).normalize(); if (h.y < 0) h.negate();   // t : le long du rang ; h : vers le faîte
+    [a, b, c].forEach((v, i) => { uv[(k + i) * 2] = v.dot(t) / pas; uv[(k + i) * 2 + 1] = v.dot(h) / pas; });
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.computeVertexNormals(); o.geometry = geo; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.material = roofMat((o.material as THREE.MeshStandardMaterial).color.getHex(), 'ardoise');
+}
 export function museeFacade(g: THREE.Object3D) {
   // ancien fond noir et bandes de tapis séparées
   for (const n of ['c003', 'c004', 'c005', 'c006', 'c007']) { const o = g.getObjectByName(n); o?.parent?.remove(o); }
+  for (const n of ['roof', 'slab', 'slab002']) { const o = g.getObjectByName(n) as THREE.Mesh | undefined; if (o?.isMesh) ardoises(o); }
   const wood = M(0x8c5230, 0.6), woodD = M(0x6b3b22, 0.65), brass = M(0xe0a93c, 0.3, { metalness: 0.55 }), trim = M(0xeae2cb, 0.8), red = M(0xb8262a, 0.9), gold = M(0xe6b94b, 0.6);
   const Z = 2.47; g.add(box(woodD, 0, 1.56, Z - 0.03, 1.9, 2.2, 0.05), box(trim, 0, 2.12, Z + 0.04, 1.9, 0.09, 0.09));
   const top = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.42), GLASS); top.position.set(0, 2.39, Z + 0.012); g.add(top); for (let k = -2; k <= 2; k++) g.add(box(wood, k * 0.36, 2.39, Z + 0.03, 0.035, 0.44, 0.04)); g.add(box(wood, 0, 2.61, Z + 0.03, 1.9, 0.05, 0.05));
@@ -451,7 +462,7 @@ export function museeFacade(g: THREE.Object3D) {
   for (const s of [-1, 1]) { const p = hingeDoor(g, { x0: s < 0 ? -0.935 : 0, x1: s < 0 ? 0 : 0.935, y0: 0.46, y1: 2.11, zMin: Z - 0.025, zBack: Z + 0.02, hinge: s < 0 ? 'g' : 'd' }); if (p) bakeStatic(p); }   // double porte vitrée qui s'ouvre
   // le toit du porche rejoint le grand toit (avant : un vide derrière le fronton)
   const tri = new THREE.Shape(); tri.moveTo(-2.56, 3.86); tri.lineTo(2.56, 3.86); tri.lineTo(0, 4.985); tri.lineTo(-2.56, 3.86);
-  const link = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 2.5, bevelEnabled: false }), M(0x6bb4a5, 0.55)); link.position.z = 0.46; link.castShadow = link.receiveShadow = true; g.add(link);
+  const link = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 2.5, bevelEnabled: false }), M(0x6bb4a5, 0.55)); link.position.z = 0.46; link.castShadow = link.receiveShadow = true; g.add(link); ardoises(link);
   // tapis rouge d'une seule pièce : dessus et devant de chaque marche, lisere doré
   const st: [number, number, number, number][] = [[0.484, 2.52, 3.455, 0.4], [0.404, 3.455, 3.645, 0.3], [0.304, 3.645, 4.125, 0.2], [0.204, 4.125, 4.605, 0]];
   for (const [y, z0, z1, below] of st) for (const [m, x, w, e] of [[red, 0, 1.42, 0], [gold, -0.68, 0.05, 0.004], [gold, 0.68, 0.05, 0.004]] as [THREE.Material, number, number, number][]) { g.add(box(m, x, y + e, (z0 + z1) / 2 + 0.006, w, 0.014, z1 - z0 + 0.012)); g.add(box(m, x, (y + below) / 2, z1 + 0.006 + e, w, y - below, 0.014)); }
@@ -488,7 +499,7 @@ export function townHall2() {
   hingeDoor(g, { x0: -0.71, x1: -0.01, y0: 0.3, y1: 2.4, zMin: df + 0.004, zBack: df + 0.02, hinge: 'g' }); hingeDoor(g, { x0: 0.01, x1: 0.71, y0: 0.3, y1: 2.4, zMin: df + 0.004, zBack: df + 0.02, hinge: 'd' });   // double porte
   for (let k = 0; k < 3; k++) g.add(rbox(stone, 0, 0.35 - (k + 1) * 0.11, df + 0.2 + k * 0.28, 2.4 + k * 0.35, 0.11, 0.3, 0.03));
   for (const sx of [-1, 1]) { g.add(box(M(0x3a3a40, 0.5), sx * 1.05, 2.25, df + 0.08, 0.06, 0.06, 0.18)); g.add(rbox(M(0xfff0b0, 0.3, { emissive: 0xffc860, emissiveIntensity: 0.8 }), sx * 1.05, 1.95, df + 0.17, 0.18, 0.26, 0.18, 0.03)); g.add(box(M(0x3a3a40, 0.5), sx * 1.05, 2.23, df + 0.17, 0.22, 0.04, 0.22)); }
-  const sg = sign('Mairie', 1.9); sg.position.set(0, 3.25, df + 0.02); g.add(sg); g.add(rbox(timber, 0, 2.98, df - 0.03, 2.05, 0.56, 0.04, 0.02));
+  const sg = sign('Mairie', 1.9); sg.position.set(0, 3.25, df + 0.1); g.add(sg); g.add(rbox(timber, 0, 2.98, df + 0.045, 2.05, 0.56, 0.04, 0.02));   // devant le pignon : l'enseigne était à moitié noyée dans le mur
   // fenêtres à volets + jardinières fleuries
   for (const x of [-2.55, 2.55]) { const w = windowPane(1.0, 1.05); w.position.set(x, 2.0, F + 0.02); g.add(w);
     for (const sx of [-1, 1]) { const sh = rbox(M(0x5a9a8a, 0.7), x + sx * 0.78, 1.38, F + 0.05, 0.42, 1.25, 0.05, 0.02); g.add(sh); for (let k = 0; k < 4; k++) g.add(box(M(0x4a8a7a, 0.7), x + sx * 0.78, 1.55 + k * 0.28, F + 0.085, 0.36, 0.03, 0.01)); }

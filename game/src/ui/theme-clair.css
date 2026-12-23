@@ -689,3 +689,27 @@ body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
   .win.phone .card .sil, .win.phone .card .sil canvas { width: 66px !important; height: 66px !important; }
 }
 @media (min-width: 521px) and (min-height: 461px) { .win.phone:not(.hidden) { height: min(700px, 92vh) !important; } }
+
+/* =====================================================================
+   5.4 ÉTABLI, 2e passe (23/12) : la carte choisie n'est plus rognée en haut à gauche,
+   bouton « Fabriquer » toujours visible (au téléphone couché il sortait de la fiche), pied de fenêtre aéré
+   ===================================================================== */
+.cr-grid { padding: 10px !important; }
+.cr-sheet { overflow-y: auto; }
+.cr-sheet .btn { position: sticky; bottom: 0; flex: none; box-shadow: 0 -8px 12px #fff; }
+.win.craftwin footer { padding: 12px 12px 0 6px !important; }
+.cr-cell.sel { transform: scale(1.04); }
+@media (max-height: 460px) {
+  .craft2 { height: calc(96vh / .78 - 215px) !important; grid-template-columns: minmax(0, 1fr) 300px !important; }
+  .cr-grid { max-height: none !important; }
+  .cr-sheet { padding: 10px 14px !important; gap: 2px !important; }
+  .cr-big canvas, .cr-big .thumb, .cr-big img { width: 54px !important; height: 54px !important; align-self: center; }
+  .cr-sheet h4 { font-size: 16px !important; } .cr-sheet > p.small { margin: 0 2px !important; }
+}
+@media (max-width: 700px) and (min-height: 600px) {
+  .craft2 { display: flex !important; flex-direction: column; height: calc(100vh - 300px) !important; gap: 12px !important; }
+  .cr-grid { flex: 1 1 0; min-height: 0; max-height: none !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-auto-rows: 86px !important; gap: 8px !important; }
+  .cr-sheet { flex: none; min-height: 0 !important; padding: 12px 16px !important; gap: 3px !important; }
+  .cr-big canvas, .cr-big .thumb, .cr-big img { width: 78px !important; height: 78px !important; align-self: center; }
+  .cr-sheet h4 { font-size: 18px !important; }
+}

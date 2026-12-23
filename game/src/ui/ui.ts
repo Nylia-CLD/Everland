@@ -180,7 +180,8 @@ export class UI {
     setTimeout(() => e.classList.add('out'), big ? 2800 : 2100); setTimeout(() => e.remove(), big ? 3200 : 2500);
     while (this.toasts.children.length > 3) this.toasts.firstChild!.remove();
   }
-  fade(cb: () => void, text = '', vol = false) {
+  /** écran noir ; si « cb » rend une promesse (pièce en préparation), le noir reste jusqu'à ce qu'elle soit prête */
+  fade(cb: () => void | Promise<void>, text = '', vol = false) {
     const f = h('div', vol ? 'fade vol' : 'fade');
     // (22/12, 7.5) vol en avion : ciel, nuages qui défilent et petit avion dessiné qui traverse l'écran (pas d'emoji)
     const plane = `<svg class="avion" viewBox="0 0 120 60" width="180" height="90"><path d="M8 34 Q20 26 60 26 L96 26 Q112 26 114 32 Q112 38 96 38 L60 38 Q20 38 8 34Z" fill="#fbf6ec" stroke="#6a8aa8" stroke-width="2"/><path d="M52 27 L72 6 L80 6 L70 27Z" fill="#f07f72"/><path d="M52 37 L72 56 L80 56 L70 37Z" fill="#f07f72"/><path d="M12 33 L4 18 L12 18 L22 28Z" fill="#78bef0"/><circle cx="80" cy="31" r="2.5" fill="#6a8aa8"/><circle cx="88" cy="31" r="2.5" fill="#6a8aa8"/><circle cx="96" cy="31" r="2.5" fill="#6a8aa8"/><path d="M104 28 Q110 29 111 32 L104 32Z" fill="#9ac8e8"/></svg>`;
@@ -188,7 +189,7 @@ export class UI {
     if (text || vol) f.innerHTML = clouds + (vol ? plane : '') + (text ? `<b>${esc(noEmoji(text))}</b>` : '');
     document.body.append(f);
     requestAnimationFrame(() => f.classList.add('on'));
-    setTimeout(() => { try { cb(); } catch (e) { console.error(e); } if (vol) requestAnimationFrame(() => f.classList.add('go')); setTimeout(() => { f.classList.remove('on'); setTimeout(() => f.remove(), 450); }, vol ? 2400 : text ? 900 : 120); }, 420);
+    setTimeout(async () => { let pret: any; try { pret = cb(); } catch (e) { console.error(e); } if (pret?.then) await pret.catch(() => {}); if (vol) requestAnimationFrame(() => f.classList.add('go')); setTimeout(() => { f.classList.remove('on'); setTimeout(() => f.remove(), 450); }, vol ? 2400 : text ? 900 : 120); }, 420);
   }
   loadingProgress(f: number) { const b = document.querySelector<HTMLElement>('.loading .bar i'); if (b) b.style.width = Math.round(f * 100) + '%'; }
 
@@ -675,8 +676,8 @@ export function creator(onDone: (name: string, look: any) => void, current?: { n
   const LIST = PLAYABLE.filter((q) => !['fawn', 'axolotl', 'duckling'].includes(q.id));   // 18 animaux : la grille est pleine
   let sp = current?.look?.species ?? 'fox', outfit = o?.[0] ?? 'tshirt', col = o?.[1] ?? 0x78bef0, col2 = o?.[2] ?? 0xffffff, pat = o?.[3] ?? 'uni', acc = current?.look?.acc?.[0]?.[0] ?? 'none';
   let tab = 'animal';
-  const BASE = [['tshirt', 'T-shirt'], ['dress', 'Robe'], ['overalls', 'Salopette'], ['sweater', 'Pull'], ['hoodie', 'Sweat'], ['none', 'Rien']] as [string, string][];
-  const ACC_LIST: [string, string][] = [['none', 'Rien'], ['strawhat', 'Chapeau de paille'], ['cap', 'Casquette'], ['beanie', 'Bonnet'], ['bow', 'Nœud'], ['glasses', 'Lunettes'], ['flowercrown', 'Couronne'], ['scarf', 'Écharpe']];
+  const BASE = [['tshirt', 'T-shirt'], ['dress', 'Robe'], ['overalls', 'Salopette'], ['sweater', 'Pull'], ['hoodie', 'Sweat'], ['shirt', 'Chemise'], ['skirtset', 'Jupe plissée'], ['none', 'Rien']] as [string, string][];
+  const ACC_LIST: [string, string][] = [['none', 'Rien'], ['strawhat', 'Chapeau de paille'], ['cap', 'Casquette'], ['beanie', 'Bonnet'], ['bow', 'Nœud'], ['glasses', 'Lunettes'], ['flowercrown', 'Couronne'], ['scarf', 'Écharpe'], ['beret', 'Béret'], ['bucket', 'Bob'], ['sunhat', 'Capeline']];
   wrap.innerHTML = `<div class="c2-bg"></div><div class="c2-stage"><canvas width="560" height="620"></canvas>
      <label class="c2-name"><small>Je m'appelle</small><input id="nm" maxlength="16" value="${esc(current?.name ?? '')}" placeholder="Ton prénom"></label></div>
    <div class="c2-panel"><div class="c2-top"><span class="c2-leaf"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-14-1 9-6 15-15 14z" fill="#78c050"/><path d="M6 18c3-4 6-7 10-9" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span>${current ? 'Mon look' : 'Passeport d\'île'}</div>

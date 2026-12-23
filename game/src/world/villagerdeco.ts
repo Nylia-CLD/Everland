@@ -423,3 +423,19 @@ export function dressVillager(g: THREE.Group, push: Push, villager: string, w: n
   }
   return out;
 }
+
+/** 23/12 (7.8) : chaque habitant a son papier peint, son sol et ses rideaux, choisis d'après son caractère
+ *  (avant : 4 palettes rayures/pois tournantes et le même parquet partout, toutes les maisons se ressemblaient).
+ *  mur = [couleur 1, couleur 2, motif], sol = [couleur 1, couleur 2, sorte], rideau = couleur */
+export const STYLE_HABITANT: Record<string, { mur: [number, number, string]; sol: [number, number, string]; rideau: number }> = {
+  mochi: { mur: [0xfff3e6, 0xe86a5a, 'vichy'], sol: [0xf6ead6, 0xe0a08a, 'damier'], rideau: 0xd8584a },          // gourmand : cuisine à carreaux
+  balun: { mur: [0x2e3d6e, 0xf6e7a8, 'etoiles'], sol: [0x8fa0c8, 0x6f7fa8, 'moquette'], rideau: 0x34477a },       // endormie : nuit étoilée, moquette douce
+  caramel: { mur: [0xfff0d8, 0xf09a4a, 'dots'], sol: [0xe0b07a, 0xb8824a, 'lattes'], rideau: 0x4f86c8 },          // farceur : pois orange, parquet clair
+  praline: { mur: [0xffeef2, 0xf28ab0, 'fleurs'], sol: [0xf0d2b4, 0xd8a888, 'tresse'], rideau: 0xf2a0be },        // pétillante : fleurs roses
+  noisette: { mur: [0x6a4a32, 0x8a6444, 'planches'], sol: [0xb0784a, 0x7a4e2e, 'baton'], rideau: 0x3f6e52 },     // intello : bibliothèque, chevrons
+  rosalie: { mur: [0xfff4ea, 0xe8a0a8, 'fleurs'], sol: [0xf6e6e2, 0xe2c0c4, 'carreaux'], rideau: 0xe890a0 },     // romantique : roses pâles
+  gaston: { mur: [0x24365a, 0xd8b45a, 'stripes'], sol: [0xf2efe8, 0x2e2e36, 'damier'], rideau: 0x7a2a3a },        // chic : rayures marine et or, damier noir et blanc
+  pistache: { mur: [0xdfe8d2, 0xc4d4b4, 'plain'], sol: [0xd8c890, 0xb8a46a, 'tresse'], rideau: 0x7a9a6a },        // calme : vert sauge, sol tressé
+  oscar: { mur: [0x7a9ab0, 0x5a7a92, 'planches'], sol: [0xb89a7a, 0x8a7058, 'lattes'], rideau: 0x2e5a7a },         // pêcheur : planches de cabane bleu-gris
+  paquerette: { mur: [0xf0f6e4, 0x7ab060, 'feuilles'], sol: [0xd0784a, 0xb05a36, 'tomettes'], rideau: 0x6aa04a },  // jardinière : feuilles, tomettes
+};

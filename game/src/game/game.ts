@@ -1,3 +1,6 @@
+import { insecteMesh } from '../world/insectes3d';
+import { poissonMesh } from '../world/poissons3d';
+import { RayGrid } from '../world/rayGrid';
 import { QualiteAuto, carteGraphique, finesse, type Niveau } from './qualite';
 import { Chemins } from './chemins';
 import { Vie } from './vieHabitants';
@@ -9,8 +12,10 @@ import { METEO, Meteo } from '../world/meteo';
 import { Lueurs } from '../world/lueurs';
 import { VITRINE } from '../world/airport';
 import { DetailsVivants } from '../world/details3d';
+import { PetitsOiseaux } from '../world/oiseaux3d';
 import { ICI } from '../world/vent';
-import { buildTerrain, buildWater, grow26 } from '../world/terrain';
+import { oublierChemins, buildTerrain, buildWater, grow26 } from '../world/terrain';
+import { MATIERE } from '../world/sols';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { CAMPEURS } from '../actors/habitants3d';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
@@ -285,6 +290,7 @@ export class Game {
     out.upgrades = uni(mine.upgrades, theirs.upgrades);
     out.animals = uni(mine.animals, theirs.animals); if (!out.animals.length && !theirs.animals) delete out.animals;
     out.names = { ...(mine.names ?? {}), ...(theirs.names ?? {}) };
+    if (mine.note72 || theirs.note72) out.note72 = Math.max(mine.note72 ?? 0, theirs.note72 ?? 0);
     const lv: any = { ...(mine.love ?? {}) }; for (const [a, n] of Object.entries(theirs.love ?? {})) lv[a] = Math.max(lv[a] ?? 0, n as number); out.love = lv;
     const qm = mine.quest ?? {}, qt = theirs.quest ?? {}; const q: any = { ...qm, ...qt };
     for (const f of ['mairieGiven', 'decoGiven', 'museeGiven', 'boutiqueGiven', 'parcelsGiven', 'campingGiven']) q[f] = !!(qm[f] || qt[f]);
@@ -301,9 +307,9 @@ export class Game {
       const mode = this.net.mode;
       // deux ordinateurs : l'île de celle qui héberge fait foi. Les coffres ne changent que par ses soins (chestOp), jamais par un envoi en bloc.
       if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; merged.rights = (this.shared as any).rights ?? {}; if ((this.shared as any).perms?.[this.net.me]) (merged.perms ??= {})[this.net.me] = (this.shared as any).perms[this.net.me];   // droits et accès de l'hôte : seule l'hôte les change
-         this.setSharedState(merged); this.pushShared(); return; }
+         this.setSharedState(merged); this.pushShared(); if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); return; }   // à deux aussi, le don de l'autre se voit tout de suite au musée
       this.setSharedState(merged);
-      if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); return; }
+      if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); return; }
       if (this.started && JSON.stringify(merged) !== JSON.stringify(v)) this.pushShared();
       if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); // musée : dons visibles tout de suite
       return;
@@ -311,6 +317,7 @@ export class Game {
     if (!k.startsWith('shared:') && ((this.edits[k] = v), this.where === 'home')) {
       this.interior?.kind === 'house' && 'style:' + this.interior.id === k && rhabiller(this.interior, v as any);
       this.interior?.kind === 'house' && 'style:' + this.interior.id === k && (v as any)?.curtain != null && CURTAIN_CHOICES[(v as any).curtain] && recolorerRideaux(this.interior.group, CURTAIN_CHOICES[(v as any).curtain][1]);   // rideaux (7.7)   // papier peint choisi au catalogue : visible tout de suite
+      if (k.startsWith('meuble:')) { if (this.interior) restaurerMeubles(this); return; }   // lampe allumée, frigo ouvert… par l'autre joueuse (8.9)
       if (k.startsWith('int:')) {
         this.interior && 'int:' + this.interior.id === k && this.refreshInterior();
         return;
@@ -344,6 +351,7 @@ export class Game {
   /** construction de l'île découpée en étapes : chaque `yield` donne [avancement 0..1, texte] */
   private *worldSteps(theme): Generator<[number, string?]> {
     yield [0.03, 'Génération du terrain…'];
+    oublierChemins();
     (this.world.clear(),
       this.npcs.forEach((n) => n.toy.root.removeFromParent()),
       (this.npcs = []),
@@ -446,7 +454,7 @@ export class Game {
     this.player = new Toy({ ...save.look, wetsuit: !!(save as any).suitOn }); this.scene.add(this.player.root);
     const st = SPOTS.start; const s0 = this.island.at(st.i, st.j); let p = save.x !== undefined ? new THREE.Vector3(save.x, 0, save.z) : s0;
     p = this.island.standNear(p.x, p.z); this.pos.copy(p); this.player.root.position.copy(p); this.facing = Math.PI;
-    this.player.setTool(this.toolKey()); this.started = true; this.persist(); this.ui.refresh();
+    this.player.setTool(this.toolKey()); this.started = true; this.persist(); this.ui.refresh(); this.warmMuseum();
     this.player.setMood('happy', 1.5); this.player.act('wave');
     this.net.myName = save.name;
     // hors de Claude, l'identifiant du joueur changeait à chaque chargement : on rend sa maison à la joueuse (une seule maison « solo » sans propriétaire actuel)
@@ -1700,8 +1708,8 @@ export class Game {
     if (bush) { if (!this.give('buisson')) return; this.doEdit('gone:' + bush.i + ',' + bush.j, 1); this.ui.toast('Buisson déterré : tu peux le replanter ailleurs.'); return; }
     const plant = this.island.things.get('plant:' + i + ',' + j); if (plant) { if (plant.data?.kind === 'bush' && !this.give('buisson')) return; this.doEdit('plant:' + i + ',' + j, null); this.ui.toast(plant.data?.kind === 'bush' ? 'Buisson déterré.' : 'Plante déterrée.'); return; }
     if (this.island.things.get('hole:' + i + ',' + j)) { this.doEdit('hole:' + i + ',' + j, null); return; }
-    if ((cell[k] === 'grass' || cell[k] === 'sand') && this.island.occ[k] === 0 && !this.island.things.get('path:' + i + ',' + j)) this.doEdit('hole:' + i + ',' + j, 1);
-    else this.ui.toast(this.island.things.get('path:' + i + ',' + j) ? 'On ne creuse pas dans un sol posé.' : 'Impossible de creuser ici.');
+    if ((cell[k] === 'grass' || cell[k] === 'sand') && this.island.occ[k] === 0 && !this.island.things.get('path:' + i + ',' + j) && !this.island.parvis.has(i + ',' + j)) this.doEdit('hole:' + i + ',' + j, 1);
+    else this.ui.toast(this.island.things.get('path:' + i + ',' + j) || this.island.parvis.has(i + ',' + j) ? 'On ne creuse pas dans un sol posé.' : 'Impossible de creuser ici.');
   }
   /** taper un rocher : il tremble, le personnage recule, un minerai saute au sol */
   hitRock(rock: any) {
@@ -1984,9 +1992,36 @@ export class Game {
       if (this.interior) return;
       make();
       this.goInside(I, b);
+      return this.prepareRoom();
     });
   }
+  /** prépare en douceur, un par moment libre, les bêtes exposées au musée (sinon toutes à la première visite) */
+  warmMuseum() {
+    const ids = Object.keys(this.shared.museum ?? {}), libre = (f: () => void) => { const w: any = window; w.requestIdleCallback ? w.requestIdleCallback(f) : setTimeout(f, 200); };
+    const un = () => { const id = ids.pop(); if (!id) return; if (!this.interior) try { insecteMesh(id) ?? poissonMesh(id); } catch { /* */ } else ids.push(id); setTimeout(() => libre(un), 120); };
+    setTimeout(() => libre(un), 6000);
+  }
+  private prep = false;
+  /** la carte graphique prépare les matières de la pièce en arrière-plan, sous l'écran noir (avant : tout d'un coup à la première image, le jeu se figeait) */
+  async prepareRoom() {
+    const I = this.interior, r = this.renderer, image = () => new Promise<void>((k) => { requestAnimationFrame(() => k()); setTimeout(k, 400); });
+    this.prep = true;
+    try {
+      await image(); await image();   // la lumière de la pièce est en place, sans dessiner
+      if (this.interior === I && I) {
+        const avant = r.getRenderTarget(); if (this.post) r.setRenderTarget(this.post.composer.renderTarget1);   // mêmes réglages de couleur que le vrai dessin
+        // groupe provisoire « invisible » : sans cela three.js compte deux fois les lampes de la pièce et prépare les mauvaises matières
+        const lot = new THREE.Object3D(); lot.visible = false; lot.children = [I.group, this.player.root, this.intNpc?.root, this.intNpc2?.root].filter(Boolean) as THREE.Object3D[];
+        const pret = r.compileAsync(lot, this.camera, this.scene);
+        r.setRenderTarget(avant);
+        await Promise.race([pret, new Promise((k) => setTimeout(k, 4000))]);
+      }
+    } catch (e) { console.warn(e); } finally { this.prep = false; }
+    await image(); await image();   // première image de la pièce (textures) dessinée encore sous le noir
+  }
   goInside(I, b) {
+    // même nombre de lampes dans toutes les petites pièces : la carte graphique réutilise les matières déjà préparées
+    { let n = 0; I.group.traverse((o: any) => { if (o.isPointLight && o.visible) n++; }); for (; n < 2; n++) { const l = new THREE.PointLight(0xffffff, 0, 1); l.position.y = -5; I.group.add(l); } }
     (woodify(I.group),
       this.cancelPlacing(),
       this.outPos.copy(this.pos),
@@ -3677,7 +3712,7 @@ export class Game {
   /** droits sur l'île choisis par l'hôte pour chaque joueuse : 'ami' (tout, par défaut) ou 'visite' (se promener, cueillir, pêcher, mais ne rien construire ni changer) */
   rightsOf(id: string): 'ami' | 'visite' { return (this.shared as any).rights?.[id] === 'visite' ? 'visite' : 'ami'; }
   visitorOk(k: string, v: any, from: string) {
-    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
+    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone|meuble):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
     if (k.startsWith('int:')) { const b = this.island?.buildings.find((x) => 'int:' + x.id === k); return !!b && b.owner === from; }   // chez soi
     if (k.startsWith('bld:')) { const cur = this.edits[k]; return (v && v.owner === from && v.kind === 'house') || (!!cur && cur.owner === from && cur.kind === 'house'); }
     return false;
@@ -3972,8 +4007,8 @@ export class Game {
       this.safe('caméra', () => this.updateCamera(dt)),
       this.safe('fondu', () => this.fadeOccluders(dt)),
       this.sky.position.copy(this.camera.position),
-      this.post ? this.post.render() : this.renderer.render(this.scene, this.camera),
-      this.qTick(),
+      this.prep || (this.post ? this.post.render() : this.renderer.render(this.scene, this.camera)),
+      this.prep ? (this.qT = 0) : this.qTick(),
       this.keepPrograms(),
       this.started &&
         (this.net.sendPresence({
@@ -4031,6 +4066,7 @@ export class Game {
     const S = this.settings;
     ((this.sfx.musVol = S.music / 100), (this.sfx.ambVol = S.amb / 100), (this.sfx.sfxVol = S.sfx / 100), this.sfx.setVolumes());
     const Q = this.qEff();
+    MATIERE.value = Q === 'basse' ? 0 : 1; // grain et relief fins du sol : seulement si la machine suit
     if ((this.resize(), this.sun)) {
       this.sun.castShadow = S.shadows;
       const m = Q === 'haute' ? 2048 : Q === 'moyenne' ? 1536 : 1024;
@@ -4064,13 +4100,14 @@ export class Game {
     for (const l of this.island.lamps) l.light.visible = false;
     const o = toWorld(0, H - 1); this.lueurs.update(this.t, dark, () => this.island.lueurs(), this.island.cleLueurs(), o.x - 0.5, o.z - 0.5, W, H);
   }
-  lueurs?: Lueurs; meteo?: Meteo; details?: DetailsVivants;
+  lueurs?: Lueurs; meteo?: Meteo; details?: DetailsVivants; oiseaux?: PetitsOiseaux;
   /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
   updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
     if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
     const ile = this.theme ? (this.theme.ground === 'snow' ? 'hiver' : 'ete') : this.island.season;
     this.meteo.update(this.t, this.pos, this.camera.position, ile, day, !this.interior);
     if (!this.details) { this.details = new DetailsVivants(); this.scene.add(this.details.group); } this.details.update(this.t, this.pos, ile, day, !this.interior, this.island.buildings);
+    if (!this.oiseaux) { this.oiseaux = new PetitsOiseaux(); this.scene.add(this.oiseaux.group); } this.oiseaux.update(this.t, this.pos, this.interior ? null : this.island, day, Math.max(METEO.pluie.value, METEO.neige.value) < 0.35);
     const g = Math.max(METEO.pluie.value, METEO.neige.value * 0.7), m = Math.max(g, METEO.mouille.value * 0.35), C = (x: number) => new THREE.Color(x);
     u.couv.value = m; u.phase.value = ((Date.now() / 86400000 - 10962.76) / 29.530588) % 1; u.arc.value = METEO.arc.value;
     if (m > 0.005) { const nuit = 0.16 + 0.84 * day;
@@ -4099,7 +4136,7 @@ export class Game {
         this.post && (this.post.grade.uniforms.night.value = 0));
     else {
       ((this.sun.intensity = 0.62 + 1.78 * day * (1 - gold * 0.3) + 1.15 * gold * (1 - 0.55 * day)),
-        (this.hemi.intensity = 1.6 - 0.45 * day + 0.12 * gold),
+        (this.hemi.intensity = 1.28 - 0.13 * day + 0.12 * gold),
         this.sun.color.copy(C(11846911).lerp(C(16773336), day)).lerp(C(0xffa566), gold * 0.9),
         this.hemi.color.copy(C(0x8fa8f0).lerp(C(0xdcecff), day)).lerp(C(0xf2b4cc), gold * 0.72),
         this.hemi.groundColor.copy(C(0x46568c).lerp(C(0xa8c48c), day)).lerp(C(0xc89a90), gold * 0.5));
@@ -4481,10 +4518,11 @@ export class Game {
     ];
     const avg = crit.reduce((a, c) => a + c[0], 0) / crit.length, stars = Math.max(1, Math.min(5, Math.round(1 + avg * 4)));
     const weak = crit.slice().sort((a, b) => a[0] - b[0])[0];
-    const best = (this.save as any).note72 ?? 1, gain = stars > best ? (stars - best) * 1000 : 0;
+    // la récompense est pour l'île : à deux, elle n'est donnée qu'une fois (meilleure note gardée dans l'état partagé)
+    const best = Math.max((this.save as any).note72 ?? 1, (this.shared as any).note72 ?? 1), gain = stars > best ? (stars - best) * 1000 : 0;
     let txt = `Note de l'île : ${stars} étoile${stars > 1 ? 's' : ''} sur 5. `;
     txt += stars === 5 ? 'C\'est parfait ! L\'île est magnifique, tout le monde en parle.' : 'Conseil : ' + weak[1];
-    if (gain) { (this.save as any).note72 = stars; this.save.money += gain; this.sfx.play('coin' as any); this.persist(); this.ui.refresh(); txt += ` Pour te remercier d'avoir embelli l'île : ${gain.toLocaleString('fr-FR')} Poufs.`; }
+    if (gain) { (this.save as any).note72 = stars; (this.shared as any).note72 = stars; this.pushShared(); this.save.money += gain; this.sfx.play('coin' as any); this.persist(); this.ui.refresh(); txt += ` Pour te remercier d'avoir embelli l'île : ${gain.toLocaleString('fr-FR')} Poufs.`; }
     this.ui.say('Note de l\'île', txt, null, gain ? 'happy' : 'smile');
   }
   defiDuJour() {
@@ -4714,7 +4752,7 @@ export class Game {
       want.copy(head).addScaledVector(dir, this.camWallD);
     }
   }
-  private camNear: THREE.Object3D[] = []; private _camRc: THREE.Raycaster | null = null;
+  private camNear: THREE.Object3D[] = [];
   /** distance du point « from » au premier mur ou toit de bâtiment sur le segment vers « to » (Infinity si rien).
    *  Les sols et terrasses (face tournée vers le haut) ne comptent pas, ni les objets transparents. */
   camHit(from: THREE.Vector3, to: THREE.Vector3): number {
@@ -4724,16 +4762,14 @@ export class Game {
   }
   private camHit1(from: THREE.Vector3, to: THREE.Vector3, baseY: number): number {
     if (!this.camNear.length) return Infinity;
-    const rc = (this._camRc ??= new THREE.Raycaster()), len = from.distanceTo(to); if (len < 0.01) return Infinity;
-    rc.set(from, to.clone().sub(from).divideScalar(len)); rc.far = len; rc.near = 0.05;
-    for (const h of rc.intersectObjects(this.camNear, true) as any[]) {
-      const o = h.object; if (!o.visible || o.userData.isSil || !o.isMesh) continue;
-      const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && (m.transparent && (m.opacity ?? 1) < 0.6 || m.visible === false)) continue;
-      if (h.face) { const n = h.face.normal.clone().transformDirection(o.matrixWorld); if (Math.abs(n.y) > 0.75 && h.point.y < baseY + 0.6) continue; }   // sol, ponton, marche
-      return h.distance;
-    }
-    return Infinity;
+    const len = from.distanceTo(to); if (len < 0.01) return Infinity;
+    const dir = to.clone().sub(from).divideScalar(len); let best = Infinity;
+    // sol, ponton, marche : ne comptent pas (face tournée vers le haut, près des pieds)
+    for (const b of this.camNear) best = Math.min(best, this.rayGrid(b).cast(from, dir, 0.05, Math.min(len, best), (h) => !(Math.abs(h.ny) > 0.75 && h.y < baseY + 0.6)));
+    return best;
   }
+  /** grille de rayons d'un bâtiment (faite une fois, refaite s'il change) */
+  rayGrid(o: any): RayGrid { if (!o._ray || o._rayN !== o.children.length || o._rayP !== o.position.x + o.position.z * 1000 + o.rotation.y * 7) { o._ray = new RayGrid(o); o._rayN = o.children.length; o._rayP = o.position.x + o.position.z * 1000 + o.rotation.y * 7; } return o._ray; }
   camObsUpdate(dt: number) {
     if ((this.camObsT -= dt) <= 0 || this.camObsIsl !== this.island) {
       this.camObsT = 0.5; this.camObsIsl = this.island;

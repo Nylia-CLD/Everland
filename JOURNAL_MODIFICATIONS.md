@@ -3,8 +3,70 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
+- Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
+- `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.
+- `deco.ts` : enseigne avancée. `details3d.ts` : la fumée s'efface à moins de 8 m de la caméra.
+- Autre bug corrigé : les chemins peints sur l'île restaient en mémoire en partant en voyage (`oublierChemins`).
+- Vérifié : jeu joué au clavier de jour, chemin posé puis retiré, boutique déplacée, départ en voyage. Pas vérifié : jeu à deux. Planche : `planches/Decor-19-parvis.jpg`.
+
+## 23/12 — nuit : personnages et décors sous les lampes (branche claude/project-thread-goumd8)
+- Défaut : sous une lampe, le personnage vu de dos, les bacs de pierre et les fleurs restaient bleus. Cause : la lampe est derrière eux par rapport à la caméra, et rien ne représentait la lumière renvoyée par le sol.
+- `lueurs.ts` : les faces tournées à l'opposé de la lampe reçoivent maintenant 42 % de sa lumière. Aucun calcul en plus.
+- Vérifié par captures, été et hiver, à quatre endroits de l'île.
+## 23/12 (5 h 40) — entrées de bâtiments et caméra plus fluides (0.2)
+- **Caméra près des bâtiments** : chaque rayon testait les 150 000 à 280 000 triangles du bâtiment (jusqu'à 11 ms, plusieurs fois par image). `world/rayGrid.ts` (nouveau) range les triangles en cases de 50 cm : 0,7 ms au plus, 480 rayons comparés, résultats identiques.
+- **Entrée d'une pièce** : `prepareRoom()` fait préparer les matières par la carte graphique sous l'écran noir, sans figer ; `ui.fade` attend que la pièce soit prête. Le musée montrait une image figée de 2 s après le noir : 0,12 s au plus maintenant. La boutique garde une image de 0,2 à 0,3 s.
+- **Lampes** : 2 lampes au moins dans chaque pièce, pour réutiliser les matières déjà préparées (camping 2,9 s puis 1,8 s de noir).
+- **Préparé pendant le chargement** : vêtements de la vitrine et grilles de rayons. Bêtes du musée : une par une quand le jeu est au repos (`warmMuseum`).
+- Mesuré sans carte graphique : les durées absolues sont bien plus longues que sur un vrai ordinateur. À vérifier sur le PC de la créatrice.
+- Contrôle après les nouveautés : collisions, objets flottants dehors et dedans, 489 chutes, changements d'outil, dialogues. Rien de cassé.
+
+
+## 23/12 — habitants plus souvent visibles (branche claude/project-thread-goumd8)
+- Cause : chacun restait à moins de 10 m de chez lui pour presque tout, donc le centre du village semblait vide.
+- `vieHabitants.ts` : toutes les 4 minutes, un lieu de rencontre commun est tiré au sort devant la boutique, la mairie, le musée ou le camping (`lieu()`). Environ une fois sur deux, un habitant va y goûter, lire, chanter ou se promener ; les discussions s'y tiennent deux fois sur trois. Un peu moins de temps enfermé à la maison le jour.
+- Mesuré sur 30 moments d'une île à 6 habitants : habitants près d'un bâtiment public 32 % avant, 69 % après ; moments avec au moins deux habitants ensemble à cet endroit 40 % avant, 83 % après.
+- Pas vérifié : jeu à deux, parcours complet à pied en temps réel.
+
+## 23/12 — décor, deuxième passe : petits oiseaux au sol (branche claude/project-thread-goumd8)
+- Nouveau fichier `game/src/world/oiseaux3d.ts` : bandes de 3 à 5 oiseaux (mésange, moineau, rouge-gorge sur l'herbe et la place ; oiseaux de mer sur le sable). Ils se posent, sautillent, picorent, et s'envolent quand on approche à moins de 2,7 m.
+- Décor seulement : pas à attraper, rien d'enregistré, chaque joueur voit les siens. Absents la nuit et sous la grosse pluie. 4 objets dessinés en tout.
+- Vérifié par captures et en déroulant leur vie par script, été et hiver. Pas vu en jouant, ni sur une vraie carte graphique. Les photos de la planche montrent, sauf la première, les ailes repliées avant leur dernière retouche.
+- Reste : habitants plus souvent visibles à l'écran. Planche : `planches/Decor-18-petits-oiseaux.jpg`.
+
+## 23/12 — décor, deuxième passe : murs et toits des bâtiments (branche claude/project-thread-goumd8)
+- Nouveau fichier `game/src/world/murs.ts` : `matiereMurs(groupe, hauteur, force)`, appelé dans `island.ts` pour chaque bâtiment, après la neige. Grain de l'enduit, veines du bois, nuances larges, bas des murs patiné, coulures légères, mousse sur les tuiles. Force 0,5 sur le musée, dont l'extérieur plaît déjà.
+- Les portes et les pièces mobiles gardent leur ancienne matière. Coupé en qualité « basse ».
+- Le coin vert l'hiver entre falaise et plage a disparu.
+- Coût sans carte graphique, face à la mairie : environ +10 % en moyenne et haute, +3 % en basse, même nombre d'objets dessinés.
+- Vérifié par captures, été de jour et hiver de nuit. Planche : `planches/Decor-17-murs-et-toits.jpg`.
+
+## 23/12 — décor, deuxième passe : sols, chemins et falaises (branche claude/project-thread-goumd8)
+- Nouveau fichier `game/src/world/sols.ts` : cartes de matière peintes en code. Herbe à vrais brins, sable avec grains, rides du vent, galets et algues, neige avec relief, traces d'oiseau et de lapin, aiguilles de pin.
+- Bords neige/sable et neige/herbe fondus ; les taches vert vif sous la neige et le liseré vert des falaises ont disparu.
+- Chemins : pierres un peu bombées, grain, usure, mousse dans les joints. Falaises : grain, taches, relief.
+- Matières fines coupées en qualité « basse » (`MATIERE`, réglé dans `applySettings`). Essais : `window.__matiere.value = 1`.
+- Coût mesuré sans carte graphique, sol plein écran : +8 à +14 % en qualité basse, +18 à +28 % en moyenne et haute. Pas mesuré sur une vraie carte graphique.
+- Reste : plus de vie à l'écran. Planche : `planches/Decor-16-sols.jpg`.
+
+## 23/12 — décor, deuxième passe : toits et nuit (branche claude/project-thread-goumd8)
+- Toit du musée : ardoises (`ardoises()` dans `deco.ts`, qui pose la texture d'après la pente) et neige l'hiver. Il restait sans neige car `snowRoof` saute les pièces qui ont un nom, réservées aux parties animées. La façade ne change pas.
+- Neige sur les toits : les rangs de tuiles se devinent dessous.
+- Nuit (`lueurs.ts`) : la lumière orange ajoutée au bleu de la lune donnait du rose sur la neige. Sous une lampe, le bleu s'efface maintenant et la flaque dorée a un bord lisible. Nuit un peu plus sombre (`hemi` dans `game.ts`).
+- Pêche faite au clavier du lancer à la prise (carpe) avec les nouveaux modèles : tout marche.
+- Vérifié par captures, été et hiver. Planche Decor-15-nuit-et-toits.jpg.
+## 23/12 (nuit) — Matière des chapeaux et accessoires (branche claude/matieres-chapeaux)
+- `actors/toy.ts` : `addAccessory` passe chaque pièce ajoutée (modèle Blender ou procédural) par `accWeave` : copie de la matière avec la trame de tissu (sorte 4 de `grainMeubles.ts`), mise en cache. Le béret (feutre) prend le grain fin (sorte 1) : la trame y faisait des marches dans le pli. Les lunettes ne changent pas. Ce qui a déjà une image, de la transparence ou qui luit reste tel quel (le chapeau de paille garde sa paille).
+- Vérifié : planche Chapeaux-matiere.jpg (béret, bob, capeline, paille de près) et planche des 8 accessoires, tsc. Pas vérifié : en jeu.
+
+## 23/12 (nuit) — Trame de tissu des vêtements (branche claude/tissu-vetements, empilée sur claude/matieres-meubles)
+- `world/grainMeubles.ts` : nouvelle sorte 4 « tissu » (fils qui passent dessus/dessous, sur le plan qui fait face à la surface, et irrégularités du fil).
+- `actors/toy.ts` : `clothMat` (tissus à motifs) et nouveau `weave()` (tissu uni, copie de la peluche avec trame) pour les vêtements. La fourrure des personnages garde `plush()` sans trame.
+- Vérifié : planche Vetements-trame.jpg (t-shirt, sweat, salopette, chemise, robe, vue 3/4), tsc. Pas vérifié : en jeu.
+
 ## 23/12 (nuit) — Matière des meubles (branche claude/matieres-meubles, empilée sur claude/matieres-outils)
-- Le code de matière passe dans un fichier partagé `world/grain.ts` (`grain(mat, sorte)`), utilisé par les outils (`actors/toy.ts`) et les meubles (`world/meubles3d.ts`). Il s'ajoute à l'effet doux existant (`softLook`) sans le remplacer.
+- Le code de matière passe dans un fichier partagé `world/grainMeubles.ts` (`grain(mat, sorte)`), utilisé par les outils (`actors/toy.ts`) et les meubles (`world/meubles3d.ts`). Il s'ajoute à l'effet doux existant (`softLook`) sans le remplacer. Rangé dans `grainMeubles.ts` (par l'intégrateur) car un autre fil a créé `world/grain.ts` (détail des intérieurs, `detailler`) ; nos matières portent `userData.detail`, donc `detailler` ne les double pas.
 - Meubles : `wood()` a des fibres qui suivent les planches (sur le dessus le long de x, sur les côtés le long de y) et des cernes ; `gold()` est brossé ; `enamel()` (meubles peints) a un grain fin.
 - Vérifié : planche Meubles-matieres.jpg (avant en haut, après en bas : chaise, commode, lit, armoire, plan de travail, trône), tsc. Pas vérifié : en jeu sur une vraie carte graphique.
 
@@ -14,6 +76,18 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le bois n'est veiné que s'il est brun ; la fleur crème et les feuilles prennent le grain fin.
 - Vérifié : planche Outils-matieres.jpg (gros plan du manche, pelle et hache entières), tsc. Pas vérifié : en jeu sur une vraie carte graphique ; scen échoue sur main aujourd'hui (démarrage du mercredi, signalé au fil stabilité).
 - Suite possible : même matière sur les meubles (meubles3d.ts), les vêtements et les objets du sac.
+## 23/12 (nuit) — Création du personnage : nouveaux vêtements et chapeaux (branche claude/mon-look)
+- `ui/ui.ts`, `creator()` : la tenue propose aussi Chemise et Jupe plissée ; l'accessoire propose aussi Béret, Bob et Capeline (modèles des PR 113 et 119).
+- Vérifié : captures du passeport (onglets Tenue et Accessoire). Petit défaut restant : les vignettes Bob et Jupe plissée sont cadrées plus gros que les autres.
+## 23/12 (nuit) — Hauts d'après la planche hauts.png (branche claude/hauts-planche)
+- `actors/toy.ts`, `addOutfit` : chemise avec boutons dorés et col rond crème plus grand ; ciré avec gros boutons bruns et deux poches à rabat ; kimono avec obi brique (quand la 2e couleur est blanche) et grand nœud devant en plus du nœud dans le dos. `button()` prend une taille en option.
+- Vérifié : planche Hauts-planche.jpg (rangées 1 et 3 avant, 2 et 4 après ; face et dos). Le col de la chemise reste en partie caché par la grosse tête vue de face.
+## 23/12 (nuit) — Robe et jupe d'après la planche robes-jupes.png (branche claude/robes-planche)
+- `actors/toy.ts`, `addOutfit` : robe avec ourlet crème festonné (suit la jupe quand elle bouge, enfant du mesh « jupe »), deux boutons dorés et nœud crème dans le dos ; haut et jupe plissée avec ceinture à boucle dorée.
+- Vérifié : planche Robes-jupes-planche.jpg (face, dos, 3/4), tsc. Pas vérifié : l'ourlet pendant la marche en jeu.
+## 23/12 (nuit) — Lunettes d'après la planche lunettes.png (branche claude/lunettes-planche)
+- `actors/toy.ts`, lunettes procédurales (rondes, carrées, papillon, cœur, soleil) : monture plus épaisse, verres plus grands (sauf grenouille, qui garde ses yeux sur le dessus), rivet doré au coin extérieur de chaque verre et sur les branches, petite fleur crème avec feuilles sur le verre de gauche. Les lunettes rondes n'utilisent plus le modèle Blender : toutes les lunettes ont le même style.
+- Vérifié : planche Lunettes-planche.jpg (lapin et grenouille, face ; lapin 3/4), tsc. Pas vérifié : en jeu, couleurs choisies dans la boutique.
 
 ## 23/12 (nuit) — Couleurs des outils (1.11) (branche claude/outils-couleurs)
 - Cause : les 8 couleurs de l'établi (`TOOL_SKINS`, `toolMesh` dans `actors/toy.ts`) repeignaient les anciennes couleurs des outils (bois clair, gris métal, rouge). Les outils refaits en vert sauge et or ne changeaient presque plus.
@@ -25,6 +99,20 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - **Cause** : la visiteuse (mercredi à vendredi, 9.7) et l'événement du samedi (9.9) lisaient `this.save` pendant la construction de l'île, alors que la partie n'était installée qu'après, dans `start`. L'erreur arrêtait tout. Le mardi, rien ne se voyait.
 - **Correctif** : PR 122 pour la visiteuse, puis ici `prepareSave()` installe la partie AVANT `setIsland` (le samedi est réparé aussi, et la visiteuse est bien là dès l'arrivée). Bestioles, surprises du jour, animaux et échelles passent par `safe()` : une panne y est signalée mais ne bloque plus le personnage. `persist()` n'écrit rien avant le démarrage.
 - **Test obligatoire avant chaque livraison** : `node game/tests/demarrage.mjs` (7 jours, 4 saisons, fêtes, minuit, partie neuve puis rechargée, surprises en panne) ou `--rapide` (aujourd'hui, demain, samedi). Il échoue sur les fichiers livrés cette nuit.
+## 23/12 (nuit) — Arrosoir v3 (branche claude/arrosoir-v3)
+- `actors/toy.ts`, bloc `can` de `toolMeshBase`, refait d'après la planche interne arrosoir.png : tonnelet crème ouvert (bord roulé, intérieur visible), deux grosses bagues vert sauge en relief avec 10 rivets dorés chacune, anse épaisse vert sauge d'avant en arrière avec grosse poignée en bois et bagues dorées, bec court et épais, grosse pomme dorée à 7 trous, liane qui ondule avec feuilles, fleur crème (avant : rose corail) sur chaque flanc. Couvercle supprimé, comme sur la planche.
+- Même origine (la main sur la poignée), même `userData.spout` et `tip` : l'eau part de la pomme.
+- Vérifié : planche 4 vues Arrosoir-v3-avant-apres.jpg, tsc. Pas vérifié : en jeu. L'arrosoir reste à l'échelle 0,72 en main : il paraît petit et se cache derrière la robe. Passer à l'échelle 1 quand la PR 110 (main plus haute en marchant) sera fusionnée.
+## 23/12 (nuit) — Lance-pierre v3 (branche claude/lance-pierre-v3)
+- `actors/toy.ts`, bloc `slingshot`, refait d'après la planche interne lance-pierre.png : fourche plus épaisse, poignée en cuir vert croisé à larges bandes en relief, grosses bagues dorées à 6 rivets, gros embouts dorés, élastiques corail enroulés deux fois sous les embouts, pochette en cuir crème matelassée avec couture en pointillés, grande fleur crème au creux et liane sur l'autre branche.
+- Même origine (la main), même `userData.tip` (la pochette). `RoundedBoxGeometry` importé dans toy.ts.
+- Vérifié : planche 4 vues Lance-pierre-v3-avant-apres.jpg, tsc. Pas vérifié : en jeu (tir).
+## 23/12 (nuit) — Échelle v3 (branche claude/echelle-v3)
+- `actors/toy.ts`, bloc `ladder`, refait d'après la planche interne echelle.png : montants parallèles plus épais (rayon 2,7 cm, écart 20 cm), barreaux plus gros, bague dorée à rivets à chaque barreau, chapeaux et patins vert sauge bombés à rivets, fleur crème sur une traverse en haut, liane à grandes feuilles autour du montant gauche. Hauteur 0,9 m gardée, même `userData.tip`.
+- Vérifié : planche 4 vues et prise en main (Echelle-v3-avant-apres.jpg), tsc. Pas vérifié : la pose de l'échelle contre une falaise en jeu.
+## 23/12 (nuit) — Perche v3 (branche claude/perche-v3)
+- `actors/toy.ts`, bloc `pole`, refait d'après la planche interne perche.png : bambou doré, nœuds vert sauge en bourrelet, poignée en cuir vert croisé entre deux bagues dorées à 6 rivets (même place pour la main), embouts vert sauge ronds à rivets et collier doré, liane de part et d'autre de la poignée, fleur crème et feuilles. 1,5 m, `tip` et `carry` gardés.
+- Vérifié : planche 4 vues + gros plan (Perche-v3-avant-apres.jpg), tsc. Pas vérifié : le saut à la perche en jeu.
 
 ## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
 - Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
@@ -215,6 +303,16 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Ne plus modifier les HTML à la main ni par scripts de remplacement : modifier `game/src/`, puis reconstruire.
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
+
+## 23/12 (nuit) — longue partie à deux
+- `bots/duo/duo7.mjs` : 6 tours (récolte et ramassage, objets posés et déplacés, coffre, musée, entrer/sortir de maison, voyage de l'invitée, coupure et reconnexion), puis comparaison complète : 160 modifications d'île identiques, 47 objets à l'écran identiques, même musée, coffre exact (6 bois), 12/12 fruits ramassés, aucune erreur. 19/19.
+- Reste : une heure sur deux vrais PC (Lynda).
+
+## 22/12 (nuit) — nouveautés du soir vérifiées à deux
+- `meubles89.ts` : état des meubles (allumé, ouvert) = modification de l'île `meuble:<maison>:x:z` (lire/ecrire) sur l'île de la maison ; ailleurs, save.meubles89 comme avant. `Game.onEdit` : `meuble:` → `restaurerMeubles`. Permis en visite.
+- Note de l'île : meilleure note récompensée gardée aussi dans `shared.note72` (fusion = maximum) : une seule récompense pour l'île.
+- `Game.onEdit` (état partagé) : `refreshMuseum` aussi chez l'hôte et l'invitée (avant : seulement dans Claude).
+- Test : `bots/duo/duo6.mjs` 5/5.
 
 ## 22/12 (nuit) — à deux : 10.1 mêmes droits sans conflit, 10.4 autorisations
 - `Net.onCheck` (chez l'hôte, avant d'accepter une modif d'invitée) → `Game.checkEdit` : `canPlaceObj` / `canBuild` sur l'île de l'hôte ; refus = message `refused` → l'invitée remet l'état (`cur`) et `Game.editRefused` rend l'objet ou le plan.
@@ -675,6 +773,9 @@ jeu à deux, performance sur son PC.
 
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
+
+### 23/12 6h : établi, 2e passe (5.4)
+- ui/theme-clair.css : la carte choisie n'est plus rognée en haut à gauche ; bouton « Fabriquer » toujours visible (au téléphone debout et couché, il sortait de la fiche) ; au téléphone debout, grille en 3 colonnes au-dessus et fiche compacte en dessous ; pied de fenêtre décollé du bord.
 
 ### 23/12 5h30 : téléphone et ses applis, 2e passe (5.3)
 - Téléphone du jeu plus haut (ui/theme-clair.css) : au téléphone debout, toute la hauteur libre ; sur PC 700 px au lieu de 560. Avant, les cartes du catalogue, des habitants et de l'encyclopédie étaient coupées (noms et prix cachés). Images des cartes plus grandes au téléphone. Titre sur une ligne.
@@ -1151,3 +1252,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Cause : quand on utilise un plan, l'aperçu se met devant le perso ; près du départ (tente, maison, arbres, eau, sable) il est souvent refusé et la joueuse ne savait pas où aller (les bots tournaient en rond avec la boutique).
 - Correctif : game.ts freeSpotHint. Si l'endroit est refusé, l'indice ajoute « Place libre N m plus loin vers la gauche / la droite / en avançant / en reculant » (place la plus proche de l'aperçu, direction vue de la caméra). Simple texte : ni la caméra ni le perso ne bougent.
 - Testé (partie neuve, jeu.html) : maison, mairie et boutique posées chacune en 2 ou 3 essais en suivant l'indice. Création, arrivée, Mme Brindille, tente et plans : aucune erreur.
+## 23/12 — maisons des habitants (7.8) : chacune son décor
+- villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
+- interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).

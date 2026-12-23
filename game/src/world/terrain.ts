@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MATIERE, SOL_M, cartesSols, semisNeige, semisSable } from './sols';
 import { WIND } from './vent';
 import { METEO, RONDS_GLSL } from './meteo';
 import { W, H, OX, OY, S, NX, NY, hG, wG, mG, dG, rG, fbm, cell, idx, inside, rivers, SEA_Y, heightAt, toWorld, def, LH, sandWidth, CX, CY, coast, level } from './map';
@@ -103,6 +104,8 @@ function paintRegion(col: Float32Array, i0: number, j0: number, i1: number, j1: 
       PAT_ARR[k * 2 + 1] = best ? Math.min(1, w) : 0; if (q && q.pat) { PAT_C2[k * 3] = q.c2.r; PAT_C2[k * 3 + 1] = q.c2.g; PAT_C2[k * 3 + 2] = q.c2.b; } }
     col[p] = tmp.r; col[p + 1] = tmp.g; col[p + 2] = tmp.b; }
 }
+/** nouvelle île : on oublie les chemins peints sur la précédente (ils réapparaissaient sur les îles de voyage) */
+export function oublierChemins() { PAINT.clear(); }
 function repaintAllPaths(col: Float32Array) { for (const q of PAINT.values()) paintRegion(col, q.i - 1, q.j - 1, q.i + 2, q.j + 2); }
 export function paintPath(i: number, j: number, color: number | null, color2?: number, pat = 0) {
   const key = i + ',' + j; if (color === null) PAINT.delete(key); else PAINT.set(key, { i, j, c: new THREE.Color(color), c2: new THREE.Color(color2 ?? color), pat });
@@ -205,18 +208,32 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
           // bordure de petites pierres (ou planche de rive) au bord du chemin et entre deux sols différents
           float rive = max(1.0 - smoothstep(0.74, 0.74 + 2.0 * aw, we), smoothstep(0.03, 0.08, abs(vPat.x - pk)));
           if (rive > 0.01) { vec2 bv = vor(vWP.xz * 4.6, 0.7); vec3 bc = vPatC * (0.95 + 0.4 * bv.y); if (pk > 3.5 && pk < 4.5) { bv.x = 1.0; bc = vPatC * 0.8; } sol = mix(sol, mix(vPatC * 0.5, bc, smoothstep(0.05, 0.14, bv.x)), rive); }
+          float fp = matF * (1.0 - smoothstep(0.03, 0.14, fwidth(vWP.x) + fwidth(vWP.z))), gr = matF > 0.5 ? texture2D(tBri, vWP.xz * 0.61 + 0.3).a : 0.5, us = texture2D(tDet, vWP.xz * 0.31).g;
+          sol *= 1.0 + fp * (0.42 * (gr - 0.5) + 0.12 * (sBri.a - 0.5)); sol *= mix(0.9, 1.07, smoothstep(0.3, 0.7, us));                       // grain de la pierre, usure par plaques
+          sol = mix(sol, sol * vec3(0.72, 0.86, 0.6), pt.x * smoothstep(0.55, 0.72, us) * 0.8 * (1.0 - snow));                                // un peu de mousse dans les joints
+          hBos = pw * (0.016 * (1.0 - pt.x) + 0.006 * pt.y + 0.005 * gr);                                                                     // pierres bombées : le relief suit les joints
           diffuseColor.rgb = mix(base * mix(1.0, 0.8, smoothstep(0.3, 0.5, we)), sol, pw); } }`);
-    sh.uniforms.tDet = { value: det }; sh.uniforms.tTuft = { value: tuftTex() }; sh.uniforms.mouille = METEO.mouille; sh.uniforms.pluie = METEO.pluie; sh.uniforms.cielM = METEO.ciel; sh.uniforms.tpsM = WIND.t; sh.uniforms.tSem = { value: semisTex(season) }; sh.uniforms.snow = { value: season === 'hiver' ? 1 : 0 }; sh.uniforms.grid = GRID_U; sh.uniforms.rkA = { value: new THREE.Vector3(cliffA.r, cliffA.g, cliffA.b) }; sh.uniforms.rkB = { value: new THREE.Vector3(cliffB.r, cliffB.g, cliffB.b) }; sh.uniforms.rkS = { value: snowCliff ? 1 : 0 };
+    sh.uniforms.tDet = { value: det }; sh.uniforms.tTuft = { value: tuftTex() }; sh.uniforms.mouille = METEO.mouille; sh.uniforms.pluie = METEO.pluie; sh.uniforms.cielM = METEO.ciel; sh.uniforms.tpsM = WIND.t; sh.uniforms.tSem = { value: snowy ? semisN() : semisTex(season) }; sh.uniforms.matF = MATIERE; const cs = cartesSols(); sh.uniforms.tRel = { value: cs.relief }; sh.uniforms.tBri = { value: cs.brins }; sh.uniforms.tSab = { value: semisSable() }; sh.uniforms.snow = { value: season === 'hiver' ? 1 : 0 }; sh.uniforms.grid = GRID_U; sh.uniforms.rkA = { value: new THREE.Vector3(cliffA.r, cliffA.g, cliffA.b) }; sh.uniforms.rkB = { value: new THREE.Vector3(cliffB.r, cliffB.g, cliffB.b) }; sh.uniforms.rkS = { value: snowCliff ? 1 : 0 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D tDet; uniform float snow; uniform float grid; uniform vec3 rkA; uniform vec3 rkB; uniform float rkS; uniform sampler2D tTuft; uniform sampler2D tSem; uniform float mouille; uniform float tpsM; uniform vec3 cielM; float vFlaq = 0.0; float vMou = 0.0; float vRock = 0.0; float vLip = 0.0; float sTuft = 0.0;\n' + RONDS_GLSL + CLIFF_GLSL)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D tDet; uniform float snow; uniform float grid; uniform vec3 rkA; uniform vec3 rkB; uniform float rkS; uniform sampler2D tTuft; uniform sampler2D tSem; uniform float mouille; uniform float tpsM; uniform vec3 cielM; float vFlaq = 0.0; float vMou = 0.0; float vRock = 0.0; float vLip = 0.0; float sTuft = 0.0; uniform float matF; uniform sampler2D tRel; uniform sampler2D tBri; uniform sampler2D tSab; float kHer = 0.0, kSab = 0.0, kNei = 0.0; vec4 sBri = vec4(0.5); float hBos = 0.0;\n' + RONDS_GLSL + CLIFF_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float d1 = texture2D(tDet, vWP.xz * 0.045).r, d2 = texture2D(tDet, vWP.xz * 0.23 + 0.37).g, d3 = texture2D(tDet, vWP.xz * 0.9).b;
       float flatk = smoothstep(0.55, 0.9, vWN.y);
       diffuseColor.rgb *= mix(0.9, 1.1, d1) * mix(0.94, 1.06, d2) * mix(1.0, mix(0.93, 1.05, d3), flatk);
       // herbe : petites touffes de trois brins en éventail, semées par nappes (deux tons), et de rares fleurettes
       float gk = flatk * smoothstep(0.03, 0.12, diffuseColor.g - max(diffuseColor.r, diffuseColor.b)) * (1.0 - smoothstep(0.02, 0.2, vPat.y)); gk = min(gk, 1.0);
+      float px = fwidth(vWP.x) + fwidth(vWP.z); vec3 sBase = diffuseColor.rgb;
+      if (matF > 0.5) sBri = texture2D(tBri, vWP.xz / ${SOL_M.toFixed(1)}); float fin = matF * (1.0 - smoothstep(0.03, 0.16, px));   // la matière fine s'efface au loin
+      // sable : grains, rides et petites choses échouées
+      kSab = flatk * smoothstep(0.02, 0.14, sBase.r - sBase.b) * smoothstep(-0.03, 0.03, sBase.r - sBase.g) * (1.0 - smoothstep(0.02, 0.2, vPat.y)) * (1.0 - smoothstep(0.02, 0.1, vInfo.x)) * smoothstep(-0.45, -0.1, vWP.y);
+      if (kSab > 0.01) {
+        diffuseColor.rgb *= 1.0 + kSab * fin * (sBri.a - 0.5) * 0.34; diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.95, 0.93, 0.9), vec3(1.035, 1.03, 1.02), smoothstep(0.35, 0.65, d2)), kSab);
+        vec4 sb = texture2D(tSab, mat2(0.92, 0.39, -0.39, 0.92) * vWP.xz * 0.125); diffuseColor.rgb = mix(diffuseColor.rgb, pow(sb.rgb / max(sb.a, 0.004), vec3(2.2)), sb.a * kSab * smoothstep(0.0, 0.15, vWP.y) * (1.0 - smoothstep(0.1, 0.35, px)));
+      }
+      kHer = gk;
       if (gk > 0.01) {
-        float px = fwidth(vWP.x) + fwidth(vWP.z); float near = 1.0 - smoothstep(0.06, 0.2, px);
+        diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.80, 0.86, 0.80), vec3(1.17, 1.11, 1.05), smoothstep(0.25, 0.8, sBri.b)), gk * fin * (1.0 - snow));   // brins : creux plus sombres, pointes claires
+        float near = 1.0 - smoothstep(0.06, 0.2, px);
         float nap = texture2D(tDet, vWP.xz * 0.11 + 0.21).r;
         if (near > 0.01) {
           vec2 tf = texture2D(tTuft, vWP.xz * 0.1).rg; float dk = tf.r * (0.35 + 0.65 * smoothstep(0.40, 0.55, nap)), lt = tf.g * (0.35 + 0.65 * smoothstep(0.60, 0.45, nap));
@@ -249,6 +266,9 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
         vec3 r3 = mix(rkB, rkA, rc.x) * mix(0.93, 1.07, d2);
         r3 = mix(r3, r3 * vec3(1.16, 1.12, 1.05), rc.y);                                              // veines claires
         r3 = mix(r3, mix(vec3(0.62, 0.55, 0.47), vec3(0.78, 0.72, 0.63), d3), rc.z);                   // quelques pierres prises dans la terre
+        float gp = matF > 0.5 ? mix(texture2D(tBri, vWP.xy * 0.45).a, texture2D(tBri, vWP.zy * 0.45 + 0.4).a, sx) : 0.5, gb = mix(texture2D(tDet, vWP.xy * 0.33).g, texture2D(tDet, vWP.zy * 0.33 + 0.4).g, sx), fr = matF * (1.0 - smoothstep(0.04, 0.2, px));
+        r3 *= 1.0 + fr * 0.5 * (gp - 0.5); r3 *= mix(0.88, 1.1, smoothstep(0.3, 0.7, gb));             // grain de la terre et de la pierre, taches d'usure
+        hBos = rock * (0.05 * rc.x + 0.02 * rc.z + 0.012 * gp);
         r3 *= mix(1.0, 0.62, inl * smoothstep(lip - 0.13, lip, ff));                                   // ombre portée du rebord
         r3 *= mix(0.8, 1.0, smoothstep(0.0, 0.3, ff));
         r3 = mix(r3, vec3(0.6, 0.64, 0.68), rkS * 0.25);
@@ -257,11 +277,15 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
       diffuseColor.rgb *= 1.0 + 0.10 * vLip * (1.0 - smoothstep(0.0, 0.16, ff - lip));                 // liseré clair sur l'arête
       diffuseColor.rgb *= 1.0 - 0.22 * inl * (1.0 - rock) * smoothstep(0.004, 0.05, ff) * (1.0 - step(0.5, ff));   // ombre douce au pied
       // neige douce : givre léger partout + plaques aux bords irréguliers et fondus (plus d'effet « autocollant »)
-      float topk = max(max(flatk, vLip), inl * smoothstep(0.08, 0.25, vWN.y) * (1.0 - smoothstep(0.01, 0.03, abs(ff)))) * (1.0 - vRock);   // la neige va jusqu'à l'arête (avant : liseré vert au coin des plateaux)
+      float topk = max(max(flatk, vLip), inl * smoothstep(0.08, 0.25, vWN.y) * (1.0 - smoothstep(max(foot, 0.01), max(foot, 0.01) + 0.02, abs(ff)))) * (1.0 - vRock);   // la neige va jusqu'à l'arête (avant : liseré vert au coin des plateaux)
       float snField = d1 + (d2 - 0.5) * 0.3 + (d3 - 0.5) * 0.12;
-      float snPatch = smoothstep(0.02, 0.16, snField) * (1.0 - 0.6 * sTuft);
-      float sn = snow * snPatch * topk * 0.96 * smoothstep(0.2, 0.5, vWP.y) * (1.0 - 0.75 * smoothstep(0.1, 0.5, vPat.y));
-      vec3 snowCol = mix(vec3(0.66, 0.76, 0.90), vec3(0.87, 0.91, 0.96), smoothstep(0.25, 0.6, snField)) * mix(0.97, 1.03, d3);
+      float snPatch = smoothstep(-0.06, 0.10, snField) * (1.0 - 0.6 * sTuft);
+      float sn = snow * snPatch * topk * 0.96 * smoothstep(0.12, 0.40, vWP.y + (d2 - 0.5) * 0.5 + (d3 - 0.5) * 0.16) * (1.0 - 0.75 * smoothstep(0.1, 0.5, vPat.y));
+      vec3 snowCol = mix(vec3(0.66, 0.76, 0.90), vec3(0.82, 0.865, 0.92), smoothstep(0.25, 0.6, snField)) * mix(0.97, 1.03, d3);
+      snowCol *= 1.0 + 0.05 * fin * (sBri.a - 0.5);
+      { vec4 sm = texture2D(tSem, mat2(0.8, 0.6, -0.6, 0.8) * vWP.xz * 0.1); snowCol = mix(snowCol, pow(sm.rgb / max(sm.a, 0.004), vec3(2.2)), snow * sm.a * (1.0 - smoothstep(0.1, 0.35, px)) * 0.8); }   // pas dans la neige, aiguilles, feuilles
+      diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(0.56, 0.53, 0.36), 0.62 * max(gk, smoothstep(0.02, 0.12, diffuseColor.g - diffuseColor.r) * (1.0 - vRock))), snow);   // sous la neige qui s'amincit : herbe d'hiver, paille pâle (avant : taches vert vif)
+      kNei = sn; kSab *= 1.0 - sn; kHer *= 1.0 - snow;
       diffuseColor.rgb = mix(diffuseColor.rgb, snowCol, sn);
       // après l'averse : sol plus foncé et satiné, flaques qui reflètent le ciel, ronds des gouttes
       vMou = mouille * (1.0 - snow) * smoothstep(-0.2, 0.35, vWP.y);
@@ -270,13 +294,18 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
         if (vFlaq > 0.01) { vec3 fl3 = mix(diffuseColor.rgb * 0.55, cielM, 0.42) + 0.35 * pluie * ronds(vWP.xz * 1.6, tpsM); diffuseColor.rgb = mix(diffuseColor.rgb, fl3, vFlaq * 0.85); } }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(mix(roughnessFactor, 0.62, vMou * 0.8), 0.12, vFlaq);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { float pxn = fwidth(vWP.x) + fwidth(vWP.z), fn = matF - matF * smoothstep(0.05, 0.25, pxn);
+        if (fn > 0.01 && kHer + kSab + kNei > 0.01) { vec4 rl = texture2D(tRel, vWP.xz / ${SOL_M.toFixed(1)}) * 2.0 - 1.0; vec2 hb = sBri.rg * 2.0 - 1.0;   // relief fin : rides, congères, brins
+          vec2 pn = rl.rg * kSab * 2.3 + rl.ba * 0.6 * kNei * 3.6 + hb * kHer * 0.34; normal = normalize(normal - fn * (viewMatrix * vec4(pn.x, 0.0, pn.y, 0.0)).xyz); } }
       if (vRock + vLip > 0.01) { // relief : la paroi est éclairée comme un mur en colonnes arrondies, le rebord d'herbe comme un sol plat
         vec3 wn = normalize(vWN); vec2 hn = normalize(wn.xz + 1e-4);
         float u = vWP.x * -hn.y + vWP.z * hn.x; vec3 tg = vec3(-hn.y, 0.0, hn.x);
         float sxn = smoothstep(0.35, 0.65, abs(hn.x) / (abs(hn.x) + abs(hn.y))); float fx = mix(flute(vWP.x), flute(vWP.z + 17.0), sxn) * (sxn > 0.5 ? sign(tg.z) : sign(tg.x));
         vec3 rn = normalize(vec3(hn.x, 0.28, hn.y) + tg * fx * 0.55);
         wn = normalize(mix(wn, rn, vRock * 0.85)); wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), vLip * 0.8));
-        normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }`);
+        normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }
+      { float fb = matF * (1.0 - smoothstep(0.04, 0.2, fwidth(vWP.x) + fwidth(vWP.z))); if (hBos > 0.0 && fb > 0.01) { vec3 bx = dFdx(-vViewPosition), by = dFdy(-vViewPosition), r1 = cross(by, normal), r2 = cross(normal, bx); float dt = dot(bx, r1);
+          vec3 gr = sign(dt) * (dFdx(hBos) * r1 + dFdy(hBos) * r2); normal = normalize(mix(normal, normalize(abs(dt) * normal - gr), 0.8 * fb)); } }`);
   };
   const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; mesh.name = 'terrain';
   return mesh;
@@ -294,6 +323,7 @@ function waterTexture(streaks = 40) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+let SEMN: THREE.CanvasTexture | null = null; const semisN = () => (SEMN ??= semisNeige());
 /** petites choses peintes dans l'herbe (10 m de côté, sans raccord) : tapis de trèfles, pâquerettes en bouquets, pétales ou feuilles selon la saison */
 let SEMIS: { k: Season; t: THREE.CanvasTexture } | null = null;
 function semisTex(season: Season) {
@@ -325,14 +355,19 @@ function semisTex(season: Season) {
 export function snowRoof(g: THREE.Object3D, y0: number) {
   const done = new Map<THREE.Material, THREE.Material>(), base = { value: y0 };
   g.traverse((o: any) => {
-    const m = o.material as THREE.MeshStandardMaterial; if (!o.isMesh || Array.isArray(m) || !m.isMeshStandardMaterial || m.transparent || o.name || m.userData.abri) return;   // `abri` : matière sous un toit, la neige n'y tombe pas
+    const m = o.material as THREE.MeshStandardMaterial; if (!o.isMesh || Array.isArray(m) || !m.isMeshStandardMaterial || m.transparent || (o.name && !/^(roof|slab|cornice|entab|cap|c$)/.test(o.name)) || m.userData.abri) return;   // pièces nommées = animées, sauf celles du toit du musée (il restait sans neige)
+      // `abri` : matière sous un toit, la neige n'y tombe pas
     let c = done.get(m) as THREE.MeshStandardMaterial;
     if (!c) { c = m.clone(); done.set(m, c);
       c.onBeforeCompile = (sh) => { sh.uniforms.snB = base;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSnP; varying float vSnN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSnP = (modelMatrix * vec4(position, 1.0)).xyz; vSnN = normalize(mat3(modelMatrix) * normal).y;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSnP; varying float vSnN; uniform float snB;').replace('#include <color_fragment>', `#include <color_fragment>
-          { float wv = sin(vSnP.x * 3.1 + vSnP.z * 2.3) * 0.5 + sin(vSnP.z * 5.3 - vSnP.x * 1.7) * 0.3; float k = smoothstep(0.42, 0.56, abs(vSnN) + wv * 0.1) * smoothstep(1.35, 1.6, vSnP.y - snB);
-            diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.70, 0.78, 0.90), vec3(0.86, 0.90, 0.95), 0.5 + 0.5 * wv), k * 0.94); }`); }; }
+          { float wv = sin(vSnP.x * 3.1 + vSnP.z * 2.3) * 0.5 + sin(vSnP.z * 5.3 - vSnP.x * 1.7) * 0.3; float snRelief = 1.0;
+            #ifdef USE_MAP
+              snRelief = clamp(0.82 + 0.5 * dot(sampledDiffuseColor.rgb, vec3(0.333)), 0.84, 1.04);   // les rangs de tuiles se devinent sous la neige
+            #endif
+            float k = smoothstep(0.42, 0.56, abs(vSnN) + wv * 0.1) * smoothstep(1.35, 1.6, vSnP.y - snB);
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.70, 0.78, 0.90), vec3(0.86, 0.90, 0.95), 0.5 + 0.5 * wv) * snRelief, k * 0.94); }`); }; }
     o.material = c;
   });
 }
@@ -432,7 +467,7 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
 /** petits détails posés par milliers (touffes d'herbe, trèfles, galets, feuilles mortes) — instanciés pour rester légers */
 /** texture de détail tuilable (r : grandes taches, g : touffes, b : brins fins) */
 let _det: THREE.Texture | null = null;
-function detailTex() {
+export function detailTex() {
   if (_det) return _det;
   const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d')!; const img = x.createImageData(N, N);
   const L = (f: number, seed: number) => { const g = new Float32Array(f * f); let s = seed; for (let i = 0; i < f * f; i++) { s = (s * 16807) % 2147483647; g[i] = s / 2147483647; } return (u: number, v: number) => { const X = u * f, Y = v * f, i = Math.floor(X), j = Math.floor(Y), tx = X - i, ty = Y - j, a = (ii: number, jj: number) => g[((jj % f + f) % f) * f + ((ii % f + f) % f)]; const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty); return (a(i, j) * (1 - sx) + a(i + 1, j) * sx) * (1 - sy) + (a(i, j + 1) * (1 - sx) + a(i + 1, j + 1) * sx) * sy; }; };
