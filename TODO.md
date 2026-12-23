@@ -623,6 +623,11 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Heure et carte remontées en haut à droite au doigt (elles étaient sous le joystick et le bouton A) ; A caché pendant un dialogue (on touche la bulle).
 - [x] Écran bas (téléphone couché) : le nom ne recouvre plus la 1re ligne du dialogue.
 - [ ] Pêche et construction au doigt à vérifier.
+- [x] 23/12 (audit bots/tactile/audit.mjs, 45 écrans × 2 téléphones couchés) : Paramètres (Jeu, Graphismes, Ma partie) coupés en bas sans pouvoir défiler sur écran bas : le contenu des fenêtres défile maintenant.
+- [x] 23/12 : bandeau « Aménagement / Terminer » par-dessus le titre des fenêtres : caché quand une fenêtre est ouverte.
+- [x] 23/12 : boutons de choix des Paramètres et points des pages du téléphone agrandis au doigt ; téléphone limité à la hauteur de l'écran (342 px).
+- [x] Encyclopédie au téléphone : revérifiée après la PR 124, les cartes ne sont plus coupées (texte petit sur iPhone couché, mais lisible).
+- [x] Sac au téléphone couché : la croix cachait la 10e case (la PR 124 l'avait réglé seulement debout) : posée sur le bord.
 - [x] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île (téléphone, Joueurs : « Peut modifier l'île » / « Visite seulement »)
 - [x] 7.4 Musée, statues jugées une par une (photos de près) : Louve, Néfertiti et Dogū tournaient le dos aux visiteurs (tournés vers le mur) → retournés ; Néfertiti refaite (buste étroit coupé droit au lieu d'épaules rondes en forme de pot, collier peint seulement sur le devant, uræus sur la couronne) ; Guerrier en terre cuite refait (il ressemblait à une femme en robe longue : cuirasse à plaquettes rivetées tout autour, épaulières, tunique courte, pantalon, jambières, visage sculpté, bras le long du corps et avant-bras tendu). Les 9 squelettes et les 9 autres statues ressemblent à leur modèle : gardés.
 
@@ -680,6 +685,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Vêtements : trame de tissu (planches/Vetements-trame.jpg)
 - [x] Chapeaux, nœuds, écharpes : trame de tissu, béret en grain fin (planches/Chapeaux-matiere.jpg) ; lunettes laissées lisses
 - [ ] Objets du sac et récoltes
+
+- [x] 23/12 Partie neuve : en posant un plan, dire où est la place libre la plus proche (freeSpotHint).
 ## 23/12 — arrosoir v3
 - [x] Modèle d'après la planche arrosoir.png : tonnelet ouvert, bagues à rivets, anse épaisse, pomme dorée, fleur crème (planches/Arrosoir-v3-avant-apres.jpg)
 - [ ] Échelle 1 en main une fois la PR 110 fusionnée (aujourd'hui 0,72 : trop petit, caché derrière la robe)
@@ -697,3 +704,14 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Robe : ourlet crème festonné, boutons dorés, nœud dans le dos ; jupe plissée : ceinture à boucle dorée (planches/Robes-jupes-planche.jpg)
 ## 23/12 — lunettes d'après la planche
 - [x] Monture épaisse, verres plus grands, rivets dorés, fleur crème, même style pour les 5 lunettes (planches/Lunettes-planche.jpg)
+
+## Vérification en jeu (23/12, caméra normale) et matières de l'étape 8
+- [x] Outils en main vus en jeu de profil, face, dos (pelle, canne, filet, hache, échelle, perche) : bien tenus et lisibles
+- [ ] Arrosoir presque invisible de dessus et de dos (échelle 0.72, petit sous le corps) : passer à l'échelle 1 avec la PR 110 (arrosoir porté, autre fil)
+- [ ] Lance-pierre très petit à la caméra normale : à juger en jeu
+- [x] Vêtements en marchant : rien de cassé ; pose assise pas vérifiée en vrai (le test ne fait pas asseoir sur un vrai siège)
+- [x] 8.1 Objets du sac : grain de matière (peau des fruits, pierre, argile, métal brossé ; planches pour le bois travaillé) (planches/Objets-sac-matiere.jpg)
+- [x] 8.2 Fruits, légumes et plats : grain fin (melon, pain, planche, confiture) ; peaux lisses et brillantes (poivron, aubergine) laissées lisses (planches/Recoltes-matiere.jpg)
+- [ ] 8.4 Salon, chambre, cuisine : contrôle des matières
+
+- [x] 23/12 Partie neuve : réponses nombreuses (Mme Brindille) hors de l'écran, maintenant sur 2 colonnes.

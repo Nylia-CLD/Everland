@@ -3,6 +3,13 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — 10.7 suite : fenêtres au doigt (branche claude/tactile-107b)
+- Nouveau robot `bots/tactile/audit.mjs` : ouvre 45 écrans (menu, sac, roue, téléphone et ses 17 applis, 5 onglets de Paramètres, boutique, mairie, établi, dialogues…) sur iPhone couché (750×342) et petit Android (740×360), relève boutons hors de l'écran, texte coupé, boutons de moins de 34 px, et prend une photo de chaque écran.
+- `ui/theme-clair.css` (fin) : sur écran bas ou étroit, `.win .body` défile (Paramètres Jeu / Graphismes / Ma partie étaient coupés sans recours) ; `.modebar` caché pendant une fenêtre ; `.seg` 48 px et points du téléphone plus faciles à toucher au doigt ; hauteur du téléphone limitée à l'écran.
+- Faux positifs connus du robot : avec `zoom` (fenêtres à 0,78, téléphone à 0,62), Chrome donne des positions décalées : Retour du téléphone et bouton rond du sac signalés « hors écran » alors qu'ils se voient sur la photo. Toujours regarder la photo.
+- Sac couché : `.b2-x` posé sur le bord (max-height 460 px, largeur > 700 px). Robot : `ECRANS=sac,tel-encyclo TEL=iphone-couche` pour ne refaire que quelques écrans.
+- Pas vérifié : vrai téléphone (doigt, barre d'adresse qui se cache, encoche).
+
 ## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
 - Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
 - `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.
@@ -34,6 +41,16 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
   - `style.css` : `.rz-veil` / `.rz-card` défilent sur petit écran (le bouton Charger était hors de l'écran en 480×320).
 - Essai : `bots/duo/sauvegarde.mjs` (une fenêtre, jeu TEST servi en local) : 18/18 (nouvelle version, ancienne sauvegarde, sauvegarde abîmée, 4 fichiers abîmés ou étrangers, export, import coupé au milieu, import, retour à une copie, navigateur plein).
 - Pas vérifié : vrai PC, Firefox / Safari en fichier local.
+## 23/12 (matin) — Matière des récoltes et des plats, étape 8.2 (branche claude/matieres-recoltes, empilée sur claude/matieres-sac)
+- `world/produits3d.ts` (`produceMesh`) et `world/plats3d.ts` (`platMesh`) passent par `grainAuto(objet, 1, 0.45)` : grain fin, sauf les matières brillantes (rugosité < 0,45 : poivron, aubergine), qui restaient sinon « peau d'orange ».
+- `grainAuto` reçoit un 3e paramètre `minRough`.
+- Vérifié : planche Recoltes-matiere.jpg et planche de 12 récoltes et plats, tsc. Pas vérifié : en jeu.
+
+## 23/12 (matin) — Matière des objets du sac, étape 8.1 (branche claude/matieres-sac)
+- `world/grainMeubles.ts` : nouveau `grainAuto(objet, sorte)` : copie chaque matière avec grain (cache ; garde l'effet doux softLook que clone() perdait). Métal (metalness >= 0.12) : or brossé ; le reste : sorte demandée. Laisse tel quel ce qui a une image, de la transparence, ce qui luit (hors métal) ou a déjà une matière.
+- `world/objets3d.ts` : chaque objet fini passe par `grainAuto` (grain fin 1 ; planches 3 pour coffre, tabouret, portillon).
+- Vérifié : planche Objets-sac-matiere.jpg (bois, argile, noix de coco, citron, avant en haut) et planche de 18 objets, tsc. Pas vérifié : en jeu. Les bûches changent peu (écorce déjà peinte).
+- Vérif en jeu à la caméra normale (outils de profil/face/dos, vêtements en marchant) : voir TODO, arrosoir trop petit de dessus.
 
 ## 23/12 — habitants plus souvent visibles (branche claude/project-thread-goumd8)
 - Cause : chacun restait à moins de 10 m de chez lui pour presque tout, donc le centre du village semblait vide.
@@ -789,6 +806,12 @@ jeu à deux, performance sur son PC.
 ### 23/12 11h : relecture complète des textes (5.12)
 - 141 messages du jeu relus un par un ; 57 réécrits plus courts et plus doux, sans emoji, sans « Impossible », sans parenthèses d'explication (game/game.ts, game/utiles.ts, game/amitie.ts, world/island.ts, ui/ui.ts, core/net.ts). Exemples : « Ton sac est plein ! Le poisson repart dans l'eau. » devient « Sac plein : le poisson repart dans l'eau. » ; « Impossible de creuser ici. » devient « La pelle ne passe pas ici. » ; « On décore notre île, pas celle-ci ! » devient « Ici, on ne décore pas : c'est chez quelqu'un d'autre. »
 - Les paroles des habitants (core/paroles.ts) avaient déjà été relues (PR 88) et ne changent pas ici.
+### 23/12 10h30 : menus des lieux, 2e passe (5.8)
+- Vendre / donner au musée (ui/theme-clair.css) : l'étiquette « Vendre à Bastien… » / « Dons au musée » passe au-dessus de la bulle, sur PC comme au téléphone (elle cachait la première rangée d'objets).
+- Listes des lieux (graines, accessoires, articles spéciaux, couleurs des outils) au téléphone debout : 2 colonnes et toute la hauteur au lieu d'une carte par rangée (ui.ts gridFit) ; textes des cartes un peu plus petits ; titre des fenêtres qui ne passe plus sous la croix.
+
+### 23/12 9h50 : objectifs, 2e passe (5.5)
+- ui/theme-clair.css : les tampons à récupérer se voient vraiment (fond teinté, halo qui respire, petite étincelle jaune) ; avant, un simple anneau ne disait pas qu'il fallait les toucher. La phrase « … à récupérer » clignote doucement. Aucun changement de code du jeu.
 
 ### 23/12 6h : établi, 2e passe (5.4)
 - ui/theme-clair.css : la carte choisie n'est plus rognée en haut à gauche ; bouton « Fabriquer » toujours visible (au téléphone debout et couché, il sortait de la fiche) ; au téléphone debout, grille en 3 colonnes au-dessus et fiche compacte en dessous ; pied de fenêtre décollé du bord.
@@ -1271,3 +1294,30 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
 ## 23/12 — mairie (7.2) : lambris à panneaux
 - interior.ts mairieInterior : le lambris (une planche plate sur 3 murs) reçoit des panneaux à cadre en relief (13 au fond, 9 de chaque côté) et une plinthe moulurée. Testé sur le TEST, aucune erreur JS.
+## 23/12 — musée (7.3, 7.4) : cloisons et socles
+- interior.ts museumInterior : les 4 cloisons du hall (aplats bleu-vert de 5 m) reçoivent un soubassement à panneaux, de grands cadres moulurés crème, une cimaise et une plinthe, sur les deux faces.
+- publics3d.ts panneauxSocle() : panneaux à cadre en relief sur les 4 faces d'un socle, plinthe, filet doré au choix. Utilisé pour les socles des bassins (bleu nuit) et des terrariums (bois).
+- Testé sur le TEST, aucune erreur JS.
+## 23/12 — aéroport (7.5) : bar
+- interior.ts airportInterior : façade du bar à panneaux et filet doré (panneauxSocle, était un bloc bleu-vert uni) ; coussins des tabourets en tissu capitonné. Branche basée sur la PR 151 (qui apporte panneauxSocle).
+## 23/12 — chalet du camping (7.6) : cheminée
+- interior.ts (accueil du camping) : la cheminée était un coffre en bois avec une lueur, les flammes étaient cachées dedans. Ajout d'un entourage de pierres rondes, d'un âtre sombre, de deux bûches croisées, de braises et d'une pierre de foyer au sol. Flammes en cônes orange sans éclairage (avec l'éclairage doux elles sortaient roses), ramenées devant. Zone bloquée élargie jusqu'à la pierre de foyer (x -3.3).
+- 23/12 contrôle de circulation des intérieurs avec toutes les PR 146 à 157 réunies : rien de traversable là où l'on marche (outil : /mnt/project-files/outils/circulation-interieurs.js). PR 151 et 156 mises à jour pour se fusionner sans conflit après la 146.
+
+
+## 23/12 matin — Partie neuve, poser un bâtiment (fil Repérer les problèmes)
+- Cause : quand on utilise un plan, l'aperçu se met devant le perso ; près du départ (tente, maison, arbres, eau, sable) il est souvent refusé et la joueuse ne savait pas où aller (les bots tournaient en rond avec la boutique).
+- Correctif : game.ts freeSpotHint. Si l'endroit est refusé, l'indice ajoute « Place libre N m plus loin vers la gauche / la droite / en avançant / en reculant » (place la plus proche de l'aperçu, direction vue de la caméra). Simple texte : ni la caméra ni le perso ne bougent.
+- Testé (partie neuve, jeu.html) : maison, mairie et boutique posées chacune en 2 ou 3 essais en suivant l'indice. Création, arrivée, Mme Brindille, tente et plans : aucune erreur.
+## 23/12 — maisons des habitants (7.8) : chacune son décor
+- villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
+- interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
+
+## 23/12 matin — Partie neuve, réponses de Mme Brindille hors de l'écran
+- Cause : dans la mairie, Mme Brindille propose jusqu'à 9 réponses empilées en une colonne au-dessus du dialogue ; en 960×540 les deux premières (« Pour le musée », « Agrandir l'île ») sortaient par le haut de l'écran. Impossible de donner ses trouvailles à la souris.
+- Correctif : ui.ts showChoices ajoute la classe « many » au-delà de 5 réponses ; theme-clair.css la met sur 2 colonnes (une seule sur téléphone, avec défilement). Les flèches haut/bas font défiler jusqu'à la réponse choisie.
+- Testé : les 9 réponses visibles (haut à 190 px), premier don au musée accepté. Pas testé sur un vrai téléphone.
+## 23/12 — maison de la joueuse (7.7) : milieu de pièce
+- cosy.ts starterFurniture : le centre de la maison neuve restait vide. Ajout d'un grand tapis patchwork au centre avec un chat en peluche, d'un monstera et d'une radio entre les deux fenêtres du fond, d'un caoutchouc devant à gauche (rien devant la porte). Seulement pour une maison neuve ; tout se déplace et se range.
+## 23/12 — musée, galerie des fossiles (7.4) : mur du fond
+- interior.ts : le mur du fond de la galerie (aplat bleu-vert de 48 m) reçoit 14 travées entre les pilastres : soubassement à panneaux, grands cadres clairs, cimaise et plinthe. Squelettes vérifiés : aucune boîte qui en croise une autre (fait plus tôt dans la PR 125).

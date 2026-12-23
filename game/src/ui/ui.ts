@@ -58,7 +58,7 @@ export class UI {
     setInterval(() => this.updateClock(), 2000); this.updateClock();
     this.buildDock(); if ('ontouchstart' in window || navigator.maxTouchPoints > 0) this.buildJoystick();
     addEventListener('keydown', (e) => {
-      if (this.dialogOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const bs = this.dialog.querySelectorAll<HTMLElement>('.choices button'); if (bs.length) { e.preventDefault(); this.choiceSel = (this.choiceSel + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('sel', i === this.choiceSel)); } }
+      if (this.dialogOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const bs = this.dialog.querySelectorAll<HTMLElement>('.choices button'); if (bs.length) { e.preventDefault(); this.choiceSel = (this.choiceSel + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('sel', i === this.choiceSel)); bs[this.choiceSel]?.scrollIntoView({ block: 'nearest' }); } }
       if (this.panelKind && this.pageCount > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); this.turn(e.key === 'ArrowRight' ? 1 : -1); }
     });
     addEventListener('resize', () => this.rerender?.());
@@ -225,6 +225,7 @@ export class UI {
   }
   private showChoices(choices?: [string, () => void][]) {
     const box = this.dialog.querySelector('.choices')!; box.innerHTML = '';
+    box.classList.toggle('many', (choices?.length ?? 0) > 5);   // beaucoup de réponses : 2 colonnes, sinon les premières sortaient par le haut de l'écran
     if (!choices) return;
     this.dialog.querySelector('.nx')!.classList.add('hidden');
     choices.forEach(([label, fn], i) => { const b = h('button', i === 0 ? 'sel' : '', esc(label)); b.onclick = (e) => { e.stopPropagation(); this.queue = []; this.next(); this.pickChoice(label, fn); }; b.onmouseenter = () => { this.choiceSel = i; box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('sel', k === i)); }; box.append(b); });
@@ -271,7 +272,8 @@ export class UI {
       ${this.pageCount > 1 ? `<div class="pager"><button class="pg" data-d="-1" ${this.page === 0 ? 'disabled' : ''}>${icon('left', 22)}</button>${Array.from({ length: this.pageCount }, (_, i) => `<i class="${i === this.page ? 'on' : ''}"></i>`).join('')}<button class="pg" data-d="1" ${this.page >= this.pageCount - 1 ? 'disabled' : ''}>${icon('right', 22)}</button></div>` : ''}`;
     return { html, bind: () => { this.panel.querySelectorAll<HTMLElement>('.pg').forEach((b) => (b.onclick = () => this.turn(+b.dataset.d!))); this.panel.querySelectorAll<HTMLElement>('.card[data-ci]').forEach((el) => { const c = slice[+el.dataset.ci!]; el.querySelectorAll<HTMLElement>('[data-act]').forEach((x) => x.addEventListener('click', (e) => { e.stopPropagation(); (c as any)[x.dataset.act!]?.(); })); if (c.on) el.onclick = () => c.on!(); }); } };
   }
-  private gridFit(minW: number, minH: number, maxCols = 6, maxRows = 4) { const bw = Math.min(900, innerWidth * 0.92) - 60, bh = Math.min(620, innerHeight * 0.86) - 190; return { cols: Math.max(1, Math.min(maxCols, Math.floor(bw / minW))), rows: Math.max(1, Math.min(maxRows, Math.floor(bh / minH))) }; }
+  private gridFit(minW: number, minH: number, maxCols = 6, maxRows = 4) { const tel = innerWidth < 560; if (tel) minW *= 0.7;   // téléphone debout : 2 colonnes et toute la hauteur, au lieu d'une carte par rangée (23/12)
+    const bw = Math.min(900, innerWidth * 0.92) - (tel ? 30 : 60), bh = Math.min(tel ? 900 : 620, innerHeight * 0.86) - 190; return { cols: Math.max(1, Math.min(maxCols, Math.floor(bw / minW))), rows: Math.max(1, Math.min(maxRows, Math.floor(bh / minH))) }; }
   private listWin(kind: string, title: string, ic: string, mk: () => Card[], minW = 200, minH = 150, foot?: () => string, after?: () => void) {
     this.page = 0;
     const draw = () => { const { cols, rows } = this.gridFit(minW, minH); const p = this.pages(mk(), cols, rows); this.open(kind, title, ic, p.html, { foot: foot?.() }); p.bind(); after?.(); };
