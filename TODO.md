@@ -740,3 +740,17 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Après le camping, le seul objectif est « Musée : N sur 107 » : prévoir des objectifs intermédiaires (premier projet de l'île, première amitié...).
 - [ ] Partie neuve : poser un bâtiment demande 3 à 8 essais près du départ, même avec l'indice de place libre.
 - [x] Mme Brindille prend toutes les trouvailles d'un coup ; trouvailles de la quête comptées au musée.
+## 6.12 Vêtements bien posés sur chaque tête (23/12)
+- [x] Planche 21 espèces × 9 accessoires (3/4, face, dos) et 8 tenues sur 8 morphologies
+- [x] Bonnet qui cachait les yeux sur presque toutes les espèces : basculé vers l'arrière jusqu'à dégager les yeux (aussi casquette, paille, béret, bob, capeline)
+- [x] Grenouille : bonnet, casquette, bob couvraient ses yeux : bascule plus forte (planches/Tetes-planche.jpg)
+- [x] Nœud qui flottait à côté de la tête (dépassait de 19 cm) : remonté sur le haut du front, couché sur la tête
+- [x] Tenues assises (pose assise du personnage) : rien ne traverse (planches/Tenues-assis.jpg) ; sur un vrai siège en jeu : pas vérifié
+- [ ] Grenouille : on voit le dessous rouge des chapeaux basculés ; à affiner si gênant
+
+
+## À reprendre plus tard (23/12, mode livraison)
+- [ ] Prises montrées (showOff) : à la caméra normale, abeille, coccinelle, araignée restent minuscules au-dessus de la tête. Un essai de grossissement à 34 cm n'a rien changé (la boîte mesurée est sans doute déjà plus grande : halo ou ombre dans le modèle) : à creuser.
+- [ ] Matières de la faune (écailles des poissons, carapaces, os) : branche claude/matieres-faune poussée, sans PR, pas vérifiée sur planche (les poissons et insectes ne passent pas par la planche d'objets).
+- [ ] Planches ChatGPT prêtes à utiliser : pelle-couleurs.png, lunettes-grenouille.png, sacs.png (dans /mnt/project-files/planches-chatgpt/).
+- [x] Assis sur de vrais sièges en jeu (chaise lune, canapé, fauteuil) avec robe, kimono, ciré : rien ne traverse.
