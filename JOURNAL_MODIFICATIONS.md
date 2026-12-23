@@ -8,6 +8,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Maintenant chaque couleur remplace le vert sauge (couleur principale, y compris les lames peintes sommet par sommet) et l'or (bagues, rivets), en gardant les ombres et reflets d'origine. Le bois, les feuilles et la fleur crème ne bougent pas, comme sur la planche des 5 pelles. Palettes d'après cette planche : Cerise = rose et crème, Lagon = bleu ciel et argent, Forge = bois sombre et cuivre, Doré = blanc et or, Bonbon = arc-en-ciel pastel. Sapin et Lilas gardés. Mêmes 8 places : les choix déjà enregistrés restent valables.
 - Visible en main et dans les vignettes de l'établi (les deux passent par `toolMesh`). Planche Outils-couleurs.jpg (8 outils × 8 couleurs).
 - Pas vérifié : en jeu sur une vraie carte graphique. L'échelle et la perche changent peu (presque pas de vert sauge dessus).
+## 23/12 (5 h) — le jeu ne démarrait plus du mercredi au samedi (personnage absent, impossible de bouger)
+- **Signalé par la créatrice** à 1 h 27, dans les deux versions, même île remise à zéro. Reproduit avec les fichiers livrés.
+- **Cause** : la visiteuse (mercredi à vendredi, 9.7) et l'événement du samedi (9.9) lisaient `this.save` pendant la construction de l'île, alors que la partie n'était installée qu'après, dans `start`. L'erreur arrêtait tout. Le mardi, rien ne se voyait.
+- **Correctif** : PR 122 pour la visiteuse, puis ici `prepareSave()` installe la partie AVANT `setIsland` (le samedi est réparé aussi, et la visiteuse est bien là dès l'arrivée). Bestioles, surprises du jour, animaux et échelles passent par `safe()` : une panne y est signalée mais ne bloque plus le personnage. `persist()` n'écrit rien avant le démarrage.
+- **Test obligatoire avant chaque livraison** : `node game/tests/demarrage.mjs` (7 jours, 4 saisons, fêtes, minuit, partie neuve puis rechargée, surprises en panne) ou `--rapide` (aujourd'hui, demain, samedi). Il échoue sur les fichiers livrés cette nuit.
 
 ## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
 - Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
