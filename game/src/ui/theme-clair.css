@@ -713,3 +713,11 @@ body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
   .cr-big canvas, .cr-big .thumb, .cr-big img { width: 78px !important; height: 78px !important; align-self: center; }
   .cr-sheet h4 { font-size: 18px !important; }
 }
+
+/* RÉPONSES NOMBREUSES (23/12) : chez Mme Brindille il y a jusqu'à 9 réponses ; en une seule colonne,
+   « Pour le musée » et « Agrandir l'île » sortaient par le haut de l'écran. Au-delà de 5 : deux colonnes,
+   et si ça ne tient toujours pas (petit écran), la liste défile au lieu de déborder. */
+.dialog .choices.many { display: grid; grid-template-columns: repeat(2, minmax(200px, max-content)); grid-auto-flow: row; gap: 8px 10px !important;
+  max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain; padding: 6px 4px 6px 12px; }
+.dialog .choices.many button { white-space: nowrap; }
+@media (max-width: 700px) { .dialog .choices.many { grid-template-columns: minmax(0, 1fr); } .dialog .choices.many button { white-space: normal; } }
