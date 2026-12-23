@@ -660,3 +660,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Meubles (meubles3d.ts) : bois veiné le long des planches, or brossé, peinture grenée (planches/Meubles-matieres.jpg)
 - [x] Vêtements : trame de tissu (planches/Vetements-trame.jpg) ; chapeaux et accessoires pas encore
 - [ ] Objets du sac et récoltes
+## 23/12 — arrosoir v3
+- [x] Modèle d'après la planche arrosoir.png : tonnelet ouvert, bagues à rivets, anse épaisse, pomme dorée, fleur crème (planches/Arrosoir-v3-avant-apres.jpg)
+- [ ] Échelle 1 en main une fois la PR 110 fusionnée (aujourd'hui 0,72 : trop petit, caché derrière la robe)

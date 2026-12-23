@@ -30,6 +30,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - **Cause** : la visiteuse (mercredi à vendredi, 9.7) et l'événement du samedi (9.9) lisaient `this.save` pendant la construction de l'île, alors que la partie n'était installée qu'après, dans `start`. L'erreur arrêtait tout. Le mardi, rien ne se voyait.
 - **Correctif** : PR 122 pour la visiteuse, puis ici `prepareSave()` installe la partie AVANT `setIsland` (le samedi est réparé aussi, et la visiteuse est bien là dès l'arrivée). Bestioles, surprises du jour, animaux et échelles passent par `safe()` : une panne y est signalée mais ne bloque plus le personnage. `persist()` n'écrit rien avant le démarrage.
 - **Test obligatoire avant chaque livraison** : `node game/tests/demarrage.mjs` (7 jours, 4 saisons, fêtes, minuit, partie neuve puis rechargée, surprises en panne) ou `--rapide` (aujourd'hui, demain, samedi). Il échoue sur les fichiers livrés cette nuit.
+## 23/12 (nuit) — Arrosoir v3 (branche claude/arrosoir-v3)
+- `actors/toy.ts`, bloc `can` de `toolMeshBase`, refait d'après la planche interne arrosoir.png : tonnelet crème ouvert (bord roulé, intérieur visible), deux grosses bagues vert sauge en relief avec 10 rivets dorés chacune, anse épaisse vert sauge d'avant en arrière avec grosse poignée en bois et bagues dorées, bec court et épais, grosse pomme dorée à 7 trous, liane qui ondule avec feuilles, fleur crème (avant : rose corail) sur chaque flanc. Couvercle supprimé, comme sur la planche.
+- Même origine (la main sur la poignée), même `userData.spout` et `tip` : l'eau part de la pomme.
+- Vérifié : planche 4 vues Arrosoir-v3-avant-apres.jpg, tsc. Pas vérifié : en jeu. L'arrosoir reste à l'échelle 0,72 en main : il paraît petit et se cache derrière la robe. Passer à l'échelle 1 quand la PR 110 (main plus haute en marchant) sera fusionnée.
 
 ## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
 - Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
