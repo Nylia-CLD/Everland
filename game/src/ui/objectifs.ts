@@ -35,6 +35,8 @@ export function goalState(g: Game, goal: Goal) {
   const v = goal.value(g); const got = goal.tiers.filter((t) => v >= t).length; const claimed = Math.min(got, (g.save as any).stamps?.[goal.id] ?? 0);
   return { v, got, claimed, next: goal.tiers[got] };
 }
+/** Poufs qui attendent dans les tampons déjà gagnés */
+export const aRecuperer = (g: Game) => GOALS.reduce((a, goal) => { const st = goalState(g, goal); return a + REWARD.slice(st.claimed, st.got).reduce((x, y) => x + y, 0); }, 0);
 const fmt = (n: number) => n.toLocaleString('fr-FR');
 
 export function objectifsHtml(g: Game) {

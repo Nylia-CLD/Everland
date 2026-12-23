@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import { AMIS, PALIERS, niveauDe, type Demande } from '../core/amis';
-import { itemDef, VILLAGERS } from '../core/data';
+import { itemDef, STAFF, VILLAGERS } from '../core/data';
 import type { Mood, Toy } from '../actors/toy';
 
 type Choix = [string, () => void];
@@ -18,7 +18,15 @@ type Mission = { sorte: 'objet'; d: Demande } | { sorte: 'mot'; a: string } | { 
 
 const today = () => new Date().toDateString();
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; };
-const nomDe = (id: string) => VILLAGERS.find((v) => v.id === id)?.name ?? id;
+const nomDe = (id: string) => VILLAGERS.find((v) => v.id === id)?.name ?? (STAFF as any)[id]?.name ?? id;
+/** partie neuve : une lettre et un cadeau le lendemain, puis une autre le jour suivant */
+export function lettresAccueil(nom: string): Lettre[] {
+  const j = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toDateString(); };
+  return [
+    { de: 'boutique', j: j(0), t: `${nom},\nfruits, poissons, coquillages, cailloux : je rachète presque tout, et cher !\nChaque matin, la mer dépose aussi une bouteille sur la plage. Ouvre l'œil !`, don: 'cadeau' },
+    { de: 'mairie', j: j(1), t: `${nom},\ntu as bien travaillé, alors voici un billet d'avion. Le Capitaine Plume t'attend à l'aéroport.\nLà-bas vivent des bestioles qu'on ne voit nulle part ailleurs !`, don: 'ticket' },
+  ];
+}
 export const dateCourte = (j: string) => { const d = new Date(j); return isNaN(+d) ? '' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
 /** jour qui sert de référence pour les anniversaires (`window.__jour` pour les essais) */
 const jour = () => { const d = (window as any).__jour ? new Date((window as any).__jour) : new Date(); return d; };
@@ -149,8 +157,9 @@ export class Amitie {
   private courrier() {
     const s = this.s, j = jour().toDateString(); if (s.courrier === j) return; const premier = s.courrier === undefined; s.courrier = j;
     const ici: string[] = this.g.villagersIn().filter((v: string) => AMIS[v]); const de: string[] = [];
-    for (const L of (s.aVenir as Lettre[]).filter((x) => x.j !== today())) { this.livrer({ ...L, j }); de.push(L.de); }
-    s.aVenir = (s.aVenir as Lettre[]).filter((x) => x.j === today());
+    const attend = (x: Lettre) => +new Date(x.j) >= +new Date(today());   // écrite aujourd'hui, ou prévue plus tard
+    for (const L of (s.aVenir as Lettre[]).filter((x) => !attend(x))) { this.livrer({ ...L, j }); de.push(L.de); }
+    s.aVenir = (s.aVenir as Lettre[]).filter(attend);
     const amis = ici.filter((v) => this.niveau(v) >= 1).sort((a, b) => hash(a + j) - hash(b + j));
     if (this.maFete()) for (const v of amis.slice(0, 4)) { const D = AMIS[v].dons; this.livrer({ de: v, j, t: this.tx('Joyeux anniversaire, {nom} !\nToute l\'île pense à toi aujourd\'hui, et moi un peu plus fort que les autres.'), don: D[hash(v + j) % D.length] }); de.push(v); }
     else if (!premier && amis.length && hash('lettre' + j) % 10 < 7) {

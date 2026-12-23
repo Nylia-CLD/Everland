@@ -3,6 +3,13 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (soir) — Premiers jours d'une partie neuve
+- **Argent** : rien ne disait que les tampons de l'appli Objectifs rapportent des Poufs. Tant qu'on a moins de 5 000 Poufs, l'objectif du moment l'indique (« 300 Poufs t'attendent : téléphone, Objectifs »). Aucun prix ni gain changé.
+- **Jours 2 et 3** : `lettresAccueil` (game/amitie.ts) prépare deux lettres à la création de la partie. Bastien écrit le lendemain (un cadeau), Mme Brindille le jour suivant (un billet d'avion). Les parties déjà commencées ne les reçoivent pas.
+- **Après le camping** : premier projet (permis de chemins, 5 000 Poufs), billet d'avion, bouteille à la mer, petit boulot du jour, puis le musée.
+- **Poser un bâtiment** : si l'endroit visé est refusé, l'aperçu glisse vers la place libre la plus proche (10 cases au plus, jamais sur le personnage) et l'aide dit de quel côté. Les règles de `canBuild` n'ont pas changé.
+- Test : `node game/tests/debut.mjs` (partie neuve, 3 jours). HTML à reconstruire au moment de la fusion.
+
 ## 23/12 (15 h 30) — dossier complet depuis le début (branche claude/project-thread-6eo4y1)
 - Nouveau `DOSSIER_COMPLET.md` : histoire, ajouts par sujet, ce qui a été enlevé ou refusé, méthodes, en cours, reste à faire, pièges. À lire en premier.
 - Nouveau `HISTORIQUE_COMPLET.md` : liste brute des 177 PR et de tous les enregistrements. Aucun code du jeu modifié.

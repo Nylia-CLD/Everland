@@ -722,9 +722,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 
 ## Partie neuve — à faire plus tard (23/12)
 - [ ] Caméra : claquement réel près de la mairie (2 à 3 sauts de plus de 3,5 m par tour, mesuré par les bots). Ça ne vient pas de la redescente : chercher ce qui change camNeed/camPull d'un coup quand l'angle passe devant le toit. Rapports bots/rapports/2026-12-23-camera-anticlaque-*.
-- [ ] Jours 2 et 3 : rien de nouveau ne se passe (pas de bouteille, pas d'événement vu), argent bloqué à 1 000 alors que les projets de l'île coûtent 3 000 à 5 000 : donner un objectif « vends tes trouvailles à Bastien » ou une première source d'argent guidée.
-- [ ] Après le camping, le seul objectif est « Musée : N sur 107 » : prévoir des objectifs intermédiaires (premier projet de l'île, première amitié...).
-- [ ] Partie neuve : poser un bâtiment demande 3 à 8 essais près du départ, même avec l'indice de place libre.
+- [x] Jours 2 et 3 : rien de nouveau ne se passe (pas de bouteille, pas d'événement vu), argent bloqué à 1 000 alors que les projets de l'île coûtent 3 000 à 5 000 : donner un objectif « vends tes trouvailles à Bastien » ou une première source d'argent guidée.
+- [x] Après le camping, le seul objectif est « Musée : N sur 107 » : prévoir des objectifs intermédiaires (premier projet de l'île, première amitié...).
+- [x] Partie neuve : poser un bâtiment demande 3 à 8 essais près du départ, même avec l'indice de place libre.
 - [x] Mme Brindille prend toutes les trouvailles d'un coup ; trouvailles de la quête comptées au musée.
 ## 23/12 — nouveautés vérifiées à deux (essai bots/duo/duo8.mjs)
 - [x] Cueillir un légume, des baies, un coquillage, une fleur, déterrer un fossile ou des Poufs, enlever une souche en même temps : les deux recevaient l'objet. Maintenant l'île décide qui arrive la première.

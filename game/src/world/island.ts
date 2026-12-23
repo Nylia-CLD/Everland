@@ -137,10 +137,10 @@ export class Island {
       }
     return true;
   }
-  findSpot(i: number, j: number, w: number, h: number, maxR = 14) {
+  findSpot(i: number, j: number, w: number, h: number, maxR = 14, ok = (_i: number, _j: number) => true) {
     for (let r = 0; r <= maxR; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) {
       if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue;
-      if (!this.canBuild(i + a, j + b, w, h)) return { i: i + a, j: j + b };
+      if (ok(i + a, j + b) && !this.canBuild(i + a, j + b, w, h)) return { i: i + a, j: j + b };
     }
     return null;
   }
