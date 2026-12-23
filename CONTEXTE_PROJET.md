@@ -1,5 +1,7 @@
 # CONTEXTE COMPLET — « Petite Île à Deux » (à lire en entier avant de toucher à quoi que ce soit)
 
+> **Lire d'abord `DOSSIER_COMPLET.md`** : état du projet au 23/12, méthodes, travail en cours. Le présent fichier décrit surtout le jeu d'avant le 21/12.
+
 Ce fichier sert à reprendre le projet depuis un autre compte Claude, sans rien perdre. Si on te dit « continue le projet », lis ce fichier, puis `TODO.md`, puis regarde `references/INDEX.jpg`, et reprends la liste là où elle s'est arrêtée.
 
 ---

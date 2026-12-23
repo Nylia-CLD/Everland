@@ -754,3 +754,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Pelage de la joueuse et des habitants : peluche veloutée (reflet doux) et poil fin, même carte de couleurs, même forme (planches/Pelage-planche.jpg, avant à gauche de chaque paire)
 - [ ] Yeux : gardés tels quels (noir verni et deux reflets, style voulu) ; à revoir seulement si la créatrice le demande
 
+## Message du 23/12 (15 h 17) — tout noter depuis le début
+- [x] Noter toutes les modifications, ce qui est enlevé, les méthodes, le mode de travail et ce qui est en cours : DOSSIER_COMPLET.md et HISTORIQUE_COMPLET.md
+- [ ] Continuer le travail en faisant attention à la limite (89 %) : livraison en cours (PR 177, 174, 110)

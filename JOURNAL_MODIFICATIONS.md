@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (15 h 30) — dossier complet depuis le début (branche claude/project-thread-6eo4y1)
+- Nouveau `DOSSIER_COMPLET.md` : histoire, ajouts par sujet, ce qui a été enlevé ou refusé, méthodes, en cours, reste à faire, pièges. À lire en premier.
+- Nouveau `HISTORIQUE_COMPLET.md` : liste brute des 177 PR et de tous les enregistrements. Aucun code du jeu modifié.
+- Constat : la fusion 401722c de la PR 177 n'a apporté que les HTML, pas le code source ; signalé à l'intégrateur.
+
 ## 23/12 (matin) — 10.8, 2e passe : code mort (branche claude/leger-108)
 - `world/sprites.gen.ts` + `world/spriteobj.ts` → `game/archives/` (aucun id `sp_…` dans le jeu) ; `ui/thumbs.ts` et `world/interior.ts` n'y font plus appel. Code du jeu 4,11 → 3,29 Mo, chaque HTML 26,3 → 25,5 Mo.
 - Supprimés car exportés mais jamais utilisés nulle part (recherche sur tout le dépôt, tests et bots compris) : PRICES (data), clockOffset (net), mayorTent et airport2 (deco), FACADE_NAME (house2), mannequin20 et potAncien (interior), preview et waterLevel (map), recolor (models), OBJETS3D, PRODUITS3D, grassTuft, moneySpot, townHall, boardwalk, lureBowl, FURN_SIZE, dinoSkeleton (props), unionS (sdf), tRex, triceratops, longNeck (skeleton). Rien de visible ne change (Vite les enlevait déjà du fichier final).
