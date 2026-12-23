@@ -13,11 +13,12 @@ import { FISH, BUGS, itemDef, FURNITURE, OUTFITS, VILLAGERS, ACCS } from '../cor
 import { M, box, bugMesh, cyl, fishMesh, fossilMesh, furniture, rbox, realFish, sph } from './props';
 import { mammoth, pterosaur } from './skeleton';
 import { objDef, sign, windowPane } from './deco';
-import { cosyRoom, CURTAIN_CHOICES } from './cosy';
+import { cosyRoom, CURTAIN_CHOICES, isNight } from './cosy';
 import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampReception, wallClock } from './shopdeco';
 import { abords } from './abords';
 import { solTex, murTex, rugosite, type SolKind, type MurKind } from './matieres';
 import { tapisHabitant } from './tapis3d';
+import { detailler } from './grain';
 import { comptoir, tapisRond, grandTapis, cheminMarche } from './publics3d';
 const posé = (o: THREE.Object3D, x: number, z: number, y = 0.002) => (o.position.set(x, y, z), o);
 import { dressVillager } from './villagerdeco';
@@ -1677,6 +1678,15 @@ function canvasPlane(w: number, h: number, px: number, draw: (x: CanvasRendering
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: glow ? 0xffffff : 0x000000, emissiveMap: glow ? t : null, emissiveIntensity: glow }));
 }
 const seaView = (x: CanvasRenderingContext2D, W: number, H: number) => {
+  if (isNight()) {   // 22/12 : la nuit, les fenêtres des lieux publics montrent la mer sous la lune (plus de ciel bleu à 22 h)
+    const sky = x.createLinearGradient(0, 0, 0, H * 0.62); sky.addColorStop(0, '#1a2550'); sky.addColorStop(1, '#3a4a7e'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#fff6d8'; for (let k = 0; k < 40; k++) { const sx = ((k * 0.618) % 1) * W, sy = ((k * 0.377) % 1) * H * 0.55, r = k % 5 ? 1 : 1.8; x.fillRect(sx, sy, r, r); }
+    x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(W * 0.74, H * 0.2, W * 0.065, 0, 7); x.fill(); x.fillStyle = '#2a3866'; x.beginPath(); x.arc(W * 0.765, H * 0.185, W * 0.058, 0, 7); x.fill();
+    const sea = x.createLinearGradient(0, H * 0.62, 0, H); sea.addColorStop(0, '#24406e'); sea.addColorStop(1, '#152a50'); x.fillStyle = sea; x.fillRect(0, H * 0.62, W, H);
+    x.fillStyle = '#1e3a2a'; x.beginPath(); x.ellipse(W * 0.3, H * 0.63, W * 0.12, H * 0.06, 0, Math.PI, 0); x.fill();
+    x.fillStyle = 'rgba(255,240,190,.55)'; for (let k = 0; k < 8; k++) { const yy = H * (0.66 + k * 0.042); x.fillRect(W * (0.72 - 0.02 * (k % 3)), yy, W * (0.05 + 0.012 * (k % 3)), 2); }
+    return;
+  }
   const sky = x.createLinearGradient(0, 0, 0, H * 0.62); sky.addColorStop(0, '#8fd0f4'); sky.addColorStop(1, '#d8f0fa'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
   x.fillStyle = 'rgba(255,255,255,.9)'; for (const [cx, cy, r] of [[0.2, 0.18, 0.06], [0.28, 0.2, 0.05], [0.7, 0.12, 0.05], [0.78, 0.15, 0.06]]) { x.beginPath(); x.arc(cx * W, cy * H, r * W, 0, 7); x.fill(); }
   const sea = x.createLinearGradient(0, H * 0.62, 0, H); sea.addColorStop(0, '#4ab8d8'); sea.addColorStop(1, '#2a8cb8'); x.fillStyle = sea; x.fillRect(0, H * 0.62, W, H);
@@ -2126,31 +2136,9 @@ export function campReceptionInterior(island) {
   return I;
 }
 
-/** veinage du bois : texture claire qui multiplie la couleur des meubles en bois (effet bois véritable) */
-let _grain: THREE.Texture | null = null;
-function grainTex() {
-  if (_grain) return _grain; const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d')!;
-  c.fillStyle = '#f2ece4'; c.fillRect(0, 0, N, N); let s = 7; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  for (let k = 0; k < 90; k++) { const y0 = R() * N, a = 1.5 + R() * 4, f = 0.01 + R() * 0.03, ph = R() * 6; c.strokeStyle = `rgba(110,70,40,${0.06 + R() * 0.14})`; c.lineWidth = 0.6 + R() * 1.8; c.beginPath();
-    for (let x = 0; x <= N; x += 4) { const y = y0 + Math.sin(x * f + ph) * a + Math.sin(x * f * 3.1 + ph) * a * 0.3; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
-  for (let k = 0; k < 5; k++) { const x = R() * N, y = R() * N; c.strokeStyle = 'rgba(100,60,30,0.25)'; for (let r = 2; r < 9; r += 2.2) { c.beginPath(); c.ellipse(x, y, r * 2.2, r, 0, 0, 6.3); c.stroke(); } }   // nœuds
-  _grain = new THREE.CanvasTexture(cv); _grain.wrapS = _grain.wrapT = THREE.RepeatWrapping; _grain.colorSpace = THREE.SRGBColorSpace; _grain.anisotropy = 4; return _grain;
-}
-/** applique le veinage à tous les matériaux « bois » d'un intérieur (couleurs brunes/ocres sans texture) */
-export function woodify(root: THREE.Object3D) {
-  const done = new Map<THREE.Material, THREE.Material>(); const hsl = { h: 0, s: 0, l: 0 };
-  root.traverse((o: any) => {
-    if (!o.isMesh || o.isInstancedMesh) return; const mats = Array.isArray(o.material) ? o.material : [o.material];
-    const out = mats.map((m: any) => {
-      if (!m || !m.isMeshStandardMaterial || m.map || m.transparent || (m.emissive && m.emissive.getHex() !== 0) || m.vertexColors) return m;
-      if (done.has(m)) return done.get(m); m.color.getHSL(hsl);
-      if (!(hsl.h > 0.03 && hsl.h < 0.13 && hsl.s > 0.3 && hsl.l > 0.14 && hsl.l < 0.62)) return m;
-      const g = o.geometry as THREE.BufferGeometry; if (!g.attributes.uv) return m;
-      const w = m.clone(); w.map = grainTex(); w.color = m.color.clone().multiplyScalar(1.08); w.roughness = Math.max(0.55, m.roughness ?? 0.7); done.set(m, w); return w;
-    });
-    o.material = Array.isArray(o.material) ? out : out[0];
-  });
-}
+/** matière vue de près (bois veiné, marbre, tissu, métal brossé, enduit) pour tout le décor sans image d'un intérieur.
+ *  Nom gardé (appelé par game.ts à chaque entrée) ; le travail est fait par detailler() de grain.ts (23/12). */
+export function woodify(root: THREE.Object3D) { detailler(root); }
 
 /** modèle Blender enveloppé dans un groupe : on peut le tourner/placer sans casser sa rotation d'origine */
 export function wrapM(name: string) {

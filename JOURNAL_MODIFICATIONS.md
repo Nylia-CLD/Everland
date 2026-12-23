@@ -1065,3 +1065,8 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Kimono : on aurait dit un pull à bande blanche. Il a maintenant un col croisé qui descend jusqu'à l'obi, et un nœud d'obi dans le dos.
 - Nouveau, d'après la planche 9 : chemise à col (pointes de col, patte boutonnée, poche), haut et jupe plissée, béret penché, bob surpiqué. Ils sont en vente avec les autres tenues et accessoires, et les mannequins de la boutique les portent.
 - Planche : planches/Vetements-avant-apres.jpg. Vérifié : tsc, tests/scen.mjs. Non vérifié : achat en boutique, menu « Mon look ».
+## 23/12 — matière vue de près dans les intérieurs + nuit
+- Nouveau game/src/world/grain.ts : detailler(root). Tout le décor sans image d'un intérieur reçoit un détail projeté dans l'espace du monde (3 axes), donc jamais étiré : bois veiné (cernes, pores), marbre et pierre claire veinés, trame de tissu, métal brossé, enduit léger. Famille devinée d'après la couleur, la rugosité et le métal. Personnages, vitres, lumières et objets déjà texturés : pas touchés.
+- interior.ts : woodify() (appelé par game.ts à chaque entrée, nom gardé) appelle detailler ; l'ancien veinage étiré (grainTex) est retiré.
+- La nuit : les fenêtres de la mairie et de l'aéroport montrent la mer sous la lune et les étoiles (seaView) ; dans le jardin autour des pièces, ce qui luit (lanternes, lampadaires) n'est plus assombri et brille 2,5 fois plus.
+- Testé sur le TEST (avec la correction de la visiteuse du mercredi en local, PR 122 de l'autre fil) : mairie, musée, boutique, aéroport, camping, maison, maison d'habitant ; aucune erreur JS.
