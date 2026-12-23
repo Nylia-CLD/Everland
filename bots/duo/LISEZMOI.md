@@ -6,4 +6,7 @@
    Petite fenêtre (480×320) obligatoire : deux jeux 3D sans carte graphique tournent à ~3 images/s.
 5. `node duo3.mjs` : même case, même arbre, même maison en même temps (10.1).
 6. `node duo4.mjs` : autorisations « Visite seulement » / « Peut modifier l'île » (10.4).
+7. `node duo5.mjs` : même saison et même heure, voyage de l'invitée, coupure brutale et reconnexion avec ce que chacune a construit pendant la coupure (10.3).
+   Journal détaillé de la connexion : `window.__duoLog = 1` avant le chargement.
 8. `node duo6.mjs` : nouveautés du 22/12 à deux (lampe allumée/éteinte, rideaux, note de l'île, don au musée vu tout de suite).
+9. `TOURS=6 node duo7.mjs` : longue partie (récolter, construire, coffre, musée, entrer/sortir, voyage, coupure) puis comparaison des deux îles, du musée, du coffre et des sacs (19/19, 6 min).

@@ -18,6 +18,8 @@ import { dressShop, dressMairie, dressMuseumHall, dressAirport, dressCampRecepti
 import { abords } from './abords';
 import { solTex, murTex, rugosite, type SolKind, type MurKind } from './matieres';
 import { tapisHabitant } from './tapis3d';
+import { comptoir, tapisRond, grandTapis, cheminMarche } from './publics3d';
+const posé = (o: THREE.Object3D, x: number, z: number, y = 0.002) => (o.position.set(x, y, z), o);
 import { dressVillager } from './villagerdeco';
 import { Toy } from '../actors/toy';
 
@@ -260,8 +262,7 @@ export function mairieInterior(tent = false, flag22 = 0) {
     solid = (x0, x1, z0, z1) => I.solids.push({ x0: x0, x1: x1, z0: z0, z1: z1 });
   (g.add(box(woodL, 0, 0.5, -3.97, 11, 1, 0.05)), g.add(box(wood, 0, 1.02, -3.94, 11, 0.06, 0.08)));
   for (const sx of [-1, 1]) (g.add(box(woodL, sx * 5.47, 0.5, 0, 0.05, 1, 8)), g.add(box(wood, sx * 5.44, 1.02, 0, 0.08, 0.06, 8)));
-  (g.add(box(M(0x35615c), 0, 0.23, -1.953, 2.93, 0.435, 0.082), box(M(0xe4be77), 0, 0.404, -1.902, 2.97, 0.034, 0.035)),
-    (I.npc = reception(g, I, 0, -2.3, 9067062, 15983556, 3)),
+  ((I.npc = reception(g, I, 0, -2.3, 9067062, 15983556, 3)),
     I.spots.push({ x: 0, z: -1.4, r: 1.2, kind: 'staff', label: 'Parler à Mme Brindille' }),
     g.add(rbox(M(16774880, 0.9), 0.7, 0.49, -2.25, 0.4, 0.06, 0.3, 0.01)),
     g.add(cyl(M(3816e3, 0.4), -0.9, 0.49, -2.3, 0.08, 0.12, 0.08, 10)));
@@ -367,26 +368,7 @@ export function mairieInterior(tent = false, flag22 = 0) {
     for (let k_ = 0; k_ < 3; k_++) g.add(box(M(6975608, 0.5), 4.89, 0.25 + k_ * 0.33, 0.6 + k * 0.6, 0.02, 0.04, 0.2));
   }
   (solid(4.85, 5.45, 0.3, 1.5),
-    g.add(cyl(M(10107460, 0.95), 0, 0, 1, 2, 0.012, 2, 40)),
-    g.add(cyl(M(14201434, 0.9), 0, 0, 1, 1.8, 0.024, 1.8, 40)),
-    g.add(cyl(M(10107460, 0.95), 0, 0, 1, 1.65, 0.036, 1.65, 40)));
-  const em = canvasPlane(1.4, 1.4, 256, (r, r_, H) => {
-    ((r.fillStyle = '#d8b25a'),
-      r.beginPath(),
-      r.arc(r_ / 2, H / 2, r_ * 0.45, 0, 7),
-      r.fill(),
-      (r.fillStyle = '#5aa04a'),
-      r.beginPath(),
-      r.ellipse(r_ / 2, H / 2, r_ * 0.18, r_ * 0.32, 0.6, 0, 7),
-      r.fill(),
-      (r.strokeStyle = '#2e6a2a'),
-      (r.lineWidth = 6),
-      r.beginPath(),
-      r.moveTo(r_ * 0.38, H * 0.68),
-      r.lineTo(r_ * 0.62, H * 0.32),
-      r.stroke());
-  });
-  ((em.rotation.x = -Math.PI / 2), em.position.set(0, 0.05, 1), (em.material.transparent = true), g.add(em));
+    g.add(posé(tapisRond(2, [0xf3e6c8, 0x9a3a44, 0x4f9a48, 0xd8b25a]), 0, 1)));
   for (const [k, W] of [
     [-5, -3.4],
     [5, 3.6],
@@ -755,16 +737,25 @@ export function museumInterior(museum) {
     run = 0.34,
     z0s = -2.7,
     wS = 3.2;
+  // 22/12 : marches d'escalier d'honneur : nez arrondi qui déborde, contremarche plus sombre à panneau,
+  // tapis à motif qui descend sur la contremarche, tringle de laiton à chaque pied de marche
+  const runT = cheminMarche([0xa8343e, 0x6e1f2a, 0xe0b45a, 0xf2d79a]), runR = M(0x8e2a35, 0.95), riserM = M(0xd9cfbd, 0.5), riserP = M(0xc9bda6, 0.55), laiton = M(0xd8aa48, 0.3, { metalness: 0.45 });
   for (let k = 0; k < N; k++) {
-    const z = z0s - k * run;
-    (g.add(rbox(marbleW, 0, 0, z - run / 2, wS, (k + 1) * rise, run, 0.02)),
-      g.add(rbox(M(11022910, 0.9), 0, (k + 1) * rise, z - run / 2 + 0.02, 1.8, 0.02, run - 0.04, 0.01)),
-      g.add(box(gold, 0, (k + 1) * rise - 0.01, z + 0, 1.82, 0.02, 0.03)));
+    const z = z0s - k * run, yT = (k + 1) * rise;
+    g.add(rbox(marbleW, 0, 0, z - run / 2, wS, yT, run, 0.02));
+    const nose = cyl(marbleW, 0, yT - 0.035, z + 0.01, 0.035, wS + 0.04, 0.035, 12); nose.rotation.z = Math.PI / 2; nose.position.set(0, yT - 0.035, z + 0.01); g.add(nose);
+    g.add(box(riserM, 0, yT - rise / 2 - 0.02, z + 0.004, wS - 0.02, rise - 0.07, 0.01));
+    for (const sx of [-1, 1]) g.add(box(riserP, sx * (wS / 2 - 0.36), yT - rise / 2 - 0.02, z + 0.011, 0.5, rise - 0.12, 0.006));
+    g.add(box(runT, 0, yT + 0.008, z - run / 2 + 0.03, 1.8, 0.016, run - 0.02));
+    g.add(box(runR, 0, yT - rise / 2 + 0.01, z + 0.05, 1.8, rise - 0.02, 0.012));
+    const nr = cyl(runR, 0, yT - 0.02, z + 0.045, 0.045, 1.8, 0.045, 10); nr.rotation.z = Math.PI / 2; nr.position.set(0, yT - 0.02, z + 0.045); g.add(nr);
+    const rod = cyl(laiton, 0, yT - rise + 0.03, z + 0.075, 0.013, 1.96, 0.013, 8); rod.rotation.z = Math.PI / 2; rod.position.set(0, yT - rise + 0.03, z + 0.075); g.add(rod);
+    for (const sx of [-1, 1]) g.add(sph(laiton, sx * 0.99, yT - rise + 0.03, z + 0.075, 0.024), box(laiton, sx * 0.97, yT - rise + 0.03, z + 0.04, 0.02, 0.03, 0.06));
   }
   const zTop = z0s - N * run,
     yTop = N * rise;
   (g.add(rbox(marbleW, 0, 0, (zTop - 6.9) / 2, wS + 0.6, yTop, Math.abs(-6.9 - zTop), 0.02)),
-    g.add(rbox(M(11022910, 0.9), 0, yTop, (zTop - 6.9) / 2, 1.8, 0.02, Math.abs(-6.9 - zTop) - 0.05, 0.01)));
+    g.add(posé(grandTapis(1.8, Math.abs(-6.9 - zTop) - 0.05, [0xa8343e, 0x6e1f2a, 0xe0b45a, 0xf2d79a], 'chemin'), 0, (zTop - 6.9) / 2, yTop + 0.002)));
   const L = Math.hypot(N * run, yTop),
     ang = Math.atan2(yTop, N * run),
     stoneB = M(15525076, 0.55),
@@ -816,9 +807,7 @@ export function museumInterior(museum) {
     }),
     (I.npc = reception(g, I, -4, -2.2, 8016438, 15983556, 2.6)),
     I.spots.push({ x: -4, z: -1.1, r: 1.1, kind: 'staff', label: 'Parler au Prof. Mottie' }),
-    g.add(box(M(11022910, 0.9), 0, 0.006, 2.3, 2.2, 0.012, 9)),
-    g.add(box(gold, 0, 0.012, 2.3, 1.9, 0.014, 8.7)),
-    g.add(box(M(11022910, 0.9), 0, 0.016, 2.3, 1.8, 0.016, 8.6)));
+    g.add(posé(grandTapis(2.2, 9, [0xa8343e, 0x6e1f2a, 0xe0b45a, 0xf2d79a], 'chemin'), 0, 2.3)));
   const mam = hasModel('SKEL_mammouth') ? wrapM('SKEL_mammouth') : mammoth();
   (mam.position.set(4.44, 0.3, -4.62),
     (mam.rotation.y = Math.PI),
@@ -1640,9 +1629,7 @@ export function museumInterior(museum) {
 }
 /** comptoir d'accueil bas + estrade derrière : le personnage dépasse bien du comptoir */
 function reception(g: THREE.Group, I: Interior, x: number, z: number, wood: number, top: number, wdt = 2.6) {
-  const desk = new THREE.Group(); desk.add(P.rbox(P.M(wood, 0.75), 0, 0, 0, wdt, 0.42, 0.62, 0.05)); desk.add(P.rbox(P.M(top, 0.6), 0, 0.42, 0, wdt + 0.12, 0.07, 0.74, 0.03));
-  for (let k = 0; k < 3; k++) desk.add(P.box(P.M(top, 0.7), (k - 1) * wdt * 0.32, 0.22, 0.32, wdt * 0.22, 0.24, 0.02));
-  desk.add(P.sph(P.M(0xffd25e, 0.3, { metalness: 0.6 }), wdt * 0.36, 0.52, 0.12, 0.05)); desk.add(P.rbox(P.M(0xfff6e0, 0.9), -wdt * 0.25, 0.47, 0.05, 0.36, 0.02, 0.26, 0.01));
+  const desk = comptoir(wdt, wood, top); // 22/12 : comptoir mouluré (publics3d.ts)
   desk.position.set(x, 0, z); g.add(desk); I.solids.push({ x0: x - wdt / 2 - 0.05, x1: x + wdt / 2 + 0.05, z0: z - 0.45, z1: z + 0.4 });
   const st = P.rbox(P.M(wood, 0.85), x, 0, z - 0.85, wdt + 0.2, 0.16, 1.0, 0.04); g.add(st); I.solids.push({ x0: x - wdt / 2 - 0.1, x1: x + wdt / 2 + 0.1, z0: z - 1.35, z1: z - 0.35 });
   return new THREE.Vector3(x, 0.16, z - 0.8);
@@ -1779,8 +1766,7 @@ export function airportInterior() {
       solid(x, z, 0.59, 0.59);
     }
   // Salle d'attente
-  box_(M(0x458481), -5, 0.016, 1.68, 4.7, 0.027, 4.05);
-  box_(ivory, -5, 0.035, 1.68, 4.44, 0.016, 3.8);
+  add(posé(grandTapis(4.7, 4.05, [0xf3ead6, 0x458481, 0xe08a5a, 0xe2b860], 'kilim'), -5, 1.68)); // 22/12 : tapis tissé
   for (let sx of [-1, 1]) bench(atelierIle('rondins', 3.16), -5, 1.68 + sx * 1.41, sx === 1 ? Math.PI : 0, 3.18, 0.59);
   bench(atelierIle('rondins', 1.74), -7.92, 1.68, Math.PI / 2, 0.84, 1.78);
   put(atelierIle('table'), -5, 0.048, 1.68).scale.set(0.85, 0.57, 0.72);
@@ -2081,7 +2067,7 @@ export function campReceptionInterior(island) {
     }
     I.solids.push({ x0: -4.5, x1: -3.8, z0: -2, z1: -0.4 });
     const W = new THREE.PointLight(16748608, 3, 5, 1.6);
-    (W.position.set(-3.5, 0.6, -1.2), g.add(W), g.add(cyl(M(11030586, 0.95), -2.55, 0, 1.3, 1.3, 0.015, 1, 32)));
+    (W.position.set(-3.5, 0.6, -1.2), g.add(W), g.add(posé(tapisRond(1.3, [0xe9d3a8, 0xa84e2a, 0x3f6e48, 0xe8a23a]), -2.55, 1.3)));
     for (const [k, f, ry] of [
       [-2.55, 0.18, 0],
       [-1.42, 1.3, -Math.PI / 2],
@@ -2186,6 +2172,7 @@ export function wrapM(name: string) {
  *  sans tête ni jambes, sur un pied en bois (7.1). Origine au sol. */
 const FORM_COL: Record<string, [number, number, string]> = {
   hoodie: [0x6aa3d2, 0xf2e4c8, 'uni'], hawaii: [0xf07f72, 0xfff3d6, 'fleurs'], kimono: [0x3c4f86, 0xf2c0c8, 'fleurs'], coat: [0xb0443a, 0x5a3a2a, 'uni'],
+  shirt: [0xa8c8e8, 0xffffff, 'vichy'], skirtset: [0xc85a6a, 0xfff3e0, 'vichy'],
   raincoat: [0xf2c43a, 0xffffff, 'uni'], dress: [0x86a874, 0xffffff, 'pois'], sweater: [0xeab345, 0xf2e4c8, 'uni'], tshirt: [0x9ccbe0, 0xffffff, 'rayures'], overalls: [0x5a7fb0, 0xf0705f, 'uni'],
 };
 export function dressForm(kind: string, scale = 1.25) {
@@ -2381,10 +2368,12 @@ export function tunnel20(e, c, r, stock) {
   for (let k = 0; k < stock.length; k++) {
     let fish = stock[k],
       o = fishMesh({ ...fish.look, id: fish.id }, Math.min(fish.size, 2.4)),
-      z = k % 2 ? -4 : 4;
+      j = k >> 1,
+      // 22/12 : chaque poisson a son couloir (profondeur dans le bassin × hauteur), pour que deux poissons ne se traversent plus
+      z = (k % 2 ? -1 : 1) * (3.35 + (j % 3) * 0.55);
     o.position.set(tx, 1.66, z);
     o.name = 'swim2';
-    o.userData = { cx: tx, cz: z, rx: 3.26, rz: 0.94, y: 1.55 + (k % 3) * 0.65, ph: k, sp: 0.32, off: 0 };
+    o.userData = { cx: tx, cz: z, rx: 3.26, rz: 0.2, y: 1.45 + (Math.floor(j / 3) % 4) * 0.52, ph: k, sp: 0.32, off: 0 };
     e.add(o);
     r.spots.push({ x: tx - 4 + (k % 7) * 1.25, z: Math.sign(z) * 1.2, r: 0.65, kind: 'exhibit', label: fish.name + ' · Grand large' });
   }
