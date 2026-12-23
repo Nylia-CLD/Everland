@@ -30,6 +30,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Nuit (`lueurs.ts`) : la lumière orange ajoutée au bleu de la lune donnait du rose sur la neige. Sous une lampe, le bleu s'efface maintenant et la flaque dorée a un bord lisible. Nuit un peu plus sombre (`hemi` dans `game.ts`).
 - Pêche faite au clavier du lancer à la prise (carpe) avec les nouveaux modèles : tout marche.
 - Vérifié par captures, été et hiver. Planche Decor-15-nuit-et-toits.jpg.
+## 23/12 (nuit) — Matière des meubles (branche claude/matieres-meubles, empilée sur claude/matieres-outils)
+- Le code de matière passe dans un fichier partagé `world/grain.ts` (`grain(mat, sorte)`), utilisé par les outils (`actors/toy.ts`) et les meubles (`world/meubles3d.ts`). Il s'ajoute à l'effet doux existant (`softLook`) sans le remplacer.
+- Meubles : `wood()` a des fibres qui suivent les planches (sur le dessus le long de x, sur les côtés le long de y) et des cernes ; `gold()` est brossé ; `enamel()` (meubles peints) a un grain fin.
+- Vérifié : planche Meubles-matieres.jpg (avant en haut, après en bas : chaise, commode, lit, armoire, plan de travail, trône), tsc. Pas vérifié : en jeu sur une vraie carte graphique.
+
 ## 23/12 (nuit) — Matière des outils (branche claude/matieres-outils, empilée sur claude/outils-couleurs)
 - Demande : plus de matière partout au lieu d'aplats. Premier pas sur les outils : `grain()` dans `actors/toy.ts` ajoute au shader des outils un veinage de bois (fibres le long du manche, cernes), un grain de cuir ou de peinture satinée (vert sauge, lames), et un or brossé. Tout est calculé depuis la position dans l'objet : pas d'image, pas d'UV, aucun nouveau fichier.
 - Le relief s'efface tout seul quand l'outil est petit à l'écran (pas de scintillement). Le vernis reste lisse par-dessus. Les couleurs d'outils (PR 126) gardent la matière.
