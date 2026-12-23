@@ -23,6 +23,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Neige au sol (`sols.ts`) : petits tas en relief et pistes de bottes, creux plus bleus.
 - Camping : panneau « Réception » monté au-dessus de la traverse.
 - Vérifié : captures hiver jour, crépuscule et nuit, été au crépuscule, sans erreur de shader. Coût inchangé face à la mairie en été, sans carte graphique ; pas mesuré en hiver. Planche : `planches/Decor-20-hiver-et-crepuscule.jpg` (première image = avant).
+## 23/12 (matin) — 6.12 : chapeaux et nœud bien posés sur chaque tête (branche claude/vetements-tetes)
+- `actors/toy.ts` `addAccessory` : après la pose, tout couvre-chef (bonnet, casquette, paille, béret, bob, capeline) passe par `clearEyes` et bascule vers l'arrière juste assez pour dégager les yeux (jusqu'à 0,35 rad ; 0,75 pour la grenouille, yeux sur le dessus). `clearEyes` reçoit un 3e paramètre `maxA`.
+- Nœud : remonté sur le haut du front (direction -0.62, 0.64, 0.46) et couché sur la tête ; avant, tourné vers l'avant à la tempe, il dépassait de 19 cm et semblait flotter de face.
+- Vérifié : planches 21 espèces × 9 accessoires, 8 tenues × 8 morphologies (3/4 et dos), tenues en pose assise, Tetes-planche.jpg ; tsc. Pas vérifié : assis sur un vrai siège en jeu.
 ## 23/12 (matin) — 10.7 suite : fenêtres au doigt (branche claude/tactile-107b)
 - Nouveau robot `bots/tactile/audit.mjs` : ouvre 45 écrans (menu, sac, roue, téléphone et ses 17 applis, 5 onglets de Paramètres, boutique, mairie, établi, dialogues…) sur iPhone couché (750×342) et petit Android (740×360), relève boutons hors de l'écran, texte coupé, boutons de moins de 34 px, et prend une photo de chaque écran.
 - `ui/theme-clair.css` (fin) : sur écran bas ou étroit, `.win .body` défile (Paramètres Jeu / Graphismes / Ma partie étaient coupés sans recours) ; `.modebar` caché pendant une fenêtre ; `.seg` 48 px et points du téléphone plus faciles à toucher au doigt ; hauteur du téléphone limitée à l'écran.
