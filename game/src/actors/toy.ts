@@ -682,7 +682,7 @@ export class Toy {
     const collar = (mat: THREE.Material, r = 0.1, y = 0.445, t = 0.018) => { const f = (x: number, yy: number, z: number) => Math.hypot(Math.hypot(x, z * 1.1) - r, yy - y) - t; add(this.body, new THREE.Mesh(shellGeo(`col:${r}:${y}:${t}`, f, [-0.2, 0.38, -0.2], [0.2, 0.5, 0.2], 0.008), mat)); };
     // petites pièces posées SUR la surface du vêtement (boutons, poches) : position calculée sur la couche → jamais flottantes
     const onFront = (x: number, y: number, extra = 0.014) => { let z = 0.4; for (let k = 0; k < 60; k++) { const d = TS(x, y, z) - extra; if (d < 0.0005) break; z -= Math.max(0.002, d * 0.8); } return z; };
-    const button = (x: number, y: number, col = 0xffffff) => { const b = ell(gloss(col, 0.3), x, y, onFront(x, y, 0.02), 0.013, 0.013, 0.007, true); add(this.body, b); };
+    const button = (x: number, y: number, col = 0xffffff, k = 1) => { const b = ell(gloss(col, 0.3), x, y, onFront(x, y, 0.02), 0.013 * k, 0.013 * k, 0.007 * k, true); add(this.body, b); };
     const pocket = (x: number, y: number, w: number, h: number, mat: THREE.Material) => { const f = (px: number, py: number, pz: number) => smaxF(TS(px, py, pz) - 0.022, Math.max(Math.abs(px - x) - w, Math.abs(py - y) - h), 0.01); add(this.body, new THREE.Mesh(shellGeo(`pk:${sh}:${x}:${y}:${w}:${h}`, f, [x - w - 0.03, y - h - 0.03, 0.0], [x + w + 0.03, y + h + 0.03, 0.3], 0.006), mat)); };
     if (kind === 'tshirt') { top(0.12, 0.47, T); sleeves(0.07, T, Ud); collar(Ud, 0.1, 0.445, 0.016); }
     else if (kind === 'dress') {
@@ -691,6 +691,14 @@ export class Toy {
       // ourlet remonté (0,065 au lieu de 0,01) : on voit enfin les jambes marcher sous la robe
       const skirt = (x: number, y: number, z: number) => { const t = (0.26 - y) / 0.2; const r = Math.hypot(x, z * 1.1) - (0.2 + Math.max(0, t) * 0.11 + 0.012 * Math.sin(Math.atan2(z, x) * 9) * Math.max(0, t)); return smaxF(smaxF(r, y - 0.26, 0.03), 0.065 - y, 0.025); };
       const jupe = new THREE.Mesh(shellGeo('skirt2', skirt, [-0.4, 0.03, -0.4], [0.4, 0.3, 0.4], 0.011), T); jupe.name = 'jupe'; add(this.body, jupe); (this as any).__jupe = jupe;
+      { // 23/12 (planche robes-jupes) : ourlet crème festonné, deux boutons dorés, nœud crème dans le dos
+        const CRM = plush(0xf4ead6, 0.9);
+        const hem = (x: number, y: number, z: number) => { const a = Math.atan2(z, x), top = 0.1 + 0.014 * Math.abs(Math.sin(a * 7)); return smaxF(skirt(x, y, z) - 0.007, Math.max(y - top, 0.06 - y), 0.004); };
+        const hm = new THREE.Mesh(shellGeo('hem2', hem, [-0.42, 0.04, -0.42], [0.42, 0.13, 0.42], 0.009), CRM); hm.name = 'jupe'; add(jupe, hm);
+        for (const y of [0.37, 0.31]) button(0, y, 0xd4a636);
+        let zb = -0.5; for (let k = 0; k < 80; k++) { const d = TS(0, 0.21, zb) - 0.03; if (d < 0.0005) break; zb += Math.max(0.002, d * 0.8); }
+        const bw = (x: number, y: number, z: number) => Math.min(ellipsoidF(-0.045, 0.215, zb - 0.016, 0.055, 0.034, 0.024)(x, y, z), ellipsoidF(0.045, 0.215, zb - 0.016, 0.055, 0.034, 0.024)(x, y, z), ellipsoidF(0, 0.213, zb - 0.026, 0.018, 0.022, 0.022)(x, y, z), ellipsoidF(-0.024, 0.15, zb - 0.01, 0.016, 0.042, 0.015)(x, y, z), ellipsoidF(0.024, 0.15, zb - 0.01, 0.016, 0.042, 0.015)(x, y, z));
+        add(this.body, new THREE.Mesh(shellGeo(`dressbow:${sh}:${zb.toFixed(3)}`, bw, [-0.13, 0.08, zb - 0.07], [0.13, 0.27, zb + 0.03], 0.005), CRM)); }
       for (const y of [0.38, 0.31]) button(0, y);
       const belt = (x: number, y: number, z: number) => smaxF(TS(x, y, z) - 0.026, Math.abs(y - 0.235) - 0.02, 0.006); add(this.body, new THREE.Mesh(shellGeo(`belt:${sh}`, belt, torsoB, torsoT, 0.011), T2));   // ceinture ruban
     }
@@ -703,22 +711,31 @@ export class Toy {
     else if (kind === 'sweater') { top(0.09, 0.47, T, 0.018); sleeves(0.2, T, U); collar(U, 0.1, 0.45, 0.022); const band = (x: number, y: number, z: number) => smaxF(TS(x, y, z) - 0.024, Math.abs(y - 0.3) - 0.025, 0.006); add(this.body, new THREE.Mesh(shellGeo(`band:${sh}`, band, torsoB, torsoT, 0.011), T2)); const hem = (x: number, y: number, z: number) => smaxF(TS(x, y, z) - 0.026, Math.abs(y - 0.11) - 0.022, 0.006); add(this.body, new THREE.Mesh(shellGeo(`hem:${sh}`, hem, torsoB, torsoT, 0.011), U)); }
     else if (kind === 'hoodie') { top(0.09, 0.47, T, 0.018); sleeves(0.2, T, U); pocket(0, 0.19, 0.1, 0.045, Ud); for (const sx of [-1, 1]) { const cord = cyl(plush(0xfaf6ee, 0.8), 0.006, 0.09); cord.position.set(sx * 0.035, 0.39, onFront(sx * 0.035, 0.39, 0.03)); add(this.body, cord); add(this.body, ell(plush(0xfaf6ee, 0.8), sx * 0.035, 0.34, onFront(sx * 0.035, 0.34, 0.03), 0.011, 0.014, 0.011, true)); } this.hoodBack(U, Ud); collar(U, 0.105, 0.455, 0.02); }
     else if (kind === 'hawaii') { const F = clothMat(c1, pattern === 'uni' ? 'fleurs' : pattern, c2); top(0.12, 0.47, F, 0.016); sleeves(0.09, F); collar(F, 0.11, 0.44, 0.02); for (const y of [0.36, 0.28, 0.2]) button(0, y); }
-    else if (kind === 'kimono') { top(0.02, 0.47, T, 0.02, 0.03); sleeves(0.16, T); const obi = (x: number, y: number, z: number) => smaxF(TS(x, y, z) - 0.03, Math.abs(y - 0.22) - 0.04, 0.006); add(this.body, new THREE.Mesh(shellGeo(`obi:${sh}`, obi, torsoB, torsoT, 0.011), T2));
+    else if (kind === 'kimono') { top(0.02, 0.47, T, 0.02, 0.03); sleeves(0.16, T); const OB = c2 === 0xffffff || c2 === 0xf4ead6 ? plush(0xa8503e, 0.9) : T2; const obi = (x: number, y: number, z: number) => smaxF(TS(x, y, z) - 0.03, Math.abs(y - 0.22) - 0.04, 0.006); add(this.body, new THREE.Mesh(shellGeo(`obi:${sh}`, obi, torsoB, torsoT, 0.011), OB));
       // col croisé (gauche sur droite) : deux bandes qui descendent des épaules jusqu'à la ceinture, et un nœud d'obi dans le dos (avant : on aurait dit un pull à bande blanche)
       for (const s2 of [1, -1]) { const lap = (x: number, y: number, z: number) => smaxF(smaxF(TS(x, y, z) - 0.03 - (s2 > 0 ? 0.004 : 0), Math.abs(x - s2 * 0.1 * (y - 0.26) / 0.2) - 0.024, 0.006), Math.max(0.26 - y, y - 0.47, -z), 0.006); add(this.body, new THREE.Mesh(shellGeo(`kimcol:${sh}:${s2}`, lap, torsoB, torsoT, 0.009), T2)); }
-      const knot = (x: number, y: number, z: number) => Math.min(ellipsoidF(0, 0.23, -0.27, 0.1, 0.055, 0.04)(x, y, z), ellipsoidF(0, 0.23, -0.295, 0.035, 0.045, 0.03)(x, y, z)); add(this.body, new THREE.Mesh(shellGeo(`kimknot:${sh}`, knot, [-0.15, 0.15, -0.36], [0.15, 0.31, -0.2], 0.008), T2)); }
+      const knot = (x: number, y: number, z: number) => Math.min(ellipsoidF(0, 0.23, -0.27, 0.1, 0.055, 0.04)(x, y, z), ellipsoidF(0, 0.23, -0.295, 0.035, 0.045, 0.03)(x, y, z)); add(this.body, new THREE.Mesh(shellGeo(`kimknot:${sh}`, knot, [-0.15, 0.15, -0.36], [0.15, 0.31, -0.2], 0.008), OB));
+      { // 23/12 (planche hauts) : grand nœud devant, deux boucles et deux pans
+        const zf = onFront(0, 0.22, 0.03) + 0.012; const bow = (x: number, y: number, z: number) => Math.min(ellipsoidF(-0.045, 0.225, zf, 0.045, 0.03, 0.018)(x, y, z), ellipsoidF(0.045, 0.225, zf, 0.045, 0.03, 0.018)(x, y, z), ellipsoidF(0, 0.222, zf + 0.008, 0.017, 0.022, 0.016)(x, y, z), ellipsoidF(-0.022, 0.165, zf - 0.004, 0.016, 0.045, 0.01)(x, y, z), ellipsoidF(0.022, 0.165, zf - 0.004, 0.016, 0.045, 0.01)(x, y, z));
+        add(this.body, new THREE.Mesh(shellGeo(`kimbow:${sh}:${zf.toFixed(3)}`, bow, [-0.11, 0.1, zf - 0.04], [0.11, 0.27, zf + 0.04], 0.007), OB)); } }
     else if (kind === 'coat') { top(0.02, 0.47, T, 0.02, 0.02); sleeves(0.2, T, U); collar(T2, 0.115, 0.45, 0.03); for (const y of [0.36, 0.27, 0.18]) for (const s of [-1, 1]) button(s * 0.05, y, 0x3a2a22); }
-    else if (kind === 'raincoat') { const Y = plush(c1, 0.35); top(0.03, 0.47, Y, 0.02, 0.025); sleeves(0.2, Y); this.hoodBack(Y, plush(new THREE.Color(c1).multiplyScalar(0.75).getHex(), 0.4)); for (const y of [0.36, 0.26, 0.16]) button(0.03, y); }
+    else if (kind === 'raincoat') { const Y = plush(c1, 0.35); top(0.03, 0.47, Y, 0.02, 0.025); sleeves(0.2, Y); this.hoodBack(Y, plush(new THREE.Color(c1).multiplyScalar(0.75).getHex(), 0.4)); for (const y of [0.36, 0.26, 0.16]) button(0.03, y, 0x7a4a2c, 1.35);   // 23/12 (planche hauts) : gros boutons bruns, deux poches à rabat
+      const Yd = plush(new THREE.Color(c1).multiplyScalar(0.88).getHex(), 0.35); for (const sx of [-1, 1]) { pocket(sx * 0.1, 0.15, 0.042, 0.03, Yd); pocket(sx * 0.1, 0.19, 0.046, 0.01, Y); } }
     else if (kind === 'shirt') {   // 22/12 (6.12) chemise : pointes de col, patte boutonnée, poche de poitrine
       top(0.1, 0.47, T, 0.016); sleeves(0.11, T, Ud);
-      for (const s2 of [-1, 1]) { const pt = (x: number, y: number, z: number) => smaxF(ellipsoidF(s2 * 0.055, 0.425, 0, 0.06, 0.035, 0.4)(x, y, z), TS(x, y, z) - 0.035, 0.004); add(this.body, new THREE.Mesh(shellGeo(`shcol:${sh}:${s2}`, (x, y, z) => smaxF(pt(x, y, z), -z, 0.004), [s2 * 0.055 - 0.08, 0.37, 0], [s2 * 0.055 + 0.08, 0.48, 0.36], 0.006), T2)); }
+      for (const s2 of [-1, 1]) { const pt = (x: number, y: number, z: number) => smaxF(ellipsoidF(s2 * 0.06, 0.415, 0, 0.078, 0.048, 0.4)(x, y, z), TS(x, y, z) - 0.035, 0.004); add(this.body, new THREE.Mesh(shellGeo(`shcol2:${sh}:${s2}`, (x, y, z) => smaxF(pt(x, y, z), -z, 0.004), [s2 * 0.06 - 0.1, 0.35, 0], [s2 * 0.06 + 0.1, 0.48, 0.36], 0.006), c2 === 0xffffff ? plush(0xf4ead6, 0.9) : T2)); }   // 23/12 : col rond crème plus grand (planche hauts)
       const plk = (x: number, y: number, z: number) => smaxF(TS(x, y, z) - 0.024, Math.max(Math.abs(x) - 0.018, y - 0.4, 0.12 - y, -z), 0.004); add(this.body, new THREE.Mesh(shellGeo(`plk:${sh}`, plk, [-0.05, 0.1, 0], [0.05, 0.42, 0.36], 0.006), Ud));
-      for (const y of [0.36, 0.29, 0.22, 0.15]) button(0, y); pocket(-0.085, 0.32, 0.035, 0.035, Ud);
+      for (const y of [0.34, 0.27, 0.2, 0.13]) button(0, y, 0xd4a636, 1.15); pocket(-0.085, 0.3, 0.035, 0.035, Ud);
     }
     else if (kind === 'skirtset') {   // 22/12 (6.12) haut uni et jupe plissée à taille haute
       top(0.2, 0.47, T2, 0.015); sleeves(0.07, T2); collar(U, 0.1, 0.445, 0.014);
       const skirt = (x: number, y: number, z: number) => { const t = (0.24 - y) / 0.18, a = Math.atan2(z, x); const r = Math.hypot(x, z * 1.1) - (0.205 + Math.max(0, t) * 0.08 + 0.01 * Math.abs(Math.sin(a * 8)) * Math.max(0, t)); return smaxF(smaxF(r, y - 0.24, 0.02), 0.075 - y, 0.02); };
       const j = new THREE.Mesh(shellGeo('pleat', skirt, [-0.38, 0.05, -0.38], [0.38, 0.28, 0.38], 0.01), T); j.name = 'jupe'; add(this.body, j); (this as any).__jupe = j;
+      { // 23/12 (planche robes-jupes) : ceinture à boucle dorée
+        const wb = (x: number, y: number, z: number) => smaxF(TS(x, y, z) - 0.034, Math.abs(y - 0.245) - 0.018, 0.004); add(this.body, new THREE.Mesh(shellGeo(`wband:${sh}`, wb, torsoB, torsoT, 0.009), T));
+        const zf = onFront(0, 0.245, 0.034) + 0.004; const AuB = gloss(0xd4a636, 0.25);
+        const fr = (x: number, y: number, z: number) => smaxF(Math.max(Math.abs(x) - 0.03, Math.abs(y - 0.245) - 0.022, Math.abs(z - zf) - 0.006), -Math.max(Math.abs(x) - 0.017, Math.abs(y - 0.245) - 0.01), 0.003);
+        add(this.body, new THREE.Mesh(shellGeo(`buckle:${sh}:${zf.toFixed(3)}`, fr, [-0.05, 0.21, zf - 0.02], [0.05, 0.28, zf + 0.02], 0.004), AuB)); }
     }
     else { top(0.12, 0.47, T); sleeves(0.07, T); }
   }
@@ -806,7 +823,7 @@ export class Toy {
   }
   addAccessory0(kind: string, c = 0xf06e78, pat?: string) {
     // version modélisée dans Blender (paille tressée, tricot, coutures…) : les pièces « tint » prennent la couleur choisie
-    if (hasModel('ACC_' + kind) && !(kind === 'glasses' && this.sp.extra === 'frog') && !(kind === 'scarf' && pat)) {
+    if (hasModel('ACC_' + kind) && kind !== 'glasses' && !(kind === 'scarf' && pat)) {   // 23/12 : lunettes rondes aussi en procédural (style de la planche lunettes, monture épaisse, rivets, fleur)
       const m = rawModel('ACC_' + kind); m.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; if (/^tint/.test(o.name)) { o.material = o.material.clone(); o.material.color.set(c); } } });
       if (kind === 'scarf') this.body.add(m);
       else if (kind === 'bow') {   // posé à la tempe, face un peu tournée vers l'avant (barrette)
@@ -863,7 +880,7 @@ export class Toy {
       m.position.copy(dir).multiplyScalar(t + 0.012); m.lookAt(m.position.clone().add(dir.clone().multiplyScalar(0.45).add(new THREE.Vector3(0, 0.1, 0.55)))); m.rotateZ(0.45); m.scale.setScalar(1.45); }
     if (kind === 'glasses' || kind.startsWith('glasses_') || kind === 'sunglasses') { // montures (rondes, carrées, papillon, cœur, soleil) reliées par un vrai pont + branches jusqu'aux oreilles
       const style = kind === 'sunglasses' ? 'sun' : kind.split('_')[1] ?? 'round';
-      const G = new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: style === 'round' ? 0.2 : 0 }); const [EX, EY] = this.eyeXY; const P = [-1, 1].map((s) => { const q = this.facePt(s * EX, EY + 0.012, 0.03); q.p.addScaledVector(q.n, 0.014); return q; }); const R = 0.054;
+      const G = new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: style === 'round' ? 0.2 : 0 }); const [EX, EY] = this.eyeXY; const P = [-1, 1].map((s) => { const q = this.facePt(s * EX, EY + 0.012, 0.03); q.p.addScaledVector(q.n, 0.016); return q; }); const R = this.sp.extra === "frog" ? 0.054 : 0.062;   // 23/12 : verres plus grands (planche lunettes)
       const outline = (sx: number): [number, number][] => { const o: [number, number][] = []; const N = 40;
         for (let k = 0; k < N; k++) { const a = (k / N) * Math.PI * 2; let x = Math.cos(a), y = Math.sin(a);
           if (style === 'sq' || style === 'sun') { const e = 4; const r = Math.pow(Math.pow(Math.abs(x), e) + Math.pow(Math.abs(y), e), -1 / e); x *= r * (style === 'sun' ? 1.22 : 1.12); y *= r * (style === 'sun' ? 0.92 : 0.82); if (style === 'sun' && y < 0) { y *= 1.12; x *= 1 - 0.12 * (-y); } }
@@ -872,13 +889,18 @@ export class Toy {
           o.push([x * R, y * R]); } return o; };
       let hw = R; [-1, 1].forEach((sx, k) => { const { p, n } = P[k]; const ol = outline(sx); hw = Math.max(hw, ...ol.map((q) => Math.abs(q[0])));
         const fr = new THREE.Group(); const curve = new THREE.CatmullRomCurve3(ol.map(([x, y]) => new THREE.Vector3(x, y, 0)), true);
-        fr.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 64, style === 'sun' ? 0.011 : 0.009, 6, true), G));
+        fr.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 64, style === 'sun' ? 0.0145 : 0.0125, 8, true), G));
+        { /* 23/12 (planche lunettes) : rivet doré au coin extérieur, petite fleur crème sur le verre de gauche */ const AuG = gloss(0xd4a636, 0.25); const cx = ol.reduce((m, q) => (sx * q[0] > sx * m[0] ? q : m), ol[0]);
+          fr.add(ell(AuG, cx[0] - sx * 0.004, cx[1] + 0.012, 0.012, 0.0065, 0.0065, 0.004, true));
+          if (k === 1) { const top = ol.reduce((m, q) => (q[1] + sx * q[0] * 0.6 > m[1] + sx * m[0] * 0.6 ? q : m), ol[0]); const fl = new THREE.Group(); fl.position.set(top[0], top[1] + 0.004, 0.016); fl.scale.setScalar(1.3); const Cm = plush(0xf4ead6, 0.7);
+            for (let q = 0; q < 5; q++) { const a = (q / 5) * Math.PI * 2; fl.add(ell(Cm, Math.cos(a) * 0.012, Math.sin(a) * 0.012, 0, 0.0105, 0.0105, 0.005, true)); }
+            fl.add(ell(AuG, 0, 0, 0.004, 0.006, 0.006, 0.004, true)); const LfG = plush(0x7fa856, 0.6); for (const s3 of [-1, 1]) { const l = ell(LfG, s3 * 0.02, -0.006, -0.003, 0.014, 0.007, 0.003, true); l.rotation.z = s3 * -0.4; fl.add(l); } fr.add(fl); } }
         if (style === 'sun' || style === 'heart') { const sh = new THREE.Shape(); ol.forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y)));
           fr.add(new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshPhysicalMaterial({ color: style === 'sun' ? 0x24262e : 0xff7aa8, transparent: true, opacity: style === 'sun' ? 0.82 : 0.45, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false }))); }
         fr.position.copy(p); fr.lookAt(p.clone().add(n)); this.face.add(fr); this.accParts.push(fr); });
       const a0 = P[0].p.clone().add(new THREE.Vector3(hw * 0.95, 0.01, 0)), a1 = P[1].p.clone().add(new THREE.Vector3(-hw * 0.95, 0.01, 0)); const top = this.facePt(0, EY + 0.06, 0.03); const mid = a0.clone().lerp(a1, 0.5); mid.y = Math.max(mid.y, top.p.y); mid.z = Math.max(mid.z, top.p.z + 0.02);   // passe au-dessus du museau
-      const curve = new THREE.QuadraticBezierCurve3(a0, mid, a1); const br = new THREE.Mesh(new THREE.TubeGeometry(curve, 8, 0.008, 6), G); this.face.add(br); this.accParts.push(br);
-      for (const [k, s] of [[0, -1], [1, 1]] as const) { const st = P[k].p.clone().add(new THREE.Vector3(s * R, 0, -0.01)); const en = this.sp.extra === 'frog' ? new THREE.Vector3(s * 0.22, EY - 0.02, 0.0) : new THREE.Vector3(s * 0.33, EY + 0.035, -0.05); const tb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(st, en), 4, 0.007, 6), G); this.face.add(tb); this.accParts.push(tb); } }
+      const curve = new THREE.QuadraticBezierCurve3(a0, mid, a1); const br = new THREE.Mesh(new THREE.TubeGeometry(curve, 8, 0.0105, 8), G); this.face.add(br); this.accParts.push(br);
+      for (const [k, s] of [[0, -1], [1, 1]] as const) { const st = P[k].p.clone().add(new THREE.Vector3(s * R, 0, -0.01)); const en = this.sp.extra === 'frog' ? new THREE.Vector3(s * 0.22, EY - 0.02, 0.0) : new THREE.Vector3(s * 0.33, EY + 0.035, -0.05); const tb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(st, en), 4, 0.0095, 8), G); this.face.add(tb); this.accParts.push(tb); const rv = ell(gloss(0xd4a636, 0.25), st.x + (en.x - st.x) * 0.25, st.y + (en.y - st.y) * 0.25 + 0.009, st.z + (en.z - st.z) * 0.25, 0.005, 0.005, 0.005, true); this.face.add(rv); this.accParts.push(rv); } }
     if (kind === 'flowercrown') { // une tige feuillue qui fait le tour de la tête + fleurs fixées dessus
       const ring = (x: number, y: number, z: number) => smaxF(HF(x, y, z) - 0.025, Math.abs(y - 0.2 + z * 0.12) - 0.022, 0.01);
       put(H, 'acc:crown', ring, [-0.42, 0.1, -0.42], [0.42, 0.32, 0.42], 0.01, (x, y, z) => new THREE.Color(0x4e9a3e).multiplyScalar(0.85 + 0.15 * Math.sin(Math.atan2(z, x) * 30)));

@@ -57,6 +57,18 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le bois n'est veiné que s'il est brun ; la fleur crème et les feuilles prennent le grain fin.
 - Vérifié : planche Outils-matieres.jpg (gros plan du manche, pelle et hache entières), tsc. Pas vérifié : en jeu sur une vraie carte graphique ; scen échoue sur main aujourd'hui (démarrage du mercredi, signalé au fil stabilité).
 - Suite possible : même matière sur les meubles (meubles3d.ts), les vêtements et les objets du sac.
+## 23/12 (nuit) — Création du personnage : nouveaux vêtements et chapeaux (branche claude/mon-look)
+- `ui/ui.ts`, `creator()` : la tenue propose aussi Chemise et Jupe plissée ; l'accessoire propose aussi Béret, Bob et Capeline (modèles des PR 113 et 119).
+- Vérifié : captures du passeport (onglets Tenue et Accessoire). Petit défaut restant : les vignettes Bob et Jupe plissée sont cadrées plus gros que les autres.
+## 23/12 (nuit) — Hauts d'après la planche hauts.png (branche claude/hauts-planche)
+- `actors/toy.ts`, `addOutfit` : chemise avec boutons dorés et col rond crème plus grand ; ciré avec gros boutons bruns et deux poches à rabat ; kimono avec obi brique (quand la 2e couleur est blanche) et grand nœud devant en plus du nœud dans le dos. `button()` prend une taille en option.
+- Vérifié : planche Hauts-planche.jpg (rangées 1 et 3 avant, 2 et 4 après ; face et dos). Le col de la chemise reste en partie caché par la grosse tête vue de face.
+## 23/12 (nuit) — Robe et jupe d'après la planche robes-jupes.png (branche claude/robes-planche)
+- `actors/toy.ts`, `addOutfit` : robe avec ourlet crème festonné (suit la jupe quand elle bouge, enfant du mesh « jupe »), deux boutons dorés et nœud crème dans le dos ; haut et jupe plissée avec ceinture à boucle dorée.
+- Vérifié : planche Robes-jupes-planche.jpg (face, dos, 3/4), tsc. Pas vérifié : l'ourlet pendant la marche en jeu.
+## 23/12 (nuit) — Lunettes d'après la planche lunettes.png (branche claude/lunettes-planche)
+- `actors/toy.ts`, lunettes procédurales (rondes, carrées, papillon, cœur, soleil) : monture plus épaisse, verres plus grands (sauf grenouille, qui garde ses yeux sur le dessus), rivet doré au coin extérieur de chaque verre et sur les branches, petite fleur crème avec feuilles sur le verre de gauche. Les lunettes rondes n'utilisent plus le modèle Blender : toutes les lunettes ont le même style.
+- Vérifié : planche Lunettes-planche.jpg (lapin et grenouille, face ; lapin 3/4), tsc. Pas vérifié : en jeu, couleurs choisies dans la boutique.
 
 ## 23/12 (nuit) — Couleurs des outils (1.11) (branche claude/outils-couleurs)
 - Cause : les 8 couleurs de l'établi (`TOOL_SKINS`, `toolMesh` dans `actors/toy.ts`) repeignaient les anciennes couleurs des outils (bois clair, gris métal, rouge). Les outils refaits en vert sauge et or ne changeaient presque plus.
@@ -272,6 +284,16 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Ne plus modifier les HTML à la main ni par scripts de remplacement : modifier `game/src/`, puis reconstruire.
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
+
+## 23/12 (nuit) — longue partie à deux
+- `bots/duo/duo7.mjs` : 6 tours (récolte et ramassage, objets posés et déplacés, coffre, musée, entrer/sortir de maison, voyage de l'invitée, coupure et reconnexion), puis comparaison complète : 160 modifications d'île identiques, 47 objets à l'écran identiques, même musée, coffre exact (6 bois), 12/12 fruits ramassés, aucune erreur. 19/19.
+- Reste : une heure sur deux vrais PC (Lynda).
+
+## 22/12 (nuit) — nouveautés du soir vérifiées à deux
+- `meubles89.ts` : état des meubles (allumé, ouvert) = modification de l'île `meuble:<maison>:x:z` (lire/ecrire) sur l'île de la maison ; ailleurs, save.meubles89 comme avant. `Game.onEdit` : `meuble:` → `restaurerMeubles`. Permis en visite.
+- Note de l'île : meilleure note récompensée gardée aussi dans `shared.note72` (fusion = maximum) : une seule récompense pour l'île.
+- `Game.onEdit` (état partagé) : `refreshMuseum` aussi chez l'hôte et l'invitée (avant : seulement dans Claude).
+- Test : `bots/duo/duo6.mjs` 5/5.
 
 ## 22/12 (nuit) — à deux : 10.1 mêmes droits sans conflit, 10.4 autorisations
 - `Net.onCheck` (chez l'hôte, avant d'accepter une modif d'invitée) → `Game.checkEdit` : `canPlaceObj` / `canBuild` sur l'île de l'hôte ; refus = message `refused` → l'invitée remet l'état (`cur`) et `Game.editRefused` rend l'objet ou le plan.
@@ -1202,3 +1224,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Terrariums des insectes : sol peint (terre, gravillons, brindilles, mousse ; solTerrarium dans interior.ts) au lieu d'un aplat brun, cailloux, coussins de mousse, morceau d'écorce, feuilles mortes. game.ts (animation crawl) : deux insectes d'un même terrarium s'écartent au lieu de se chevaucher.
 - Galerie des fossiles : le tricératops et l'ankylosaure se touchaient (0,4 m) : tricératops décalé de 0,3 m, ankylosaure de 0,25 m. Vérifié : plus aucune boîte de squelette qui en croise une autre.
 - Bassins et tunnel : déjà revus (poissons qui s'écartent, couloirs dans le tunnel).
+## 23/12 — maisons des habitants (7.8) : chacune son décor
+- villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
+- interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).

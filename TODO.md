@@ -645,9 +645,15 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Planche de tous les chapeaux, lunettes et tenues sur 6 espèces
 - [x] Capuches visibles dans le dos, kimono à col croisé
 - [x] Chemise, jupe plissée, béret, bob (planche 9)
-- [ ] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) ne propose pas encore les nouveaux
+- [x] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) propose maintenant les nouveaux
 - [ ] La grenouille : un bonnet lui cache les yeux
 
+## 22/12 (nuit) — nouveautés du soir vérifiées à deux (fil « Rendre le jeu jouable à deux »)
+- [x] Meubles qu'on allume ou ouvre (PR 100) : l'état était dans la sauvegarde de chacune, l'autre ne voyait pas la lampe allumée. Maintenant partagé sur l'île.
+- [x] Note de l'île (PR 105) : la récompense était donnée à chacune ; maintenant une seule fois pour l'île.
+- [x] Musée : un don de l'autre ne se voyait pas tout de suite à deux (seulement dans Claude). Corrigé.
+- [x] Couvert, papiers peints, sols, rideaux (PR 99, 108) : déjà partagés, vérifié.
+- [x] Pêche et filet avec les nouveaux modèles (PR 111) : seuls les modèles changent, rien à partager.
 ## 23/12 — couleurs des outils (feuille de route 1.11)
 - [x] Les 8 couleurs de l'établi repeignent le vert sauge et l'or des outils refaits (palettes de la planche des 5 pelles), bois, feuilles et fleur gardés (planches/Outils-couleurs.jpg)
 - [ ] Échelle et perche : presque pas de couleur principale, la variante se voit peu
@@ -673,3 +679,11 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Modèle d'après la planche : montants parallèles épais, bagues à rivets, chapeaux et patins vert sauge, fleur (planches/Echelle-v3-avant-apres.jpg)
 ## 23/12 — perche v3
 - [x] Modèle d'après la planche : bambou doré, nœuds vert sauge, poignée en cuir croisé, embouts à rivets, fleur (planches/Perche-v3-avant-apres.jpg)
+- [ ] Passeport : vignettes Bob et Jupe plissée cadrées plus gros que les autres
+## 23/12 — hauts d'après la planche
+- [x] Chemise boutons dorés et col rond, ciré boutons bruns et poches, kimono obi brique et nœud devant (planches/Hauts-planche.jpg)
+- [ ] Kimono : petites fleurs imprimées sur les manches (planche)
+## 23/12 — robes et jupes d'après la planche
+- [x] Robe : ourlet crème festonné, boutons dorés, nœud dans le dos ; jupe plissée : ceinture à boucle dorée (planches/Robes-jupes-planche.jpg)
+## 23/12 — lunettes d'après la planche
+- [x] Monture épaisse, verres plus grands, rivets dorés, fleur crème, même style pour les 5 lunettes (planches/Lunettes-planche.jpg)
