@@ -650,6 +650,14 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 4h45 : le jeu ne démarrait plus du mercredi au vendredi (corrigé)
+- Cause : visitInfo40() (visiteur de passage, game/game.ts) lisait this.save avant que la partie soit chargée. Le visiteur ne vient que du mercredi au vendredi : le 23/12 (mercredi), le démarrage plantait (« Cannot read properties of undefined (reading 'visit40') »), l'île restait vide, sans habitants. Vérifié aussi sur main e90bde4 : même plantage.
+- Correctif : visitInfo40 renvoie null tant que la partie n'est pas chargée. Démarrage vérifié : 6 habitants, 12 bâtiments, aucune erreur.
+
+### 23/12 1h : textes (5.12, deuxième lot)
+- Au doigt, les messages qui citent une touche parlent des boutons de l'écran (« Espace » devient « Bouton A », « Échap » devient « Annuler ») : ui/ui.ts toast(). Vue de dessus au doigt : « touche l'endroit choisi pour poser ».
+- 12 messages réécrits plus courts et plus doux (game/game.ts, ui/ui.ts) : visite chez une amie, porte fermée, maison d'une amie, repeindre un outil, fabrication, rangé dans le sac, tampon, arrivée chez une amie, aménagement, rampe, barbecue, ingrédients pris dans les coffres.
+
 ### 23/12 0h45 : textes (5.12, petite étape)
 - 10 messages réécrits plus courts et plus chaleureux, sans emoji (game/game.ts, ui/ui.ts) : pont, rampe, maison, tente de Mme Brindille, travaux, visites d'animaux, île fermée, kit de rampe, objet à vendre, fin d'aménagement.
 
