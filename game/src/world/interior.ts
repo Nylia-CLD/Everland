@@ -2100,18 +2100,27 @@ export function campReceptionInterior(island) {
         g.add(box(M(2759188, 0.9), -3.86, 0.45, -1.2, 0.04, 0.6, 0.8)),
         g.add(rbox(M(6964784, 0.7), -4.15, 1.4, -1.2, 0.85, 0.1, 1.8, 0.03)));
     for (let t = 0; t < 3; t++) {
-      const cols = sph(
-        M(16752704, 0.5, { emissive: 16740384, emissiveIntensity: 1.4 }),
-        -3.95,
-        0.3 + t * 0.06,
-        -1.2 + (t - 1) * 0.15,
-        0.08,
-        0.12 + t * 0.03,
-        0.06,
-      );
+      // flamme en cône orangé et cœur jaune, sans éclairage (avec l'éclairage doux, les boules sortaient roses)
+      const cols = new THREE.Mesh(new THREE.ConeGeometry(0.07 + (t % 2) * 0.02, 0.3 + (t === 1 ? 0.12 : 0), 10), new THREE.MeshBasicMaterial({ color: 0xff7414 }));
+      cols.position.set(-3.74, 0.32 + (t === 1 ? 0.05 : 0), -1.2 + (t - 1) * 0.13);
+      const coeur = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.16, 8), new THREE.MeshBasicMaterial({ color: 0xffd040 })); coeur.position.y = -0.05; cols.add(coeur);
       ((cols.name = 'flame'), g.add(cols));
     }
-    I.solids.push({ x0: -4.5, x1: -3.8, z0: -2, z1: -0.4 });
+    // 23/12 (7.6) : la cheminée était un coffre en bois avec une lueur ; les flammes étaient cachées dans le coffre.
+    // Entourage de pierres rondes, âtre sombre, bûches et braises devant, pierre de foyer au sol ; flammes ramenées devant.
+    {
+      const pierres = [M(0x9a948a, 0.9), M(0x8a847a, 0.9), M(0xaaa398, 0.9), M(0x7e786e, 0.9)];
+      let q = 0;
+      for (let y = 0.12; y < 1.3; y += 0.17) for (let z = -1.95; z <= -0.45; z += 0.19) {
+        const inOpen = y < 0.86 && Math.abs(z + 1.2) < 0.42; if (inOpen) continue;
+        g.add(sph(pierres[q++ % 4], -3.82, y + ((q * 7) % 3) * 0.01, z + ((q * 5) % 3 - 1) * 0.02, 0.05, 0.085 + (q % 3) * 0.01, 0.1 + (q % 2) * 0.012));
+      }
+      g.add(box(M(0x2a1a14, 0.95), -3.83, 0.45, -1.2, 0.03, 0.82, 0.84));                      // âtre sombre
+      for (const [dz, r] of [[-0.12, 0.3], [0.12, -0.3]]) { const b = cyl(M(0x6a4428, 0.9), 0, 0, 0, 0.055, 0.6, 0.06, 9); b.rotation.set(Math.PI / 2, r, 0); b.position.set(-3.74, 0.14, -1.2 + dz); g.add(b); }   // bûches croisées
+      g.add(sph(new THREE.MeshBasicMaterial({ color: 0xc8380c }), -3.74, 0.1, -1.2, 0.18, 0.04, 0.22));   // braises
+      g.add(rbox(M(0x8e887e, 0.85), -3.55, 0, -1.2, 0.55, 0.05, 1.5, 0.03));                   // pierre de foyer
+    }
+    I.solids.push({ x0: -4.5, x1: -3.3, z0: -2, z1: -0.4 });
     const W = new THREE.PointLight(16748608, 3, 5, 1.6);
     (W.position.set(-3.5, 0.6, -1.2), g.add(W), g.add(posé(tapisRond(1.3, [0xe9d3a8, 0xa84e2a, 0x3f6e48, 0xe8a23a]), -2.55, 1.3)));
     for (const [k, f, ry] of [
