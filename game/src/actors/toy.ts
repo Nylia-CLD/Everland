@@ -689,12 +689,12 @@ export class Toy {
       top(0.2, 0.47, T); sleeves(0.05, T); collar(T2, 0.1, 0.445, 0.014);
       // jupe évasée avec un ourlet ondulé (forme pleine, douce)
       // ourlet remonté (0,065 au lieu de 0,01) : on voit enfin les jambes marcher sous la robe
-      const skirt = (x: number, y: number, z: number) => { const t = (0.26 - y) / 0.2; const r = Math.hypot(x, z * 1.1) - (0.2 + Math.max(0, t) * 0.11 + 0.012 * Math.sin(Math.atan2(z, x) * 9) * Math.max(0, t)); return smaxF(smaxF(r, y - 0.26, 0.03), 0.065 - y, 0.025); };
-      const jupe = new THREE.Mesh(shellGeo('skirt2', skirt, [-0.4, 0.03, -0.4], [0.4, 0.3, 0.4], 0.011), T); jupe.name = 'jupe'; add(this.body, jupe); (this as any).__jupe = jupe;
+      const skirt = (x: number, y: number, z: number) => { const t = (0.26 - y) / 0.2; const r = Math.hypot(x, z * 1.1) - (0.2 + Math.max(0, t) * 0.11 + 0.012 * Math.sin(Math.atan2(z, x) * 9) * Math.max(0, t)); return smaxF(smaxF(r, y - 0.26, 0.03), 0.1 - y, 0.025); };   // 23/12 (6.5) : ourlet à 0,1 (au lieu de 0,065), les pattes se voient de la caméra du jeu
+      const jupe = new THREE.Mesh(shellGeo('skirt3', skirt, [-0.4, 0.03, -0.4], [0.4, 0.3, 0.4], 0.011), T); jupe.name = 'jupe'; add(this.body, jupe); (this as any).__jupe = jupe;
       { // 23/12 (planche robes-jupes) : ourlet crème festonné, deux boutons dorés, nœud crème dans le dos
         const CRM = plush(0xf4ead6, 0.9);
-        const hem = (x: number, y: number, z: number) => { const a = Math.atan2(z, x), top = 0.1 + 0.014 * Math.abs(Math.sin(a * 7)); return smaxF(skirt(x, y, z) - 0.007, Math.max(y - top, 0.06 - y), 0.004); };
-        const hm = new THREE.Mesh(shellGeo('hem2', hem, [-0.42, 0.04, -0.42], [0.42, 0.13, 0.42], 0.009), CRM); hm.name = 'jupe'; add(jupe, hm);
+        const hem = (x: number, y: number, z: number) => { const a = Math.atan2(z, x), top = 0.1 + 0.014 * Math.abs(Math.sin(a * 7)); return smaxF(skirt(x, y, z) - 0.007, Math.max(y - top - 0.035, 0.095 - y), 0.004); };
+        const hm = new THREE.Mesh(shellGeo('hem3', hem, [-0.42, 0.075, -0.42], [0.42, 0.165, 0.42], 0.009), CRM); hm.name = 'jupe'; add(jupe, hm);
         for (const y of [0.37, 0.31]) button(0, y, 0xd4a636);
         let zb = -0.5; for (let k = 0; k < 80; k++) { const d = TS(0, 0.21, zb) - 0.03; if (d < 0.0005) break; zb += Math.max(0.002, d * 0.8); }
         const bw = (x: number, y: number, z: number) => Math.min(ellipsoidF(-0.045, 0.215, zb - 0.016, 0.055, 0.034, 0.024)(x, y, z), ellipsoidF(0.045, 0.215, zb - 0.016, 0.055, 0.034, 0.024)(x, y, z), ellipsoidF(0, 0.213, zb - 0.026, 0.018, 0.022, 0.022)(x, y, z), ellipsoidF(-0.024, 0.15, zb - 0.01, 0.016, 0.042, 0.015)(x, y, z), ellipsoidF(0.024, 0.15, zb - 0.01, 0.016, 0.042, 0.015)(x, y, z));

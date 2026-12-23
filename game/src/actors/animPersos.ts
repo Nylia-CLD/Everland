@@ -615,7 +615,7 @@ function install(g: any) {
   function wavePose(T: any, t: number) {   // salut : bras qui monte avec un petit rebond, 3 coucous du poignet, tête penchée
     const up = outBack(t / 0.3), down = 1 - sm((t - 1.1) / 0.3), e = Math.min(up, 1.08) * down;
     const wv = Math.sin((t - 0.25) * 15) * seg(t, 0.22, 0.35) * down;
-    set(T, C('armR.rx'), -2.55 * e); set(T, C('armR.rz'), (0.45 + wv * 0.38) * e); set(T, C('armR.ry'), wv * 0.25 * e);
+    set(T, C('armR.rx'), -2.55 * e); set(T, C('armR.rz'), (0.95 + wv * 0.38) * e); set(T, C('armR.ry'), wv * 0.25 * e);
     set(T, C('toolSlot.rx'), mix(T.toolRest, Math.PI, sm(e)));
     add(T, 'body.py', 0.05 * bump(t, 0, 0.35)); add(T, 'body.rz', -0.06 * e + 0.03 * wv); set(T, C('head.rz'), 0.14 * e); add(T, 'head.rx', -0.08 * e);
     set(T, C('armL.rz'), -0.18 * e);
