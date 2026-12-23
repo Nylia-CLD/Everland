@@ -1082,3 +1082,19 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Kimono : on aurait dit un pull à bande blanche. Il a maintenant un col croisé qui descend jusqu'à l'obi, et un nœud d'obi dans le dos.
 - Nouveau, d'après la planche 9 : chemise à col (pointes de col, patte boutonnée, poche), haut et jupe plissée, béret penché, bob surpiqué. Ils sont en vente avec les autres tenues et accessoires, et les mannequins de la boutique les portent.
 - Planche : planches/Vetements-avant-apres.jpg. Vérifié : tsc, tests/scen.mjs. Non vérifié : achat en boutique, menu « Mon look ».
+
+## 22/12 — Hache v3 d'après la planche planches-chatgpt/hache.png (toy.ts)
+- Fer plus grand (x1,3 en hauteur) et nettement plus épais et bombé (avant : plat et fin vu de face), vert sauge plus uni, tranchant doré.
+- Fleur crème deux fois plus grande, feuilles plus grandes.
+- Manche plus gros et plus courbé. La poignée en cuir lisse devient un cuir vert enroulé en croisillons en relief, entre deux grosses bagues dorées à rivets. Les bagues de l'œil sont plus grosses.
+- Mêmes origine, longueur (0,78 m), prise et rotation de repos (45°). Planche : planches/Hache-v3-avant-apres.jpg. Non vérifié : gestes de coupe en jeu.
+## 22/12 — Chapeaux d'après la planche planches-chatgpt/chapeaux.png (toy.ts, data.ts)
+- Béret et bob : une fleur crème à cœur doré, avec sa feuille, posée sur le côté (comme sur la planche).
+- Nouveau : capeline (Capeline, 1 700) avec un très large bord souple ondulé, une calotte basse, un ruban de couleur, un grand nœud dans le dos et une fleur.
+- Planche : planches/Chapeaux-planche.jpg. Le chapeau de paille, la casquette et le bonnet sont des modèles Blender : on peut y ajouter la fleur plus tard.
+## 22/12 — Filet v3 d'après la planche planches-chatgpt/filet.png (toy.ts)
+- Cerceau deux fois plus épais, en vert sauge, avec 22 rivets dorés sur les deux faces. L'ourlet vert clair est retiré.
+- Vraie maille : des cordes crème épaisses en losanges, en relief sur la poche (le tulle reste en fond, plus léger).
+- Douille plus large avec rivets, fleur crème bien plus grande à la jonction, grandes feuilles.
+- Manche plus gros, cuir croisé en relief, grosses bagues dorées à rivets, bout en bois arrondi.
+- Même origine, même longueur (1,1 m), même pointe (userData.tip). Planche : planches/Filet-v3-avant-apres.jpg.
