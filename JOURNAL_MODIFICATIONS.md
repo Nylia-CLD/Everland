@@ -3,6 +3,39 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — habitants plus souvent visibles (branche claude/project-thread-goumd8)
+- Cause : chacun restait à moins de 10 m de chez lui pour presque tout, donc le centre du village semblait vide.
+- `vieHabitants.ts` : toutes les 4 minutes, un lieu de rencontre commun est tiré au sort devant la boutique, la mairie, le musée ou le camping (`lieu()`). Environ une fois sur deux, un habitant va y goûter, lire, chanter ou se promener ; les discussions s'y tiennent deux fois sur trois. Un peu moins de temps enfermé à la maison le jour.
+- Mesuré sur 30 moments d'une île à 6 habitants : habitants près d'un bâtiment public 32 % avant, 69 % après ; moments avec au moins deux habitants ensemble à cet endroit 40 % avant, 83 % après.
+- Pas vérifié : jeu à deux, parcours complet à pied en temps réel.
+
+## 23/12 — décor, deuxième passe : petits oiseaux au sol (branche claude/project-thread-goumd8)
+- Nouveau fichier `game/src/world/oiseaux3d.ts` : bandes de 3 à 5 oiseaux (mésange, moineau, rouge-gorge sur l'herbe et la place ; oiseaux de mer sur le sable). Ils se posent, sautillent, picorent, et s'envolent quand on approche à moins de 2,7 m.
+- Décor seulement : pas à attraper, rien d'enregistré, chaque joueur voit les siens. Absents la nuit et sous la grosse pluie. 4 objets dessinés en tout.
+- Vérifié par captures et en déroulant leur vie par script, été et hiver. Pas vu en jouant, ni sur une vraie carte graphique. Les photos de la planche montrent, sauf la première, les ailes repliées avant leur dernière retouche.
+- Reste : habitants plus souvent visibles à l'écran. Planche : `planches/Decor-18-petits-oiseaux.jpg`.
+
+## 23/12 — décor, deuxième passe : murs et toits des bâtiments (branche claude/project-thread-goumd8)
+- Nouveau fichier `game/src/world/murs.ts` : `matiereMurs(groupe, hauteur, force)`, appelé dans `island.ts` pour chaque bâtiment, après la neige. Grain de l'enduit, veines du bois, nuances larges, bas des murs patiné, coulures légères, mousse sur les tuiles. Force 0,5 sur le musée, dont l'extérieur plaît déjà.
+- Les portes et les pièces mobiles gardent leur ancienne matière. Coupé en qualité « basse ».
+- Le coin vert l'hiver entre falaise et plage a disparu.
+- Coût sans carte graphique, face à la mairie : environ +10 % en moyenne et haute, +3 % en basse, même nombre d'objets dessinés.
+- Vérifié par captures, été de jour et hiver de nuit. Planche : `planches/Decor-17-murs-et-toits.jpg`.
+
+## 23/12 — décor, deuxième passe : sols, chemins et falaises (branche claude/project-thread-goumd8)
+- Nouveau fichier `game/src/world/sols.ts` : cartes de matière peintes en code. Herbe à vrais brins, sable avec grains, rides du vent, galets et algues, neige avec relief, traces d'oiseau et de lapin, aiguilles de pin.
+- Bords neige/sable et neige/herbe fondus ; les taches vert vif sous la neige et le liseré vert des falaises ont disparu.
+- Chemins : pierres un peu bombées, grain, usure, mousse dans les joints. Falaises : grain, taches, relief.
+- Matières fines coupées en qualité « basse » (`MATIERE`, réglé dans `applySettings`). Essais : `window.__matiere.value = 1`.
+- Coût mesuré sans carte graphique, sol plein écran : +8 à +14 % en qualité basse, +18 à +28 % en moyenne et haute. Pas mesuré sur une vraie carte graphique.
+- Reste : plus de vie à l'écran. Planche : `planches/Decor-16-sols.jpg`.
+
+## 23/12 — décor, deuxième passe : toits et nuit (branche claude/project-thread-goumd8)
+- Toit du musée : ardoises (`ardoises()` dans `deco.ts`, qui pose la texture d'après la pente) et neige l'hiver. Il restait sans neige car `snowRoof` saute les pièces qui ont un nom, réservées aux parties animées. La façade ne change pas.
+- Neige sur les toits : les rangs de tuiles se devinent dessous.
+- Nuit (`lueurs.ts`) : la lumière orange ajoutée au bleu de la lune donnait du rose sur la neige. Sous une lampe, le bleu s'efface maintenant et la flaque dorée a un bord lisible. Nuit un peu plus sombre (`hemi` dans `game.ts`).
+- Pêche faite au clavier du lancer à la prise (carpe) avec les nouveaux modèles : tout marche.
+- Vérifié par captures, été et hiver. Planche Decor-15-nuit-et-toits.jpg.
 ## 23/12 (nuit) — Trame de tissu des vêtements (branche claude/tissu-vetements, empilée sur claude/matieres-meubles)
 - `world/grainMeubles.ts` : nouvelle sorte 4 « tissu » (fils qui passent dessus/dessous, sur le plan qui fait face à la surface, et irrégularités du fil).
 - `actors/toy.ts` : `clothMat` (tissus à motifs) et nouveau `weave()` (tissu uni, copie de la peluche avec trame) pour les vêtements. La fourrure des personnages garde `plush()` sans trame.
