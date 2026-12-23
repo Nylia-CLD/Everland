@@ -653,3 +653,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Examen « partie neuve » : 2 gels en test sans carte graphique (2,6 s au démarrage, 6,5 s à 75 s de jeu) : à mesurer sur son PC (fil stabilité).
 - [x] 23/12 (créatrice) « Tu peux toujours faire mieux au niveau de toutes les textures » : matière vue de près pour tout le décor des intérieurs (grain.ts). Suite possible : même travail dehors (façades, clôtures, ponts).
 - [x] 23/12 Revue de nuit : fenêtres des lieux publics avec ciel de nuit, lanternes du jardin allumées.
+
+## 23/12 — hauts d'après la planche
+- [x] Chemise boutons dorés et col rond, ciré boutons bruns et poches, kimono obi brique et nœud devant (planches/Hauts-planche.jpg)
+- [ ] Kimono : petites fleurs imprimées sur les manches (planche)
