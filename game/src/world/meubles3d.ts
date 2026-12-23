@@ -957,6 +957,37 @@ function fairyMirror() {
   star(K, Au, 0, cy + b + 0.06, 0, 0.04);
   return K.build();
 }
+/** lampadaire « atomique » rétro : trépied fin à embouts, tige chromée, trois globes crème sur bras courbés */
+function atomicLamp() {
+  const K = new Kit(), Cr = chrome(), Bk = vinyl(0x2e2a2a), Rd = vinyl(0xd83a3a);
+  let glow = MC.get('globeRetro'); if (!glow) { glow = new THREE.MeshStandardMaterial({ color: 0xfff3d8, emissive: 0xffd890, emissiveIntensity: 0.55, roughness: 0.4 }); MC.set('globeRetro', glow); }
+  for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; K.tube(Bk, [[0, 0.22, 0], [Math.sin(a) * 0.12, 0.1, Math.cos(a) * 0.12], [Math.sin(a) * 0.22, 0.015, Math.cos(a) * 0.22]], 0.011, 0, 0, 0, 10); K.ball(Cr, 0.02, Math.sin(a) * 0.22, 0.015, Math.cos(a) * 0.22, 1, 0.6, 1); }
+  K.cyl(Cr, 0.014, 1.0, 0, 0.7, 0, 0.014); K.ball(Rd, 0.03, 0, 0.62, 0);
+  for (const [a, y, L] of [[0.2, 1.05, 0.22], [2.3, 0.95, 0.24], [4.3, 1.14, 0.18]] as const) {
+    const x = Math.sin(a) * L, z = Math.cos(a) * L;
+    K.tube(Cr, [[0, y - 0.12, 0], [x * 0.5, y - 0.02, z * 0.5], [x, y, z]], 0.008, 0, 0, 0, 10);
+    K.ball(glow, 0.075, x, y + 0.06, z); K.cyl(Bk, 0.03, 0.03, x, y, z, 0.04);                                   // globe et douille
+  }
+  K.ball(Cr, 0.022, 0, 1.2, 0);
+  return K.build();
+}
+/** téléphone rétro à cadran sur un guéridon tulipe */
+function retroPhone() {
+  const K = new Kit(), Cr = chrome(), Wt = vinyl(0xf6ecd8), Mt = vinyl(0x6ab8b0), Mtd = vinyl(0x4f9a92), H = 0.6;
+  K.cyl(Cr, 0.17, 0.025, 0, 0, 0, 0.19, 0, 0, 0, 28); K.turned(Wt, [[0, 0], [0.05, 0], [0.025, 0.15], [0.02, H - 0.12], [0.06, H - 0.03], [0, H - 0.03]], 0, 0.02, 0);   // pied tulipe
+  K.cyl(Wt, 0.24, 0.03, 0, H - 0.03, 0, 0.24, 0, 0, 0, 32); K.ring(Cr, 0.24, 0.008, 0, H - 0.015, 0, Math.PI / 2);   // plateau à jonc chromé
+  const y = H;
+  K.box(Mt, 0.2, 0.08, 0.16, 0, y + 0.04, 0, 0.035, -0.2);                                                       // corps incliné
+  K.cyl(Wt, 0.05, 0.012, 0, y + 0.085, 0.035, 0.05, -0.2 + Math.PI / 2 - Math.PI / 2, 0, 0, 24);
+  K.add(new THREE.CylinderGeometry(0.052, 0.052, 0.012, 24), Wt, 0, y + 0.09, 0.03, -0.2);                        // cadran
+  for (let k = 0; k < 10; k++) { const a = k * 0.55 - 1.2; K.ball(Mtd, 0.007, Math.sin(a) * 0.036, y + 0.098 + Math.cos(a) * 0.036 * Math.sin(0.2) * -1, 0.03 + Math.cos(a) * 0.036 * Math.cos(0.2), 1, 0.5, 1); }   // trous du cadran
+  K.ball(Cr, 0.01, 0, y + 0.098, 0.03);
+  for (const sx of [-1, 1]) K.box(Mtd, 0.03, 0.03, 0.03, sx * 0.075, y + 0.095, -0.05, 0.01);                   // fourches
+  K.cyl(Mt, 0.016, 0.2, 0, y + 0.13, -0.05, 0.016, 0, 0, Math.PI / 2, 12);                                        // combiné
+  for (const sx of [-1, 1]) K.ball(Mt, 0.032, sx * 0.1, y + 0.13, -0.05, 1, 0.7, 1.15);
+  K.tube(vinyl(0x2e2a2a), [[0.1, y + 0.03, -0.07], [0.15, y + 0.01, -0.12], [0.1, y + 0.005, -0.17], [0.13, y + 0.003, -0.2]], 0.005, 0, 0, 0, 16);   // cordon
+  return K.build();
+}
 function counterStool() {
   const K = new Kit(), R = vinyl(0xd83a3a), C = vinyl(0xf6ecd8), Cr = chrome(), H = 0.5;
   K.cyl(Cr, 0.16, 0.03, 0, 0.015, 0, 0.18, 0, 0, 0, 24); K.cyl(Cr, 0.025, H - 0.1, 0, (H - 0.1) / 2 + 0.03, 0, 0.03); K.ring(Cr, 0.12, 0.012, 0, 0.2, 0, Math.PI / 2);
@@ -1442,6 +1473,8 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D, st
   ['f_feerie_miroir', 'Miroir de fée', 3800, fairyMirror, '🪞'],
   ['f_retro_tabouret', 'Tabouret de comptoir rétro', 1300, counterStool, '🪑'],
   ['f_retro_jukebox', 'Juke-box', 6800, jukebox, '🎵'],
+  ['f_retro_lampadaire', 'Lampadaire atomique', 2600, atomicLamp, '💡'],
+  ['f_retro_telephone', 'Téléphone rétro sur guéridon', 2200, retroPhone, '📞'],
   ['f_nautique_barre', 'Barre de navire', 2600, shipWheel, '⚓', 1, 1, 'both'],
   ['f_nautique_ancre', 'Ancre sur socle', 2400, anchorStatue, '⚓', 1, 1, 'both'],
   ['f_nautique_coffre', 'Coffre de marin', 3200, seaChest, '🧰'],
