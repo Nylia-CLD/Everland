@@ -1,4 +1,4 @@
-# Modèles stylisés « doux » pour Petite Île à Deux : sapins en étages arrondis, rochers galets.
+# Modèles stylisés « doux » pour Everland : sapins en étages arrondis, rochers galets.
 # Lancement : python3 blender/stylized.py  -> public/stylized.glb
 import bpy, bmesh, math, random, sys
 from mathutils import Vector

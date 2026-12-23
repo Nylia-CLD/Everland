@@ -1,6 +1,6 @@
 // GIF : la porte s'ouvre vraiment quand on entre, puis se referme ; même chose en sortant
 import { open } from './base.mjs'; import { prep, step, film, gif } from './lib.mjs';
-const HTML = process.env.HTML || '/tmp/out3/Petite Ile a Deux - TEST.html';
+const HTML = process.env.HTML || '/tmp/out3/Everland - TEST.html';
 const { browser, page } = await open(HTML, 760, 520);
 await prep(page);
 for (const kind of (process.env.KINDS || 'boutique,mairie').split(',')) {

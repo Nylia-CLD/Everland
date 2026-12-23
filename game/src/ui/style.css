@@ -1,6 +1,6 @@
 @font-face { font-family: 'Baloo 2'; src: url('./fonts/baloo-2-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
 @font-face { font-family: 'Baloo 2'; src: url('./fonts/baloo-2-latin-700-normal.woff2') format('woff2'); font-weight: 600 700; }
-/* Petite Île à Deux — interface « carnet de vacances »
+/* Everland — interface « carnet de vacances »
    crème + lagon + corail, Fredoka (titres) / Nunito (textes), rien ne défile : tout tient à l'écran. */
 :root {
   --cream: #fffaf0; --paper: #fff6e3; --paper2: #fbecd0; --line: #edd9b2; --ink: #5a4632; --ink2: #8a7258;
@@ -175,11 +175,6 @@ kbd { font-family: var(--title); font-weight: 600; font-size: 11px; line-height:
 .cr-body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
 .cr-panel .go { align-self: stretch; justify-content: center; }
 /* chargement / transitions */
-.loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: linear-gradient(160deg, #a9e3f3, #c9f1dc); z-index: 20; color: var(--teal-d); }
-.loading .logo { font-family: var(--title); font-weight: 600; font-size: clamp(34px, 7vh, 60px); color: #fff; text-shadow: 0 3px 0 var(--teal), 0 6px 0 var(--teal-d); }
-.loading .bar { width: min(340px, 70vw); height: 16px; border-radius: 999px; background: rgba(255, 255, 255, .6); overflow: hidden; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .06); }
-.loading .bar i { display: block; height: 100%; width: 8%; background: linear-gradient(90deg, var(--coral), var(--gold)); border-radius: 999px; transition: width .3s; }
-.loading .bar.busy i { width: 40%; animation: busy 1.1s ease-in-out infinite alternate; } @keyframes busy { to { margin-left: 60%; } }
 .fade { position: fixed; inset: 0; background: #2a2230; opacity: 0; transition: opacity .4s; z-index: 30; display: grid; place-items: center; pointer-events: none; }
 .fade.on { opacity: 1; }
 .fade.vol { background: linear-gradient(#8fc6ea, #d4ecf6 70%, #f4f0dc); overflow: hidden; }
@@ -244,7 +239,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 
   --lift: 0 2px 0 rgba(255,255,255,.7) inset, 0 4px 0 #e2cba1, 0 10px 18px -6px rgba(90,60,30,.35);
 }
 /* titres : crème cerné de brun, ombre portée */
-.title, .screen h1, .loading .logo {
+.title, .screen h1 {
   font-family: var(--title); font-weight: 800; letter-spacing: .5px; color: #fffdf4; line-height: 1;
   text-shadow: 0 0 0 #6b4a2e, 2px 2px 0 #6b4a2e, -2px 2px 0 #6b4a2e, 2px -2px 0 #6b4a2e, -2px -2px 0 #6b4a2e, 0 3px 0 #6b4a2e, 3px 0 0 #6b4a2e, -3px 0 0 #6b4a2e, 0 -3px 0 #6b4a2e,
                0 7px 0 #6b4a2e, 0 12px 18px rgba(20, 50, 60, .45);
@@ -258,10 +253,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 
 
 /* fond animé */
 .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
-.screen, .loading { background: #3bb3c8 !important; isolation: isolate; }
-.loading { gap: 26px; } .loading small { color: #fff; font-family: var(--title); font-weight: 700; font-size: 18px; text-shadow: 0 2px 0 rgba(0,60,80,.35); }
-.loading .bar { height: 22px; background: rgba(255,250,235,.85); box-shadow: 0 0 0 4px #fffaf0, 0 0 0 7px #6b4a2e, 0 10px 20px rgba(0,40,60,.35); width: min(380px, 72vw); }
-.loading .bar i { background: repeating-linear-gradient(-45deg, #ffcf5a 0 12px, #f7b733 12px 24px); box-shadow: inset 0 3px 0 rgba(255,255,255,.45); }
+.screen { background: #3bb3c8 !important; isolation: isolate; }
 
 /* boutons */
 .btn { font-family: var(--title); font-weight: 800; letter-spacing: .3px; border-radius: 999px; position: relative; overflow: hidden;
@@ -410,26 +402,9 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 
   --pill: inset 0 2px 0 rgba(255,255,255,.7), 0 0 0 2px var(--brown), 0 3px 0 2px var(--brown-d);
 }
 body, .ui { font-family: var(--body); color: var(--ink); }
-.title, .screen h1, .loading .logo, .win header h3, .clock .time, .moneybadge b, .dialog .who, .cr-panel h1.title { font-family: var(--title) !important; letter-spacing: 0 !important; }
+.title, .screen h1, .win header h3, .clock .time, .moneybadge b, .dialog .who, .cr-panel h1.title { font-family: var(--title) !important; letter-spacing: 0 !important; }
 
 /* ---------- chargement ---------- */
-.ld { display: grid; place-items: center; transition: opacity .45s; z-index: 50; }
-.ld.out { opacity: 0; }
-.ld-center { display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translateY(-4vh); }
-.ld-coin { animation: ldhop 1.1s cubic-bezier(.3,1.6,.5,1) infinite; filter: drop-shadow(0 6px 6px rgba(0,50,60,.35)); }
-.ld-coin .ico { width: 64px; height: 64px; }
-@keyframes ldhop { 0%,100% { transform: translateY(0) rotate(0) } 40% { transform: translateY(-16px) rotate(-12deg) } 60% { transform: translateY(-16px) rotate(12deg) } }
-.ld-title { margin: 6px 0 0; font-family: var(--title); font-weight: 700; font-size: clamp(40px, 8vh, 78px); color: #fffaf0; line-height: 1;
-  text-shadow: 0 3px 0 var(--brown-d), 0 -2px 0 var(--brown-d), 3px 0 0 var(--brown-d), -3px 0 0 var(--brown-d), 2px 2px 0 var(--brown-d), -2px 2px 0 var(--brown-d), 2px -2px 0 var(--brown-d), -2px -2px 0 var(--brown-d), 0 9px 0 var(--brown-d), 0 16px 24px rgba(0,40,60,.4); }
-.ld-sub { margin: 4px 0 18px; font-family: var(--title); font-style: italic; font-weight: 600; color: #fff; font-size: 19px; text-shadow: 0 2px 4px rgba(0,50,70,.5); }
-.ld-card { width: min(440px, 80vw); padding: 16px 18px 12px; border-radius: 22px; background: var(--panel); box-shadow: var(--bd); }
-.ld-track { height: 20px; border-radius: 999px; background: var(--tan); box-shadow: inset 0 3px 4px rgba(120,80,40,.25), 0 0 0 2px var(--brown); overflow: hidden; }
-.ld-track i { display: block; height: 100%; width: 0; border-radius: 999px; background: repeating-linear-gradient(-45deg, #8fd16a 0 12px, #79c255 12px 24px); background-size: 34px 34px; box-shadow: inset 0 3px 0 rgba(255,255,255,.4); animation: ldstripe 1s linear infinite; }
-@keyframes ldstripe { to { background-position: 34px 0 } }
-.ld-row { display: flex; justify-content: space-between; margin-top: 9px; font-weight: 800; font-size: 14px; color: var(--ink2); } .ld-pct { color: var(--ink); font-family: var(--title); }
-.ld-tip { position: absolute; bottom: 5vh; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; align-items: center; max-width: min(640px, 88vw); padding: 10px 18px 10px 10px; border-radius: 999px; background: rgba(253,246,232,.94); box-shadow: 0 0 0 2px var(--brown), 0 8px 18px -6px rgba(0,40,60,.4); font-weight: 700; font-size: 15px; }
-.ld-tip b { flex: none; padding: 4px 12px; border-radius: 999px; background: var(--sun); box-shadow: inset 0 -2px 0 var(--sun-d); font-family: var(--title); }
-.ld-tip span { opacity: 0; transition: opacity .3s; } .ld-tip span.in { opacity: 1; }
 
 /* ---------- HUD minimal ---------- */
 .hud { position: absolute; inset: 0 auto auto auto; right: 18px; top: 16px; left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
@@ -588,7 +563,7 @@ canvas.map { border-radius: 18px; box-shadow: 0 0 0 3px var(--brown), 0 0 0 6px 
   --p-grn: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(40,90,30,.22), 0 0 0 2px #5c9b42, 0 4px 0 1px #4d8636; }
 .ico.art { stroke: none !important; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(90,55,25,.25)); vertical-align: middle; pointer-events: none; }
 /* panneaux */
-.win:not(.phone), .dialog, .clock, .ld-card, .isle, .cr-panel {
+.win:not(.phone), .dialog, .clock, .isle, .cr-panel {
   background: var(--pnl) !important; border: 6px solid var(--fr) !important; border-radius: 30px !important; box-shadow: var(--frame) !important; }
 .win:not(.phone)::before { display: none !important; }
 .win:not(.phone) { padding: 14px 18px 12px !important; }
@@ -662,7 +637,6 @@ canvas.map { border-radius: 18px; box-shadow: 0 0 0 3px var(--brown), 0 0 0 6px 
 .apps i { border-radius: 22px !important; }
 .apps i .ico { width: 46px !important; height: 46px !important; filter: drop-shadow(0 3px 2px rgba(0,0,0,.22)) !important; }
 .apps button:hover i .ico { transform: scale(1.12) rotate(-6deg); transition: transform .2s; }
-.ld-coin .ico { width: 92px !important; height: 92px !important; }
 .side.empty .ico { width: 84px !important; height: 84px !important; }
 @media (max-width: 760px) {
   .win header h3 { font-size: 19px !important; padding: 6px 18px 8px !important; }

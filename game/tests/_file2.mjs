@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-await p.goto('file:///mnt/user-data/outputs/Petite%20Ile%20a%20Deux%20-%20jeu.html'); await p.waitForSelector('.creator2', { timeout: 240000 }); await p.waitForTimeout(2500);
+await p.goto('file:///mnt/user-data/outputs/Everland%20-%20jeu.html'); await p.waitForSelector('.creator2', { timeout: 240000 }); await p.waitForTimeout(2500);
 await p.screenshot({ path: '/tmp/f_cr.png' });
 await p.fill('#nm', 'Test'); await p.click('.c2-go'); await p.click('.c2-confirm .yes'); await p.waitForSelector('.isle', { timeout: 60000 }); await p.waitForTimeout(400); await p.click('.isle[data-n="0"]'); await p.click('.go');
 await p.waitForFunction(() => window.__game?.player, null, { timeout: 240000 }); await p.waitForTimeout(6000);

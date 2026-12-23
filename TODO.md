@@ -1,4 +1,4 @@
-# Petite Île à Deux — tout ce qu'elle a demandé (à relire AVANT chaque étape, rien oublier)
+# Everland — tout ce qu'elle a demandé (à relire AVANT chaque étape, rien oublier)
 
 Légende : [ ] à faire · [x] fait et vérifié en capture
 
@@ -92,7 +92,7 @@ Après chaque lot : build, scen/mp/testfile, captures en jeu (pas seulement plan
 - [ ] Icônes d'objets (inventaire + ramassage) : orange, bois (« cylindre marron »), pierre (« juste un caillou ») sont moches. Pistes : rendu depuis vrais modèles 3D ou illustration.
 - [x] (à valider) Jauge de pêche : moins de texte, pas d'emoji, autre police (visuel dans conception/retours/peche_jauge.py, branche tqco7s).
 - [ ] Dialogues de construction à refaire dans le nouveau style.
-- [x] (à valider) Écran de chargement beaucoup plus beau : scène illustrée animée (la version « carte » a été refusée).
+- [x] (à valider) Écran de chargement beaucoup plus beau : vraie île en 3D selon la saison (versions « carte » et « dessin plat » refusées).
 - [x] Bug chargement : pourcentage bloqué (~22 %, ~40 %) puis saut à 100 ; astuces pas toujours affichées (corrigé, mesuré sur l'île TEST).
 - [ ] Bug trouvé par les bots : erreur `tick22` (lance-pierre, fire22) quand on change d'outil en pleine action.
 ## Message du 21/12 (4 h 24) — corrections de base

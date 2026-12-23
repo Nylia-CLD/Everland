@@ -5,6 +5,7 @@
 // 23/12 : copies de secours automatiques (avant chaque nouvelle version, avant un import), sauvegarde abîmée
 // réparée au démarrage, import qui ne laisse jamais une partie à moitié écrite, alerte si le navigateur est plein.
 
+/** identifiant technique : garde l'ancien nom du jeu, sinon les parties déjà exportées ne se rechargeraient plus */
 const FORMAT = 'petite-ile-a-deux/partie';
 /** clés jamais exportées : identité du navigateur et jeu à deux en cours (propres à cet ordinateur) */
 const LOCALES = ['ile-moi', 'ile-heberge', 'ile-rejoindre', 'ile-version-jouee'];
@@ -34,10 +35,10 @@ export function lirePartie(test: boolean): Partie {
   return { format: FORMAT, v: 1, date: new Date().toISOString(), test, version: String(W.__ILE_V__ ?? 'dev'), cles };
 }
 
-/** télécharge la partie dans un fichier « ma-petite-ile-AAAA-MM-JJ-HHhMM.json » */
+/** télécharge la partie dans un fichier « everland-partie-AAAA-MM-JJ-HHhMM.json » */
 export function exporterPartie(test: boolean) {
   const P = lirePartie(test), d = new Date(), z = (n: number) => String(n).padStart(2, '0');
-  const nom = `ma-petite-ile${test ? '-TEST' : ''}-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}.json`;
+  const nom = `everland-partie${test ? '-TEST' : ''}-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}.json`;
   const url = URL.createObjectURL(new Blob([JSON.stringify(P)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = nom; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
@@ -47,7 +48,7 @@ export function exporterPartie(test: boolean) {
 /** vérifie un fichier de partie ; renvoie un message d'erreur simple ou la partie */
 export function lireFichier(texte: string): Partie | string {
   let P: any; try { P = JSON.parse(texte); } catch { return 'Ce fichier n\'est pas une partie du jeu (il est illisible ou coupé). Ta partie actuelle n\'a pas été touchée.'; }
-  if (!P || P.format !== FORMAT || !P.cles || typeof P.cles !== 'object') return 'Ce fichier n\'est pas une partie de Petite Île à Deux. Ta partie actuelle n\'a pas été touchée.';
+  if (!P || P.format !== FORMAT || !P.cles || typeof P.cles !== 'object') return 'Ce fichier n\'est pas une partie de Everland. Ta partie actuelle n\'a pas été touchée.';
   if (!P.cles['ile-save']) return 'Ce fichier ne contient pas de personnage : il est peut-être vide. Ta partie actuelle n\'a pas été touchée.';
   if (!lisible(P.cles['ile-save'])) return 'La partie dans ce fichier est abîmée. Ta partie actuelle n\'a pas été touchée.';
   // toutes les valeurs doivent être du texte (un fichier modifié à la main peut contenir n'importe quoi)

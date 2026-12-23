@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-export async function open(html = '/tmp/out/Petite Ile a Deux - TEST.html', vw = 900, vh = 640) {
+export async function open(html = '/tmp/out/Everland - TEST.html', vw = 900, vh = 640) {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
   const page = await browser.newPage({ viewport: { width: vw, height: vh } });
   page.on('console', (m) => { const t = m.text(); if (/anim-persos|rror/.test(t)) console.log('[page]', t.slice(0, 300)); });

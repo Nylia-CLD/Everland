@@ -3,7 +3,7 @@
 // Une « saccade » = une image où un point saute beaucoup plus loin que dans les images voisines.
 import { open } from './base.mjs';
 import fs from 'fs';
-const { browser, page } = await open(process.env.HTML || '/tmp/out/Petite Ile a Deux - TEST.html', 400, 300);
+const { browser, page } = await open(process.env.HTML || '/tmp/out/Everland - TEST.html', 400, 300);
 await page.evaluate(() => { window.__forceHour = 11; window.__vt.go(); for (let i = 0; i < 5; i++) window.__vt.step(1 / 60); });
 const E = (f, a) => page.evaluate(f, a);
 // enregistreur dans la page

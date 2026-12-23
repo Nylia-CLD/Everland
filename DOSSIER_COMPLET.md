@@ -1,4 +1,4 @@
-# Dossier complet — « Petite Île à Deux » (projet Everland)
+# Dossier complet — Everland (ancien nom : « Petite Île à Deux »)
 
 Photo du projet au **23/12, vers 15 h 35 (heure de Paris)**. Ce fichier raconte tout depuis le début : ce qui a été ajouté, changé, enlevé ou refusé, comment on travaille, ce qui est en cours et ce qui reste.
 
@@ -32,7 +32,7 @@ Photo du projet au **23/12, vers 15 h 35 (heure de Paris)**. Ce fichier raconte 
 ## 1. Reprendre le projet en 5 minutes
 
 - **Le jeu** : un jeu 3D cosy dans le navigateur, à deux, sur une île. Monnaie : les Poufs. TypeScript + three.js + Vite, modèles Blender ou écrits en code.
-- **Jouer** : ouvrir `Petite Ile a Deux - jeu.html` (vraie partie) ou `Petite Ile a Deux - TEST.html` (île déjà finie, beaucoup de Poufs) dans Chrome ou Edge. Rien à installer.
+- **Jouer** : ouvrir `Everland - jeu.html` (vraie partie) ou `Everland - TEST.html` (île déjà finie, beaucoup de Poufs) dans Chrome ou Edge. Rien à installer.
 - **Le code** est dans `game/`. Les 2 HTML sont fabriqués à partir de lui. **On ne modifie jamais les HTML à la main.**
 
 ```
@@ -207,7 +207,7 @@ Le numéro de PR permet de retrouver le détail dans `HISTORIQUE_COMPLET.md` et 
 
 ### 4.3 Refusé par la créatrice
 - Interface « parchemin », « noyer et laiton », « lin clair » : « même chose, juste les couleurs qui changent ».
-- Écran de chargement en carte avec un bateau.
+- Écran de chargement en carte avec un bateau, puis en dessin plat (îlot, maison, mouette).
 - Premières icônes (orange, bois, pierre) : moches. Les icônes « peintes » : mieux, mais trop réalistes.
 - Premières animations d'outils : « moche et pas adapté à l'outil ». Elle veut des GIF, pas 4 images fixes.
 - Premiers modèles d'outils en main, et la caméra qui bougeait à cause des arbres.

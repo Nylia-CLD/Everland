@@ -1,4 +1,4 @@
-# Petite Île à Deux : fiche de conception (à jour du 19/12)
+# Everland : fiche de conception (à jour du 19/12)
 
 ## Le jeu en une phrase
 Toi et ton copain vivez sur une petite île cosy : vous pêchez, attrapez des insectes, déterrez des fossiles, récoltez et vendez pour gagner des Poufs, vous décorez vos maisons et l'île, vous remplissez le musée et vous transformez l'île à votre goût, à deux, en direct.

@@ -1,6 +1,6 @@
 // @ts-nocheck — code géométrique écrit en JS simple
 /* =====================================================================
-   Petite Île à Deux — CRÉATURES AQUATIQUES REFAITES (creatures3d)
+   Everland — CRÉATURES AQUATIQUES REFAITES (creatures3d)
    Appelé au début de fishMesh() (props.ts). Tête vers +z, dos vers +y.
    Ici : la méduse. Les poissons sont dans poissons3d.ts, le reste de la
    faune marine dans marins3d.ts.

@@ -1,4 +1,4 @@
-# CONTEXTE COMPLET — « Petite Île à Deux » (à lire en entier avant de toucher à quoi que ce soit)
+# CONTEXTE COMPLET — « Everland » (à lire en entier avant de toucher à quoi que ce soit)
 
 > **Lire d'abord `DOSSIER_COMPLET.md`** : état du projet au 23/12, méthodes, travail en cours. Le présent fichier décrit surtout le jeu d'avant le 21/12.
 
@@ -41,8 +41,8 @@ Ce fichier sert à reprendre le projet depuis un autre compte Claude, sans rien 
 Jeu cosy 3D dans le navigateur, façon « île de vacances » à 2 joueurs (elle et son copain). On construit l'île, on décore, on pêche, on attrape des insectes, il y a un musée, une boutique, une mairie, un camping, un aéroport et des habitants. La monnaie s'appelle les **Poufs** (symbole : étoile à 16 branches). Le cycle jour/nuit dure 60 minutes et les saisons suivent la vraie date.
 
 ### Livrables (à chaque étape)
-- `/mnt/user-data/outputs/Petite Ile a Deux - jeu.html` : le jeu (un seul fichier, hors ligne).
-- `/mnt/user-data/outputs/Petite Ile a Deux - TEST.html` : l'île TEST déjà terminée et décorée « en vraies conditions », avec beaucoup de Poufs et tout le musée rempli. C'est là qu'elle vérifie.
+- `/mnt/user-data/outputs/Everland - jeu.html` : le jeu (un seul fichier, hors ligne).
+- `/mnt/user-data/outputs/Everland - TEST.html` : l'île TEST déjà terminée et décorée « en vraies conditions », avec beaucoup de Poufs et tout le musée rempli. C'est là qu'elle vérifie.
 - `/mnt/user-data/outputs/planches/*.png` : les planches.
 - On les produit avec : `cd game && npx tsc --noEmit && npx vite build && node scripts_single.mjs`.
 
@@ -292,7 +292,7 @@ Gros chantiers :
 - Fin de la boucle autonome le 18/12 après-midi : attendre les retours de l'utilisatrice avant de reprogrammer des rappels.
 
 ### Dossier sur son PC (19/12)
-`C:\Users\greve\Desktop\projets\Petite Ile a Deux` : les 2 HTML, `Petite Ile a Deux - projet complet.zip`, CONTEXTE_PROJET.md, TODO.md, README.md, DESIGN.md, CREDITS.md, `planches/`, `blender/` (scripts actuels seulement), `conception/` (premières planches de style). Les anciens zips de code et les vieux scripts Blender ont été supprimés. Quand on livre, mettre à jour CE dossier aussi (device_commit_files, fichiers > 25 Mo par file_uuid).
+`C:\Users\greve\Desktop\projets\Petite Ile a Deux` : les 2 HTML, `Everland - projet complet.zip`, CONTEXTE_PROJET.md, TODO.md, README.md, DESIGN.md, CREDITS.md, `planches/`, `blender/` (scripts actuels seulement), `conception/` (premières planches de style). Les anciens zips de code et les vieux scripts Blender ont été supprimés. Quand on livre, mettre à jour CE dossier aussi (device_commit_files, fichiers > 25 Mo par file_uuid).
 
 ### 19/12 — premier lot fondé sur les planches Gemini
 Les deux HTML autonomes intègrent directement les modifications. Les archives sont restées intactes et ne contiennent donc pas le lot. Garder les HTML actuels si de nouvelles modifications sont faites. Ne pas reconstruire depuis une ancienne archive sans reporter ces ajouts.

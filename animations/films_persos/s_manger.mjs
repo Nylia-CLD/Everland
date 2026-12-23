@@ -1,7 +1,7 @@
 // GIF : manger un biscuit (à deux mains, trois bouchées, miettes, tape sur le ventre)
 import { open } from './base.mjs'; import { prep, step, film, gif } from './lib.mjs';
 import { SPOT } from './spot.mjs';
-const { browser, page } = await open(process.env.HTML || '/tmp/out4/Petite Ile a Deux - TEST.html', 760, 520);
+const { browser, page } = await open(process.env.HTML || '/tmp/out4/Everland - TEST.html', 760, 520);
 await prep(page);
 const L = await page.evaluate(SPOT);
 await page.evaluate((L) => { const g = window.__game; g.pos.set(L.x, window.__hAt(L.x, L.z), L.z); g.player.root.position.copy(g.pos); g.facing = 0.4; g.player.root.rotation.y = 0.4;

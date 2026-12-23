@@ -1,13 +1,13 @@
-# Petite Île à Deux
+# Everland
 
 Jeu cosy en 3D dans le navigateur : une petite île à partager à deux, chacun sur son PC, sans stress.
 
 ## Ce qu'il y a dans ce dossier
 | Fichier / dossier | À quoi il sert |
 |---|---|
-| `Petite Ile a Deux - jeu.html` | Le jeu. Double-clic → s'ouvre dans Chrome ou Edge, marche hors ligne. |
-| `Petite Ile a Deux - TEST.html` | L'île TEST déjà construite et décorée (beaucoup de Poufs, musée rempli) pour tout vérifier vite. |
-| `Petite Ile a Deux - projet complet.zip` | Tout le code du jeu + les scripts Blender + les références. C'est ce qu'il faut donner à un autre compte Claude. |
+| `Everland - jeu.html` | Le jeu. Double-clic → s'ouvre dans Chrome ou Edge, marche hors ligne. |
+| `Everland - TEST.html` | L'île TEST déjà construite et décorée (beaucoup de Poufs, musée rempli) pour tout vérifier vite. |
+| `Everland - projet complet.zip` | Tout le code du jeu + les scripts Blender + les références. C'est ce qu'il faut donner à un autre compte Claude. |
 | `CONTEXTE_PROJET.md` | Le mode d'emploi complet du projet pour reprendre le travail (« continue le projet »). |
 | `TODO.md` | La liste des demandes et ce qui est fait. |
 | `DESIGN.md` | La fiche de conception du jeu (ce qu'on y fait, les lieux, les personnages). |
@@ -58,4 +58,3 @@ Les deux HTML contiennent le jeu autonome. Fermer puis rouvrir après sauvegarde
 - Espace devant le barbecue pour allumer puis cuisiner avec un aliment du sac. Espace devant la grande roue pour monter, Espace pour descendre.
 - V inverse la vue dans la galerie de paléontologie. Utiliser Espace à la porte du jardin aux papillons et au fond du tunnel pour revenir au hall.
 - Le capitaine vend des billets de 800 Poufs et donne priorité à un billet en sac. La destination est tirée au sort. Le jour du jeu dure six heures réelles. Le marché des navets dépend du dimanche de 6 h à 13 h sur l’horloge locale.
-"# Everland" 

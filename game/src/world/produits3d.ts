@@ -1,6 +1,6 @@
 // @ts-nocheck — code géométrique écrit en JS simple (pas de types utiles ici)
 /* =====================================================================
- Petite Île à Deux — RÉCOLTES DU POTAGER EN VRAIE 3D  (produits3d)
+ Everland — RÉCOLTES DU POTAGER EN VRAIE 3D  (produits3d)
  ---------------------------------------------------------------------
  Appelé au début de itemMesh() (props.ts), qui fabrique le modèle d'un objet
  (sac, main, sol, vignettes). Si l'id n'est pas géré ici, on renvoie null

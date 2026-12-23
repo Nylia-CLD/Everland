@@ -1,7 +1,22 @@
-# Journal des modifications — Petite Île à Deux
+# Journal des modifications — Everland
 
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
+
+## 23/12 — Écran de chargement refait : la vraie île en 3D (branche claude/project-thread-l5i1u3)
+- Demande : « le chargement est toujours dégueulasse ». Le dessin plat (îlot, maison, mouette, bulle) est supprimé.
+- Fond : photo de l'île TEST rendue par le jeu, une par saison (`game/public/chargement/`, 0,55 Mo en tout ; fabrication : `conception/chargement/`). Nuages, neige ou pétales ou feuilles, reflets, lent zoom avant, hydravion du jeu au bout de la barre.
+- L'écran est écrit dans `game/index.html`, avant les modèles : affiché en 0,1 s au lieu de 1,9 s de page vide (mesuré sur l'île TEST). `scripts_single.mjs` met les images au début de la page et les modèles au repère `<!--modeles-->`.
+- `loading.ts` : la barre est une animation confiée au navigateur, elle avance aussi pendant les calculs longs. Plus de pourcentage : il restait bloqué. Part de chaque étape revue dans `main.ts`. On attend 3 images du jeu avant le fondu.
+- Styles dans `ui/chargement.css` ; toutes les anciennes règles `.ld-*` et `.loading` retirées des trois autres fichiers.
+- `terrain.ts` : une ligne droite se voyait dans la mer au bord de la carte des profondeurs ; fondu.
+- Durée totale du chargement inchangée (64 s contre 66 s sur la machine de test, sans carte graphique).
+- Vérifié : `demarrage.mjs --rapide` 8 sur 8, création puis choix de l'île, téléphone droit et couché, tablette, écran large. Planche : `planches/Chargement-3D.jpg`.
+
+## 23/12 — Le jeu s'appelle Everland
+- Nom affiché changé partout (titre de page, écran de chargement, billet, nom d'île proposé, message d'import, documents). Fichiers : `Everland - jeu.html`, `Everland - TEST.html`, `Everland - projet complet.zip` (contenu du zip inchangé, 19/12).
+- Nouveau logo (écran de chargement) et nouvelle icône d'onglet, fabriqués par `conception/logo/fabriquer.py`. Le logo reste affiché pendant tout le chargement ; le nom de l'île passe dans la pastille.
+- Gardés exprès avec l'ancien nom : `FORMAT` (partie.ts), `PREFIX` (net.ts), la graine `petite-ile-v3-` (island.ts) et les clés `ile-…`. Les changer casserait les parties existantes. Une île nommée « Petite Île à Deux » s'affiche Everland.
 
 ## 23/12 (15 h 30) — dossier complet depuis le début (branche claude/project-thread-6eo4y1)
 - Nouveau `DOSSIER_COMPLET.md` : histoire, ajouts par sujet, ce qui a été enlevé ou refusé, méthodes, en cours, reste à faire, pièges. À lire en premier.

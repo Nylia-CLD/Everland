@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* =====================================================================
-   Petite Île à Deux — ANIMATIONS DES PERSONNAGES (anim-persos)
+   Everland — ANIMATIONS DES PERSONNAGES (anim-persos)
    ---------------------------------------------------------------------
    Module séparé (importé par main.ts). Il ne remplace aucun fichier : il
    attend que le jeu soit lancé puis enveloppe quelques méthodes.

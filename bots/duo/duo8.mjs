@@ -3,7 +3,7 @@
 // porte qui s'ouvre devant l'autre, couleur d'outil et tenue vues par l'autre, visiteuse au même endroit, parvis identiques.
 // Lancement : voir LISEZMOI.md (serveur PeerJS local + jeu TEST servi en local). Une seule fenêtre 480×320 par joueuse.
 import { chromium } from 'playwright';
-const U = 'http://127.0.0.1:8080/Petite%20Ile%20a%20Deux%20-%20TEST.html';
+const U = 'http://127.0.0.1:8080/Everland%20-%20TEST.html';
 const S = 'signal=127.0.0.1:9000';
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errs = 0;

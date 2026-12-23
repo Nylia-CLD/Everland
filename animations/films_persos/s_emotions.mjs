@@ -1,7 +1,7 @@
 // GIF : un habitant parle avec chaque humeur (gestes + bulle dessinée lisible de loin)
 import { open } from './base.mjs'; import { prep, step, film, gif } from './lib.mjs';
 import { SPOT } from './spot.mjs';
-const { browser, page } = await open(process.env.HTML || '/tmp/out7/Petite Ile a Deux - TEST.html', 760, 520);
+const { browser, page } = await open(process.env.HTML || '/tmp/out7/Everland - TEST.html', 760, 520);
 await prep(page);
 const L = await page.evaluate(SPOT);
 await page.evaluate((L) => { const g = window.__game; const n = g.npcs.find((n) => !n.staff) || g.npcs[0]; window.__N = n; n.toy.root.visible = true; n.target = null; n.wait = 99;
