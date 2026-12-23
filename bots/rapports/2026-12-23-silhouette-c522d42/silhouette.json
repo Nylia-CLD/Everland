@@ -1,0 +1,138 @@
+{
+ "res": [
+  {
+   "nom": "arbre1-derriere-0.9",
+   "sil": true,
+   "cache": 5,
+   "dist": 6.9,
+   "photo": "arbre1-derriere-0.9.jpg"
+  },
+  {
+   "nom": "arbre1-derriere-1.5",
+   "sil": true,
+   "cache": 5,
+   "dist": 6.9,
+   "photo": "arbre1-derriere-1.5.jpg"
+  },
+  {
+   "nom": "arbre1-a-cote-2.5",
+   "sil": false,
+   "cache": 0,
+   "dist": 6.9,
+   "photo": "arbre1-a-cote-2.5.jpg"
+  },
+  {
+   "nom": "arbre2-derriere-0.9",
+   "sil": false,
+   "cache": 3,
+   "dist": 6.9,
+   "photo": "arbre2-derriere-0.9.jpg"
+  },
+  {
+   "nom": "arbre2-derriere-1.5",
+   "sil": false,
+   "cache": 2,
+   "dist": 6.9,
+   "photo": "arbre2-derriere-1.5.jpg"
+  },
+  {
+   "nom": "arbre2-a-cote-2.5",
+   "sil": false,
+   "cache": 0,
+   "dist": 6.9,
+   "photo": "arbre2-a-cote-2.5.jpg"
+  },
+  {
+   "nom": "arbre3-derriere-0.9",
+   "sil": true,
+   "cache": 5,
+   "dist": 6.9,
+   "photo": "arbre3-derriere-0.9.jpg"
+  },
+  {
+   "nom": "arbre3-derriere-1.5",
+   "sil": true,
+   "cache": 5,
+   "dist": 6.9,
+   "photo": "arbre3-derriere-1.5.jpg"
+  },
+  {
+   "nom": "arbre3-a-cote-2.5",
+   "sil": false,
+   "cache": 0,
+   "dist": 6.9,
+   "photo": "arbre3-a-cote-2.5.jpg"
+  },
+  {
+   "nom": "arbre4-derriere-0.9",
+   "sil": false,
+   "cache": 1,
+   "dist": 6.9,
+   "photo": "arbre4-derriere-0.9.jpg"
+  },
+  {
+   "nom": "arbre4-derriere-1.5",
+   "sil": false,
+   "cache": 0,
+   "dist": 6.9,
+   "photo": "arbre4-derriere-1.5.jpg"
+  },
+  {
+   "nom": "arbre4-a-cote-2.5",
+   "sil": false,
+   "cache": 0,
+   "dist": 6.9,
+   "photo": "arbre4-a-cote-2.5.jpg"
+  },
+  {
+   "nom": "arbre5-derriere-0.9",
+   "sil": true,
+   "cache": 5,
+   "dist": 6.9,
+   "photo": "arbre5-derriere-0.9.jpg"
+  },
+  {
+   "nom": "arbre5-derriere-1.5",
+   "sil": true,
+   "cache": 5,
+   "dist": 6.9,
+   "photo": "arbre5-derriere-1.5.jpg"
+  },
+  {
+   "nom": "arbre5-a-cote-2.5",
+   "sil": false,
+   "cache": 0,
+   "dist": 6.9,
+   "photo": "arbre5-a-cote-2.5.jpg"
+  },
+  {
+   "nom": "arbre6-derriere-0.9",
+   "sil": true,
+   "cache": 5,
+   "dist": 6.9,
+   "photo": "arbre6-derriere-0.9.jpg"
+  },
+  {
+   "nom": "arbre6-derriere-1.5",
+   "sil": true,
+   "cache": 5,
+   "dist": 6.9,
+   "photo": "arbre6-derriere-1.5.jpg"
+  },
+  {
+   "nom": "arbre6-a-cote-2.5",
+   "sil": false,
+   "cache": 0,
+   "dist": 6.9,
+   "photo": "arbre6-a-cote-2.5.jpg"
+  },
+  {
+   "nom": "degage",
+   "sil": false,
+   "cache": 0,
+   "dist": 6.9,
+   "photo": "degage.jpg"
+  }
+ ],
+ "erreurs": []
+}

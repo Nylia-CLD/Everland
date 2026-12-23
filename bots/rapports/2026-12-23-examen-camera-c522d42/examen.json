@@ -1,0 +1,164 @@
+{
+ "constats": [
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 2.83 m d'un coup en tournant à côté de aeroport",
+   "details": {
+    "lieu": "à côté de aeroport",
+    "sautMax": 2.83,
+    "distMin": 3.6,
+    "distMax": 6.9,
+    "colle": 8,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-2.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 1.74 m d'un coup en tournant à côté de mairie",
+   "details": {
+    "lieu": "à côté de mairie",
+    "sautMax": 1.74,
+    "distMin": 5.2,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-3.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 2.16 m d'un coup en tournant à côté de camping",
+   "details": {
+    "lieu": "à côté de camping",
+    "sautMax": 2.16,
+    "distMin": 5.4,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-6.jpg"
+  },
+  {
+   "examen": "camera",
+   "gravite": "bug",
+   "titre": "Caméra qui saute de 1.28 m d'un coup en tournant à côté de house",
+   "details": {
+    "lieu": "à côté de house",
+    "sautMax": 1.28,
+    "distMin": 6.2,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   "photo": "photos/camera-saut-9.jpg"
+  },
+  {
+   "examen": "gels",
+   "gravite": "bug",
+   "titre": "Jeu figé 5 fois pendant « camera » (jusqu'à 2994 ms, 4 fois plus qu'une image normale ou plus)",
+   "details": {
+    "durées": [
+     2066,
+     1805,
+     2305,
+     2533,
+     2994
+    ]
+   },
+   "photo": null
+  }
+ ],
+ "mesures": {
+  "caméra (tour complet)": [
+   {
+    "lieu": "terrain dégagé (référence)",
+    "sautMax": 0.92,
+    "distMin": 6.9,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de aeroport",
+    "sautMax": 2.83,
+    "distMin": 3.6,
+    "distMax": 6.9,
+    "colle": 8,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de mairie",
+    "sautMax": 1.74,
+    "distMin": 5.2,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de musee",
+    "sautMax": 0.92,
+    "distMin": 6.9,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de boutique",
+    "sautMax": 0.99,
+    "distMin": 6.6,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de camping",
+    "sautMax": 2.16,
+    "distMin": 5.4,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de house",
+    "sautMax": 0.95,
+    "distMin": 6.7,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de house",
+    "sautMax": 0.92,
+    "distMin": 6.9,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   },
+   {
+    "lieu": "à côté de house",
+    "sautMax": 1.28,
+    "distMin": 6.2,
+    "distMax": 6.9,
+    "colle": 0,
+    "ecartRotation": 0,
+    "tourne": 3.04
+   }
+  ]
+ }
+}
