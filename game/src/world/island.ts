@@ -619,11 +619,11 @@ export class Island {
         const m = fait(c); this.prop('repere', i, j, m, w, h); pris.push([i, j]); apres?.(i, j, m); c++; } };
     const feu = (y: number) => (_i: number, _j: number, m: THREE.Object3D) => { this.lanternes.push({ x: m.position.x, y: m.position.y + y, z: m.position.z, tag: 'repere' }); };
     if (t.id === 'fossiles') poser(2, 6, 3, 12, () => I.squelette());
-    if (t.id === 'champignons') poser(9, 2, 2, 6, (k) => { const m = I.champignons(k); m.rotation.y = R() * 6.28; return m; });
+    if (t.id === 'champignons') poser(9, 2, 2, 6, (k) => { const m = I.champignons(k); m.rotation.y = R() * 6.28; m.scale.multiplyScalar(0.88); return m; });
     if (t.id === 'givree') { poser(1, 3, 4, 9, () => I.igloo()); poser(9, 2, 2, 5, (k) => { const m = I.cristaux(k); m.rotation.y = R() * 6.28; m.scale.multiplyScalar(0.8 + R() * 0.45); return m; }); }
     if (t.id === 'bambou') poser(7, 1, 1, 7, () => I.lanterne(), 'grass', feu(1.06));
     if (t.id === 'fleurs') { poser(2, 3, 1, 10, () => I.arche(), 'grass', (i, j) => { this.occ[idx(i + 1, j)] = 0; }); poser(16, 1, 1, 3, (k) => windy(I.buissonFleuri(k, false), 0.03, 0.8)); }
-    if (t.id === 'tropicale') { poser(1, 3, 2, 6, () => { const m = I.barque(); m.rotation.y = 0.25; return m; }, 'sand'); poser(14, 1, 1, 3, (k) => windy(I.buissonFleuri(k, true), 0.03, 0.8)); poser(16, 1, 1, 2.5, (k) => { const m = I.grandesFeuilles(k); m.rotation.y = R() * 6.28; m.scale.multiplyScalar(0.85 + R() * 0.3); return windy(m, 0.05, 0.9); }); }
+    if (t.id === 'tropicale') { poser(1, 3, 2, 6, () => { return I.barque(); }, 'sand', (_i, _j, m) => { const p = m.position, d = (dx: number, dz: number) => heightAt(p.x + dx, p.z + dz); m.rotation.set(-Math.atan2(d(0, 0.8) - d(0, -0.8), 1.6), 0, Math.atan2(d(1.1, 0) - d(-1.1, 0), 2.2)); m.position.y = Math.min(p.y, (d(1.1, 0) + d(-1.1, 0) + d(0, 0.8) + d(0, -0.8)) / 4); }); poser(14, 1, 1, 3, (k) => windy(I.buissonFleuri(k, true), 0.03, 0.8)); poser(16, 1, 1, 2.5, (k) => { const m = I.grandesFeuilles(k); m.rotation.y = R() * 6.28; m.scale.multiplyScalar(0.85 + R() * 0.3); return windy(m, 0.05, 0.9); }); }
   }
   scatter(R, kinds, n) {
     const fruits = ['peche', 'pomme', 'orange', 'poire', 'citron'],
