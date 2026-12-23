@@ -1263,6 +1263,21 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Terrariums des insectes : sol peint (terre, gravillons, brindilles, mousse ; solTerrarium dans interior.ts) au lieu d'un aplat brun, cailloux, coussins de mousse, morceau d'écorce, feuilles mortes. game.ts (animation crawl) : deux insectes d'un même terrarium s'écartent au lieu de se chevaucher.
 - Galerie des fossiles : le tricératops et l'ankylosaure se touchaient (0,4 m) : tricératops décalé de 0,3 m, ankylosaure de 0,25 m. Vérifié : plus aucune boîte de squelette qui en croise une autre.
 - Bassins et tunnel : déjà revus (poissons qui s'écartent, couloirs dans le tunnel).
+## 23/12 — boutique (7.1) : estrades et meubles
+- publics3d.ts : estrade(pw, pd, bois, feutrine) : socle en bois à plinthe et panneaux moulurés, plateau en feutrine (image de fibres teintée, feutreMat), passepoil, surpiqûre (un seul maillage instancié), coins en laiton. comptoir() accepte une hauteur et peut se passer de sonnette et registre.
+- interior.ts shopInterior : les 6 socles des nouveautés du jour (deux pavés rose, vert, jaune) deviennent des estrades aux couleurs adoucies ; le meuble des accessoires et celui de la plongée deviennent des meubles moulurés (comptoir sans objets, à leur hauteur).
+- Testé sur le TEST de jour et de nuit, aucune erreur JS.
 ## 23/12 — maisons des habitants (7.8) : chacune son décor
 - villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
 - interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
+## 23/12 — mairie (7.2) : lambris à panneaux
+- interior.ts mairieInterior : le lambris (une planche plate sur 3 murs) reçoit des panneaux à cadre en relief (13 au fond, 9 de chaque côté) et une plinthe moulurée. Testé sur le TEST, aucune erreur JS.
+## 23/12 — musée (7.3, 7.4) : cloisons et socles
+- interior.ts museumInterior : les 4 cloisons du hall (aplats bleu-vert de 5 m) reçoivent un soubassement à panneaux, de grands cadres moulurés crème, une cimaise et une plinthe, sur les deux faces.
+- publics3d.ts panneauxSocle() : panneaux à cadre en relief sur les 4 faces d'un socle, plinthe, filet doré au choix. Utilisé pour les socles des bassins (bleu nuit) et des terrariums (bois).
+- Testé sur le TEST, aucune erreur JS.
+## 23/12 — aéroport (7.5) : bar
+- interior.ts airportInterior : façade du bar à panneaux et filet doré (panneauxSocle, était un bloc bleu-vert uni) ; coussins des tabourets en tissu capitonné. Branche basée sur la PR 151 (qui apporte panneauxSocle).
+## 23/12 — chalet du camping (7.6) : cheminée
+- interior.ts (accueil du camping) : la cheminée était un coffre en bois avec une lueur, les flammes étaient cachées dedans. Ajout d'un entourage de pierres rondes, d'un âtre sombre, de deux bûches croisées, de braises et d'une pierre de foyer au sol. Flammes en cônes orange sans éclairage (avec l'éclairage doux elles sortaient roses), ramenées devant. Zone bloquée élargie jusqu'à la pierre de foyer (x -3.3).
+- 23/12 contrôle de circulation des intérieurs avec toutes les PR 146 à 157 réunies : rien de traversable là où l'on marche (outil : /mnt/project-files/outils/circulation-interieurs.js). PR 151 et 156 mises à jour pour se fusionner sans conflit après la 146.

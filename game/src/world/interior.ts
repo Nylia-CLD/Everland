@@ -18,7 +18,7 @@ import { abords } from './abords';
 import { solTex, murTex, rugosite, type SolKind, type MurKind } from './matieres';
 import { tapisHabitant } from './tapis3d';
 import { detailler } from './grain';
-import { comptoir, tapisRond, grandTapis, cheminMarche } from './publics3d';
+import { comptoir, tapisRond, grandTapis, cheminMarche, estrade, panneauxSocle } from './publics3d';
 const posé = (o: THREE.Object3D, x: number, z: number, y = 0.002) => (o.position.set(x, y, z), o);
 import { dressVillager, STYLE_HABITANT } from './villagerdeco';
 import { Toy } from '../actors/toy';
@@ -264,6 +264,15 @@ export function mairieInterior(tent = false, flag22 = 0) {
     solid = (x0, x1, z0, z1) => I.solids.push({ x0: x0, x1: x1, z0: z0, z1: z1 });
   (g.add(box(woodL, 0, 0.5, -3.97, 11, 1, 0.05)), g.add(box(wood, 0, 1.02, -3.94, 11, 0.06, 0.08)));
   for (const sx of [-1, 1]) (g.add(box(woodL, sx * 5.47, 0.5, 0, 0.05, 1, 8)), g.add(box(wood, sx * 5.44, 1.02, 0, 0.08, 0.06, 8)));
+  // 23/12 (7.2) : le lambris était une planche plate : panneaux à cadre en relief, plinthe et cimaise moulurées
+  {
+    const pan = M(0xb8844e, 0.75), cad = M(0x8a5a32, 0.7);
+    const rangee = (n: number, L: number, place: (t: number, o: THREE.Object3D) => void) => { for (let k = 0; k < n; k++) { const t = -L / 2 + (k + 0.5) * (L / n); const a = rbox(cad, 0, 0.14, 0, L / n - 0.1, 0.72, 0.02, 0.008), b = rbox(pan, 0, 0.2, 0, L / n - 0.22, 0.6, 0.032, 0.012); place(t, a); place(t, b); } };
+    rangee(13, 11, (t, o) => { o.position.x = t; o.position.z = -3.94; g.add(o); });
+    for (const sx of [-1, 1]) rangee(9, 8, (t, o) => { o.rotation.y = Math.PI / 2; o.position.x = sx * 5.44; o.position.z = t; g.add(o); });
+    g.add(box(cad, 0, 0.06, -3.93, 11, 0.12, 0.04));
+    for (const sx of [-1, 1]) g.add(box(cad, sx * 5.43, 0.06, 0, 0.04, 0.12, 8));
+  }
   ((I.npc = reception(g, I, 0, -2.3, 9067062, 15983556, 3)),
     I.spots.push({ x: 0, z: -1.4, r: 1.2, kind: 'staff', label: 'Parler à Mme Brindille' }),
     g.add(rbox(M(16774880, 0.9), 0.7, 0.49, -2.25, 0.4, 0.06, 0.3, 0.01)),
@@ -562,8 +571,7 @@ export function shopInterior(daily, seeds) {
     }
     (s2.position.set(-5.4, 0, 4.6), g.add(s2), solid(-5.7, -5.1, 4.3, 4.9));
     {
-      (g.add(rbox(M(9067062, 0.7), -3.6, 0, 2.2, 2.6, 0.78, 0.9, 0.04)),
-        g.add(rbox(M(16181972, 0.8), -3.6, 0.78, 2.2, 2.7, 0.04, 1, 0.02)),
+      (g.add(posé(comptoir(2.6, 9067062, 16181972, 0.755, false), -3.6, 2.2, 0)),   // 23/12 : meuble des accessoires mouluré comme les comptoirs
         solid(-3.6 - 1.35, -3.6 + 1.35, 2.2 - 0.5, 2.2 + 0.5));
       const kinds = ['strawhat', 'cap', 'beanie', 'glasses', 'bow', 'flowercrown', 'scarf'],
         z = [15255664, 4879080, 15761266, 3945006, 15223402, 16747188, 5939274];
@@ -606,8 +614,7 @@ export function shopInterior(daily, seeds) {
         z = -3.85 + row * 3.64,
         pw = 2.27,
         pd = 1.83;
-      (g.add(rbox(woodS, x, 0, z, pw, 0.22, pd, 0.05)),
-        g.add(rbox(M([15976128, 13625044, 16180404][row % 3], 0.9), x, 0.22, z, pw - 0.12, 0.03, pd - 0.12, 0.03)));
+      g.add(posé(estrade(pw, pd, 11565642, [0xc98a90, 0x7fa892, 0xcfae72][row % 3]), x, z, 0));   // 23/12 : vraie estrade (bois mouluré, feutrine, laiton) au lieu de deux pavés
       const c = b.getCenter(new THREE.Vector3());
       (hat.position.set(x - c.x, 0.25 - b.min.y, z - c.z), g.add(hat));
       const tag = sign(itemDef(id).price + ' P', 0.88);
@@ -621,8 +628,8 @@ export function shopInterior(daily, seeds) {
     (k.position.set(0.6, 3.1, -7.9), (k.visible = false), g.add(k));
   }
   {
-    const nv = rbox(M(7913200, 0.6), 7.5, 0, 5.6, 2.4, 0.85, 0.9, 0.05);
-    (g.add(nv), g.add(box(M(14218495, 0.05, { transparent: true, opacity: 0.22, depthWrite: false }), 7.5, 1.37, 5.6, 2.35, 1.04, 0.85)));
+    const nv = posé(comptoir(2.4, 0x4f7fa8, 0xf2e6cc, 0.785, false), 7.5, 5.6, 0);   // 23/12 : meuble mouluré peint en bleu
+    (g.add(nv), g.add(box(M(14218495, 0.05, { transparent: true, opacity: 0.22, depthWrite: false }), 7.5, 1.37, 5.6, 2.35, 1.04, 0.7)));
     const suit = new THREE.Group();
     suit.add(rbox(M(1976900, 0.4), 0, 0, 0, 0.42, 0.55, 0.16, 0.08));
     for (const cols of [-1, 1])
@@ -733,13 +740,24 @@ export function museumInterior(museum) {
     }
   };
   (noSide(hall, [-1, 1]), noSide(aqua, [-1, 1]), noSide(ins, [-1, 1]), block(-47, -35, -8, 8), block(28, UP - 48, -8, 8), block(UP + 28, UP + 31, -8, 8));
+  // 23/12 (7.3) : les cloisons du hall étaient des aplats bleu-vert : soubassement à panneaux, grands cadres moulurés, cimaise
+  const cloison = (x: number, z0: number, z1: number) => {
+    const L = z1 - z0, n = Math.max(1, Math.round(L / 1.8)), pl = L / n, cr = M(0xe9dcc0, 0.55), fd = M(0x3e5c63, 0.7), bas = M(0x36525a, 0.7);
+    for (const f of [-1, 1]) {
+      const fx = x + f * 0.155;
+      for (let k = 0; k < n; k++) { const zc = z0 + (k + 0.5) * pl;
+        g.add(box(cr, fx, 0.62, zc, 0.02, 0.86, pl - 0.16), box(bas, fx + f * 0.008, 0.62, zc, 0.02, 0.7, pl - 0.3));
+        g.add(box(cr, fx, 2.55, zc, 0.02, 2.4, pl - 0.24), box(fd, fx + f * 0.008, 2.55, zc, 0.02, 2.24, pl - 0.4)); }
+      g.add(box(cr, fx + f * 0.01, 1.17, (z0 + z1) / 2, 0.05, 0.07, L), box(cr, fx + f * 0.01, 3.95, (z0 + z1) / 2, 0.05, 0.1, L), box(M(0x2a3e44, 0.7), fx + f * 0.01, 0.08, (z0 + z1) / 2, 0.04, 0.16, L));
+    }
+  };
   for (const sx of [-1, 1]) {
     const x = sx * 7;
     for (const [z0, z1] of [
       [-7, -1.6],
       [1.6, 7],
     ])
-      (g.add(box(M(0x45646b), x, HT / 2, (z0 + z1) / 2, 0.3, HT, z1 - z0)), block(x - 0.2, x + 0.2, z0, z1));
+      (g.add(box(M(0x45646b), x, HT / 2, (z0 + z1) / 2, 0.3, HT, z1 - z0)), block(x - 0.2, x + 0.2, z0, z1), cloison(x, z0, z1));
     for (const z of [-1.6, 1.6])
       (g.add(cyl(marbleW, x, 0, z, 0.16, 3, 0.14, 16)), g.add(box(woodL, x, 2.98, z, 0.42, 0.12, 0.42)), g.add(box(woodL, x, 0.06, z, 0.42, 0.12, 0.42)));
     const sg = sign(sx < 0 ? '← Aquarium' : 'Insectes →', 2.2);
@@ -848,6 +866,7 @@ export function museumInterior(museum) {
       let l = M(0x102541),
         h = M(0x183853);
       g.add(rbox(l, cx, 0, cz, lx + 0.3, 0.55, lz + 0.3, 0.04));
+      panneauxSocle(g, cx, cz, lx + 0.3, lz + 0.3, 0, 0.55, 0x183a5e, 0x0c1e36);   // 23/12 : socle à panneaux et filet doré (était un bloc bleu nuit uni)
       for (const [ox, oz, wx, wz] of [
         [0, -lz / 2, lx + 0.3, 0.15],
         [0, lz / 2, lx + 0.3, 0.15],
@@ -969,6 +988,7 @@ export function museumInterior(museum) {
       [22.325, 4.21, 4, 2],
     ];
   (tanks.forEach(([x, z, w, d], ti) => {
+    panneauxSocle(g, x, z, w + 0.2, d + 0.2, 0, 0.6, 0x7a5636, 0x4e3420, false);   // 23/12 : meuble à panneaux
     (g.add(rbox(M(6964784, 0.6), x, 0, z, w + 0.2, 0.6, d + 0.2, 0.05)),
       g.add(box(M(9068094, 0.6), x, 0.633, z, w + 0.26, 0.052, d + 0.26)),
       g.add(box(solTerrarium(), x, 0.735, z, w - 0.07, 0.16, d - 0.07)));
@@ -1803,6 +1823,7 @@ export function airportInterior() {
   put(pottedPalm(), -4.58, 0.49, 1.68).scale.setScalar(0.38);
   // Comptoir
   box_(teal, 6.45, 0.49, 0.18, 1.05, 0.98, 4.25);
+  panneauxSocle(rk, 6.45, 0.18, 1.05, 4.25, 0, 0.92, 0x3d9a98, 0x25686a);   // 23/12 (7.5) : façade du bar à panneaux et filet doré (était un bloc uni)
   box_(wood, 6.45, 1, 0.18, 1.2, 0.1, 4.36);
   solid(6.45, 0.18, 1.19, 4.36);
   for (let k of [1.32, 1.98]) {
@@ -1814,7 +1835,7 @@ export function airportInterior() {
   }
   for (let z of [-1.3, -0.31, 0.68, 1.67]) {
     let st = new THREE.Group();
-    st.add(cyl(metal, 0, 0, 0, 0.219, 0.05), cyl(metal, 0, 0.05, 0, 0.044, 0.61), cyl(wood, 0, 0.64, 0, 0.248, 0.082), cyl(teal, 0, 0.72, 0, 0.22, 0.07));
+    st.add(cyl(metal, 0, 0, 0, 0.219, 0.05), cyl(metal, 0, 0.05, 0, 0.044, 0.61), cyl(wood, 0, 0.64, 0, 0.248, 0.082), cyl(M(0x328788, 0.92), 0, 0.72, 0, 0.22, 0.07), sph(M(0x25686a, 0.9), 0, 0.79, 0, 0.03, 0.012, 0.03));   // coussin en tissu capitonné
     bench(st, 5.15, z, Math.PI / 2, 0.45, 0.45);
     st.userData.furn = { id: 'tabouret' }; // tabouret haut du bar : on s'assoit dessus, pas dedans
     add(cyl(ivory, 6.15, 1.06, z, 0.09, 0.13));
@@ -2099,18 +2120,27 @@ export function campReceptionInterior(island) {
         g.add(box(M(2759188, 0.9), -3.86, 0.45, -1.2, 0.04, 0.6, 0.8)),
         g.add(rbox(M(6964784, 0.7), -4.15, 1.4, -1.2, 0.85, 0.1, 1.8, 0.03)));
     for (let t = 0; t < 3; t++) {
-      const cols = sph(
-        M(16752704, 0.5, { emissive: 16740384, emissiveIntensity: 1.4 }),
-        -3.95,
-        0.3 + t * 0.06,
-        -1.2 + (t - 1) * 0.15,
-        0.08,
-        0.12 + t * 0.03,
-        0.06,
-      );
+      // flamme en cône orangé et cœur jaune, sans éclairage (avec l'éclairage doux, les boules sortaient roses)
+      const cols = new THREE.Mesh(new THREE.ConeGeometry(0.07 + (t % 2) * 0.02, 0.3 + (t === 1 ? 0.12 : 0), 10), new THREE.MeshBasicMaterial({ color: 0xff7414 }));
+      cols.position.set(-3.74, 0.32 + (t === 1 ? 0.05 : 0), -1.2 + (t - 1) * 0.13);
+      const coeur = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.16, 8), new THREE.MeshBasicMaterial({ color: 0xffd040 })); coeur.position.y = -0.05; cols.add(coeur);
       ((cols.name = 'flame'), g.add(cols));
     }
-    I.solids.push({ x0: -4.5, x1: -3.8, z0: -2, z1: -0.4 });
+    // 23/12 (7.6) : la cheminée était un coffre en bois avec une lueur ; les flammes étaient cachées dans le coffre.
+    // Entourage de pierres rondes, âtre sombre, bûches et braises devant, pierre de foyer au sol ; flammes ramenées devant.
+    {
+      const pierres = [M(0x9a948a, 0.9), M(0x8a847a, 0.9), M(0xaaa398, 0.9), M(0x7e786e, 0.9)];
+      let q = 0;
+      for (let y = 0.12; y < 1.3; y += 0.17) for (let z = -1.95; z <= -0.45; z += 0.19) {
+        const inOpen = y < 0.86 && Math.abs(z + 1.2) < 0.42; if (inOpen) continue;
+        g.add(sph(pierres[q++ % 4], -3.82, y + ((q * 7) % 3) * 0.01, z + ((q * 5) % 3 - 1) * 0.02, 0.05, 0.085 + (q % 3) * 0.01, 0.1 + (q % 2) * 0.012));
+      }
+      g.add(box(M(0x2a1a14, 0.95), -3.83, 0.45, -1.2, 0.03, 0.82, 0.84));                      // âtre sombre
+      for (const [dz, r] of [[-0.12, 0.3], [0.12, -0.3]]) { const b = cyl(M(0x6a4428, 0.9), 0, 0, 0, 0.055, 0.6, 0.06, 9); b.rotation.set(Math.PI / 2, r, 0); b.position.set(-3.74, 0.14, -1.2 + dz); g.add(b); }   // bûches croisées
+      g.add(sph(new THREE.MeshBasicMaterial({ color: 0xc8380c }), -3.74, 0.1, -1.2, 0.18, 0.04, 0.22));   // braises
+      g.add(rbox(M(0x8e887e, 0.85), -3.55, 0, -1.2, 0.55, 0.05, 1.5, 0.03));                   // pierre de foyer
+    }
+    I.solids.push({ x0: -4.5, x1: -3.3, z0: -2, z1: -0.4 });
     const W = new THREE.PointLight(16748608, 3, 5, 1.6);
     (W.position.set(-3.5, 0.6, -1.2), g.add(W), g.add(posé(tapisRond(1.3, [0xe9d3a8, 0xa84e2a, 0x3f6e48, 0xe8a23a]), -2.55, 1.3)));
     for (const [k, f, ry] of [

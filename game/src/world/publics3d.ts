@@ -116,9 +116,9 @@ export function tapisRond(r: number, pal: Pal) {
 export function cheminMarche(pal: Pal) { return tapisMat('chemin', pal, 1.8 / 0.34); }
 
 /** comptoir d'accueil (origine au sol, centre ; devant = +z) : mêmes dimensions que l'ancien (plateau à 0,49 m) */
-export function comptoir(wdt: number, wood: number, top: number) {
+export function comptoir(wdt: number, wood: number, top: number, haut = 0.42, objets = true) {
   const g = new THREE.Group(), Wd = M(wood, 0.6), Wk = M(new THREE.Color(wood).multiplyScalar(0.72).getHex(), 0.65), Wl = M(new THREE.Color(wood).lerp(new THREE.Color(0xffffff), 0.12).getHex(), 0.55);
-  const Tp = M(top, 0.45), Au = M(0xd4a636, 0.3, { metalness: 0.55 }), D = 0.62, H = 0.42;
+  const Tp = M(top, 0.45), Au = M(0xd4a636, 0.3, { metalness: 0.55 }), D = 0.62, H = haut;
   g.add(rbox(Wk, 0, 0, 0, wdt - 0.04, 0.06, D - 0.04, 0.015));                                  // plinthe en retrait
   g.add(rbox(Wd, 0, 0.06, -0.01, wdt, H - 0.06, D - 0.02, 0.03));                                // caisson
   const n = Math.max(2, Math.round(wdt / 0.62)), pw = wdt / n, zf = D / 2 - 0.01;
@@ -131,6 +131,7 @@ export function comptoir(wdt: number, wood: number, top: number) {
   g.add(box(Wk, 0, H - 0.02, 0.0, wdt + 0.04, 0.03, D + 0.02));                                   // doucine sous le plateau
   g.add(rbox(Tp, 0, H, 0.02, wdt + 0.12, 0.065, D + 0.1, 0.02));                                  // plateau
   const nez = cyl(Tp, 0, H + 0.0325, D / 2 + 0.07, 0.034, wdt + 0.1, 0.034, 14); nez.rotation.z = Math.PI / 2; nez.position.set(0, H + 0.0325, D / 2 + 0.07); g.add(nez);   // bord avant arrondi
+  if (!objets) return g;
   // sur le plateau : sonnette dorée sur son socle, registre ouvert, porte-plume
   g.add(cyl(Wk, wdt * 0.36, H + 0.065, 0.12, 0.05, 0.015, 0.05, 14), sph(Au, wdt * 0.36, H + 0.09, 0.12, 0.04, 0.03, 0.04), sph(Au, wdt * 0.36, H + 0.125, 0.12, 0.01));
   for (const sx of [-1, 1]) { const p = rbox(M(0xfff6e0, 0.9), -wdt * 0.25 + sx * 0.09, H + 0.065, 0.05, 0.17, 0.012, 0.24, 0.004); p.rotation.z = -sx * 0.06; g.add(p); }
@@ -138,4 +139,56 @@ export function comptoir(wdt: number, wood: number, top: number) {
   g.add(cyl(M(0x2e2a2a, 0.4), -wdt * 0.25 + 0.3, H + 0.065, -0.05, 0.025, 0.04, 0.03, 10));
   const pl = cyl(M(0xf2e4c8, 0.7), -wdt * 0.25 + 0.3, H + 0.1, -0.05, 0.004, 0.12, 0.003, 5); pl.rotation.z = 0.3; g.add(pl);
   return g;
+}
+
+/** feutrine : fibres fines et légers moirés (image claire teintée par la couleur), surpiqûre à 4 cm du bord */
+const feutres = new Map<number, THREE.MeshStandardMaterial>();
+let feutreT: THREE.CanvasTexture | null = null;
+function feutreMat(c: number) {
+  let m = feutres.get(c); if (m) return m;
+  if (!feutreT) { const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d')!; x.fillStyle = '#e8e8e8'; x.fillRect(0, 0, N, N); let sd = 9; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let k = 0; k < 5000; k++) { const a = R() * N, b = R() * N, t = R() * 6.3, l = 2 + R() * 5; x.strokeStyle = R() < 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(90,90,90,0.18)'; x.lineWidth = 0.7; x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(t) * l, b + Math.sin(t) * l); x.stroke(); }
+    for (let k = 0; k < 30; k++) { x.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '60,60,60'},0.05)`; x.beginPath(); x.arc(R() * N, R() * N, 15 + R() * 30, 0, 7); x.fill(); }
+    feutreT = new THREE.CanvasTexture(cv); feutreT.wrapS = feutreT.wrapT = THREE.RepeatWrapping; feutreT.repeat.set(3, 3); feutreT.colorSpace = THREE.SRGBColorSpace; feutreT.anisotropy = 8; }
+  m = new THREE.MeshStandardMaterial({ color: c, map: feutreT, roughness: 1 }); feutres.set(c, m); return m;
+}
+
+/** estrade de présentation de la boutique (origine au sol, centre ; dessus à 0,25 m comme l'ancien socle) :
+ *  socle en bois à plinthe et panneaux, plateau garni de feutrine avec passepoil, coins en laiton */
+export function estrade(pw: number, pd: number, wood: number, feutre: number) {
+  const g = new THREE.Group(), Wd = M(wood, 0.6), Wk = M(new THREE.Color(wood).multiplyScalar(0.75).getHex(), 0.65), Wl = M(new THREE.Color(wood).lerp(new THREE.Color(0xffffff), 0.15).getHex(), 0.55);
+  const F = feutreMat(feutre), Fp = M(new THREE.Color(feutre).multiplyScalar(0.82).getHex(), 0.9), Au = M(0xd4a636, 0.3, { metalness: 0.5 });
+  g.add(rbox(Wk, 0, 0, 0, pw - 0.06, 0.04, pd - 0.06, 0.012));                       // plinthe en retrait
+  g.add(rbox(Wd, 0, 0.04, 0, pw, 0.15, pd, 0.03));                                   // caisson
+  for (const [sx, sz, w] of [[0, 1, pw], [0, -1, pw], [1, 0, pd], [-1, 0, pd]] as const) {   // panneaux moulurés sur les 4 faces
+    const n = Math.max(1, Math.round(w / 0.7)), pl = (w - 0.12) / n;
+    for (let k = 0; k < n; k++) { const t = -w / 2 + 0.06 + (k + 0.5) * pl, p = rbox(Wl, sz ? t : sx * (pw / 2 + 0.004), 0.065, sz ? sz * (pd / 2 + 0.004) : t, sz ? pl - 0.06 : 0.012, 0.09, sz ? 0.012 : pl - 0.06, 0.006); g.add(p); }
+  }
+  g.add(box(Wl, 0, 0.19 + 0.0125, 0, pw + 0.04, 0.025, pd + 0.04));                 // bandeau sous le plateau
+  g.add(rbox(F, 0, 0.215, 0, pw - 0.1, 0.035, pd - 0.1, 0.03));                      // feutrine
+  for (const [sz, w] of [[1, pw], [-1, pw]] as const) { const c = cyl(Fp, 0, 0, 0, 0.012, w - 0.12, 0.012, 8); c.rotation.z = Math.PI / 2; c.position.set(0, 0.235, sz * (pd / 2 - 0.05)); g.add(c); }   // passepoil
+  for (const sx of [-1, 1]) { const c = cyl(Fp, 0, 0, 0, 0.012, pd - 0.12, 0.012, 8); c.rotation.x = Math.PI / 2; c.position.set(sx * (pw / 2 - 0.05), 0.235, 0); g.add(c); }
+  // surpiqûre : un seul maillage instancié (pas des centaines de petites boîtes)
+  const pts: [number, number, boolean][] = [];
+  for (let k = 0; k < Math.round((pw - 0.3) / 0.06); k++) for (const sz of [-1, 1]) pts.push([-pw / 2 + 0.18 + k * 0.06, sz * (pd / 2 - 0.12), true]);
+  for (let k = 0; k < Math.round((pd - 0.3) / 0.06); k++) for (const sx of [-1, 1]) pts.push([sx * (pw / 2 - 0.12), -pd / 2 + 0.18 + k * 0.06, false]);
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M(0xfff4e0, 0.9), pts.length), Mx = new THREE.Matrix4();
+  pts.forEach(([x, z, h], i) => { Mx.makeScale(h ? 0.03 : 0.006, 0.002, h ? 0.006 : 0.03); Mx.setPosition(x, 0.2515, z); im.setMatrixAt(i, Mx); }); g.add(im);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(box(Au, sx * (pw / 2 - 0.005), 0.12, sz * (pd / 2 - 0.005), 0.05, 0.2, 0.05));   // coins en laiton
+  return g;
+}
+
+/** panneaux à cadre en relief sur les 4 faces d'un socle (x, z centre ; w × d ; de y0 à y0 + h) + filet doré et plinthe */
+export function panneauxSocle(g: THREE.Object3D, x: number, z: number, w: number, d: number, y0: number, h: number, fond: number, cadre: number, dore = true) {
+  const F = M(fond, 0.6), C = M(cadre, 0.55), Au = M(0xd4a636, 0.3, { metalness: 0.5 });
+  for (const [sx, sz, L] of [[0, 1, w], [0, -1, w], [1, 0, d], [-1, 0, d]] as const) {
+    const n = Math.max(1, Math.round(L / 1.0)), pl = (L - 0.1) / n;
+    for (let k = 0; k < n; k++) {
+      const t = -L / 2 + 0.05 + (k + 0.5) * pl, px = sz ? x + t : x + sx * (w / 2 + 0.035), pz = sz ? z + sz * (d / 2 + 0.035) : z + t;
+      g.add(rbox(C, px, y0 + 0.09, pz, sz ? pl - 0.06 : 0.016, h - 0.2, sz ? 0.016 : pl - 0.06, 0.006));
+      g.add(rbox(F, sz ? px : px + sx * 0.006, y0 + 0.13, sz ? pz + sz * 0.006 : pz, sz ? pl - 0.16 : 0.016, h - 0.28, sz ? 0.016 : pl - 0.16, 0.006));
+    }
+  }
+  g.add(box(C, x, y0 + 0.03, z, w + 0.05, 0.06, d + 0.05));
+  if (dore) g.add(box(Au, x, y0 + h - 0.05, z, w + 0.03, 0.018, d + 0.03));
 }
