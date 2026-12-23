@@ -9,7 +9,7 @@
  *   4. intérieurs : objets coupés par la caméra quand on va au fond de la pièce (haut de l'écran)
  *   5. caméra : tour complet à la souris près des bâtiments et des arbres (sauts, caméra collée)
  * Usage : node examen.mjs [--html "../Petite Ile a Deux - TEST.html"] [--neuve "../Petite Ile a Deux - jeu.html"]
- *                         [--sortie rapports/<date>-examen] [--seulement dialogues,tailles,outils,interieurs,camera,neuve]
+ *                         [--sortie rapports/<date>-examen] [--seulement dialogues,tailles,outils,interieurs,camera,neuve] [--tours 3]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +21,8 @@ const arg = (n, d) => { const k = process.argv.indexOf('--' + n); return k > 0 ?
 const HTML = path.resolve(arg('html', path.join(ICI, '..', 'Petite Ile a Deux - TEST.html')));
 const NEUVE = path.resolve(arg('neuve', path.join(ICI, '..', 'Petite Ile a Deux - jeu.html')));
 const SORTIE = path.resolve(arg('sortie', path.join(ICI, 'rapports', new Date().toISOString().slice(0, 10) + '-examen')));
+const TOURS = Math.max(1, +arg('tours', '3'));   // tours de caméra par lieu (médiane)
+const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
 const SEUL = arg('seulement', 'dialogues,tailles,outils,matieres,interieurs,camera,neuve').split(',');
 fs.mkdirSync(path.join(SORTIE, 'photos'), { recursive: true });
 const EXAM = fs.readFileSync(path.join(ICI, 'navigateur', 'examen.js'), 'utf8');
@@ -294,7 +296,7 @@ async function examenInterieurs(page) {
 // ======================================================================
 async function examenCamera(page) {
   const spots = (await page.evaluate(() => window.__exam.spotsCamera())).slice(0, 8);
-  const res = []; let dRef = 0;
+  const res = []; let dRef = 0, pasRef = 0;
   for (const s of [{ nom: 'terrain dégagé (référence)', x: null }, ...spots]) {
     await page.evaluate((s) => { const g = window.__game, X = window.__exam; if (s.x != null) X.place(s.x, s.z); g.camYaw = 0; }, s);
     if (s.x == null) { // référence : on cherche une case dégagée près du départ
@@ -302,20 +304,31 @@ async function examenCamera(page) {
     }
     // on attend que la caméra ait fini de glisser depuis l'endroit précédent (machine lente : 1 à 2 images par seconde)
     { let a = null; for (let q = 0; q < 30; q++) { await wait(500); const b = await page.evaluate(() => window.__exam.cam()); if (a && Math.hypot(b.cx - a.cx, b.cy - a.cy, b.cz - a.cz) < 0.03) break; a = b; } }
-    const pts = []; await page.mouse.move(800, 270); await page.mouse.down(); let mx = 800;
-    for (let k = 0; k < 24; k++) { mx -= 22; if (mx < 120) { await page.mouse.up(); mx = 800; await page.mouse.move(mx, 270); await page.mouse.down(); mx -= 22; } await page.mouse.move(mx, 270); const f0 = await page.evaluate(() => window.__exam.framesJeu); await page.waitForFunction((f) => window.__exam.framesJeu >= f + 3, f0, { timeout: 5000 }).catch(() => {}); pts.push(await page.evaluate(() => window.__exam.cam())); }  // 3 images du jeu entre deux relevés
-    await page.mouse.up();
-    // tour : 48 pas de ~22 px (≈ 0,13 rad chacun)
-    let saut = 0, kSaut = 0; for (let k = 1; k < pts.length; k++) { const j = Math.hypot(pts[k].cx - pts[k - 1].cx, pts[k].cy - pts[k - 1].cy, pts[k].cz - pts[k - 1].cz); if (j > saut) { saut = j; kSaut = k; } }
-    const dMin = Math.min(...pts.map((p) => p.d)), dMax = Math.max(...pts.map((p) => p.d));
+    // 23/12 : la mesure d'un seul tour est bruitée (lissage en temps réel, machine lente) → TOURS tours par lieu, on garde la médiane
+    const tours = [];
+    for (let t = 0; t < TOURS; t++) {
+      const pts = []; await page.mouse.move(800, 270); await page.mouse.down(); let mx = 800;
+      for (let k = 0; k < 24; k++) { mx -= 22; if (mx < 120) { await page.mouse.up(); mx = 800; await page.mouse.move(mx, 270); await page.mouse.down(); mx -= 22; } await page.mouse.move(mx, 270); const f0 = await page.evaluate(() => window.__exam.framesJeu); await page.waitForFunction((f) => window.__exam.framesJeu >= f + 3, f0, { timeout: 5000 }).catch(() => {}); pts.push(await page.evaluate(() => window.__exam.cam())); }  // 3 images du jeu entre deux relevés
+      await page.mouse.up();
+      const pas = []; for (let k = 1; k < pts.length; k++) pas.push(Math.hypot(pts[k].cx - pts[k - 1].cx, pts[k].cy - pts[k - 1].cy, pts[k].cz - pts[k - 1].cz));
+      const kS = pas.indexOf(Math.max(...pas)) + 1;
+      tours.push({ pts, pas, saut: Math.max(...pas), kSaut: kS });
+    }
+    const medT = (f) => med(tours.map(f));
+    const T0 = tours.slice().sort((x, y) => x.saut - y.saut)[Math.floor(tours.length / 2)];   // le tour médian sert pour la photo
+    const pts = T0.pts, saut = medT((t) => t.saut), kSaut = T0.kSaut;
+    if (s.x == null) pasRef = med(tours.flatMap((t) => t.pas));
+    // sauts anormaux : pas plus de 2× le pas normal sur terrain dégagé, moyenne par tour
+    const sauts = pasRef ? Math.round(tours.reduce((n, t) => n + t.pas.filter((j) => j > pasRef * 2).length, 0) / tours.length * 10) / 10 : 0;
+    const dMin = medT((t) => Math.min(...t.pts.map((p) => p.d))), dMax = Math.max(...pts.map((p) => p.d));
     const tourne = Math.abs(pts.at(-1).yaw - pts[0].yaw);
     let ecart = 0; for (const p of pts) { const want = p.yaw; let e = Math.atan2(Math.sin(p.az - want), Math.cos(p.az - want)); ecart = Math.max(ecart, Math.abs(e)); }
-    const colle = pts.filter((p) => p.d < (dRef || dMax) * 0.55).length / pts.length;
+    const colle = medT((t) => t.pts.filter((p) => p.d < (dRef || dMax) * 0.55).length / t.pts.length);
     if (s.x == null) dRef = dMax;
-    const r = { lieu: s.nom, sautMax: Math.round(saut * 100) / 100, distMin: Math.round(dMin * 10) / 10, distMax: Math.round(dMax * 10) / 10, colle: Math.round(colle * 100), ecartRotation: Math.round(ecart * 100) / 100, tourne: Math.round(tourne * 100) / 100 };
+    const r = { lieu: s.nom, tours: TOURS, sautMax: Math.round(saut * 100) / 100, sautsParTour: sauts, distMin: Math.round(dMin * 10) / 10, distMax: Math.round(dMax * 10) / 10, colle: Math.round(colle * 100), ecartRotation: Math.round(ecart * 100) / 100, tourne: Math.round(tourne * 100) / 100 };
     res.push(r);
     if (s.x != null) {
-      if (saut > 1.0) { await page.evaluate((y) => { window.__game.camYaw = y; }, pts[kSaut].yaw); await wait(900); constat('camera', 'bug', `Caméra qui saute de ${r.sautMax} m d'un coup en tournant ${s.nom}`, r, await photo(page, 'camera-saut-' + res.length)); }
+      if (saut > 1.0 && sauts > 0) { await page.evaluate((y) => { window.__game.camYaw = y; }, pts[kSaut].yaw); await wait(900); constat('camera', 'bug', `Caméra qui saute de ${r.sautMax} m d'un coup en tournant ${s.nom} (médiane de ${TOURS} tours, ${sauts} saut(s) anormal(aux) par tour)`, r, await photo(page, 'camera-saut-' + res.length)); }
       if (colle > 0.25) { constat('camera', 'gene', `Caméra collée au personnage ${s.nom} pendant ${r.colle} % du tour (distance mini ${r.distMin} m au lieu de ${Math.round(dRef * 10) / 10} m)`, r, await photo(page, 'camera-colle-' + res.length)); }
       if (ecart > 0.7) constat('camera', 'bug', `La caméra ne suit plus la souris ${s.nom} (écart ${r.ecartRotation} rad)`, r);
     }
