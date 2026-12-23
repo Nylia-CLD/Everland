@@ -901,12 +901,14 @@ export class Game {
         pl = this.island.things.get('plant:' + c.i + ',' + c.j);
       if (pl && pl.data?.kind === 'veg' && pl.data.stage === 2) {
         const n = 2 + Math.floor(Math.random() * 2);
-        if (!this.give(pl.data.veg, n)) return this.ui.toast('Ton sac est plein.');
-        (this.doEdit('plant:' + c.i + ',' + c.j, null),
-          this.player.act('pick'),
-          this.sfx.play('pop'),
-          this.persist());
-        return;
+        if (!this.bagRoom(Array(n).fill(pl.data.veg))) return this.ui.toast('Ton sac est plein.');
+        return void this.claimDuo('plant:' + c.i + ',' + c.j + '@' + (pl.data.t ?? ''), () => {
+          if (!this.give(pl.data.veg, n)) return this.ui.toast('Ton sac est plein.');
+          (this.doEdit('plant:' + c.i + ',' + c.j, null),
+            this.player.act('pick'),
+            this.sfx.play('pop'),
+            this.persist());
+        });
       }
     }
     if (this.interior) return this.interiorAction();
@@ -937,28 +939,31 @@ export class Game {
           this.ui.toast("Plus de baies aujourd'hui : reviens demain !");
           return;
         }
-        if (!this.give(berry.data.fruit, 3)) return;
-        (this.player.act('pickup'),
-          this.sfx.play('rustle'),
-          this.doEdit('picked:' + berry.i + ',' + berry.j, today()),
-          berry.mesh.getObjectByName('fruits')?.removeFromParent());
-        return;
+        return void this.claimDuo('picked:' + berry.i + ',' + berry.j + '@' + today(), () => {
+          if (!this.give(berry.data.fruit, 3)) return;
+          (this.player.act('pickup'),
+            this.sfx.play('rustle'),
+            this.doEdit('picked:' + berry.i + ',' + berry.j, today()),
+            berry.mesh.getObjectByName('fruits')?.removeFromParent());
+        });
       }
       const bush = this.nearest(['bush'], 1.3);
       if (bush) {
-        if (!this.give('buisson')) return;
-        (this.player.act('pickup'),
-          this.sfx.play('rustle'),
-          this.doEdit('gone:' + bush.i + ',' + bush.j, 1));
-        return;
+        return void this.claimDuo('gone:' + bush.i + ',' + bush.j, () => {
+          if (!this.give('buisson')) return;
+          (this.player.act('pickup'),
+            this.sfx.play('rustle'),
+            this.doEdit('gone:' + bush.i + ',' + bush.j, 1));
+        });
       }
       {
         const c = this.frontCell(1),
           pl = this.island.things.get('plant:' + c.i + ',' + c.j);
         if (pl && pl.data?.kind === 'bush') {
-          if (!this.give('buisson')) return;
-          this.doEdit('plant:' + c.i + ',' + c.j, null);
-          return;
+          return void this.claimDuo('plant:' + c.i + ',' + c.j + '@' + (pl.data.t ?? ''), () => {
+            if (!this.give('buisson')) return;
+            this.doEdit('plant:' + c.i + ',' + c.j, null);
+          });
         }
       }
       return bld ? this.enter(bld) : this.bareTouch ? this.bareTouch() : this.player.act('jump');   // mains nues : réponse selon la matière (animations/anim_outils.js)
@@ -1445,6 +1450,9 @@ export class Game {
               (old.x - ctr.x) * fz - (old.z - ctr.z) * fx,
             ),
           );
+    // à deux : la place est déjà prise par l'autre joueuse (avant, on s'asseyait l'une dans l'autre)
+    { const tx = ctr.x + fx * o2 + shift * fz, tz = ctr.z + fz * o2 - shift * fx;
+      for (const [, r] of this.remotes) if (((r as any).sit || (r as any).lie) && Math.hypot(r.target.x - tx, r.target.z - tz) < (lie ? 0.6 : 0.45)) { this.ui.toast(`${r.name} est déjà installé·e ici.`); return true; } }
     return (
       this.pos.set(ctr.x + fx * o2 + shift * fz, y, ctr.z + fz * o2 - shift * fx),
       this.player.root.position.copy(this.pos),
@@ -1589,6 +1597,8 @@ export class Game {
     setTimeout(() => { this.busy = false; }, 1850);
   }
   pickUp(t: any) {
+    // à deux : une seule des deux joueuses ramasse le coquillage, la fleur… (avant : les deux le recevaient en même temps)
+    if (!t.__claimed) return void this.claimDuo(t.type + ':' + t.i + ',' + t.j + '@' + today(), () => this.pickUp({ ...t, __claimed: true }));
     if (t.type === 'shell') { const id = t.data.kind; if (!this.give(id)) return; this.player.act('pickup'); this.doEdit('picked:' + t.i + ',' + t.j, today()); setTimeout(() => this.showOff(id, `J'ai trouvé : ${itemDef(id).name} !`), 350); return; }
     if (t.type === 'special') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.doEdit('picked:' + t.i + ',' + t.j, today()); setTimeout(() => this.showOff(id, `J'ai trouvé : ${itemDef(id).name} !`), 350); return; }
     if (t.type === 'flower') { const id = t.data.item; if (!this.give(id)) return; this.player.act('pickup'); this.sfx.play('pop'); this.eventTick40('flower'); this.doEdit('gone:' + t.i + ',' + t.j, 1); return; }
@@ -1694,7 +1704,7 @@ export class Game {
     const { i, j } = this.frontCell(1.0); if (!inside(i, j)) return;
     const k = idx(i, j);
     const stump = this.island.things.get('tree:' + i + ',' + j);
-    if (stump && stump.data.kind === 'stump') { this.doEdit('tree:' + i + ',' + j, 'none'); this.give('bois'); return; }
+    if (stump && stump.data.kind === 'stump') return void this.claimDuo('stump:' + i + ',' + j, () => { this.doEdit('tree:' + i + ',' + j, 'none'); this.give('bois'); });
     const rock = this.nearest(['rock'], 1.5);
     if (rock) return this.hitRock(rock);
     if (cell[k] === 'ramp' && this.removeRampHere()) return;
@@ -1703,9 +1713,9 @@ export class Game {
     if (isWater(k) || cell[k] === 'sea' || cell[k] === 'river' || cell[k] === 'pond') return void this.ui.toast('On ne creuse pas dans l\'eau !');
     const dig = this.island.things.get('dig:' + i + ',' + j);
     setTimeout(() => this.sfx.play('dig'), 250);
-    if (dig) { const it = dig.data.item; if (this.give(it)) { this.doEdit('picked:' + i + ',' + j, today()); setTimeout(() => this.showOff(it, `J'ai déterré : ${itemDef(it).name} !`), 600); } return; }
+    if (dig) { const it = dig.data.item; return void this.claimDuo('dig:' + i + ',' + j + '@' + today(), () => { if (this.give(it)) { this.doEdit('picked:' + i + ',' + j, today()); setTimeout(() => this.showOff(it, `J'ai déterré : ${itemDef(it).name} !`), 600); } }); }
     const money = this.island.things.get('money:' + i + ',' + j);
-    if (money) { this.save.money += 1000; this.doEdit('picked:' + i + ',' + j, today()); this.ui.refresh(); const seed = Math.random() < 0.3 && this.give('pousse_poufs'); setTimeout(() => this.showOff(seed ? 'pousse_poufs' : 'pepite', seed ? '1 000 Poufs… et une Pousse dorée ! Plante-la : elle donnera 30 000 Poufs.' : '1 000 Poufs dans le trou brillant !'), 600); return; }
+    if (money) return void this.claimDuo('money:' + i + ',' + j + '@' + today(), () => { this.save.money += 1000; this.doEdit('picked:' + i + ',' + j, today()); this.ui.refresh(); const seed = Math.random() < 0.3 && this.give('pousse_poufs'); setTimeout(() => this.showOff(seed ? 'pousse_poufs' : 'pepite', seed ? '1 000 Poufs… et une Pousse dorée ! Plante-la : elle donnera 30 000 Poufs.' : '1 000 Poufs dans le trou brillant !'), 600); return; });
     const bush = this.island.things.get('bush:' + i + ',' + j) ?? this.nearest(['bush'], 1.2);
     if (bush) { if (!this.give('buisson')) return; this.doEdit('gone:' + bush.i + ',' + bush.j, 1); this.ui.toast('Buisson déterré : tu peux le replanter ailleurs.'); return; }
     const plant = this.island.things.get('plant:' + i + ',' + j); if (plant) { if (plant.data?.kind === 'bush' && !this.give('buisson')) return; this.doEdit('plant:' + i + ',' + j, null); this.ui.toast(plant.data?.kind === 'bush' ? 'Buisson déterré.' : 'Plante déterrée.'); return; }
@@ -3710,6 +3720,9 @@ export class Game {
       if (!r) { const toy = new Toy(p.look); this.scene.add(toy.root); r = { toy, target: new THREE.Vector3(p.x, p.y, p.z), ry: p.ry, name: String(p.name ?? 'Ami·e').slice(0, 20), label: this.ui.makeLabel(String(p.name ?? 'Ami·e').slice(0, 20)), lookKey: lk }; toy.root.position.copy(r.target); this.remotes.set(p.id, r); this.ui.toast(`${r.name} est là !`); }
       r.target.set(p.x, p.y, p.z); r.ry = p.ry; r.toy.anim.speed = p.speed; r.toy.anim.swim = !!p.swim;
       if (p.tool !== r.toy.tool) r.toy.setTool(p.tool);
+      // assise ou allongée chez l'autre aussi (avant : l'autre la voyait debout, flottant au-dessus du banc ou du lit)
+      (r as any).sit = !!p.sit; (r as any).lie = !!p.lie; r.toy.anim.sit = !!p.sit && !p.swim;
+      { const rx = p.lie ? -Math.PI / 2 : 0; if (r.toy.root.rotation.x !== rx) r.toy.root.rotation.x = rx; }
       if (p.action && p.action !== r.toy.anim.action && ['raise', 'dig', 'chop', 'swing', 'cast', 'shake', 'wave', 'water', 'pickup', 'jump', 'showoff', 'pocket', 'climb', 'vault', 'dive', 'no'].includes(p.action)) r.toy.act(p.action);
       if (p.mood && p.mood !== r.toy.mood) r.toy.setMood(p.mood as Mood, 2);
       if ((r as any).wetOn !== !!p.swim) { (r as any).wetOn = !!p.swim; r.toy.setWetsuit(!!p.swim); }   // avant : combinaison reconstruite à chaque message de l'autre joueur
@@ -3748,6 +3761,12 @@ export class Game {
   }
   // ---------- objets tombés, à deux : chacune voit les mêmes, et un seul joueur peut ramasser chacun ----------
   dropN = 0; dropFromNet = false; picked = new Set<string>();
+  /** à deux, sur l'île : l'île (l'hôte) dit qui arrive la première ; seule celle-là fait l'action (cueillir, ramasser, déterrer…).
+   *  Seule, ou sur une île de voyage : l'action se fait tout de suite, comme avant. */
+  claimDuo(key: string, fn: () => void) {
+    if (this.where !== 'home' || !this.duo()) return fn();
+    this.net.op('pick', { k: key }).then((ok) => { if (ok !== false) fn(); else this.ui.toast('Trop tard, quelqu\'un vient de le prendre !'); });
+  }
   duo() { const m = this.net.mode; return (m === 'host' || m === 'guest' || m === 'claude') && this.net.online; }
   duoDrops() {
     const G = this, od = (Island.prototype as any).drop;
@@ -4033,6 +4052,8 @@ export class Game {
           action: this.player.anim.action,
           mood: this.player.mood,
           tool: this.interior ? 'none' : this.toolKey(),
+          sit: !!this.player.anim.sit,
+          lie: !!(this.seat as any)?.lie,
         }),
         this.updateHint()));
   }
