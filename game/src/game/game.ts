@@ -6,7 +6,8 @@ import { QualiteAuto, carteGraphique, finesse, type Niveau } from './qualite';
 import { Chemins } from './chemins';
 import { Vie } from './vieHabitants';
 import { parole, possibles } from './parler';
-import { Amitie } from './amitie';
+import { Amitie, lettresAccueil } from './amitie';
+import { aRecuperer } from '../ui/objectifs';
 import * as THREE from 'three';
 import { Island, today, daysSince, Bld, BSIZE, rngFrom, fruitOf, ROOFS, museumWidth, rampDeco35, ladder35 } from '../world/island';
 import { METEO, Meteo } from '../world/meteo';
@@ -462,7 +463,7 @@ export class Game {
     if (this.started && b.owner === this.net.me) this.ui.toast('Ta maison est prête. Bienvenue chez toi !', true);
   }
   isHome(vid: string) { return this.vie.chezLui(vid); }
-  newSave(name: string, look: Look): Save { return { name, look, money: 1000, inv: [], tools: TOOLS.map((t) => t.id), tool: 'none', bag: 20, upgrades: [], caught: [], friends: {}, day: today(), daily: {}, created: Date.now(), outfits: ['tshirt', 'dress', 'overalls', 'sweater', 'none'], v: 2 }; }
+  newSave(name: string, look: Look): Save { return { name, look, money: 1000, inv: [], tools: TOOLS.map((t) => t.id), tool: 'none', bag: 20, upgrades: [], caught: [], friends: {}, day: today(), daily: {}, created: Date.now(), outfits: ['tshirt', 'dress', 'overalls', 'sweater', 'none'], v: 2, aVenir: lettresAccueil(name) } as Save; }
   /** complète et installe la partie. À appeler AVANT de construire l'île : visiteuses, marchands et fêtes du jour la lisent
    *  (23/12 : sans elle, le jeu ne démarrait plus du mercredi au samedi, personnage absent) */
   prepareSave(save: Save, seed = this.seed) {
@@ -2473,6 +2474,9 @@ export class Game {
     if (!house && !this.count('plan_maison') && !this.save.housePlan) return { text: 'Va parler à Mme Brindille', talk: true };
     if (!house && this.count('plan_maison')) return { text: 'Pose ta maison : ouvre ton sac et utilise le plan' };
     if (!this.built('mairie')) return this.count('plan_mairie') ? { text: 'Pose la mairie (le plan est dans ton sac)' } : q.mairieGiven ? { text: 'Pose la mairie' } : { text: 'Va voir Mme Brindille', talk: true };
+    const permis = UPGRADES.find((u) => u.id === 'chemins')!, tampons = this.save.money < permis.cost ? aRecuperer(this) : 0;
+    if (this.amitie.nonLues()) return { text: 'Du courrier pour toi : téléphone, Courrier' };
+    if (tampons) return { text: `${tampons.toLocaleString('fr-FR')} Poufs t'attendent : téléphone, Objectifs` };
     if (!this.built('boutique') && q.boutiqueGiven) return { text: this.count('plan_boutique') ? 'Pose la boutique (le plan est dans ton sac)' : 'Pose la boutique' };
     if (!this.built('musee')) {
       if (q.museeGiven) return { text: this.count('plan_musee') ? 'Pose le musée (le plan est dans ton sac)' : 'Pose le musée' };
@@ -2483,6 +2487,12 @@ export class Game {
     if (!q.parcelsGiven) return { text: 'Parle à Mme Brindille : des habitants veulent venir', talk: true };
     if (nb < 3) return { text: `Pose les parcelles des nouveaux habitants (${nb}/3)` };
     if (!this.built('camping')) return q.campingGiven ? { text: 'Pose le camping' } : { text: 'Parle à Mme Brindille du camping', talk: true };
+    if (!this.has(permis.id)) return this.save.money < permis.cost
+      ? { text: `Premier projet : ${this.save.money.toLocaleString('fr-FR')} / ${permis.cost.toLocaleString('fr-FR')} Poufs. Vends tes trouvailles à Bastien` }
+      : { text: 'Achète le permis de chemins à Mme Brindille', talk: true };
+    if (this.count('ticket')) return { text: 'Utilise ton billet d\u2019avion à l\u2019aéroport' };
+    if (this.bottlePos) return { text: 'Une bouteille s\u2019est échouée sur la plage' };
+    const job = this.jobs().find((x) => !x.done); if (job) return { text: `${job.v.name} cherche : ${itemDef(job.id).name} ×${job.n} (${job.pay} Poufs)` };
     const all = new Set([...ITEMS.filter((x) => x.museum).map((x) => x.id), ...FISH.map((x) => x.id), ...BUGS.map((x) => x.id)]).size, got = new Set([...Object.keys(this.shared.museum), ...(q.musee ?? [])]).size;   // + les 4 trouvailles données à Mme Brindille
     if (got < all) return { text: `Musée : ${got} trouvailles sur ${all}. Cherche-en une nouvelle` };
     return { text: 'Ton île est à toi : décore-la comme tu l\u2019aimes' };
@@ -3410,15 +3420,22 @@ export class Game {
       const q = this.island.at(ti + di, tj + dj, w, h), d = Math.hypot(q.x - g0.x, q.z - g0.z); if (d < bd) { bd = d; best = q; }
     }
     if (!best) return ' · Cherche un grand terrain plat et dégagé';
+    return this.dirHint(g0, best);
+  }
+  /** où se trouve la place libre, vu de la caméra */
+  dirHint(g0: THREE.Vector3, best: THREE.Vector3): string {
     const f = new THREE.Vector3(); this.camera.getWorldDirection(f); f.y = 0; f.normalize();
-    const dx = best.x - g0.x, dz = best.z - g0.z, fwd = dx * f.x + dz * f.z, right = dx * -f.z + dz * f.x;
+    const dx = best.x - g0.x, dz = best.z - g0.z, bd = Math.hypot(dx, dz), fwd = dx * f.x + dz * f.z, right = dx * -f.z + dz * f.x;
     const where = Math.abs(fwd) >= Math.abs(right) ? (fwd > 0 ? 'en avançant' : 'en reculant') : right > 0 ? 'vers la droite' : 'vers la gauche';
     return ` · Place libre ${Math.max(1, Math.round(bd))} m plus loin ${where}`;
   }
   buildTarget() {
     const P2 = this.placing!; const kind = P2.bkind === 'parcel' ? 'house' : P2.bkind!; const [w, h] = BSIZE[kind];
     const c = this.frontCell(h / 2 + 1.8); const i0 = c.i - Math.floor(w / 2), j0 = c.j - Math.floor(h / 2);
-    return { kind, w, h, i0, j0, why: this.island.canBuild(i0, j0, w, h) };
+    const why = this.island.canBuild(i0, j0, w, h); if (!why) return { kind, w, h, i0, j0, why };
+    // endroit refusé : l'aperçu glisse tout seul vers la place libre la plus proche, jamais sur le personnage
+    const p = toCell(this.pos.x, this.pos.z), s = this.island.findSpot(i0, j0, w, h, 10, (i, j) => p.i < i - 1 || p.i > i + w || p.j < j - 1 || p.j > j + h);
+    return s ? { kind, w, h, i0: s.i, j0: s.j, why: '', ou: this.topView ? '' : this.dirHint(this.pos, this.island.at(s.i, s.j, w, h)) } : { kind, w, h, i0, j0, why };
   }
   place() {
     const P2 = this.placing;
@@ -3542,13 +3559,13 @@ export class Game {
     if (this.planStep35()) return;
     const P2 = this.placing!;
     if (P2.kind === 'build') {
-      const t = this.buildTarget(); const key = t.kind + ':' + t.i0 + ',' + t.j0 + ':' + (t.why ? 0 : 1);
+      const t = this.buildTarget(); const key = t.kind + ':' + t.i0 + ',' + t.j0 + ':' + (t.why ? 0 : 1) + (t.ou ?? '');
       if (key !== this.ghostKey) {
         if (this.ghost) this.scene.remove(this.ghost);
         const model = t.kind === 'tente' ? mayorTent3() : t.kind === 'house' ? D.playerHouse(0xffffff) : t.kind === 'mairie' ? D.townHall2() : t.kind === 'musee' ? P.museumBuilding() : t.kind === 'boutique' ? P.shopBuilding() : P.tent(0xffffff);
         const g = new THREE.Group(); g.add(P.ghost(model, !t.why)); const pad = new THREE.Mesh(new THREE.BoxGeometry(t.w, 0.06, t.h), new THREE.MeshBasicMaterial({ color: t.why ? 0xff6a6a : 0x6af08a, transparent: true, opacity: 0.5, depthWrite: false })); pad.position.y = 0.05; g.add(pad);
         g.position.copy(this.island.at(t.i0, t.j0, t.w, t.h)); this.scene.add(g); this.ghost = g; this.ghostKey = key;
-        this.ui.setHint(t.why ? '✋ ' + t.why + this.freeSpotHint(t.w, t.h, t.i0, t.j0) : '✅ Emplacement possible — Espace pour construire · Échap pour annuler');
+        this.ui.setHint(t.why ? '✋ ' + t.why + this.freeSpotHint(t.w, t.h, t.i0, t.j0) : '✅ Emplacement possible' + (t.ou ?? '') + ' · Espace pour construire · Échap pour annuler');
         this.planLook35(g, t);
       }
       return;
@@ -5816,7 +5833,7 @@ stow22() {
   planLook35(grp, s) {
     if (!this.placing?.item || s.why) return;
     (this as any).tint35(grp, 5944575, 0.5);
-    this.ui.setHint('✅ Bon emplacement ! Espace : voir le résultat en vrai · Échap : annuler');
+    this.ui.setHint('✅ Bon emplacement !' + (s.ou ?? '') + ' · Espace : voir le résultat en vrai · Échap : annuler');
   }
   planPlace35() {
     const pl = this.placing;

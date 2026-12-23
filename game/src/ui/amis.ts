@@ -1,6 +1,6 @@
 import { appIcon } from './iconsIle';
 /** Applis « Habitants » (fiches d'amitié, souvenirs, anniversaires) et « Courrier » du téléphone (feuille de route 6.11). */
-import { VILLAGERS, itemDef } from '../core/data';
+import { STAFF, VILLAGERS, itemDef } from '../core/data';
 import { AMIS, PALIERS } from '../core/amis';
 import { dateCourte, type Lettre, type Souvenir } from '../game/amitie';
 import { fillThumbs, lookThumb, thumb } from './thumbs';
@@ -10,7 +10,9 @@ const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 
 const JOURS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const COEUR = 'M12 21C5 16 2 12.5 2 8.5 2 5.4 4.3 3 7.2 3 9.2 3 11 4.1 12 5.8 13 4.1 14.8 3 16.8 3 19.7 3 22 5.4 22 8.5 22 12.5 19 16 12 21z';
 const coeurs = (n: number) => `<span class="am-coeurs" aria-label="${n} cœurs sur 5">${Array.from({ length: 5 }, (_, k) => `<svg viewBox="0 0 24 24" width="18" height="18"><path d="${COEUR}" fill="${k < n ? '#f07a8c' : '#ead9cf'}"/></svg>`).join('')}</span>`;
-const portrait = (id: string) => { const v = VILLAGERS.find((x) => x.id === id); return v ? `<img src="${lookThumb({ species: v.species, outfit: v.outfit, acc: v.acc, hab: v.id }, true)}" alt="">` : ''; };
+/** qui écrit : un habitant, ou Mme Brindille et Bastien */
+const auteur = (id: string): any => VILLAGERS.find((x) => x.id === id) ?? (STAFF as any)[id];
+const portrait = (id: string) => { const v = auteur(id); return v ? `<img src="${lookThumb({ species: v.species, outfit: v.outfit, acc: v.acc, hab: v.id }, true)}" alt="">` : ''; };
 type Outils = { frame: (t: string, b: string) => void; paged: (c: any[], cols: number, rows: number) => { html: string; bind: () => void }; retour: () => void };
 
 export function appAmis(ui: any, app: string, sub: string, o: Outils) {
@@ -22,12 +24,12 @@ export function appAmis(ui: any, app: string, sub: string, o: Outils) {
     const L: Lettre[] = s.lettres ?? []; ui.pageCount = 1;
     const k = ui.lettreVue as number | null, l = k !== null && k !== undefined ? L[k] : null;
     if (l) {
-      l.lu = true; g.persist(); const v = VILLAGERS.find((x) => x.id === l.de);
+      l.lu = true; g.persist(); const v = auteur(l.de);
       o.frame('Courrier', `<button class="am-retour">‹ Toutes les lettres</button><div class="am-lettre"><time>${dateCourte(l.j)}</time><p>${esc(l.t).replace(/\n/g, '<br>')}</p><div class="am-signe">${portrait(l.de)}<b>${esc(v?.name ?? '')}</b></div></div>${l.don ? `<div class="am-don">${thumb(l.don)}<span>${esc(itemDef(l.don).name)}</span>${l.pris ? '<small>déjà dans ton sac</small>' : '<button class="btn am-prendre">Prendre le cadeau</button>'}</div>` : ''}`);
       fillThumbs(P); clic('.am-retour', () => { ui.lettreVue = null; o.retour(); }); clic('.am-prendre', () => { if (A.prendre(k!)) o.retour(); }); return;
     }
     if (!L.length) { o.frame('Courrier', '<div class="am-vide"><i class="am-vide-ic">' + appIcon('courrier', 84) + '</i><b>Pas encore de lettre.</b><p>Quand tu deviens proche des habitants, ils t\'écrivent. Parle-leur, rends-leur service, offre-leur un cadeau.</p></div>'); return; }
-    const p = o.paged(L.map((x, i) => ({ cls: 'am-env' + (x.lu ? ' lu' : ''), html: `<div class="am-l" data-l="${i}">${portrait(x.de)}<div><b>${esc(VILLAGERS.find((v) => v.id === x.de)?.name ?? '')}</b><small>${dateCourte(x.j)}</small></div>${x.don && !x.pris ? '<i class="am-paquet" title="Un cadeau t\'attend"></i>' : ''}</div>` })), 1, 5);
+    const p = o.paged(L.map((x, i) => ({ cls: 'am-env' + (x.lu ? ' lu' : ''), html: `<div class="am-l" data-l="${i}">${portrait(x.de)}<div><b>${esc(auteur(x.de)?.name ?? '')}</b><small>${dateCourte(x.j)}</small></div>${x.don && !x.pris ? '<i class="am-paquet" title="Un cadeau t\'attend"></i>' : ''}</div>` })), 1, 5);
     o.frame('Courrier', p.html); p.bind(); clic('[data-l]', (b) => { ui.lettreVue = +b.dataset.l!; o.retour(); }); return;
   }
 
