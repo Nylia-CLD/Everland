@@ -11,6 +11,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { softLook } from './props';
+import { grainAuto } from './grainMeubles';
 import { fleur3d } from './fleurs3d';
 import { flowerSpecies } from '../core/data';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -920,9 +921,11 @@ export function objetMesh(id: string, def?: any): THREE.Group | null {
     try { const o = fleur3d(def.color ?? 0xff8ab4, 1, flowerSpecies(id) ?? 'cosmos'); o.userData.objet3d = id; return o; } catch (e) { console.error('[objets3d] ' + id, e); return null; }
   }
   if (!B[id]) return null;
-  try { const o = bake(B[id]()); o.userData.objet3d = id; return o; }
+  try { const o = bake(B[id]()); grainAuto(o, BOIS_PLANCHES.test(id) ? 3 : 1); o.userData.objet3d = id; return o; }   // 23/12 : grain de matière (peau, écorce, pierre ; métal brossé ; planches pour le bois travaillé)
   catch (e) { console.error('[objets3d] ' + id, e); return null; }
 }
+
+const BOIS_PLANCHES = /^deco_(coffre|tabouret|portillon)$/;
 
 /** Fusionne toutes les pièces d'un même matériau en un seul mesh (peu d'appels de dessin, utile au potager). */
 function bake(root: THREE.Object3D): THREE.Group {

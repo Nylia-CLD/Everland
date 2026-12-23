@@ -15,6 +15,7 @@
  ===================================================================== */
 import * as THREE from 'three';
 import { softLook } from './props';
+import { grainAuto } from './grainMeubles';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const T: any = { Group: THREE.Group, Mesh: THREE.Mesh, Mat: THREE.MeshStandardMaterial, Lathe: THREE.LatheGeometry, Sphere: THREE.SphereGeometry, Cyl: THREE.CylinderGeometry, Cone: THREE.ConeGeometry, Torus: THREE.TorusGeometry, Box: THREE.BoxGeometry, V2: THREE.Vector2, V3: THREE.Vector3, Color: THREE.Color, BufGeo: THREE.BufferGeometry, BufAttr: THREE.BufferAttribute, Tube: THREE.TubeGeometry, Curve: THREE.CatmullRomCurve3 };
@@ -460,7 +461,7 @@ B.canne = function () {
 /** Modèle 3D d'une récolte du potager, ou null si l'id n'est pas géré ici. */
 export function produceMesh(id: string): THREE.Group | null {
 if (!B[id]) return null;
-try { const o = bake(B[id]()); o.userData.produit3d = id; return o; }
+try { const o = bake(B[id]()); grainAuto(o, 1, 0.45); o.userData.produit3d = id; return o; }   // 23/12 (8.2) : grain fin de peau (pores, fibres)
 catch (e) { console.error('[produits3d] ' + id, e); return null; }
 }
 

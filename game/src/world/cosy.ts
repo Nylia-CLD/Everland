@@ -397,6 +397,13 @@ export function starterFurniture(w: number, d: number) {
     ['f_lamp_standing', -4.5, 3.5, 0],
     ['f_cactus_medium_A', -4.5, 4.5, 0],
     ['f_cactus_small_A', 4.5, 4.5, 0],
+    // 23/12 (7.7) : le milieu de la pièce restait vide : grand tapis patchwork au centre, monstera entre les deux fenêtres du fond,
+    // radio sur pied à côté, caoutchouc et chat en peluche devant à gauche
+    ['f_ile_rug_tapispatch', -0.5, -1.5, 0],
+    ['f_plante_monstera', -0.5, -4.5, 0],
+    ['f_radio', 0.5, -4.5, 0],
+    ['f_plante_caoutchouc', -2.5, 4.5, 0],
+    ['f_peluche_chat', -0.5, -1.5, 0],
   ];
   return L.map(([id, x, z, r]) => ({ id, x: P(x), z: P(z), r }));
 }

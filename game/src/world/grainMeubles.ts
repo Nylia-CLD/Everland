@@ -54,3 +54,21 @@ export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3 | 4): 
   m.userData = { ...m.userData, detail: 'grain' + kind };   // detailler() (grain.ts, intérieurs) laisse ces matières telles quelles : pas de double détail
   return m;
 }
+
+/** 23/12 (étape 8, objets du sac et récoltes) : pose la matière sur un objet déjà construit.
+ *  Chaque matière reçoit une copie avec grain (mise en cache) : le métal (metalness >= 0.12) prend le brossé (2),
+ *  le reste la sorte demandée (1 = grain fin de peau, d'écorce ou de pierre ; 3 = planches). On laisse tel quel
+ *  ce qui a une image, de la transparence, ce qui luit (hors métal) ou qui a déjà une matière. */
+const autoCache = new Map<string, THREE.Material>();
+export function grainAuto(root: THREE.Object3D, kind: 0 | 1 | 3 | 4 = 1, minRough = 0) {   // minRough : les matières plus brillantes (peau lisse et vernie : poivron, aubergine) restent lisses
+  const one = (m: any) => {
+    if (!m || !m.isMeshStandardMaterial || m.map || m.transparent || m.userData?.detail) return m;
+    const metal = (m.metalness ?? 0) >= 0.12;
+    if (!metal && (m.roughness ?? 1) < minRough) return m;
+    if (!metal && m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.05 && m.emissiveIntensity > 0.05) return m;
+    const k = metal ? 2 : kind, key = m.uuid + ':' + k;
+    let w = autoCache.get(key); if (!w) { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; w = grain(c, k); autoCache.set(key, w); } return w;   // clone() ne garde pas l'effet doux (softLook) : on le recopie
+  };
+  root.traverse((o: any) => { if (o.isMesh && !o.isSkinnedMesh) o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); });
+  return root;
+}
