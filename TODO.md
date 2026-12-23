@@ -694,6 +694,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Lance-pierre très petit à la caméra normale : à juger en jeu
 - [x] Vêtements en marchant : rien de cassé ; pose assise pas vérifiée en vrai (le test ne fait pas asseoir sur un vrai siège)
 - [x] 8.1 Objets du sac : grain de matière (peau des fruits, pierre, argile, métal brossé ; planches pour le bois travaillé) (planches/Objets-sac-matiere.jpg)
-- [ ] 8.2 Fruits, légumes et plats : même matière
+- [x] 8.2 Fruits, légumes et plats : grain fin (melon, pain, planche, confiture) ; peaux lisses et brillantes (poivron, aubergine) laissées lisses (planches/Recoltes-matiere.jpg)
 - [ ] 8.4 Salon, chambre, cuisine : contrôle des matières
 
