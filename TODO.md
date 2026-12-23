@@ -640,3 +640,9 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Les 8 couleurs de l'établi repeignent le vert sauge et l'or des outils refaits (palettes de la planche des 5 pelles), bois, feuilles et fleur gardés (planches/Outils-couleurs.jpg)
 - [ ] Échelle et perche : presque pas de couleur principale, la variante se voit peu
 - [ ] Bonbon (arc-en-ciel) : reprendre avec la version nette de la planche quand elle arrive
+
+## 23/12 — matières plus riches (demande : textures bien meilleures partout)
+- [x] Outils : veinage du bois, grain du cuir et de la peinture, or brossé (planches/Outils-matieres.jpg)
+- [ ] Meubles (meubles3d.ts : wood, fabric, gold) : même grain
+- [ ] Vêtements et chapeaux : trame de tissu
+- [ ] Objets du sac et récoltes
