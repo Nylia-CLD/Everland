@@ -863,7 +863,67 @@ function zenCushion() {
   const K = new Kit(), In = fabric(0x3c4f86), Ind = fabric(0x2f3f6c), Au = gold(), Wd = wood(0xa8703e);
   K.add(new RoundedBoxGeometry(0.56, 0.1, 0.56, 4, 0.05), In, 0, 0.06, 0, 0, 0, 0, 1, 1, 1);
   K.ball(Ind, 0.02, 0, 0.11, 0, 1, 0.4, 1); for (const sx of [-1, 1]) for (const sz of [-1, 1]) { K.ring(Au, 0.012, 0.004, sx * 0.27, 0.06, sz * 0.27, 0); K.add(new THREE.ConeGeometry(0.015, 0.06, 8), Au, sx * 0.29, 0.03, sz * 0.29, 0, 0, sx * 0.4); }
-  K.box(Wd, 0.3, 0.03, 0.22, 0.0, 0.015, 0.42, 0.01); K.turned(enamel(0x6f8f5e), [[0, 0], [0.03, 0], [0.04, 0.05], [0, 0.05]], 0.06, 0.03, 0.42); K.cyl(enamel(0xd9c39a), 0.03, 0.004, 0.06, 0.075, 0.42, 0.03);   // plateau et bol de thé
+  K.box(Wd, 0.34, 0.03, 0.24, 0.0, 0.015, 0.42, 0.01); teaSet(K, -0.06, 0.03, 0.42, [[0.08, 0.38], [0.1, 0.48]]);   // plateau, théière et deux tasses (était un bol seul)
+  return K.build();
+}
+/** pierre grise mate, petit grain (lanterne, rochers) */
+function pierre(color = 0x9a958c) { const k = 'p' + color; let m = MC.get(k); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.92 }); softLook(m as any, 0.12); grain(m, 1); MC.set(k, m); } return m; }
+/** théière en fonte (corps tourné, bec, anse, couvercle) et ses tasses sans anse, posées en (x, y, z) */
+function teaSet(K: Kit, x: number, y: number, z: number, cups: [number, number][]) {
+  const T = enamel(0x3e4a44), Td = enamel(0x2c3530), C = enamel(0xe9dcc0), Cg = enamel(0x6f8f5e);
+  K.turned(T, [[0, 0], [0.05, 0], [0.068, 0.025], [0.07, 0.05], [0.055, 0.08], [0.03, 0.09], [0, 0.09]], x, y, z);
+  K.turned(Td, [[0, 0], [0.032, 0], [0.03, 0.012], [0.012, 0.016], [0.012, 0.028], [0, 0.03]], x, y + 0.088, z);          // couvercle et bouton
+  K.tube(T, [[x + 0.06, y + 0.035, z], [x + 0.09, y + 0.06, z], [x + 0.105, y + 0.09, z]], 0.011, 0, 0, 0, 8);            // bec
+  K.ring(fabric(0x8a6a3a), 0.055, 0.006, x, y + 0.1, z, 0, Math.PI, Math.PI / 2);                                         // anse en rotin
+  for (const [cx, cz] of cups) { K.turned(C, [[0, 0], [0.022, 0], [0.03, 0.012], [0.033, 0.045], [0.029, 0.046], [0, 0.01]], cx, y, cz); K.cyl(Cg, 0.028, 0.002, cx, y + 0.036, cz, 0.028); }   // tasses et thé vert
+}
+/** table basse zen : plateau épais aux bords adoucis, ceinture, pieds bas et larges, service à thé */
+function zenTable() {
+  const K = new Kit(), Wd = wood(0x8a5a36, 0.5), Wl = wood(0xb07a48, 0.45), H = 0.3;
+  K.box(Wl, 0.86, 0.045, 0.86, 0, H - 0.022, 0, 0.018);                                            // plateau
+  K.box(Wd, 0.76, 0.06, 0.76, 0, H - 0.075, 0, 0.012);                                             // ceinture
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.box(Wd, 0.08, H - 0.07, 0.08, sx * 0.34, (H - 0.07) / 2, sz * 0.34, 0.012);
+  K.box(fabric(0x6f8f5e), 0.5, 0.004, 0.16, 0, H + 0.002, 0, 0.002);                               // chemin de table en lin
+  teaSet(K, -0.05, H, 0.0, [[0.14, 0.12], [0.18, -0.1]]);
+  K.ball(enamel(0xf4b6c8), 0.018, -0.25, H + 0.008, 0.22, 1, 0.4, 1); K.ball(enamel(0xf8cfdb), 0.014, -0.21, H + 0.006, 0.25, 1, 0.4, 1);   // deux pétales
+  return K.build();
+}
+/** lanterne de pierre de jardin : socle, fût, foyer ajouré allumé, toit aux coins relevés, bouton en bulbe */
+function stoneLantern() {
+  const K = new Kit(), P = pierre(), Pd = pierre(0x85807a), Ms = fabric(0x7fa856);
+  let glow = MC.get('lanterneP'); if (!glow) { glow = new THREE.MeshStandardMaterial({ color: 0xffe2a0, emissive: 0xffb84a, emissiveIntensity: 0.9, roughness: 0.6 }); MC.set('lanterneP', glow); }
+  K.add(new THREE.CylinderGeometry(0.2, 0.23, 0.08, 6), Pd, 0, 0.04, 0);                           // socle hexagonal
+  K.add(new THREE.CylinderGeometry(0.075, 0.09, 0.3, 12), P, 0, 0.23, 0);                          // fût
+  K.ring(Pd, 0.08, 0.012, 0, 0.3, 0, Math.PI / 2);
+  K.add(new THREE.CylinderGeometry(0.17, 0.15, 0.06, 6), Pd, 0, 0.41, 0);                          // plateau du foyer
+  K.add(new THREE.CylinderGeometry(0.1, 0.1, 0.16, 6), glow, 0, 0.52, 0);                          // lumière
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; K.box(P, 0.045, 0.17, 0.045, Math.sin(a) * 0.125, 0.52, Math.cos(a) * 0.125, 0.008, 0, a); }   // montants entre les fenêtres
+  K.add(new THREE.CylinderGeometry(0.06, 0.27, 0.12, 6), P, 0, 0.66, 0);                           // toit
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; K.ball(P, 0.03, Math.sin(a) * 0.26, 0.62, Math.cos(a) * 0.26, 1, 0.7, 1); }   // coins relevés
+  K.ball(Pd, 0.05, 0, 0.75, 0, 1, 0.8, 1); K.add(new THREE.ConeGeometry(0.035, 0.07, 10), Pd, 0, 0.81, 0);   // bulbe
+  for (const [x, z, r] of [[0.12, 0.08, 0.04], [-0.1, 0.12, 0.03], [0.05, -0.15, 0.035]]) K.ball(Ms, r, x, 0.085, z, 1.4, 0.4, 1.2);   // mousse au pied
+  K.ball(Ms, 0.03, 0.18, 0.645, 0.05, 1.4, 0.35, 1);                                               // mousse sur le toit
+  return K.build();
+}
+/** petit jardin de sable ratissé dans un cadre de bois : sillons en cercles autour de 3 pierres, petit râteau */
+function sandGarden() {
+  const K = new Kit(), Wd = wood(0x8a5a36, 0.5), Wl = wood(0xc49a6a, 0.5);
+  const sand = canvasMat('sableZen', 256, 256, (x, w, h) => {
+    x.fillStyle = '#e8dcc2'; x.fillRect(0, 0, w, h);
+    const rocks = [[80, 90, 26], [170, 150, 20], [190, 70, 12]];
+    for (let yy = 0; yy < h; yy += 7) { x.strokeStyle = 'rgba(150,130,100,0.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, yy); x.lineTo(w, yy); x.stroke(); }
+    for (const [cx, cy, r] of rocks) { x.fillStyle = '#e8dcc2'; x.beginPath(); x.arc(cx, cy, r + 30, 0, 7); x.fill(); for (let rr = r + 6; rr < r + 32; rr += 7) { x.strokeStyle = 'rgba(150,130,100,0.38)'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, rr, 0, 7); x.stroke(); } }
+    for (let k = 0; k < 1500; k++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '120,100,70'},0.12)`; x.fillRect(Math.random() * w, Math.random() * h, 1, 1); }
+  }, 1);
+  const S = 0.86, H = 0.12;
+  for (const [sx, sz, w, d] of [[0, 1, S, 0.06], [0, -1, S, 0.06], [1, 0, 0.06, S - 0.12], [-1, 0, 0.06, S - 0.12]] as const) K.box(Wd, w, H, d, sx * (S / 2 - 0.03), H / 2, sz * (S / 2 - 0.03), 0.015);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.box(Wl, 0.075, 0.02, 0.075, sx * (S / 2 - 0.03), H + 0.006, sz * (S / 2 - 0.03), 0.008);   // coins clairs
+  K.add(new THREE.PlaneGeometry(S - 0.12, S - 0.12), sand, 0, H - 0.03, 0, -Math.PI / 2);
+  const sc = (S - 0.12) / 256;
+  for (const [cx, cy, r, c] of [[80, 90, 26, 0x8a857c], [170, 150, 20, 0x9a958c], [190, 70, 12, 0x77726a]]) K.ball(pierre(c), r * sc, (cx - 128) * sc, H - 0.03 + r * sc * 0.4, (cy - 128) * sc, 1.2, 0.8, 1);
+  K.ball(fabric(0x7fa856), 0.02, (80 - 128) * sc + 0.05, H - 0.02, (90 - 128) * sc + 0.03, 1.3, 0.4, 1);   // touffe de mousse
+  K.cyl(Wl, 0.007, 0.36, 0.18, H + 0.01, 0.24, 0.007, 0, 0.5, Math.PI / 2 - 0.15);                        // manche du râteau posé sur le cadre
+  K.box(Wl, 0.12, 0.015, 0.025, 0.02, H - 0.005, 0.31, 0.004, 0, 0.5);
   return K.build();
 }
 function bonsai() {
@@ -1466,6 +1526,9 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D, st
   // 8.6 — un ou deux objets par style qui en manquaient (les sièges ont chaise/fauteuil/tabouret dans l'id : useSeat les reconnaît)
   ['f_zen_coussin', 'Coussin zen et bol de thé', 900, zenCushion, '🍵'],
   ['f_zen_bonsai', 'Bonsaï cerisier', 3200, bonsai, '🌸'],
+  ['f_zen_table', 'Table basse zen', 3400, zenTable, '🍵'],
+  ['f_zen_lanterne_pierre', 'Lanterne de pierre', 2800, stoneLantern, '🏮', 1, 1, 'both'],
+  ['f_zen_jardin_sable', 'Jardin de sable', 2600, sandGarden, '🪨'],
   ['f_feerie_chaise_lune', 'Chaise croissant de lune', 3600, moonChair, '🌙'],
   ['f_feerie_etoile', 'Lampe étoile', 1800, starLamp, '⭐'],
   ['f_feerie_fauteuil_peche', 'Fauteuil pêche', 2800, peachChair, '🍑'],

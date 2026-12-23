@@ -1321,3 +1321,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - meubles3d.ts : nouveaux Coffre de marin (f_nautique_coffre : le couvercle s'ouvre avec le bouton d'action, dedans une carte roulée, des pièces et des coquillages ; meubles89.ts OUVRIR étendu à cet id seulement, pour ne pas toucher au coffre de rangement o_coffre) et Maquette de voilier (f_nautique_maquette, voiles gonflées visibles des deux côtés). Helpers sailGeo() et flipGeo(). Barre, ancre, horloge hublot, tonneau, tapis revus : gardés.
 ## 23/12 — meubles à thème (8.6) : famille rétro
 - meubles3d.ts : nouveaux Lampadaire atomique (f_retro_lampadaire, trépied, trois globes allumés) et Téléphone rétro sur guéridon tulipe (f_retro_telephone). Tabouret, juke-box, table et banquette de diner revus sur planche : gardés.
+## 23/12 — meubles à thème (8.6) : famille zen
+- meubles3d.ts : nouveaux objets Table basse zen (f_zen_table, service à thé), Lanterne de pierre (f_zen_lanterne_pierre, dedans et dehors, foyer allumé), Jardin de sable (f_zen_jardin_sable, sillons ratissés autour de 3 pierres). Le coussin zen a maintenant une théière et deux tasses sur son plateau (c'était un bol seul). Helpers pierre() et teaSet().
+- Les autres objets zen déjà refaits (lanterne en papier, paravent bambou, bonsaï, pont rouge, tapis sauge) sont gardés : revus sur planche, corrects.
