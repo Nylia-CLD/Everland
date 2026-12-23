@@ -796,6 +796,13 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 10h30 : menus des lieux, 2e passe (5.8)
+- Vendre / donner au musée (ui/theme-clair.css) : l'étiquette « Vendre à Bastien… » / « Dons au musée » passe au-dessus de la bulle, sur PC comme au téléphone (elle cachait la première rangée d'objets).
+- Listes des lieux (graines, accessoires, articles spéciaux, couleurs des outils) au téléphone debout : 2 colonnes et toute la hauteur au lieu d'une carte par rangée (ui.ts gridFit) ; textes des cartes un peu plus petits ; titre des fenêtres qui ne passe plus sous la croix.
+
+### 23/12 9h50 : objectifs, 2e passe (5.5)
+- ui/theme-clair.css : les tampons à récupérer se voient vraiment (fond teinté, halo qui respire, petite étincelle jaune) ; avant, un simple anneau ne disait pas qu'il fallait les toucher. La phrase « … à récupérer » clignote doucement. Aucun changement de code du jeu.
+
 ### 23/12 6h : établi, 2e passe (5.4)
 - ui/theme-clair.css : la carte choisie n'est plus rognée en haut à gauche ; bouton « Fabriquer » toujours visible (au téléphone debout et couché, il sortait de la fiche) ; au téléphone debout, grille en 3 colonnes au-dessus et fiche compacte en dessous ; pied de fenêtre décollé du bord.
 
