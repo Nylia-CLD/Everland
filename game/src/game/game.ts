@@ -9,8 +9,10 @@ import { METEO, Meteo } from '../world/meteo';
 import { Lueurs } from '../world/lueurs';
 import { VITRINE } from '../world/airport';
 import { DetailsVivants } from '../world/details3d';
+import { PetitsOiseaux } from '../world/oiseaux3d';
 import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
+import { MATIERE } from '../world/sols';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { CAMPEURS } from '../actors/habitants3d';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
@@ -285,6 +287,7 @@ export class Game {
     out.upgrades = uni(mine.upgrades, theirs.upgrades);
     out.animals = uni(mine.animals, theirs.animals); if (!out.animals.length && !theirs.animals) delete out.animals;
     out.names = { ...(mine.names ?? {}), ...(theirs.names ?? {}) };
+    if (mine.note72 || theirs.note72) out.note72 = Math.max(mine.note72 ?? 0, theirs.note72 ?? 0);
     const lv: any = { ...(mine.love ?? {}) }; for (const [a, n] of Object.entries(theirs.love ?? {})) lv[a] = Math.max(lv[a] ?? 0, n as number); out.love = lv;
     const qm = mine.quest ?? {}, qt = theirs.quest ?? {}; const q: any = { ...qm, ...qt };
     for (const f of ['mairieGiven', 'decoGiven', 'museeGiven', 'boutiqueGiven', 'parcelsGiven', 'campingGiven']) q[f] = !!(qm[f] || qt[f]);
@@ -301,9 +304,9 @@ export class Game {
       const mode = this.net.mode;
       // deux ordinateurs : l'île de celle qui héberge fait foi. Les coffres ne changent que par ses soins (chestOp), jamais par un envoi en bloc.
       if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; merged.rights = (this.shared as any).rights ?? {}; if ((this.shared as any).perms?.[this.net.me]) (merged.perms ??= {})[this.net.me] = (this.shared as any).perms[this.net.me];   // droits et accès de l'hôte : seule l'hôte les change
-         this.setSharedState(merged); this.pushShared(); return; }
+         this.setSharedState(merged); this.pushShared(); if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); return; }   // à deux aussi, le don de l'autre se voit tout de suite au musée
       this.setSharedState(merged);
-      if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); return; }
+      if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); return; }
       if (this.started && JSON.stringify(merged) !== JSON.stringify(v)) this.pushShared();
       if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); // musée : dons visibles tout de suite
       return;
@@ -311,6 +314,7 @@ export class Game {
     if (!k.startsWith('shared:') && ((this.edits[k] = v), this.where === 'home')) {
       this.interior?.kind === 'house' && 'style:' + this.interior.id === k && rhabiller(this.interior, v as any);
       this.interior?.kind === 'house' && 'style:' + this.interior.id === k && (v as any)?.curtain != null && CURTAIN_CHOICES[(v as any).curtain] && recolorerRideaux(this.interior.group, CURTAIN_CHOICES[(v as any).curtain][1]);   // rideaux (7.7)   // papier peint choisi au catalogue : visible tout de suite
+      if (k.startsWith('meuble:')) { if (this.interior) restaurerMeubles(this); return; }   // lampe allumée, frigo ouvert… par l'autre joueuse (8.9)
       if (k.startsWith('int:')) {
         this.interior && 'int:' + this.interior.id === k && this.refreshInterior();
         return;
@@ -652,7 +656,7 @@ export class Game {
             this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.006;
             return;
           }
-          ((this.camRotT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
+          ((this.camInputT = this.camRotT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
         }),
         this.canvas.addEventListener('contextmenu', (e) => e.preventDefault()));
       this.bindTouchCam();
@@ -716,7 +720,7 @@ export class Game {
       if (this.aim) { this.aim.yaw -= dx * 0.006; this.aim.pitch = Math.max(0.15, Math.min(1.35, this.aim.pitch - dy * 0.006)); return; }
       if (this.topView && !this.interior) return;
       if (this.interior) { this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.008; return; }
-      this.camYaw -= dx * 0.008; this.camRotT = performance.now();
+      this.camYaw -= dx * 0.008; this.camInputT = this.camRotT = performance.now();
       if (this.camMode === 'fps') this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.006));
     });
     const up = (e: PointerEvent) => { if (pts.delete(e.pointerId) && pts.size === 2) { pinch0 = gap(); dist0 = zoomRef(); } };
@@ -3661,7 +3665,7 @@ export class Game {
   /** droits sur l'île choisis par l'hôte pour chaque joueuse : 'ami' (tout, par défaut) ou 'visite' (se promener, cueillir, pêcher, mais ne rien construire ni changer) */
   rightsOf(id: string): 'ami' | 'visite' { return (this.shared as any).rights?.[id] === 'visite' ? 'visite' : 'ami'; }
   visitorOk(k: string, v: any, from: string) {
-    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
+    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone|meuble):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
     if (k.startsWith('int:')) { const b = this.island?.buildings.find((x) => 'int:' + x.id === k); return !!b && b.owner === from; }   // chez soi
     if (k.startsWith('bld:')) { const cur = this.edits[k]; return (v && v.owner === from && v.kind === 'house') || (!!cur && cur.owner === from && cur.kind === 'house'); }
     return false;
@@ -4015,6 +4019,7 @@ export class Game {
     const S = this.settings;
     ((this.sfx.musVol = S.music / 100), (this.sfx.ambVol = S.amb / 100), (this.sfx.sfxVol = S.sfx / 100), this.sfx.setVolumes());
     const Q = this.qEff();
+    MATIERE.value = Q === 'basse' ? 0 : 1; // grain et relief fins du sol : seulement si la machine suit
     if ((this.resize(), this.sun)) {
       this.sun.castShadow = S.shadows;
       const m = Q === 'haute' ? 2048 : Q === 'moyenne' ? 1536 : 1024;
@@ -4048,13 +4053,14 @@ export class Game {
     for (const l of this.island.lamps) l.light.visible = false;
     const o = toWorld(0, H - 1); this.lueurs.update(this.t, dark, () => this.island.lueurs(), this.island.cleLueurs(), o.x - 0.5, o.z - 0.5, W, H);
   }
-  lueurs?: Lueurs; meteo?: Meteo; details?: DetailsVivants;
+  lueurs?: Lueurs; meteo?: Meteo; details?: DetailsVivants; oiseaux?: PetitsOiseaux;
   /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
   updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
     if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
     const ile = this.theme ? (this.theme.ground === 'snow' ? 'hiver' : 'ete') : this.island.season;
     this.meteo.update(this.t, this.pos, this.camera.position, ile, day, !this.interior);
     if (!this.details) { this.details = new DetailsVivants(); this.scene.add(this.details.group); } this.details.update(this.t, this.pos, ile, day, !this.interior, this.island.buildings);
+    if (!this.oiseaux) { this.oiseaux = new PetitsOiseaux(); this.scene.add(this.oiseaux.group); } this.oiseaux.update(this.t, this.pos, this.interior ? null : this.island, day, Math.max(METEO.pluie.value, METEO.neige.value) < 0.35);
     const g = Math.max(METEO.pluie.value, METEO.neige.value * 0.7), m = Math.max(g, METEO.mouille.value * 0.35), C = (x: number) => new THREE.Color(x);
     u.couv.value = m; u.phase.value = ((Date.now() / 86400000 - 10962.76) / 29.530588) % 1; u.arc.value = METEO.arc.value;
     if (m > 0.005) { const nuit = 0.16 + 0.84 * day;
@@ -4083,7 +4089,7 @@ export class Game {
         this.post && (this.post.grade.uniforms.night.value = 0));
     else {
       ((this.sun.intensity = 0.62 + 1.78 * day * (1 - gold * 0.3) + 1.15 * gold * (1 - 0.55 * day)),
-        (this.hemi.intensity = 1.6 - 0.45 * day + 0.12 * gold),
+        (this.hemi.intensity = 1.28 - 0.13 * day + 0.12 * gold),
         this.sun.color.copy(C(11846911).lerp(C(16773336), day)).lerp(C(0xffa566), gold * 0.9),
         this.hemi.color.copy(C(0x8fa8f0).lerp(C(0xdcecff), day)).lerp(C(0xf2b4cc), gold * 0.72),
         this.hemi.groundColor.copy(C(0x46568c).lerp(C(0xa8c48c), day)).lerp(C(0xc89a90), gold * 0.5));
@@ -4465,10 +4471,11 @@ export class Game {
     ];
     const avg = crit.reduce((a, c) => a + c[0], 0) / crit.length, stars = Math.max(1, Math.min(5, Math.round(1 + avg * 4)));
     const weak = crit.slice().sort((a, b) => a[0] - b[0])[0];
-    const best = (this.save as any).note72 ?? 1, gain = stars > best ? (stars - best) * 1000 : 0;
+    // la récompense est pour l'île : à deux, elle n'est donnée qu'une fois (meilleure note gardée dans l'état partagé)
+    const best = Math.max((this.save as any).note72 ?? 1, (this.shared as any).note72 ?? 1), gain = stars > best ? (stars - best) * 1000 : 0;
     let txt = `Note de l'île : ${stars} étoile${stars > 1 ? 's' : ''} sur 5. `;
     txt += stars === 5 ? 'C\'est parfait ! L\'île est magnifique, tout le monde en parle.' : 'Conseil : ' + weak[1];
-    if (gain) { (this.save as any).note72 = stars; this.save.money += gain; this.sfx.play('coin' as any); this.persist(); this.ui.refresh(); txt += ` Pour te remercier d'avoir embelli l'île : ${gain.toLocaleString('fr-FR')} Poufs.`; }
+    if (gain) { (this.save as any).note72 = stars; (this.shared as any).note72 = stars; this.pushShared(); this.save.money += gain; this.sfx.play('coin' as any); this.persist(); this.ui.refresh(); txt += ` Pour te remercier d'avoir embelli l'île : ${gain.toLocaleString('fr-FR')} Poufs.`; }
     this.ui.say('Note de l\'île', txt, null, gain ? 'happy' : 'smile');
   }
   defiDuJour() {
@@ -4611,7 +4618,7 @@ export class Game {
     const mode = this.interior ? 'iso' : this.camMode;
     if ((this.player && (this.player.root.visible = mode !== 'fps'), mode === 'tps')) {
       const want = new THREE.Vector3(target.x + Math.sin(this.camYaw) * 6.2, target.y + 2.7, target.z + Math.cos(this.camYaw) * 6.2),
-        gh = Math.max(SEA_Y, heightAt(want.x, want.z));   // jamais sous la mer (aéroport, plage)
+        gh = heightAt(want.x, want.z);
       want.y < gh + 0.8 && (want.y = gh + 0.8);
       this.safe('caméra épaule', () => this.camWall(target, want, dt));
       (this.camera.position.lerp(want, Math.min(1, dt * 6)), this.camera.lookAt(target.x, target.y + 1.1, target.z));
@@ -4657,8 +4664,6 @@ export class Game {
     if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5));
     if (tp && !this.interior) { this.camPull = this.camNeed; this.camClearN = 1; want.copy(w0); this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5)); }
     if (low) this.safe('caméra sol', () => this.camGround(target, want));
-    // jamais sous la surface de la mer ni sous un ponton au ras de l'eau (aéroport : l'image devenait un aplat bleu)
-    if (!this.interior) want.y = Math.max(want.y, Math.max(SEA_Y, heightAt(want.x, want.z)) + 0.9);
     if (tp && !this.interior) this.camera.position.copy(want);
     // même lissage qu'avant à 60 images/s, mais compté en temps réel : sur un PC lent la caméra ne traîne plus derrière la souris
     const nowL = performance.now(), rdtL = Math.min(0.25, Math.max(dt, (nowL - (this.camLerpT || nowL)) / 1000)); this.camLerpT = nowL;
@@ -4678,9 +4683,8 @@ export class Game {
   private camObs: THREE.Box3[] = []; private camObsT = 0; private camObsIsl: any = null; camPull = 0; camWallD = 99;
   private camLast = { yaw: 0, dist: 0, mode: '' }; private camTouch = 0;
   /** vrai pendant 2,5 s après que la joueuse a tourné ou zoomé la caméra */
-  camInputT = -1e9;   // dernier zoom (molette, pincer) : l'aide anti-toit se tait 2,5 s pour ne pas contredire le zoom
-  camRotT = -1e9;     // dernière rotation : l'aide reste active (elle ne change jamais l'angle, seulement la distance et la hauteur),
-                      // sinon la caméra traversait les toits pendant qu'on tournait, puis remontait d'un coup (mairie, contrôle des bots)
+  camInputT = -1e9;   // dernier geste (rotation, molette, pincer) : l'aide anti-toit se tait 2,5 s
+  camRotT = -1e9;     // 23/12 : essai « aide active pendant la rotation » retiré (mesure des bots : sauts de 3 m et caméra sous le ponton)
   camManual() {
     // 22/12 soir : seulement un vrai geste (souris, molette, doigt). Avant, tout changement de camYaw / camDist comptait,
     // même posé par le jeu ou un test : l'aide restait coupée et le toit du musée cachait le personnage (photo des bots sur la place).

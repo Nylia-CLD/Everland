@@ -6,6 +6,7 @@ import * as P from './props';
 import * as D from './deco';
 import { wallMat } from './house2';
 import { WATER_GLSL, snowRoof } from './terrain';
+import { matiereMurs } from './murs';
 import { METEO } from './meteo';
 import type { Lueur } from './lueurs';
 import { LOOKS, BOITE } from './maisonsHab';
@@ -72,6 +73,7 @@ export class Island {
 
   key(type: string, i: number, j: number) { return type + ':' + i + ',' + j; }
   at(i: number, j: number, w = 1, h = 1) { const p = toWorld(i, j); const x = p.x + (w - 1) / 2, z = p.z - (h - 1) / 2; return new THREE.Vector3(x, heightAt(x, z), z); }
+  solSable(i: number, j: number) { return inside(i, j) && cell[idx(i, j)] === 'sand'; }
   free(i: number, j: number) { return inside(i, j) && this.occ[idx(i, j)] === 0 && (cell[idx(i, j)] === 'grass' || cell[idx(i, j)] === 'sand'); }
   clearAround(i: number, j: number, r: number) { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { if (!inside(i + a, j + b) || this.occ[idx(i + a, j + b)]) return false; } return true; }
   neighFree(i: number, j: number, r: number) { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { if (!inside(i + a, j + b)) return false; const k = idx(i + a, j + b); if (this.occ[k] || cell[k] !== 'grass') return false; } return true; }
@@ -205,6 +207,7 @@ export class Island {
       bakeStatic(g));
     const pos = this.at(i, j, w, h);
     if (this.season === 'hiver' && !this.theme) snowRoof(g, pos.y);
+    matiereMurs(g, pos.y, kind === 'musee' ? 0.5 : 1);
     (g.position.copy(pos),
       this.scene.add(g),
       this.block(i, j, w, h, 3),
