@@ -1174,11 +1174,15 @@ function jackLantern() {
   for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; K.ball(Or, 0.15, Math.sin(a) * 0.12, 0.2, Math.cos(a) * 0.12, 0.75, 1, 0.75); }
   K.ball(Or, 0.17, 0, 0.2, 0, 1, 0.95, 1);
   K.cyl(wood(0x6a4a32, 0.8), 0.025, 0.1, 0.01, 0.4, 0, 0.018, 0, 0, 0.2); K.tube(Gn, [[0.02, 0.4, 0], [0.1, 0.44, 0.04], [0.14, 0.4, 0.08]], 0.008, 0, 0, 0, 8); K.ball(Gn, 0.04, 0.15, 0.4, 0.09, 1.4, 0.3, 1);
-  // visage souriant (pas effrayant) : yeux ronds, sourire, petites joues
-  for (const sx of [-1, 1]) K.add(new THREE.CircleGeometry(0.035, 16), inside, sx * 0.07, 0.25, 0.228, -0.15, sx * 0.35, 0);
-  const sm = new THREE.Shape(); sm.absarc(0, 0, 0.09, Math.PI * 1.15, Math.PI * 1.85, false); sm.absarc(0, 0.02, 0.07, Math.PI * 1.8, Math.PI * 1.2, true);
-  K.add(new THREE.ShapeGeometry(sm, 10), inside, 0, 0.215, 0.236, 0.05, 0, 0);
-  for (const sx of [-1, 1]) K.ball(vinyl(0xf07f72), 0.02, sx * 0.13, 0.18, 0.205, 1, 0.6, 0.3);
+  // visage souriant (pas effrayant), creusé : bord sombre et lueur jaune posés sur la courbe du quartier avant
+  // (23/12 : avant, des disques plats crème à moitié rentrés dans la citrouille, le visage se lisait mal et de travers)
+  let glow = MC.get('citrouille_lueur'); if (!glow) { glow = new THREE.MeshBasicMaterial({ color: 0xffb436 }); MC.set('citrouille_lueur', glow); }
+  const dark = enamel(0x4a2208);
+  const zs = (x: number, y: number) => 0.12 + 0.1125 * Math.sqrt(Math.max(0.05, 1 - (x / 0.1125) ** 2 - ((y - 0.2) / 0.15) ** 2));
+  const hole = (x: number, y: number, r: number, sy = 1) => { const z = zs(x, y); K.ball(dark, r * 1.25, x, y, z - 0.004, 1, sy, 0.35); K.ball(glow, r, x, y, z + 0.002, 1, sy, 0.3); };
+  for (const sx of [-1, 1]) hole(sx * 0.045, 0.262, 0.02, 1.35);        // yeux ronds un peu ovales
+  for (let k = 0; k <= 18; k++) { const t = (k / 18 - 0.5) * 2, x = t * 0.065, y = 0.175 - (1 - t * t) * 0.03; hole(x, y, 0.014 + (1 - t * t) * 0.006); }   // sourire
+  for (const sx of [-1, 1]) { const x = sx * 0.085, y = 0.2; K.ball(vinyl(0xf07f72), 0.018, x, y, zs(x, y) - 0.003, 1, 0.6, 0.3); }   // joues
   return K.build();
 }
 function scarecrow() {
