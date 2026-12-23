@@ -47,6 +47,13 @@ function torus(m: THREE.Material, R: number, r: number, arc = Math.PI * 2) { con
 const clothCache = new Map<string, THREE.Material>();
 /** tissu : uni, rayures, pois, vichy, fleurs, cœurs, jean — texture dessinée */
 /** tissu uni des vêtements : comme la peluche, avec une trame tissée (pas pour la fourrure) */
+/** trame de tissu posée sur une matière d'accessoire déjà faite (modèle Blender ou procédural) ; laisse tel quel ce qui a déjà une matière, une image, de la transparence ou qui luit */
+const accWeaveCache = new Map<string, THREE.Material>();
+function accWeave(m: any, kind: 1 | 4 = 4): any {
+  if (!m || !m.isMeshStandardMaterial || m.map || m.transparent || m.userData?.detail || m.onBeforeCompile?.toString().includes('vGp')) return m;
+  if (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.05 && m.emissiveIntensity > 0.05) return m;
+  const key = m.uuid + kind; let w = accWeaveCache.get(key); if (!w) { w = grain(m.clone(), kind); accWeaveCache.set(key, w); } return w;
+}
 function weave(color: number, rough = 0.9) { const key = 'tw' + color + rough; let m = clothCache.get(key); if (!m) { m = grain((plush(color, rough) as THREE.MeshPhysicalMaterial).clone(), 4); clothCache.set(key, m); } return m; }
 export function clothMat(c1: number, pattern = 'uni', c2 = 0xffffff): THREE.Material {
   if (!pattern || pattern === 'uni') return weave(c1, 0.9);
@@ -751,7 +758,10 @@ export class Toy {
   }
   addAccessory(kind: string, c = 0xf06e78, pat?: string) {
     // grenouille : ses yeux sont sur le dessus de la tête → les couvre-chefs se posent au-dessus des yeux
-    const n0 = this.head.children.length; this.addAccessory0(kind, c, pat);
+    const n0 = this.head.children.length, a0 = this.accParts.length; this.addAccessory0(kind, c, pat);
+    /* 23/12 (demande « textures bien meilleures partout ») : les couvre-chefs, nœuds et écharpes prennent la trame de tissu (sorte 4) des vêtements :
+     * tricot, toile et ruban ne sont plus des aplats ; le béret (feutre) prend le grain fin (sorte 1), la trame y faisait des marches dans le pli. Les lunettes gardent leur matière (monture lisse). Une copie par matière, mise en cache. */
+    if (kind !== 'glasses') { const k = kind === 'beret' ? 1 : 4; for (const part of this.accParts.slice(a0)) part.traverse((o: any) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map((m: any) => accWeave(m, k)) : accWeave(o.material, k); }); }
     if (this.sp.extra === 'frog' && ['strawhat', 'cap', 'beanie', 'flowercrown', 'beret', 'bucket', 'sunhat'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.y += 0.07; o.position.z -= 0.11; o.rotation.x -= 0.32; }
     // têtes plus volumineuses (piquants du hérisson, laine du mouton) : le couvre-chef est posé plus haut et un peu plus grand, par-dessus
     const FIT: Record<string, [number, number]> = { wool: [0.05, 1.1] }; const fit = FIT[this.sp.extra ?? ''];
