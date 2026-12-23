@@ -3,6 +3,12 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — habitants plus souvent visibles (branche claude/project-thread-goumd8)
+- Cause : chacun restait à moins de 10 m de chez lui pour presque tout, donc le centre du village semblait vide.
+- `vieHabitants.ts` : toutes les 4 minutes, un lieu de rencontre commun est tiré au sort devant la boutique, la mairie, le musée ou le camping (`lieu()`). Environ une fois sur deux, un habitant va y goûter, lire, chanter ou se promener ; les discussions s'y tiennent deux fois sur trois. Un peu moins de temps enfermé à la maison le jour.
+- Mesuré sur 30 moments d'une île à 6 habitants : habitants près d'un bâtiment public 32 % avant, 69 % après ; moments avec au moins deux habitants ensemble à cet endroit 40 % avant, 83 % après.
+- Pas vérifié : jeu à deux, parcours complet à pied en temps réel.
+
 ## 23/12 — décor, deuxième passe : petits oiseaux au sol (branche claude/project-thread-goumd8)
 - Nouveau fichier `game/src/world/oiseaux3d.ts` : bandes de 3 à 5 oiseaux (mésange, moineau, rouge-gorge sur l'herbe et la place ; oiseaux de mer sur le sable). Ils se posent, sautillent, picorent, et s'envolent quand on approche à moins de 2,7 m.
 - Décor seulement : pas à attraper, rien d'enregistré, chaque joueur voit les siens. Absents la nuit et sous la grosse pluie. 4 objets dessinés en tout.
