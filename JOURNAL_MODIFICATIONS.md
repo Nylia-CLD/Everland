@@ -1309,3 +1309,5 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Testé : les 9 réponses visibles (haut à 190 px), premier don au musée accepté. Pas testé sur un vrai téléphone.
 ## 23/12 — maison de la joueuse (7.7) : milieu de pièce
 - cosy.ts starterFurniture : le centre de la maison neuve restait vide. Ajout d'un grand tapis patchwork au centre avec un chat en peluche, d'un monstera et d'une radio entre les deux fenêtres du fond, d'un caoutchouc devant à gauche (rien devant la porte). Seulement pour une maison neuve ; tout se déplace et se range.
+## 23/12 — musée, galerie des fossiles (7.4) : mur du fond
+- interior.ts : le mur du fond de la galerie (aplat bleu-vert de 48 m) reçoit 14 travées entre les pilastres : soubassement à panneaux, grands cadres clairs, cimaise et plinthe. Squelettes vérifiés : aucune boîte qui en croise une autre (fait plus tôt dans la PR 125).
