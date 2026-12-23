@@ -721,3 +721,50 @@ body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
   max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain; padding: 6px 4px 6px 12px; }
 .dialog .choices.many button { white-space: nowrap; }
 @media (max-width: 700px) { .dialog .choices.many { grid-template-columns: minmax(0, 1fr); } .dialog .choices.many button { white-space: normal; } }
+/* =====================================================================
+   5.5 OBJECTIFS, 2e passe (23/12) : les tampons à récupérer se voient vraiment
+   (avant : simple anneau, on ne comprenait pas qu'il fallait les toucher). Halo qui respire + petite étincelle.
+   ===================================================================== */
+.ob-stamp.ready { background: color-mix(in srgb, var(--tint) 55%, #fff) !important; box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 0 color-mix(in srgb, var(--ink) 50%, transparent) !important; animation: obReady 1.5s ease-in-out infinite !important; }
+.ob-stamp.ready::after { content: ''; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; background: #ffd34a; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: obSpark 1.5s ease-in-out infinite; }
+@keyframes obReady { 0%, 100% { transform: rotate(-4deg) scale(1); box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 0 color-mix(in srgb, var(--ink) 45%, transparent); } 50% { transform: rotate(3deg) scale(1.07); box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 9px color-mix(in srgb, var(--ink) 0%, transparent); } }
+@keyframes obSpark { 0%, 100% { transform: scale(.6) rotate(0); opacity: .6; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
+.ob-stamp.ready:hover { animation-play-state: paused !important; }
+.ob-ready { animation: obHint 2.4s ease-in-out infinite; }
+@keyframes obHint { 50% { opacity: .65; } }
+
+/* =====================================================================
+   5.8 MENUS DES LIEUX, 2e passe (23/12) : au téléphone, l'étiquette « Vendre à… / Dons au musée »
+   passe au-dessus de la bulle (elle cachait les objets) ; listes en 2 colonnes, textes un peu plus petits
+   ===================================================================== */
+@media (max-width: 700px) {
+  .b2-label { left: 50% !important; top: -6px !important; transform: translate(-50%, -100%); width: max-content; max-width: 86vw; font-size: 13px !important; line-height: 1.25; padding: 4px 12px !important; text-align: center; white-space: normal; }
+  .bag2:has(.b2-label) { top: 150px !important; }
+  .win:not(.phone) header h3 { font-size: 21px !important; white-space: normal !important; padding: 0 !important; max-width: calc(100% - 110px) !important; margin-left: auto !important; margin-right: auto !important; text-align: center; }
+  .win:not(.phone) .cards .card .ctitle { font-size: 13px !important; line-height: 1.15; }
+  .win:not(.phone) .cards .card p.small { font-size: 11px !important; }
+  .win:not(.phone) .cards .card .cfoot { flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .win:not(.phone) .cards .card .cfoot .btn { padding: 6px 12px !important; font-size: 13px !important; }
+}
+@media (min-width: 701px) {
+  .b2-label { top: -4px !important; left: 50% !important; transform: translate(-50%, -100%); white-space: nowrap; }
+  .bag2:has(.b2-label) { top: 62px !important; }
+}
+/* =====================================================================
+   10.7 suite (23/12, audit bots/tactile/audit.mjs sur téléphone couché 750×342 et 740×360)
+   ===================================================================== */
+/* sur écran bas, le bas des fenêtres était coupé sans pouvoir défiler : Paramètres (Vitesse du texte, Aides, Plein écran,
+   Recommencer), établi (bouton Fabriquer), sac (bouton rond) : le contenu défile maintenant au doigt */
+@media (max-height: 520px), (max-width: 520px) {
+  .win:not(.phone) .body { overflow-y: auto !important; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .win.settings .sets { flex: none; }
+}
+/* le bandeau « Aménagement / Construction » passait par-dessus le titre des fenêtres */
+.ui.modal .modebar { display: none !important; }
+/* au doigt, fenêtres rapetissées : boutons de choix et points des pages du téléphone assez grands pour le pouce (Retour laissé : plus grand, il sortait de l'écran) */
+.ui.tactile .win .seg button { min-height: 48px; }
+.ui.tactile .ph-dots button { padding: 10px; background-clip: content-box !important; box-sizing: content-box; }
+/* téléphone couché de 342 px de haut : 560 px × 0,62 = 347 px, le bas (Retour, bouton rond) sortait de l'écran */
+@media (max-height: 460px) { .win.phone:not(.hidden) { height: min(560px, calc(96vh / .62)) !important; } }
+/* sac au téléphone couché : la croix cachait l'objet de la 10e case (la 2e passe du sac l'avait réglé seulement au téléphone debout) */
+@media (max-height: 460px) and (min-width: 701px) { .b2-x { right: -10px !important; top: -4px !important; } }

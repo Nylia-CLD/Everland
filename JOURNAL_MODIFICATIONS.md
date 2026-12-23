@@ -3,6 +3,13 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — 10.7 suite : fenêtres au doigt (branche claude/tactile-107b)
+- Nouveau robot `bots/tactile/audit.mjs` : ouvre 45 écrans (menu, sac, roue, téléphone et ses 17 applis, 5 onglets de Paramètres, boutique, mairie, établi, dialogues…) sur iPhone couché (750×342) et petit Android (740×360), relève boutons hors de l'écran, texte coupé, boutons de moins de 34 px, et prend une photo de chaque écran.
+- `ui/theme-clair.css` (fin) : sur écran bas ou étroit, `.win .body` défile (Paramètres Jeu / Graphismes / Ma partie étaient coupés sans recours) ; `.modebar` caché pendant une fenêtre ; `.seg` 48 px et points du téléphone plus faciles à toucher au doigt ; hauteur du téléphone limitée à l'écran.
+- Faux positifs connus du robot : avec `zoom` (fenêtres à 0,78, téléphone à 0,62), Chrome donne des positions décalées : Retour du téléphone et bouton rond du sac signalés « hors écran » alors qu'ils se voient sur la photo. Toujours regarder la photo.
+- Sac couché : `.b2-x` posé sur le bord (max-height 460 px, largeur > 700 px). Robot : `ECRANS=sac,tel-encyclo TEL=iphone-couche` pour ne refaire que quelques écrans.
+- Pas vérifié : vrai téléphone (doigt, barre d'adresse qui se cache, encoche).
+
 ## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
 - Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
 - `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.
@@ -800,6 +807,12 @@ jeu à deux, performance sur son PC.
 - game/src/son/gestes.ts : 13 nouveaux sons calculés (pelle, plouf, arrosage, élan d'outil, miel, fruits qui tombent, envol, fête, bâtiment fini, refus, caméra, apparition, aménagement). Gestes d'outils de la joueuse (dig, chop, swing, water, cast, shoot, recoil, dive, fish, échelle) : son joué seulement si le jeu n'en a pas déjà joué un. Gestes des habitants (arroser, pêcher, creuser…) entendus à moins de 9 m, plus doux avec la distance. Actions du jeu écoutées sans être modifiées : ruche, fruits qui tombent, voyage, bâtiment fini, début de fête, bestiole surprise, changement de vue, pose refusée, entrée et sortie de l'aménagement.
 - Vérifié dans le jeu (journal des sons) : chaque action joue bien son son, aucune erreur. Réglages 2.6 vérifiés : Musique, Ambiance et Bruitages et voix sont indépendants et gardés.
 - Pas testé : l'écoute elle-même. Liste pour la créatrice : /mnt/project-files/sons/A_ECOUTER_23-12.md
+### 23/12 10h30 : menus des lieux, 2e passe (5.8)
+- Vendre / donner au musée (ui/theme-clair.css) : l'étiquette « Vendre à Bastien… » / « Dons au musée » passe au-dessus de la bulle, sur PC comme au téléphone (elle cachait la première rangée d'objets).
+- Listes des lieux (graines, accessoires, articles spéciaux, couleurs des outils) au téléphone debout : 2 colonnes et toute la hauteur au lieu d'une carte par rangée (ui.ts gridFit) ; textes des cartes un peu plus petits ; titre des fenêtres qui ne passe plus sous la croix.
+
+### 23/12 9h50 : objectifs, 2e passe (5.5)
+- ui/theme-clair.css : les tampons à récupérer se voient vraiment (fond teinté, halo qui respire, petite étincelle jaune) ; avant, un simple anneau ne disait pas qu'il fallait les toucher. La phrase « … à récupérer » clignote doucement. Aucun changement de code du jeu.
 
 ### 23/12 6h : établi, 2e passe (5.4)
 - ui/theme-clair.css : la carte choisie n'est plus rognée en haut à gauche ; bouton « Fabriquer » toujours visible (au téléphone debout et couché, il sortait de la fiche) ; au téléphone debout, grille en 3 colonnes au-dessus et fiche compacte en dessous ; pied de fenêtre décollé du bord.
@@ -1305,3 +1318,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Cause : dans la mairie, Mme Brindille propose jusqu'à 9 réponses empilées en une colonne au-dessus du dialogue ; en 960×540 les deux premières (« Pour le musée », « Agrandir l'île ») sortaient par le haut de l'écran. Impossible de donner ses trouvailles à la souris.
 - Correctif : ui.ts showChoices ajoute la classe « many » au-delà de 5 réponses ; theme-clair.css la met sur 2 colonnes (une seule sur téléphone, avec défilement). Les flèches haut/bas font défiler jusqu'à la réponse choisie.
 - Testé : les 9 réponses visibles (haut à 190 px), premier don au musée accepté. Pas testé sur un vrai téléphone.
+## 23/12 — maison de la joueuse (7.7) : milieu de pièce
+- cosy.ts starterFurniture : le centre de la maison neuve restait vide. Ajout d'un grand tapis patchwork au centre avec un chat en peluche, d'un monstera et d'une radio entre les deux fenêtres du fond, d'un caoutchouc devant à gauche (rien devant la porte). Seulement pour une maison neuve ; tout se déplace et se range.
+## 23/12 — musée, galerie des fossiles (7.4) : mur du fond
+- interior.ts : le mur du fond de la galerie (aplat bleu-vert de 48 m) reçoit 14 travées entre les pilastres : soubassement à panneaux, grands cadres clairs, cimaise et plinthe. Squelettes vérifiés : aucune boîte qui en croise une autre (fait plus tôt dans la PR 125).
