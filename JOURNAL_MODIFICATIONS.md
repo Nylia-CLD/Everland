@@ -1331,6 +1331,12 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 23/12 — meubles à thème (8.6) : famille zen
 - meubles3d.ts : nouveaux objets Table basse zen (f_zen_table, service à thé), Lanterne de pierre (f_zen_lanterne_pierre, dedans et dehors, foyer allumé), Jardin de sable (f_zen_jardin_sable, sillons ratissés autour de 3 pierres). Le coussin zen a maintenant une théière et deux tasses sur son plateau (c'était un bol seul). Helpers pierre() et teaSet().
 - Les autres objets zen déjà refaits (lanterne en papier, paravent bambou, bonsaï, pont rouge, tapis sauge) sont gardés : revus sur planche, corrects.
+
+## 23/12 10 h — Partie neuve, jours 1 à 3 (fil Repérer les problèmes)
+- Cause 1 : Mme Brindille ne prenait qu'une trouvaille par conversation ; avec 4 trouvailles dans le sac il fallait lui reparler 4 fois. Correctif : questMusee prend toutes les trouvailles utiles d'un coup.
+- Cause 2 : les 4 trouvailles données pour faire venir le Prof. Mottie n'étaient pas comptées au musée (« 0 trouvailles sur 107 » juste après). Correctif : syncQuestMuseum les expose, et l'objectif les compte.
+- Testé : jour 1 complet (maison, mairie, boutique, 4 trouvailles, musée, 3 parcelles, camping) puis jours 2 et 3 (horloge avancée) : aucune erreur, objectif « 4 trouvailles sur 107 ».
+- Correctif caméra anti-claquement : NON poussé (les bots mesurent qu'il ne règle pas la mairie). Patch gardé dans /mnt/project-files/camera/.
 ## 23/12 — maison de la joueuse (7.7) : milieu de pièce
 - cosy.ts starterFurniture : le centre de la maison neuve restait vide. Ajout d'un grand tapis patchwork au centre avec un chat en peluche, d'un monstera et d'une radio entre les deux fenêtres du fond, d'un caoutchouc devant à gauche (rien devant la porte). Seulement pour une maison neuve ; tout se déplace et se range.
 ## 23/12 — musée, galerie des fossiles (7.4) : mur du fond
