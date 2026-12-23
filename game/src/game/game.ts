@@ -4611,7 +4611,7 @@ export class Game {
     const mode = this.interior ? 'iso' : this.camMode;
     if ((this.player && (this.player.root.visible = mode !== 'fps'), mode === 'tps')) {
       const want = new THREE.Vector3(target.x + Math.sin(this.camYaw) * 6.2, target.y + 2.7, target.z + Math.cos(this.camYaw) * 6.2),
-        gh = Math.max(SEA_Y, heightAt(want.x, want.z));   // jamais sous la mer (aéroport, plage)
+        gh = heightAt(want.x, want.z);
       want.y < gh + 0.8 && (want.y = gh + 0.8);
       this.safe('caméra épaule', () => this.camWall(target, want, dt));
       (this.camera.position.lerp(want, Math.min(1, dt * 6)), this.camera.lookAt(target.x, target.y + 1.1, target.z));
@@ -4657,8 +4657,6 @@ export class Game {
     if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5));
     if (tp && !this.interior) { this.camPull = this.camNeed; this.camClearN = 1; want.copy(w0); this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5)); }
     if (low) this.safe('caméra sol', () => this.camGround(target, want));
-    // jamais sous la surface de la mer ni sous un ponton au ras de l'eau (aéroport : l'image devenait un aplat bleu)
-    if (!this.interior) want.y = Math.max(want.y, Math.max(SEA_Y, heightAt(want.x, want.z)) + 0.9);
     if (tp && !this.interior) this.camera.position.copy(want);
     // même lissage qu'avant à 60 images/s, mais compté en temps réel : sur un PC lent la caméra ne traîne plus derrière la souris
     const nowL = performance.now(), rdtL = Math.min(0.25, Math.max(dt, (nowL - (this.camLerpT || nowL)) / 1000)); this.camLerpT = nowL;
