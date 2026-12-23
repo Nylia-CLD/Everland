@@ -721,6 +721,36 @@ function oakIronTable() {
   K.box(Fe, W - 0.34, 0.025, 0.025, 0, 0.16, 0, 0.005);
   return K.build();
 }
+/** étagère bois et fer : cadre en cornière noire, croisillon au dos, 4 planches de chêne garnies */
+function oakIronShelf() {
+  const K = new Kit(), Oa = wood(0xc79a62), Fe = ironM(), W = 0.94, D = 0.36, H = 1.42;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.box(Fe, 0.03, H, 0.03, sx * (W / 2 - 0.015), H / 2, sz * (D / 2 - 0.015), 0.005);
+  for (const sx of [-1, 1]) K.box(Fe, 0.02, 0.02, 0.06, sx * (W / 2 - 0.015), 0.01, 0, 0.004);                  // patins
+  const L = Math.hypot(W - 0.06, H - 0.2), a = Math.atan2(H - 0.2, W - 0.06);
+  for (const sg of [-1, 1]) K.box(Fe, L, 0.016, 0.008, 0, H / 2 + 0.03, -D / 2 + 0.01, 0.003, 0, 0, sg * a);      // croisillon
+  const ys = [0.08, 0.44, 0.8, 1.16, H - 0.02];
+  for (const y of ys) { K.box(Oa, W - 0.02, 0.035, D - 0.02, 0, y, 0, 0.008); K.box(Fe, W - 0.04, 0.02, 0.02, 0, y - 0.025, D / 2 - 0.02, 0.004); }
+  // garnitures : livres, plante, bocaux, panier
+  const bc = [0x8a3a44, 0x3c5a86, 0x6f8f5e, 0xd9a441, 0x6a4a32];
+  for (let k = 0; k < 7; k++) K.box(enamel(bc[k % 5]), 0.035, 0.2 + (k % 3) * 0.03, 0.2, -0.38 + k * 0.04, 0.46 + 0.1 + (k % 3) * 0.015, 0, 0.006);
+  K.box(enamel(bc[1]), 0.035, 0.21, 0.2, -0.08, 0.57, 0, 0.006, 0, 0, -0.3);
+  K.turned(enamel(0xe9dcc0), [[0, 0], [0.06, 0], [0.075, 0.12], [0, 0.12]], 0.25, 0.82, 0); for (let k = 0; k < 6; k++) { const t = k * 1.05; K.ball(fabric(0x6f9a52), 0.05, 0.25 + Math.cos(t) * 0.05, 1.0 + (k % 2) * 0.04, Math.sin(t) * 0.04, 0.6, 1.3, 0.6); }
+  for (let k = 0; k < 3; k++) { K.cyl(glassJar(), 0.045, 0.13, -0.3 + k * 0.12, 0.83, 0.02, 0.045); K.cyl(wood(0xa8703e), 0.047, 0.02, -0.3 + k * 0.12, 0.96, 0.02, 0.047); K.cyl(enamel([0xd9a441, 0xd8503a, 0x6f8f5e][k]), 0.04, 0.08, -0.3 + k * 0.12, 0.84, 0.02, 0.04); }
+  K.box(fabric(0xc4ab80), 0.36, 0.18, 0.26, 0.15, 1.27, 0, 0.04); for (let k = 0; k < 5; k++) K.box(fabric(0xa88c5e), 0.37, 0.012, 0.27, 0.15, 1.2 + k * 0.035, 0, 0.004);   // panier tressé
+  K.ball(enamel(0xe9dcc0), 0.05, -0.3, 1.22, 0, 1, 0.9, 1); K.ball(fabric(0x6f9a52), 0.04, -0.3, 1.29, 0, 1.4, 0.7, 1.4);
+  K.box(Oa, 0.3, 0.12, 0.25, 0.2, 0.16, 0, 0.02); K.box(Fe, 0.06, 0.015, 0.01, 0.2, 0.18, 0.13, 0.003);              // caisse en bas
+  return K.build();
+}
+let JAR: THREE.Material | null = null;
+function glassJar() { return JAR ??= (() => { const m = new THREE.MeshPhysicalMaterial({ color: 0xdfeee8, roughness: 0.1, clearcoat: 1, emissive: 0x405048, emissiveIntensity: 0.15 }); softLook(m as any, 0.2); return m; })(); }
+/** tabouret haut bois et fer : assise ronde en chêne, piètement noir à repose-pieds */
+function oakIronStool() {
+  const K = new Kit(), Oa = wood(0xc79a62), Fe = ironM(), H = 0.5;
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; K.tube(Fe, [[Math.sin(a) * 0.1, H - 0.03, Math.cos(a) * 0.1], [Math.sin(a) * 0.17, 0, Math.cos(a) * 0.17]], 0.012, 0, 0, 0, 2); }
+  K.ring(Fe, 0.14, 0.01, 0, 0.18, 0, Math.PI / 2); K.ring(Fe, 0.105, 0.012, 0, H - 0.04, 0, Math.PI / 2);
+  K.cyl(Oa, 0.17, 0.04, 0, H - 0.02, 0, 0.165, 0, 0, 0, 28);
+  return K.build();
+}
 function paperLantern() {
   const K = new Kit(), Wd = wood(0x8a5a36), H = 0.8, w = 0.34;
   let paper = MC.get('washi'); if (!paper) { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d')!; x.fillStyle = '#fbefd6'; x.fillRect(0, 0, 64, 128);
@@ -1242,6 +1272,8 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D, st
   ['f_plante_palmier', "Palmier d'appartement", 1500, parlorPalm],
   ['f_radio', 'Radio en bois', 2400, radio],
   ['f_phono', 'Tourne-disque', 3600, phono],
+  ['f_boisfer_etagere', 'Étagère bois et fer', 3600, oakIronShelf, '📚'],
+  ['f_boisfer_tabouret', 'Tabouret bois et fer', 1400, oakIronStool, '🪑'],
   // 8.6 — un ou deux objets par style qui en manquaient (les sièges ont chaise/fauteuil/tabouret dans l'id : useSeat les reconnaît)
   ['f_zen_coussin', 'Coussin zen et bol de thé', 900, zenCushion, '🍵'],
   ['f_zen_bonsai', 'Bonsaï cerisier', 3200, bonsai, '🌸'],
