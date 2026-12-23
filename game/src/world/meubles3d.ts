@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { softLook } from './props';
-import { grain } from './grain';
+import { grain } from './grainProc';
 
 // ---------- matières ----------
 const MC = new Map<string, THREE.Material>();

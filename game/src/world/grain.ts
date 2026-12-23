@@ -1,54 +1,100 @@
-/** Matière procédurale partagée (outils, meubles) : bois veiné, cuir/peinture grenés, or brossé. */
+// Matière vue de près pour le décor des intérieurs (23/12, demande de la créatrice : « améliore toutes les textures »).
+// Les meubles et les murs fixes étaient des aplats de couleur, ou un veinage étiré sur toute la longueur d'une boîte.
+// Ici chaque matière sans image reçoit un détail projeté dans l'espace du monde (projection sur les 3 axes) :
+// il garde la même taille quelle que soit la boîte (1 m de bois montre toujours ~1 m de veines) et ne s'étire jamais.
+// Familles devinées d'après la couleur et la matière : bois, marbre ou pierre claire, tissu, métal, peinture.
 import * as THREE from 'three';
 
-/* 23/12 — matière des outils : veinage du bois, grain du cuir et de la peinture, brossé de l'or.
- * Calculé dans le shader à partir de la position dans l'objet (pas besoin d'UV ni d'image) ; s'efface tout seul
- * quand l'outil est petit à l'écran pour ne pas scintiller. Le vernis (clearcoat) reste lisse par-dessus. */
-const GRAIN_GLSL = `varying vec3 vGp; varying vec3 vGn;
-float gH3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-float gN3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(gH3(i), gH3(i + vec3(1,0,0)), f.x), mix(gH3(i + vec3(0,1,0)), gH3(i + vec3(1,1,0)), f.x), f.y),
-             mix(mix(gH3(i + vec3(0,0,1)), gH3(i + vec3(1,0,1)), f.x), mix(gH3(i + vec3(0,1,1)), gH3(i + vec3(1,1,1)), f.x), f.y), f.z); }
-float gAA(float fq) { return clamp(1.6 - length(fwidth(vGp)) * fq * 1.6, 0.0, 1.0); }`;
-const GRAIN_CODE = [
-  /* 0 bois : fines fibres le long du manche (axe y), cernes ondulés, pores */
-  `float gw = gN3(vec3(vGp.x * 150.0, vGp.y * 9.0, vGp.z * 150.0)) * gAA(150.0), gw2 = gN3(vec3(vGp.x * 420.0, vGp.y * 25.0, vGp.z * 420.0)) * gAA(420.0);
-   float grg = 0.5 + 0.5 * sin((vGp.x * 0.7 + vGp.z) * 70.0 + gN3(vGp * 18.0) * 9.0);
-   float gH = 0.6 * smoothstep(0.25, 0.75, gw) + 0.15 * gw2 + 0.45 * pow(grg, 2.0) * gAA(70.0);
-   diffuseColor.rgb *= 0.66 + 0.4 * gH; float gR = (0.5 - gw2) * 0.14, gK = 0.8;`,
-  /* 1 cuir / peinture satinée : petit grain régulier */
-  `float gp = gN3(vGp * 300.0) * gAA(300.0), gp2 = gN3(vGp * 90.0) * gAA(90.0);
-   float gH = 0.65 * smoothstep(0.3, 0.7, gp) + 0.35 * gp2;
-   diffuseColor.rgb *= 0.94 + 0.08 * smoothstep(0.25, 0.75, gp2) + 0.04 * gp; float gR = (gp - 0.5) * 0.2, gK = 0.45;`,
-  /* 2 or : brossé fin et petits coups de marteau */
-  `float gb = gN3(vec3(vGp.x * 700.0, vGp.y * 22.0, vGp.z * 700.0)) * gAA(700.0), gm = gN3(vGp * 160.0) * gAA(160.0);
-   float gH = 0.4 * gb + 0.6 * gm;
-   diffuseColor.rgb *= 0.95 + 0.1 * gb; float gR = (gb - 0.5) * 0.16, gK = 0.35;`,
-  /* 3 bois des meubles : fibres le long des planches (dessus : selon x ; côtés : selon y) */
-  `vec3 gq = abs(vGn.y) > 0.6 ? vec3(vGp.y * 150.0, vGp.x * 9.0, vGp.z * 150.0) : vGp * vec3(150.0, 9.0, 150.0);
-   float gw = gN3(gq) * gAA(150.0), gw2 = gN3(gq * vec3(2.8, 2.8, 2.8)) * gAA(420.0);
-   float grg = 0.5 + 0.5 * sin((gq.x * 0.7 + gq.z) * 0.47 + gN3(gq * 0.12) * 9.0);
-   float gH = 0.6 * smoothstep(0.25, 0.75, gw) + 0.15 * gw2 + 0.45 * pow(grg, 2.0) * gAA(70.0);
-   diffuseColor.rgb *= 0.76 + 0.34 * gH; float gR = (0.5 - gw2) * 0.14, gK = 0.7;`,
-  /* 4 tissu : trame tissée (fils qui passent dessus/dessous), sur le plan qui fait face à la surface, et irrégularités du fil */
-  `vec3 gan = abs(vGn); vec2 guv = (gan.x > gan.y && gan.x > gan.z ? vGp.yz : (gan.y > gan.z ? vGp.xz : vGp.xy)) * 120.0;
-   float gwa = gAA(120.0), gwx = 0.5 + 0.5 * sin(guv.x * 6.2832), gwy = 0.5 + 0.5 * sin(guv.y * 6.2832);
-   float gsel = step(0.5, fract((floor(guv.x) + floor(guv.y)) * 0.5));
-   float gH = mix(gwx, gwy, gsel) * gwa, gsl = gN3(vGp * 40.0);
-   diffuseColor.rgb *= 0.9 + 0.14 * gH + 0.06 * (gsl - 0.5); float gR = (0.5 - gH) * 0.1, gK = 0.5;`,
-];
-export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3 | 4): T {
-  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey();
-  m.onBeforeCompile = (sh, r) => {
-    prev.call(m, sh, r);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGp; varying vec3 vGn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGp = position; vGn = normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRAIN_GLSL)
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + GRAIN_CODE[kind])
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + gR, 0.04, 1.0);')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec3 gsx = normalize(dFdx(-vViewPosition)), gsy = normalize(dFdy(-vViewPosition)); vec3 r1 = cross(gsy, normal), r2 = cross(normal, gsx);
-          float gdet = dot(gsx, r1) * faceDirection; vec3 ggr = sign(gdet) * (dFdx(gH) * r1 + dFdy(gH) * r2) * gK; normal = normalize(abs(gdet) * normal - ggr); }`);
+type Kind = 'bois' | 'marbre' | 'tissu' | 'metal' | 'peint';
+const N = 256;
+/** générateur pseudo-aléatoire stable */
+const alea = (g: number) => () => { g = (g + 0x6d2b79f5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+/** bruit lissé qui se raccorde sur les bords (grille de P cases) */
+function bruit(P: number, seed: number) {
+  const R = alea(seed), g = Array.from({ length: P * P }, R), at = (i: number, j: number) => g[((j % P) + P) % P * P + ((i % P) + P) % P];
+  return (x: number, y: number) => { const u = (x / N) * P, v = (y / N) * P, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv);
+    return (at(i, j) * (1 - su) + at(i + 1, j) * su) * (1 - sv) + (at(i, j + 1) * (1 - su) + at(i + 1, j + 1) * su) * sv; };
+}
+/** image en niveaux de gris, moyenne ~0.5 (le shader la ramène autour de 1) */
+function img(f: (x: number, y: number) => number) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d')!, d = c.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = Math.max(0, Math.min(255, Math.round(f(x, y) * 255))), k = (y * N + x) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = v; d.data[k + 3] = 255; }
+  c.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t;
+}
+const TEX: Partial<Record<Kind, THREE.Texture>> = {};
+function tex(k: Kind) {
+  if (TEX[k]) return TEX[k]!;
+  let t: THREE.Texture;
+  if (k === 'bois') {
+    // veines dans le sens de la longueur (axe u), légèrement ondulées, cernes plus sombres, pores fins
+    const a = bruit(4, 11), b = bruit(16, 12), c = bruit(64, 13);
+    t = img((x, y) => { const w = y / N * 9 * Math.PI * 2 + a(x, y) * 7 + b(x * 0.25, y) * 2; const anneau = Math.pow(0.5 + 0.5 * Math.sin(w), 6); return 0.56 - anneau * 0.2 + (c(x * 0.06, y) - 0.5) * 0.16 + (b(x, y) - 0.5) * 0.1; });
+  } else if (k === 'marbre') {
+    // veines fines et sombres dans un fond nuageux
+    const a = bruit(4, 21), b = bruit(8, 22), c = bruit(32, 23);
+    t = img((x, y) => { const f = a(x, y) * 0.6 + b(x, y) * 0.3 + c(x, y) * 0.1, v = 1 - Math.pow(Math.abs(Math.sin((x / N + f * 1.6) * Math.PI * 3)), 0.18); return 0.54 + (b(x, y) - 0.5) * 0.12 - v * 0.38; });
+  } else if (k === 'tissu') {
+    // trame toile : fils croisés, un sur deux en relief, petites irrégularités
+    const a = bruit(32, 31);
+    t = img((x, y) => { const cx = x % 8, cy = y % 8, dessus = ((x >> 3) + (y >> 3)) % 2 === 0, fil = dessus ? Math.sin((cy + 0.5) / 8 * Math.PI) : Math.sin((cx + 0.5) / 8 * Math.PI); return 0.36 + fil * 0.26 + (a(x, y) - 0.5) * 0.12; });
+  } else if (k === 'metal') {
+    // brossé : stries fines dans le sens u
+    const a = bruit(128, 41), b = bruit(8, 42);
+    t = img((x, y) => 0.5 + (a(x * 0.03, y) - 0.5) * 0.4 + (b(x, y) - 0.5) * 0.12);
+  } else {
+    // peinture ou enduit : léger grain et nuances
+    const a = bruit(8, 51), b = bruit(64, 52);
+    t = img((x, y) => 0.5 + (a(x, y) - 0.5) * 0.22 + (b(x, y) - 0.5) * 0.16);
+  }
+  return (TEX[k] = t);
+}
+// taille d'une répétition (m) et force du détail
+const ECHELLE: Record<Kind, number> = { bois: 1 / 1.1, marbre: 1 / 1.6, tissu: 1 / 0.07, metal: 1 / 0.5, peint: 1 / 0.9 };
+const FORCE: Record<Kind, number> = { bois: 0.55, marbre: 0.5, tissu: 0.42, metal: 0.3, peint: 0.16 };
+
+function famille(m: THREE.MeshStandardMaterial): Kind {
+  const hsl = { h: 0, s: 0, l: 0 }; m.color.getHSL(hsl);
+  if ((m.metalness ?? 0) >= 0.3) return 'metal';
+  if (hsl.h > 0.025 && hsl.h < 0.14 && hsl.s > 0.25 && hsl.l > 0.12 && hsl.l < 0.64) return 'bois';
+  if (hsl.l > 0.72 && hsl.s < 0.45 && (m.roughness ?? 1) < 0.72) return 'marbre';
+  if ((m.roughness ?? 1) >= 0.86) return 'tissu';
+  return 'peint';
+}
+
+/** donne une matière vue de près à tout le décor sans image d'un intérieur (hors personnages, lumières, vitres) */
+export function detailler(root: THREE.Object3D) {
+  const done = new Map<THREE.Material, THREE.Material>();
+  const visit = (o: any) => {
+    if (o.userData?.actor || o.isSkinnedMesh || o.isSprite || o.name === 'abords22') return;   // personnages, et jardin autour (dallages pris pour du bois) : on n'y touche pas
+    if (o.isMesh && o.geometry?.attributes?.normal) {
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      const out = mats.map((m: any) => {
+        if (!m || !m.isMeshStandardMaterial || m.map || m.transparent || m.vertexColors || m.userData?.detail) return m;
+        if (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.05 && m.emissiveIntensity > 0.05) return m;   // ce qui luit reste lisse
+        if (done.has(m)) return done.get(m);
+        const k = famille(m), w = m.clone() as THREE.MeshStandardMaterial, before = m.onBeforeCompile, key = (m.customProgramCacheKey?.() ?? '') + '|det';
+        w.userData = { ...m.userData, detail: k };
+        const U = { dMap: { value: tex(k) }, dEch: { value: ECHELLE[k] }, dForce: { value: FORCE[k] } };
+        w.onBeforeCompile = (sh: any, r: any) => {
+          before?.call(m, sh, r);
+          Object.assign(sh.uniforms, U);
+          sh.vertexShader = 'varying vec3 vDW;\nvarying vec3 vDN;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  vec4 dW = vec4(transformed, 1.0); vec3 dN = objectNormal;
+  #ifdef USE_INSTANCING
+  dW = instanceMatrix * dW; dN = mat3(instanceMatrix) * dN;
+  #endif
+  dW = modelMatrix * dW; vDW = dW.xyz; vDN = normalize(mat3(modelMatrix) * dN);`);
+          sh.fragmentShader = 'uniform sampler2D dMap;\nuniform float dEch;\nuniform float dForce;\nvarying vec3 vDW;\nvarying vec3 vDN;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  { vec3 bw = pow(abs(normalize(vDN)), vec3(4.0)); bw /= (bw.x + bw.y + bw.z + 1e-5); vec3 p = vDW * dEch;
+    float dd = texture2D(dMap, p.zy).r * bw.x + texture2D(dMap, p.xz).r * bw.y + texture2D(dMap, p.xy).r * bw.z;
+    diffuseColor.rgb *= 1.0 + (dd * 2.0 - 1.0) * dForce; }`);
+        };
+        w.customProgramCacheKey = () => key + k;
+        done.set(m, w); return w;
+      });
+      o.material = Array.isArray(o.material) ? out : out[0];
+    }
+    for (const c of o.children) visit(c);
   };
-  m.customProgramCacheKey = () => prevKey + '|grain' + kind;
-  return m;
+  visit(root);
 }
