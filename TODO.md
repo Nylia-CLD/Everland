@@ -291,6 +291,7 @@ Liste complète (42 points, classés par gravité) : `/mnt/project-files/revue/r
 - [x] Fossile : l'objet sort du trou en tournant (terre et étincelles) et vole jusqu'aux mains
 - [x] Nouveau modèle de pelle (autre fil) : vérifier les gestes avec la prise au milieu du manche, GIF dans le vrai jeu
 ## Décor de l'île (22/12) — un élément à la fois, « digne d'un AAA »
+- [x] 23/12 : vagues sur le sable, courant des rivières, remous des cascades ; grands repères sur les six îles de voyage (à valider en jouant)
 - [x] 23/12 deuxième passe : toit du musée, nuit, herbe, sable, neige, chemins, falaises (à valider)
 - [x] 23/12 deuxième passe : toits et murs des bâtiments (à valider)
 - [x] 23/12 deuxième passe : petits oiseaux au sol (à valider)

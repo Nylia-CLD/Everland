@@ -11,6 +11,7 @@ import { METEO } from './meteo';
 import type { Lueur } from './lueurs';
 import { LOOKS, BOITE } from './maisonsHab';
 import { ecume } from './details3d';
+import * as I from './iles3d';
 import { clotureBois, echelle, escalier } from './rampes3d';
 import { archeCamping, piquet, receptionCamping } from './camping3d';
 import { WIND, brise, windy } from './vent';
@@ -591,6 +592,7 @@ export class Island {
     const pl = dk.getObjectByName('plane'); if (pl) this.planes.push(pl);
     this.buildings.push({ id: 'hydravion', name: 'Hydravion', kind: 'hydravion', i: d.i, j, w: 1, h: 1, door: new THREE.Vector3(w.x, 0.15, w.z + 2.6), group: dk });
     SPOTS.arrive = { i: d.i, j: j + 3 };
+    this.reperes(t);
     this.scatter(R, t.trees, 1300);
     // spécialités : bambous en bosquets, fleurs rares en massifs d'une même couleur (avant : tout éparpillé au hasard)
     const massifs: { i: number; j: number; it: number }[] = [], nbM = t.id === 'bambou' ? 7 : 9;
@@ -605,6 +607,23 @@ export class Island {
       else { this.addSpecial(kind, i, jj, m ? () => (m.it + 0.5) / 5 : R); c++; }
     }
     this.dailyThings(true);
+  }
+  /** grands repères propres à chaque île de voyage (mêmes endroits pour tout le monde, chaque jour) */
+  private reperes(t: Theme) {
+    const R = rngFrom('reperes-' + t.id), pris: [number, number][] = [];
+    /** cherche une place plate et libre de w × h cases (une case de passage autour), loin des autres repères et de l'arrivée */
+    const poser = (n: number, w: number, h: number, ecart: number, fait: (k: number) => THREE.Object3D, sol: 'grass' | 'sand' = 'grass', apres?: (i: number, j: number, m: THREE.Object3D) => void) => {
+      for (let c = 0, q = 0; c < n && q < 6000; q++) { const i = Math.floor(R() * W), j = Math.floor(R() * H); let ok = pris.every(([a, b]) => Math.hypot(a - i, b - j) > ecart) && Math.hypot(SPOTS.arrive!.i - i, SPOTS.arrive!.j - j) > 5;
+        const bd = sol === 'sand' ? 0 : 1; for (let a = -bd; ok && a < w + bd; a++) for (let b = -bd; ok && b < h + bd; b++) ok = this.flat(i + a, j + b, sol);
+        if (ok && sol === 'sand') { const p = toWorld(i, j); ok = coastAt(p.x, p.z) > 0.6; } if (!ok) continue;
+        const m = fait(c); this.prop('repere', i, j, m, w, h); pris.push([i, j]); apres?.(i, j, m); c++; } };
+    const feu = (y: number) => (_i: number, _j: number, m: THREE.Object3D) => { this.lanternes.push({ x: m.position.x, y: m.position.y + y, z: m.position.z, tag: 'repere' }); };
+    if (t.id === 'fossiles') poser(2, 6, 3, 12, () => I.squelette());
+    if (t.id === 'champignons') poser(9, 2, 2, 6, (k) => { const m = I.champignons(k); m.rotation.y = R() * 6.28; return m; });
+    if (t.id === 'givree') { poser(1, 3, 4, 9, () => I.igloo()); poser(9, 2, 2, 5, (k) => { const m = I.cristaux(k); m.rotation.y = R() * 6.28; m.scale.multiplyScalar(0.8 + R() * 0.45); return m; }); }
+    if (t.id === 'bambou') poser(7, 1, 1, 7, () => I.lanterne(), 'grass', feu(1.06));
+    if (t.id === 'fleurs') { poser(2, 3, 1, 10, () => I.arche(), 'grass', (i, j) => { this.occ[idx(i + 1, j)] = 0; }); poser(16, 1, 1, 3, (k) => windy(I.buissonFleuri(k, false), 0.03, 0.8)); }
+    if (t.id === 'tropicale') { poser(1, 3, 2, 6, () => { const m = I.barque(); m.rotation.y = 0.25; return m; }, 'sand'); poser(14, 1, 1, 3, (k) => windy(I.buissonFleuri(k, true), 0.03, 0.8)); poser(16, 1, 1, 2.5, (k) => { const m = I.grandesFeuilles(k); m.rotation.y = R() * 6.28; m.scale.multiplyScalar(0.85 + R() * 0.3); return windy(m, 0.05, 0.9); }); }
   }
   scatter(R, kinds, n) {
     const fruits = ['peche', 'pomme', 'orange', 'poire', 'citron'],

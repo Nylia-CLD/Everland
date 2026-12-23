@@ -3,6 +3,14 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — l'eau qui bouge et les îles de voyage (branche claude/project-thread-goumd8)
+- Constat, en filmant le jeu : au bord de la mer, une bande blanche clignotait sur place ; la rivière ne semblait pas couler (rien n'indiquait un sens) ; les îles de voyage se ressemblaient, avec beaucoup d'herbe vide.
+- Mer (`terrain.ts`) : la vague monte sur le sable puis se retire, avec un ourlet d'écume, une fine pellicule d'eau et du sable mouillé derrière elle. La ligne de vague au large est plus fine et morcelée.
+- Rivières : filets clairs et bandes sombres qui descendent vers la mer en suivant les virages ; remous blancs sous les cascades.
+- Îles de voyage (`world/iles3d.ts`, nouveau, posés par `reperes()` dans `island.ts`) : deux squelettes de dinosaure (fossiles), champignons géants en trois couleurs, igloo et gerbes de cristaux (givrée), lanternes de pierre allumées la nuit (bambous), arches fleuries où l'on passe et buissons en fleurs (fleurs), barque échouée, hibiscus et grandes feuilles (tropicale). Tous solides, mêmes endroits pour les deux joueurs.
+- Vérifié : marche au clavier sous une arche, contre un squelette et contre l'igloo ; aucune erreur de dessin. Coût sans carte graphique : rivière et plage à peu près pareil, îles +11 % environ.
+- Pas vérifié : vraie carte graphique, jeu à deux, voyage complet par l'hydravion.
+
 ## 23/12 — hiver et crépuscule, d'après la note des bots (15,5/20) (branche claude/project-thread-goumd8)
 - Crépuscule : la lumière du ciel était rose, ce qui rendait la neige violette ; elle est maintenant pêche (`game.ts`, hemi).
 - Toits en tuiles l'hiver (`snowRoof`) : congères, tuiles découvertes par endroits, tranche de neige bleutée au bord. Seulement pour les matières marquées `tiles` (mairie, boutique, musée).
