@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — 6.12 : chapeaux et nœud bien posés sur chaque tête (branche claude/vetements-tetes)
+- `actors/toy.ts` `addAccessory` : après la pose, tout couvre-chef (bonnet, casquette, paille, béret, bob, capeline) passe par `clearEyes` et bascule vers l'arrière juste assez pour dégager les yeux (jusqu'à 0,35 rad ; 0,75 pour la grenouille, yeux sur le dessus). `clearEyes` reçoit un 3e paramètre `maxA`.
+- Nœud : remonté sur le haut du front (direction -0.62, 0.64, 0.46) et couché sur la tête ; avant, tourné vers l'avant à la tempe, il dépassait de 19 cm et semblait flotter de face.
+- Vérifié : planches 21 espèces × 9 accessoires, 8 tenues × 8 morphologies (3/4 et dos), tenues en pose assise, Tetes-planche.jpg ; tsc. Pas vérifié : assis sur un vrai siège en jeu.
+
 ## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
 - Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
 - `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.

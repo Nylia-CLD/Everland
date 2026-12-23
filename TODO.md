@@ -697,3 +697,12 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Robe : ourlet crème festonné, boutons dorés, nœud dans le dos ; jupe plissée : ceinture à boucle dorée (planches/Robes-jupes-planche.jpg)
 ## 23/12 — lunettes d'après la planche
 - [x] Monture épaisse, verres plus grands, rivets dorés, fleur crème, même style pour les 5 lunettes (planches/Lunettes-planche.jpg)
+
+## 6.12 Vêtements bien posés sur chaque tête (23/12)
+- [x] Planche 21 espèces × 9 accessoires (3/4, face, dos) et 8 tenues sur 8 morphologies
+- [x] Bonnet qui cachait les yeux sur presque toutes les espèces : basculé vers l'arrière jusqu'à dégager les yeux (aussi casquette, paille, béret, bob, capeline)
+- [x] Grenouille : bonnet, casquette, bob couvraient ses yeux : bascule plus forte (planches/Tetes-planche.jpg)
+- [x] Nœud qui flottait à côté de la tête (dépassait de 19 cm) : remonté sur le haut du front, couché sur la tête
+- [x] Tenues assises (pose assise du personnage) : rien ne traverse (planches/Tenues-assis.jpg) ; sur un vrai siège en jeu : pas vérifié
+- [ ] Grenouille : on voit le dessous rouge des chapeaux basculés ; à affiner si gênant
+
