@@ -635,3 +635,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Chemise, jupe plissée, béret, bob (planche 9)
 - [ ] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) ne propose pas encore les nouveaux
 - [ ] La grenouille : un bonnet lui cache les yeux
+
+## 23/12 — perche v3
+- [x] Modèle d'après la planche : bambou doré, nœuds vert sauge, poignée en cuir croisé, embouts à rivets, fleur (planches/Perche-v3-avant-apres.jpg)

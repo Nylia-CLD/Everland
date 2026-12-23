@@ -324,16 +324,30 @@ function toolMeshBase(kind: string): THREE.Group {
       for (const k of [4, 11, 18, 25]) { const [x, y, z] = vp[k]; const l = ell(k % 2 ? LfD : Lf, x - 0.012, y + 0.004, z + 0.008, 0.017, 0.007, 0.0035); l.rotation.z = 0.6; g.add(l); } }
     g.userData.tip = new THREE.Vector3(0, 0.79, 0);
   }
-  else if (kind === 'pole') {   // 22/12 — perche refaite : bambou verni, nœuds vert sauge cerclés d'or, poignée crème au milieu, embouts vert sauge ; 1,5 m
-    const Bb = varnish(0xd8c27a, 0.4), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.6), Lf = varnish(0x7fa856, 0.5);
-    g.add(taper(Bb, [[0, -0.35, 0], [0, 0.4, 0], [0, 1.15, 0]], 0.022, 0.0185, 30, 14));
-    for (let k = 0; k < 7; k++) { const y = -0.2 + k * 0.22; if (Math.abs(y) < 0.08) continue; const r = 0.0235 - k * 0.0006;
-      const n = cyl(Sg, r, 0.014, r, 14); n.position.y = y; g.add(n); for (const dy of [-0.009, 0.009]) { const b2 = torus(Au, r, 0.0022); b2.rotation.x = Math.PI / 2; b2.position.y = y + dy; g.add(b2); }
-      const l = ell(Lf, 0.024, y + 0.02, 0, 0.004, 0.022, 0.009); l.rotation.z = -0.4; g.add(l); }                                                                       // petite feuille qui pousse au nœud
-    { const grip = taper(Cr, [[0, -0.09, 0], [0, 0.0, 0], [0, 0.09, 0]], 0.0245, 0.0245, 8, 14); g.add(grip);                                                     // poignée en tissu crème, croisillons
-      for (let k = 0; k < 7; k++) { const b2 = torus(varnish(0xe0d0ae, 0.7), 0.0245, 0.0022); b2.rotation.x = Math.PI / 2 + (k % 2 ? 0.25 : -0.25); b2.position.y = -0.075 + k * 0.025; g.add(b2); }
-      for (const y of [-0.095, 0.095]) { const b2 = torus(Au, 0.0245, 0.003); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); } }
-    for (const y of [-0.35, 1.15]) { const e = cyl(Sg, 0.027, 0.05, 0.027, 14); e.position.y = y; g.add(e); g.add(ell(Sg, 0, y + Math.sign(y) * 0.026, 0, 0.027, 0.012, 0.027)); const b2 = torus(Au, 0.0275, 0.003); b2.rotation.x = Math.PI / 2; b2.position.y = y - Math.sign(y) * 0.025; g.add(b2); }
+  else if (kind === 'pole') {   // 23/12 — perche v3 d'après la planche interne perche.png : bambou doré, nœuds vert sauge, poignée en cuir croisé entre deux bagues dorées à rivets, embouts vert sauge ronds à rivet, liane et fleur crème près de la main ; 1,5 m
+    const Bb = varnish(0xe2b45e, 0.38), Sg = satin(0x6f8f5e, 0.45), SgD = satin(0x4f6e3e, 0.55), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
+    const rAt = (y: number) => 0.024 - (y + 0.35) / 1.5 * 0.003;
+    g.add(taper(Bb, [[0, -0.35, 0], [0, 0.4, 0], [0, 1.15, 0]], rAt(-0.35), rAt(1.15), 30, 16));
+    for (const y of [-0.24, -0.13, 0.2, 0.42, 0.64, 0.86, 1.04]) { const r = rAt(y) + 0.004; const n = torus(Sg, r - 0.001, 0.0058); n.rotation.x = Math.PI / 2; n.position.y = y; g.add(n);   // nœuds vert sauge en bourrelet
+      const sw = cyl(Bb, rAt(y) + 0.0015, 0.03, rAt(y) + 0.0015, 16); sw.position.y = y; g.add(sw); }
+    { // poignée : cuir vert croisé entre deux bagues dorées à rivets (la main reste au même endroit)
+      g.add(taper(SgD, [[0, -0.075, 0], [0, 0, 0], [0, 0.075, 0]], 0.027, 0.027, 8, 16));
+      for (const dir of [1, -1]) for (let w = 0; w < 2; w++) { const pts: [number, number, number][] = []; for (let k = 0; k <= 30; k++) { const t = k / 30, y = -0.072 + t * 0.144, a2 = dir * t * Math.PI * 2.6 + w * Math.PI; pts.push([Math.sin(a2) * 0.025, y, Math.cos(a2) * 0.025]); } g.add(taper(dir > 0 ? Sg : SgD, pts, 0.009, 0.009, 70, 8)); }
+      for (const y of [-0.09, 0.09]) { const b2 = cyl(Au, 0.031, 0.03, 0.031, 22); b2.position.y = y; g.add(b2);
+        for (const yy of [y - 0.0145, y + 0.0145]) { const lip = torus(Au, 0.031, 0.003); lip.rotation.x = Math.PI / 2; lip.position.y = yy; g.add(lip); }
+        for (let k = 0; k < 6; k++) { const a2 = (k / 6) * Math.PI * 2; g.add(ell(Au, Math.sin(a2) * 0.032, y, Math.cos(a2) * 0.032, 0.0048, 0.0048, 0.0032)); } } }
+    for (const [y, sg] of [[-0.35, -1], [1.15, 1]] as [number, number][]) { // embouts vert sauge ronds, rivet doré, collier doré
+      const r = rAt(y) + 0.006, e = cyl(Sg, r, 0.04, r, 18); e.position.y = y + sg * 0.005; g.add(e); g.add(ell(Sg, 0, y + sg * 0.025, 0, r, 0.02, r));
+      const c = torus(Au, rAt(y) + 0.003, 0.0045); c.rotation.x = Math.PI / 2; c.position.y = y - sg * 0.017; g.add(c);
+      for (const a2 of [0, Math.PI]) g.add(ell(Au, Math.sin(a2) * (r + 0.001), y + sg * 0.008, Math.cos(a2) * (r + 0.001), 0.0055, 0.0055, 0.0035)); }
+    { // liane de part et d'autre de la poignée, fleur crème et feuilles côté haut
+      for (const sg of [1, -1]) { const vp: [number, number, number][] = []; for (let k = 0; k <= 20; k++) { const t = k / 20, a = t * Math.PI * 2.4 + (sg > 0 ? 0.5 : 2.2), y = sg * (0.1 + t * 0.2); vp.push([Math.sin(a) * (rAt(y) + 0.006), y, Math.cos(a) * (rAt(y) + 0.006)]); }
+        g.add(taper(Lf, vp, 0.0048, 0.0034, 50, 6));
+        for (const k of [7, 14, 20]) { const [x, y, z] = vp[k]; const l = ell(k === 14 ? LfD : Lf, x * 1.6, y + sg * 0.008, z * 1.6, 0.0045, 0.02, 0.01); l.rotation.z = -Math.sign(x || 1) * 0.5; g.add(l); } }
+      const f = new THREE.Group(); f.position.set(0, 0.135, 0.03); f.scale.setScalar(1.9);
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0, 0.009, 0.009, 0.0038)); }
+      f.add(ell(Au, 0, 0, 0.003, 0.0052, 0.0052, 0.0042)); g.add(f);
+      for (const sx of [-1, 1]) { const l = ell(sx > 0 ? Lf : LfD, sx * 0.03, 0.128, 0.024, 0.018, 0.008, 0.004); l.rotation.z = sx * -0.4; g.add(l); } }
     g.userData.tip = new THREE.Vector3(0, 1.18, 0);
     g.userData.carry = -0.18;   // la main tient la perche 18 cm plus près du bout arrière : celui-ci ne rentre plus dans le sol
   }

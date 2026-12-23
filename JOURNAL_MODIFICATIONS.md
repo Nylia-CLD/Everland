@@ -3,6 +3,10 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (nuit) — Perche v3 (branche claude/perche-v3)
+- `actors/toy.ts`, bloc `pole`, refait d'après la planche interne perche.png : bambou doré, nœuds vert sauge en bourrelet, poignée en cuir vert croisé entre deux bagues dorées à 6 rivets (même place pour la main), embouts vert sauge ronds à rivets et collier doré, liane de part et d'autre de la poignée, fleur crème et feuilles. 1,5 m, `tip` et `carry` gardés.
+- Vérifié : planche 4 vues + gros plan (Perche-v3-avant-apres.jpg), tsc. Pas vérifié : le saut à la perche en jeu.
+
 ## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
 - Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
 - Le code source est dans game/ ; les HTML se reconstruisent avec `cd game && npm install && npm run build && node scripts_single.mjs`. Ne jamais modifier les HTML à la main.
