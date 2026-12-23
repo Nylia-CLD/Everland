@@ -13,7 +13,6 @@ export const ellipsoid = (cx: number, cy: number, cz: number, rx: number, ry: nu
 export const cone = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, ra: number, rb: number): SDF => (x, y, z) => {
   const bax = bx - ax, bay = by - ay, baz = bz - az, pax = x - ax, pay = y - ay, paz = z - az; const L2 = bax * bax + bay * bay + baz * baz;
   const t = Math.max(0, Math.min(1, (pax * bax + pay * bay + paz * baz) / L2)); return Math.hypot(pax - bax * t, pay - bay * t, paz - baz * t) - (ra + (rb - ra) * t); };
-export const unionS = (k: number, ...f: SDF[]): SDF => (x, y, z) => { let d = f[0](x, y, z); for (let i = 1; i < f.length; i++) d = smin(d, f[i](x, y, z), k); return d; };
 
 const hash = (x: number, y: number, z: number) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
 export function noise3(x: number, y: number, z: number) {

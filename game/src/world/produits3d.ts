@@ -458,8 +458,6 @@ B.canne = function () {
   w.scale.multiplyScalar(1.15);
   return w;
 };
-
-export const PRODUITS3D = Object.keys(B);
 /** Modèle 3D d'une récolte du potager, ou null si l'id n'est pas géré ici. */
 export function produceMesh(id: string): THREE.Group | null {
 if (!B[id]) return null;

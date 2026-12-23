@@ -52,66 +52,6 @@ class Sk {
   done() { return bakeStatic(this.g) ?? this.g; }
 }
 
-/** Tyrannosaure : bipède, grosse tête, petits bras, longue queue horizontale */
-export function tRex() {
-  const S = new Sk(); const top = S.plinth(7.6, 2.6);
-  const sp = S.spine([V(-4.4, 1.35 + top, 0), V(-3, 2.0 + top, 0), V(-1.2, 2.55 + top, 0), V(0.4, 2.6 + top, 0), V(1.5, 2.55 + top, 0), V(2.2, 2.9 + top, 0), V(2.6, 3.25 + top, 0)], 34, (t) => 0.05 + Math.sin(Math.min(1, t * 1.25) * Math.PI) * 0.12, (t) => (t > 0.3 && t < 0.85 ? 0.32 * Math.sin(((t - 0.3) / 0.55) * Math.PI) : 0.06));
-  for (let k = 0; k < 11; k++) { const t = 0.5 + k * 0.03; const p = sp.getPoint(t); S.ribs(p, 0.95 - Math.abs(k - 5) * 0.06, 0.03, 0.15); }
-  // gastralia (côtes du ventre)
-  for (let k = 0; k < 7; k++) { const x = 0.0 + k * 0.22; S.tube([V(x, 1.55 + top, -0.3), V(x + 0.05, 1.45 + top, 0), V(x, 1.55 + top, 0.3)], 0.015); }
-  // bassin
-  const hip = sp.getPoint(0.46); S.ball(hip.clone().add(V(0, -0.15, 0)), 0.35, S.bone, 1.8, 0.8, 0.9); S.tube([hip.clone().add(V(0.2, -0.2, 0)), hip.clone().add(V(0.5, -0.9, 0)), hip.clone().add(V(0.8, -1.05, 0))], 0.07);
-  for (const s of [-1, 1]) {
-    const h0 = hip.clone().add(V(0, -0.3, s * 0.42)); const knee = V(h0.x + 0.55, top + 1.25, s * 0.48), ank = V(h0.x - 0.05, top + 0.45, s * 0.46), toe = V(h0.x + 0.15, top + 0.1, s * 0.46);
-    S.limb([h0, knee, ank, toe], 0.12, 0.06); S.foot(toe, 1, 3, 0.55, 0.04, 0.35);
-    const sh = sp.getPoint(0.8).add(V(0, -0.45, s * 0.3)); const el = sh.clone().add(V(0.25, -0.35, s * 0.08)); const wr = el.clone().add(V(0.3, 0.05, 0)); S.limb([sh, el, wr], 0.04, 0.03); S.foot(wr, 1, 2, 0.18, 0.015, 0.3);
-  }
-  // crâne
-  const nk = sp.getPoint(1); const sk = nk.clone().add(V(0.75, 0.05, 0));
-  S.ball(sk, 0.62, S.bone, 1.25, 0.62, 0.5); S.ball(sk.clone().add(V(0.6, -0.12, 0)), 0.42, S.bone, 1.3, 0.5, 0.36); S.ball(sk.clone().add(V(-0.35, 0.1, 0)), 0.42, S.bone, 0.8, 0.75, 0.62);
-  for (const s of [-1, 1]) { S.ball(sk.clone().add(V(-0.1, 0.15, s * 0.3)), 0.13, S.dark, 1, 1.1, 0.5); S.ball(sk.clone().add(V(0.45, 0.02, s * 0.2)), 0.11, S.dark, 1.4, 0.8, 0.5); S.ball(sk.clone().add(V(-0.45, -0.05, s * 0.3)), 0.12, S.dark, 0.8, 1.3, 0.5); }
-  // mâchoire entrouverte
-  const jw = new THREE.Group(); const S2 = new Sk(); S2.ball(V(0.55, -0.05, 0), 0.5, S2.bone, 1.5, 0.28, 0.42); S2.teeth(V(0.1, 0.05, 0.25), V(1.1, 0.05, 0.14), 7, 0.16, 1); jw.add(S2.g); jw.position.copy(sk).add(V(-0.3, -0.32, 0)); jw.rotation.z = -0.22; S.g.add(jw);
-  S.teeth(sk.clone().add(V(-0.05, -0.3, 0.27)), sk.clone().add(V(1.15, -0.28, 0.15)), 8, 0.2, -1);
-  for (const t of [0.1, 0.35, 0.62, 0.9]) S.rod(sp.getPoint(t).add(V(0, -0.12, 0)), top);
-  return S.done();
-}
-
-/** Tricératops : quadrupède trapu, collerette et trois cornes */
-export function triceratops() {
-  const S = new Sk(); const top = S.plinth(6.4, 2.6);
-  const sp = S.spine([V(-3.0, 0.8 + top, 0), V(-2.0, 1.4 + top, 0), V(-0.6, 1.85 + top, 0), V(0.8, 1.8 + top, 0), V(1.7, 1.55 + top, 0), V(2.2, 1.45 + top, 0)], 30, (t) => 0.05 + Math.sin(Math.min(1, t * 1.15) * Math.PI) * 0.11, (t) => (t > 0.25 && t < 0.85 ? 0.22 : 0.04));
-  for (let k = 0; k < 12; k++) { const p = sp.getPoint(0.42 + k * 0.035); S.ribs(p, 1.15 - Math.abs(k - 6) * 0.05, 0.035, 0.1); }
-  const hip = sp.getPoint(0.36); S.ball(hip.clone().add(V(0, -0.1, 0)), 0.42, S.bone, 1.6, 0.6, 1.1);
-  const sho = sp.getPoint(0.82); S.ball(sho.clone().add(V(0, -0.35, 0)), 0.3, S.bone, 0.5, 1.2, 1.3);
-  for (const s of [-1, 1]) {
-    const h0 = hip.clone().add(V(0, -0.25, s * 0.55)); S.limb([h0, V(h0.x + 0.35, top + 0.95, s * 0.6), V(h0.x - 0.05, top + 0.4, s * 0.6), V(h0.x + 0.05, top + 0.1, s * 0.6)], 0.11, 0.07); S.foot(V(h0.x + 0.05, top + 0.1, s * 0.6), 1, 4, 0.3, 0.04, 0.35, false);
-    const f0 = sho.clone().add(V(0, -0.5, s * 0.6)); S.limb([f0, V(f0.x - 0.25, top + 0.75, s * 0.72), V(f0.x - 0.05, top + 0.3, s * 0.68), V(f0.x + 0.05, top + 0.1, s * 0.66)], 0.1, 0.06); S.foot(V(f0.x + 0.05, top + 0.1, s * 0.66), 1, 5, 0.22, 0.035, 0.32, false);
-  }
-  const hd = sp.getPoint(1).add(V(0.55, -0.05, 0));
-  S.ball(hd, 0.5, S.bone, 1.1, 0.7, 0.6); S.ball(hd.clone().add(V(0.6, -0.15, 0)), 0.32, S.bone, 1.2, 0.8, 0.6); S.cone(hd.clone().add(V(0.95, -0.2, 0)), V(1, -0.7, 0), 0.12, 0.3); // bec
-  const fr = new THREE.Mesh(new THREE.CircleGeometry(1.0, 20, 0, Math.PI), S.bone); fr.position.copy(hd).add(V(-0.35, 0.3, 0)); fr.rotation.set(0, -Math.PI / 2, -0.5); fr.scale.set(1.2, 1, 1); (fr.material as THREE.Material).side = THREE.DoubleSide; S.g.add(fr);
-  for (let k = 0; k < 9; k++) { const a = (k / 8) * Math.PI; S.ball(hd.clone().add(V(-0.35 - Math.sin(a) * 0.95 * Math.sin(0.5), 0.3 + Math.sin(a) * 0.85, Math.cos(a) * 1.2)), 0.07, S.joint); }
-  for (const s of [-1, 1]) { S.cone(hd.clone().add(V(0.1, 0.35, s * 0.25)), V(1, 0.75, s * 0.12), 0.09, 0.95, M(0xd8c8a0, 0.7)); S.ball(hd.clone().add(V(0.05, 0.12, s * 0.33)), 0.1, S.dark, 1, 1, 0.5); }
-  S.cone(hd.clone().add(V(0.6, 0.1, 0)), V(0.6, 1, 0), 0.07, 0.35, M(0xd8c8a0, 0.7));
-  for (const t of [0.15, 0.45, 0.85]) S.rod(sp.getPoint(t).add(V(0, -0.12, 0)), top);
-  return S.done();
-}
-
-/** Diplodocus : long cou et longue queue */
-export function longNeck() {
-  const S = new Sk(); const top = S.plinth(9.5, 2.4);
-  const sp = S.spine([V(-5.0, 0.4 + top, 0), V(-3.8, 1.1 + top, 0), V(-2.2, 2.0 + top, 0), V(-0.5, 2.6 + top, 0), V(1.0, 2.55 + top, 0), V(2.2, 3.0 + top, 0), V(3.2, 3.9 + top, 0), V(4.0, 4.6 + top, 0), V(4.6, 4.9 + top, 0)], 54, (t) => 0.035 + Math.sin(Math.min(1, t * 1.05) * Math.PI) * 0.13, (t) => (t > 0.3 && t < 0.62 ? 0.2 : 0.05));
-  for (let k = 0; k < 10; k++) { const p = sp.getPoint(0.42 + k * 0.022); S.ribs(p, 1.25 - Math.abs(k - 5) * 0.07, 0.035, 0.1); }
-  const hip = sp.getPoint(0.38), sho = sp.getPoint(0.58);
-  S.ball(hip.clone().add(V(0, -0.15, 0)), 0.42, S.bone, 1.5, 0.7, 1.0);
-  for (const s of [-1, 1]) for (const [p, l] of [[hip, 1], [sho, 0.92]] as const) { const h0 = p.clone().add(V(0, -0.3, s * 0.5)); const yb = top + 0.12; S.limb([h0, V(h0.x + 0.15, (h0.y + yb) * 0.5 + 0.15, s * 0.55), V(h0.x, yb + 0.35 * l, s * 0.55), V(h0.x + 0.05, yb, s * 0.55)], 0.13, 0.08); S.foot(V(h0.x + 0.05, yb, s * 0.55), 1, 5, 0.22, 0.04, 0.3, false); }
-  const hd = sp.getPoint(1).add(V(0.3, -0.02, 0)); S.ball(hd, 0.22, S.bone, 1.6, 0.8, 0.8); for (const s of [-1, 1]) S.ball(hd.clone().add(V(-0.05, 0.06, s * 0.15)), 0.06, S.dark);
-  S.teeth(hd.clone().add(V(0.15, -0.12, 0.08)), hd.clone().add(V(0.32, -0.12, 0.05)), 4, 0.06, -1);
-  for (const t of [0.12, 0.4, 0.6, 0.82, 0.96]) S.rod(sp.getPoint(t).add(V(0, -0.1, 0)), top);
-  return S.done();
-}
-
 /** Ptérosaure suspendu (ailes ouvertes), à accrocher au plafond */
 export function pterosaur() {
   const S = new Sk();

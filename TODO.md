@@ -623,6 +623,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Fichier du jeu : 41,7 Mo → 25,7 Mo. Les modèles 3D sont compressés sans perte (gzip) dans la page et décompressés au chargement ; les squelettes du musée (skel.glb, 5,3 → 2 Mo) passent au même format compressé que les autres modèles. Musée vérifié avant/après : identique.
 - [x] Code mort : genac.ts (prototype d'île) et mapdraw.ts (ancienne carte) sortis dans game/archives/ ; bugMeshOld et shellOld (anciens modèles jamais appelés) supprimés.
 - [ ] Possible plus tard : nature.glb pourrait gagner 1,3 Mo, pas fait car il contient les arbres (règle : ne pas toucher aux arbres).
+- [x] 23/12 : 0,8 Mo d'images d'objets découpés jamais affichées (sprites.gen.ts) sorties dans game/archives/ ; 23 fonctions et constantes jamais appelées supprimées (anciens squelettes de dinosaures, ancienne mairie, ancien aéroport, etc.). Fichier : 26,3 → 25,5 Mo. Essai à deux 10/10, 8 démarrages réussis.
 
 ## 22/12 (soir) — caméra : défauts vus par les bots (contrôle de 17 h 30)
 - [x] Toit plat du musée entre la caméra et le personnage sur la place (photo 10) : l'aide ne se coupe plus que sur un vrai geste (souris, molette, doigt) ; avant, toute caméra posée par le jeu ou un test la coupait. Crans de secours plus hauts (jusqu'à presque au-dessus de la tête), puis sous l'auvent si rien ne marche ; dégagement en temps réel. Capture : /mnt/project-files/camera/place-toit-avant-apres.jpg
@@ -755,3 +756,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Matières de la faune (écailles des poissons, carapaces, os) : branche claude/matieres-faune poussée, sans PR, pas vérifiée sur planche (les poissons et insectes ne passent pas par la planche d'objets).
 - [ ] Planches ChatGPT prêtes à utiliser : pelle-couleurs.png, lunettes-grenouille.png, sacs.png (dans /mnt/project-files/planches-chatgpt/).
 - [x] Assis sur de vrais sièges en jeu (chaise lune, canapé, fauteuil) avec robe, kimono, ciré : rien ne traverse.
+## Matières des personnages (23/12)
+- [x] Pelage de la joueuse et des habitants : peluche veloutée (reflet doux) et poil fin, même carte de couleurs, même forme (planches/Pelage-planche.jpg, avant à gauche de chaque paire)
+- [ ] Yeux : gardés tels quels (noir verni et deux reflets, style voulu) ; à revoir seulement si la créatrice le demande
+
