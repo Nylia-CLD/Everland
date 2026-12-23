@@ -11,7 +11,7 @@ import { VITRINE } from '../world/airport';
 import { DetailsVivants } from '../world/details3d';
 import { PetitsOiseaux } from '../world/oiseaux3d';
 import { ICI } from '../world/vent';
-import { buildTerrain, buildWater, grow26 } from '../world/terrain';
+import { oublierChemins, buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { MATIERE } from '../world/sols';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { CAMPEURS } from '../actors/habitants3d';
@@ -348,6 +348,7 @@ export class Game {
   /** construction de l'île découpée en étapes : chaque `yield` donne [avancement 0..1, texte] */
   private *worldSteps(theme): Generator<[number, string?]> {
     yield [0.03, 'Génération du terrain…'];
+    oublierChemins();
     (this.world.clear(),
       this.npcs.forEach((n) => n.toy.root.removeFromParent()),
       (this.npcs = []),
@@ -1704,8 +1705,8 @@ export class Game {
     if (bush) { if (!this.give('buisson')) return; this.doEdit('gone:' + bush.i + ',' + bush.j, 1); this.ui.toast('Buisson déterré : tu peux le replanter ailleurs.'); return; }
     const plant = this.island.things.get('plant:' + i + ',' + j); if (plant) { if (plant.data?.kind === 'bush' && !this.give('buisson')) return; this.doEdit('plant:' + i + ',' + j, null); this.ui.toast(plant.data?.kind === 'bush' ? 'Buisson déterré.' : 'Plante déterrée.'); return; }
     if (this.island.things.get('hole:' + i + ',' + j)) { this.doEdit('hole:' + i + ',' + j, null); return; }
-    if ((cell[k] === 'grass' || cell[k] === 'sand') && this.island.occ[k] === 0 && !this.island.things.get('path:' + i + ',' + j)) this.doEdit('hole:' + i + ',' + j, 1);
-    else this.ui.toast(this.island.things.get('path:' + i + ',' + j) ? 'On ne creuse pas dans un sol posé.' : 'Impossible de creuser ici.');
+    if ((cell[k] === 'grass' || cell[k] === 'sand') && this.island.occ[k] === 0 && !this.island.things.get('path:' + i + ',' + j) && !this.island.parvis.has(i + ',' + j)) this.doEdit('hole:' + i + ',' + j, 1);
+    else this.ui.toast(this.island.things.get('path:' + i + ',' + j) || this.island.parvis.has(i + ',' + j) ? 'On ne creuse pas dans un sol posé.' : 'Impossible de creuser ici.');
   }
   /** taper un rocher : il tremble, le personnage recule, un minerai saute au sol */
   hitRock(rock: any) {
