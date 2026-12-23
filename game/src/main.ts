@@ -71,8 +71,9 @@ import { bakeStatic } from './world/props';
 import { LOOKS } from './world/maisonsHab';
 // polices chargées depuis le code (pas de réseau) : même rendu partout
 const toBuf = (d: string) => { const b = atob(d.slice(d.indexOf(',') + 1)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
-for (const [fam, data, w] of [['Fraunces', frv, '100 900'], ['Nunito', n3, '900'], ['Baloo 2', b1, '800'], ['Baloo 2', b2, '700'], ['Fredoka', f1, '600'], ['Fredoka', f2, '500'], ['Nunito', n1, '700'], ['Nunito', n2, '800']] as [string, string, string][]) { try { const ff = new FontFace(fam, toBuf(data), { weight: w }); ff.load().then((x) => (document as any).fonts.add(x)).catch(() => {}); } catch { /* */ } }
-const loader = new Loader(); makeGrain(); loader.set(0.02, 'Chargement des polices…');
+const polices: Promise<unknown>[] = [];
+for (const [fam, data, w] of [['Fraunces', frv, '100 900'], ['Nunito', n3, '900'], ['Baloo 2', b1, '800'], ['Baloo 2', b2, '700'], ['Fredoka', f1, '600'], ['Fredoka', f2, '500'], ['Nunito', n1, '700'], ['Nunito', n2, '800']] as [string, string, string][]) { try { const ff = new FontFace(fam, toBuf(data), { weight: w }); polices.push(ff.load().then((x) => (document as any).fonts.add(x)).catch(() => {})); } catch { /* */ } }
+const loader = new Loader(Promise.all(polices)); makeGrain(); loader.set(0.02, 'On largue les amarres…');
 const canvas = document.createElement('canvas'); canvas.className = 'game'; app.append(canvas);
 
 function showErr(e: any) { const d = document.createElement('div'); d.className = 'errbox'; d.textContent = 'Oups, un souci : ' + String(e?.message ?? e) + ' — ' + String(e?.stack ?? '').split('\n').slice(1, 3).join(' '); document.body.append(d); setTimeout(() => d.remove(), 20000); }
@@ -83,9 +84,9 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
     const game = new Game(canvas); (window as any).__game = game; (window as any).__son = new SonIle(game); (window as any).__ilePick = { thumb, fill: fillThumbs, def: itemDef, icon }; (window as any).__hAt = heightAt; (window as any).__atelier = { THREE, N, R3, SK, rawModel, hasModel };   // pour les planches de contrôle
     (window as any).__animalModel = animalModel; (window as any).__THEMES = THEMES; (window as any).__maison = (id: string) => { const m = maison26(null, 0, 0xe8603a, 3, LOOKS[id]); bakeStatic(m); return m; }; (window as any).__dbg = { ITEMS, itemDef, itemMesh, ALL_CRITTERS, OBJECTS, THREE }; (window as any).__Toy = Toy; (window as any).__map = { getRamps, level, cell, idx, W, H, toWorld, SPOTS };
     game.net.onReset = () => { game.ui.toast?.('L\'île vient d\'être recommencée à zéro : retour au début…', true); game.net.wiped = true; setTimeout(() => location.reload(), 3500); };
-    const ui = new UI(game); ui.loadingProgress = (f: number) => loader.set(0.03 + f * 0.3, 'Chargement des modèles 3D…');
+    const ui = new UI(game); ui.loadingProgress = (f: number) => loader.set(0.03 + f * 0.22, 'On prépare les arbres et les maisons…');
     await game.init(ui);
-    loader.set(0.36, 'Chargement de ta partie…');
+    loader.set(0.27, 'On retrouve ta partie…');
     const saved = await Promise.race([game.net.loadSave().catch(() => null), new Promise((r) => setTimeout(() => r('timeout'), 6000))]).then((v) => v === 'timeout' ? game.net.localSave() : v) as any;
     // un seul écran de chargement du début à la fin quand on reprend sa partie (avant : 0 → 100 %, puis de nouveau 0 → 100 %)
     let first: Loader | null = loader; const doneFirst = async () => { if (first) { const f = first; first = null; await f.done(); } };
@@ -96,20 +97,19 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
     const go = async (save: any, finir?: () => void) => {
       if (!cfg || !cfg.seed) { await doneFirst(); cfg = await new Promise((res) => islandPicker(res)); game.net.setShared('island', cfg); }
       if (cfg.name === 'Petite Île à Deux') cfg.name = 'Everland';   // ancien nom proposé par défaut (la sauvegarde n'est pas touchée)
-      const sub = cfg.name === 'Everland' ? 'on rejoint ton île…' : `on rejoint ${cfg.name}…`;
-      const base = first ? 0.4 : 0, l2 = first ?? new Loader(sub); if (first) first.retitle(sub); first = null;
+      const base = first ? 0.3 : 0, l2 = first ?? new Loader(); l2.cap(String(cfg.name)); first = null;
       const S = (p: number) => base + p * (1 - base); l2.set(S(0.04), 'Génération du terrain…');
       await new Promise((r) => setTimeout(r, 30));
-      // l'île se construit par étapes : la barre avance pour de vrai au lieu de rester bloquée puis de sauter à 100 %
-      try { game.prepareSave(save, cfg.seed); await game.setIsland(cfg, (p, label) => l2.set(S(0.04 + p * 0.84), label)); l2.set(S(0.9), 'Réveil des habitants…');
+      // l'île se construit par étapes ; la part de chacune suit le temps mesuré (l'arrivée et les maisons sont longues : la barre ne doit pas y attendre à 99 %)
+      try { game.prepareSave(save, cfg.seed); await game.setIsland(cfg, (p, label) => l2.set(S(0.04 + p * 0.5), label)); l2.set(S(0.55), 'Réveil des habitants…');
         // les têtes sculptées (castor, hérisson…) demandent jusqu'à 1 s de calcul : on les prépare ici plutôt qu'au premier passage en boutique
         const cast = [...new Set([...Object.values(STAFF).map((x) => x.species), 'duckling', VISITORS[game.island.season].species])];
-        for (let i = 0; i < cast.length; i++) { await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { new Toy({ species: cast[i] } as any); } catch (e) { console.warn(e); } l2.set(S(0.9 + 0.06 * (i + 1) / cast.length), 'Réveil des habitants…'); }
+        for (let i = 0; i < cast.length; i++) { await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { new Toy({ species: cast[i] } as any); } catch (e) { console.warn(e); } l2.set(S(0.55 + 0.17 * (i + 1) / cast.length), 'Réveil des habitants…'); }
         // murs pour la caméra : préparés ici, sinon l'approche d'un bâtiment faisait saccader (vêtements de la vitrine : pendant les moments libres du jeu, warmMuseum)
         const prets: (() => void)[] = [...game.island.buildings.filter((b: any) => b.group && b.kind !== 'hydravion').map((b: any) => () => { game.rayGrid(b.group); })];
-        for (let i = 0; i < prets.length; i++) { if (i % 3 === 0) await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { prets[i](); } catch (e) { console.warn(e); } l2.set(S(0.96 + 0.02 * (i + 1) / prets.length), 'Réveil des habitants…'); }
-        l2.set(S(0.98), 'Arrivée sur l\'île…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-        begin(save); if (finir) { l2.set(S(0.99), 'Construction des maisons…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30))); finir(); }
+        for (let i = 0; i < prets.length; i++) { if (i % 3 === 0) await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { prets[i](); } catch (e) { console.warn(e); } l2.set(S(0.72 + 0.06 * (i + 1) / prets.length), 'Réveil des habitants…'); }
+        l2.set(S(0.8), 'Arrivée sur l\'île…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+        begin(save); if (finir) { l2.set(S(0.84), 'Construction des maisons…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30))); finir(); }
         try { ui.minimap?.shoot(game, true); } catch (e) { console.warn('carte', e); }   // carte de l'île : première photo sous l'écran de chargement
       } catch (e) { console.error(e); showErr(e); if (game.island && !game.started) try { begin(save); } catch (e2) { console.error(e2); showErr(e2); } } finally { await l2.done(); }
     };

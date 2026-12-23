@@ -395,7 +395,8 @@ export function buildWater(season: Season, ground: Ground = 'normal') {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeaP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSeaP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeaP; uniform sampler2D depTex; uniform float seaT; uniform vec4 gridO; uniform float gridS;\n' + WATER_GLSL)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        vec2 gq = vec2((vSeaP.x - gridO.x) * gridS, (-vSeaP.z - gridO.y) * gridS) / gridO.zw; vec2 dg = (gq.x < 0.0 || gq.y < 0.0 || gq.x > 1.0 || gq.y > 1.0) ? vec2(1.0, 0.0) : texture2D(depTex, gq).rg; float d = dg.r;
+        vec2 gq = vec2((vSeaP.x - gridO.x) * gridS, (-vSeaP.z - gridO.y) * gridS) / gridO.zw; vec2 dg = (gq.x < 0.0 || gq.y < 0.0 || gq.x > 1.0 || gq.y > 1.0) ? vec2(1.0, 0.0) : texture2D(depTex, gq).rg;
+        dg = mix(vec2(1.0, 0.0), dg, smoothstep(0.0, 0.09, min(min(gq.x, 1.0 - gq.x), min(gq.y, 1.0 - gq.y)))); float d = dg.r;   // bord de la carte des profondeurs : fondu vers le large (avant : une ligne droite dans la mer)
         float far = smoothstep(0.0, 1.0, d);
         vec3 shallow = vec3(0.50, 0.88, 0.84), mid = vec3(0.20, 0.70, 0.80), deepc = vec3(0.08, 0.42, 0.70);
         vec3 sc = mix(shallow, mid, smoothstep(0.0, 0.35, d)); sc = mix(sc, deepc, smoothstep(0.35, 1.0, d));

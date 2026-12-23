@@ -1,0 +1,68 @@
+/* =====================================================================
+   ÉCRAN DE CHARGEMENT (23/12) : la vraie île du jeu, photographiée en 3D depuis la mer, selon la saison.
+   Le HTML est dans index.html : il s'affiche avant même que le jeu soit lu. loading.ts le pilote.
+   Tout ce qui bouge n'utilise que transform et opacity : le mouvement reste fluide quand le jeu calcule.
+   Images : game/public/chargement/ (refaire : conception/chargement/photo.mjs puis image.py).
+   ===================================================================== */
+.ev { --haut: #4d9fe8; --bas: #d3effb; position: fixed; inset: 0; z-index: 50; overflow: hidden; background: linear-gradient(180deg, var(--haut) 0, var(--bas) 36%); color: #fff; font-family: 'Nunito', system-ui, sans-serif; font-weight: 800; transition: opacity .6s ease; }
+.ev.out { opacity: 0; pointer-events: none; }
+.ev i { display: block; }
+.ev-soleil { position: absolute; left: 4%; top: -34vh; width: 80vh; height: 80vh; border-radius: 50%; background: radial-gradient(circle, rgba(255, 250, 225, .95) 0, rgba(255, 244, 205, .5) 22%, rgba(255, 244, 205, 0) 68%); }
+
+/* nuages : deux files qui se suivent, sans fin */
+.ev-nuage { position: absolute; left: 0; will-change: transform; animation: evNuage 150s linear infinite; }
+.ev-nuage svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ev-nuage.n1 { top: 3%; width: max(300px, 27vw); animation-delay: -28s; }
+.ev-nuage.n2 { top: 15%; width: max(190px, 16vw); opacity: .85; animation-duration: 210s; animation-delay: -150s; }
+.ev-nuage.n3 { top: 6%; width: max(240px, 21vw); animation-delay: -112s; }
+.ev-nuage.n4 { top: 21%; width: max(130px, 10vw); opacity: .7; animation-duration: 240s; animation-delay: -84s; }
+@keyframes evNuage { from { transform: translateX(-35vw); } to { transform: translateX(120vw); } }
+
+/* l'île : le haut de l'image (l'horizon) est fondu dans le ciel */
+.ev-mer { position: absolute; inset: 42% 0 0; background: linear-gradient(180deg, #48a6d0, #3f9fc8 55%, #3793bf); }
+.ev-ile { position: absolute; top: 33%; left: 50%; width: max(100vw, 178vh); margin-left: calc(max(100vw, 178vh) / -2); aspect-ratio: 1920 / 725; transform-origin: 52% 45%; will-change: transform; animation: evApproche 45s ease-out both; }
+.ev-ile img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
+.ev-ile img.la { opacity: 1; }
+@keyframes evApproche { from { transform: scale(1); } to { transform: scale(1.09); } }
+
+/* éclats de soleil sur l'eau */
+.ev-eclat { position: absolute; width: 34px; height: 3px; border-radius: 50%; background: #fff; opacity: 0; animation: evEclat 3.6s ease-in-out infinite; }
+@keyframes evEclat { 0%, 60%, 100% { opacity: 0; transform: scaleX(.3); } 30% { opacity: .75; transform: scaleX(1); } }
+
+/* ce qui tombe : neige, pétales ou feuilles (rien en été) */
+.ev-tombe { position: absolute; inset: 0; pointer-events: none; }
+.ev-tombe i { position: absolute; top: -4%; width: 9px; height: 9px; border-radius: 50%; background: #fff; opacity: .9; animation: evTombe 11s linear infinite; }
+.ev.ete .ev-tombe { display: none; }
+.ev.printemps .ev-tombe i { width: 13px; height: 10px; border-radius: 80% 10% 80% 30%; background: linear-gradient(135deg, #ffdbe7, #ff9fc0); }
+.ev.automne .ev-tombe i { width: 15px; height: 12px; border-radius: 90% 8% 90% 12%; background: linear-gradient(135deg, #f0a63c, #c9542a); }
+.ev.automne .ev-tombe i:nth-child(3n) { background: linear-gradient(135deg, #f7cf5a, #d98a2b); }
+.ev-tombe i:nth-child(3n) { scale: .65; } .ev-tombe i:nth-child(4n) { scale: 1.35; }
+@keyframes evTombe { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(5vw, 27vh) rotate(110deg); } 50% { transform: translate(2vw, 54vh) rotate(200deg); } 75% { transform: translate(8vw, 81vh) rotate(310deg); } 100% { transform: translate(5vw, 108vh) rotate(420deg); } }
+
+.ev-logo { position: absolute; left: 0; right: 0; top: max(3.5vh, env(safe-area-inset-top)); margin: 0; display: flex; justify-content: center; }
+.ev-logo svg { display: block; width: min(80vw, 82vh, 760px); height: auto; filter: drop-shadow(0 6px 14px rgba(20, 70, 120, .3)); }
+
+/* bas de l'écran : astuce, étape, barre */
+.ev-voile { position: absolute; left: 0; right: 0; bottom: 0; height: 44%; background: radial-gradient(ellipse 52% 100% at 50% 100%, rgba(6, 52, 86, .82) 0, rgba(6, 52, 86, .55) 50%, rgba(6, 52, 86, 0) 100%); }
+.ev-bas { position: absolute; left: 50%; bottom: calc(5.5vh + env(safe-area-inset-bottom)); width: min(600px, 84vw); transform: translateX(-50%); }
+.ev-txt { transition: opacity .4s; } .ev:not(.pret) .ev-txt { opacity: 0; }   /* les textes attendent leur police */
+.ev-astuce { min-height: 2.7em; display: flex; align-items: flex-end; justify-content: center; margin: 0 0 clamp(38px, 7vh, 58px); text-align: center; text-wrap: balance; font-size: clamp(16px, 2.5vh, 21px); line-height: 1.35; text-shadow: 0 1px 8px rgba(4, 40, 70, .75); }
+.ev-piste { position: relative; }
+.ev-barre { height: 12px; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, .3); }
+.ev-barre i { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffe9a8, #ffc94d); transform: translateX(-100%); }
+.ev-avion { position: absolute; left: 0; bottom: 5px; width: 100%; pointer-events: none; }   /* même largeur que la barre : même déplacement en % */
+.ev-avion img { display: block; width: 74px; margin-left: -42px; animation: evVole 2.6s ease-in-out infinite alternate; }
+@keyframes evVole { from { transform: translateY(1px) rotate(-3deg); } to { transform: translateY(-6px) rotate(2deg); } }
+.ev-ligne { display: flex; justify-content: space-between; gap: 16px; margin-top: 11px; font-size: 15px; text-shadow: 0 1px 6px rgba(4, 40, 70, .7); }
+.ev-ligne span + span { text-align: right; }
+
+/* téléphone tenu droit : l'île est plus large que l'écran, la mer continue dessous */
+@media (max-aspect-ratio: 1/1) {
+  .ev { background: linear-gradient(180deg, var(--haut) 0, var(--bas) 34%); } .ev-mer { top: 40%; }
+  .ev-ile { --l: max(215vw, 78vh); top: 31%; width: var(--l); margin-left: calc(var(--l) * -.53); -webkit-mask-image: linear-gradient(#000 80%, transparent 99%); mask-image: linear-gradient(#000 80%, transparent 99%); }
+  .ev-logo { top: max(8vh, env(safe-area-inset-top)); } .ev-logo svg { width: min(84vw, 560px); }
+  .ev-voile { background: linear-gradient(180deg, rgba(6, 52, 86, 0), rgba(6, 52, 86, .7)); } .ev-ligne { font-size: 14px; }
+}
+/* téléphone couché : peu de hauteur */
+@media (max-height: 460px) { .ev-astuce { font-size: 14px; margin-bottom: 34px; } .ev-avion img { width: 56px; margin-left: -32px; } .ev-ligne { font-size: 13px; margin-top: 6px; } .ev-barre { height: 9px; } }
+@media (prefers-reduced-motion: reduce) { .ev-ile, .ev-nuage, .ev-tombe i, .ev-eclat, .ev-avion img { animation-play-state: paused; } .ev-tombe { display: none; } }

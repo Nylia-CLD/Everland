@@ -207,7 +207,7 @@ Le numéro de PR permet de retrouver le détail dans `HISTORIQUE_COMPLET.md` et 
 
 ### 4.3 Refusé par la créatrice
 - Interface « parchemin », « noyer et laiton », « lin clair » : « même chose, juste les couleurs qui changent ».
-- Écran de chargement en carte avec un bateau.
+- Écran de chargement en carte avec un bateau, puis en dessin plat (îlot, maison, mouette).
 - Premières icônes (orange, bois, pierre) : moches. Les icônes « peintes » : mieux, mais trop réalistes.
 - Premières animations d'outils : « moche et pas adapté à l'outil ». Elle veut des GIF, pas 4 images fixes.
 - Premiers modèles d'outils en main, et la caméra qui bougeait à cause des arbres.
