@@ -19,7 +19,7 @@ import { abords } from './abords';
 import { solTex, murTex, rugosite, type SolKind, type MurKind } from './matieres';
 import { tapisHabitant } from './tapis3d';
 import { detailler } from './grain';
-import { comptoir, tapisRond, grandTapis, cheminMarche, estrade } from './publics3d';
+import { comptoir, tapisRond, grandTapis, cheminMarche, estrade, panneauxSocle } from './publics3d';
 const posé = (o: THREE.Object3D, x: number, z: number, y = 0.002) => (o.position.set(x, y, z), o);
 import { dressVillager, STYLE_HABITANT } from './villagerdeco';
 import { Toy } from '../actors/toy';
@@ -741,13 +741,24 @@ export function museumInterior(museum) {
     }
   };
   (noSide(hall, [-1, 1]), noSide(aqua, [-1, 1]), noSide(ins, [-1, 1]), block(-47, -35, -8, 8), block(28, UP - 48, -8, 8), block(UP + 28, UP + 31, -8, 8));
+  // 23/12 (7.3) : les cloisons du hall étaient des aplats bleu-vert : soubassement à panneaux, grands cadres moulurés, cimaise
+  const cloison = (x: number, z0: number, z1: number) => {
+    const L = z1 - z0, n = Math.max(1, Math.round(L / 1.8)), pl = L / n, cr = M(0xe9dcc0, 0.55), fd = M(0x3e5c63, 0.7), bas = M(0x36525a, 0.7);
+    for (const f of [-1, 1]) {
+      const fx = x + f * 0.155;
+      for (let k = 0; k < n; k++) { const zc = z0 + (k + 0.5) * pl;
+        g.add(box(cr, fx, 0.62, zc, 0.02, 0.86, pl - 0.16), box(bas, fx + f * 0.008, 0.62, zc, 0.02, 0.7, pl - 0.3));
+        g.add(box(cr, fx, 2.55, zc, 0.02, 2.4, pl - 0.24), box(fd, fx + f * 0.008, 2.55, zc, 0.02, 2.24, pl - 0.4)); }
+      g.add(box(cr, fx + f * 0.01, 1.17, (z0 + z1) / 2, 0.05, 0.07, L), box(cr, fx + f * 0.01, 3.95, (z0 + z1) / 2, 0.05, 0.1, L), box(M(0x2a3e44, 0.7), fx + f * 0.01, 0.08, (z0 + z1) / 2, 0.04, 0.16, L));
+    }
+  };
   for (const sx of [-1, 1]) {
     const x = sx * 7;
     for (const [z0, z1] of [
       [-7, -1.6],
       [1.6, 7],
     ])
-      (g.add(box(M(0x45646b), x, HT / 2, (z0 + z1) / 2, 0.3, HT, z1 - z0)), block(x - 0.2, x + 0.2, z0, z1));
+      (g.add(box(M(0x45646b), x, HT / 2, (z0 + z1) / 2, 0.3, HT, z1 - z0)), block(x - 0.2, x + 0.2, z0, z1), cloison(x, z0, z1));
     for (const z of [-1.6, 1.6])
       (g.add(cyl(marbleW, x, 0, z, 0.16, 3, 0.14, 16)), g.add(box(woodL, x, 2.98, z, 0.42, 0.12, 0.42)), g.add(box(woodL, x, 0.06, z, 0.42, 0.12, 0.42)));
     const sg = sign(sx < 0 ? '← Aquarium' : 'Insectes →', 2.2);
@@ -856,6 +867,7 @@ export function museumInterior(museum) {
       let l = M(0x102541),
         h = M(0x183853);
       g.add(rbox(l, cx, 0, cz, lx + 0.3, 0.55, lz + 0.3, 0.04));
+      panneauxSocle(g, cx, cz, lx + 0.3, lz + 0.3, 0, 0.55, 0x183a5e, 0x0c1e36);   // 23/12 : socle à panneaux et filet doré (était un bloc bleu nuit uni)
       for (const [ox, oz, wx, wz] of [
         [0, -lz / 2, lx + 0.3, 0.15],
         [0, lz / 2, lx + 0.3, 0.15],
@@ -977,6 +989,7 @@ export function museumInterior(museum) {
       [22.325, 4.21, 4, 2],
     ];
   (tanks.forEach(([x, z, w, d], ti) => {
+    panneauxSocle(g, x, z, w + 0.2, d + 0.2, 0, 0.6, 0x7a5636, 0x4e3420, false);   // 23/12 : meuble à panneaux
     (g.add(rbox(M(6964784, 0.6), x, 0, z, w + 0.2, 0.6, d + 0.2, 0.05)),
       g.add(box(M(9068094, 0.6), x, 0.633, z, w + 0.26, 0.052, d + 0.26)),
       g.add(box(solTerrarium(), x, 0.735, z, w - 0.07, 0.16, d - 0.07)));

@@ -1267,3 +1267,7 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
 ## 23/12 — mairie (7.2) : lambris à panneaux
 - interior.ts mairieInterior : le lambris (une planche plate sur 3 murs) reçoit des panneaux à cadre en relief (13 au fond, 9 de chaque côté) et une plinthe moulurée. Testé sur le TEST, aucune erreur JS.
+## 23/12 — musée (7.3, 7.4) : cloisons et socles
+- interior.ts museumInterior : les 4 cloisons du hall (aplats bleu-vert de 5 m) reçoivent un soubassement à panneaux, de grands cadres moulurés crème, une cimaise et une plinthe, sur les deux faces.
+- publics3d.ts panneauxSocle() : panneaux à cadre en relief sur les 4 faces d'un socle, plinthe, filet doré au choix. Utilisé pour les socles des bassins (bleu nuit) et des terrariums (bois).
+- Testé sur le TEST, aucune erreur JS.
