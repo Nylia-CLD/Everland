@@ -1438,3 +1438,9 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Livraisons contrôlées dans le dossier jeu : main 5468b9e (PR 122), fd513c0, d6ba527, 7960a2f, 4f438a3, 10acf90 (série 1), puis la série 2.
 - Méthode d'intégration : une PR à la fois (git merge --no-ff), journal et TODO fusionnés en gardant les deux côtés, CSS ajoutés gardés des deux côtés, HTML jamais fusionnés à la main mais reconstruits ; après chaque fusion tsc, build, démarrage du TEST, 5 actions, tous les objets ont un modèle (389), aucune erreur JS ; une PR qui casse est mise de côté sans bloquer les autres.
 - Incident série 2 : deux scripts de fusion ont tourné en même temps ; la fusion de la PR 177 (401722c) n'avait gardé que les HTML. Refaite proprement (menage.ts, donner() présents), rien de faux n'a été livré dans le dossier jeu.
+
+## 23/12 — caméra : claquement près de la mairie
+- Cause : `camUnder` (game.ts, camClear) passait d'un coup de « vue sous l'auvent » (1,45 m au-dessus des pieds) à « vue au-dessus du toit » (environ 9 m), alors que camNeed et camPull ne bougeaient pas. Les essais sur camPull ne pouvaient donc rien y faire.
+- Correction : `camLow` fait glisser la hauteur entre les deux vues ; le dégagement passe de 5 à 3,5 par seconde. `camRotT` retiré : pendant une rotation à la souris l'aide est déjà coupée.
+- Mesure (`game/tests/camera-mairie.mjs`, un tour complet à chaque endroit où l'on peut marcher) : mairie 16 sauts, pire 5,5 m, puis 0 saut, pire 3,4 m. Musée 17 puis 0, aéroport 9 puis 0. Contrepartie : personnage caché un peu plus longtemps (mairie 4,0 % puis 5,3 % du temps, musée 9,6 % puis 13,6 %).
+- Les 2 HTML ne sont pas reconstruits ici.
