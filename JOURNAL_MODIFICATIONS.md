@@ -3,6 +3,12 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — décor, deuxième passe : petits oiseaux au sol (branche claude/project-thread-goumd8)
+- Nouveau fichier `game/src/world/oiseaux3d.ts` : bandes de 3 à 5 oiseaux (mésange, moineau, rouge-gorge sur l'herbe et la place ; oiseaux de mer sur le sable). Ils se posent, sautillent, picorent, et s'envolent quand on approche à moins de 2,7 m.
+- Décor seulement : pas à attraper, rien d'enregistré, chaque joueur voit les siens. Absents la nuit et sous la grosse pluie. 4 objets dessinés en tout.
+- Vérifié par captures et en déroulant leur vie par script, été et hiver. Pas vu en jouant, ni sur une vraie carte graphique. Les photos de la planche montrent, sauf la première, les ailes repliées avant leur dernière retouche.
+- Reste : habitants plus souvent visibles à l'écran. Planche : `planches/Decor-18-petits-oiseaux.jpg`.
+
 ## 23/12 — décor, deuxième passe : murs et toits des bâtiments (branche claude/project-thread-goumd8)
 - Nouveau fichier `game/src/world/murs.ts` : `matiereMurs(groupe, hauteur, force)`, appelé dans `island.ts` pour chaque bâtiment, après la neige. Grain de l'enduit, veines du bois, nuances larges, bas des murs patiné, coulures légères, mousse sur les tuiles. Force 0,5 sur le musée, dont l'extérieur plaît déjà.
 - Les portes et les pièces mobiles gardent leur ancienne matière. Coupé en qualité « basse ».

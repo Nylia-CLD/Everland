@@ -9,6 +9,7 @@ import { METEO, Meteo } from '../world/meteo';
 import { Lueurs } from '../world/lueurs';
 import { VITRINE } from '../world/airport';
 import { DetailsVivants } from '../world/details3d';
+import { PetitsOiseaux } from '../world/oiseaux3d';
 import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { MATIERE } from '../world/sols';
@@ -4050,13 +4051,14 @@ export class Game {
     for (const l of this.island.lamps) l.light.visible = false;
     const o = toWorld(0, H - 1); this.lueurs.update(this.t, dark, () => this.island.lueurs(), this.island.cleLueurs(), o.x - 0.5, o.z - 0.5, W, H);
   }
-  lueurs?: Lueurs; meteo?: Meteo; details?: DetailsVivants;
+  lueurs?: Lueurs; meteo?: Meteo; details?: DetailsVivants; oiseaux?: PetitsOiseaux;
   /** averse, neige, arc-en-ciel : ciel couvert, lumière plus douce et plus grise */
   updateMeteo(day: number, hor: THREE.Color, top: THREE.Color, u: any) {
     if (!this.meteo) { this.meteo = new Meteo(); this.scene.add(this.meteo.group); }
     const ile = this.theme ? (this.theme.ground === 'snow' ? 'hiver' : 'ete') : this.island.season;
     this.meteo.update(this.t, this.pos, this.camera.position, ile, day, !this.interior);
     if (!this.details) { this.details = new DetailsVivants(); this.scene.add(this.details.group); } this.details.update(this.t, this.pos, ile, day, !this.interior, this.island.buildings);
+    if (!this.oiseaux) { this.oiseaux = new PetitsOiseaux(); this.scene.add(this.oiseaux.group); } this.oiseaux.update(this.t, this.pos, this.interior ? null : this.island, day, Math.max(METEO.pluie.value, METEO.neige.value) < 0.35);
     const g = Math.max(METEO.pluie.value, METEO.neige.value * 0.7), m = Math.max(g, METEO.mouille.value * 0.35), C = (x: number) => new THREE.Color(x);
     u.couv.value = m; u.phase.value = ((Date.now() / 86400000 - 10962.76) / 29.530588) % 1; u.arc.value = METEO.arc.value;
     if (m > 0.005) { const nuit = 0.16 + 0.84 * day;
