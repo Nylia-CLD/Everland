@@ -450,7 +450,7 @@ export class Game {
       if (!mine && olds.length === 1 && this.edits['bld:' + olds[0].id]) this.net.edit('bld:' + olds[0].id, { ...this.edits['bld:' + olds[0].id], owner: this.net.me, ownerName: save.name });
     }
     if (this.net.joinError) { const t = this.net.joinError; this.net.joinError = ''; setTimeout(() => this.ui.toast(t, true), 2500); }
-    else if (this.net.mode === 'guest') setTimeout(() => this.ui.toast(`Tu es sur l'île de ${this.net.hostName || 'ton amie'} ! Pour rentrer chez toi : téléphone, appli Joueurs.`, true), 2500);
+    else if (this.net.mode === 'guest') setTimeout(() => this.ui.toast(`Bienvenue sur l'île de ${this.net.hostName || 'ton amie'} ! Pour rentrer, ouvre l'appli Joueurs.`, true), 2500);
     const myHouse = this.island.buildings.find((b) => b.owner === this.net.me);
     { const sh: any = this.shared; sh.names = sh.names ?? {}; if (sh.names[this.net.me] !== save.name) { sh.names[this.net.me] = save.name; this.pushShared(); } }
     if (!(save as any).gotBench) { (save as any).gotBench = true; setTimeout(() => { if (this.give('o_etabli') && this.give('o_coffre')) { this.persist(); this.ui.toast('🎁 Cadeau de bienvenue : un établi et un coffre ! Pose-les depuis ton sac.', true); } }, 6000); }
@@ -592,7 +592,7 @@ export class Game {
           let obj = this.front22();
           if (obj?.k.includes('barbecue')) {
             if (this.edits['fire22:' + obj.id]) this.cook26();
-            else this.ui.toast('Espace pour allumer le barbecue');
+            else this.ui.toast('Espace pour allumer le barbecue.');
             return;
           }
         }
@@ -769,7 +769,7 @@ export class Game {
     });
     (this.player.root as any).userData.silOk = true;
   }
-  toggleTopView(on = !this.topView) { this.topView = on; this.cursor = on ? this.pos.clone() : null; this.island?.setGrid(on || this.gridOn); this.ghostKey = ''; this.ui.setTopView?.(on); if (on) this.ui.toast('Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.'); }
+  toggleTopView(on = !this.topView) { this.topView = on; this.cursor = on ? this.pos.clone() : null; this.island?.setGrid(on || this.gridOn); this.ghostKey = ''; this.ui.setTopView?.(on); if (on) this.ui.toast(matchMedia('(pointer: coarse)').matches ? 'Vue de dessus : touche l\'endroit choisi pour poser.' : 'Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.'); }
   nearest(types: string[], r = 1.6) {
     let best: any = null, bd = r; const f = this.front(0.7);
     // index par type, refait une fois par image (avant : toute l'île parcourue à chaque appel, plusieurs fois par image)
@@ -986,6 +986,7 @@ export class Game {
   ];
   visitor40: NPC | null = null;
   visitInfo40() {
+    if (!this.save) return null;   // appelé avant que la partie soit chargée (bloquait le démarrage le mercredi, 23/12)
     const now = new Date(), wd = now.getDay(), day = wd - 3; if (day < 0 || day > 2) return null;
     const week = Math.floor((Date.now() / 86400000 + 3) / 7), V = (Game as any).VISIT40, v = V[week % V.length], se = seasonOf();
     const pool = [...FISH, ...BUGS].filter((c) => !c.only && c.seasons.includes(se) && (c.rare ?? 1) >= 0.5 && !c.night).map((c) => c.id).concat(['pomme', 'poire', 'cerise', 'coco']);
@@ -1510,8 +1511,8 @@ export class Game {
       let left = total; const d = itemDef(r.out), stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
       while (left > 0) { const k = stack ? Math.min(30, left) : 1; if (!this.give(r.out, k)) break; left -= k; }
       this.sfx.play('fanfare'); this.player.act('raise');
-      const fromC = fromChest.length ? ' (avec ce qu\'il y avait dans tes coffres)' : '';
-      this.ui.toast(`Tu as fabriqué : ${d.name}${total > 1 ? ' ×' + total : ''}${fromC}`);
+      const fromC = fromChest.length ? ' Une partie venait de tes coffres.' : '';
+      this.ui.toast(`Et voilà : ${d.name}${total > 1 ? ' ×' + total : ''} !${fromC}`);
       this.persist(); this.ui.refresh(); return true;
     } finally { this.crafting37 = false; }
   }
@@ -1913,12 +1914,12 @@ export class Game {
     }
     if (b.kind === 'house' && b.villager && !this.isHome(b.villager)) {
       const v = VILLAGERS.find((x) => x.id === b.villager);
-      this.ui.toast(`${v?.name ?? "L'habitant"} n'est pas chez lui : la porte est fermée.`);
+      this.ui.toast(`${v?.name ?? "L'habitant"} est sorti. La porte est fermée.`);
       return;
     }
     if (b.kind === 'house' && !b.villager && b.owner && !this.allowed(b.owner)) {
       const who = [...this.remotes.entries()].find(([id]) => id === b.owner)?.[1]?.name ?? 'son propriétaire';
-      (this.ui.toast(`C'est la maison de ${who}. Pour entrer, demande-lui l'accès (téléphone, appli Joueurs).`), this.sfx.play('clink'));
+      (this.ui.toast(`C'est chez ${who}. Demande-lui d'entrer depuis l'appli Joueurs.`), this.sfx.play('clink'));
       return;
     }
     let I;
@@ -2610,7 +2611,7 @@ export class Game {
     const hb = this.island?.buildings.find((b) => b.kind === 'house' && b.owner === me);
     (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), (this.festToday40() && choices.push(['La fête !', () => say(this.festGift40()!, undefined, 'happy')])), choices.push(['Qui vient sur la place ?', () => say('Chaque jour, un marchand s\'installe près de la mairie. ' + this.scheduleText40() + '. Et du mercredi au vendredi, une visiteuse passe souvent nous voir !', undefined)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
   }
-  buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} : dans ton sac.`, true); }
+  buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} rangé dans ton sac.`, true); }
   questMusee(toy: Toy) {
     const q = this.shared.quest; const want = this.save.inv.filter((s) => itemDef(s.id).museum && !q.musee.includes(s.id));
     if (!want.length) return this.ui.say(STAFF.mairie.name, `Pour convaincre le Prof. Mottie de venir, il me faut 4 trouvailles différentes : poissons, insectes ou fossiles. On en a ${q.musee.length}/4. Prends le filet, la canne et la pelle !`, toy, 'smile');
@@ -2955,7 +2956,7 @@ export class Game {
     const lowT = sign > 0 ? ts - 0.8 : tf + 0.8, highT = sign > 0 ? tf + 0.55 : ts - 0.55;
     const a = { u: o.u + du * lowT, v: o.v + dv * lowT }, b = { u: o.u + du * highT, v: o.v + dv * highT };
     const ha = naturalH(a.u, a.v), hb = naturalH(b.u, b.v);
-    if (hb - ha < 1.1 || hb - ha > 1.95) return this.ui.toast('Une rampe relie deux niveaux qui se touchent : choisis une falaise d\'un seul étage.');
+    if (hb - ha < 1.1 || hb - ha > 1.95) return this.ui.toast('Une rampe ne monte que d\'un étage : choisis une falaise plus basse.');
     for (const q of [a, b]) { const c = { i: Math.floor(q.u), j: Math.floor(q.v) }; if (!inside(c.i, c.j) || isWater(idx(c.i, c.j)) || cell[idx(c.i, c.j)] === 'sand') return this.ui.toast('Il faut de l\'herbe en bas et en haut de la rampe.'); }
     const cur = this.edits['ramps'] ?? { add: [], off: [] };
     const r = { u0: +a.u.toFixed(2), v0: +a.v.toFixed(2), u1: +b.u.toFixed(2), v1: +b.v.toFixed(2), w: 1.8, h0: 0, h1: 0, id: 'u' + Date.now().toString(36) };
@@ -3421,7 +3422,7 @@ export class Game {
     if (this.where !== 'home') return this.ui.toast('On aménage seulement notre île.');
     if (this.interior && (this.interiorBld?.kind !== 'house' || this.interiorBld?.villager)) return this.ui.toast('Tu ne peux aménager que ta maison et l\'île.');
     this.cancelPlacing(); this.deco = true; this.ui.refresh();
-    this.ui.toast('Mode aménagement : l\'objet entouré en jaune peut être pris avec Espace. Tu peux continuer à jouer normalement.');
+    this.ui.toast('Aménagement : l\'objet entouré de jaune se prend avec Espace.');
   }
   decoRing: THREE.Object3D | null = null;
   /** anneau jaune sous l'objet qu'on peut prendre (mode aménagement, mains vides) */
@@ -3664,7 +3665,7 @@ export class Game {
   editRefused(k: string, v: any, cur: any, why: string) {
     // l'objet ou le plan revient dans le sac (il avait été posé depuis le sac)
     if (cur == null && v) { const it = k.startsWith('obj:') ? v.k : k.startsWith('bld:') ? (v.kind === 'house' ? 'plan_maison' : 'plan_' + v.kind) : ''; if (it && itemDef(it).icon !== '❔') this.give(it); }
-    if (why === 'visite') return this.ui.toast(`${this.net.hostName || 'L\'hôte'} t'a mise en mode visite : tu peux te promener, cueillir et pêcher, mais pas modifier son île.`, true);
+    if (why === 'visite') return this.ui.toast(`${this.net.hostName || 'Ton amie'} t'accueille en visite : promène-toi, cueille et pêche à ta guise.`, true);
     this.ui.toast('Quelqu\'un vient de construire juste là : ' + (why || 'la place est prise') + ' Ton objet est revenu dans ton sac.', true);
   }
   // ---------- objets tombés, à deux : chacune voit les mêmes, et un seul joueur peut ramasser chacun ----------

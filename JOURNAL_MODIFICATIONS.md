@@ -639,6 +639,14 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 4h45 : le jeu ne démarrait plus du mercredi au vendredi (corrigé)
+- Cause : visitInfo40() (visiteur de passage, game/game.ts) lisait this.save avant que la partie soit chargée. Le visiteur ne vient que du mercredi au vendredi : le 23/12 (mercredi), le démarrage plantait (« Cannot read properties of undefined (reading 'visit40') »), l'île restait vide, sans habitants. Vérifié aussi sur main e90bde4 : même plantage.
+- Correctif : visitInfo40 renvoie null tant que la partie n'est pas chargée. Démarrage vérifié : 6 habitants, 12 bâtiments, aucune erreur.
+
+### 23/12 1h : textes (5.12, deuxième lot)
+- Au doigt, les messages qui citent une touche parlent des boutons de l'écran (« Espace » devient « Bouton A », « Échap » devient « Annuler ») : ui/ui.ts toast(). Vue de dessus au doigt : « touche l'endroit choisi pour poser ».
+- 12 messages réécrits plus courts et plus doux (game/game.ts, ui/ui.ts) : visite chez une amie, porte fermée, maison d'une amie, repeindre un outil, fabrication, rangé dans le sac, tampon, arrivée chez une amie, aménagement, rampe, barbecue, ingrédients pris dans les coffres.
+
 ### 23/12 0h45 : textes (5.12, petite étape)
 - 10 messages réécrits plus courts et plus chaleureux, sans emoji (game/game.ts, ui/ui.ts) : pont, rampe, maison, tente de Mme Brindille, travaux, visites d'animaux, île fermée, kit de rampe, objet à vendre, fin d'aménagement.
 
@@ -1071,3 +1079,19 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - La nuit : les fenêtres de la mairie et de l'aéroport montrent la mer sous la lune et les étoiles (seaView) ; dans le jardin autour des pièces, ce qui luit (lanternes, lampadaires) n'est plus assombri et brille 2,5 fois plus.
 - Testé sur le TEST (avec la correction de la visiteuse du mercredi en local, PR 122 de l'autre fil) : mairie, musée, boutique, aéroport, camping, maison, maison d'habitant ; aucune erreur JS.
 - (même PR) grain.ts ne touche plus au jardin autour des pièces (les dallages beiges étaient pris pour du bois). Tente du camping (niveau de départ, tentInterior) : tapis tissé, sac de couchage, caisse-table avec théière et tasses, tabouret pliant, sac à dos, fanions sous la toile (avant : plancher nu, coffre, lanterne).
+
+## 22/12 — Hache v3 d'après la planche planches-chatgpt/hache.png (toy.ts)
+- Fer plus grand (x1,3 en hauteur) et nettement plus épais et bombé (avant : plat et fin vu de face), vert sauge plus uni, tranchant doré.
+- Fleur crème deux fois plus grande, feuilles plus grandes.
+- Manche plus gros et plus courbé. La poignée en cuir lisse devient un cuir vert enroulé en croisillons en relief, entre deux grosses bagues dorées à rivets. Les bagues de l'œil sont plus grosses.
+- Mêmes origine, longueur (0,78 m), prise et rotation de repos (45°). Planche : planches/Hache-v3-avant-apres.jpg. Non vérifié : gestes de coupe en jeu.
+## 22/12 — Chapeaux d'après la planche planches-chatgpt/chapeaux.png (toy.ts, data.ts)
+- Béret et bob : une fleur crème à cœur doré, avec sa feuille, posée sur le côté (comme sur la planche).
+- Nouveau : capeline (Capeline, 1 700) avec un très large bord souple ondulé, une calotte basse, un ruban de couleur, un grand nœud dans le dos et une fleur.
+- Planche : planches/Chapeaux-planche.jpg. Le chapeau de paille, la casquette et le bonnet sont des modèles Blender : on peut y ajouter la fleur plus tard.
+## 22/12 — Filet v3 d'après la planche planches-chatgpt/filet.png (toy.ts)
+- Cerceau deux fois plus épais, en vert sauge, avec 22 rivets dorés sur les deux faces. L'ourlet vert clair est retiré.
+- Vraie maille : des cordes crème épaisses en losanges, en relief sur la poche (le tulle reste en fond, plus léger).
+- Douille plus large avec rivets, fleur crème bien plus grande à la jonction, grandes feuilles.
+- Manche plus gros, cuir croisé en relief, grosses bagues dorées à rivets, bout en bois arrondi.
+- Même origine, même longueur (1,1 m), même pointe (userData.tip). Planche : planches/Filet-v3-avant-apres.jpg.

@@ -183,46 +183,47 @@ function toolMeshBase(kind: string): THREE.Group {
     // origine = la main (bas du manche) ; manche vers +y ; tranchant vers +z ; fer exagéré pour être lisible vu de haut
     const Wv = varnish(TOOL_COLORS.wood), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
     // manche galbé (profil en S léger, comme un vrai manche de hachette), renflement au bout pour ne pas glisser
-    g.add(taper(Wv, [[0, -0.075, -0.004], [0, 0.08, 0.006], [0, 0.3, 0.012], [0, 0.5, 0.004], [0, 0.7, -0.004]], 0.019, 0.0165, 30, 14));
-    g.add(ell(Wv, 0, -0.085, -0.006, 0.026, 0.024, 0.028));
-    g.add(ell(Au, 0, -0.1, -0.006, 0.012, 0.006, 0.012));
-    { // poignée en cuir vert sauge avec coutures dorées
-      const grip = taper(Sg, [[0, -0.06, -0.003], [0, 0.04, 0.004], [0, 0.11, 0.007]], 0.022, 0.0205, 12, 14); g.add(grip);
-      for (const y of [-0.058, 0.108]) { const b2 = torus(Au, 0.0215, 0.0035); b2.rotation.x = Math.PI / 2; b2.position.set(0, y, y > 0 ? 0.007 : -0.003); g.add(b2); }
-      for (let k = 0; k < 6; k++) { const y = -0.04 + k * 0.027; g.add(ell(Cr, 0, y, 0.0225 + y * 0.03, 0.004, 0.0065, 0.0025)); } }
+    g.add(taper(Wv, [[0, -0.075, -0.006], [0, 0.08, 0.012], [0, 0.3, 0.03], [0, 0.5, 0.016], [0, 0.7, -0.004]], 0.026, 0.0215, 30, 16));   // 22/12 v3 (planche hache.png) : manche plus gros et plus courbé
+    g.add(ell(Wv, 0, -0.088, -0.008, 0.034, 0.03, 0.035));
+    
+    { // poignée : cuir vert foncé enroulé en croisillons (relief), grosses bagues dorées à rivets (v3)
+      const SgD = satin(0x4f6e3e, 0.55), zc = (y: number) => -0.006 + (y + 0.075) * 0.12;
+      g.add(taper(SgD, [[0, -0.065, zc(-0.065)], [0, 0.02, zc(0.02)], [0, 0.115, zc(0.115)]], 0.028, 0.027, 12, 16));
+      for (const dir of [1, -1]) for (let w = 0; w < 2; w++) { const pts: [number, number, number][] = []; for (let k = 0; k <= 40; k++) { const t = k / 40, y = -0.06 + t * 0.17, a2 = dir * t * Math.PI * 4 + w * Math.PI; pts.push([Math.sin(a2) * 0.0285, y, zc(y) + Math.cos(a2) * 0.0285]); } g.add(taper(dir > 0 ? Sg : SgD, pts, 0.0058, 0.0058, 90, 6)); }
+      for (const y of [-0.07, 0.122]) { const b2 = torus(Au, 0.03, 0.0085); b2.rotation.x = Math.PI / 2; b2.scale.z = 1.6; b2.position.set(0, y, zc(y)); g.add(b2); for (let k = 0; k < 6; k++) { const a2 = (k / 6) * Math.PI * 2 + 0.3; g.add(ell(Au, Math.sin(a2) * 0.039, y, zc(y) + Math.cos(a2) * 0.039, 0.005, 0.005, 0.005)); } } }
     { // liane qui s'enroule au milieu du manche, 3 feuilles
-      const pts: [number, number, number][] = []; for (let k = 0; k <= 20; k++) { const t = k / 20, a = t * Math.PI * 2.6 + 1.2; pts.push([Math.sin(a) * 0.022, 0.2 + t * 0.15, 0.011 + Math.cos(a) * 0.022]); }
-      g.add(taper(Lf, pts, 0.005, 0.0032, 50, 6));
-      for (const t of [0.2, 0.55, 0.88]) { const a = t * Math.PI * 2.6 + 1.2, y = 0.2 + t * 0.15; const l = ell(t > 0.5 ? LfD : Lf, Math.sin(a) * 0.037, y + 0.005, 0.011 + Math.cos(a) * 0.037, 0.019, 0.008, 0.004); l.rotation.y = a; l.rotation.z = 0.5; g.add(l); } }
+      const pts: [number, number, number][] = []; for (let k = 0; k <= 20; k++) { const t = k / 20, a = t * Math.PI * 2.6 + 1.2; pts.push([Math.sin(a) * 0.029, 0.2 + t * 0.15, 0.028 + Math.cos(a) * 0.029]); }
+      g.add(taper(Lf, pts, 0.0065, 0.004, 50, 6));
+      for (const t of [0.2, 0.55, 0.88]) { const a = t * Math.PI * 2.6 + 1.2, y = 0.2 + t * 0.15; const l = ell(t > 0.5 ? LfD : Lf, Math.sin(a) * 0.046, y + 0.005, 0.028 + Math.cos(a) * 0.046, 0.026, 0.011, 0.005); l.rotation.y = a; l.rotation.z = 0.5; g.add(l); } }
     // fer : un seul volume lissé (talon arrondi derrière, œil autour du manche, lame qui s'évase en « barbe »), sections arrondies
-    const YH = 0.6, KZ = 1.45, KH = 1.38, sec = (z: number, hh: number, t: number, ym: number) => (z > 0.025 ? { z: 0.025 + (z - 0.025) * KZ, hh: hh * KH, t: t * 1.1, ym: YH + (ym - YH) * KH } : { z, hh, t, ym });
+    const YH = 0.6, KZ = 1.6, KH = 1.85, sec = (z: number, hh: number, t: number, ym: number) => (z > 0.025 ? { z: 0.025 + (z - 0.025) * KZ, hh: hh * KH, t: t * 1.7 + 0.006, ym: YH + (ym - YH) * KH } : { z, hh, t: t * 1.35, ym });   // v3 : fer nettement plus épais et bombé
     const S = [sec(-0.068, 0.012, 0.008, YH), sec(-0.064, 0.026, 0.017, YH), sec(-0.05, 0.034, 0.024, YH), sec(-0.025, 0.04, 0.028, YH), sec(0.0, 0.042, 0.029, YH), sec(0.025, 0.04, 0.026, YH),
       sec(0.05, 0.038, 0.02, YH - 0.003), sec(0.08, 0.046, 0.015, YH - 0.012), sec(0.11, 0.062, 0.011, YH - 0.022), sec(0.14, 0.08, 0.0075, YH - 0.03), sec(0.165, 0.094, 0.005, YH - 0.034),
       sec(0.182, 0.098, 0.0032, YH - 0.035), sec(0.19, 0.088, 0.0018, YH - 0.035), sec(0.194, 0.06, 0.001, YH - 0.035)];
-    { const NA = 36, pos: number[] = [], col: number[] = [], idx: number[] = [], cB = new THREE.Color(0x6f8f5e), cS2 = new THREE.Color(0x9cc285), cW = new THREE.Color(0xe8c46a), cE = new THREE.Color(0xf4e2a8);
+    { const NA = 36, pos: number[] = [], col: number[] = [], idx: number[] = [], cB = new THREE.Color(0x6f8f5e), cS2 = new THREE.Color(0x86a86e), cW = new THREE.Color(0xe8c46a), cE = new THREE.Color(0xf4e2a8);
       const sp = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e);
       // tranchant légèrement courbe : les sections de la lame avancent au milieu et reculent en haut et en bas
       for (const s2 of S) for (let k = 0; k < NA; k++) { const th = (k / NA) * Math.PI * 2, cx = Math.cos(th), cy = Math.sin(th), y = s2.ym + sp(cy, 0.55) * s2.hh;
         const bow = s2.z > 0.06 ? (1 - Math.pow((y - s2.ym) / Math.max(0.03, s2.hh), 2)) * 0.012 * Math.min(1, (s2.z - 0.06) / 0.1) : 0;
         pos.push(sp(cx, 0.45) * s2.t, y, s2.z + bow);
         const u = 0; let c = s2.z < 0.035 ? cB.clone() : cB.clone().lerp(cS2, Math.min(1, (s2.z - 0.035) / 0.05));
-        const zr = 0.025 + (s2.z - 0.025) / KZ; if (zr > 0.16) c = c.lerp(cW, Math.min(1, (zr - 0.16) / 0.02)); if (zr > 0.185) c = cE.clone(); void u; col.push(c.r, c.g, c.b); }
+        const zr = 0.025 + (s2.z - 0.025) / KZ; if (zr > 0.15) c = c.lerp(cW, Math.min(1, (zr - 0.15) / 0.006)); if (zr > 0.19) c = cE.clone(); /* v3 : large tranchant doré */ void u; col.push(c.r, c.g, c.b); }
       for (let j = 0; j < S.length - 1; j++) for (let k = 0; k < NA; k++) { const a = j * NA + k, b = j * NA + ((k + 1) % NA), c = a + NA, d = b + NA; idx.push(a, c, b, b, c, d); }
       const n0 = pos.length / 3; pos.push(0, S[0].ym, S[0].z - 0.002); col.push(cB.r, cB.g, cB.b); for (let k = 0; k < NA; k++) idx.push(n0, k, (k + 1) % NA);
       const L2 = S.length - 1, n1 = pos.length / 3; pos.push(0, S[L2].ym, S[L2].z + 0.003); col.push(cE.r, cE.g, cE.b); for (let k = 0; k < NA; k++) idx.push(n1, L2 * NA + ((k + 1) % NA), L2 * NA + k);
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
       const head = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.25, clearcoat: 0.5, clearcoatRoughness: 0.3 })); head.castShadow = true; g.add(head); }
     // bagues dorées de part et d'autre de l'œil, coin doré au sommet du manche, rivets
-    for (const y of [YH - 0.05, YH + 0.05]) { const b2 = torus(Au, 0.0205, 0.0042); b2.rotation.x = Math.PI / 2; b2.position.set(0, y, -0.001); g.add(b2); }
-    { const cap = cyl(Au, 0.017, 0.012, 0.014, 14); cap.position.set(0, 0.705, -0.004); g.add(cap); }
-    for (const sx of [-1, 1]) for (const z of [-0.035, 0.03]) g.add(ell(Au, sx * (z < 0 ? 0.027 : 0.026), YH, z, 0.0025, 0.006, 0.006));
+    for (const y of [YH - 0.058, YH + 0.055]) { const b2 = torus(Au, 0.026, 0.0075); b2.rotation.x = Math.PI / 2; b2.position.set(0, y, -0.001); g.add(b2); }
+    { const cap = cyl(Wv, 0.024, 0.02, 0.022, 16); cap.position.set(0, 0.708, -0.004); g.add(cap); }
+    for (const sx of [-1, 1]) for (const z of [-0.035, 0.03]) g.add(ell(Au, sx * (z < 0 ? 0.036 : 0.034), YH, z, 0.0035, 0.008, 0.008));
     { // petite fleur crème et feuille gravée sur chaque face de la lame
       const MC = new THREE.MeshStandardMaterial({ color: 0xf2e4c8, roughness: 0.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
       const leafS = (w: number, h: number) => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(w, h * 0.45, 0, h); sh.quadraticCurveTo(-w, h * 0.45, 0, 0); return new THREE.ShapeGeometry(sh, 10); };
       for (const sx of [-1, 1]) { const tz = (z: number) => { let a = S[0]; for (const s2 of S) if (s2.z <= z) a = s2; return a.t; };
-        for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2, z = 0.135 + Math.cos(a) * 0.014, y = YH - 0.018 + Math.sin(a) * 0.014; const p = ell(Cr, sx * (tz(z) + 0.0016), y, z, 0.0022, 0.0105, 0.0105); g.add(p); }
-        g.add(ell(Au, sx * (tz(0.135) + 0.0026), YH - 0.018, 0.135, 0.0025, 0.0055, 0.0055));
-        for (const sz of [-1, 1]) { const l = ell(Lf, sx * (tz(0.135 + sz * 0.03) + 0.0018), YH - 0.024 + sz * 0.004, 0.135 + sz * 0.03, 0.002, 0.0065, 0.014); l.rotation.x = sz * 0.5; g.add(l); } }
+        for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2, z = 0.15 + Math.cos(a) * 0.028, y = YH - 0.02 + Math.sin(a) * 0.028; const p = ell(Cr, sx * (tz(z) + 0.002), y, z, 0.004, 0.021, 0.021); g.add(p); }
+        g.add(ell(Au, sx * (tz(0.15) + 0.004), YH - 0.02, 0.15, 0.004, 0.013, 0.013));
+        for (const sz of [-1, 1]) { const l = ell(Lf, sx * (tz(0.15 + sz * 0.06) + 0.002), YH - 0.04 + sz * 0.004, 0.15 + sz * 0.06, 0.003, 0.009, 0.02); l.rotation.x = sz * 0.5; g.add(l); } }
       void MC; void leafS; }
     { const pts: [number, number, number][] = []; for (let k = 0; k <= 12; k++) { const t = -1 + k / 6, y = YH - 0.035 * KH + t * 0.093 * KH; pts.push([0, y, 0.025 + 0.163 * KZ + 0.012 * (1 - t * t)]); } g.add(taper(satin(0xe8c46a, 0.25), pts, 0.0028, 0.0028, 30, 6)); }   // fil doré du tranchant
     g.userData.tip = new THREE.Vector3(0, YH - 0.035 * KH, 0.025 + 0.17 * KZ);
@@ -272,29 +273,29 @@ function toolMeshBase(kind: string): THREE.Group {
   else if (kind === 'net') {   // 22/12 — filet refait, même famille que la pelle et la hache (bois verni, vert sauge, or, fleur crème, liane) ; 1,1 m, échelle 1
     // origine = la main (bas du manche) ; manche vers +y ; poche vers +z (au repos, +z regarde le sol : la poche pend) ; ouverture vers -z
     const Wv = varnish(TOOL_COLORS.wood), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
-    g.add(taper(Wv, [[0, -0.07, 0], [0, 0.3, 0.004], [0, 0.6, 0.002], [0, 0.8, 0]], 0.0165, 0.014, 30, 12));
-    g.add(ell(Au, 0, -0.078, 0, 0.019, 0.012, 0.019));
-    { // poignée en cuir vert sauge, coutures crème, bagues dorées
-      g.add(taper(Sg, [[0, -0.065, 0], [0, 0.03, 0.001], [0, 0.12, 0.002]], 0.0195, 0.0185, 10, 12));
-      for (const y of [-0.064, 0.118]) { const b2 = torus(Au, 0.019, 0.0032); b2.rotation.x = Math.PI / 2; b2.position.set(0, y, 0.001); g.add(b2); }
-      for (let k = 0; k < 6; k++) g.add(ell(Cr, 0, -0.045 + k * 0.03, 0.0195, 0.0035, 0.006, 0.0022)); }
+    g.add(taper(Wv, [[0, -0.07, 0], [0, 0.3, 0.004], [0, 0.6, 0.002], [0, 0.8, 0]], 0.0225, 0.019, 30, 14));   // v3 (planche filet.png) : manche plus gros, bout en bois arrondi
+    g.add(ell(Wv, 0, -0.082, 0, 0.03, 0.028, 0.03));
+    { // poignée : cuir vert enroulé en croisillons (relief), grosses bagues dorées à rivets (v3)
+      const SgD = satin(0x4f6e3e, 0.55); g.add(taper(SgD, [[0, -0.065, 0], [0, 0.03, 0.001], [0, 0.12, 0.002]], 0.025, 0.024, 10, 14));
+      for (const dir of [1, -1]) for (let w = 0; w < 2; w++) { const pts: [number, number, number][] = []; for (let k = 0; k <= 40; k++) { const t = k / 40, y = -0.058 + t * 0.17, a2 = dir * t * Math.PI * 4 + w * Math.PI; pts.push([Math.sin(a2) * 0.0255, y, 0.001 + Math.cos(a2) * 0.0255]); } g.add(taper(dir > 0 ? Sg : SgD, pts, 0.0052, 0.0052, 90, 6)); }
+      for (const y of [-0.068, 0.125]) { const b2 = torus(Au, 0.027, 0.0078); b2.rotation.x = Math.PI / 2; b2.scale.z = 1.6; b2.position.set(0, y, 0.001); g.add(b2); for (let k = 0; k < 6; k++) { const a2 = (k / 6) * Math.PI * 2 + 0.3; g.add(ell(Au, Math.sin(a2) * 0.0355, y, 0.001 + Math.cos(a2) * 0.0355, 0.0045, 0.0045, 0.0045)); } } }
     { // liane avec 4 feuilles
-      const pts: [number, number, number][] = []; for (let k = 0; k <= 22; k++) { const t = k / 22, a = t * Math.PI * 3 + 0.6; pts.push([Math.sin(a) * 0.019, 0.3 + t * 0.18, 0.003 + Math.cos(a) * 0.019]); }
-      g.add(taper(Lf, pts, 0.0045, 0.003, 50, 6));
-      for (const t of [0.15, 0.42, 0.7, 0.95]) { const a = t * Math.PI * 3 + 0.6, y = 0.3 + t * 0.18; const l = ell(t > 0.5 ? LfD : Lf, Math.sin(a) * 0.033, y + 0.005, 0.003 + Math.cos(a) * 0.033, 0.018, 0.0075, 0.004); l.rotation.y = a; l.rotation.z = 0.5; g.add(l); } }
+      const pts: [number, number, number][] = []; for (let k = 0; k <= 22; k++) { const t = k / 22, a = t * Math.PI * 3 + 0.6; pts.push([Math.sin(a) * 0.025, 0.3 + t * 0.18, 0.003 + Math.cos(a) * 0.025]); }
+      g.add(taper(Lf, pts, 0.006, 0.004, 50, 6));
+      for (const t of [0.15, 0.42, 0.7, 0.95]) { const a = t * Math.PI * 3 + 0.6, y = 0.3 + t * 0.18; const l = ell(t > 0.5 ? LfD : Lf, Math.sin(a) * 0.042, y + 0.005, 0.003 + Math.cos(a) * 0.042, 0.025, 0.011, 0.005); l.rotation.y = a; l.rotation.z = 0.5; g.add(l); } }
     // douille vert sauge et fourche dorée qui tient le cerceau
-    { const fer = cyl(Sg, 0.017, 0.07, 0.019, 16); fer.position.y = 0.8; g.add(fer);
-      for (const y of [0.772, 0.828]) { const b2 = torus(Au, 0.0195, 0.0035); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); }
+    { const fer = cyl(Sg, 0.024, 0.075, 0.027, 16); fer.position.y = 0.8; g.add(fer); for (let k = 0; k < 4; k++) { const a2 = (k / 4) * Math.PI * 2 + 0.4; g.add(ell(Au, Math.sin(a2) * 0.027, 0.8, Math.cos(a2) * 0.027, 0.0045, 0.0045, 0.0045)); }
+      for (const y of [0.772, 0.828]) { const b2 = torus(Au, 0.026, 0.006); b2.rotation.x = Math.PI / 2; b2.position.y = y; g.add(b2); }
       for (const sx of [-1, 1]) g.add(taper(Au, [[sx * 0.006, 0.83, 0], [sx * 0.03, 0.86, 0], [sx * 0.058, 0.875, 0]], 0.0065, 0.005, 10, 8)); }
     const HC = 0.835 + 0.175, HR = 0.17;   // centre et rayon du cerceau (exagéré pour se lire vu de haut)
-    { const hoop = torus(Sg, HR, 0.0105); hoop.geometry = new THREE.TorusGeometry(HR, 0.0105, 10, 48); hoop.position.set(0, HC, 0); g.add(hoop);                         // cerceau dans le plan x-y
-      const bind = new THREE.Mesh(new THREE.TorusGeometry(HR, 0.0135, 8, 48), varnish(0x9cc285, 0.75)); bind.position.set(0, HC, 0.012); g.add(bind);           // ourlet en tissu vert clair
-      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 + Math.PI / 8; g.add(ell(Au, Math.cos(a) * HR, HC + Math.sin(a) * HR, -0.004, 0.0075, 0.0075, 0.0075)); } }
+    { const hoop = torus(Sg, HR, 0.021); hoop.geometry = new THREE.TorusGeometry(HR, 0.021, 14, 64); /* v3 : cerceau épais */ hoop.position.set(0, HC, 0); g.add(hoop);                         // cerceau dans le plan x-y
+                 // ourlet en tissu vert clair
+      for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2 + Math.PI / 12; if (Math.abs(a - Math.PI * 1.5) < 0.3) continue; for (const zz of [-1, 1]) g.add(ell(Au, Math.cos(a) * HR, HC + Math.sin(a) * HR, zz * 0.019, 0.0085, 0.0085, 0.006)); } }
     { // petite fleur crème à la fourche
-      const f = new THREE.Group(); f.position.set(0, 0.85, -0.02); f.scale.setScalar(1.5); f.rotation.y = Math.PI;
+      const f = new THREE.Group(); f.position.set(0, 0.855, -0.028); f.scale.setScalar(2.6); f.rotation.y = Math.PI;
       for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0, 0.009, 0.009, 0.004)); }
       f.add(ell(Au, 0, 0, 0.003, 0.005, 0.005, 0.004)); g.add(f);
-      for (const sx of [-1, 1]) { const l = ell(Lf, sx * 0.03, 0.838, -0.016, 0.016, 0.0065, 0.004); l.rotation.z = sx * 0.5; g.add(l); } }
+      for (const sx of [-1, 1]) { const l = ell(Lf, sx * 0.05, 0.85, -0.022, 0.03, 0.012, 0.005); l.rotation.z = sx * 0.5; g.add(l); } }
     { // poche en tulle : anneaux qui rétrécissent vers l'arrière (-z) et retombent un peu
       const NR = 14, NA = 40, pos: number[] = [], uv: number[] = [], idx: number[] = [];
       for (let j = 0; j <= NR; j++) { const t = j / NR, r = HR * 0.985 * (1 - Math.pow(t, 1.6) * 0.9), cz = 0.014 + t * 0.3, cy = HC - t * t * 0.05;
@@ -302,9 +303,15 @@ function toolMeshBase(kind: string): THREE.Group {
       for (let j = 0; j < NR; j++) for (let k = 0; k < NA; k++) { const q = j * (NA + 1) + k; idx.push(q, q + NA + 1, q + 1, q + 1, q + NA + 1, q + NA + 2); }
       const tip = pos.length / 3; pos.push(0, HC - 0.055, 0.33); uv.push(0.5, 1.7); for (let k = 0; k < NA; k++) idx.push(NR * (NA + 1) + k, NR * (NA + 1) + k + 1, tip);
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-      const tex = netTex().clone(); tex.needsUpdate = true; tex.repeat.set(5, 3);
-      const tul = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, color: 0xfaf4e6, transparent: true, opacity: 0.95, side: THREE.DoubleSide, roughness: 0.9, depthWrite: false, alphaTest: 0.05 })); g.add(tul);
+      const tex = netTex().clone(); tex.needsUpdate = true; tex.repeat.set(5, 3); /* v3 : la texture reste en fond, les cordes en relief font la maille */
+      const tul = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, color: 0xfaf4e6, transparent: true, opacity: 0.55, side: THREE.DoubleSide, roughness: 0.9, depthWrite: false, alphaTest: 0.05 })); g.add(tul);
       const veil = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xf6f0e2, transparent: true, opacity: 0.28, side: THREE.DoubleSide, roughness: 1, depthWrite: false })); g.add(veil);   // voile léger : la poche se lit même de loin
+      { // v3 : vraie maille en cordes crème épaisses (losanges), posée sur la poche
+        const P = (t: number, a: number) => { const r = HR * 0.985 * (1 - Math.pow(t, 1.6) * 0.9), cz = 0.014 + t * 0.3, cy = HC - t * t * 0.05, sag = 1 + 0.12 * t * Math.max(0, -Math.sin(a)); return new THREE.Vector3(Math.cos(a) * r, cy + Math.sin(a) * r * sag, cz); };
+        const cordM = satin(0xf4e6c8, 0.7), NC = 10; const geos: THREE.BufferGeometry[] = [];
+        for (const dir of [1, -1]) for (let c = 0; c < NC; c++) { const pts: THREE.Vector3[] = []; for (let k = 0; k <= 16; k++) { const t = k / 16 * 0.93; pts.push(P(t, (c / NC) * Math.PI * 2 + dir * t * 2.2)); } geos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.0048, 6, false)); }
+        for (const t of [0.0]) { const pts: THREE.Vector3[] = []; for (let k = 0; k <= 48; k++) pts.push(P(t, (k / 48) * Math.PI * 2)); geos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 64, 0.005, 5, true)); }
+        for (const gq of geos) { const m = new THREE.Mesh(gq, cordM); m.castShadow = true; g.add(m); } }
       g.add(ell(Sg, 0, HC - 0.055, 0.328, 0.012, 0.012, 0.012)); }
     g.userData.tip = new THREE.Vector3(0, HC, 0);
   }
@@ -715,10 +722,10 @@ export class Toy {
   addAccessory(kind: string, c = 0xf06e78, pat?: string) {
     // grenouille : ses yeux sont sur le dessus de la tête → les couvre-chefs se posent au-dessus des yeux
     const n0 = this.head.children.length; this.addAccessory0(kind, c, pat);
-    if (this.sp.extra === 'frog' && ['strawhat', 'cap', 'beanie', 'flowercrown', 'beret', 'bucket'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.y += 0.07; o.position.z -= 0.11; o.rotation.x -= 0.32; }
+    if (this.sp.extra === 'frog' && ['strawhat', 'cap', 'beanie', 'flowercrown', 'beret', 'bucket', 'sunhat'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.y += 0.07; o.position.z -= 0.11; o.rotation.x -= 0.32; }
     // têtes plus volumineuses (piquants du hérisson, laine du mouton) : le couvre-chef est posé plus haut et un peu plus grand, par-dessus
     const FIT: Record<string, [number, number]> = { wool: [0.05, 1.1] }; const fit = FIT[this.sp.extra ?? ''];
-    if (fit && ['strawhat', 'cap', 'beanie', 'beret', 'bucket'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.multiplyScalar(fit[1]); o.position.y += fit[0]; o.scale.multiplyScalar(fit[1]); }
+    if (fit && ['strawhat', 'cap', 'beanie', 'beret', 'bucket', 'sunhat'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.multiplyScalar(fit[1]); o.position.y += fit[0]; o.scale.multiplyScalar(fit[1]); }
   }
   addAccessory0(kind: string, c = 0xf06e78, pat?: string) {
     // version modélisée dans Blender (paille tressée, tricot, coutures…) : les pièces « tint » prennent la couleur choisie
@@ -747,12 +754,22 @@ export class Toy {
     if (kind === 'strawhat') { // calotte + large bord posé bien sur la tête, ruban de couleur
       const f = (x: number, y: number, z: number) => { const r = Math.hypot(x, z); const brim = smaxF(Math.abs(y - 0.19 + r * 0.06) - 0.016, r - 0.5, 0.02); const crown = smaxF(ellipsoidF(0, 0.25, 0, 0.27, 0.2, 0.27)(x, y, z), 0.18 - y, 0.02); return Math.min(smaxF(brim, 0.25 - r, 0.02) , crown); };
       put(H, 'hat:straw:' + c, f, [-0.55, 0.1, -0.55], [0.55, 0.48, 0.55], 0.012, (x, y, z) => { const r = Math.hypot(x, z); if (y > 0.19 && y < 0.26 && r > 0.22 && r < 0.29) return col.clone(); return new THREE.Color(0xf2d488).multiplyScalar(0.9 + 0.1 * Math.sin(r * 90 + y * 40)); }); }
+    // petite fleur crème à cœur doré posée sur le chapeau (comme sur la planche des chapeaux) : 5 pétales tournés vers dir
+    const hatFlower = (p: THREE.Vector3, dir: THREE.Vector3, s = 1) => { const gF = new THREE.Group(); const Pm = plush(0xfbf1da, 0.7), Cm = plush(0xf0b43a, 0.5), Lm = plush(0x6f9a4e, 0.7);
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; gF.add(ell(Pm, Math.cos(a) * 0.026, Math.sin(a) * 0.026, 0, 0.022, 0.022, 0.009)); }
+      gF.add(ell(Cm, 0, 0, 0.008, 0.012, 0.012, 0.008)); const lf = ell(Lm, -0.045, -0.02, -0.004, 0.028, 0.012, 0.006); lf.rotation.z = 0.5; gF.add(lf);
+      gF.position.copy(p); gF.lookAt(p.clone().add(dir)); gF.scale.setScalar(s); gF.traverse((o: any) => { if (o.isMesh) o.castShadow = true; }); H.add(gF); this.accParts.push(gF); };
+    if (kind === 'sunhat') { // 22/12 capeline : très large bord souple ondulé, calotte basse, ruban et grand nœud dans le dos
+      const f = (x: number, y: number, z: number) => { const r = Math.hypot(x, z), a = Math.atan2(z, x); const yb = 0.18 - Math.max(0, r - 0.3) * 0.25 + 0.025 * Math.sin(a * 5) * Math.max(0, r - 0.32) / 0.25; const brim = smaxF(smaxF(Math.abs(y - yb) - 0.013, r - 0.58, 0.015), 0.26 - r, 0.02); const crown = smaxF(smaxF(HF(x, y, z) - 0.03, 0.15 - y, 0.015), y - 0.36, 0.05); return Math.min(brim, crown); };
+      put(H, 'acc:sunhat:' + c, f, [-0.62, 0.0, -0.62], [0.62, 0.42, 0.62], 0.012, (x, y, z) => { const r = Math.hypot(x, z); return r < 0.34 && y > 0.17 && y < 0.23 ? col.clone() : new THREE.Color(0xf4e6c4).multiplyScalar(0.95 + 0.05 * Math.sin(r * 70)); });
+      const bow = new THREE.Group(); const Bm = plush(c, 0.7); for (const sx of [-1, 1]) { const l = ell(Bm, sx * 0.05, 0, 0, 0.055, 0.03, 0.016); l.rotation.z = sx * 0.25; bow.add(l); const t = ell(Bm, sx * 0.03, -0.065, 0, 0.016, 0.05, 0.01); t.rotation.z = sx * -0.3; bow.add(t); } bow.add(ell(Bm, 0, 0, 0.01, 0.022, 0.024, 0.016)); bow.position.set(0, 0.235, -0.36); bow.rotation.y = Math.PI; bow.scale.setScalar(1.5); H.add(bow); this.accParts.push(bow);
+      hatFlower(new THREE.Vector3(0.25, 0.225, 0.22), new THREE.Vector3(0.6, 0.3, 0.75), 1.7); }
     if (kind === 'beret') { // 22/12 (6.12) béret : galette souple penchée sur le côté, petite queue, bord resserré
       const f = (x: number, y: number, z: number) => { const c0 = Math.cos(0.22), s0 = Math.sin(0.22); const xr = x * c0 + (y - 0.26) * s0, yr = -x * s0 + (y - 0.26) * c0; const disc = ellipsoidF(-0.03, 0.04, 0, 0.33, 0.07, 0.32)(xr, yr, z); const band = smaxF(HF(x, y, z) - 0.028, 0.17 - y, 0.012); const tip = ellipsoidF(-0.03, 0.14, 0, 0.014, 0.03, 0.014)(xr, yr, z); return Math.min(smin2(disc, band, 0.06), tip); };
-      put(H, 'acc:beret:' + c, f, [-0.45, 0.1, -0.42], [0.42, 0.5, 0.42], 0.011, (x, y) => (y < 0.2 ? col.clone().multiplyScalar(0.82) : col.clone())); }
+      put(H, 'acc:beret:' + c, f, [-0.45, 0.1, -0.42], [0.42, 0.5, 0.42], 0.011, (x, y) => (y < 0.2 ? col.clone().multiplyScalar(0.82) : col.clone())); hatFlower(new THREE.Vector3(-0.2, 0.27, 0.26), new THREE.Vector3(-0.5, 0.35, 0.8), 1.7); }
     if (kind === 'bucket') { // 22/12 (6.12) bob : calotte plate, bord tombant surpiqué
       const f = (x: number, y: number, z: number) => { const r = Math.hypot(x, z); const crown = smaxF(smaxF(HF(x, y, z) - 0.035, 0.11 - y, 0.015), y - 0.33, 0.04); const brim = smaxF(smaxF(Math.abs(y - (0.14 - Math.max(0, r - 0.3) * 0.45)) - 0.014, r - 0.45, 0.01), 0.28 - r, 0.02); return Math.min(crown, brim); };
-      put(H, 'acc:bucket:' + c, f, [-0.5, 0.0, -0.5], [0.5, 0.42, 0.5], 0.011, (x, y, z) => { const r = Math.hypot(x, z); const st = (r > 0.31 && Math.abs(Math.sin(r * 160)) > 0.92) || (y > 0.13 && y < 0.16 && r < 0.34) ? 0.8 : 1; return col.clone().multiplyScalar(st); }); }
+      put(H, 'acc:bucket:' + c, f, [-0.5, 0.0, -0.5], [0.5, 0.42, 0.5], 0.011, (x, y, z) => { const r = Math.hypot(x, z); const st = (r > 0.31 && Math.abs(Math.sin(r * 160)) > 0.92) || (y > 0.13 && y < 0.16 && r < 0.34) ? 0.8 : 1; return col.clone().multiplyScalar(st); }); hatFlower(new THREE.Vector3(0.25, 0.24, 0.23), new THREE.Vector3(0.65, 0.1, 0.75), 1.7); }
     if (kind === 'cap') { // calotte qui épouse la tête + visière arrondie
       const f = (x: number, y: number, z: number) => { const dome = smaxF(HF(x, y, z) - 0.022, 0.1 - y + z * 0.15, 0.015); const vis = smaxF(ellipsoidF(0, 0.13, 0.33, 0.2, 0.02, 0.15)(x, y, z), 0.24 - z, 0.02); const btn = ellipsoidF(0, 0.355, 0, 0.03, 0.02, 0.03)(x, y, z); return Math.min(dome, vis, btn); };
       put(H, 'acc:cap:' + c, f, [-0.42, 0.0, -0.42], [0.42, 0.4, 0.5], 0.011, (x, y, z) => (z > 0.3 && y < 0.16 ? col.clone().multiplyScalar(0.85) : col.clone())); }
