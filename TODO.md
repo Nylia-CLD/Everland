@@ -680,3 +680,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 23/12 — perche v3
 - [x] Modèle d'après la planche : bambou doré, nœuds vert sauge, poignée en cuir croisé, embouts à rivets, fleur (planches/Perche-v3-avant-apres.jpg)
 - [ ] Passeport : vignettes Bob et Jupe plissée cadrées plus gros que les autres
+## 23/12 — hauts d'après la planche
+- [x] Chemise boutons dorés et col rond, ciré boutons bruns et poches, kimono obi brique et nœud devant (planches/Hauts-planche.jpg)
+- [ ] Kimono : petites fleurs imprimées sur les manches (planche)

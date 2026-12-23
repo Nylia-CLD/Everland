@@ -55,6 +55,9 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 ## 23/12 (nuit) — Création du personnage : nouveaux vêtements et chapeaux (branche claude/mon-look)
 - `ui/ui.ts`, `creator()` : la tenue propose aussi Chemise et Jupe plissée ; l'accessoire propose aussi Béret, Bob et Capeline (modèles des PR 113 et 119).
 - Vérifié : captures du passeport (onglets Tenue et Accessoire). Petit défaut restant : les vignettes Bob et Jupe plissée sont cadrées plus gros que les autres.
+## 23/12 (nuit) — Hauts d'après la planche hauts.png (branche claude/hauts-planche)
+- `actors/toy.ts`, `addOutfit` : chemise avec boutons dorés et col rond crème plus grand ; ciré avec gros boutons bruns et deux poches à rabat ; kimono avec obi brique (quand la 2e couleur est blanche) et grand nœud devant en plus du nœud dans le dos. `button()` prend une taille en option.
+- Vérifié : planche Hauts-planche.jpg (rangées 1 et 3 avant, 2 et 4 après ; face et dos). Le col de la chemise reste en partie caché par la grosse tête vue de face.
 
 ## 23/12 (nuit) — Couleurs des outils (1.11) (branche claude/outils-couleurs)
 - Cause : les 8 couleurs de l'établi (`TOOL_SKINS`, `toolMesh` dans `actors/toy.ts`) repeignaient les anciennes couleurs des outils (bois clair, gris métal, rouge). Les outils refaits en vert sauge et or ne changeaient presque plus.
