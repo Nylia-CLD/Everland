@@ -423,6 +423,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).
 - [x] Collisions : murs invisibles du musée et du camping retirés, meubles bloquants là où on les voit (0.3)
 - [x] Objets qui flottent : boutique, aéroport, camping, ponts, étal de miel (0.4)
+- [x] Personnage jamais apparu, impossible de bouger, dans les deux versions (signalé le 23/12 à 1 h 27) : réparé, test de démarrage ajouté
 - [x] Panneaux de l'aéroport, tablette de la mairie, porte-parapluies de la boutique (contrôle du 22/12 au soir)
 - [x] Objets tombés : posés au ras du sol d'après leur vraie forme (brochette, fleurs, graines, navet flottaient ; flocon et fleurs enfoncés) (445 objets mesurés, 22/12)
 - [x] Même taille dans l'arbre, au sol et en main ; insectes plus grands (0.5)
@@ -654,3 +655,11 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] URGENT : le jeu ne démarrait plus le mercredi (visiteuse de la semaine lue avant la partie) : corrigé.
 - [x] Le ruban du nom cachait la 1re ligne du message de bienvenue (aussi en 960×540) : corrigé.
 - [ ] Examen « partie neuve » : 2 gels en test sans carte graphique (2,6 s au démarrage, 6,5 s à 75 s de jeu) : à mesurer sur son PC (fil stabilité).
+- [x] 23/12 (créatrice) « Tu peux toujours faire mieux au niveau de toutes les textures » : matière vue de près pour tout le décor des intérieurs (grain.ts). Suite possible : même travail dehors (façades, clôtures, ponts).
+- [x] 23/12 Revue de nuit : fenêtres des lieux publics avec ciel de nuit, lanternes du jardin allumées.
+
+## 23/12 — matières plus riches (demande : textures bien meilleures partout)
+- [x] Outils : veinage du bois, grain du cuir et de la peinture, or brossé (planches/Outils-matieres.jpg)
+- [ ] Meubles (meubles3d.ts : wood, fabric, gold) : même grain
+- [ ] Vêtements et chapeaux : trame de tissu
+- [ ] Objets du sac et récoltes

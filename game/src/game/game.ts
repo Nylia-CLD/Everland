@@ -409,10 +409,11 @@ export class Game {
       (this.npcs.push(n), this.scene.add(n.toy.root));
     }
     yield [0.86, 'Réveil des habitants…'];
-    this.spawnCritters();
+    // un souci avec une surprise du jour ne doit jamais empêcher la partie de commencer
+    this.safe('bestioles', () => this.spawnCritters());
     yield [0.93, 'Réveil des habitants…'];
-    (this.spawnDaily(), this.spawnAnimals(), (this.scene.background as any)?.set?.(11460854));
-    if (!theme) this.syncLadders35();   // les échelles posées restent après un rechargement de l'île
+    (this.safe('surprises du jour', () => this.spawnDaily()), this.safe('animaux', () => this.spawnAnimals()), (this.scene.background as any)?.set?.(11460854));
+    if (!theme) this.safe('échelles', () => this.syncLadders35());   // les échelles posées restent après un rechargement de l'île
   }
   onBuilt(b: Bld) {
     if (this.started) this.syncMayorOutside();
@@ -428,15 +429,20 @@ export class Game {
   }
   isHome(vid: string) { return this.vie.chezLui(vid); }
   newSave(name: string, look: Look): Save { return { name, look, money: 1000, inv: [], tools: TOOLS.map((t) => t.id), tool: 'none', bag: 20, upgrades: [], caught: [], friends: {}, day: today(), daily: {}, created: Date.now(), outfits: ['tshirt', 'dress', 'overalls', 'sweater', 'none'], v: 2 }; }
-  start(save: Save) {
+  /** complète et installe la partie. À appeler AVANT de construire l'île : visiteuses, marchands et fêtes du jour la lisent
+   *  (23/12 : sans elle, le jeu ne démarrait plus du mercredi au samedi, personnage absent) */
+  prepareSave(save: Save, seed = this.seed) {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
-    if (save.island !== this.seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: this.seed }); }
+    if (save.island !== seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: seed }); }
     save.tools = TOOLS.map((t) => t.id); save.accs ??= [];
     // sauvegarde ancienne ou incomplète : on complète ce qui manque (sinon parler à un habitant faisait planter la conversation)
     save.friends ??= {}; save.daily ??= {}; save.inv ??= []; save.upgrades ??= []; save.caught ??= []; save.outfits ??= ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.tool ??= 'none'; save.name ||= 'Moi'; save.money ??= 1000; save.bag ??= 20;
     // 21/12 : le papillon Citron avait le même id que le fruit citron (une prise devenait un citron dans le sac). Ancien id dans l'encyclopédie → nouvel id.
     if (save.caught?.includes('citron')) save.caught = [...new Set(save.caught.map((c: string) => (c === 'citron' ? 'papillon_citron' : c)))];
     this.save = save; if (save.day !== today()) { save.day = today(); save.daily = {}; }
+  }
+  start(save: Save) {
+    this.prepareSave(save);
     if (this.player) this.player.root.removeFromParent();
     this.player = new Toy({ ...save.look, wetsuit: !!(save as any).suitOn }); this.scene.add(this.player.root);
     const st = SPOTS.start; const s0 = this.island.at(st.i, st.j); let p = save.x !== undefined ? new THREE.Vector3(save.x, 0, save.z) : s0;
@@ -476,7 +482,8 @@ export class Game {
   /** mesure les vraies images par seconde (pas le dt plafonné du jeu) et ajuste le niveau en « auto » */
   qTick() { const t = performance.now(), d = this.qT ? (t - this.qT) / 1000 : 0; this.qT = t; if (this.settings.quality !== 'auto' || !this.started || document.hidden) return; if (this.qEff() && this.qAuto!.mesure(d)) this.applySettings(); }
   resize() { const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight; const pr = finesse(this.qEff(), w, h); this.renderer.getPixelRatio() !== pr && this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post?.setSize(w, h); }
-  persist() { if (!this.save) return; if (this.where === 'home' && !this.interior) { this.save.x = this.pos.x; this.save.z = this.pos.z; } this.net.save(this.save); }
+  persist() { if (!this.save || !this.started) return;   // avant le démarrage, la position n'est pas encore connue
+    if (this.where === 'home' && !this.interior) { this.save.x = this.pos.x; this.save.z = this.pos.z; } this.net.save(this.save); }
   doEdit(k: string, v: any) { if (this.where === 'home') this.net.edit(k, v); else this.island.applyEdit(k, v); }
   built(kind: string) { return this.island && this.where === 'home' ? this.island.buildings.some((b) => b.kind === kind) : !!Object.values(this.edits).find((v: any) => v && v.kind === kind); }
   villagersIn() { return Object.values(this.edits).filter((v: any) => v && v.villager).map((v: any) => v.villager as string); }
@@ -3849,6 +3856,9 @@ export class Game {
           tail && (tail.rotation.y = (tail.userData.rest24 ??= tail.rotation.y) + Math.sin(this.t * (6 + u.cur * 14) + u.off) * 0.39);
         } else if (o.name === 'crawl') {
           const u = o.userData;
+          // 23/12 : deux insectes d'un même terrarium ne se chevauchent plus (ils s'écartent et changent de but)
+          u.mates23 ??= this.interior.live29.filter((v) => v !== o && v.name === 'crawl' && v.userData.x0 === u.x0 && v.userData.z0 === u.z0);
+          for (const v of u.mates23) { const dx = o.position.x - v.position.x, dz = o.position.z - v.position.z, dd = Math.hypot(dx, dz); if (dd < 0.22 && dd > 1e-4) { const k = ((0.22 - dd) / dd) * Math.min(1, dt * 4); o.position.x += dx * k; o.position.z += dz * k; if (dd < 0.15) u.tx = 0; } }
           if (
             ((!u.tx || Math.hypot(u.tx - o.position.x, u.tz - o.position.z) < 0.04) &&
               ((u.tx = u.x0 + (Math.random() - 0.5) * u.w),
