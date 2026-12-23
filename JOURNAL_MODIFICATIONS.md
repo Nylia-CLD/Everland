@@ -1226,3 +1226,5 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - interior.ts museumInterior : les 4 cloisons du hall (aplats bleu-vert de 5 m) reçoivent un soubassement à panneaux, de grands cadres moulurés crème, une cimaise et une plinthe, sur les deux faces.
 - publics3d.ts panneauxSocle() : panneaux à cadre en relief sur les 4 faces d'un socle, plinthe, filet doré au choix. Utilisé pour les socles des bassins (bleu nuit) et des terrariums (bois).
 - Testé sur le TEST, aucune erreur JS.
+## 23/12 — aéroport (7.5) : bar
+- interior.ts airportInterior : façade du bar à panneaux et filet doré (panneauxSocle, était un bloc bleu-vert uni) ; coussins des tabourets en tissu capitonné. Branche basée sur la PR 151 (qui apporte panneauxSocle).
