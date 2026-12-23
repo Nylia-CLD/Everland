@@ -79,7 +79,8 @@ export function brancherUtiles(GP: any) {
     this.ui.say(itemDef(o.k)?.name ?? 'Table', L.length ? 'À table : ' + L.map((x) => itemDef(x).name).join(', ') + '.' : 'La table est vide. On met le couvert ?', null, 'smile', m);
   };
   GP.poserTable = function (o: any, page: number) {
-    const ids = [...new Set<string>(this.save.inv.filter(Boolean).map((s: any) => s.id))].filter((x) => { const k = itemDef(x)?.kind; return k === 'food' || k === 'fruit'; }); if (!ids.length) return this.ui.toast('Tu n\'as rien à manger dans ton sac. Cuisine un plat ou cueille des fruits.');
+    const ids = [...new Set<string>(this.save.inv.filter(Boolean).map((s: any) => s.id))].filter((x) => { const k = itemDef(x)?.kind; return k === 'food' || k === 'fruit'; }).sort((a, b) => +b.startsWith('plat26_') - +a.startsWith('plat26_'));   // les plats cuisinés d'abord
+    if (!ids.length) return this.ui.toast('Tu n\'as rien à manger dans ton sac. Cuisine un plat ou cueille des fruits.');
     const n = Math.ceil(ids.length / 3), c: any[] = ids.slice(page * 3, page * 3 + 3).map((x) => [itemDef(x).name, () => { const L = this.surTable(o.id); if (L.length >= PLACES || !this.count(x) || !this.tableLa(o)) return; this.take(x, 1); this.doEdit('table:' + o.id, [...L, x]); this.persist(); this.sfx.play('pop'); this.player.act('pick'); }]);
     if (n > 1) c.push(['Suite', () => this.poserTable(o, (page + 1) % n)]); c.push(['Fermer', () => {}]); this.ui.say('Mettre le couvert', 'Que veux-tu poser sur la table ?', null, 'happy', c);
   };
