@@ -407,10 +407,10 @@ function install(g: any) {
   function startEat(T: any, id: string) {
     const S = st(T); if (S.eat && S.eat.m) S.eat.m.removeFromParent();
     let m = null, col = 0xd9a060;
-    try { m = W.__dbg.itemMesh(id, W.__dbg.itemDef(id)); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()); const k = 0.15 / Math.max(sz.x, sz.y, sz.z, 0.01); m.scale.multiplyScalar(k);
+    try { m = W.__dbg.itemMesh(id, W.__dbg.itemDef(id)); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()); const k = 0.2 / Math.max(sz.x, sz.y, sz.z, 0.01);   // 23/12 : 0,2 (au lieu de 0,15) pour se lire à la caméra du jeu m.scale.multiplyScalar(k);
       const c = bb.getCenter(new THREE.Vector3()).multiplyScalar(k); const w = new THREE.Group(); m.position.sub(c); w.add(m); m.traverse((o: any) => { if (o.isMesh && o.material && o.material.color && col === 0xd9a060) col = o.material.color.getHex(); o.castShadow = false; }); m = w;
     } catch { m = null; }
-    if (m) { m.position.set(0, T.HY - 0.16, 0.36); m.scale.setScalar(0.001); T.body.add(m); }
+    if (m) { m.position.set(0, T.HY - 0.15, 0.4); m.rotation.x = 0.85; m.scale.setScalar(0.001); T.body.add(m); }   // penché vers la caméra : une assiette plate se voit de face
     S.eat = { t: 0, m, col, bites: 0 };
   }
   const EAT_T = 2.5, BITES = [0.62, 1.08, 1.54];
@@ -924,9 +924,16 @@ function install(g: any) {
     try { food = !!(id && W.__dbg && W.__dbg.itemDef(id).kind === 'food'); } catch { /* */ }
     const n0 = food ? (this.count ? this.count(id) : 0) : 0;
     const r = origUse.apply(this, arguments);
-    try { if (food && this.player && (!this.count || this.count(id) < n0)) startEat(this.player, id); } catch (e) { console.error('[anim-persos] manger', e); }
+    try { if (food && this.player && (!this.count || this.count(id) < n0)) { startEat(this.player, id); faceCamera(this); } } catch (e) { console.error('[anim-persos] manger', e); }
     return r;
   };
+  // 23/12 (6.6) : vue de dos, la grosse tête cachait tout (aliment, bouchées) : on se tourne vers la caméra en douceur, comme pour montrer une trouvaille
+  function faceCamera(G: any) {
+    const P = G.player, c = G.camera; if (!P || !c || G.swimming || G.seat) return;
+    const R = P.root, ry0 = R.rotation.y, want = Math.atan2(c.position.x - R.position.x, c.position.z - R.position.z);
+    const d = wrapA(ry0 - want); if (Math.abs(d) < 0.3) return;
+    G.facing = want; R.rotation.y = want; const S = st(P); S.root.ry = { off: d, t: 0, T: 0.22 + Math.abs(d) * 0.1 };
+  }
   // tenue de plongée : pirouette + étincelles
   const origSuit = GP.toggleSuit;
   GP.toggleSuit = function () {
