@@ -471,6 +471,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Maisons d'habitants : à meubler un par un, chacune selon son habitant.
 ## 22/12 — outils un par un : 4. la canne à pêche
 - [x] Modèle 3D refait dans la famille de la pelle (poignée en liège, moulinet vert sauge et or avec fleur crème, brin en bois verni qui ploie, anneaux dorés, fil crème) (planches/Canne-avant-apres.jpg)
+- [x] Canne v3 d'après la planche canne.png : poignée en cuir croisé à rivets, bout en bois, moulinet plus gros avec fleur (planches/Canne-v3-avant-apres.jpg)
 - [x] Prise en main : avant, la canne traînait au sol devant le personnage ; maintenant tenue relevée (toolRest 1.05), le bout ploie vers l'avant
 - [ ] Animations de la canne (lancer, attendre, ferrer, rater) : fil « Animer les outils et les récoltes »
 - [x] Bots (revue 22/12) : « grand arbre en pot au milieu de chaque intérieur » et « arbres vus à travers les murs du camping » = le bug des feuillages du jardin empilés au centre (troncs seuls dehors), corrigé dans la PR 57. Revérifié sur mairie, boutique, camping.

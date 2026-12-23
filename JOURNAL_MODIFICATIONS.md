@@ -3,6 +3,10 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (nuit) — Canne à pêche v3 (branche claude/canne-v3)
+- `actors/toy.ts`, bloc canne de `toolMeshBase` : refaite d'après la planche interne canne.png (même famille que la pelle, la hache et le filet v3). Poignée en cuir vert croisé en relief avec bagues dorées à rivets et bout en bois rond, canne plus effilée (0,023 → 0,0085), anneaux et pieds plus épais, bout en bille de bois, colliers dorés, moulinet plus gros (tambour 0,052, manivelle à bouton doré, fleur crème et feuilles). Longueur 1,4 m gardée.
+- Vérifié : planche 4 vues avant/après (Canne-v3-avant-apres.jpg), tsc, scen. Pas vérifié : prise en main pendant la pêche sur une vraie carte graphique.
+
 ## 22/12 (soir) — étape 8.8 : papiers peints, sols et tapis (branche claude/project-thread-goumd8)
 - Nouveau `world/matieres.ts` : 12 motifs de mur et 10 de sol, peints en 512 pixels et raccordés (avant : 64 pixels, le parquet ressemblait à des briques et les « parquets tressés » sortaient en moquette car ce motif n'existait pas dans le code). 12 papiers peints et 8 sols en plus au catalogue. Ajouter toujours à la FIN des listes `WALLPAPERS` et `FLOORINGS` : le numéro est enregistré dans les maisons.
 - Toutes les pièces en profitent (boutique, mairie, musée, habitants), car `room()` prend ces matières.
