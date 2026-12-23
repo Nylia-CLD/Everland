@@ -60,10 +60,11 @@ export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3 | 4): 
  *  le reste la sorte demandée (1 = grain fin de peau, d'écorce ou de pierre ; 3 = planches). On laisse tel quel
  *  ce qui a une image, de la transparence, ce qui luit (hors métal) ou qui a déjà une matière. */
 const autoCache = new Map<string, THREE.Material>();
-export function grainAuto(root: THREE.Object3D, kind: 0 | 1 | 3 | 4 = 1) {
+export function grainAuto(root: THREE.Object3D, kind: 0 | 1 | 3 | 4 = 1, minRough = 0) {   // minRough : les matières plus brillantes (peau lisse et vernie : poivron, aubergine) restent lisses
   const one = (m: any) => {
     if (!m || !m.isMeshStandardMaterial || m.map || m.transparent || m.userData?.detail) return m;
     const metal = (m.metalness ?? 0) >= 0.12;
+    if (!metal && (m.roughness ?? 1) < minRough) return m;
     if (!metal && m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.05 && m.emissiveIntensity > 0.05) return m;
     const k = metal ? 2 : kind, key = m.uuid + ':' + k;
     let w = autoCache.get(key); if (!w) { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; w = grain(c, k); autoCache.set(key, w); } return w;   // clone() ne garde pas l'effet doux (softLook) : on le recopie

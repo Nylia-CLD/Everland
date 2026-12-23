@@ -3378,6 +3378,22 @@ export class Game {
   cancelPlacing() {
     this.real35 && (this.scene.remove(this.real35), (this.real35 = null)), this.uncarve35?.();
     if (this.topView && !this.deco) this.toggleTopView(false); this.placing = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.ui.setHint(''); this.ui.refresh(); }
+  /** partie neuve : quand l'endroit visé est refusé, dire où se trouve la place libre la plus proche (simple texte, la caméra et le perso ne bougent pas) */
+  freeSpotHint(w: number, h: number, ti: number, tj: number): string {
+    if (this.topView) return ' · Bouge la souris vers une zone dégagée';
+    // on cherche autour de l'aperçu (là où irait le bâtiment), et on dit de combien le déplacer
+    const g0 = this.island.at(ti, tj, w, h); let best: THREE.Vector3 | null = null, bd = 1e9;
+    for (let r = 1; r <= 24 && !best; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) !== r || (di + dj) % 2) continue;
+      if (this.island.canBuild(ti + di, tj + dj, w, h)) continue;
+      const q = this.island.at(ti + di, tj + dj, w, h), d = Math.hypot(q.x - g0.x, q.z - g0.z); if (d < bd) { bd = d; best = q; }
+    }
+    if (!best) return ' · Cherche un grand terrain plat et dégagé';
+    const f = new THREE.Vector3(); this.camera.getWorldDirection(f); f.y = 0; f.normalize();
+    const dx = best.x - g0.x, dz = best.z - g0.z, fwd = dx * f.x + dz * f.z, right = dx * -f.z + dz * f.x;
+    const where = Math.abs(fwd) >= Math.abs(right) ? (fwd > 0 ? 'en avançant' : 'en reculant') : right > 0 ? 'vers la droite' : 'vers la gauche';
+    return ` · Place libre ${Math.max(1, Math.round(bd))} m plus loin ${where}`;
+  }
   buildTarget() {
     const P2 = this.placing!; const kind = P2.bkind === 'parcel' ? 'house' : P2.bkind!; const [w, h] = BSIZE[kind];
     const c = this.frontCell(h / 2 + 1.8); const i0 = c.i - Math.floor(w / 2), j0 = c.j - Math.floor(h / 2);
@@ -3511,7 +3527,7 @@ export class Game {
         const model = t.kind === 'tente' ? mayorTent3() : t.kind === 'house' ? D.playerHouse(0xffffff) : t.kind === 'mairie' ? D.townHall2() : t.kind === 'musee' ? P.museumBuilding() : t.kind === 'boutique' ? P.shopBuilding() : P.tent(0xffffff);
         const g = new THREE.Group(); g.add(P.ghost(model, !t.why)); const pad = new THREE.Mesh(new THREE.BoxGeometry(t.w, 0.06, t.h), new THREE.MeshBasicMaterial({ color: t.why ? 0xff6a6a : 0x6af08a, transparent: true, opacity: 0.5, depthWrite: false })); pad.position.y = 0.05; g.add(pad);
         g.position.copy(this.island.at(t.i0, t.j0, t.w, t.h)); this.scene.add(g); this.ghost = g; this.ghostKey = key;
-        this.ui.setHint(t.why ? '✋ ' + t.why : '✅ Emplacement possible — Espace pour construire · Échap pour annuler');
+        this.ui.setHint(t.why ? '✋ ' + t.why + this.freeSpotHint(t.w, t.h, t.i0, t.j0) : '✅ Emplacement possible — Espace pour construire · Échap pour annuler');
         this.planLook35(g, t);
       }
       return;
