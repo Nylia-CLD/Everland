@@ -3,6 +3,12 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — Pelage des personnages (branche claude/matieres-persos)
+- `world/grainMeubles.ts` : sorte 5 « pelage » (poils courts couchés, touffes douces, discrets de loin).
+- `actors/toy.ts` : `furMat`/`furify` : les matières du corps et de la tête (modèles Blender peints H_/B_/L_/A_, et pièces sculptées) deviennent une peluche MeshPhysical (même carte de couleurs, rugosité ≥ 0,88, reflet velouté doux 0,45 gris clair) avec la sorte 5. Appliqué avant le visage et les vêtements (yeux et habits inchangés), pour la joueuse et les habitants (`buildHab`). Copie par matière, en cache.
+- Reflet velouté gardé doux : à 0,6 blanc il faisait briller le noir (oreilles du panda) comme du plastique.
+- Vérifié : planche Pelage-planche.jpg (panda, renard, hamster, koala de près), un habitant construit sans erreur (8 pièces en pelage), capture en jeu ; tsc. Pas vérifié : coût en images par seconde sur un vrai ordinateur (MeshPhysical avec sheen un peu plus cher).
+
 ## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
 - Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
 - `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.

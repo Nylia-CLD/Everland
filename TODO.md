@@ -700,6 +700,10 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 ## 23/12 — lunettes d'après la planche
 - [x] Monture épaisse, verres plus grands, rivets dorés, fleur crème, même style pour les 5 lunettes (planches/Lunettes-planche.jpg)
 
+## Matières des personnages (23/12)
+- [x] Pelage de la joueuse et des habitants : peluche veloutée (reflet doux) et poil fin, même carte de couleurs, même forme (planches/Pelage-planche.jpg, avant à gauche de chaque paire)
+- [ ] Yeux : gardés tels quels (noir verni et deux reflets, style voulu) ; à revoir seulement si la créatrice le demande
+
 ## Vérification en jeu (23/12, caméra normale) et matières de l'étape 8
 - [x] Outils en main vus en jeu de profil, face, dos (pelle, canne, filet, hache, échelle, perche) : bien tenus et lisibles
 - [ ] Arrosoir presque invisible de dessus et de dos (échelle 0.72, petit sous le corps) : passer à l'échelle 1 avec la PR 110 (arrosoir porté, autre fil)
