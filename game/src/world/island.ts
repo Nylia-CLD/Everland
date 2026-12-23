@@ -1274,7 +1274,10 @@ export class Island {
 
   /** un point où l'on peut se tenir, au plus près de (x,z) */
   standNear(x: number, z: number) {
-    for (let r = 0; r < 12; r += 0.5) for (let a = 0; a < 6.28; a += 0.5) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; const h = heightAt(px, pz); const s = this.canStand(px, pz, h, false); if (s.ok) return new THREE.Vector3(px, s.y, pz); if (r === 0) break; }
+    for (let r = 0; r < 12; r += 0.5) for (let a = 0; a < 6.28; a += 0.5) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; const h = heightAt(px, pz); let s = this.canStand(px, pz, h, false); if (!s.ok && s.y > h) s = this.canStand(px, pz, s.y, false);   // ponton ou pont : on se tient dessus, pas au fond de l'eau
+      if (s.ok) return new THREE.Vector3(px, s.y, pz); if (r === 0) break; }
+    // rien autour (pleine mer) : on revient au point d'arrivée de l'île, jamais sous l'eau
+    { const d = SPOTS.start, q = d && this.at(d.i, d.j); if (q && this.canStand(q.x, q.z, q.y, false).ok) return q; }
     return new THREE.Vector3(x, heightAt(x, z), z);
   }
   // ---------- déplacements ----------
