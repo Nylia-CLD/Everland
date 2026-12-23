@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (nuit) — Trame de tissu des vêtements (branche claude/tissu-vetements, empilée sur claude/matieres-meubles)
+- `world/grain.ts` : nouvelle sorte 4 « tissu » (fils qui passent dessus/dessous, sur le plan qui fait face à la surface, et irrégularités du fil).
+- `actors/toy.ts` : `clothMat` (tissus à motifs) et nouveau `weave()` (tissu uni, copie de la peluche avec trame) pour les vêtements. La fourrure des personnages garde `plush()` sans trame.
+- Vérifié : planche Vetements-trame.jpg (t-shirt, sweat, salopette, chemise, robe, vue 3/4), tsc. Pas vérifié : en jeu.
+
 ## 23/12 (nuit) — Matière des meubles (branche claude/matieres-meubles, empilée sur claude/matieres-outils)
 - Le code de matière passe dans un fichier partagé `world/grain.ts` (`grain(mat, sorte)`), utilisé par les outils (`actors/toy.ts`) et les meubles (`world/meubles3d.ts`). Il s'ajoute à l'effet doux existant (`softLook`) sans le remplacer.
 - Meubles : `wood()` a des fibres qui suivent les planches (sur le dessus le long de x, sur les côtés le long de y) et des cernes ; `gold()` est brossé ; `enamel()` (meubles peints) a un grain fin.

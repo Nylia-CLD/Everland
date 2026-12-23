@@ -30,8 +30,14 @@ const GRAIN_CODE = [
    float grg = 0.5 + 0.5 * sin((gq.x * 0.7 + gq.z) * 0.47 + gN3(gq * 0.12) * 9.0);
    float gH = 0.6 * smoothstep(0.25, 0.75, gw) + 0.15 * gw2 + 0.45 * pow(grg, 2.0) * gAA(70.0);
    diffuseColor.rgb *= 0.76 + 0.34 * gH; float gR = (0.5 - gw2) * 0.14, gK = 0.7;`,
+  /* 4 tissu : trame tissée (fils qui passent dessus/dessous), sur le plan qui fait face à la surface, et irrégularités du fil */
+  `vec3 gan = abs(vGn); vec2 guv = (gan.x > gan.y && gan.x > gan.z ? vGp.yz : (gan.y > gan.z ? vGp.xz : vGp.xy)) * 120.0;
+   float gwa = gAA(120.0), gwx = 0.5 + 0.5 * sin(guv.x * 6.2832), gwy = 0.5 + 0.5 * sin(guv.y * 6.2832);
+   float gsel = step(0.5, fract((floor(guv.x) + floor(guv.y)) * 0.5));
+   float gH = mix(gwx, gwy, gsel) * gwa, gsl = gN3(vGp * 40.0);
+   diffuseColor.rgb *= 0.9 + 0.14 * gH + 0.06 * (gsl - 0.5); float gR = (0.5 - gH) * 0.1, gK = 0.5;`,
 ];
-export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3): T {
+export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3 | 4): T {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
     prev.call(m, sh, r);

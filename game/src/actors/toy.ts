@@ -46,8 +46,10 @@ function torus(m: THREE.Material, R: number, r: number, arc = Math.PI * 2) { con
 
 const clothCache = new Map<string, THREE.Material>();
 /** tissu : uni, rayures, pois, vichy, fleurs, cœurs, jean — texture dessinée */
+/** tissu uni des vêtements : comme la peluche, avec une trame tissée (pas pour la fourrure) */
+function weave(color: number, rough = 0.9) { const key = 'tw' + color + rough; let m = clothCache.get(key); if (!m) { m = grain((plush(color, rough) as THREE.MeshPhysicalMaterial).clone(), 4); clothCache.set(key, m); } return m; }
 export function clothMat(c1: number, pattern = 'uni', c2 = 0xffffff): THREE.Material {
-  if (!pattern || pattern === 'uni') return plush(c1, 0.9);
+  if (!pattern || pattern === 'uni') return weave(c1, 0.9);
   const key = c1 + ':' + c2 + ':' + pattern; let m = clothCache.get(key); if (m) return m;
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d')!;
   const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
@@ -59,7 +61,7 @@ export function clothMat(c1: number, pattern = 'uni', c2 = 0xffffff): THREE.Mate
   else if (pattern === 'coeurs') for (let y = 0; y < 64; y += 16) for (let i = 0; i < 64; i += 16) { const cx = i + ((y / 16) % 2) * 8 + 4, cy = y + 6; x.beginPath(); x.arc(cx - 1.6, cy, 2, 0, 7); x.arc(cx + 1.6, cy, 2, 0, 7); x.fill(); x.beginPath(); x.moveTo(cx - 3.5, cy + 0.6); x.lineTo(cx + 3.5, cy + 0.6); x.lineTo(cx, cy + 4.5); x.fill(); }
   else if (pattern === 'jean') { x.globalAlpha = 0.18; x.fillStyle = '#ffffff'; for (let i = -64; i < 64; i += 4) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.lineWidth = 1; x.strokeStyle = '#ffffff'; x.stroke(); } x.globalAlpha = 1; }
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1.5); t.colorSpace = THREE.SRGBColorSpace;
-  m = new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.9, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) }); clothCache.set(key, m); return m;
+  m = grain(new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.9, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) }), 4); clothCache.set(key, m); return m;
 }
 let _net: THREE.Texture | null = null;
 function netTex() { if (_net) return _net; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!; x.clearRect(0, 0, 64, 64); x.fillStyle = 'rgba(255,255,255,0.28)'; x.fillRect(0, 0, 64, 64); x.strokeStyle = 'rgba(255,255,255,0.95)'; x.lineWidth = 2;
@@ -608,7 +610,7 @@ export class Toy {
   addOutfit(kind: string, c1: number, c2 = 0xffffff, pattern = 'uni') {
     if (!kind || kind === 'none') return;
     const add = (p: THREE.Object3D, o: THREE.Object3D) => { p.add(o); this.outfitParts.push(o); o.castShadow = true; return o; };
-    const T = clothMat(c1, pattern, c2), T2 = plush(c2, 0.9), U = plush(c1, 0.9); const Ud = plush(new THREE.Color(c1).multiplyScalar(0.82).getHex(), 0.9);
+    const T = clothMat(c1, pattern, c2), T2 = weave(c2, 0.9), U = weave(c1, 0.9); const Ud = weave(new THREE.Color(c1).multiplyScalar(0.82).getHex(), 0.9);
     const sh = this.sp.extra === 'shell' ? 'S' : 'N'; const TS = torsoSDF(this.sp);
     const torsoB = [-0.34, -0.02, -0.34] as [number, number, number], torsoT = [0.34, 0.56, 0.32] as [number, number, number];
     // haut : une couche qui épouse le buste entre deux hauteurs (+ bord roulé en bas et col)
