@@ -786,6 +786,10 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 11h : relecture complète des textes (5.12)
+- 141 messages du jeu relus un par un ; 57 réécrits plus courts et plus doux, sans emoji, sans « Impossible », sans parenthèses d'explication (game/game.ts, game/utiles.ts, game/amitie.ts, world/island.ts, ui/ui.ts, core/net.ts). Exemples : « Ton sac est plein ! Le poisson repart dans l'eau. » devient « Sac plein : le poisson repart dans l'eau. » ; « Impossible de creuser ici. » devient « La pelle ne passe pas ici. » ; « On décore notre île, pas celle-ci ! » devient « Ici, on ne décore pas : c'est chez quelqu'un d'autre. »
+- Les paroles des habitants (core/paroles.ts) avaient déjà été relues (PR 88) et ne changent pas ici.
+
 ### 23/12 6h : établi, 2e passe (5.4)
 - ui/theme-clair.css : la carte choisie n'est plus rognée en haut à gauche ; bouton « Fabriquer » toujours visible (au téléphone debout et couché, il sortait de la fiche) ; au téléphone debout, grille en 3 colonnes au-dessus et fiche compacte en dessous ; pied de fenêtre décollé du bord.
 
