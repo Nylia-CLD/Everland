@@ -1222,3 +1222,5 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 23/12 — maisons des habitants (7.8) : chacune son décor
 - villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
 - interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
+## 23/12 — mairie (7.2) : lambris à panneaux
+- interior.ts mairieInterior : le lambris (une planche plate sur 3 murs) reçoit des panneaux à cadre en relief (13 au fond, 9 de chaque côté) et une plinthe moulurée. Testé sur le TEST, aucune erreur JS.
