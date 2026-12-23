@@ -1265,3 +1265,5 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 23/12 — maisons des habitants (7.8) : chacune son décor
 - villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
 - interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
+## 23/12 — meubles à thème (8.6) : famille château
+- meubles3d.ts : nouveaux Table de banquet (f_chateau_table_banquet, 2 cases × 1 : gobelets, chandelier allumé, pain, pommes, chemin pourpre) et Panoplie bouclier et épées (f_chateau_panoplie, armes de l'île : soleil doré sur fond bleu). Trône, chandelier et bannière revus : gardés.

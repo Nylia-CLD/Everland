@@ -893,6 +893,38 @@ function toyRocket() {
   star(K, Au, 0, 0.6, 0.105, 0.03);
   return K.build();
 }
+/** table de banquet du château : épais plateau de chêne sombre, pieds en balustre, entretoise en fer, gobelets, chandelier et pain */
+function banquetTable() {
+  const K = new Kit(), Oa = wood(0x6a4428, 0.5), Ol = wood(0x8a5a36, 0.5), Fe = ironM(), Au = gold(), W = 1.8, D = 0.86, H = 0.6;
+  K.box(Oa, W, 0.07, D, 0, H - 0.035, 0, 0.02); K.box(Ol, W - 0.1, 0.06, D - 0.1, 0, H - 0.1, 0, 0.01);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.turned(Ol, legProf(H - 0.13, 0.045), sx * (W / 2 - 0.14), 0, sz * (D / 2 - 0.14));
+  K.box(Fe, W - 0.3, 0.03, 0.03, 0, 0.12, 0, 0.006); for (const sx of [-1, 1]) K.box(Fe, 0.03, 0.03, D - 0.3, sx * (W / 2 - 0.14), 0.12, 0, 0.006);
+  K.box(fabric(0x8a2a3a), 0.46, 0.006, D + 0.06, 0, H + 0.002, 0, 0.003); for (const sz of [-1, 1]) K.box(Au, 0.46, 0.012, 0.012, 0, H - 0.03, sz * (D / 2 + 0.03), 0.003);   // chemin pourpre à galon doré
+  for (const [x, z] of [[-0.55, 0.22], [0.5, -0.2], [0.62, 0.24]]) { K.turned(Au, [[0, 0], [0.03, 0], [0.012, 0.01], [0.008, 0.05], [0.035, 0.07], [0.04, 0.12], [0, 0.1]], x, H, z); }   // gobelets
+  K.turned(Fe, [[0, 0], [0.08, 0], [0.03, 0.03], [0.015, 0.2], [0.07, 0.24], [0, 0.24]], 0, H, 0);
+  for (const dx of [-0.06, 0, 0.06]) { K.cyl(enamel(0xfbefd6), 0.014, 0.1, dx, H + 0.24, 0, 0.014); }
+  let fl = MC.get('flammeBougie'); if (!fl) { fl = new THREE.MeshBasicMaterial({ color: 0xffb040 }); MC.set('flammeBougie', fl); }
+  for (const dx of [-0.06, 0, 0.06]) K.add(new THREE.ConeGeometry(0.01, 0.035, 8), fl, dx, H + 0.36, 0);
+  K.box(wood(0xa8703e), 0.36, 0.025, 0.24, -0.45, H + 0.012, -0.12, 0.01); K.ball(enamel(0xd9a46c), 0.08, -0.45, H + 0.05, -0.12, 1.3, 0.6, 0.8);   // planche et pain
+  for (let k = 0; k < 5; k++) K.ball(enamel(0xb0443a), 0.025, 0.3 + (k % 3) * 0.04, H + 0.03 + ((k / 3) | 0) * 0.03, 0.05 + (k % 2) * 0.03);       // pommes
+  return K.build();
+}
+/** panoplie : bouclier aux armes de l'île (soleil sur fond bleu et or) et deux épées croisées en bois, sur un pied */
+function shieldStand() {
+  const K = new Kit(), Wd = wood(0x6a4428, 0.5), Au = gold(), Bl = enamel(0x2e4a86), Fe = chrome(), Rd = enamel(0xb0443a);
+  K.box(Wd, 0.46, 0.06, 0.26, 0, 0.03, 0, 0.015); K.box(Wd, 0.08, 1.0, 0.06, 0, 0.53, -0.06, 0.015);
+  for (const sg of [-1, 1]) { const a = sg * 0.55;
+    K.box(Fe, 0.045, 0.9, 0.012, 0, 0.86, -0.01, 0.004, 0, 0, a);                                  // lame
+    K.box(Au, 0.18, 0.03, 0.03, -Math.sin(a) * 0.42, 0.86 - Math.cos(a) * 0.42, -0.01, 0.008, 0, 0, a);               // garde
+    K.cyl(Wd, 0.017, 0.12, -Math.sin(a) * 0.5, 0.86 - Math.cos(a) * 0.5, -0.01, 0.017, 0, 0, a);                  // poignée
+    K.ball(Au, 0.025, -Math.sin(a) * 0.57, 0.86 - Math.cos(a) * 0.57, -0.01); }
+  const sh = new THREE.Shape(); sh.moveTo(-0.2, 0.2); sh.lineTo(0.2, 0.2); sh.lineTo(0.2, 0.02); sh.quadraticCurveTo(0.18, -0.18, 0, -0.27); sh.quadraticCurveTo(-0.18, -0.18, -0.2, 0.02); sh.closePath();
+  const gS = new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.015, bevelSegments: 2 });
+  K.add(gS, Au, 0, 0.78, 0.02, 0, 0, 0, 1.06, 1.06, 1); K.add(gS, Bl, 0, 0.79, 0.04, 0, 0, 0, 0.92, 0.92, 1);
+  K.box(Rd, 0.36, 0.05, 0.02, 0, 0.84, 0.085, 0.006);                                                                 // bande rouge
+  K.cyl(Au, 0.06, 0.02, 0, 0.73, 0.085, 0.06, Math.PI / 2, 0, 0, 20); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; K.add(new THREE.ConeGeometry(0.018, 0.05, 6), Au, Math.sin(a) * 0.085, 0.73 + Math.cos(a) * 0.085, 0.085, 0, 0, -a); }   // soleil
+  return K.build();
+}
 function throne() {
   const K = new Kit(), Wd = wood(0x7a3a2a, 0.35), Au = gold(), Rv = fabric(0x8a2a3a), S = 0.4;
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.turned(Wd, legProf(S, 0.035), sx * 0.24, 0, sz * 0.2);
@@ -1257,6 +1289,8 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D, st
   ['f_chateau_fauteuil_trone', 'Trône du château', 7200, throne, '👑'],
   ['f_chateau_chandelier', 'Chandelier en fer', 2600, candelabra, '🕯️'],
   ['f_chateau_banniere', 'Bannière du château', 1700, banner, '🚩', 1, 1, 'both'],
+  ['f_chateau_table_banquet', 'Table de banquet', 6400, banquetTable, '🍷', 2, 1],
+  ['f_chateau_panoplie', 'Panoplie bouclier et épées', 3600, shieldStand, '🛡'],
   // 8.7 — saisons et fêtes
   ['f_printemps_branche', 'Branche de cerisier en vase', 1600, springBranch, '🌸'],
   ['f_automne_couronne', "Couronne d'automne", 1400, autumnWreath, '🍁'],
