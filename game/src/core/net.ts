@@ -15,6 +15,7 @@ const J = (v: any) => { try { return JSON.stringify(v ?? null); } catch { return
 /** préfixe des codes d'île sur le serveur de mise en relation PeerJS (le code affiché au joueur est la fin) */
 const PREFIX = 'petite-ile-a-deux-';
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O ni 1/I/L : facile à dicter
+import { placeLiberee, signalerEchec } from './partie';
 export const PROTO = 3; // version du protocole entre deux jeux : les deux joueurs doivent avoir la même version du fichier
 
 /** listes modifiées par morceaux (meubles d'une maison, rampes) : on transmet ce qui a été ajouté et retiré, pas toute la liste,
@@ -77,7 +78,14 @@ export class Net {
   myName = '';
 
   static store(k: string) { try { return localStorage.getItem(k); } catch { return null; } }
-  static put(k: string, v: string | null) { try { if (v == null) { localStorage.removeItem(k); localStorage.removeItem('TEST:' + k); } else localStorage.setItem(k, v); } catch { /* */ } }
+  static put(k: string, v: string | null) {
+    try { if (v == null) { localStorage.removeItem(k); localStorage.removeItem('TEST:' + k); } else localStorage.setItem(k, v); }
+    catch { // navigateur plein : avant, la partie cessait d'être enregistrée sans rien dire. On libère les copies de secours et on réessaie.
+      if (v == null) return;
+      if (placeLiberee()) { try { localStorage.setItem(k, v); return; } catch { /* */ } }
+      signalerEchec();
+    }
+  }
   static localId() { let id = Net.store('ile-moi'); if (!id) { id = 'j-' + Math.random().toString(36).slice(2, 10); Net.put('ile-moi', id); } return id; }
   /** en invitée, tout ce qui concerne l'île de l'amie est rangé à part : ta propre île n'est jamais touchée */
   private get pre() { return this.mode === 'guest' ? 'invite-' + this.code + ':' : ''; }

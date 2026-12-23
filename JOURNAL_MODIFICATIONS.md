@@ -22,6 +22,18 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Mesuré sans carte graphique : les durées absolues sont bien plus longues que sur un vrai ordinateur. À vérifier sur le PC de la créatrice.
 - Contrôle après les nouveautés : collisions, objets flottants dehors et dedans, 489 chutes, changements d'outil, dialogues. Rien de cassé.
 
+## 23/12 (matin) — 10.5 : la partie n'est jamais perdue (branche claude/sauvegarde-105)
+- Existait déjà (22/12) : export / import dans Paramètres → Ma partie (`core/partie.ts`).
+- Trous trouvés et bouchés :
+  - `main.ts` : « lancement réussi » écrit dans `TEST:TEST:__boot` (setItem déjà remplacé) → la version suivante mettait la partie TEST de côté. Utilise la vraie fonction.
+  - `core/partie.ts` `gardeAuDemarrage()` (appelé dans main.ts avant de lire la partie) : copie de toute la partie à chaque nouvelle version (`ile-secours-version`, l'ancienne passe en `ile-secours-precedente`) ; `ile-save` illisible → gardé dans `ile-save-abimee`, personnage repris de la copie la plus récente, message à l'écran.
+  - `importerPartie` : en cas d'échec d'écriture, la partie d'avant est remise à l'identique. Les copies de secours ne sont plus exportées (elles s'emboîtaient). Les clés `invite-…` (partie chez une amie) sont exportées.
+  - `copiesDeSecours()` + boutons « Revenir à cette copie » (ui.ts, onglet Ma partie).
+  - `Net.put` : navigateur plein → `placeLiberee()` supprime les copies puis réessaie ; sinon événement `ile-sauvegarde-ko` → message (main.ts, au plus toutes les 3 min).
+  - `game.ts prepareSave` : sauvegarde sans `island` (ancienne version) n'est plus remise à zéro.
+  - `style.css` : `.rz-veil` / `.rz-card` défilent sur petit écran (le bouton Charger était hors de l'écran en 480×320).
+- Essai : `bots/duo/sauvegarde.mjs` (une fenêtre, jeu TEST servi en local) : 18/18 (nouvelle version, ancienne sauvegarde, sauvegarde abîmée, 4 fichiers abîmés ou étrangers, export, import coupé au milieu, import, retour à une copie, navigateur plein).
+- Pas vérifié : vrai PC, Firefox / Safari en fichier local.
 
 ## 23/12 — habitants plus souvent visibles (branche claude/project-thread-goumd8)
 - Cause : chacun restait à moins de 10 m de chez lui pour presque tout, donc le centre du village semblait vide.
