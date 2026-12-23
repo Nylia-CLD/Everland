@@ -713,3 +713,15 @@ body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
   .cr-big canvas, .cr-big .thumb, .cr-big img { width: 78px !important; height: 78px !important; align-self: center; }
   .cr-sheet h4 { font-size: 18px !important; }
 }
+
+/* =====================================================================
+   5.5 OBJECTIFS, 2e passe (23/12) : les tampons à récupérer se voient vraiment
+   (avant : simple anneau, on ne comprenait pas qu'il fallait les toucher). Halo qui respire + petite étincelle.
+   ===================================================================== */
+.ob-stamp.ready { background: color-mix(in srgb, var(--tint) 55%, #fff) !important; box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 0 color-mix(in srgb, var(--ink) 50%, transparent) !important; animation: obReady 1.5s ease-in-out infinite !important; }
+.ob-stamp.ready::after { content: ''; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; background: #ffd34a; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: obSpark 1.5s ease-in-out infinite; }
+@keyframes obReady { 0%, 100% { transform: rotate(-4deg) scale(1); box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 0 color-mix(in srgb, var(--ink) 45%, transparent); } 50% { transform: rotate(3deg) scale(1.07); box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 9px color-mix(in srgb, var(--ink) 0%, transparent); } }
+@keyframes obSpark { 0%, 100% { transform: scale(.6) rotate(0); opacity: .6; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
+.ob-stamp.ready:hover { animation-play-state: paused !important; }
+.ob-ready { animation: obHint 2.4s ease-in-out infinite; }
+@keyframes obHint { 50% { opacity: .65; } }
