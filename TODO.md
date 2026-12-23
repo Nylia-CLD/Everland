@@ -680,6 +680,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Vêtements : trame de tissu (planches/Vetements-trame.jpg)
 - [x] Chapeaux, nœuds, écharpes : trame de tissu, béret en grain fin (planches/Chapeaux-matiere.jpg) ; lunettes laissées lisses
 - [ ] Objets du sac et récoltes
+
+- [x] 23/12 Partie neuve : en posant un plan, dire où est la place libre la plus proche (freeSpotHint).
 ## 23/12 — arrosoir v3
 - [x] Modèle d'après la planche arrosoir.png : tonnelet ouvert, bagues à rivets, anse épaisse, pomme dorée, fleur crème (planches/Arrosoir-v3-avant-apres.jpg)
 - [ ] Échelle 1 en main une fois la PR 110 fusionnée (aujourd'hui 0,72 : trop petit, caché derrière la robe)
@@ -707,3 +709,4 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] 8.2 Fruits, légumes et plats : grain fin (melon, pain, planche, confiture) ; peaux lisses et brillantes (poivron, aubergine) laissées lisses (planches/Recoltes-matiere.jpg)
 - [ ] 8.4 Salon, chambre, cuisine : contrôle des matières
 
+- [x] 23/12 Partie neuve : réponses nombreuses (Mme Brindille) hors de l'écran, maintenant sur 2 colonnes.

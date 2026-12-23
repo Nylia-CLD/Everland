@@ -58,7 +58,7 @@ export class UI {
     setInterval(() => this.updateClock(), 2000); this.updateClock();
     this.buildDock(); if ('ontouchstart' in window || navigator.maxTouchPoints > 0) this.buildJoystick();
     addEventListener('keydown', (e) => {
-      if (this.dialogOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const bs = this.dialog.querySelectorAll<HTMLElement>('.choices button'); if (bs.length) { e.preventDefault(); this.choiceSel = (this.choiceSel + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('sel', i === this.choiceSel)); } }
+      if (this.dialogOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const bs = this.dialog.querySelectorAll<HTMLElement>('.choices button'); if (bs.length) { e.preventDefault(); this.choiceSel = (this.choiceSel + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('sel', i === this.choiceSel)); bs[this.choiceSel]?.scrollIntoView({ block: 'nearest' }); } }
       if (this.panelKind && this.pageCount > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); this.turn(e.key === 'ArrowRight' ? 1 : -1); }
     });
     addEventListener('resize', () => this.rerender?.());
@@ -225,6 +225,7 @@ export class UI {
   }
   private showChoices(choices?: [string, () => void][]) {
     const box = this.dialog.querySelector('.choices')!; box.innerHTML = '';
+    box.classList.toggle('many', (choices?.length ?? 0) > 5);   // beaucoup de réponses : 2 colonnes, sinon les premières sortaient par le haut de l'écran
     if (!choices) return;
     this.dialog.querySelector('.nx')!.classList.add('hidden');
     choices.forEach(([label, fn], i) => { const b = h('button', i === 0 ? 'sel' : '', esc(label)); b.onclick = (e) => { e.stopPropagation(); this.queue = []; this.next(); this.pickChoice(label, fn); }; b.onmouseenter = () => { this.choiceSel = i; box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('sel', k === i)); }; box.append(b); });

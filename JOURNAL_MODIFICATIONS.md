@@ -1286,3 +1286,17 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 23/12 — chalet du camping (7.6) : cheminée
 - interior.ts (accueil du camping) : la cheminée était un coffre en bois avec une lueur, les flammes étaient cachées dedans. Ajout d'un entourage de pierres rondes, d'un âtre sombre, de deux bûches croisées, de braises et d'une pierre de foyer au sol. Flammes en cônes orange sans éclairage (avec l'éclairage doux elles sortaient roses), ramenées devant. Zone bloquée élargie jusqu'à la pierre de foyer (x -3.3).
 - 23/12 contrôle de circulation des intérieurs avec toutes les PR 146 à 157 réunies : rien de traversable là où l'on marche (outil : /mnt/project-files/outils/circulation-interieurs.js). PR 151 et 156 mises à jour pour se fusionner sans conflit après la 146.
+
+
+## 23/12 matin — Partie neuve, poser un bâtiment (fil Repérer les problèmes)
+- Cause : quand on utilise un plan, l'aperçu se met devant le perso ; près du départ (tente, maison, arbres, eau, sable) il est souvent refusé et la joueuse ne savait pas où aller (les bots tournaient en rond avec la boutique).
+- Correctif : game.ts freeSpotHint. Si l'endroit est refusé, l'indice ajoute « Place libre N m plus loin vers la gauche / la droite / en avançant / en reculant » (place la plus proche de l'aperçu, direction vue de la caméra). Simple texte : ni la caméra ni le perso ne bougent.
+- Testé (partie neuve, jeu.html) : maison, mairie et boutique posées chacune en 2 ou 3 essais en suivant l'indice. Création, arrivée, Mme Brindille, tente et plans : aucune erreur.
+## 23/12 — maisons des habitants (7.8) : chacune son décor
+- villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
+- interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
+
+## 23/12 matin — Partie neuve, réponses de Mme Brindille hors de l'écran
+- Cause : dans la mairie, Mme Brindille propose jusqu'à 9 réponses empilées en une colonne au-dessus du dialogue ; en 960×540 les deux premières (« Pour le musée », « Agrandir l'île ») sortaient par le haut de l'écran. Impossible de donner ses trouvailles à la souris.
+- Correctif : ui.ts showChoices ajoute la classe « many » au-delà de 5 réponses ; theme-clair.css la met sur 2 colonnes (une seule sur téléphone, avec défilement). Les flèches haut/bas font défiler jusqu'à la réponse choisie.
+- Testé : les 9 réponses visibles (haut à 190 px), premier don au musée accepté. Pas testé sur un vrai téléphone.
