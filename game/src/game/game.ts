@@ -783,7 +783,7 @@ export class Game {
   /** dans une maison : centre de la case (1 m) la plus proche, comme dehors (plus de demi-cases) */
   cellSnap(v: number, size: number) { return Math.floor(v + size / 2) - size / 2 + 0.5; }
   /** minuit passé pendant qu'on joue : les limites « une fois par jour » repartent à zéro, nouvelles surprises du jour */
-  checkNewDay() { if (!this.save || !this.started) return; const d = today(); if (this.save.day === d) return; this.save.day = d; this.save.daily = {}; this.persist(); if (this.where !== 'home') return; if (this.interior) this.rampRebuild = true; else { this.aube = true; this.spawnDaily(); } }
+  checkNewDay() { if (!this.save || !this.started) return; if (this.shared?.quest && this.shared.museum) this.syncQuestMuseum(); const d = today(); if (this.save.day === d) return; this.save.day = d; this.save.daily = {}; this.persist(); if (this.where !== 'home') return; if (this.interior) this.rampRebuild = true; else { this.aube = true; this.spawnDaily(); } }
   /** le jour a changé pendant la partie : l'île est refaite (coquillages, fruits, étoiles à creuser, saison) dès qu'on est tranquille.
    *  Avant, il fallait recharger la page pour les voir. */
   private aube = false;
@@ -2342,7 +2342,7 @@ export class Game {
           ['Au revoir', () => {}],
         ],
       );
-    if (kind === 'musee')
+    if (kind === 'musee' && this.syncQuestMuseum())
       return this.ui.say(STAFF.musee.name, "Ah, bienvenue au musée ! Tu m'apportes un fossile, un poisson ou un insecte ?", toy, 'smile', [
         ['Faire un don', () => this.ui.openMuseum(toy)],
         ['Voir la collection', () => this.ui.openPhoneApp('musee')],
@@ -2469,7 +2469,7 @@ export class Game {
     if (!q.parcelsGiven) return { text: 'Parle à Mme Brindille : des habitants veulent venir', talk: true };
     if (nb < 3) return { text: `Pose les parcelles des nouveaux habitants (${nb}/3)` };
     if (!this.built('camping')) return q.campingGiven ? { text: 'Pose le camping' } : { text: 'Parle à Mme Brindille du camping', talk: true };
-    const all = new Set([...ITEMS.filter((x) => x.museum).map((x) => x.id), ...FISH.map((x) => x.id), ...BUGS.map((x) => x.id)]).size, got = Object.keys(this.shared.museum).length;
+    const all = new Set([...ITEMS.filter((x) => x.museum).map((x) => x.id), ...FISH.map((x) => x.id), ...BUGS.map((x) => x.id)]).size, got = new Set([...Object.keys(this.shared.museum), ...(q.musee ?? [])]).size;   // + les 4 trouvailles données à Mme Brindille
     if (got < all) return { text: `Musée : ${got} trouvailles sur ${all}. Cherche-en une nouvelle` };
     return { text: 'Ton île est à toi : décore-la comme tu l\u2019aimes' };
   }
@@ -2715,15 +2715,22 @@ export class Game {
     (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), (this.festToday40() && choices.push(['La fête !', () => say(this.festGift40()!, undefined, 'happy')])), choices.push(['Qui vient sur la place ?', () => say('Chaque jour, un marchand s\'installe près de la mairie. ' + this.scheduleText40() + '. Et du mercredi au vendredi, une visiteuse passe souvent nous voir !', undefined)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
   }
   buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} rangé dans ton sac.`, true); }
+  /** les 4 trouvailles données à Mme Brindille pour faire venir le Prof. Mottie sont exposées au musée
+   *  (avant, une fois le musée posé, l'objectif affichait « 0 trouvailles » alors qu'on en avait donné 4) */
+  syncQuestMuseum() { const q = this.shared.quest, m = this.shared.museum; let ch = false; for (const id of q?.musee ?? []) if (!m[id]) { m[id] = this.save.name; ch = true; } if (ch) this.pushShared(); return true; }
   questMusee(toy: Toy) {
     const q = this.shared.quest; const want = this.save.inv.filter((s) => itemDef(s.id).museum && !q.musee.includes(s.id));
     if (!want.length) return this.ui.say(STAFF.mairie.name, `Pour convaincre le Prof. Mottie de venir, il me faut 4 trouvailles différentes : poissons, insectes ou fossiles. On en a ${q.musee.length}/4. Prends le filet, la canne et la pelle !`, toy, 'smile');
-    const s = want[0];
-    // 4e trouvaille : le plan doit pouvoir rentrer (si la trouvaille était seule dans sa case, sa case se libère)
-    if (q.musee.length >= 3 && s.n > 1 && !this.bagRoom(['plan_musee'])) return this.ui.say(STAFF.mairie.name, "Ton sac est plein ! Libère une place pour le plan du musée et reviens me voir.", toy, 'smile');
-    q.musee.push(s.id); this.take(s.id, 1);
-    if (q.musee.length >= 4) { q.museeGiven = true; this.pushShared(); this.donner('plan_musee'); return this.ui.say(STAFF.mairie.name, `${itemDef(s.id).name} ! Ça fait 4 ! Le Prof. Mottie arrive : voici le plan du musée. Pose-le où tu veux sur l'île !`, toy, 'happy'); }
-    this.pushShared(); this.ui.say(STAFF.mairie.name, `Oh, ${itemDef(s.id).name} ! Merci ! Encore ${4 - q.musee.length} et on pourra construire le musée.`, toy, 'happy');
+    // tout ce qui est utile d'un coup (avant : une seule trouvaille par conversation, il fallait reparler 4 fois à Mme Brindille)
+    const ids = [...new Set(want.map((x) => x.id))].slice(0, 4 - q.musee.length);
+    const done = q.musee.length + ids.length >= 4;
+    // le plan doit pouvoir rentrer : une case se libère si une trouvaille donnée était seule dans sa case
+    if (done && !ids.some((id) => this.count(id) === 1) && !this.bagRoom(['plan_musee'])) return this.ui.say(STAFF.mairie.name, "Ton sac est plein ! Libère une place pour le plan du musée et reviens me voir.", toy, 'smile');
+    for (const id of ids) { q.musee.push(id); this.take(id, 1); }
+    this.syncQuestMuseum();
+    const names = ids.map((id) => itemDef(id).name); const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' et ' + names[names.length - 1] : names[0];
+    if (done) { q.museeGiven = true; this.pushShared(); this.donner('plan_musee'); return this.ui.say(STAFF.mairie.name, `${list} ! Ça fait 4 ! Le Prof. Mottie arrive : voici le plan du musée. Pose-le où tu veux sur l'île !`, toy, 'happy'); }
+    this.pushShared(); this.ui.say(STAFF.mairie.name, `Oh, ${list} ! Merci ! Encore ${4 - q.musee.length} et on pourra construire le musée.`, toy, 'happy');
   }
   questBoutique(toy: Toy) {
     const q = this.shared.quest; const b = Math.min(15 - q.bois, this.count('bois')), p = Math.min(10 - q.pierre, this.count('pierre'));
