@@ -1307,3 +1307,5 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Cause : dans la mairie, Mme Brindille propose jusqu'à 9 réponses empilées en une colonne au-dessus du dialogue ; en 960×540 les deux premières (« Pour le musée », « Agrandir l'île ») sortaient par le haut de l'écran. Impossible de donner ses trouvailles à la souris.
 - Correctif : ui.ts showChoices ajoute la classe « many » au-delà de 5 réponses ; theme-clair.css la met sur 2 colonnes (une seule sur téléphone, avec défilement). Les flèches haut/bas font défiler jusqu'à la réponse choisie.
 - Testé : les 9 réponses visibles (haut à 190 px), premier don au musée accepté. Pas testé sur un vrai téléphone.
+## 23/12 — meubles à thème (8.6) : famille bois et fer
+- meubles3d.ts : nouveaux Étagère bois et fer (f_boisfer_etagere, garnie de livres, bocaux, plantes, panier, caisse) et Tabouret bois et fer (f_boisfer_tabouret). Commode, armoire, table et banc de rondins revus : gardés.
