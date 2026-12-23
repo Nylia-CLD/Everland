@@ -661,3 +661,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Vêtements : trame de tissu (planches/Vetements-trame.jpg)
 - [x] Chapeaux, nœuds, écharpes : trame de tissu, béret en grain fin (planches/Chapeaux-matiere.jpg) ; lunettes laissées lisses
 - [ ] Objets du sac et récoltes
+## 23/12 — arrosoir v3
+- [x] Modèle d'après la planche arrosoir.png : tonnelet ouvert, bagues à rivets, anse épaisse, pomme dorée, fleur crème (planches/Arrosoir-v3-avant-apres.jpg)
+- [ ] Échelle 1 en main une fois la PR 110 fusionnée (aujourd'hui 0,72 : trop petit, caché derrière la robe)
+## 23/12 — lance-pierre v3
+- [x] Modèle d'après la planche : cuir croisé, bagues à rivets, élastiques enroulés, pochette matelassée (planches/Lance-pierre-v3-avant-apres.jpg)
