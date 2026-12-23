@@ -3,6 +3,11 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (nuit) — Lance-pierre v3 (branche claude/lance-pierre-v3)
+- `actors/toy.ts`, bloc `slingshot`, refait d'après la planche interne lance-pierre.png : fourche plus épaisse, poignée en cuir vert croisé à larges bandes en relief, grosses bagues dorées à 6 rivets, gros embouts dorés, élastiques corail enroulés deux fois sous les embouts, pochette en cuir crème matelassée avec couture en pointillés, grande fleur crème au creux et liane sur l'autre branche.
+- Même origine (la main), même `userData.tip` (la pochette). `RoundedBoxGeometry` importé dans toy.ts.
+- Vérifié : planche 4 vues Lance-pierre-v3-avant-apres.jpg, tsc. Pas vérifié : en jeu (tir).
+
 ## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
 - Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
 - Le code source est dans game/ ; les HTML se reconstruisent avec `cd game && npm install && npm run build && node scripts_single.mjs`. Ne jamais modifier les HTML à la main.

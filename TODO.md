@@ -635,3 +635,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Chemise, jupe plissée, béret, bob (planche 9)
 - [ ] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) ne propose pas encore les nouveaux
 - [ ] La grenouille : un bonnet lui cache les yeux
+
+## 23/12 — lance-pierre v3
+- [x] Modèle d'après la planche : cuir croisé, bagues à rivets, élastiques enroulés, pochette matelassée (planches/Lance-pierre-v3-avant-apres.jpg)
