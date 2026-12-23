@@ -639,6 +639,11 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 5h30 : téléphone et ses applis, 2e passe (5.3)
+- Téléphone du jeu plus haut (ui/theme-clair.css) : au téléphone debout, toute la hauteur libre ; sur PC 700 px au lieu de 560. Avant, les cartes du catalogue, des habitants et de l'encyclopédie étaient coupées (noms et prix cachés). Images des cartes plus grandes au téléphone. Titre sur une ligne.
+- Construire : « appuie sur le bouton A » au doigt au lieu de « Espace » (ui/ui.ts).
+- Vérifié une à une au téléphone (390×844) : carte, objectifs, catalogue, garde-robe, habitants, joueurs, encyclopédie, demandes, courrier, réglages, aménager, construire, musée.
+
 ### 23/12 5h : sac, 2e passe (5.2)
 - PC : objets plus gros (vignettes 64 px au lieu de 58), bulle descendue pour ne plus être coupée en haut de l'écran (ui/theme-clair.css, colonnes calculées sur 76 px dans ui.ts).
 - Téléphone : 6 colonnes au lieu de 7 (objets plus gros), croix posée sur le bord de la bulle (elle cachait le dernier objet de la 1re rangée), fiche de l'objet jamais hors de l'écran.

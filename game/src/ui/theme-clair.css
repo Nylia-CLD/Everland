@@ -677,3 +677,15 @@ body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
   .b2-pop { left: clamp(100px, calc(18px + (var(--c) + .5) * var(--cell)), calc(100% - 100px)) !important; top: calc(30px + (var(--r) + 1) * var(--cell) + 4px) !important; }
   .b2-x { right: 2px !important; top: -16px !important; }
 }
+
+/* =====================================================================
+   5.3 TÉLÉPHONE, 2e passe (23/12) : au téléphone debout, le téléphone du jeu prend toute la hauteur libre
+   (avant : 560 px, les cartes du catalogue, des habitants et de l'encyclopédie étaient coupées)
+   ===================================================================== */
+@media (max-width: 520px) and (min-height: 640px) {
+  .win.phone:not(.hidden) { height: min(760px, calc(100vh - 96px)) !important; top: calc(50% + 30px) !important; }
+  .ph-top .ph-title { font-size: 24px !important; white-space: nowrap; }
+  .win.phone .card > canvas.thumb { width: 60px !important; height: 60px !important; }
+  .win.phone .card .sil, .win.phone .card .sil canvas { width: 66px !important; height: 66px !important; }
+}
+@media (min-width: 521px) and (min-height: 461px) { .win.phone:not(.hidden) { height: min(700px, 92vh) !important; } }
