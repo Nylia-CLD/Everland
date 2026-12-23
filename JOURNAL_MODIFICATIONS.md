@@ -1309,3 +1309,5 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Testé : les 9 réponses visibles (haut à 190 px), premier don au musée accepté. Pas testé sur un vrai téléphone.
 ## 23/12 — meubles à thème (8.6) : famille bois et fer
 - meubles3d.ts : nouveaux Étagère bois et fer (f_boisfer_etagere, garnie de livres, bocaux, plantes, panier, caisse) et Tabouret bois et fer (f_boisfer_tabouret). Commode, armoire, table et banc de rondins revus : gardés.
+## 23/12 — meubles à thème (8.6) : famille château
+- meubles3d.ts : nouveaux Table de banquet (f_chateau_table_banquet, 2 cases × 1 : gobelets, chandelier allumé, pain, pommes, chemin pourpre) et Panoplie bouclier et épées (f_chateau_panoplie, armes de l'île : soleil doré sur fond bleu). Trône, chandelier et bannière revus : gardés.
