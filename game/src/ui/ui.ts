@@ -405,7 +405,7 @@ export class UI {
     this.open('settings', 'Paramètres', 'gear', `<nav class="tabs">${tabs.map(([k, , l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${setIcon(k, 26)}${l}</button>`).join('')}</nav><div class="sets">${body}</div>`, { cls: 'wide settings' });
     this.panel.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => (b.onclick = () => this.openSettings(b.dataset.tab!)));
     const rb = this.panel.querySelector<HTMLElement>('[data-reset]'); if (rb) rb.onclick = () => this.confirmReset();
-    const eb = this.panel.querySelector<HTMLElement>('[data-export]'); if (eb) eb.onclick = () => { try { g.persist(); const r = exporterPartie(estTest()); this.toast(`Partie enregistrée dans « ${r.nom} » (dossier Téléchargements).`); } catch (e) { this.toast('L\'export n\'a pas marché.'); } };
+    const eb = this.panel.querySelector<HTMLElement>('[data-export]'); if (eb) eb.onclick = () => { try { g.persist(); const r = exporterPartie(estTest()); this.toast(`Partie enregistrée dans « ${r.nom} » (dossier Téléchargements).`); } catch (e) { this.toast('L\'enregistrement n\'a pas marché. Réessaie dans un instant.'); } };
     this.panel.querySelectorAll<HTMLElement>('[data-copie]').forEach((b) => (b.onclick = () => { const c = copiesDeSecours(estTest())[+b.dataset.copie!]; if (c) this.confirmImport(c.P, c.titre); }));
     const ib = this.panel.querySelector<HTMLElement>('[data-import]'), fi = this.panel.querySelector<HTMLInputElement>('.pt-file');
     if (ib && fi) { ib.onclick = () => fi.click(); fi.onchange = async () => { const f = fi.files?.[0]; if (!f) return; const P = lireFichier(await f.text()); if (typeof P === 'string') { this.toast(P); return; } this.confirmImport(P); }; }
@@ -421,7 +421,7 @@ export class UI {
     m.innerHTML = `<div class="rz-card"><h2>${copie ? 'Revenir à cette copie ?' : 'Charger cette partie ?'}</h2><ul>${copie ? `<li>${esc(copie)}</li>` : ''}${nom ? `<li>Personnage : <b>${esc(nom)}</b></li>` : ''}${poufs ? `<li>${poufs} Poufs</li>` : ''}${P.date ? `<li>Enregistrée le ${esc(quand)}</li>` : ''}${P.test !== estTest() ? `<li>Elle vient du jeu ${P.test ? 'TEST' : 'normal'} : elle sera chargée ici quand même.</li>` : ''}<li>La partie actuelle est remplacée. Une copie de secours est gardée.</li></ul>
       <div class="c2-btns"><button class="no">Annuler</button><button class="yes">Charger la partie</button></div></div>`;
     m.querySelector<HTMLElement>('.no')!.onclick = () => m.remove();
-    m.querySelector<HTMLElement>('.yes')!.onclick = () => { try { (this.g.net as any).wiped = true; importerPartie(P, estTest()); m.innerHTML = '<div class="rz-card"><h2>Partie chargée</h2><p>Le jeu redémarre…</p></div>'; setTimeout(() => location.reload(), 500); } catch { m.remove(); this.toast('Le chargement n\'a pas marché (place insuffisante dans le navigateur ?).'); } };
+    m.querySelector<HTMLElement>('.yes')!.onclick = () => { try { (this.g.net as any).wiped = true; importerPartie(P, estTest()); m.innerHTML = '<div class="rz-card"><h2>Partie chargée</h2><p>Le jeu redémarre…</p></div>'; setTimeout(() => location.reload(), 500); } catch { m.remove(); this.toast('Le chargement n\'a pas marché. Le navigateur manque peut-être de place.'); } };
     m.addEventListener('keydown', (e) => e.stopPropagation()); document.body.append(m);
   }
   confirmReset() {
@@ -575,7 +575,7 @@ export class UI {
         const a = b.dataset.net;
         if (a === 'open') { n.openIsland(); this.openPhoneApp('joueurs', 'x'); }
         else if (a === 'close') { n.closeIsland(); this.toast('Ton île est fermée. Tu joues en solo.'); setTimeout(() => this.openPhoneApp('joueurs', 'x'), 400); }
-        else if (a === 'join') { const c = (this.panel.querySelector<HTMLInputElement>('.duo-in')?.value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return this.toast('Tape le code donné par ton amie.'); if (c === n.code || c === localStorage.getItem('ile-code')) return this.toast('C\'est le code de ta propre île !'); g.persist(); localStorage.setItem('ile-rejoindre', c); this.toast('On part sur l\'île de ton amie…', true); setTimeout(() => location.reload(), 900); }
+        else if (a === 'join') { const c = (this.panel.querySelector<HTMLInputElement>('.duo-in')?.value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return this.toast('Écris le code que ton amie t\'a donné.'); if (c === n.code || c === localStorage.getItem('ile-code')) return this.toast('Ça, c\'est le code de ton île !'); g.persist(); localStorage.setItem('ile-rejoindre', c); this.toast('On part sur l\'île de ton amie…', true); setTimeout(() => location.reload(), 900); }
         else if (a === 'leave') { g.persist(); n.leaveIsland(); this.toast('Retour sur ton île…', true); setTimeout(() => location.reload(), 900); }
       }));
       const inp = this.panel.querySelector<HTMLInputElement>('.duo-in'); if (inp) { inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') this.panel.querySelector<HTMLElement>('[data-net="join"]')?.click(); }; inp.onkeyup = (e) => e.stopPropagation(); }
@@ -585,7 +585,7 @@ export class UI {
     if (app === 'relief') {
       this.pageCount = 1;
       frame('Paysage', `<p>Vise une case libre devant toi. Espace modifie la case, Échap quitte le mode.</p><div class="apps">${[['eau', 'Creuser une rivière'], ['terre', 'Combler l’eau'], ['haut', 'Monter le sol'], ['bas', 'Abaisser le sol'], ['rampe', 'Retirer une rampe'], ['annuler', 'Sol d’origine']].map(([id, label]) => `<button data-sol="${id}"><i style="background:#e4f1dc">${ileIcon(id, 40)}</i><span>${label}</span></button>`).join('')}</div>`);
-      this.panel.querySelectorAll<HTMLElement>('[data-sol]').forEach((b) => (b.onclick = () => { if (g.interior || g.where !== 'home') return this.toast('Retourne dehors sur ton île.'); (g as any).startPlacing('relief', b.dataset.sol); }));
+      this.panel.querySelectorAll<HTMLElement>('[data-sol]').forEach((b) => (b.onclick = () => { if (g.interior || g.where !== 'home') return this.toast('Ça se fait dehors, sur ton île.'); (g as any).startPlacing('relief', b.dataset.sol); }));
       return;
     }
     if (app === 'pieces20') {
@@ -606,7 +606,7 @@ export class UI {
       const nav = `<nav class="tabs small"><button data-ct="in" class="${tab === 'in' ? 'on' : ''}">Intérieur</button><button data-ct="out" class="${tab === 'out' ? 'on' : ''}">Extérieur</button><button data-ct="murs" class="${tab === 'murs' ? 'on' : ''}">Murs, sols, rideaux</button><button data-ct="all" class="${tab === 'all' ? 'on' : ''}">Tout</button></nav>`;
       if (tab === 'murs') {
         const hb = g.island?.buildings.find((b: any) => b.kind === 'house' && b.owner === g.net.me); const st = hb ? (g.edits['style:' + hb.id] ?? {}) : {};
-        const pick = (patch: any, price: number, nm: string) => { if (!hb) return this.toast('Il te faut d\'abord ta maison !'); if (g.save.money < price) return this.toast('Il te manque quelques Poufs.'); g.save.money -= price; g.net.edit('style:' + hb.id, { ...(g.edits['style:' + hb.id] ?? {}), ...patch }); this.refresh(); g.persist(); this.toast(`${nm} posé chez toi !`); this.openPhoneApp('catalogue', 'x'); };
+        const pick = (patch: any, price: number, nm: string) => { if (!hb) return this.toast('Il te faut d\'abord une maison !'); if (g.save.money < price) return this.toast('Il te manque quelques Poufs.'); g.save.money -= price; g.net.edit('style:' + hb.id, { ...(g.edits['style:' + hb.id] ?? {}), ...patch }); this.refresh(); g.persist(); this.toast(`${nm} posé chez toi !`); this.openPhoneApp('catalogue', 'x'); };
         const cards = [...WALLPAPERS.map((w, k) => ({ cls: st.wall === k || (st.wall == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(false, w[1], w[2], w[3])}) center/cover"></div><div class="ctitle">Mur · ${esc((w[0] as any))}</div><small>${w[4] ? money((w[4] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ wall: k }, (w[4] as any), 'Papier peint ' + w[0]) })),
           ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(true, f[1], f[2], f[4])}) center/cover"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) })),
           ...CURTAIN_CHOICES.map(([nm, c, pr], k) => ({ cls: st.curtain === k ? 'own' : '', get html() { const h = '#' + c.toString(16).padStart(6, '0'); return `<div class="wallprev" style="background:repeating-linear-gradient(90deg, ${h} 0 9px, rgba(0,0,0,0.12) 9px 11px, ${h} 11px 18px), ${h}"></div><div class="ctitle">Rideaux · ${esc(nm)}</div><small>${pr ? money(pr) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ curtain: k }, pr, 'Rideaux ' + nm) }))];

@@ -823,6 +823,9 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 11h : relecture complète des textes (5.12)
+- 141 messages du jeu relus un par un ; 57 réécrits plus courts et plus doux, sans emoji, sans « Impossible », sans parenthèses d'explication (game/game.ts, game/utiles.ts, game/amitie.ts, world/island.ts, ui/ui.ts, core/net.ts). Exemples : « Ton sac est plein ! Le poisson repart dans l'eau. » devient « Sac plein : le poisson repart dans l'eau. » ; « Impossible de creuser ici. » devient « La pelle ne passe pas ici. » ; « On décore notre île, pas celle-ci ! » devient « Ici, on ne décore pas : c'est chez quelqu'un d'autre. »
+- Les paroles des habitants (core/paroles.ts) avaient déjà été relues (PR 88) et ne changent pas ici.
 ### 23/12 10h30 : menus des lieux, 2e passe (5.8)
 - Vendre / donner au musée (ui/theme-clair.css) : l'étiquette « Vendre à Bastien… » / « Dons au musée » passe au-dessus de la bulle, sur PC comme au téléphone (elle cachait la première rangée d'objets).
 - Listes des lieux (graines, accessoires, articles spéciaux, couleurs des outils) au téléphone debout : 2 colonnes et toute la hauteur au lieu d'une carte par rangée (ui.ts gridFit) ; textes des cartes un peu plus petits ; titre des fenêtres qui ne passe plus sous la croix.
