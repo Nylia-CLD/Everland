@@ -1,3 +1,6 @@
+import { insecteMesh } from '../world/insectes3d';
+import { poissonMesh } from '../world/poissons3d';
+import { RayGrid } from '../world/rayGrid';
 import { QualiteAuto, carteGraphique, finesse, type Niveau } from './qualite';
 import { Chemins } from './chemins';
 import { Vie } from './vieHabitants';
@@ -446,7 +449,7 @@ export class Game {
     this.player = new Toy({ ...save.look, wetsuit: !!(save as any).suitOn }); this.scene.add(this.player.root);
     const st = SPOTS.start; const s0 = this.island.at(st.i, st.j); let p = save.x !== undefined ? new THREE.Vector3(save.x, 0, save.z) : s0;
     p = this.island.standNear(p.x, p.z); this.pos.copy(p); this.player.root.position.copy(p); this.facing = Math.PI;
-    this.player.setTool(this.toolKey()); this.started = true; this.persist(); this.ui.refresh();
+    this.player.setTool(this.toolKey()); this.started = true; this.persist(); this.ui.refresh(); this.warmMuseum();
     this.player.setMood('happy', 1.5); this.player.act('wave');
     this.net.myName = save.name;
     // hors de Claude, l'identifiant du joueur changeait à chaque chargement : on rend sa maison à la joueuse (une seule maison « solo » sans propriétaire actuel)
@@ -1973,9 +1976,36 @@ export class Game {
       if (this.interior) return;
       make();
       this.goInside(I, b);
+      return this.prepareRoom();
     });
   }
+  /** prépare en douceur, un par moment libre, les bêtes exposées au musée (sinon toutes à la première visite) */
+  warmMuseum() {
+    const ids = Object.keys(this.shared.museum ?? {}), libre = (f: () => void) => { const w: any = window; w.requestIdleCallback ? w.requestIdleCallback(f) : setTimeout(f, 200); };
+    const un = () => { const id = ids.pop(); if (!id) return; if (!this.interior) try { insecteMesh(id) ?? poissonMesh(id); } catch { /* */ } else ids.push(id); setTimeout(() => libre(un), 120); };
+    setTimeout(() => libre(un), 6000);
+  }
+  private prep = false;
+  /** la carte graphique prépare les matières de la pièce en arrière-plan, sous l'écran noir (avant : tout d'un coup à la première image, le jeu se figeait) */
+  async prepareRoom() {
+    const I = this.interior, r = this.renderer, image = () => new Promise<void>((k) => { requestAnimationFrame(() => k()); setTimeout(k, 400); });
+    this.prep = true;
+    try {
+      await image(); await image();   // la lumière de la pièce est en place, sans dessiner
+      if (this.interior === I && I) {
+        const avant = r.getRenderTarget(); if (this.post) r.setRenderTarget(this.post.composer.renderTarget1);   // mêmes réglages de couleur que le vrai dessin
+        // groupe provisoire « invisible » : sans cela three.js compte deux fois les lampes de la pièce et prépare les mauvaises matières
+        const lot = new THREE.Object3D(); lot.visible = false; lot.children = [I.group, this.player.root, this.intNpc?.root, this.intNpc2?.root].filter(Boolean) as THREE.Object3D[];
+        const pret = r.compileAsync(lot, this.camera, this.scene);
+        r.setRenderTarget(avant);
+        await Promise.race([pret, new Promise((k) => setTimeout(k, 4000))]);
+      }
+    } catch (e) { console.warn(e); } finally { this.prep = false; }
+    await image(); await image();   // première image de la pièce (textures) dessinée encore sous le noir
+  }
   goInside(I, b) {
+    // même nombre de lampes dans toutes les petites pièces : la carte graphique réutilise les matières déjà préparées
+    { let n = 0; I.group.traverse((o: any) => { if (o.isPointLight && o.visible) n++; }); for (; n < 2; n++) { const l = new THREE.PointLight(0xffffff, 0, 1); l.position.y = -5; I.group.add(l); } }
     (woodify(I.group),
       this.cancelPlacing(),
       this.outPos.copy(this.pos),
@@ -3942,8 +3972,8 @@ export class Game {
       this.safe('caméra', () => this.updateCamera(dt)),
       this.safe('fondu', () => this.fadeOccluders(dt)),
       this.sky.position.copy(this.camera.position),
-      this.post ? this.post.render() : this.renderer.render(this.scene, this.camera),
-      this.qTick(),
+      this.prep || (this.post ? this.post.render() : this.renderer.render(this.scene, this.camera)),
+      this.prep ? (this.qT = 0) : this.qTick(),
       this.keepPrograms(),
       this.started &&
         (this.net.sendPresence({
@@ -4683,7 +4713,7 @@ export class Game {
       want.copy(head).addScaledVector(dir, this.camWallD);
     }
   }
-  private camNear: THREE.Object3D[] = []; private _camRc: THREE.Raycaster | null = null;
+  private camNear: THREE.Object3D[] = [];
   /** distance du point « from » au premier mur ou toit de bâtiment sur le segment vers « to » (Infinity si rien).
    *  Les sols et terrasses (face tournée vers le haut) ne comptent pas, ni les objets transparents. */
   camHit(from: THREE.Vector3, to: THREE.Vector3): number {
@@ -4693,16 +4723,14 @@ export class Game {
   }
   private camHit1(from: THREE.Vector3, to: THREE.Vector3, baseY: number): number {
     if (!this.camNear.length) return Infinity;
-    const rc = (this._camRc ??= new THREE.Raycaster()), len = from.distanceTo(to); if (len < 0.01) return Infinity;
-    rc.set(from, to.clone().sub(from).divideScalar(len)); rc.far = len; rc.near = 0.05;
-    for (const h of rc.intersectObjects(this.camNear, true) as any[]) {
-      const o = h.object; if (!o.visible || o.userData.isSil || !o.isMesh) continue;
-      const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && (m.transparent && (m.opacity ?? 1) < 0.6 || m.visible === false)) continue;
-      if (h.face) { const n = h.face.normal.clone().transformDirection(o.matrixWorld); if (Math.abs(n.y) > 0.75 && h.point.y < baseY + 0.6) continue; }   // sol, ponton, marche
-      return h.distance;
-    }
-    return Infinity;
+    const len = from.distanceTo(to); if (len < 0.01) return Infinity;
+    const dir = to.clone().sub(from).divideScalar(len); let best = Infinity;
+    // sol, ponton, marche : ne comptent pas (face tournée vers le haut, près des pieds)
+    for (const b of this.camNear) best = Math.min(best, this.rayGrid(b).cast(from, dir, 0.05, Math.min(len, best), (h) => !(Math.abs(h.ny) > 0.75 && h.y < baseY + 0.6)));
+    return best;
   }
+  /** grille de rayons d'un bâtiment (faite une fois, refaite s'il change) */
+  rayGrid(o: any): RayGrid { if (!o._ray || o._rayN !== o.children.length || o._rayP !== o.position.x + o.position.z * 1000 + o.rotation.y * 7) { o._ray = new RayGrid(o); o._rayN = o.children.length; o._rayP = o.position.x + o.position.z * 1000 + o.rotation.y * 7; } return o._ray; }
   camObsUpdate(dt: number) {
     if ((this.camObsT -= dt) <= 0 || this.camObsIsl !== this.island) {
       this.camObsT = 0.5; this.camObsIsl = this.island;
