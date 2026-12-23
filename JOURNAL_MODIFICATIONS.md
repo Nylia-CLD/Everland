@@ -6,7 +6,7 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 ## 23/12 (15 h 30) — dossier complet depuis le début (branche claude/project-thread-6eo4y1)
 - Nouveau `DOSSIER_COMPLET.md` : histoire, ajouts par sujet, ce qui a été enlevé ou refusé, méthodes, en cours, reste à faire, pièges. À lire en premier.
 - Nouveau `HISTORIQUE_COMPLET.md` : liste brute des 177 PR et de tous les enregistrements. Aucun code du jeu modifié.
-- Constat : la fusion 401722c de la PR 177 n'a apporté que les HTML, pas le code source ; signalé à l'intégrateur.
+- Constat : la fusion 401722c de la PR 177 n'a apporté que les HTML, pas le code source ; signalé à l'intégrateur, qui l'a refaite (5860913).
 
 ## 23/12 (11 h 30) — tenir 2 heures de jeu : mémoire, objets perdus, île TEST vide, dialogue qui plante
 **Plantages et blocages corrigés**

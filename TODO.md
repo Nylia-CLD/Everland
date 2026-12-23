@@ -756,4 +756,4 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 
 ## Message du 23/12 (15 h 17) — tout noter depuis le début
 - [x] Noter toutes les modifications, ce qui est enlevé, les méthodes, le mode de travail et ce qui est en cours : DOSSIER_COMPLET.md et HISTORIQUE_COMPLET.md
-- [ ] Continuer le travail en faisant attention à la limite (89 %) : livraison en cours (PR 177, 174, 110)
+- [ ] Continuer le travail en faisant attention à la limite (89 %) : PR 177, 174 et 110 réunies, à contrôler et livrer

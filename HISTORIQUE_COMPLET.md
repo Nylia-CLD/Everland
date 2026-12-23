@@ -1,6 +1,6 @@
 # Historique complet — « Petite Île à Deux »
 
-Liste brute tirée du dépôt, version principale 401722c, heures de Paris. Pour comprendre, lire d'abord `DOSSIER_COMPLET.md` ; pour le détail d'un changement, `JOURNAL_MODIFICATIONS.md`.
+Liste brute tirée du dépôt, version principale e20e6fc, heures de Paris. Pour comprendre, lire d'abord `DOSSIER_COMPLET.md` ; pour le détail d'un changement, `JOURNAL_MODIFICATIONS.md`.
 
 Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Version de départ » (voir `CONTEXTE_PROJET.md`).
 
@@ -117,7 +117,7 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 | 107 | 23/12 00:11 | Étape 8.1 : objets du sac ratés refaits | dans le jeu | `claude/sac-81` |
 | 108 | 23/12 00:14 | Maison : rideaux au choix, vignettes du catalogue Murs et sols | dans le jeu | `claude/rideaux-1797981069` |
 | 109 | 23/12 00:17 | Étape 8.2 : fleurs cueillies avec leur vraie espèce, coco et œufs | dans le jeu | `claude/recoltes-82` |
-| 110 | 23/12 00:19 | Outils, suite : lance-pierre, arrosoir porté, perche, cueillette, accroupissement | en attente de fusion | `claude/outils-suite-1797964278` |
+| 110 | 23/12 00:19 | Outils, suite : lance-pierre, arrosoir porté, perche, cueillette, accroupissement | dans le jeu | `claude/outils-suite-1797964278` |
 | 111 | 23/12 00:24 | Poissons, insectes, faune marine et fossiles refaits (8.3) | dans le jeu | `claude/project-thread-goumd8` |
 | 112 | 23/12 00:30 | Interface, 2e passe : chargement, création du perso, icônes | dans le jeu | `claude/qualite-etape5-179798109620707` |
 | 113 | 23/12 00:34 | Étape 6.12 : vêtements et chapeaux | dans le jeu | `claude/vetements-612` |
@@ -181,12 +181,12 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 | 171 | 23/12 11:05 | Meubles château (8.6) : table de banquet, panoplie | regroupée dans la 174 | `claude/meubles-chateau-1798020075` |
 | 172 | 23/12 11:06 | Sons : les actions muettes ont leur son (2.4), réglages vérifiés (2.6) | dans le jeu | `claude/sons-muets-179801968617716` |
 | 173 | 23/12 11:10 | Citrouille d'Halloween : visage creusé et lumineux (8.7) | regroupée dans la 174 | `claude/meubles-fetes-1798020361` |
-| 174 | 23/12 11:15 | Meubles à thème 8.6 et 8.7 réunis (remplace les PR 160, 161, 163, 164, 167, 170, 171, 173) | en attente de fusion | `claude/meubles-themes-1798020724` |
+| 174 | 23/12 11:15 | Meubles à thème 8.6 et 8.7 réunis (remplace les PR 160, 161, 163, 164, 167, 170, 171, 173) | dans le jeu | `claude/meubles-themes-1798020724` |
 | 175 | 23/12 11:16 | À deux : une seule reçoit ce qui est ramassé en même temps, assise visible, portes | dans le jeu | `claude/duo-solo-verif` |
 | 176 | 23/12 11:17 | Partie neuve : trouvailles données d'un coup et comptées au musée | dans le jeu | `claude/project-thread-jpuch8` |
-| 177 | 23/12 15:00 | Tenir 2 heures : île TEST prête à l'arrivée, dialogue réparé, plus d'objets perdus, mémoire libérée | fusion à refaire (voir le dossier, partie 6) | `claude/project-thread-adi0vm` |
+| 177 | 23/12 15:00 | Tenir 2 heures : île TEST prête à l'arrivée, dialogue réparé, plus d'objets perdus, mémoire libérée | dans le jeu | `claude/project-thread-adi0vm` |
 
-## 2. Les 699 enregistrements, du plus ancien au plus récent
+## 2. Les 750 enregistrements, du plus ancien au plus récent
 
 « Fusion » ou « Merge » : réunion de deux travaux, sans nouveauté en soi.
 
@@ -614,6 +614,7 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 19:29 `ae49a12` HTML reconstruits
 - 19:30 `961e62f` Musée : statues tournées vers les visiteurs, Néfertiti et Guerrier en terre cuite refaits
 - 19:31 `8e610e2` Reconstruit les 2 HTML
+- 19:31 `fb198d3` Mains nues : accroupissement genoux pliés, lisible de dos
 - 19:32 `9d219e0` Fusion PR 92 : Étape 8.6 : styles refaits et 14 nouveaux objets
 - 19:32 `dc35e4b` Fusion de main (PR 91), HTML reconstruits
 - 19:32 `e19d8b8` 18 plats cuisinés en vraie 3D, couvert sur les tables des maisons
@@ -662,7 +663,9 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 00:15 `a6edf72` Écran de chargement : une seule barre de 0 à 100 %, style clair (titre, astuce au centre, oiseaux, îlot), astuce adaptée au doigt
 - 00:17 `50975a7` Étape 8.2 : fleurs cueillies avec leur vraie espèce, noix de coco et œufs refaits
 - 00:17 `7f6fa32` Fusion PR 105 : Mairie : Note de l'île au panneau d'affichage
+- 00:18 `85cf0e5` Lance-pierre : caméra de visée qui montre le perso et le lance-pierre, viseur sur le point visé ; arrosoir porté à 40 cm du sol même en marchant
 - 00:18 `6933ca9` Catalogue : les vignettes des murs, sols et rideaux s'affichent enfin
+- 00:18 `8ec5ed9` Fusion de main
 - 00:20 `3149f04` Fusion de main, HTML reconstruits
 - 00:20 `cc9ffb0` Création du perso et choix de l'île : mise en page téléphone (perso en haut, fiche pleine largeur), entrée animée, boutons de confirmation lisibles
 - 00:20 `db65fa6` Fusion PR 106 : Téléphone au doigt (10.7) : fenêtres entières, bouton Annuler, pêche et construction
@@ -674,9 +677,11 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 00:23 `e65c2cc` HTML reconstruits
 - 00:24 `81e94a4` 8.3 : planches, journal et TODO
 - 00:25 `94aa774` Fusion PR 107 : Étape 8.1 : objets du sac ratés refaits
+- 00:26 `fd030b6` Perche : plus de disparition à l'atterrissage, elle revient en main sans coupure
 - 00:27 `d619419` À deux : reconnexion fiable après une coupure (battement de cœur, délai plus long), essai duo5 (saisons, voyage, coupure)
 - 00:27 `c039ba5` 8.3 : filet et présentation des prises vérifiés
 - 00:28 `8758e15` Fusion PR 109 : Étape 8.2 : fleurs cueillies avec leur vraie espèce, coco et œufs
+- 00:30 `55ec6f3` Journal : échelle vérifiée
 - 00:31 `6d717b4` Fusion PR 108 : Maison : rideaux au choix, vignettes du catalogue Murs et sols
 - 00:31 `380a4e9` Textes (5.12) : 10 messages plus courts et chaleureux, sans emoji
 - 00:31 `5dbd26c` Journal : état du projet et intégration des PR 98 à 109
@@ -696,6 +701,7 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 00:43 `299b80c` Fusion de main
 - 00:43 `ca24a09` Textes (5.12, lot 2) : touches remplacées par les boutons au doigt, 12 messages plus doux
 - 00:43 `71d9ec8` Fusion PR 113 : Étape 6.12 : vêtements et chapeaux
+- 00:43 `5f9ad31` Cueillette : la fleur ou l'herbe ne disparaît plus avant qu'on se baisse, elle monte jusqu'aux mains
 - 00:45 `8090858` Chapeaux d'après la planche : fleur crème sur béret et bob, nouvelle capeline
 - 00:46 `116c2f9` Fusion PR 114 : Lieux publics : comptoirs moulurés, escalier du musée et grands tapis tissés
 - 00:48 `6dcc385` TODO : 3.2 et 3.3
@@ -722,12 +728,15 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 04:56 `9e2f1f1` Merge remote-tracking branch 'origin/main' into claude/project-thread-jpuch8
 - 04:57 `af8a8f3` Intérieurs : matière vue de près (bois, marbre, tissu, métal, enduit) ; fenêtres et lanternes de nuit
 - 04:58 `f244128` Couleurs des outils (1.11) : les variantes repeignent le vert sauge et l'or des outils refaits
+- 05:01 `a3051f1` Fusion de main
 - 05:01 `129c7a1` Tente du camping meublée ; pas de veinage sur le jardin autour des pièces
 - 05:02 `3f645b7` Fusion PR 117 : Hache v3 d'après la planche
 - 05:03 `8f2f5e7` Téléphone (5.3, 2e passe) : plus haut, cartes des applis plus coupées, images plus grandes, bouton A au doigt dans Construire
 - 05:04 `10f92a0` Fusion de main ; HTML reconstruits
 - 05:05 `e3a301b` Fusion PR 119 : Chapeaux d'après la planche : fleur, capeline
 - 05:05 `29ce9f0` Matière des outils : veinage du bois, grain du cuir, or brossé
+- 05:05 `889cd7e` Variantes de couleur : l'arrosoir et la perche prennent aussi la couleur choisie
+- 05:06 `372da6b` Fusion de main
 - 05:07 `d448228` Test de démarrage complet, journal, HTML reconstruits
 - 05:07 `d360dcd` Matière des meubles : bois veiné le long des planches, or brossé ; grain partagé dans world/grain.ts
 - 05:07 `d052214` Fusion PR 120 : Filet v3 d'après la planche
@@ -737,6 +746,7 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 05:10 `d3e903d` Fusion de main, HTML reconstruits
 - 05:11 `e7c056e` Arrosoir v3 d'après la planche : tonnelet ouvert, bagues à rivets, pomme dorée
 - 05:11 `6202c6b` Fusion de main, HTML reconstruits
+- 05:11 `1f782b0` Journal : hache v3 vérifiée
 - 05:12 `c8beacc` Fusion PR 126 : Couleurs des outils (1.11) sur les outils refaits
 - 05:12 `e27a170` Fusion de main, HTML reconstruits
 - 05:13 `7223779` Lance-pierre v3 d'après la planche : cuir croisé, élastiques enroulés, pochette matelassée
@@ -801,12 +811,14 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 06:02 `d9b51db` Fusion PR 139 : Hauts d'après la planche : chemise, ciré, kimono
 - 06:05 `f6f9f8e` Fusion PR 140 : Robe et jupe d'après la planche
 - 06:08 `d6ba527` Fusion PR 141 : Lunettes d'après la planche
+- 09:41 `9c7cc23` Fusion de main (variantes de couleur v3 de main gardées)
 - 09:42 `30879a2` Fusion de main ; HTML reconstruits
 - 09:43 `2e3f032` Boutique : estrades en bois mouluré et feutrine, meubles des accessoires et de la plongée moulurés (7.1)
 - 09:43 `69fec28` Fusion de main
 - 09:43 `0517a1d` Fusion de main ; HTML reconstruits
 - 09:43 `bb76256` Merge remote-tracking branch 'origin/main' into claude/project-thread-goumd8
 - 09:43 `ae8edee` Fusion de main, HTML reconstruits
+- 09:44 `75bef1e` Traces de pas plus lisibles (6.1)
 - 09:45 `031d8ee` Fusion de main, HTML reconstruits
 - 09:46 `8c572fd` Fusion de main (jusqu'à la PR 141), HTML reconstruits
 - 09:47 `0d588b7` 10.5 : la partie n'est jamais perdue (copies de secours à chaque version, sauvegarde abîmée réparée, import sans risque, alerte navigateur plein)
@@ -835,6 +847,7 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 10:20 `0053a9a` Chalet du camping : vraie cheminée en pierres, bûches et flammes visibles (7.6)
 - 10:21 `18fe7c8` Fusion de la PR 146 (boutique) dans la 151 pour qu'elles se fusionnent sans conflit
 - 10:21 `44579e4` Merge branch 'claude/musee-1798015749' into claude/aeroport-1798016758
+- 10:23 `1dbb8cc` Sièges et lits : tête dans le lit, couverture, plus d'assise dans le vide (6.2)
 - 10:26 `d3e95c8` Fusion PR 149 : 10.5 : la partie n'est jamais perdue (copies de secours, sauvegarde abîmée, import sans risque)
 - 10:27 `a3b213a` 10.7 suite : fenêtres qui défilent au doigt sur écran bas, bandeau Aménagement caché sous les fenêtres, robot d'audit tactile
 - 10:27 `97bfe39` Fusion de main, HTML reconstruits
@@ -847,25 +860,49 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 10:31 `f2b91b1` Fusion PR 146 : Boutique : estrades en bois mouluré et feutrine, meubles moulurés (7.1)
 - 10:32 `43320ce` Sac au téléphone couché : la croix ne cache plus la 10e case ; robot : choisir les écrans
 - 10:33 `a94f8af` Fusion de main, HTML reconstruits
+- 10:34 `eee1c62` Portes et nage vérifiées (6.3, 6.4), scripts de test
 - 10:34 `3af0ec9` Fusion PR 147 : Mairie : lambris à panneaux en relief (7.2)
+- 10:36 `989c5e6` Meubles zen (8.6) : table basse, lanterne de pierre, jardin de sable, service à thé
 - 10:37 `61e25b2` Fusion PR 151 : Musée : cloisons à cadres moulurés, socles à panneaux (7.3, 7.4)
 - 10:40 `6b1e045` Fusion PR 156 : Aéroport : façade du bar à panneaux, tabourets capitonnés (7.5)
+- 10:42 `88ac9e6` Meubles féerie (8.6) : fauteuil pêche refait, lampe étoile, table champignon, miroir de fée
 - 10:43 `dde2b42` Fusion PR 157 : Chalet du camping : vraie cheminée en pierres (7.6)
 - 10:46 `a41f481` 10.8 : 0,8 Mo d'images jamais affichées et 23 fonctions jamais appelées enlevées (rien de visible ne change)
 - 10:46 `4b6dffa` Merge remote-tracking branch 'origin/main' into claude/leger-108
 - 10:46 `4bfef72` Textes (5.12) : relecture complète des messages, 57 réécrits plus courts et doux
 - 10:46 `13a2e9f` Fusion PR 148 : Objets du sac : grain de matière (8.1)
+- 10:47 `a05f24d` Meubles rétro (8.6) : lampadaire atomique, téléphone à cadran sur guéridon
 - 10:49 `8ef8075` Fusion PR 150 : Récoltes et plats : grain de matière (8.2)
+- 10:50 `a457d5f` Meubles bois et fer (8.6) : étagère garnie, tabouret haut
 - 10:51 `24581b7` Fusion PR 154 : Partie neuve : place libre indiquée, réponses de dialogue visibles
+- 10:52 `adf560f` Pattes visibles sous la robe, salut visible de face (6.5)
 - 10:54 `92c9ef3` 6.12 : couvre-chefs basculés pour dégager les yeux, nœud recollé sur la tête
 - 10:54 `4f438a3` Fusion PR 155 : Objectifs et menus des lieux, 2e passe
+- 10:55 `ff3dcff` Meubles nautiques (8.6) : coffre de marin qui s'ouvre, maquette de voilier
+- 10:55 `2318919` Lampadaire atomique : s'allume et s'éteint avec le bouton d'action
 - 10:58 `2112034` 10.8 : code du jeu compressé dans la page (1,4 Mo de moins par fichier, rien de visible ne change)
 - 11:00 `87e64ab` Pelage de la joueuse et des habitants : peluche veloutée et poil fin
+- 11:00 `45ca54d` Meubles espace (8.6) : lampe planète, lunette astronomique
 - 11:00 `a5c3811` Sons (2.4) : 13 actions muettes ont maintenant leur son (gestes d'outils, habitants, ruche, fruits, voyage, fête, caméra…) ; réglages 2.6 vérifiés
 - 11:04 `ed25cf8` Décor : vagues, courant des rivières et repères des îles de voyage
 - 11:04 `a7323d9` Merge remote-tracking branch 'origin/main' into claude/project-thread-goumd8
+- 11:05 `4cdd57e` Meubles château (8.6) : table de banquet, panoplie
+- 11:07 `b8a9df8` Manger face à la caméra, plat visible (6.6)
+- 11:10 `26d5029` Citrouille d'Halloween : visage creusé et lumineux bien posé (8.7)
+- 11:12 `64ec480` Merge branch 'claude/meubles-boisfer-1798019257' into claude/meubles-themes-1798020724
+- 11:12 `ac5c5a6` Merge branch 'claude/meubles-chateau-1798020075' into claude/meubles-themes-1798020724
+- 11:12 `20356b5` Merge branch 'claude/meubles-espace-1798019780' into claude/meubles-themes-1798020724
+- 11:12 `f3769c5` Merge branch 'claude/meubles-feerie-1798018950' into claude/meubles-themes-1798020724
+- 11:12 `f5b9577` Merge branch 'claude/meubles-fetes-1798020361' into claude/meubles-themes-1798020724
+- 11:12 `907127a` Merge branch 'claude/meubles-nautique-1798019420' into claude/meubles-themes-1798020724
+- 11:12 `8ed6b08` Fusion rétro
+- 11:12 `7fba291` Merge branch 'claude/meubles-zen-1798018338' into claude/meubles-themes-1798020724
+- 11:12 `71a73f0` Tenir 2 heures : mémoire libérée, plus d'objets perdus, île TEST prête à l'arrivée, dialogue des campeurs réparé
+- 11:12 `2b1246e` Merge remote-tracking branch 'origin/main' into claude/project-thread-adi0vm
 - 11:13 `69e605f` Fusion PR 154 : Partie neuve : place libre indiquée, réponses de dialogue visibles
+- 11:14 `c27b151` Fusion de main ; arrosoir à sa vraie taille
 - 11:15 `c11b273` Fusion de main ; HTML reconstruits
+- 11:15 `dcd9446` Fusion de main
 - 11:15 `64d0936` Fusion de main ; HTML reconstruits
 - 11:15 `d51dd55` À deux : une seule reçoit ce qui est cueilli ou ramassé en même temps, assise et couchée visibles, place prise, portes qui s'ouvrent devant l'autre
 - 11:16 `10310bf` Merge remote-tracking branch 'origin/main' into claude/duo-solo-verif
@@ -878,12 +915,17 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 14:41 `5ec9402` Merge remote-tracking branch 'origin/main' into claude/leger-108
 - 14:41 `7ef0778` Merge remote-tracking branch 'origin/main' into claude/leger-108b
 - 14:41 `02cb2e2` Merge remote-tracking branch 'origin/main' into claude/duo-solo-verif
+- 14:42 `27d89fb` Merge remote-tracking branch 'origin/main' into claude/meubles-themes-1798020724
 - 14:43 `1daba8f` Fusion de main, HTML reconstruits
 - 14:43 `16757ae` Fusion de main
 - 14:43 `de6f303` Fusion de main, HTML reconstruits
+- 14:44 `e0d01bd` Fusion de main
 - 14:44 `7439334` Fusion de main ; HTML reconstruits ; TODO à jour
 - 14:44 `bfed571` Fusion de main ; HTML reconstruits ; TODO à jour
 - 14:46 `8ec92f5` Fusion PR 176 : Partie neuve : trouvailles données d'un coup et comptées au musée
+- 14:46 `8b54547` HTML reconstruits
+- 14:47 `9fa79d3` Merge remote-tracking branch 'origin/main' into claude/meubles-themes-1798020724
+- 14:48 `b033de8` Fusion de main
 - 14:48 `22add06` Fusion PR 175 : À deux : une seule reçoit ce qui est ramassé en même temps, assise visible, portes
 - 14:51 `472fa5c` Fusion PR 159 : Décor : hiver, crépuscule, eau qui bouge et îles de voyage
 - 14:53 `de6531e` Merge remote-tracking branch 'origin/main' into claude/leger-108
@@ -893,10 +935,19 @@ Le travail d'avant le 21/12 n'y est pas : il est arrivé d'un bloc avec « Versi
 - 14:57 `510986d` Merge remote-tracking branch 'origin/main' into claude/leger-108
 - 14:57 `a3f17e0` Merge remote-tracking branch 'origin/main' into claude/leger-108b
 - 14:59 `ca107d4` Fusion PR 169 : Pelage des personnages : peluche veloutée
+- 15:00 `0ac9cbe` Fusion de main (jusqu'à la PR 176), HTML reconstruits
 - 15:02 `bc0c9e1` Fusion PR 172 : Sons : les actions muettes ont leur son (2.4), réglages vérifiés (2.6)
 - 15:05 `c1c8440` Fusion PR 162 : 10.8 : 0,8 Mo d'images jamais affichées et code jamais appelé enlevés
 - 15:08 `10acf90` Fusion PR 168 : 10.8 : code du jeu compressé dans la page (1,4 Mo de moins)
+- 15:11 `74b3733` Fusion de main (jusqu'à la PR 169), HTML reconstruits
+- 15:14 `67e6693` Fusion de main (jusqu'à la PR 168), HTML reconstruits
 - 15:23 `401722c` Fusion PR 177 : Tenir 2 heures : île TEST prête à l'arrivée, dialogue réparé, plus d'objets perdus, mémoire libérée
+- 15:24 `b7cc0a6` Fusion de main : le code de la PR 177 manquait dans main, HTML de cette branche gardés
+- 15:26 `44b7211` Fusion PR 174 : Meubles à thème 8.6 et 8.7 réunis (remplace les PR 160, 161, 163, 164, 167, 170, 171, 173)
+- 15:27 `d6388ea` Fusion de main (PR 174), HTML reconstruits
+- 15:29 `466ba6e` Fusion PR 110 : Outils, suite : lance-pierre, arrosoir porté, perche, cueillette, accroupissement
+- 15:33 `5860913` Fusion PR 177 (refaite) : île TEST prête à l'arrivée, dialogue réparé, plus d'objets perdus, mémoire libérée
+- 15:33 `e20e6fc` Journal : intégration des PR 110 à 177, méthode de contrôle avant livraison
 
 ## 3. Refaire cette liste
 

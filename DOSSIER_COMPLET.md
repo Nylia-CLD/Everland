@@ -1,6 +1,6 @@
 # Dossier complet — « Petite Île à Deux » (projet Everland)
 
-Photo du projet au **23/12, vers 15 h 30 (heure de Paris)**. Ce fichier raconte tout depuis le début : ce qui a été ajouté, changé, enlevé ou refusé, comment on travaille, ce qui est en cours et ce qui reste.
+Photo du projet au **23/12, vers 15 h 35 (heure de Paris)**. Ce fichier raconte tout depuis le début : ce qui a été ajouté, changé, enlevé ou refusé, comment on travaille, ce qui est en cours et ce qui reste.
 
 **Comment il a été fait.** À partir des notes du projet, de l'historique du dépôt, des messages de la créatrice et des fils de travail. Le jeu n'a pas été rejoué pour l'écrire : quand un point est « vérifié », c'est le contrôle fait au moment du changement.
 
@@ -92,12 +92,12 @@ Le numéro de PR permet de retrouver le détail dans `HISTORIQUE_COMPLET.md` et 
 - **Chutes** : les fruits tombent de leur vraie place, rebondissent et roulent. Tous les objets touchent exactement le sol. PR 58, 73, 95.
 - **Tailles** : un objet garde la même taille dans l'arbre, au sol et en main. Citrons minuscules corrigés, fruits à 31 cm. PR 34, 50, 79, 97.
 - **Démarrage** : jeu vide du mercredi au samedi réparé ; une surprise du jour en panne ne bloque plus le jeu. PR 122, 131.
-- **Dialogues** : jeu qui restait bloqué après une conversation. PR 30, 33, 37. Un autre vrai plantage (campeurs, visiteuses, personnel) est corrigé dans la PR 177 (voir partie 6).
+- **Dialogues** : jeu qui restait bloqué après une conversation. PR 30, 33, 37. Un autre vrai plantage (campeurs, visiteuses, personnel) est corrigé. PR 177.
 - **Entrées de bâtiments** : la pièce se prépare sous l'écran noir, plus d'image figée de 2 secondes au musée. PR 47, 142.
 - **Sac plein** : les plans, insectes et poissons ne se perdent plus. PR 5, 11.
 - **Touche Action** : ne plante plus quand il n'y a rien devant. Touches relâchées en quittant la fenêtre, limites du jour remises à zéro à minuit. PR 5.
 - **Sauvegarde** : exporter, importer, copies de secours automatiques, sauvegarde abîmée récupérée. PR 82, 149.
-- **Tenir 2 heures** : objets au sol gardés après un voyage, cadeaux qui attendent si le sac est plein, mémoire libérée, nouveau jour sans recharger la page. PR 177 (voir partie 6).
+- **Tenir 2 heures** : objets au sol gardés après un voyage, cadeaux qui attendent si le sac est plein, mémoire libérée, nouveau jour sans recharger la page. PR 177.
 - **Poids** : chaque fichier passe de 42 à environ 24 Mo. PR 82, 98, 162, 168.
 - **Image adaptée** : la qualité se règle seule selon l'ordinateur. PR 82.
 
@@ -290,12 +290,13 @@ Petites étapes, enregistrées et poussées souvent. Pas de gros chantier. Notes
 
 ## 6. Ce qui est en cours en ce moment
 
-### 6.1 La série 2 : trois ajouts, dans cet ordre
-1. **PR 177, tenir 2 heures**, fusion à refaire : le premier essai (`401722c`, 15 h 23) n'a apporté que les 2 HTML, pas le code de `game/src`. L'intégrateur est prévenu. Pour vérifier : le fichier `game/src/world/menage.ts` doit exister dans `main`. Contenu : île TEST prête dès l'arrivée, plantage de dialogue réparé (campeurs, visiteuses, personnel), personnage bloqué sous le ponton de l'aéroport, objets au sol gardés, cadeaux qui attendent si le sac est plein, mémoire libérée.
-2. **PR 174, meubles à thème**, en attente de fusion : 15 nouveaux meubles (zen, féerie, rétro, bois et fer, nautique, espace, château) et la citrouille.
-3. **PR 110, gestes**, en attente de fusion : lance-pierre visible quand on vise, arrosoir à sa vraie taille, perche, cueillette, manger face à la caméra, couverture dans les lits.
+### 6.1 La série 2 : réunie, à contrôler puis à livrer
+Les trois ajouts sont dans la version principale (`e20e6fc`, 15 h 33), mais pas encore dans les fichiers à télécharger.
+1. **PR 177, tenir 2 heures** : île TEST prête dès l'arrivée, plantage de dialogue réparé (campeurs, visiteuses, personnel), personnage bloqué sous le ponton de l'aéroport, objets au sol gardés, cadeaux qui attendent si le sac est plein, mémoire libérée. Son premier ajout (15 h 23) avait oublié le code ; il a été refait.
+2. **PR 174, meubles à thème** : 15 nouveaux meubles (zen, féerie, rétro, bois et fer, nautique, espace, château) et la citrouille.
+3. **PR 110, gestes** : lance-pierre visible quand on vise, arrosoir à sa vraie taille, perche, cueillette, manger face à la caméra, couverture dans les lits.
 
-Après ces fusions : contrôle, copie dans le dossier du jeu, `GUIDE_DE_TEST.md` complété.
+Reste à faire : contrôle, copie dans le dossier du jeu, `GUIDE_DE_TEST.md` complété.
 
 GitHub affiche encore les PR 159, 168 et 175 comme ouvertes : leur contenu est déjà dans la version principale.
 
@@ -353,7 +354,7 @@ Hôtel de dix chambres, animaux qui se promènent, économie plus poussée, et s
 - **HTML** : toujours reconstruits depuis `game/`. Ne jamais relancer les vieux scripts Python de `conception/`.
 - **Marqueurs de conflit** : vérifier que `grep -rn "^<<<<<<<" game/src` ne trouve rien avant d'enregistrer. C'est arrivé le 22/12 avec la PR 44.
 - **Dates** : un événement du jour peut casser le démarrage un jour précis. Un test vert le lundi ne prouve rien pour le mercredi.
-- **Donner un objet** : une fois la PR 177 dans `main`, `game.donner()` pour un cadeau ou un plan ; `give()` seulement si le refus est géré.
+- **Donner un objet** : `game.donner()` pour un cadeau ou un plan ; `give()` seulement si le refus est géré.
 - **Listes enregistrées par numéro** (papiers peints, sols, couleurs d'outils) : ajouter à la fin, ne jamais changer l'ordre.
 - **Lumières** : pas de lampe réelle dans un meuble ni dehors ; chaque lampe ajoutée peut figer l'image.
 - **Métal** : trop métallique, il devient noir ; rester sous 0,25 avec un vernis.
