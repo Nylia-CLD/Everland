@@ -15,6 +15,8 @@ const COULEUR = `
     diffuseColor.rgb = mix(diffuseColor.rgb, c0 * vec3(0.76, 0.73, 0.62), mur * (1.0 - smoothstep(0.05, 0.55 + 0.35 * ta, ha)) * 0.55);   // pied de mur
     diffuseColor.rgb *= 1.0 - 0.055 * muF * mur * (1.0 - muW) * smoothstep(0.55, 0.75, co) * smoothstep(0.8, 2.2, ha);     // coulures
     diffuseColor.rgb = mix(diffuseColor.rgb, mix(c0 * 0.80, vec3(0.17, 0.23, 0.08), 0.35), toit * muF * smoothstep(0.56, 0.74, ta) * 0.45);       // toit : mousse et tuiles vieillies
+    { float bord = texture2D(muD, vec2(an.x > an.z ? vMuP.z : vMuP.x, 0.37) * vec2(0.16, 1.0)).g, hn = 0.07 + 0.2 * smoothstep(0.25, 0.8, bord);   // l'hiver, neige accumulée au pied du mur
+      diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.66, 0.76, 0.90), vec3(0.84, 0.88, 0.93), smoothstep(0.0, hn, ha)), muN * mur * step(c0.r, c0.g * 8.0) * (1.0 - smoothstep(hn - 0.035, hn, ha))); }   // step : sauf le tapis rouge
     muH = muF * fin * gr * mix(0.0042, 0.005, muW); }`;
 const RELIEF = `
   if (muH != 0.0) { vec3 bx = dFdx(-vViewPosition), by = dFdy(-vViewPosition), r1 = cross(by, normal), r2 = cross(normal, bx); float dt = dot(bx, r1);
@@ -24,17 +26,17 @@ const RELIEF = `
 function estBois(c: THREE.Color) { const h = { h: 0, s: 0, l: 0 }; c.getHSL(h, THREE.SRGBColorSpace); return h.h > 0.045 && h.h < 0.12 && h.s > 0.22 && h.l < 0.62; }
 
 /** donne de la matière aux murs, boiseries et toits d'un bâtiment posé à la hauteur y0 (à appeler après snowRoof) ; force : 1 = enduit rustique, moins = pierre lisse */
-export function matiereMurs(g: THREE.Object3D, y0: number, force = 1) {
-  const faits = new Map<THREE.Material, THREE.Material>(), muB = { value: y0 }, muF = { value: force }, cs = cartesSols(), det = detailTex();
+export function matiereMurs(g: THREE.Object3D, y0: number, force = 1, neige = false) {
+  const faits = new Map<THREE.Material, THREE.Material>(), muB = { value: y0 }, muF = { value: force }, muN = { value: neige ? 1 : 0 }, cs = cartesSols(), det = detailTex();
   const visite = (o: any) => {
     if (o.userData?.live || /porte/i.test(o.name)) return;   // ce qui bouge garde sa matière : le grain glisserait dessus
     const m = o.material as THREE.MeshStandardMaterial;
     if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(m) && m.isMeshStandardMaterial && !m.transparent && !m.alphaTest && m.roughness > 0.4 && m.metalness < 0.3 && !m.emissiveMap && m.emissive.getHex() === 0) {
       let c = faits.get(m) as THREE.MeshStandardMaterial;
       if (!c) { c = m.clone(); faits.set(m, c); const avant = m.onBeforeCompile, cle = m.customProgramCacheKey(), bois = { value: !m.map && estBois(m.color) ? 1 : 0 };
-        c.onBeforeCompile = (sh, r) => { avant.call(c, sh, r); Object.assign(sh.uniforms, { muB, muW: bois, muF, matF: MATIERE, muG: { value: cs.brins }, muD: { value: det } });
+        c.onBeforeCompile = (sh, r) => { avant.call(c, sh, r); Object.assign(sh.uniforms, { muB, muW: bois, muF, muN, matF: MATIERE, muG: { value: cs.brins }, muD: { value: det } });
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', '#include <begin_vertex>\nvMuP = (modelMatrix * vec4(position, 1.0)).xyz; vMuN = mat3(modelMatrix) * normal;');
-          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + VERT + ' uniform float muB; uniform float muW; uniform float muF; uniform float matF; uniform sampler2D muG; uniform sampler2D muD; float muH = 0.0;')
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + VERT + ' uniform float muB; uniform float muW; uniform float muN; uniform float muF; uniform float matF; uniform sampler2D muG; uniform sampler2D muD; float muH = 0.0;')
             .replace('#include <color_fragment>', '#include <color_fragment>' + COULEUR).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + RELIEF); };
         c.customProgramCacheKey = () => 'mur|' + cle; }
       o.material = c;

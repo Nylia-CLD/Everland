@@ -8,6 +8,21 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Présence : `sit` et `lie` envoyés, appliqués chez l'autre (anim.sit, rotation.x). `useSeat` refuse une place déjà prise par l'autre.
 - `actors/animPersos.ts doorBrain` : les portes s'ouvrent aussi devant les autres joueuses.
 - Essai : bots/duo/duo8.mjs (11 à 12 sur 13 ; échecs restants = enchaînement de l'essai, voir TODO).
+## 23/12 — l'eau qui bouge et les îles de voyage (branche claude/project-thread-goumd8)
+- Constat, en filmant le jeu : au bord de la mer, une bande blanche clignotait sur place ; la rivière ne semblait pas couler (rien n'indiquait un sens) ; les îles de voyage se ressemblaient, avec beaucoup d'herbe vide.
+- Mer (`terrain.ts`) : la vague monte sur le sable puis se retire, avec un ourlet d'écume, une fine pellicule d'eau et du sable mouillé derrière elle. La ligne de vague au large est plus fine et morcelée.
+- Rivières : filets clairs et bandes sombres qui descendent vers la mer en suivant les virages ; remous blancs sous les cascades.
+- Îles de voyage (`world/iles3d.ts`, nouveau, posés par `reperes()` dans `island.ts`) : deux squelettes de dinosaure (fossiles), champignons géants en trois couleurs, igloo et gerbes de cristaux (givrée), lanternes de pierre allumées la nuit (bambous), arches fleuries où l'on passe et buissons en fleurs (fleurs), barque échouée, hibiscus et grandes feuilles (tropicale). Tous solides, mêmes endroits pour les deux joueurs.
+- Vérifié : marche au clavier sous une arche, contre un squelette et contre l'igloo ; aucune erreur de dessin. Coût sans carte graphique : rivière et plage à peu près pareil, îles +11 % environ.
+- Pas vérifié : vraie carte graphique, jeu à deux, voyage complet par l'hydravion.
+
+## 23/12 — hiver et crépuscule, d'après la note des bots (15,5/20) (branche claude/project-thread-goumd8)
+- Crépuscule : la lumière du ciel était rose, ce qui rendait la neige violette ; elle est maintenant pêche (`game.ts`, hemi).
+- Toits en tuiles l'hiver (`snowRoof`) : congères, tuiles découvertes par endroits, tranche de neige bleutée au bord. Seulement pour les matières marquées `tiles` (mairie, boutique, musée).
+- Pied des murs l'hiver (`murs.ts`, `muN`) : neige accumulée, aussi sur les piliers et bacs du parvis. Pas sur le tapis rouge.
+- Neige au sol (`sols.ts`) : petits tas en relief et pistes de bottes, creux plus bleus.
+- Camping : panneau « Réception » monté au-dessus de la traverse.
+- Vérifié : captures hiver jour, crépuscule et nuit, été au crépuscule, sans erreur de shader. Coût inchangé face à la mairie en été, sans carte graphique ; pas mesuré en hiver. Planche : `planches/Decor-20-hiver-et-crepuscule.jpg` (première image = avant).
 ## 23/12 (matin) — 10.7 suite : fenêtres au doigt (branche claude/tactile-107b)
 - Nouveau robot `bots/tactile/audit.mjs` : ouvre 45 écrans (menu, sac, roue, téléphone et ses 17 applis, 5 onglets de Paramètres, boutique, mairie, établi, dialogues…) sur iPhone couché (750×342) et petit Android (740×360), relève boutons hors de l'écran, texte coupé, boutons de moins de 34 px, et prend une photo de chaque écran.
 - `ui/theme-clair.css` (fin) : sur écran bas ou étroit, `.win .body` défile (Paramètres Jeu / Graphismes / Ma partie étaient coupés sans recours) ; `.modebar` caché pendant une fenêtre ; `.seg` 48 px et points du téléphone plus faciles à toucher au doigt ; hauteur du téléphone limitée à l'écran.
