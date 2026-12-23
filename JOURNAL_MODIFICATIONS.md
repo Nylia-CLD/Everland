@@ -3,6 +3,17 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (nuit) — Matière des meubles (branche claude/matieres-meubles, empilée sur claude/matieres-outils)
+- Le code de matière passe dans un fichier partagé `world/grain.ts` (`grain(mat, sorte)`), utilisé par les outils (`actors/toy.ts`) et les meubles (`world/meubles3d.ts`). Il s'ajoute à l'effet doux existant (`softLook`) sans le remplacer.
+- Meubles : `wood()` a des fibres qui suivent les planches (sur le dessus le long de x, sur les côtés le long de y) et des cernes ; `gold()` est brossé ; `enamel()` (meubles peints) a un grain fin.
+- Vérifié : planche Meubles-matieres.jpg (avant en haut, après en bas : chaise, commode, lit, armoire, plan de travail, trône), tsc. Pas vérifié : en jeu sur une vraie carte graphique.
+
+## 23/12 (nuit) — Matière des outils (branche claude/matieres-outils, empilée sur claude/outils-couleurs)
+- Demande : plus de matière partout au lieu d'aplats. Premier pas sur les outils : `grain()` dans `actors/toy.ts` ajoute au shader des outils un veinage de bois (fibres le long du manche, cernes), un grain de cuir ou de peinture satinée (vert sauge, lames), et un or brossé. Tout est calculé depuis la position dans l'objet : pas d'image, pas d'UV, aucun nouveau fichier.
+- Le relief s'efface tout seul quand l'outil est petit à l'écran (pas de scintillement). Le vernis reste lisse par-dessus. Les couleurs d'outils (PR 126) gardent la matière.
+- Le bois n'est veiné que s'il est brun ; la fleur crème et les feuilles prennent le grain fin.
+- Vérifié : planche Outils-matieres.jpg (gros plan du manche, pelle et hache entières), tsc. Pas vérifié : en jeu sur une vraie carte graphique ; scen échoue sur main aujourd'hui (démarrage du mercredi, signalé au fil stabilité).
+- Suite possible : même matière sur les meubles (meubles3d.ts), les vêtements et les objets du sac.
 ## 23/12 (nuit) — Robe et jupe d'après la planche robes-jupes.png (branche claude/robes-planche)
 - `actors/toy.ts`, `addOutfit` : robe avec ourlet crème festonné (suit la jupe quand elle bouge, enfant du mesh « jupe »), deux boutons dorés et nœud crème dans le dos ; haut et jupe plissée avec ceinture à boucle dorée.
 - Vérifié : planche Robes-jupes-planche.jpg (face, dos, 3/4), tsc. Pas vérifié : l'ourlet pendant la marche en jeu.
@@ -12,6 +23,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Maintenant chaque couleur remplace le vert sauge (couleur principale, y compris les lames peintes sommet par sommet) et l'or (bagues, rivets), en gardant les ombres et reflets d'origine. Le bois, les feuilles et la fleur crème ne bougent pas, comme sur la planche des 5 pelles. Palettes d'après cette planche : Cerise = rose et crème, Lagon = bleu ciel et argent, Forge = bois sombre et cuivre, Doré = blanc et or, Bonbon = arc-en-ciel pastel. Sapin et Lilas gardés. Mêmes 8 places : les choix déjà enregistrés restent valables.
 - Visible en main et dans les vignettes de l'établi (les deux passent par `toolMesh`). Planche Outils-couleurs.jpg (8 outils × 8 couleurs).
 - Pas vérifié : en jeu sur une vraie carte graphique. L'échelle et la perche changent peu (presque pas de vert sauge dessus).
+## 23/12 (5 h) — le jeu ne démarrait plus du mercredi au samedi (personnage absent, impossible de bouger)
+- **Signalé par la créatrice** à 1 h 27, dans les deux versions, même île remise à zéro. Reproduit avec les fichiers livrés.
+- **Cause** : la visiteuse (mercredi à vendredi, 9.7) et l'événement du samedi (9.9) lisaient `this.save` pendant la construction de l'île, alors que la partie n'était installée qu'après, dans `start`. L'erreur arrêtait tout. Le mardi, rien ne se voyait.
+- **Correctif** : PR 122 pour la visiteuse, puis ici `prepareSave()` installe la partie AVANT `setIsland` (le samedi est réparé aussi, et la visiteuse est bien là dès l'arrivée). Bestioles, surprises du jour, animaux et échelles passent par `safe()` : une panne y est signalée mais ne bloque plus le personnage. `persist()` n'écrit rien avant le démarrage.
+- **Test obligatoire avant chaque livraison** : `node game/tests/demarrage.mjs` (7 jours, 4 saisons, fêtes, minuit, partie neuve puis rechargée, surprises en panne) ou `--rapide` (aujourd'hui, demain, samedi). Il échoue sur les fichiers livrés cette nuit.
 
 ## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
 - Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.

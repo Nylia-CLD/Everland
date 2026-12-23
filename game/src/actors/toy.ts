@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { headHit } from './headGrid';
 import { SPECIES_BY_ID, Species } from '../core/data';
 import { hasModel, rawModel } from '../world/models';
+import { grain } from '../world/grainMeubles';
 import { HAB_FACE, HAB_POSE, hasHab, habPart } from './habitants3d';
 import { headGeo, torsoGeo, limbGeo, torsoSDF, armSDF, legSDF, clothShell, shellGeo, smax as smaxF, smin as smin2, ellipsoid as ellipsoidF } from './sculptBody';
 
@@ -121,12 +122,14 @@ export function toolMesh(key: string): THREE.Group {
     if (!mt.color || mt.map) return; const h = mt.color.getHex(); if (!fam(h)) return;
     const box = new THREE.Box3().setFromObject(me), y = (box.min.y + box.max.y) / 2;
     const ck = mt.uuid + '|' + vs + (V.rainbow ? '|' + Math.round(y * 20) : ''); let nm = skinCache.get(ck);
-    if (!nm) { nm = mt.clone(); (nm as THREE.MeshPhysicalMaterial).color.copy(recol(mt.color, y)!); skinCache.set(ck, nm); }
+    if (!nm) { nm = mt.clone(); if ((mt as any).customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) { nm.onBeforeCompile = mt.onBeforeCompile; nm.customProgramCacheKey = mt.customProgramCacheKey; } (nm as THREE.MeshPhysicalMaterial).color.copy(recol(mt.color, y)!); skinCache.set(ck, nm); }
     me.material = nm; });
   return g;
 }
-function varnish(color: number, rough = 0.42) { const key = 'w' + color + rough; let m = matCache.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.45, clearcoatRoughness: 0.35 }); matCache.set(key, m); } return m; }
-function satin(color: number, rough = 0.3) { const key = 's' + color + rough; let m = matCache.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 }); matCache.set(key, m); } return m; }
+const GOLDISH = (c: number) => { const h = new THREE.Color(c).getHSL({ h: 0, s: 0, l: 0 }); return h.h > 0.08 && h.h < 0.17 && h.s > 0.45; };
+const WOODISH = (c: number) => { const h = new THREE.Color(c).getHSL({ h: 0, s: 0, l: 0 }); return h.h > 0.02 && h.h < 0.13 && h.s > 0.25 && h.l < 0.72; };
+function varnish(color: number, rough = 0.42) { const key = 'w' + color + rough; let m = matCache.get(key); if (!m) { m = grain(new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.45, clearcoatRoughness: 0.35 }), WOODISH(color) ? 0 : 1); matCache.set(key, m); } return m; }
+function satin(color: number, rough = 0.3) { const key = 's' + color + rough; let m = matCache.get(key); if (!m) { m = grain(new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 }), GOLDISH(color) ? 2 : 1); matCache.set(key, m); } return m; }
 function toolMeshBase(kind: string): THREE.Group {
   // outils dessinés pour être reconnaissables ; le manche part de la main (origine) vers +y
   const g = new THREE.Group(); const W = plush(TOOL_COLORS.wood, 0.7), Wd = plush(0x8a5a36, 0.7), M = gloss(TOOL_COLORS.metal, 0.3);
@@ -169,7 +172,7 @@ function toolMeshBase(kind: string): THREE.Group {
       for (let j = 0; j < NY; j++) { edge(j * R + R + 0, j * R + 0); edge(j * R + NX, j * R + R + NX); }
       for (let i = 0; i < NX; i++) { edge(i, i + 1); edge(NY * R + i + 1, NY * R + i); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-      const blade = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.4 })); blade.castShadow = true; g.add(blade); }
+      const blade = new THREE.Mesh(geo, grain(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.4 }), 1)); blade.castShadow = true; g.add(blade); }
     const out = [...hc.map((v) => [v.x, v.y] as [number, number]), ...hc.slice(0, -1).reverse().map((v) => [-v.x, v.y] as [number, number])];
     g.add(taper(satin(0xe0b862, 0.3), out.filter(([, y]) => y > 0.79).map(([x, y]) => [x * 0.985, y, zAt(x * 0.985, y) - 0.006] as [number, number, number]), 0.0066, 0.0066, 60, 6));   // tranche arrondie
     g.add(taper(Sg, [-0.122, -0.06, 0, 0.06, 0.122].map((x) => [x, 0.745 + Math.abs(x) * 0.05, zAt(x, 0.75) - 0.004] as [number, number, number]), 0.0085, 0.0085, 30, 8)); // épaule
@@ -235,7 +238,7 @@ function toolMeshBase(kind: string): THREE.Group {
       const n0 = pos.length / 3; pos.push(0, S[0].ym, S[0].z - 0.002); col.push(cB.r, cB.g, cB.b); for (let k = 0; k < NA; k++) idx.push(n0, k, (k + 1) % NA);
       const L2 = S.length - 1, n1 = pos.length / 3; pos.push(0, S[L2].ym, S[L2].z + 0.003); col.push(cE.r, cE.g, cE.b); for (let k = 0; k < NA; k++) idx.push(n1, L2 * NA + ((k + 1) % NA), L2 * NA + k);
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-      const head = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.25, clearcoat: 0.5, clearcoatRoughness: 0.3 })); head.castShadow = true; g.add(head); }
+      const head = new THREE.Mesh(geo, grain(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.25, clearcoat: 0.5, clearcoatRoughness: 0.3 }), 1)); head.castShadow = true; g.add(head); }
     // bagues dorées de part et d'autre de l'œil, coin doré au sommet du manche, rivets
     for (const y of [YH - 0.058, YH + 0.055]) { const b2 = torus(Au, 0.026, 0.0075); b2.rotation.x = Math.PI / 2; b2.position.set(0, y, -0.001); g.add(b2); }
     { const cap = cyl(Wv, 0.024, 0.02, 0.022, 16); cap.position.set(0, 0.708, -0.004); g.add(cap); }

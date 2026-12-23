@@ -92,12 +92,12 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
       const S = (p: number) => base + p * (1 - base); l2.set(S(0.04), 'Génération du terrain…');
       await new Promise((r) => setTimeout(r, 30));
       // l'île se construit par étapes : la barre avance pour de vrai au lieu de rester bloquée puis de sauter à 100 %
-      try { await game.setIsland(cfg, (p, label) => l2.set(S(0.04 + p * 0.84), label)); l2.set(S(0.9), 'Réveil des habitants…');
+      try { game.prepareSave(save, cfg.seed); await game.setIsland(cfg, (p, label) => l2.set(S(0.04 + p * 0.84), label)); l2.set(S(0.9), 'Réveil des habitants…');
         // les têtes sculptées (castor, hérisson…) demandent jusqu'à 1 s de calcul : on les prépare ici plutôt qu'au premier passage en boutique
         const cast = [...new Set([...Object.values(STAFF).map((x) => x.species), 'duckling', VISITORS[game.island.season].species])];
         for (let i = 0; i < cast.length; i++) { await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); try { new Toy({ species: cast[i] } as any); } catch (e) { console.warn(e); } l2.set(S(0.9 + 0.08 * (i + 1) / cast.length), 'Réveil des habitants…'); }
         l2.set(S(0.98), 'Arrivée sur l\'île…'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-        begin(save); } catch (e) { console.error(e); showErr(e); } finally { await l2.done(); }
+        begin(save); } catch (e) { console.error(e); showErr(e); if (game.island && !game.started) try { begin(save); } catch (e2) { console.error(e2); showErr(e2); } } finally { await l2.done(); }
     };
     const own = game.net.mode === 'guest' ? game.net.ownSave() : null;
     if (saved && saved.look) go(saved);
