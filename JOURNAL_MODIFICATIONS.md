@@ -639,6 +639,10 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 5h : sac, 2e passe (5.2)
+- PC : objets plus gros (vignettes 64 px au lieu de 58), bulle descendue pour ne plus être coupée en haut de l'écran (ui/theme-clair.css, colonnes calculées sur 76 px dans ui.ts).
+- Téléphone : 6 colonnes au lieu de 7 (objets plus gros), croix posée sur le bord de la bulle (elle cachait le dernier objet de la 1re rangée), fiche de l'objet jamais hors de l'écran.
+
 ### 23/12 4h45 : le jeu ne démarrait plus du mercredi au vendredi (corrigé)
 - Cause : visitInfo40() (visiteur de passage, game/game.ts) lisait this.save avant que la partie soit chargée. Le visiteur ne vient que du mercredi au vendredi : le 23/12 (mercredi), le démarrage plantait (« Cannot read properties of undefined (reading 'visit40') »), l'île restait vide, sans habitants. Vérifié aussi sur main e90bde4 : même plantage.
 - Correctif : visitInfo40 renvoie null tant que la partie n'est pas chargée. Démarrage vérifié : 6 habitants, 12 bâtiments, aucune erreur.
