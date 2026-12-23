@@ -648,6 +648,12 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) propose maintenant les nouveaux
 - [ ] La grenouille : un bonnet lui cache les yeux
 
+## 22/12 (nuit) — nouveautés du soir vérifiées à deux (fil « Rendre le jeu jouable à deux »)
+- [x] Meubles qu'on allume ou ouvre (PR 100) : l'état était dans la sauvegarde de chacune, l'autre ne voyait pas la lampe allumée. Maintenant partagé sur l'île.
+- [x] Note de l'île (PR 105) : la récompense était donnée à chacune ; maintenant une seule fois pour l'île.
+- [x] Musée : un don de l'autre ne se voyait pas tout de suite à deux (seulement dans Claude). Corrigé.
+- [x] Couvert, papiers peints, sols, rideaux (PR 99, 108) : déjà partagés, vérifié.
+- [x] Pêche et filet avec les nouveaux modèles (PR 111) : seuls les modèles changent, rien à partager.
 ## 23/12 — couleurs des outils (feuille de route 1.11)
 - [x] Les 8 couleurs de l'établi repeignent le vert sauge et l'or des outils refaits (palettes de la planche des 5 pelles), bois, feuilles et fleur gardés (planches/Outils-couleurs.jpg)
 - [ ] Échelle et perche : presque pas de couleur principale, la variante se voit peu

@@ -271,6 +271,16 @@ Avant : aucun bruit de pas, aucune ambiance, et le bruit de porte était demand�
 - Le `.zip` (19/12) est gardé tel quel comme archive, il est dépassé.
 - Les anciens scripts `conception/retours/*.py` (dont corrections34.py) ne servent plus que d'historique : leur contenu est dans le source.
 
+## 23/12 (nuit) — longue partie à deux
+- `bots/duo/duo7.mjs` : 6 tours (récolte et ramassage, objets posés et déplacés, coffre, musée, entrer/sortir de maison, voyage de l'invitée, coupure et reconnexion), puis comparaison complète : 160 modifications d'île identiques, 47 objets à l'écran identiques, même musée, coffre exact (6 bois), 12/12 fruits ramassés, aucune erreur. 19/19.
+- Reste : une heure sur deux vrais PC (Lynda).
+
+## 22/12 (nuit) — nouveautés du soir vérifiées à deux
+- `meubles89.ts` : état des meubles (allumé, ouvert) = modification de l'île `meuble:<maison>:x:z` (lire/ecrire) sur l'île de la maison ; ailleurs, save.meubles89 comme avant. `Game.onEdit` : `meuble:` → `restaurerMeubles`. Permis en visite.
+- Note de l'île : meilleure note récompensée gardée aussi dans `shared.note72` (fusion = maximum) : une seule récompense pour l'île.
+- `Game.onEdit` (état partagé) : `refreshMuseum` aussi chez l'hôte et l'invitée (avant : seulement dans Claude).
+- Test : `bots/duo/duo6.mjs` 5/5.
+
 ## 22/12 (nuit) — à deux : 10.1 mêmes droits sans conflit, 10.4 autorisations
 - `Net.onCheck` (chez l'hôte, avant d'accepter une modif d'invitée) → `Game.checkEdit` : `canPlaceObj` / `canBuild` sur l'île de l'hôte ; refus = message `refused` → l'invitée remet l'état (`cur`) et `Game.editRefused` rend l'objet ou le plan.
 - `dropFruits(tree, claimed)` : à deux, `net.op('pick', 'shook:i,j@jour@ancien')` d'abord ; un seul des deux fait tomber les fruits.

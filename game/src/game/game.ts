@@ -287,6 +287,7 @@ export class Game {
     out.upgrades = uni(mine.upgrades, theirs.upgrades);
     out.animals = uni(mine.animals, theirs.animals); if (!out.animals.length && !theirs.animals) delete out.animals;
     out.names = { ...(mine.names ?? {}), ...(theirs.names ?? {}) };
+    if (mine.note72 || theirs.note72) out.note72 = Math.max(mine.note72 ?? 0, theirs.note72 ?? 0);
     const lv: any = { ...(mine.love ?? {}) }; for (const [a, n] of Object.entries(theirs.love ?? {})) lv[a] = Math.max(lv[a] ?? 0, n as number); out.love = lv;
     const qm = mine.quest ?? {}, qt = theirs.quest ?? {}; const q: any = { ...qm, ...qt };
     for (const f of ['mairieGiven', 'decoGiven', 'museeGiven', 'boutiqueGiven', 'parcelsGiven', 'campingGiven']) q[f] = !!(qm[f] || qt[f]);
@@ -303,9 +304,9 @@ export class Game {
       const mode = this.net.mode;
       // deux ordinateurs : l'île de celle qui héberge fait foi. Les coffres ne changent que par ses soins (chestOp), jamais par un envoi en bloc.
       if (mode === 'host') { merged.chests = (this.shared as any).chests ?? {}; merged.rights = (this.shared as any).rights ?? {}; if ((this.shared as any).perms?.[this.net.me]) (merged.perms ??= {})[this.net.me] = (this.shared as any).perms[this.net.me];   // droits et accès de l'hôte : seule l'hôte les change
-         this.setSharedState(merged); this.pushShared(); return; }
+         this.setSharedState(merged); this.pushShared(); if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); return; }   // à deux aussi, le don de l'autre se voit tout de suite au musée
       this.setSharedState(merged);
-      if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); return; }
+      if (mode === 'guest') { if (this.ui?.panelKind === 'chest' && !this.ui.panel.classList.contains('hidden')) this.ui.rerender?.(); if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); return; }
       if (this.started && JSON.stringify(merged) !== JSON.stringify(v)) this.pushShared();
       if (Object.keys(this.shared.museum ?? {}).length !== before) this.refreshMuseum(); // musée : dons visibles tout de suite
       return;
@@ -313,6 +314,7 @@ export class Game {
     if (!k.startsWith('shared:') && ((this.edits[k] = v), this.where === 'home')) {
       this.interior?.kind === 'house' && 'style:' + this.interior.id === k && rhabiller(this.interior, v as any);
       this.interior?.kind === 'house' && 'style:' + this.interior.id === k && (v as any)?.curtain != null && CURTAIN_CHOICES[(v as any).curtain] && recolorerRideaux(this.interior.group, CURTAIN_CHOICES[(v as any).curtain][1]);   // rideaux (7.7)   // papier peint choisi au catalogue : visible tout de suite
+      if (k.startsWith('meuble:')) { if (this.interior) restaurerMeubles(this); return; }   // lampe allumée, frigo ouvert… par l'autre joueuse (8.9)
       if (k.startsWith('int:')) {
         this.interior && 'int:' + this.interior.id === k && this.refreshInterior();
         return;
@@ -3663,7 +3665,7 @@ export class Game {
   /** droits sur l'île choisis par l'hôte pour chaque joueuse : 'ami' (tout, par défaut) ou 'visite' (se promener, cueillir, pêcher, mais ne rien construire ni changer) */
   rightsOf(id: string): 'ami' | 'visite' { return (this.shared as any).rights?.[id] === 'visite' ? 'visite' : 'ami'; }
   visitorOk(k: string, v: any, from: string) {
-    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
+    if (/^(picked|shook|ani|job|bottle|lure|lampoff|gone|meuble):/.test(k)) return true;   // cueillir, ramasser, s'occuper des animaux, petits boulots
     if (k.startsWith('int:')) { const b = this.island?.buildings.find((x) => 'int:' + x.id === k); return !!b && b.owner === from; }   // chez soi
     if (k.startsWith('bld:')) { const cur = this.edits[k]; return (v && v.owner === from && v.kind === 'house') || (!!cur && cur.owner === from && cur.kind === 'house'); }
     return false;
@@ -4469,10 +4471,11 @@ export class Game {
     ];
     const avg = crit.reduce((a, c) => a + c[0], 0) / crit.length, stars = Math.max(1, Math.min(5, Math.round(1 + avg * 4)));
     const weak = crit.slice().sort((a, b) => a[0] - b[0])[0];
-    const best = (this.save as any).note72 ?? 1, gain = stars > best ? (stars - best) * 1000 : 0;
+    // la récompense est pour l'île : à deux, elle n'est donnée qu'une fois (meilleure note gardée dans l'état partagé)
+    const best = Math.max((this.save as any).note72 ?? 1, (this.shared as any).note72 ?? 1), gain = stars > best ? (stars - best) * 1000 : 0;
     let txt = `Note de l'île : ${stars} étoile${stars > 1 ? 's' : ''} sur 5. `;
     txt += stars === 5 ? 'C\'est parfait ! L\'île est magnifique, tout le monde en parle.' : 'Conseil : ' + weak[1];
-    if (gain) { (this.save as any).note72 = stars; this.save.money += gain; this.sfx.play('coin' as any); this.persist(); this.ui.refresh(); txt += ` Pour te remercier d'avoir embelli l'île : ${gain.toLocaleString('fr-FR')} Poufs.`; }
+    if (gain) { (this.save as any).note72 = stars; (this.shared as any).note72 = stars; this.pushShared(); this.save.money += gain; this.sfx.play('coin' as any); this.persist(); this.ui.refresh(); txt += ` Pour te remercier d'avoir embelli l'île : ${gain.toLocaleString('fr-FR')} Poufs.`; }
     this.ui.say('Note de l\'île', txt, null, gain ? 'happy' : 'smile');
   }
   defiDuJour() {
