@@ -36,8 +36,13 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Nuit (`lueurs.ts`) : la lumière orange ajoutée au bleu de la lune donnait du rose sur la neige. Sous une lampe, le bleu s'efface maintenant et la flaque dorée a un bord lisible. Nuit un peu plus sombre (`hemi` dans `game.ts`).
 - Pêche faite au clavier du lancer à la prise (carpe) avec les nouveaux modèles : tout marche.
 - Vérifié par captures, été et hiver. Planche Decor-15-nuit-et-toits.jpg.
+## 23/12 (nuit) — Trame de tissu des vêtements (branche claude/tissu-vetements, empilée sur claude/matieres-meubles)
+- `world/grainMeubles.ts` : nouvelle sorte 4 « tissu » (fils qui passent dessus/dessous, sur le plan qui fait face à la surface, et irrégularités du fil).
+- `actors/toy.ts` : `clothMat` (tissus à motifs) et nouveau `weave()` (tissu uni, copie de la peluche avec trame) pour les vêtements. La fourrure des personnages garde `plush()` sans trame.
+- Vérifié : planche Vetements-trame.jpg (t-shirt, sweat, salopette, chemise, robe, vue 3/4), tsc. Pas vérifié : en jeu.
+
 ## 23/12 (nuit) — Matière des meubles (branche claude/matieres-meubles, empilée sur claude/matieres-outils)
-- Le code de matière passe dans un fichier partagé `world/grain.ts` (`grain(mat, sorte)`), utilisé par les outils (`actors/toy.ts`) et les meubles (`world/meubles3d.ts`). Il s'ajoute à l'effet doux existant (`softLook`) sans le remplacer.
+- Le code de matière passe dans un fichier partagé `world/grainMeubles.ts` (`grain(mat, sorte)`), utilisé par les outils (`actors/toy.ts`) et les meubles (`world/meubles3d.ts`). Il s'ajoute à l'effet doux existant (`softLook`) sans le remplacer. Rangé dans `grainMeubles.ts` (par l'intégrateur) car un autre fil a créé `world/grain.ts` (détail des intérieurs, `detailler`) ; nos matières portent `userData.detail`, donc `detailler` ne les double pas.
 - Meubles : `wood()` a des fibres qui suivent les planches (sur le dessus le long de x, sur les côtés le long de y) et des cernes ; `gold()` est brossé ; `enamel()` (meubles peints) a un grain fin.
 - Vérifié : planche Meubles-matieres.jpg (avant en haut, après en bas : chaise, commode, lit, armoire, plan de travail, trône), tsc. Pas vérifié : en jeu sur une vraie carte graphique.
 
@@ -142,8 +147,8 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 
 ## 22/12 (nuit) — 3.2 personnage jamais perdu (en cours)
 - `game.ts` updateSilhouette : silhouette aussi quand le feuillage d'un arbre cache tout le personnage (tête et taille) ; la caméra ne bouge pas pour un arbre et rien ne devient transparent.
-- Caméra jamais sous la mer (vue normale et épaule : want.y ≥ max(SEA_Y, sol) + 0,9) : aéroport, la caméra passait sous l'eau en tournant.
-- Rotation à la souris / au doigt : ne coupe plus l'aide anti-toit (camRotT) ; seul le zoom la coupe 2,5 s (camInputT). Pendant la rotation l'aide est plus douce. Avant, la caméra traversait le toit de la mairie en tournant puis remontait d'un coup.
+- (RETIRÉ le 23/12) Caméra « jamais sous la mer » : elle se mettait juste sous le plancher du ponton de l'aéroport (heightAt ignore le ponton). Retour au comportement d'avant, mesuré meilleur par les bots.
+- (RETIRÉ le 23/12) Essai : aide anti-toit active pendant la rotation. Mesure des bots : sauts de 3 m et caméra sous le ponton de l'aéroport, moins bien que main. La rotation coupe de nouveau l'aide 2,5 s, comme avant.
 - Relevé : tests/_rv_cache.mjs (hors dépôt) — 56 endroits × 8 directions ; arbres = principale cause restante (silhouette désormais).
 
 ## 22/12 (soir) — caméra (toit de la place) et 10.7 téléphone
