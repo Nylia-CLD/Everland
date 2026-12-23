@@ -1237,6 +1237,14 @@ export function museumInterior(museum) {
   // (22/12, 7.3) galerie moins sombre : murs bleu-vert plus clairs, parquet chaud au lieu du sol presque noir
   const gal = room(76, D0, [0x3d6a76, 0x386270, 'plain'], [0x8a6e52, 0x7a5f46], 10, false);
   ((gal.position.x = UP - 10), g.add(gal));
+  // 23/12 (7.4) : mur du fond de la galerie (aplat bleu-vert) : soubassement à panneaux, grands cadres clairs, cimaise et plinthe, entre les pilastres
+  {
+    const zf = -D0 / 2 + 0.13, cr = M(0xd9cba8, 0.55), fd = M(0x467782, 0.7), bas = M(0x2f5560, 0.7);
+    for (let i = 0; i < 14; i++) { const xc = 37.6 + i * 3.48 + 1.74;
+      g.add(box(cr, xc, 0.62, zf, 3.2, 0.86, 0.02), box(bas, xc, 0.62, zf + 0.008, 3.0, 0.7, 0.02));
+      g.add(box(cr, xc, 3.0, zf, 3.0, 3.4, 0.02), box(fd, xc, 3.0, zf + 0.008, 2.8, 3.24, 0.02)); }
+    g.add(box(cr, 61.95, 1.17, zf + 0.015, 48.7, 0.07, 0.05), box(cr, 61.95, 4.9, zf + 0.015, 48.7, 0.1, 0.05), box(M(0x24414a, 0.7), 61.95, 0.08, zf + 0.012, 48.7, 0.16, 0.04));
+  }
   {
     const x = UP - 47.9;
     (g.add(box(woodL, x, 1.3, 0, 0.14, 2.6, 2.3)),
