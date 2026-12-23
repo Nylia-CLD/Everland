@@ -1128,3 +1128,6 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Terrariums des insectes : sol peint (terre, gravillons, brindilles, mousse ; solTerrarium dans interior.ts) au lieu d'un aplat brun, cailloux, coussins de mousse, morceau d'écorce, feuilles mortes. game.ts (animation crawl) : deux insectes d'un même terrarium s'écartent au lieu de se chevaucher.
 - Galerie des fossiles : le tricératops et l'ankylosaure se touchaient (0,4 m) : tricératops décalé de 0,3 m, ankylosaure de 0,25 m. Vérifié : plus aucune boîte de squelette qui en croise une autre.
 - Bassins et tunnel : déjà revus (poissons qui s'écartent, couloirs dans le tunnel).
+## 23/12 — maisons des habitants (7.8) : chacune son décor
+- villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
+- interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
