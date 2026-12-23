@@ -37,8 +37,12 @@ const GRAIN_CODE = [
    float gsel = step(0.5, fract((floor(guv.x) + floor(guv.y)) * 0.5));
    float gH = mix(gwx, gwy, gsel) * gwa, gsl = gN3(vGp * 40.0);
    diffuseColor.rgb *= 0.9 + 0.14 * gH + 0.06 * (gsl - 0.5); float gR = (0.5 - gH) * 0.1, gK = 0.5;`,
+  /* 5 pelage : poils courts couchés (bruit étiré vers le bas), touffes douces ; reste discret pour garder la peluche lisse de loin */
+  `float gf = gN3(vec3(vGp.x * 340.0, vGp.y * 70.0, vGp.z * 340.0)) * gAA(340.0), gt = gN3(vGp * 45.0) * gAA(45.0);
+   float gH = 0.6 * smoothstep(0.2, 0.8, gf) + 0.4 * gt;
+   diffuseColor.rgb *= 0.95 + 0.07 * gt + 0.05 * (gf - 0.5); float gR = (gf - 0.5) * 0.08, gK = 0.3;`,
 ];
-export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3 | 4): T {
+export function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2 | 3 | 4 | 5): T {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
     prev.call(m, sh, r);

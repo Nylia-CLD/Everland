@@ -30,6 +30,20 @@ function plush(color: number, rough = 0.78) {
 /** peluche sculptée : couleurs dans les sommets, léger velours */
 function plushV() { let m = matCache.get('pv'); if (!m) { m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.9, sheen: 0.7, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xffffff) }); matCache.set('pv', m); } return m; }
 function plushVC() { let m = matCache.get('pvc'); if (!m) { m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.85, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xffffff) }); matCache.set('pvc', m); } return m; }
+/* 23/12 (matières des personnages) : le pelage des modèles (peint dans Blender, matière standard mate) devient une peluche :
+ * reflet velouté (sheen) et poil fin (sorte 5 de grainMeubles). Même carte de couleurs, même forme. Une copie par matière, en cache. */
+const furCache = new Map<string, THREE.Material>();
+function furMat(m: any): any {
+  if (!m || !m.isMeshStandardMaterial || m.transparent || m.userData?.detail) return m;
+  let w = furCache.get(m.uuid);
+  if (!w) {
+    const p = new THREE.MeshPhysicalMaterial({ map: m.map ?? null, normalMap: m.normalMap ?? null, color: m.color.clone(), vertexColors: !!m.vertexColors, alphaTest: m.alphaTest, side: m.side,
+      roughness: Math.max(0.88, m.roughness ?? 0.9), sheen: m.isMeshPhysicalMaterial ? Math.max(0.45, m.sheen) : 0.45, sheenRoughness: 0.62, sheenColor: new THREE.Color(0xc8c8c8) });   /* reflet doux : plus fort, il faisait briller le noir (oreilles du panda) comme du plastique */
+    p.name = m.name; w = grain(p, 5); furCache.set(m.uuid, w);
+  }
+  return w;
+}
+function furify(o: THREE.Object3D) { o.traverse((x: any) => { if (x.isMesh) x.material = Array.isArray(x.material) ? x.material.map(furMat) : furMat(x.material); }); }
 const sMesh = (g: THREE.BufferGeometry) => { const m = new THREE.Mesh(g, plushV()); m.castShadow = true; m.receiveShadow = true; return m; };
 function gloss(color: number, rough = 0.18) {
   const key = 'g' + color + rough;
@@ -522,6 +536,7 @@ export class Toy {
     const { a, b, c } = this.HR;
     const HG = headGeo(sp); this.headF = HG.f; void a; void b; void c;
     if (hasModel('H_' + sp.id)) { const hm = rawModel('H_' + sp.id); this.head.add(hm); hm.traverse((m: any) => { if (m.isMesh) this.headMesh = new THREE.Mesh(m.geometry); }); } else this.head.add(sMesh(HG.geo));
+    furify(this.body); furify(this.head);   /* pelage en peluche, avant le visage et les vêtements (yeux et habits gardent leur matière) */
     this.head.add(this.face);
     this.buildFace();
     this.buildExtras(F, Bm, L);
@@ -545,7 +560,7 @@ export class Toy {
     this.hand.position.set(P.hand[0], P.hand[1], P.hand[2]); this.armR.add(this.hand); this.hand.add(this.toolSlot);
     this.head.position.set(0, this.HY, 0); this.body.add(this.head); const h = habPart('H', id)!; this.head.add(h); h.traverse((m: any) => { if (m.isMesh && m.material.map) this.headMesh = new THREE.Mesh(m.geometry); }); this.head.add(this.face);
     const t = habPart('T', id); if (t) this.tail.add(t); this.tail.position.set(P.tail[0], P.tail[1], P.tail[2]); this.body.add(this.tail);
-    this.HR = { a: 0.27, b: 0.235, c: 0.232 }; this.buildHabFace(fc); this.setMood('smile');
+    this.HR = { a: 0.27, b: 0.235, c: 0.232 }; furify(this.body); this.buildHabFace(fc); this.setMood('smile');
   }
   private buildHabFace(fc: { eye: [number, number, number]; mouth: [number, number]; brow?: number }) {
     const E = gloss(0x2b1d1a, 0.12), WH = new THREE.MeshBasicMaterial({ color: 0xfffaf4 }), MO = new THREE.MeshStandardMaterial({ color: 0x5a3230, roughness: 0.6 }), BR = plush(0x5e4234);
@@ -761,12 +776,12 @@ export class Toy {
   /** couvre-chef vraiment enfilé : on l'enfonce sur le crâne, la face intérieure épouse la tête (plus d'espace qui flotte),
    *  et on découpe de vrais trous là où passent les oreilles */
   /** relève l'avant d'un couvre-chef (visière, bord) s'il descend devant les yeux de cette espèce */
-  clearEyes(m: THREE.Object3D, margin: number) {
+  clearEyes(m: THREE.Object3D, margin: number, maxA = 0.35) {
     if (!this.eyeXY) return; this.head.updateMatrixWorld(true); m.updateMatrixWorld(true); const inv = this.head.matrixWorld.clone().invert();
     const [EX, EY] = this.eyeXY; const ep = this.facePt(EX, EY, 0).p.clone(); this.face.localToWorld(ep); ep.applyMatrix4(inv); const eyeTop = ep.y + 0.05 + margin;
     let vmin = 1e9; const v = new THREE.Vector3();
     m.traverse((o: any) => { if (!o.isMesh) return; const P = o.geometry.attributes.position; const M = inv.clone().multiply(o.matrixWorld); for (let i = 0; i < P.count; i += 2) { v.fromBufferAttribute(P, i).applyMatrix4(M); if (v.z > ep.z - 0.03 && Math.abs(v.x) < Math.abs(ep.x) + 0.06) vmin = Math.min(vmin, v.y); } });
-    if (vmin < eyeTop && vmin < 1e8) { const a = Math.min(0.35, Math.atan2(eyeTop - vmin, Math.max(0.2, ep.z))); m.rotation.x -= a; }
+    if (vmin < eyeTop && vmin < 1e8) { const a = Math.min(maxA, Math.atan2(eyeTop - vmin, Math.max(0.2, ep.z))); m.rotation.x -= a; }
   }
   fitHat(m: THREE.Object3D) {
     if (this.sp.extra === 'wool') return;   // le mouton garde sa laine par-dessus : chapeau posé sur la laine
@@ -828,6 +843,9 @@ export class Toy {
     if (kind !== 'glasses') { const k = kind === 'beret' ? 1 : 4; for (const part of this.accParts.slice(a0)) part.traverse((o: any) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map((m: any) => accWeave(m, k)) : accWeave(o.material, k); }); }
     if (this.sp.extra === 'frog' && ['strawhat', 'cap', 'beanie', 'flowercrown', 'beret', 'bucket', 'sunhat'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.y += 0.07; o.position.z -= 0.11; o.rotation.x -= 0.32; }
     // têtes plus volumineuses (piquants du hérisson, laine du mouton) : le couvre-chef est posé plus haut et un peu plus grand, par-dessus
+    /* 23/12 (6.12) : un couvre-chef ne doit jamais cacher les yeux (le bonnet les couvrait sur presque toutes les espèces, casquette et bonnet chez la grenouille) :
+     * après la pose, on le bascule vers l'arrière juste assez pour dégager le dessus des yeux. */
+    if (['beanie', 'cap', 'strawhat', 'beret', 'bucket', 'sunhat'].includes(kind)) for (const o of this.head.children.slice(n0)) this.clearEyes(o, 0.015, this.sp.extra === 'frog' ? 0.75 : 0.35);   // grenouille : yeux sur le dessus, il faut basculer davantage
     const FIT: Record<string, [number, number]> = { wool: [0.05, 1.1] }; const fit = FIT[this.sp.extra ?? ''];
     if (fit && ['strawhat', 'cap', 'beanie', 'beret', 'bucket', 'sunhat'].includes(kind)) for (const o of this.head.children.slice(n0)) { o.position.multiplyScalar(fit[1]); o.position.y += fit[0]; o.scale.multiplyScalar(fit[1]); }
   }
@@ -837,9 +855,9 @@ export class Toy {
       const m = rawModel('ACC_' + kind); m.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; if (/^tint/.test(o.name)) { o.material = o.material.clone(); o.material.color.set(c); } } });
       if (kind === 'scarf') this.body.add(m);
       else if (kind === 'bow') {   // posé à la tempe, face un peu tournée vers l'avant (barrette)
-        const HF0 = ellipsoidF(0, 0, 0, 0.37, 0.33, 0.34); const dir = new THREE.Vector3(-0.78, 0.5, 0.36).normalize(); let t = 0.6;
+        const HF0 = ellipsoidF(0, 0, 0, 0.37, 0.33, 0.34); const dir = new THREE.Vector3(-0.62, 0.64, 0.46).normalize(); let t = 0.6;
         for (let k = 0; k < 80; k++) { const d = this.headF ? this.headF(dir.x * t, dir.y * t, dir.z * t) : HF0(dir.x * t, dir.y * t, dir.z * t); if (d < 0.001) break; t -= Math.max(0.002, Math.abs(d) * 0.7); }
-        m.position.copy(dir).multiplyScalar(t + 0.006); m.lookAt(m.position.clone().add(dir.clone().multiplyScalar(0.45).add(new THREE.Vector3(0, 0.1, 0.55)))); m.rotateZ(0.45); m.scale.setScalar(1.6); this.head.add(m); m.userData.kind = 'bow'; this.pushOut(m, dir);
+        m.position.copy(dir).multiplyScalar(t + 0.006); m.lookAt(m.position.clone().add(dir.clone().add(new THREE.Vector3(0, 0.05, 0.3)))); m.rotateZ(0.45);   /* 23/12 (6.12) : nœud remonté sur le haut du front et couché sur la tête (avant : à la tempe, tourné vers l'avant, il dépassait de 19 cm et semblait flotter de face) */ m.scale.setScalar(1.6); this.head.add(m); m.userData.kind = 'bow'; this.pushOut(m, dir);
       } else {
         this.head.add(m); m.name = 'acc_' + kind; this.pushOut(m, kind === 'glasses' ? new THREE.Vector3(0, 0.15, 1) : new THREE.Vector3(0, 1, 0));
         if (kind === 'cap' || kind === 'strawhat') this.clearEyes(m, kind === 'cap' ? 0.075 : 0.03);

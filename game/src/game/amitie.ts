@@ -165,7 +165,7 @@ export class Amitie {
     this.g.persist();
   }
   /** prend le cadeau d'une lettre ; false si le sac est plein */
-  prendre(k: number) { const L: Lettre = this.s.lettres[k]; if (!L?.don || L.pris) return false; if (!this.g.bagRoom([L.don])) { this.g.ui.toast('Ton sac est plein ! Le cadeau reste dans l\'enveloppe.'); return false; } if (!this.g.give(L.don)) return false; L.pris = true; this.g.persist(); return true; }
+  prendre(k: number) { const L: Lettre = this.s.lettres[k]; if (!L?.don || L.pris) return false; if (!this.g.bagRoom([L.don])) { this.g.ui.toast('Ton sac est plein : le cadeau t\'attend dans l\'enveloppe.'); return false; } if (!this.g.give(L.don)) return false; L.pris = true; this.g.persist(); return true; }
 
   /** plusieurs fois par seconde, dehors et sur son île */
   tick(dt: number) {

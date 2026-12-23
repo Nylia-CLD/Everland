@@ -7,7 +7,7 @@
 import { Peer as PeerJS } from 'peerjs';
 declare global { interface Window { claude?: { use: (n: string) => Promise<any> } } }
 
-export interface Peer { id: string; name: string; look: any; x: number; z: number; y: number; ry: number; speed: number; swim: boolean; action: string; mood: string; tool: string; chat?: string; chatT?: number; you?: boolean; where?: string }
+export interface Peer { id: string; name: string; look: any; x: number; z: number; y: number; ry: number; speed: number; swim: boolean; action: string; mood: string; tool: string; sit?: boolean; lie?: boolean; chat?: string; chatT?: number; you?: boolean; where?: string }
 export type NetMode = 'solo' | 'claude' | 'host' | 'guest';
 
 const clone = (v: any) => (v == null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
@@ -197,7 +197,7 @@ export class Net {
     this.mode = 'guest'; this.code = code; Net.put('ile-rejoindre', code); Net.put('ile-dernier-code', code);
     const ok = await this.connectGuest(true);
     if (!ok) {
-      this.joinError = `Impossible de rejoindre l'île ${code}. Vérifie que ton amie a bien ouvert son île (téléphone, appli Joueurs) et que le code est juste. Tu es sur ta propre île.`;
+      this.joinError = `L'île ${code} ne répond pas. Ton amie doit l'ouvrir depuis l'appli Joueurs, et le code doit être juste. Tu restes sur ton île en attendant.`;
       try { this.peer?.destroy(); } catch { /* */ } this.peer = null; this.hostConn = null;
       Net.put('ile-rejoindre', null); this.mode = 'solo'; this.code = ''; this.online = false;
     }
