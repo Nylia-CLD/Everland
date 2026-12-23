@@ -31,11 +31,14 @@ async function photo(p, nom, legende, attente = 1600) {
   liste.push({ nom: nom + '.jpg', legende }); console.log('  📷 ' + nom + ' — ' + legende);
 }
 const ev = (p, f, a) => p.evaluate(f, a);
+// --haute : qualité « haute » forcée (sans carte graphique, « auto » passe en « basse » et coupe les matières fines)
+const HAUTE = process.argv.includes('--haute');
+const qualite = async (ctx) => { if (HAUTE) await ctx.addInitScript(() => { try { const s = JSON.parse(localStorage.getItem('ile-reglages') || '{}'); localStorage.setItem('ile-reglages', JSON.stringify({ ...s, quality: 'haute', qualV2: true })); } catch {} setInterval(() => { if (window.__matiere) window.__matiere.value = 1; }, 500); }); };
 const calme = (p) => ev(p, () => { const g = window.__game; for (let k = 0; k < 10; k++) g.ui.closeDialog?.(); g.ui.closeAll?.(); });
 
 // ---------- 1. nouvelle partie : création du personnage, choix de l'île, premiers pas ----------
 {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H } }); const p = await ctx.newPage();
+  const ctx = await browser.newContext({ viewport: { width: W, height: H } }); await qualite(ctx); const p = await ctx.newPage();
   await p.goto(pathToFileURL(NEUVE).href); await p.waitForSelector('.creator2', { timeout: 240000 });
   await photo(p, '01-creation-personnage', 'Écran de création du personnage', 1500);
   await p.fill('#nm', 'Lou'); await p.click('.c2-go'); await p.waitForTimeout(400);
@@ -50,7 +53,7 @@ const calme = (p) => ev(p, () => { const g = window.__game; for (let k = 0; k < 
 }
 
 // ---------- 2. île TEST ----------
-const ctx = await browser.newContext({ viewport: { width: W, height: H } }); const p = await ctx.newPage();
+const ctx = await browser.newContext({ viewport: { width: W, height: H } }); await qualite(ctx); const p = await ctx.newPage();
 const errs = []; p.on('pageerror', (e) => errs.push(e.message));
 await p.goto(pathToFileURL(TEST).href);
 await p.waitForFunction(() => window.__game?.started && window.__game.island?.buildings?.some((b) => b.kind === 'musee'), null, { timeout: 240000 });

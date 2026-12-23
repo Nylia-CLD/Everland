@@ -1,0 +1,214 @@
+{
+ "agregat": {
+  "parties": 1,
+  "ok": 1,
+  "minutes": 30.021266666666666,
+  "findings": {
+   "placement|Insecte « Phalène d'hiver » sous le sol": {
+    "type": "placement",
+    "gravite": "bug",
+    "titre": "Insecte « Phalène d'hiver » sous le sol",
+    "details": {},
+    "pos": {
+     "x": 18.2,
+     "y": 1.2,
+     "z": -6,
+     "lieu": "île"
+    },
+    "n": 2,
+    "t": 1,
+    "profil": "banal",
+    "capture": "p1-banal-1.jpg",
+    "parties": [
+     1
+    ],
+    "profils": [
+     "banal"
+    ],
+    "positions": [
+     {
+      "x": 18.2,
+      "y": 1.2,
+      "z": -6,
+      "lieu": "île"
+     },
+     {
+      "x": 19.6,
+      "y": 1.1,
+      "z": -5.9,
+      "lieu": "île"
+     }
+    ],
+    "captures": [
+     "p1-banal-1.jpg",
+     "p1-banal-2.jpg"
+    ],
+    "objets": []
+   },
+   "notification|Une grande alerte s'affiche en plus de la notification de ramassage": {
+    "type": "notification",
+    "gravite": "gene",
+    "titre": "Une grande alerte s'affiche en plus de la notification de ramassage",
+    "details": {
+     "alerte": "🎁 Cadeau de bienvenue : un établi et un coffre ! Pose-les depuis ton sac."
+    },
+    "pos": null,
+    "n": 2,
+    "t": 1,
+    "profil": "banal",
+    "parties": [
+     1
+    ],
+    "profils": [
+     "banal"
+    ],
+    "positions": [],
+    "captures": [],
+    "objets": [
+     "Établi",
+     "Coffre"
+    ]
+   },
+   "camera|Le joueur est caché derrière : bâtiment tente": {
+    "type": "camera",
+    "gravite": "gene",
+    "titre": "Le joueur est caché derrière : bâtiment tente",
+    "details": {},
+    "pos": {
+     "x": -11.5,
+     "y": 0.5,
+     "z": 26.1,
+     "lieu": "île"
+    },
+    "n": 1,
+    "t": 12,
+    "profil": "banal",
+    "capture": "p1-banal-3.jpg",
+    "parties": [
+     1
+    ],
+    "profils": [
+     "banal"
+    ],
+    "positions": [
+     {
+      "x": -11.5,
+      "y": 0.5,
+      "z": 26.1,
+      "lieu": "île"
+     }
+    ],
+    "captures": [
+     "p1-banal-3.jpg"
+    ],
+    "objets": []
+   },
+   "progression|Bloqué sur la même étape de l'histoire depuis 6 minutes : « Récupérer les plans auprès de Mme Brindille. »": {
+    "type": "progression",
+    "gravite": "gene",
+    "titre": "Bloqué sur la même étape de l'histoire depuis 6 minutes : « Récupérer les plans auprès de Mme Brindille. »",
+    "details": {},
+    "pos": null,
+    "n": 4,
+    "t": 361,
+    "profil": "banal",
+    "parties": [
+     1
+    ],
+    "profils": [
+     "banal"
+    ],
+    "positions": [],
+    "captures": [],
+    "objets": []
+   }
+  },
+  "stats": {
+   "ramassages notifiés": 3,
+   "trajets réussis": 897288620,
+   "conversations": 1,
+   "poses réussies": 2,
+   "blocages contre un obstacle": 2,
+   "secondes joueur caché": 1
+  },
+  "listes": {
+   "cases essayées avant de trouver une place": [
+    2,
+    5
+   ],
+   "durée poser plan_maison": [
+    1.4,
+    2.3
+   ]
+  },
+  "toasts": {
+   "🎁 Cadeau de bienvenue : un établi et un coffre ! Pose-les depuis ton sac.": 1,
+   "Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.": 2,
+   "Mme Brindille a planté sa tente.": 1,
+   "Ta maison est prête. Bienvenue chez toi !": 1
+  },
+  "dialogues": {
+   "Mme Brindille : Bonjour Noé ! Je suis Mme Brindille, je m'occupe de l'île et de ses habitants. Bienvenue chez toi !": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 99
+   },
+   "Mme Brindille : Voici le plan de ta maison 🏠 ! Installe-la où tu veux : ouvre ton sac, choisis le plan et « Utiliser ». Appuie sur G pour voir l'île du des": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 181
+   },
+   "Mme Brindille : Et il faut aussi une mairie ! Pour commencer, une simple tente ; on construira un vrai bâtiment plus tard. Où veux-tu qu'on l'installe ?": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 136
+   },
+   "Aperçu : Voilà à quoi ressemblera le bâtiment en vrai. On construit ici ?": {
+    "n": 1,
+    "parties": 1,
+    "maxParPartie": 1,
+    "len": 64
+   }
+  },
+  "blocages": {
+   "décor solide (mur, muret, étal, clôture…)": 2
+  },
+  "raccourcis": {},
+  "erreursJS": {},
+  "etapes": {
+   "posé : plan_maison": [
+    7
+   ]
+  },
+  "frames": {
+   "n": 696,
+   "total": 863.8000000061002,
+   "lents": 1,
+   "pire": 60.5
+  },
+  "parProfil": {
+   "banal": {
+    "parties": 1,
+    "minutes": 30.021266666666666,
+    "problemes": 6
+   }
+  },
+  "matrice": {},
+  "economie": null,
+  "personnages": {
+   "Mme Brindille": 1
+  },
+  "fins": {
+   "fini": 1
+  }
+ },
+ "regard": {
+  "cosy": [],
+  "bac": [],
+  "gestion": [],
+  "tous": []
+ }
+}
