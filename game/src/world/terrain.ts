@@ -325,14 +325,19 @@ function semisTex(season: Season) {
 export function snowRoof(g: THREE.Object3D, y0: number) {
   const done = new Map<THREE.Material, THREE.Material>(), base = { value: y0 };
   g.traverse((o: any) => {
-    const m = o.material as THREE.MeshStandardMaterial; if (!o.isMesh || Array.isArray(m) || !m.isMeshStandardMaterial || m.transparent || o.name || m.userData.abri) return;   // `abri` : matière sous un toit, la neige n'y tombe pas
+    const m = o.material as THREE.MeshStandardMaterial; if (!o.isMesh || Array.isArray(m) || !m.isMeshStandardMaterial || m.transparent || (o.name && !/^(roof|slab|cornice|entab|cap|c$)/.test(o.name)) || m.userData.abri) return;   // pièces nommées = animées, sauf celles du toit du musée (il restait sans neige)
+      // `abri` : matière sous un toit, la neige n'y tombe pas
     let c = done.get(m) as THREE.MeshStandardMaterial;
     if (!c) { c = m.clone(); done.set(m, c);
       c.onBeforeCompile = (sh) => { sh.uniforms.snB = base;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSnP; varying float vSnN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSnP = (modelMatrix * vec4(position, 1.0)).xyz; vSnN = normalize(mat3(modelMatrix) * normal).y;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSnP; varying float vSnN; uniform float snB;').replace('#include <color_fragment>', `#include <color_fragment>
-          { float wv = sin(vSnP.x * 3.1 + vSnP.z * 2.3) * 0.5 + sin(vSnP.z * 5.3 - vSnP.x * 1.7) * 0.3; float k = smoothstep(0.42, 0.56, abs(vSnN) + wv * 0.1) * smoothstep(1.35, 1.6, vSnP.y - snB);
-            diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.70, 0.78, 0.90), vec3(0.86, 0.90, 0.95), 0.5 + 0.5 * wv), k * 0.94); }`); }; }
+          { float wv = sin(vSnP.x * 3.1 + vSnP.z * 2.3) * 0.5 + sin(vSnP.z * 5.3 - vSnP.x * 1.7) * 0.3; float snRelief = 1.0;
+            #ifdef USE_MAP
+              snRelief = clamp(0.82 + 0.5 * dot(sampledDiffuseColor.rgb, vec3(0.333)), 0.84, 1.04);   // les rangs de tuiles se devinent sous la neige
+            #endif
+            float k = smoothstep(0.42, 0.56, abs(vSnN) + wv * 0.1) * smoothstep(1.35, 1.6, vSnP.y - snB);
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.70, 0.78, 0.90), vec3(0.86, 0.90, 0.95), 0.5 + 0.5 * wv) * snRelief, k * 0.94); }`); }; }
     o.material = c;
   });
 }
