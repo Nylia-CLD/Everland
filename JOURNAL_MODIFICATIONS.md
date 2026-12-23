@@ -1094,3 +1094,4 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Béret et bob : une fleur crème à cœur doré, avec sa feuille, posée sur le côté (comme sur la planche).
 - Nouveau : capeline (Capeline, 1 700) avec un très large bord souple ondulé, une calotte basse, un ruban de couleur, un grand nœud dans le dos et une fleur.
 - Planche : planches/Chapeaux-planche.jpg. Le chapeau de paille, la casquette et le bonnet sont des modèles Blender : on peut y ajouter la fleur plus tard.
+- Hache v3 (PR 117) : gestes revérifiés (élan levé derrière l'épaule, tranchant qui mène au coup avec userData.spin → π/2) ; rien à changer.
