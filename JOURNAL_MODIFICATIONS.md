@@ -796,6 +796,11 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 11h45 : étape 2, sons des actions muettes (2.4) et réglages (2.6)
+- game/src/son/gestes.ts : 13 nouveaux sons calculés (pelle, plouf, arrosage, élan d'outil, miel, fruits qui tombent, envol, fête, bâtiment fini, refus, caméra, apparition, aménagement). Gestes d'outils de la joueuse (dig, chop, swing, water, cast, shoot, recoil, dive, fish, échelle) : son joué seulement si le jeu n'en a pas déjà joué un. Gestes des habitants (arroser, pêcher, creuser…) entendus à moins de 9 m, plus doux avec la distance. Actions du jeu écoutées sans être modifiées : ruche, fruits qui tombent, voyage, bâtiment fini, début de fête, bestiole surprise, changement de vue, pose refusée, entrée et sortie de l'aménagement.
+- Vérifié dans le jeu (journal des sons) : chaque action joue bien son son, aucune erreur. Réglages 2.6 vérifiés : Musique, Ambiance et Bruitages et voix sont indépendants et gardés.
+- Pas testé : l'écoute elle-même. Liste pour la créatrice : /mnt/project-files/sons/A_ECOUTER_23-12.md
+
 ### 23/12 6h : établi, 2e passe (5.4)
 - ui/theme-clair.css : la carte choisie n'est plus rognée en haut à gauche ; bouton « Fabriquer » toujours visible (au téléphone debout et couché, il sortait de la fiche) ; au téléphone debout, grille en 3 colonnes au-dessus et fiche compacte en dessous ; pied de fenêtre décollé du bord.
 
