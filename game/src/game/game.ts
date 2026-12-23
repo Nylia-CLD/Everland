@@ -11,6 +11,7 @@ import { VITRINE } from '../world/airport';
 import { DetailsVivants } from '../world/details3d';
 import { ICI } from '../world/vent';
 import { buildTerrain, buildWater, grow26 } from '../world/terrain';
+import { MATIERE } from '../world/sols';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { CAMPEURS } from '../actors/habitants3d';
 import { Toy, Look, Mood, toolMesh } from '../actors/toy';
@@ -3993,6 +3994,7 @@ export class Game {
     const S = this.settings;
     ((this.sfx.musVol = S.music / 100), (this.sfx.ambVol = S.amb / 100), (this.sfx.sfxVol = S.sfx / 100), this.sfx.setVolumes());
     const Q = this.qEff();
+    MATIERE.value = Q === 'basse' ? 0 : 1; // grain et relief fins du sol : seulement si la machine suit
     if ((this.resize(), this.sun)) {
       this.sun.castShadow = S.shadows;
       const m = Q === 'haute' ? 2048 : Q === 'moyenne' ? 1536 : 1024;

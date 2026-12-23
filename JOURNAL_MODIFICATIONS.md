@@ -3,6 +3,14 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — décor, deuxième passe : sols, chemins et falaises (branche claude/project-thread-goumd8)
+- Nouveau fichier `game/src/world/sols.ts` : cartes de matière peintes en code. Herbe à vrais brins, sable avec grains, rides du vent, galets et algues, neige avec relief, traces d'oiseau et de lapin, aiguilles de pin.
+- Bords neige/sable et neige/herbe fondus ; plus de taches vert vif sous la neige ni de liseré vert au pied des falaises.
+- Chemins : pierres un peu bombées, grain, usure, mousse dans les joints. Falaises : grain, taches, relief.
+- Matières fines coupées en qualité « basse » (`MATIERE`, réglé dans `applySettings`). Essais : `window.__matiere.value = 1`.
+- Coût mesuré sans carte graphique, sol plein écran : environ +13 % en qualité basse, +25 % en moyenne et haute. Pas mesuré sur une vraie carte graphique.
+- Reste : toits et murs des maisons, plus de vie à l'écran. Planche : `planches/Decor-16-sols.jpg`.
+
 ## 23/12 — décor, deuxième passe : toits et nuit (branche claude/project-thread-goumd8)
 - Toit du musée : ardoises (`ardoises()` dans `deco.ts`, qui pose la texture d'après la pente) et neige l'hiver. Il restait sans neige car `snowRoof` saute les pièces qui ont un nom, réservées aux parties animées. La façade ne change pas.
 - Neige sur les toits : les rangs de tuiles se devinent dessous.
