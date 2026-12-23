@@ -8,7 +8,6 @@ import { mailbox, flowerRow, shrub } from './deco';
 
 export type Facade = 'briques' | 'bois' | 'pierre' | 'crepi';
 export const FACADES: Facade[] = ['briques', 'bois', 'pierre', 'crepi'];
-export const FACADE_NAME: Record<Facade, string> = { briques: 'Briques', bois: 'Bardage bois', pierre: 'Pierre', crepi: 'Crépi et colombages' };
 
 const texCache = new Map<string, { map: THREE.Texture; bump: THREE.Texture }>();
 function rng(seed: number) { let s = seed || 1; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }

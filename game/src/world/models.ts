@@ -114,7 +114,3 @@ export function model(name: string, opts: { width?: number; height?: number; sca
   const b2 = new THREE.Box3().setFromObject(c); c.position.y -= b2.min.y; // posé au sol
   return g;
 }
-/** recolorer les matériaux dont la couleur ressemble à `from` (ex. toit orange → bleu) */
-export function recolor(obj: THREE.Object3D, pick: (c: THREE.Color, m: THREE.Material) => boolean, to: number) {
-  obj.traverse((o: any) => { if (o.isMesh) { const m = o.material as THREE.MeshStandardMaterial; if (pick(m.color, m)) { const n = m.clone(); n.color.setHex(to); if (n.map) n.color.multiplyScalar(1.6); o.material = n; } } });
-}

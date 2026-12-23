@@ -512,15 +512,6 @@ export function townHall2() {
   g.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }
-export function mayorTent() {
-  // tente des services aux habitants (en attendant la mairie)
-  const g = new THREE.Group(); const c1 = M(0x5ab48a, 0.8), c2 = M(0xfff6e0, 0.8);
-  for (let k = 0; k < 8; k++) { const p = new THREE.Mesh(new THREE.ConeGeometry(2.0, 2.4, 8, 1, true, (k / 8) * Math.PI * 2, Math.PI / 4), k % 2 ? c1 : c2); p.position.y = 1.2; p.material.side = THREE.DoubleSide; p.castShadow = true; g.add(p); }
-  g.add(cyl(M(0x8a5a36), 0, 0, 0, 0.06, 2.8, 0.06, 6)); const fl = box(M(0xf0705f), 0.25, 2.65, 0, 0.45, 0.25, 0.02); fl.name = 'flag'; g.add(fl);
-  g.add(box(M(0x3a2a22, 0.9), 0, 0.6, 1.62, 0.9, 1.2, 0.05));
-  const sg = sign('SERVICES', 1.4); sg.position.set(0, 1.55, 1.45); sg.rotation.x = -0.3; g.add(sg);
-  return g;
-}
 /** boîte aux lettres en forme de toute petite maison : poteau, maisonnette à toit pointu, fente, petite porte ronde, drapeau, fleurs au pied */
 export function mailbox(roofCol: number, x: number, z: number) {
   const g = new THREE.Group(); const wood = M(0x9a6a44, 0.8), wall = M(0xfff4e0, 0.8), rm = M(roofCol, 0.55);
@@ -591,30 +582,6 @@ function hueSwap(tex: THREE.Texture, to: number): THREE.Texture {
   const d = x.getImageData(0, 0, c.width, c.height); const target = new THREE.Color(to); const th = { h: 0, s: 0, l: 0 }; target.getHSL(th); const tmp = new THREE.Color(); const hsl = { h: 0, s: 0, l: 0 };
   for (let i = 0; i < d.data.length; i += 4) { tmp.setRGB(d.data[i] / 255, d.data[i + 1] / 255, d.data[i + 2] / 255); tmp.getHSL(hsl); if (hsl.s > 0.45 && (hsl.h < 0.075 || hsl.h > 0.96)) { tmp.setHSL(th.h, Math.min(1, th.s * 0.95), hsl.l); d.data[i] = tmp.r * 255; d.data[i + 1] = tmp.g * 255; d.data[i + 2] = tmp.b * 255; } }
   x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = tex.colorSpace; t.flipY = tex.flipY; t.wrapS = tex.wrapS; t.wrapT = tex.wrapT; hueCache.set(key, t); return t;
-}
-export function airport2() {
-  // terminal sur pilotis : pontons en planches, terminal crème et bleu à auvent rayé, tour de contrôle
-  const g = new THREE.Group(); const deck = planks(10, 8); g.add(deck);
-  for (let x = -4.6; x <= 4.6; x += 2.3) for (const z of [-3.7, 3.7]) g.add(cyl(M(0x8a5a36, 0.9), x, -1.7, z, 0.13, 1.75, 0.13, 8));
-  rails(g, 10, 8, [[-1, 0.6]]);
-  const wall = M(0xfff6ea, 0.85), blue = M(0x3a8ad8, 0.6);
-  g.add(rbox(wall, -1.2, 0.12, -1.0, 5.4, 2.3, 3.6, 0.15)); g.add(rbox(blue, -1.2, 0.12, -1.0, 5.45, 0.4, 3.65, 0.06));
-  const r = roof(blue, 5.6, 3.8, 1.0, 2.4, 0.3); r.position.set(-1.2, 0, -1.0); g.add(r);
-  // auvent rayé
-  for (let k = 0; k < 8; k++) { const s = box(M(k % 2 ? 0xffffff : 0x3a8ad8, 0.7), -3.3 + k * 0.6, 2.05, 1.18, 0.6, 0.06, 0.8); s.rotation.x = 0.35; g.add(s); }
-  g.add(rbox(M(0x4a7ab0, 0.4), -1.2, 0.12, 0.82, 1.2, 1.75, 0.06, 0.04)); g.add(box(M(0x9ad8f0, 0.1, { emissive: 0x5aa8d0, emissiveIntensity: 0.3 }), -1.2, 1.25, 0.87, 0.9, 0.9, 0.02));
-  for (const x of [-3.2, 0.8]) { const w = windowPane(1.0, 0.8); w.position.set(x, 1.6, 0.82); g.add(w); }
-  const sg = sign('AÉROPORT', 1.8); sg.position.set(-1.2, 2.75, 0.92); g.add(sg);
-  // tour de contrôle
-  g.add(cyl(wall, 3.2, 0.12, -2.3, 0.55, 3.2, 0.5, 18)); g.add(cyl(blue, 3.2, 1.2, -2.3, 0.57, 0.2, 0.57, 18));
-  g.add(cyl(M(0x9ad8f0, 0.05, { transparent: true, opacity: 0.75, emissive: 0x5aa8d0, emissiveIntensity: 0.3 }), 3.2, 3.3, -2.3, 0.75, 0.6, 0.75, 18)); g.add(cyl(blue, 3.2, 3.9, -2.3, 0.85, 0.18, 0.85, 18)); g.add(sph(M(0xf0705f, 0.4, { emissive: 0xff4030, emissiveIntensity: 0.6 }), 3.2, 4.2, -2.3, 0.12));
-  // manche à air, bouées, plantes
-  g.add(cyl(M(0xffffff), 4.4, 0.12, 3.2, 0.04, 2.2, 0.04, 6)); const sock = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.7, 10, 1, true), M(0xff7a3a, 0.7, { side: THREE.DoubleSide })); sock.rotation.z = Math.PI / 2; sock.position.set(4.75, 2.2, 3.2); sock.name = 'sock'; g.add(sock);
-  for (const [x, z] of [[-4.4, 1.4], [1.6, 1.4]]) { const p = model('bush', { width: 0.8 }); p.position.set(x, 0.12, z); g.add(p); }
-  const buoy = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.09, 8, 18), M(0xf04a4a, 0.5)); buoy.position.set(-4.95, 0.75, -2.5); buoy.rotation.y = Math.PI / 2; g.add(buoy);
-  const pl = seaplane(); pl.position.set(2.6, -0.55, 6.0); pl.rotation.y = Math.PI / 2; pl.name = 'plane'; g.add(pl);
-  g.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return g;
 }
 /** plancher en lattes (w × d), centré */
 export function planks(w: number, d: number) {

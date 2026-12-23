@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { itemMesh } from '../world/props';
 import { toolMesh, Toy } from '../actors/toy';
-import { drawSprite } from '../world/spriteobj';
 import { itemDef, FISH, BUGS } from '../core/data';
 
 // Icônes d'objets rendues en 3D (mêmes modèles que dans le jeu), dessinées dans des <canvas>.
@@ -90,7 +89,7 @@ function inkOutline(src: HTMLCanvasElement) {
 /** remplit tous les <canvas class="thumb" data-id> d'un conteneur */
 export function fillThumbs(root: HTMLElement) {
   root.querySelectorAll<HTMLCanvasElement>('canvas.thumb[data-id]').forEach((cv) => {
-    const id = cv.dataset.id!; if (id.startsWith('sp_')) { cv.width = cv.height = SIZE; drawSprite(id, cv); return; } let src = cache.get(id);
+    const id = cv.dataset.id!; let src = cache.get(id);
     if (!src) { try { src = render(id); cache.set(id, src); } catch { return; } }
     cv.width = cv.height = SIZE; cv.getContext('2d')!.drawImage(src, 0, 0);
   });

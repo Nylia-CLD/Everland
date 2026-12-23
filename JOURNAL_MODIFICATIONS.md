@@ -3,6 +3,10 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — 10.8, 2e passe : code mort (branche claude/leger-108)
+- `world/sprites.gen.ts` + `world/spriteobj.ts` → `game/archives/` (aucun id `sp_…` dans le jeu) ; `ui/thumbs.ts` et `world/interior.ts` n'y font plus appel. Code du jeu 4,11 → 3,29 Mo, chaque HTML 26,3 → 25,5 Mo.
+- Supprimés car exportés mais jamais utilisés nulle part (recherche sur tout le dépôt, tests et bots compris) : PRICES (data), clockOffset (net), mayorTent et airport2 (deco), FACADE_NAME (house2), mannequin20 et potAncien (interior), preview et waterLevel (map), recolor (models), OBJETS3D, PRODUITS3D, grassTuft, moneySpot, townHall, boardwalk, lureBowl, FURN_SIZE, dinoSkeleton (props), unionS (sdf), tRex, triceratops, longNeck (skeleton). Rien de visible ne change (Vite les enlevait déjà du fichier final).
+- Essais : bots/duo/duo.mjs 10/10, game/tests/demarrage.mjs --rapide 8/8.
 ## 23/12 (matin) — nouveautés vérifiées à deux (branche claude/duo-solo-verif)
 - `game.ts claimDuo(key, fn)` : à deux sur l'île, l'hôte attribue l'action à la première (net.op('pick')). Utilisé pour légumes, baies, buissons, pickUp (coquillages, objets spéciaux, fleurs, herbes), fossiles, Poufs enterrés, souches.
 - Présence : `sit` et `lie` envoyés, appliqués chez l'autre (anim.sit, rotation.x). `useSeat` refuse une place déjà prise par l'autre.
