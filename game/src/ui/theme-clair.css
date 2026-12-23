@@ -725,3 +725,21 @@ body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
 .ob-stamp.ready:hover { animation-play-state: paused !important; }
 .ob-ready { animation: obHint 2.4s ease-in-out infinite; }
 @keyframes obHint { 50% { opacity: .65; } }
+
+/* =====================================================================
+   5.8 MENUS DES LIEUX, 2e passe (23/12) : au téléphone, l'étiquette « Vendre à… / Dons au musée »
+   passe au-dessus de la bulle (elle cachait les objets) ; listes en 2 colonnes, textes un peu plus petits
+   ===================================================================== */
+@media (max-width: 700px) {
+  .b2-label { left: 50% !important; top: -6px !important; transform: translate(-50%, -100%); width: max-content; max-width: 86vw; font-size: 13px !important; line-height: 1.25; padding: 4px 12px !important; text-align: center; white-space: normal; }
+  .bag2:has(.b2-label) { top: 150px !important; }
+  .win:not(.phone) header h3 { font-size: 21px !important; white-space: normal !important; padding: 0 !important; max-width: calc(100% - 110px) !important; margin-left: auto !important; margin-right: auto !important; text-align: center; }
+  .win:not(.phone) .cards .card .ctitle { font-size: 13px !important; line-height: 1.15; }
+  .win:not(.phone) .cards .card p.small { font-size: 11px !important; }
+  .win:not(.phone) .cards .card .cfoot { flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .win:not(.phone) .cards .card .cfoot .btn { padding: 6px 12px !important; font-size: 13px !important; }
+}
+@media (min-width: 701px) {
+  .b2-label { top: -4px !important; left: 50% !important; transform: translate(-50%, -100%); white-space: nowrap; }
+  .bag2:has(.b2-label) { top: 62px !important; }
+}
