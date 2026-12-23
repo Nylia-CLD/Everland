@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { M, cyl, rbox } from './props';
 import { rondin } from './camping3d';
+import { grainAuto } from './grainMeubles';
 import { E, V, anneau, decoupe, dessin, fini, jit, pose, tige, tour } from './jardin3d';
 
 const G = () => new THREE.Group();
@@ -55,4 +56,4 @@ const PLATS: (() => THREE.Group)[] = [
   () => { const g = G(), c = M(0x5f93b5, 0.5), cl = M(0xfdf6e6, 0.5); g.add(rbox(c, 0, 0.004, 0, 0.42, 0.075, 0.28, 0.05), rbox(cl, 0, 0.074, 0, 0.44, 0.012, 0.3, 0.05), rbox(M(0xe0a453, 0.85), 0, 0.082, 0, 0.39, 0.012, 0.25, 0.04)); for (const s of [-1, 1]) g.add(tige(c, [V(s * 0.205, 0.068, -0.06), V(s * 0.262, 0.074, -0.035), V(s * 0.262, 0.074, 0.035), V(s * 0.205, 0.068, 0.06)], 0.013, 16, 10)); for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) g.add(pose(quartier(0.085, (i + j) % 2 ? 0xf7dc8c : 0xf4e6b8, (i + j) % 2 ? 0xd8543c : 0xb9c85a), -0.156 + i * 0.052, 0.124, -0.078 + j * 0.078, 0.35, 1.2)); for (let k = 0; k < 46; k++) g.add(pose(rbox(M([0xd99642, 0xeab868, 0xc98432][k % 3], 0.85), 0, 0, 0, 0.018, 0.014, 0.016, 0.004), (jit(k) - 0.5) * 0.36, 0.122 + jit(k + 7) * 0.012, (jit(k + 3) - 0.5) * 0.225, 0, k)); g.add(menthe(0.02, 0.142, 0, 1.1)); return g; },
 ];
 /** modèle d'un plat « plat26_n », ou null */
-export function platMesh(id: string): THREE.Group | null { const f = PLATS[+id.slice(7)]; return id.startsWith('plat26_') && f ? fini(f()) : null; }
+export function platMesh(id: string): THREE.Group | null { const f = PLATS[+id.slice(7)]; return id.startsWith('plat26_') && f ? grainAuto(fini(f()), 1, 0.45) as THREE.Group : null; }   // 23/12 (8.2) : grain fin (pâte, croûte, émail)
