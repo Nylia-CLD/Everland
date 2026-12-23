@@ -83,7 +83,8 @@ function plate(m: THREE.Material, outline: [number, number][], depth: number, be
 }
 /** contour lisse : points de contrôle → courbe fermée échantillonnée */
 function smoothOutline(pts: [number, number][], n = 48): [number, number][] { const c = new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))); return c.getPoints(n).map((v) => [v.x, v.y]); }
-/** variantes de couleur des outils (personnalisation à l'établi) : manche, métal, accent */
+/** variantes de couleur des outils (personnalisation à l'établi) : manche, métal, accent
+ *  (manche : aussi le bambou de la perche 0xd8c27a et le corps émaillé de l'arrosoir 0xf1e3c6, modèles du 22/12) */
 export const TOOL_SKINS: { name: string; h: number; m: number; a: number }[] = [
   { name: 'Naturel', h: 0xc48c56, m: 0xc8ced8, a: -1 }, { name: 'Cerise', h: 0xd9534f, m: 0xd0d6de, a: 0xf6e7c8 }, { name: 'Lagon', h: 0x4f8fd9, m: 0xd0d6de, a: 0xf6d36a },
   { name: 'Sapin', h: 0x4f9a5a, m: 0xc8ced8, a: 0xe8c070 }, { name: 'Bonbon', h: 0xf29bb8, m: 0xe6eaf0, a: 0x9ad8e8 }, { name: 'Doré', h: 0x7a4f30, m: 0xd8b048, a: 0xd8b048 },
@@ -96,7 +97,7 @@ export function toolMesh(key: string): THREE.Group {
   if (V && +vs) { const tint = (c: number, to: number, k: number) => new THREE.Color(c).lerp(new THREE.Color(to), k).getHex();
     g.traverse((o) => { const me = o as THREE.Mesh; if (!me.isMesh) return; const mt = me.material as THREE.MeshPhysicalMaterial; if (!mt?.color || mt.map) return; const c = mt.color.getHex(), r = mt.roughness;
       const sheen = (mt as any).sheen > 0;
-      if (c === TOOL_COLORS.wood || c === 0xd8b46a || c === 0xa8c870 || c === 0xa8744a) me.material = sheen ? plush(V.h, r) : gloss(V.h, r);
+      if (c === TOOL_COLORS.wood || c === 0xd8b46a || c === 0xa8c870 || c === 0xa8744a || c === 0xd8c27a || c === 0xf1e3c6) me.material = sheen ? plush(V.h, r) : gloss(V.h, r);
       else if (c === 0x8a5a36 || c === 0xb08a48 || c === 0x84a454 || c === 0x7a5232) me.material = sheen ? plush(tint(V.h, 0x000000, 0.3), r) : gloss(tint(V.h, 0x000000, 0.3), r);
       else if (TOOL_METALS.has(c)) me.material = gloss(tint(c, V.m, 0.75), r);
       else if (V.a >= 0 && TOOL_ACCENTS.has(c)) me.material = sheen ? plush(V.a, r) : gloss(V.a, r); }); }

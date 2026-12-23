@@ -1083,3 +1083,4 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Kimono : on aurait dit un pull à bande blanche. Il a maintenant un col croisé qui descend jusqu'à l'obi, et un nœud d'obi dans le dos.
 - Nouveau, d'après la planche 9 : chemise à col (pointes de col, patte boutonnée, poche), haut et jupe plissée, béret penché, bob surpiqué. Ils sont en vente avec les autres tenues et accessoires, et les mannequins de la boutique les portent.
 - Planche : planches/Vetements-avant-apres.jpg. Vérifié : tsc, tests/scen.mjs. Non vérifié : achat en boutique, menu « Mon look ».
+- Variantes de couleur (établi) : l'arrosoir (corps émaillé) et la perche (bambou) ne changeaient pas de couleur avec les nouveaux modèles ; ajoutés à la liste des couleurs de manche (toy.ts toolMesh). Les 8 outils vérifiés avec 4 variantes : /mnt/project-files/animations/gif/variantes-outils.jpg.
