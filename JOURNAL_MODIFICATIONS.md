@@ -3,6 +3,12 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (5 h) — le jeu ne démarrait plus du mercredi au samedi (personnage absent, impossible de bouger)
+- **Signalé par la créatrice** à 1 h 27, dans les deux versions, même île remise à zéro. Reproduit avec les fichiers livrés.
+- **Cause** : la visiteuse (mercredi à vendredi, 9.7) et l'événement du samedi (9.9) lisaient `this.save` pendant la construction de l'île, alors que la partie n'était installée qu'après, dans `start`. L'erreur arrêtait tout. Le mardi, rien ne se voyait.
+- **Correctif** : PR 122 pour la visiteuse, puis ici `prepareSave()` installe la partie AVANT `setIsland` (le samedi est réparé aussi, et la visiteuse est bien là dès l'arrivée). Bestioles, surprises du jour, animaux et échelles passent par `safe()` : une panne y est signalée mais ne bloque plus le personnage. `persist()` n'écrit rien avant le démarrage.
+- **Test obligatoire avant chaque livraison** : `node game/tests/demarrage.mjs` (7 jours, 4 saisons, fêtes, minuit, partie neuve puis rechargée, surprises en panne) ou `--rapide` (aujourd'hui, demain, samedi). Il échoue sur les fichiers livrés cette nuit.
+
 ## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
 - Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
 - Le code source est dans game/ ; les HTML se reconstruisent avec `cd game && npm install && npm run build && node scripts_single.mjs`. Ne jamais modifier les HTML à la main.

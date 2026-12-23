@@ -36,9 +36,10 @@ async function joue(p, err) {
   await p.waitForFunction(() => window.__game?.started, null, { timeout: 60000 }).catch(() => {});
   await p.waitForTimeout(5000);
   // ferme les bulles d'accueil comme une joueuse
-  for (let k = 0; k < 12 && await p.evaluate(() => window.__game?.ui?.dialogOpen); k++) { await p.keyboard.press('Space'); await p.waitForTimeout(500); }
+  const bulles = async () => { for (let k = 0; k < 12 && await p.evaluate(() => window.__game?.ui?.dialogOpen); k++) { await p.keyboard.press('Space'); await p.waitForTimeout(500); } };
+  await bulles();
   const a = await etat(p); if (!a.ok) return a.pourquoi;
-  let d = 0; for (const t of ['KeyS', 'KeyD', 'KeyW', 'KeyA']) { await p.keyboard.down(t); await p.waitForTimeout(2500); await p.keyboard.up(t); const b = await etat(p); if (!b.ok) return b.pourquoi; d = Math.max(d, Math.hypot(b.x - a.x, b.z - a.z)); if (d > 0.25) break; }
+  let d = 0; for (const t of ['KeyS', 'KeyD', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyW', 'KeyA']) { await bulles(); await p.keyboard.down(t); await p.waitForTimeout(2500); await p.keyboard.up(t); const b = await etat(p); if (!b.ok) return b.pourquoi; d = Math.max(d, Math.hypot(b.x - a.x, b.z - a.z)); if (d > 0.25) break; }
   if (d <= 0.25) return 'le personnage n\'avance pas avec les touches';
   return err.length ? 'erreur : ' + err[0] : '';
 }
@@ -57,8 +58,10 @@ async function un(c) {
     }
     r = await joue(p, c.panne ? [] : err);
     if (!r) { etape = 'partie existante'; await p.evaluate(() => window.__game.persist()); await p.waitForTimeout(1500); await p.reload(); r = await joue(p, c.panne ? [] : err); }
-  } catch (e) { r = 'erreur : ' + (err[0] ?? e.message.split('\n')[0]); }
+  } catch (e) { r = 'erreur : ' + ((!c.panne && err[0]) || e.message.split('\n')[0]); }
   if (r) rate++; console.log((r ? 'RATÉ ' : 'ok   ') + c.f.padEnd(5) + c.d.toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric' }) + (c.panne ? ', surprises en panne' : '') + (r ? ` (${etape}) : ${r}` : '')); await b.close();
 }
+const nom = (c) => `${c.f} ${c.d.getDate()}/${c.d.getMonth() + 1}${c.panne ? ' panne' : ''}`, filtre = args.find((a) => a.startsWith('--cas='))?.slice(6).split(',');   // --cas="jeu 31/10,TEST 23/12 panne"
+if (filtre) cas.splice(0, cas.length, ...cas.filter((c) => filtre.includes(nom(c))));
 const file = [...cas]; await Promise.all([0, 1].map(async () => { while (file.length) await un(file.shift()); }));
 console.log(rate ? `\n${rate} démarrage(s) raté(s) sur ${cas.length} : NE PAS LIVRER` : `\n${cas.length} démarrages réussis : on peut livrer`); process.exit(rate ? 1 : 0);

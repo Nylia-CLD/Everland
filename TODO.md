@@ -420,6 +420,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Fabriquer avec ce qu'il y a dans les coffres, plusieurs à la fois (− / + / Max).
 - [x] Collisions : murs invisibles du musée et du camping retirés, meubles bloquants là où on les voit (0.3)
 - [x] Objets qui flottent : boutique, aéroport, camping, ponts, étal de miel (0.4)
+- [x] Personnage jamais apparu, impossible de bouger, dans les deux versions (signalé le 23/12 à 1 h 27) : réparé, test de démarrage ajouté
 - [x] Panneaux de l'aéroport, tablette de la mairie, porte-parapluies de la boutique (contrôle du 22/12 au soir)
 - [x] Objets tombés : posés au ras du sol d'après leur vraie forme (brochette, fleurs, graines, navet flottaient ; flocon et fleurs enfoncés) (445 objets mesurés, 22/12)
 - [x] Même taille dans l'arbre, au sol et en main ; insectes plus grands (0.5)
