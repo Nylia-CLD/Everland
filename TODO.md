@@ -657,6 +657,6 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 
 ## 23/12 — matières plus riches (demande : textures bien meilleures partout)
 - [x] Outils : veinage du bois, grain du cuir et de la peinture, or brossé (planches/Outils-matieres.jpg)
-- [ ] Meubles (meubles3d.ts : wood, fabric, gold) : même grain
+- [x] Meubles (meubles3d.ts) : bois veiné le long des planches, or brossé, peinture grenée (planches/Meubles-matieres.jpg)
 - [ ] Vêtements et chapeaux : trame de tissu
 - [ ] Objets du sac et récoltes
