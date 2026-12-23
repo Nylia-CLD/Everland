@@ -174,6 +174,8 @@ export class UI {
   toast(t: string, big = false) {
     // alertes discrètes : sans émoji décoratif au début, jamais en « grosse » alerte (21/12)
     t = noEmoji(String(t ?? ''));
+    // au doigt, pas de clavier : les touches citées deviennent les boutons de l'écran (23/12)
+    if (this.root.classList.contains('tactile')) t = t.replace(/\bavec Espace\b/g, 'avec le bouton A').replace(/\bEspace\b/g, 'Bouton A').replace(/\bÉchap\b/g, 'Annuler');
     const e = h('div', 'toast'); e.textContent = t; this.toasts.append(e);
     setTimeout(() => e.classList.add('out'), big ? 2800 : 2100); setTimeout(() => e.remove(), big ? 3200 : 2500);
     while (this.toasts.children.length > 3) this.toasts.firstChild!.remove();
@@ -441,7 +443,7 @@ export class UI {
     const draw = () => {
       const o = objectifsHtml(this.g);
       this.open('objectifs', 'Objectifs', 'star', o.html, { cls: 'wide objwin' });
-      this.panel.querySelectorAll<HTMLElement>('[data-claim]').forEach((b) => (b.onclick = () => { const gain = claimStamp(this.g, b.dataset.claim!); if (gain) { this.g.sfx.play('coin'); this.toast(`Tampon récupéré : +${money(gain)} Poufs`); this.refresh(); } draw(); }));
+      this.panel.querySelectorAll<HTMLElement>('[data-claim]').forEach((b) => (b.onclick = () => { const gain = claimStamp(this.g, b.dataset.claim!); if (gain) { this.g.sfx.play('coin'); this.toast(`Joli tampon ! +${money(gain)} Poufs`); this.refresh(); } draw(); }));
     };
     this.rerender = draw; draw();
   }
@@ -478,7 +480,7 @@ export class UI {
     const g = this.g; const PRICE = 300;
     this.listWin('skins', 'Personnaliser mes outils', 'star', () => TOOLS.filter((t) => t.id !== 'none').map((t) => { const cur = ((g.save as any).toolSkin ?? {})[t.id] | 0; const c: any = {
       html: `<div class="cthumb">${thumb('tool:' + t.id + (cur ? '#' + cur : ''))}</div><div class="ctitle">${esc(t.name.replace(/ \(.*\)/, ''))}</div><div class="small">${esc(TOOL_SKINS[cur].name)}</div><div class="tswatches">${TOOL_SKINS.map((v, i) => `<button class="sw ${i === cur ? 'on' : ''}" data-act="s${i}" title="${esc(v.name)}" style="background:linear-gradient(135deg,#${v.h.toString(16).padStart(6, '0')} 55%,#${v.m.toString(16).padStart(6, '0')} 55%)"></button>`).join('')}</div>` };
-      TOOL_SKINS.forEach((v, i) => (c['s' + i] = () => { if (i === cur) return; if (g.save.money < PRICE) return this.toast(`Il faut ${PRICE} Poufs pour repeindre un outil.`); g.save.money -= PRICE; g.setToolSkin(t.id, i); this.toast(`${t.name.replace(/ \(.*\)/, '')} : ${v.name} !`); this.refresh(); this.rerender?.(); }));
+      TOOL_SKINS.forEach((v, i) => (c['s' + i] = () => { if (i === cur) return; if (g.save.money < PRICE) return this.toast(`Repeindre un outil coûte ${PRICE} Poufs.`); g.save.money -= PRICE; g.setToolSkin(t.id, i); this.toast(`${t.name.replace(/ \(.*\)/, '')} : ${v.name} !`); this.refresh(); this.rerender?.(); }));
       return c; }), 190, 230, () => `${icon('coin', 22)}<b>${money(g.save.money)}</b> <span class="small">· ${PRICE} Poufs par changement de couleur · aussi au comptoir de la boutique</span>`, () => fillThumbs(this.panel));
   }
   openChest(key: string, nom = 'Coffre') {
