@@ -47,7 +47,8 @@ for (const [tel, dev] of TELS) {
   await p.goto(U); await p.waitForFunction(() => window.__game?.started && __game.island.buildings.length > 3, null, { timeout: 300000, polling: 500 });
   await p.waitForTimeout(4000);
   const rapport = [];
-  for (const [n, js] of ECRANS) {
+  const FILTRE = process.env.ECRANS?.split(',');
+  for (const [n, js] of ECRANS.filter(([e]) => !FILTRE || FILTRE.includes(e))) {
     await p.evaluate(() => { const ui = __game.ui; for (let k = 0; k < 6; k++) ui.closeDialog?.(); ui.closeAll?.(); if (__game.deco) __game.toggleDeco(); if (__game.placing) __game.cancelPlacing(); document.querySelectorAll('.rz-veil').forEach((x) => x.remove()); });
     await p.waitForTimeout(400);
     let err = ''; if (js) try { await p.evaluate(`(() => { const ui = __game.ui; ${js}; })()`); } catch (e) { err = String(e.message).split('\n')[0]; }
