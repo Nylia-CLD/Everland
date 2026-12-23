@@ -3,6 +3,14 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — hiver et crépuscule, d'après la note des bots (15,5/20) (branche claude/project-thread-goumd8)
+- Crépuscule : la lumière du ciel était rose, ce qui rendait la neige violette ; elle est maintenant pêche (`game.ts`, hemi).
+- Toits en tuiles l'hiver (`snowRoof`) : congères, tuiles découvertes par endroits, tranche de neige bleutée au bord. Seulement pour les matières marquées `tiles` (mairie, boutique, musée).
+- Pied des murs l'hiver (`murs.ts`, `muN`) : neige accumulée, aussi sur les piliers et bacs du parvis. Pas sur le tapis rouge.
+- Neige au sol (`sols.ts`) : petits tas en relief et pistes de bottes, creux plus bleus.
+- Camping : panneau « Réception » monté au-dessus de la traverse.
+- Vérifié : captures hiver jour, crépuscule et nuit, été au crépuscule, sans erreur de shader. Coût inchangé face à la mairie en été, sans carte graphique ; pas mesuré en hiver. Planche : `planches/Decor-20-hiver-et-crepuscule.jpg` (première image = avant).
+
 ## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
 - Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
 - `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.

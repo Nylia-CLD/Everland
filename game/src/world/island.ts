@@ -207,7 +207,7 @@ export class Island {
       bakeStatic(g));
     const pos = this.at(i, j, w, h);
     if (this.season === 'hiver' && !this.theme) snowRoof(g, pos.y);
-    matiereMurs(g, pos.y, kind === 'musee' ? 0.5 : 1);
+    matiereMurs(g, pos.y, kind === 'musee' ? 0.5 : 1, this.season === 'hiver' && !this.theme);
     (g.position.copy(pos),
       this.scene.add(g),
       this.block(i, j, w, h, 3),
@@ -334,6 +334,7 @@ export class Island {
         ),
         solid(mx, fz, len / 2 + 0.05, 0.25));
     }
+    matiereMurs(G, y, 0.7, this.season === 'hiver' && !this.theme);
     (this.scene.add(G), (b.extra = G));
   }
   /** espace du camping : clôture de corde sur piquets autour du camping (3 tailles), arche d'entrée en bois avec lanternes */

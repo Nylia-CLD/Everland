@@ -281,7 +281,7 @@ export function buildTerrain(season: Season, ground: Ground = 'normal') {
       float snField = d1 + (d2 - 0.5) * 0.3 + (d3 - 0.5) * 0.12;
       float snPatch = smoothstep(-0.06, 0.10, snField) * (1.0 - 0.6 * sTuft);
       float sn = snow * snPatch * topk * 0.96 * smoothstep(0.12, 0.40, vWP.y + (d2 - 0.5) * 0.5 + (d3 - 0.5) * 0.16) * (1.0 - 0.75 * smoothstep(0.1, 0.5, vPat.y));
-      vec3 snowCol = mix(vec3(0.66, 0.76, 0.90), vec3(0.82, 0.865, 0.92), smoothstep(0.25, 0.6, snField)) * mix(0.97, 1.03, d3);
+      vec3 snowCol = mix(vec3(0.60, 0.72, 0.89), vec3(0.83, 0.87, 0.92), smoothstep(0.25, 0.6, snField)) * mix(0.97, 1.03, d3);
       snowCol *= 1.0 + 0.05 * fin * (sBri.a - 0.5);
       { vec4 sm = texture2D(tSem, mat2(0.8, 0.6, -0.6, 0.8) * vWP.xz * 0.1); snowCol = mix(snowCol, pow(sm.rgb / max(sm.a, 0.004), vec3(2.2)), snow * sm.a * (1.0 - smoothstep(0.1, 0.35, px)) * 0.8); }   // pas dans la neige, aiguilles, feuilles
       diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(0.56, 0.53, 0.36), 0.62 * max(gk, smoothstep(0.02, 0.12, diffuseColor.g - diffuseColor.r) * (1.0 - vRock))), snow);   // sous la neige qui s'amincit : herbe d'hiver, paille pâle (avant : taches vert vif)
@@ -359,15 +359,20 @@ export function snowRoof(g: THREE.Object3D, y0: number) {
       // `abri` : matière sous un toit, la neige n'y tombe pas
     let c = done.get(m) as THREE.MeshStandardMaterial;
     if (!c) { c = m.clone(); done.set(m, c);
-      c.onBeforeCompile = (sh) => { sh.uniforms.snB = base;
+      const toit = { value: m.userData.tiles ? 1 : 0 };
+      c.onBeforeCompile = (sh) => { sh.uniforms.snB = base; sh.uniforms.snT = toit; sh.uniforms.snD = { value: detailTex() };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSnP; varying float vSnN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSnP = (modelMatrix * vec4(position, 1.0)).xyz; vSnN = normalize(mat3(modelMatrix) * normal).y;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSnP; varying float vSnN; uniform float snB;').replace('#include <color_fragment>', `#include <color_fragment>
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSnP; varying float vSnN; uniform float snB, snT; uniform sampler2D snD;').replace('#include <color_fragment>', `#include <color_fragment>
           { float wv = sin(vSnP.x * 3.1 + vSnP.z * 2.3) * 0.5 + sin(vSnP.z * 5.3 - vSnP.x * 1.7) * 0.3; float snRelief = 1.0;
             #ifdef USE_MAP
               snRelief = clamp(0.82 + 0.5 * dot(sampledDiffuseColor.rgb, vec3(0.333)), 0.84, 1.04);   // les rangs de tuiles se devinent sous la neige
             #endif
-            float k = smoothstep(0.42, 0.56, abs(vSnN) + wv * 0.1) * smoothstep(1.35, 1.6, vSnP.y - snB);
-            diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.70, 0.78, 0.90), vec3(0.86, 0.90, 0.95), 0.5 + 0.5 * wv) * snRelief, k * 0.94); }`); }; }
+            float haut = smoothstep(1.35, 1.6, vSnP.y - snB), k = smoothstep(0.42, 0.56, abs(vSnN) + wv * 0.1) * haut;
+            // grand toit de tuiles : congères douces, quelques rangs découverts, et une tranche de neige bleutée au bord (épaisseur)
+            float dr = texture2D(snD, vSnP.xz * 0.11 + 0.2).g, dt = texture2D(snD, vSnP.xz * 0.37).g, tr = snT * haut * (1.0 - smoothstep(0.3, 0.55, abs(vSnN)));
+            if (snT > 0.5) { wv = clamp((dr - 0.5) * 4.0 + (dt - 0.5) * 1.6, -1.0, 1.0); snRelief = mix(snRelief, 1.0, 0.55 + 0.4 * smoothstep(-0.2, 0.5, wv)); k *= 1.0 - 0.8 * smoothstep(0.62, 0.95, -wv); }
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.62, 0.72, 0.88), vec3(0.86, 0.90, 0.95), 0.5 + 0.5 * wv) * snRelief, k * 0.94);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.67, 0.86), tr); }`); }; }
     o.material = c;
   });
 }
