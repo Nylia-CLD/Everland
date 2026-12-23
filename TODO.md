@@ -645,7 +645,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Planche de tous les chapeaux, lunettes et tenues sur 6 espèces
 - [x] Capuches visibles dans le dos, kimono à col croisé
 - [x] Chemise, jupe plissée, béret, bob (planche 9)
-- [ ] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) ne propose pas encore les nouveaux
+- [x] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) propose maintenant les nouveaux
 - [ ] La grenouille : un bonnet lui cache les yeux
 
 ## 23/12 — couleurs des outils (feuille de route 1.11)
@@ -673,3 +673,4 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Modèle d'après la planche : montants parallèles épais, bagues à rivets, chapeaux et patins vert sauge, fleur (planches/Echelle-v3-avant-apres.jpg)
 ## 23/12 — perche v3
 - [x] Modèle d'après la planche : bambou doré, nœuds vert sauge, poignée en cuir croisé, embouts à rivets, fleur (planches/Perche-v3-avant-apres.jpg)
+- [ ] Passeport : vignettes Bob et Jupe plissée cadrées plus gros que les autres

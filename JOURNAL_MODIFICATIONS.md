@@ -52,6 +52,9 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Le bois n'est veiné que s'il est brun ; la fleur crème et les feuilles prennent le grain fin.
 - Vérifié : planche Outils-matieres.jpg (gros plan du manche, pelle et hache entières), tsc. Pas vérifié : en jeu sur une vraie carte graphique ; scen échoue sur main aujourd'hui (démarrage du mercredi, signalé au fil stabilité).
 - Suite possible : même matière sur les meubles (meubles3d.ts), les vêtements et les objets du sac.
+## 23/12 (nuit) — Création du personnage : nouveaux vêtements et chapeaux (branche claude/mon-look)
+- `ui/ui.ts`, `creator()` : la tenue propose aussi Chemise et Jupe plissée ; l'accessoire propose aussi Béret, Bob et Capeline (modèles des PR 113 et 119).
+- Vérifié : captures du passeport (onglets Tenue et Accessoire). Petit défaut restant : les vignettes Bob et Jupe plissée sont cadrées plus gros que les autres.
 
 ## 23/12 (nuit) — Couleurs des outils (1.11) (branche claude/outils-couleurs)
 - Cause : les 8 couleurs de l'établi (`TOOL_SKINS`, `toolMesh` dans `actors/toy.ts`) repeignaient les anciennes couleurs des outils (bois clair, gris métal, rouge). Les outils refaits en vert sauge et or ne changeaient presque plus.
