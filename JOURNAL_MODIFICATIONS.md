@@ -1265,3 +1265,5 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 ## 23/12 — maisons des habitants (7.8) : chacune son décor
 - villagerdeco.ts : STYLE_HABITANT donne à chaque habitant un papier peint, un sol et des rideaux d'après son caractère (Mochi cuisine à carreaux, Balun nuit étoilée et moquette, Noisette bibliothèque en planches et chevrons, Gaston rayures marine et or sur damier, Paquerette feuilles et tomettes…). Avant : 4 palettes rayures/pois tournantes, même parquet partout.
 - interior.ts houseInterior : utilise STYLE_HABITANT pour les habitants ; rideaux des habitants colorés (cosyRoom curtain).
+## 23/12 — meubles 8.7 : revue des fêtes, livres, instruments, tableaux, peluches
+- 24 objets revus sur planche : gardés sauf la citrouille d'Halloween. Son visage était fait de disques plats crème à moitié rentrés dans la citrouille et se lisait de travers. Il est maintenant creusé (bord sombre, lueur jaune non éclairée) et posé sur la courbe du quartier avant : yeux ovales, sourire continu, joues roses.
