@@ -1938,12 +1938,29 @@ export function airportInterior() {
   return I;
 }
 export function tentInterior(): Interior {
-  const g = new THREE.Group(); const w = 5, d = 5;
+  const g = new THREE.Group(); const w = 5, d = 5, solTente: any[] = [], I_solid = (x0: number, x1: number, z0: number, z1: number) => solTente.push({ x0, x1, z0, z1 });
   const f = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), P.M(0x8a6a4a, 0.9)); f.position.y = -0.1; g.add(f);
   const t = new THREE.Mesh(new THREE.ConeGeometry(3.6, 3.4, 4, 1, true), P.M(0xf0a050, 0.8, { side: THREE.BackSide })); t.position.y = 1.7; t.rotation.y = Math.PI / 4; g.add(t);
   const l = new THREE.PointLight(0xffd8a0, 10, 10, 1.6); l.position.set(0, 2.2, 0); g.add(l);
   const lan = P.furniture('m_lanterne'); lan.position.set(1.5, 0, -1.2); g.add(lan); const bag = P.furniture('m_coffre'); bag.position.set(-1.4, 0, -1.2); g.add(bag);
-  const I = make('camping', 'camping', w, d, g); I.solids.push({ x0: -1.9, x1: -0.9, z0: -1.5, z1: -0.9 }); I.npc = new THREE.Vector3(0, 0, -0.6);
+  // 23/12 : la tente du début n'était qu'un plancher nu avec un coffre et une lanterne : tapis tissé, sac de couchage roulé,
+  // caisse-table avec théière et tasses, tabouret pliant, sac à dos, guirlande de fanions le long du bas de la toile
+  g.add(posé(grandTapis(2.6, 1.8, [0xe9d3a8, 0xa84e2a, 0x3f6e48, 0xe8a23a], 'kilim'), 0, 0.5));
+  const toile = M(0x3f6e8a, 0.95), toile2 = M(0xe8c070, 0.95), bois = M(0xa0703f, 0.8);
+  const sac = new THREE.Group(); sac.add(rbox(toile, 0, 0, 0, 0.7, 0.12, 1.5, 0.05), rbox(toile2, 0, 0.12, -0.55, 0.62, 0.1, 0.36, 0.05));
+  const roul = cyl(toile, 0, 0, 0, 0.13, 0.7, 0.13, 14); roul.rotation.z = Math.PI / 2; roul.position.set(0, 0.13, 0.72); sac.add(roul);
+  sac.position.set(-1.55, 0, 0.75); g.add(sac); I_solid(-1.9, -1.2, 0, 1.5);
+  const tab = new THREE.Group(); tab.add(rbox(bois, 0, 0, 0, 0.62, 0.38, 0.44, 0.02));
+  for (const sx of [-1, 1]) tab.add(box(M(0x7a5133, 0.8), sx * 0.2, 0.2, 0.225, 0.14, 0.04, 0.01));
+  tab.add(cyl(M(0x4f8a6a, 0.5), 0.08, 0.38, 0, 0.09, 0.12, 0.07, 14), sph(M(0x4f8a6a, 0.5), 0.08, 0.52, 0, 0.03), cyl(M(0xf2e4c8, 0.6), -0.16, 0.38, 0.08, 0.035, 0.07, 0.035, 10), cyl(M(0xd86a4a, 0.6), -0.18, 0.38, -0.1, 0.035, 0.07, 0.035, 10));
+  const bec = cyl(M(0x4f8a6a, 0.5), 0.19, 0.44, 0, 0.012, 0.09, 0.02, 6); bec.rotation.z = -1.0; bec.position.set(0.2, 0.44, 0); tab.add(bec);
+  tab.position.set(0.9, 0, 0.6); g.add(tab); I_solid(0.55, 1.25, 0.35, 0.85);
+  const tb = new THREE.Group(); for (const sx of [-1, 1]) { const p = box(bois, sx * 0.1, 0.17, 0, 0.03, 0.38, 0.03); p.rotation.z = sx * 0.4; tb.add(p); }
+  tb.add(box(toile2, 0, 0.33, 0, 0.32, 0.03, 0.26)); tb.position.set(0.95, 0, 1.25); g.add(tb);
+  const dos = new THREE.Group(); dos.add(rbox(M(0xb0443a, 0.85), 0, 0, 0, 0.36, 0.5, 0.24, 0.08), rbox(M(0x8a3028, 0.85), 0, 0.12, 0.13, 0.26, 0.2, 0.06, 0.04), cyl(toile, 0, 0.5, 0, 0.07, 0.05, 0.07, 10));
+  dos.position.set(-0.5, 0, -1.6); dos.rotation.y = 0.3; g.add(dos);
+  for (let k = 0; k < 9; k++) { const t = (k + 0.5) / 9, x = -1.35 + t * 2.7, fl = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 3), M([0xd86a4a, 0xe8c070, 0x4f9a68, 0x5a8ac8][k % 4], 0.9)); fl.rotation.x = Math.PI; fl.position.set(x, 1.28 - Math.sin(t * Math.PI) * 0.1, -1.5); g.add(fl); }
+  const I = make('camping', 'camping', w, d, g); I.solids.push({ x0: -1.9, x1: -0.9, z0: -1.5, z1: -0.9 }, ...solTente); I.npc = new THREE.Vector3(0, 0, -0.6);
   abords(g, w, d, { skin: false, centre: 'feu', pins: true, seed: 13 });
   return I;
 }

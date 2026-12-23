@@ -1070,3 +1070,4 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - interior.ts : woodify() (appelé par game.ts à chaque entrée, nom gardé) appelle detailler ; l'ancien veinage étiré (grainTex) est retiré.
 - La nuit : les fenêtres de la mairie et de l'aéroport montrent la mer sous la lune et les étoiles (seaView) ; dans le jardin autour des pièces, ce qui luit (lanternes, lampadaires) n'est plus assombri et brille 2,5 fois plus.
 - Testé sur le TEST (avec la correction de la visiteuse du mercredi en local, PR 122 de l'autre fil) : mairie, musée, boutique, aéroport, camping, maison, maison d'habitant ; aucune erreur JS.
+- (même PR) grain.ts ne touche plus au jardin autour des pièces (les dallages beiges étaient pris pour du bois). Tente du camping (niveau de départ, tentInterior) : tapis tissé, sac de couchage, caisse-table avec théière et tasses, tabouret pliant, sac à dos, fanions sous la toile (avant : plancher nu, coffre, lanterne).

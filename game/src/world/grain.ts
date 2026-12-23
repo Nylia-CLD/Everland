@@ -65,7 +65,7 @@ function famille(m: THREE.MeshStandardMaterial): Kind {
 export function detailler(root: THREE.Object3D) {
   const done = new Map<THREE.Material, THREE.Material>();
   const visit = (o: any) => {
-    if (o.userData?.actor || o.isSkinnedMesh || o.isSprite) return;   // personnages : on n'y touche pas
+    if (o.userData?.actor || o.isSkinnedMesh || o.isSprite || o.name === 'abords22') return;   // personnages, et jardin autour (dallages pris pour du bois) : on n'y touche pas
     if (o.isMesh && o.geometry?.attributes?.normal) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       const out = mats.map((m: any) => {
