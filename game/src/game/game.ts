@@ -408,10 +408,11 @@ export class Game {
       (this.npcs.push(n), this.scene.add(n.toy.root));
     }
     yield [0.86, 'Réveil des habitants…'];
-    this.spawnCritters();
+    // un souci avec une surprise du jour ne doit jamais empêcher la partie de commencer
+    this.safe('bestioles', () => this.spawnCritters());
     yield [0.93, 'Réveil des habitants…'];
-    (this.spawnDaily(), this.spawnAnimals(), (this.scene.background as any)?.set?.(11460854));
-    if (!theme) this.syncLadders35();   // les échelles posées restent après un rechargement de l'île
+    (this.safe('surprises du jour', () => this.spawnDaily()), this.safe('animaux', () => this.spawnAnimals()), (this.scene.background as any)?.set?.(11460854));
+    if (!theme) this.safe('échelles', () => this.syncLadders35());   // les échelles posées restent après un rechargement de l'île
   }
   onBuilt(b: Bld) {
     if (this.started) this.syncMayorOutside();
@@ -427,15 +428,20 @@ export class Game {
   }
   isHome(vid: string) { return this.vie.chezLui(vid); }
   newSave(name: string, look: Look): Save { return { name, look, money: 1000, inv: [], tools: TOOLS.map((t) => t.id), tool: 'none', bag: 20, upgrades: [], caught: [], friends: {}, day: today(), daily: {}, created: Date.now(), outfits: ['tshirt', 'dress', 'overalls', 'sweater', 'none'], v: 2 }; }
-  start(save: Save) {
+  /** complète et installe la partie. À appeler AVANT de construire l'île : visiteuses, marchands et fêtes du jour la lisent
+   *  (23/12 : sans elle, le jeu ne démarrait plus du mercredi au samedi, personnage absent) */
+  prepareSave(save: Save, seed = this.seed) {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
-    if (save.island !== this.seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: this.seed }); }
+    if (save.island !== seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: seed }); }
     save.tools = TOOLS.map((t) => t.id); save.accs ??= [];
     // sauvegarde ancienne ou incomplète : on complète ce qui manque (sinon parler à un habitant faisait planter la conversation)
     save.friends ??= {}; save.daily ??= {}; save.inv ??= []; save.upgrades ??= []; save.caught ??= []; save.outfits ??= ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.tool ??= 'none'; save.name ||= 'Moi'; save.money ??= 1000; save.bag ??= 20;
     // 21/12 : le papillon Citron avait le même id que le fruit citron (une prise devenait un citron dans le sac). Ancien id dans l'encyclopédie → nouvel id.
     if (save.caught?.includes('citron')) save.caught = [...new Set(save.caught.map((c: string) => (c === 'citron' ? 'papillon_citron' : c)))];
     this.save = save; if (save.day !== today()) { save.day = today(); save.daily = {}; }
+  }
+  start(save: Save) {
+    this.prepareSave(save);
     if (this.player) this.player.root.removeFromParent();
     this.player = new Toy({ ...save.look, wetsuit: !!(save as any).suitOn }); this.scene.add(this.player.root);
     const st = SPOTS.start; const s0 = this.island.at(st.i, st.j); let p = save.x !== undefined ? new THREE.Vector3(save.x, 0, save.z) : s0;
@@ -450,7 +456,7 @@ export class Game {
       if (!mine && olds.length === 1 && this.edits['bld:' + olds[0].id]) this.net.edit('bld:' + olds[0].id, { ...this.edits['bld:' + olds[0].id], owner: this.net.me, ownerName: save.name });
     }
     if (this.net.joinError) { const t = this.net.joinError; this.net.joinError = ''; setTimeout(() => this.ui.toast(t, true), 2500); }
-    else if (this.net.mode === 'guest') setTimeout(() => this.ui.toast(`Tu es sur l'île de ${this.net.hostName || 'ton amie'} ! Pour rentrer chez toi : téléphone, appli Joueurs.`, true), 2500);
+    else if (this.net.mode === 'guest') setTimeout(() => this.ui.toast(`Bienvenue sur l'île de ${this.net.hostName || 'ton amie'} ! Pour rentrer, ouvre l'appli Joueurs.`, true), 2500);
     const myHouse = this.island.buildings.find((b) => b.owner === this.net.me);
     { const sh: any = this.shared; sh.names = sh.names ?? {}; if (sh.names[this.net.me] !== save.name) { sh.names[this.net.me] = save.name; this.pushShared(); } }
     if (!(save as any).gotBench) { (save as any).gotBench = true; setTimeout(() => { if (this.give('o_etabli') && this.give('o_coffre')) { this.persist(); this.ui.toast('🎁 Cadeau de bienvenue : un établi et un coffre ! Pose-les depuis ton sac.', true); } }, 6000); }
@@ -475,7 +481,8 @@ export class Game {
   /** mesure les vraies images par seconde (pas le dt plafonné du jeu) et ajuste le niveau en « auto » */
   qTick() { const t = performance.now(), d = this.qT ? (t - this.qT) / 1000 : 0; this.qT = t; if (this.settings.quality !== 'auto' || !this.started || document.hidden) return; if (this.qEff() && this.qAuto!.mesure(d)) this.applySettings(); }
   resize() { const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight; const pr = finesse(this.qEff(), w, h); this.renderer.getPixelRatio() !== pr && this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post?.setSize(w, h); }
-  persist() { if (!this.save) return; if (this.where === 'home' && !this.interior) { this.save.x = this.pos.x; this.save.z = this.pos.z; } this.net.save(this.save); }
+  persist() { if (!this.save || !this.started) return;   // avant le démarrage, la position n'est pas encore connue
+    if (this.where === 'home' && !this.interior) { this.save.x = this.pos.x; this.save.z = this.pos.z; } this.net.save(this.save); }
   doEdit(k: string, v: any) { if (this.where === 'home') this.net.edit(k, v); else this.island.applyEdit(k, v); }
   built(kind: string) { return this.island && this.where === 'home' ? this.island.buildings.some((b) => b.kind === kind) : !!Object.values(this.edits).find((v: any) => v && v.kind === kind); }
   villagersIn() { return Object.values(this.edits).filter((v: any) => v && v.villager).map((v: any) => v.villager as string); }
@@ -592,7 +599,7 @@ export class Game {
           let obj = this.front22();
           if (obj?.k.includes('barbecue')) {
             if (this.edits['fire22:' + obj.id]) this.cook26();
-            else this.ui.toast('Espace pour allumer le barbecue');
+            else this.ui.toast('Espace pour allumer le barbecue.');
             return;
           }
         }
@@ -645,7 +652,7 @@ export class Game {
             this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.006;
             return;
           }
-          ((this.camInputT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
+          ((this.camRotT = performance.now()), (this.camYaw -= dx * 0.006), this.camMode === 'fps' && (this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.004))));
         }),
         this.canvas.addEventListener('contextmenu', (e) => e.preventDefault()));
       this.bindTouchCam();
@@ -709,7 +716,7 @@ export class Game {
       if (this.aim) { this.aim.yaw -= dx * 0.006; this.aim.pitch = Math.max(0.15, Math.min(1.35, this.aim.pitch - dy * 0.006)); return; }
       if (this.topView && !this.interior) return;
       if (this.interior) { this.roomYaw29 = (this.roomYaw29 || 0) - dx * 0.008; return; }
-      this.camYaw -= dx * 0.008; this.camInputT = performance.now();
+      this.camYaw -= dx * 0.008; this.camRotT = performance.now();
       if (this.camMode === 'fps') this.camPitch = Math.max(-0.9, Math.min(0.7, this.camPitch - dy * 0.006));
     });
     const up = (e: PointerEvent) => { if (pts.delete(e.pointerId) && pts.size === 2) { pinch0 = gap(); dist0 = zoomRef(); } };
@@ -749,6 +756,7 @@ export class Game {
   /** caché derrière un arbre ou une maison : on voit la silhouette du personnage à travers (pas de transparence du décor, refusée).
    *  La silhouette est dessinée juste avant le personnage, seulement là où le décor le cache. */
   private silMat: THREE.MeshBasicMaterial | null = null; private silT = 0;
+  _silRc: THREE.Raycaster | null = null;
   updateSilhouette() {
     // 22/12 : la silhouette ne s'affiche plus que si un BÂTIMENT cache le personnage (avant : dès qu'un feuillage passait devant,
     // et parfois sans rien devant). Test toutes les 6 images sur les boîtes des bâtiments (camObs) ; jamais à l'intérieur.
@@ -757,6 +765,16 @@ export class Game {
       if (!this.interior && this.island && this.camNear.length) {
         const c = this.camera.position;
         for (const dy of [0.4, 0.95]) { const o = new THREE.Vector3(this.pos.x, this.pos.y + dy, this.pos.z); if (this.camHit(c, o) < c.distanceTo(o) - 0.25) { hid = true; break; } }
+      }
+      // 3.2 (22/12 soir) : feuillage d'un arbre qui cache TOUT le personnage (tête et taille) → silhouette aussi.
+      // Les arbres ne bougent jamais la caméra et ne deviennent pas transparents (règles de la créatrice) : la silhouette suffit à ne pas le perdre.
+      if (!hid && !this.interior && this.island) {
+        const c = this.camera.position, P = this.pos;
+        const trees: THREE.Object3D[] = []; for (const t of this.island.things.values() as any) { if (t.type === 'tree' && t.mesh?.visible && Math.hypot(t.mesh.position.x - P.x, t.mesh.position.z - P.z) < 9) trees.push(t.mesh); }
+        if (trees.length) {
+          const rc = (this._silRc ??= new THREE.Raycaster());
+          hid = [0.45, 1.0].every((dy) => { const o = new THREE.Vector3(P.x, P.y + dy, P.z), d = o.clone().sub(c), L = d.length(); rc.set(c, d.divideScalar(L)); rc.near = 0.1; rc.far = L - 0.3; return rc.intersectObjects(trees, true).some((h: any) => h.object.visible && h.object.isMesh); });
+        }
       }
       this.silMat!.visible = hid;
     });
@@ -769,7 +787,7 @@ export class Game {
     });
     (this.player.root as any).userData.silOk = true;
   }
-  toggleTopView(on = !this.topView) { this.topView = on; this.cursor = on ? this.pos.clone() : null; this.island?.setGrid(on || this.gridOn); this.ghostKey = ''; this.ui.setTopView?.(on); if (on) this.ui.toast('Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.'); }
+  toggleTopView(on = !this.topView) { this.topView = on; this.cursor = on ? this.pos.clone() : null; this.island?.setGrid(on || this.gridOn); this.ghostKey = ''; this.ui.setTopView?.(on); if (on) this.ui.toast(matchMedia('(pointer: coarse)').matches ? 'Vue de dessus : touche l\'endroit choisi pour poser.' : 'Vue de dessus : vise avec la souris, clic pour poser, molette pour zoomer, G pour revenir.'); }
   nearest(types: string[], r = 1.6) {
     let best: any = null, bd = r; const f = this.front(0.7);
     // index par type, refait une fois par image (avant : toute l'île parcourue à chaque appel, plusieurs fois par image)
@@ -986,6 +1004,7 @@ export class Game {
   ];
   visitor40: NPC | null = null;
   visitInfo40() {
+    if (!this.save) return null;   // appelé avant que la partie soit chargée (bloquait le démarrage le mercredi, 23/12)
     const now = new Date(), wd = now.getDay(), day = wd - 3; if (day < 0 || day > 2) return null;
     const week = Math.floor((Date.now() / 86400000 + 3) / 7), V = (Game as any).VISIT40, v = V[week % V.length], se = seasonOf();
     const pool = [...FISH, ...BUGS].filter((c) => !c.only && c.seasons.includes(se) && (c.rare ?? 1) >= 0.5 && !c.night).map((c) => c.id).concat(['pomme', 'poire', 'cerise', 'coco']);
@@ -1510,8 +1529,8 @@ export class Game {
       let left = total; const d = itemDef(r.out), stack = d.kind !== 'fish' && d.kind !== 'bug' && d.kind !== 'furniture' && d.kind !== 'plan';
       while (left > 0) { const k = stack ? Math.min(30, left) : 1; if (!this.give(r.out, k)) break; left -= k; }
       this.sfx.play('fanfare'); this.player.act('raise');
-      const fromC = fromChest.length ? ' (avec ce qu\'il y avait dans tes coffres)' : '';
-      this.ui.toast(`Tu as fabriqué : ${d.name}${total > 1 ? ' ×' + total : ''}${fromC}`);
+      const fromC = fromChest.length ? ' Une partie venait de tes coffres.' : '';
+      this.ui.toast(`Et voilà : ${d.name}${total > 1 ? ' ×' + total : ''} !${fromC}`);
       this.persist(); this.ui.refresh(); return true;
     } finally { this.crafting37 = false; }
   }
@@ -1913,12 +1932,12 @@ export class Game {
     }
     if (b.kind === 'house' && b.villager && !this.isHome(b.villager)) {
       const v = VILLAGERS.find((x) => x.id === b.villager);
-      this.ui.toast(`${v?.name ?? "L'habitant"} n'est pas chez lui : la porte est fermée.`);
+      this.ui.toast(`${v?.name ?? "L'habitant"} est sorti. La porte est fermée.`);
       return;
     }
     if (b.kind === 'house' && !b.villager && b.owner && !this.allowed(b.owner)) {
       const who = [...this.remotes.entries()].find(([id]) => id === b.owner)?.[1]?.name ?? 'son propriétaire';
-      (this.ui.toast(`C'est la maison de ${who}. Pour entrer, demande-lui l'accès (téléphone, appli Joueurs).`), this.sfx.play('clink'));
+      (this.ui.toast(`C'est chez ${who}. Demande-lui d'entrer depuis l'appli Joueurs.`), this.sfx.play('clink'));
       return;
     }
     let I;
@@ -2610,7 +2629,7 @@ export class Game {
     const hb = this.island?.buildings.find((b) => b.kind === 'house' && b.owner === me);
     (hb && choices.push(['Rénover ma maison', () => this.renovateHouse(hb.id, toy)]), (this.festToday40() && choices.push(['La fête !', () => say(this.festGift40()!, undefined, 'happy')])), choices.push(['Qui vient sur la place ?', () => say('Chaque jour, un marchand s\'installe près de la mairie. ' + this.scheduleText40() + '. Et du mercredi au vendredi, une visiteuse passe souvent nous voir !', undefined)]), choices.push(['Au revoir', () => {}]), say(`Bonjour ${this.save.name} ! ${this.questSummary()}`, choices));
   }
-  buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} : dans ton sac.`, true); }
+  buyKit(id: string, cost: number) { if (this.save.money < cost) return this.ui.toast(`Il te manque ${cost - this.save.money} Poufs.`); if (!this.give(id)) return; this.save.money -= cost; this.sfx.play('coin'); this.ui.refresh(); this.persist(); this.ui.toast(`${itemDef(id).name} rangé dans ton sac.`, true); }
   questMusee(toy: Toy) {
     const q = this.shared.quest; const want = this.save.inv.filter((s) => itemDef(s.id).museum && !q.musee.includes(s.id));
     if (!want.length) return this.ui.say(STAFF.mairie.name, `Pour convaincre le Prof. Mottie de venir, il me faut 4 trouvailles différentes : poissons, insectes ou fossiles. On en a ${q.musee.length}/4. Prends le filet, la canne et la pelle !`, toy, 'smile');
@@ -2955,7 +2974,7 @@ export class Game {
     const lowT = sign > 0 ? ts - 0.8 : tf + 0.8, highT = sign > 0 ? tf + 0.55 : ts - 0.55;
     const a = { u: o.u + du * lowT, v: o.v + dv * lowT }, b = { u: o.u + du * highT, v: o.v + dv * highT };
     const ha = naturalH(a.u, a.v), hb = naturalH(b.u, b.v);
-    if (hb - ha < 1.1 || hb - ha > 1.95) return this.ui.toast('Une rampe relie deux niveaux qui se touchent : choisis une falaise d\'un seul étage.');
+    if (hb - ha < 1.1 || hb - ha > 1.95) return this.ui.toast('Une rampe ne monte que d\'un étage : choisis une falaise plus basse.');
     for (const q of [a, b]) { const c = { i: Math.floor(q.u), j: Math.floor(q.v) }; if (!inside(c.i, c.j) || isWater(idx(c.i, c.j)) || cell[idx(c.i, c.j)] === 'sand') return this.ui.toast('Il faut de l\'herbe en bas et en haut de la rampe.'); }
     const cur = this.edits['ramps'] ?? { add: [], off: [] };
     const r = { u0: +a.u.toFixed(2), v0: +a.v.toFixed(2), u1: +b.u.toFixed(2), v1: +b.v.toFixed(2), w: 1.8, h0: 0, h1: 0, id: 'u' + Date.now().toString(36) };
@@ -3421,7 +3440,7 @@ export class Game {
     if (this.where !== 'home') return this.ui.toast('On aménage seulement notre île.');
     if (this.interior && (this.interiorBld?.kind !== 'house' || this.interiorBld?.villager)) return this.ui.toast('Tu ne peux aménager que ta maison et l\'île.');
     this.cancelPlacing(); this.deco = true; this.ui.refresh();
-    this.ui.toast('Mode aménagement : l\'objet entouré en jaune peut être pris avec Espace. Tu peux continuer à jouer normalement.');
+    this.ui.toast('Aménagement : l\'objet entouré de jaune se prend avec Espace.');
   }
   decoRing: THREE.Object3D | null = null;
   /** anneau jaune sous l'objet qu'on peut prendre (mode aménagement, mains vides) */
@@ -3664,7 +3683,7 @@ export class Game {
   editRefused(k: string, v: any, cur: any, why: string) {
     // l'objet ou le plan revient dans le sac (il avait été posé depuis le sac)
     if (cur == null && v) { const it = k.startsWith('obj:') ? v.k : k.startsWith('bld:') ? (v.kind === 'house' ? 'plan_maison' : 'plan_' + v.kind) : ''; if (it && itemDef(it).icon !== '❔') this.give(it); }
-    if (why === 'visite') return this.ui.toast(`${this.net.hostName || 'L\'hôte'} t'a mise en mode visite : tu peux te promener, cueillir et pêcher, mais pas modifier son île.`, true);
+    if (why === 'visite') return this.ui.toast(`${this.net.hostName || 'Ton amie'} t'accueille en visite : promène-toi, cueille et pêche à ta guise.`, true);
     this.ui.toast('Quelqu\'un vient de construire juste là : ' + (why || 'la place est prise') + ' Ton objet est revenu dans ton sac.', true);
   }
   // ---------- objets tombés, à deux : chacune voit les mêmes, et un seul joueur peut ramasser chacun ----------
@@ -3836,6 +3855,9 @@ export class Game {
           tail && (tail.rotation.y = (tail.userData.rest24 ??= tail.rotation.y) + Math.sin(this.t * (6 + u.cur * 14) + u.off) * 0.39);
         } else if (o.name === 'crawl') {
           const u = o.userData;
+          // 23/12 : deux insectes d'un même terrarium ne se chevauchent plus (ils s'écartent et changent de but)
+          u.mates23 ??= this.interior.live29.filter((v) => v !== o && v.name === 'crawl' && v.userData.x0 === u.x0 && v.userData.z0 === u.z0);
+          for (const v of u.mates23) { const dx = o.position.x - v.position.x, dz = o.position.z - v.position.z, dd = Math.hypot(dx, dz); if (dd < 0.22 && dd > 1e-4) { const k = ((0.22 - dd) / dd) * Math.min(1, dt * 4); o.position.x += dx * k; o.position.z += dz * k; if (dd < 0.15) u.tx = 0; } }
           if (
             ((!u.tx || Math.hypot(u.tx - o.position.x, u.tz - o.position.z) < 0.04) &&
               ((u.tx = u.x0 + (Math.random() - 0.5) * u.w),
@@ -4589,7 +4611,7 @@ export class Game {
     const mode = this.interior ? 'iso' : this.camMode;
     if ((this.player && (this.player.root.visible = mode !== 'fps'), mode === 'tps')) {
       const want = new THREE.Vector3(target.x + Math.sin(this.camYaw) * 6.2, target.y + 2.7, target.z + Math.cos(this.camYaw) * 6.2),
-        gh = heightAt(want.x, want.z);
+        gh = Math.max(SEA_Y, heightAt(want.x, want.z));   // jamais sous la mer (aéroport, plage)
       want.y < gh + 0.8 && (want.y = gh + 0.8);
       this.safe('caméra épaule', () => this.camWall(target, want, dt));
       (this.camera.position.lerp(want, Math.min(1, dt * 6)), this.camera.lookAt(target.x, target.y + 1.1, target.z));
@@ -4635,6 +4657,8 @@ export class Game {
     if (!this.interior) this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5));
     if (tp && !this.interior) { this.camPull = this.camNeed; this.camClearN = 1; want.copy(w0); this.safe('caméra libre', () => this.camClear(target, want, dt, low ? 6 : 2.5)); }
     if (low) this.safe('caméra sol', () => this.camGround(target, want));
+    // jamais sous la surface de la mer ni sous un ponton au ras de l'eau (aéroport : l'image devenait un aplat bleu)
+    if (!this.interior) want.y = Math.max(want.y, Math.max(SEA_Y, heightAt(want.x, want.z)) + 0.9);
     if (tp && !this.interior) this.camera.position.copy(want);
     // même lissage qu'avant à 60 images/s, mais compté en temps réel : sur un PC lent la caméra ne traîne plus derrière la souris
     const nowL = performance.now(), rdtL = Math.min(0.25, Math.max(dt, (nowL - (this.camLerpT || nowL)) / 1000)); this.camLerpT = nowL;
@@ -4654,7 +4678,9 @@ export class Game {
   private camObs: THREE.Box3[] = []; private camObsT = 0; private camObsIsl: any = null; camPull = 0; camWallD = 99;
   private camLast = { yaw: 0, dist: 0, mode: '' }; private camTouch = 0;
   /** vrai pendant 2,5 s après que la joueuse a tourné ou zoomé la caméra */
-  camInputT = -1e9;
+  camInputT = -1e9;   // dernier zoom (molette, pincer) : l'aide anti-toit se tait 2,5 s pour ne pas contredire le zoom
+  camRotT = -1e9;     // dernière rotation : l'aide reste active (elle ne change jamais l'angle, seulement la distance et la hauteur),
+                      // sinon la caméra traversait les toits pendant qu'on tournait, puis remontait d'un coup (mairie, contrôle des bots)
   camManual() {
     // 22/12 soir : seulement un vrai geste (souris, molette, doigt). Avant, tout changement de camYaw / camDist comptait,
     // même posé par le jeu ou un test : l'aide restait coupée et le toit du musée cachait le personnage (photo des bots sur la place).
@@ -4734,7 +4760,8 @@ export class Game {
     const need = this.camNeed;
     // temps réel (pas le dt plafonné du jeu) : sur un ordinateur lent la vue mettait plusieurs secondes à se dégager du toit
     const now = performance.now(), rdt = Math.min(0.25, Math.max(dt, (now - (this.camPullT || now)) / 1000)); this.camPullT = now;
-    this.camPull += (need - this.camPull) * (1 - Math.exp(-rdt * (need > this.camPull ? 5 : 1.5)));   // vite pour dégager la vue, doux pour revenir
+    const tourne = now - this.camRotT < 600;   // pendant qu'elle tourne : plus doux, pour que la caméra glisse au lieu de sauter
+    this.camPull += (need - this.camPull) * (1 - Math.exp(-rdt * (need > this.camPull ? (tourne ? 3 : 5) : 1.5)));   // vite pour dégager la vue, doux pour revenir
     const f = this.camPull; if (f < 0.01) return;
     want.set(target.x + (want.x - target.x) * (1 - f), this.camUnder ? want.y + (target.y + 1.45 - want.y) * Math.min(1, f / 0.6) : want.y + f * rise, target.z + (want.z - target.z) * (1 - f));
   }

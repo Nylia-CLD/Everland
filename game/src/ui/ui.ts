@@ -174,6 +174,8 @@ export class UI {
   toast(t: string, big = false) {
     // alertes discrètes : sans émoji décoratif au début, jamais en « grosse » alerte (21/12)
     t = noEmoji(String(t ?? ''));
+    // au doigt, pas de clavier : les touches citées deviennent les boutons de l'écran (23/12)
+    if (this.root.classList.contains('tactile')) t = t.replace(/\bavec Espace\b/g, 'avec le bouton A').replace(/\bEspace\b/g, 'Bouton A').replace(/\bÉchap\b/g, 'Annuler');
     const e = h('div', 'toast'); e.textContent = t; this.toasts.append(e);
     setTimeout(() => e.classList.add('out'), big ? 2800 : 2100); setTimeout(() => e.remove(), big ? 3200 : 2500);
     while (this.toasts.children.length > 3) this.toasts.firstChild!.remove();
@@ -296,7 +298,7 @@ export class UI {
     // petits ronds pour les places vides, bulle d'actions sur l'objet choisi, Poufs et garde-robe en pastilles.
     this.page = 0; this.selInv = -1; let first = true;
     const draw = () => {
-      const s = this.g.save; const N = s.bag; const fit = Math.max(4, Math.floor((innerWidth / (parseFloat(getComputedStyle(this.root).zoom) || 1) - (innerWidth < 700 ? 40 : 140)) / (innerWidth < 700 ? 50 : innerWidth < 1150 ? 60 : 70))); const COLS = Math.min(fit, N > 28 ? 14 : N > 20 ? 10 : Math.max(5, Math.ceil(N / 2))); const rows = Math.ceil(N / COLS);
+      const s = this.g.save; const N = s.bag; const fit = Math.max(4, Math.floor((innerWidth / (parseFloat(getComputedStyle(this.root).zoom) || 1) - (innerWidth < 700 ? 40 : 140)) / (innerWidth < 700 ? 56 : innerWidth < 1150 ? 60 : 76))); const COLS = Math.min(fit, N > 28 ? 14 : N > 20 ? 10 : Math.max(5, Math.ceil(N / 2))); const rows = Math.ceil(N / COLS);
       this.panelKind = mode; this.pageCount = 1; this.panel.className = 'bag2' + (first ? ' pop' : ''); this.veil.classList.remove('hidden'); this.root.classList.add('modal', 'bagmode');
       const cells: string[] = [];
       for (let i = 0; i < N; i++) {
@@ -441,7 +443,7 @@ export class UI {
     const draw = () => {
       const o = objectifsHtml(this.g);
       this.open('objectifs', 'Objectifs', 'star', o.html, { cls: 'wide objwin' });
-      this.panel.querySelectorAll<HTMLElement>('[data-claim]').forEach((b) => (b.onclick = () => { const gain = claimStamp(this.g, b.dataset.claim!); if (gain) { this.g.sfx.play('coin'); this.toast(`Tampon récupéré : +${money(gain)} Poufs`); this.refresh(); } draw(); }));
+      this.panel.querySelectorAll<HTMLElement>('[data-claim]').forEach((b) => (b.onclick = () => { const gain = claimStamp(this.g, b.dataset.claim!); if (gain) { this.g.sfx.play('coin'); this.toast(`Joli tampon ! +${money(gain)} Poufs`); this.refresh(); } draw(); }));
     };
     this.rerender = draw; draw();
   }
@@ -478,7 +480,7 @@ export class UI {
     const g = this.g; const PRICE = 300;
     this.listWin('skins', 'Personnaliser mes outils', 'star', () => TOOLS.filter((t) => t.id !== 'none').map((t) => { const cur = ((g.save as any).toolSkin ?? {})[t.id] | 0; const c: any = {
       html: `<div class="cthumb">${thumb('tool:' + t.id + (cur ? '#' + cur : ''))}</div><div class="ctitle">${esc(t.name.replace(/ \(.*\)/, ''))}</div><div class="small">${esc(TOOL_SKINS[cur].name)}</div><div class="tswatches">${TOOL_SKINS.map((v, i) => `<button class="sw ${i === cur ? 'on' : ''}" data-act="s${i}" title="${esc(v.name)}" style="background:linear-gradient(135deg,#${v.h.toString(16).padStart(6, '0')} 55%,#${v.m.toString(16).padStart(6, '0')} 55%)"></button>`).join('')}</div>` };
-      TOOL_SKINS.forEach((v, i) => (c['s' + i] = () => { if (i === cur) return; if (g.save.money < PRICE) return this.toast(`Il faut ${PRICE} Poufs pour repeindre un outil.`); g.save.money -= PRICE; g.setToolSkin(t.id, i); this.toast(`${t.name.replace(/ \(.*\)/, '')} : ${v.name} !`); this.refresh(); this.rerender?.(); }));
+      TOOL_SKINS.forEach((v, i) => (c['s' + i] = () => { if (i === cur) return; if (g.save.money < PRICE) return this.toast(`Repeindre un outil coûte ${PRICE} Poufs.`); g.save.money -= PRICE; g.setToolSkin(t.id, i); this.toast(`${t.name.replace(/ \(.*\)/, '')} : ${v.name} !`); this.refresh(); this.rerender?.(); }));
       return c; }), 190, 230, () => `${icon('coin', 22)}<b>${money(g.save.money)}</b> <span class="small">· ${PRICE} Poufs par changement de couleur · aussi au comptoir de la boutique</span>`, () => fillThumbs(this.panel));
   }
   openChest(key: string, nom = 'Coffre') {
@@ -586,7 +588,7 @@ export class UI {
       this.panel.querySelectorAll<HTMLElement>('[data-piece]').forEach((b) => (b.onclick = () => (g as any).changeRoom20(b.dataset.piece)));
       return;
     }
-    if (app === 'projets') { this.pageCount = 1; const can = g.has('chemins'); frame('Construire', can ? `<p class="small bt-h">Choisis un motif, puis appuie sur Espace devant toi.</p><div class="bt-grid">${Object.entries(PATHS).filter(([k]) => k === 'terre' || g.has(k)).map(([k, p]) => `<button class="bt-cell" data-path="${k}">${pathIcon(p.color, p.color2, p.pat ?? 0, 72)}<span>${p.name}</span></button>`).join('')}${g.has('clotures') ? `<button class="bt-cell" data-fence="1">${upIcon('clotures', 72)}<span>Clôture</span></button>` : ''}</div>` : '<div class="note">Débloque le <b>permis de chemins</b> à la mairie pour tracer des chemins !</div>'); this.panel.querySelectorAll<HTMLElement>('[data-path]').forEach((b) => (b.onclick = () => g.startPlacing('path', b.dataset.path!))); this.panel.querySelector<HTMLElement>('[data-fence]')?.addEventListener('click', () => g.startPlacing('fence', 'bois')); return; }
+    if (app === 'projets') { this.pageCount = 1; const can = g.has('chemins'); frame('Construire', can ? `<p class="small bt-h">Choisis un motif, puis appuie sur ${this.root.classList.contains('tactile') ? 'le bouton A' : 'Espace'} devant toi.</p><div class="bt-grid">${Object.entries(PATHS).filter(([k]) => k === 'terre' || g.has(k)).map(([k, p]) => `<button class="bt-cell" data-path="${k}">${pathIcon(p.color, p.color2, p.pat ?? 0, 72)}<span>${p.name}</span></button>`).join('')}${g.has('clotures') ? `<button class="bt-cell" data-fence="1">${upIcon('clotures', 72)}<span>Clôture</span></button>` : ''}</div>` : '<div class="note">Débloque le <b>permis de chemins</b> à la mairie pour tracer des chemins !</div>'); this.panel.querySelectorAll<HTMLElement>('[data-path]').forEach((b) => (b.onclick = () => g.startPlacing('path', b.dataset.path!))); this.panel.querySelector<HTMLElement>('[data-fence]')?.addEventListener('click', () => g.startPlacing('fence', 'bois')); return; }
     if (app === 'encyclo' || app === 'musee') {
       const tab = (this as any).encTab ?? 'fish';
       const arr = app === 'musee' ? MUSEUM_IDS.map((id) => ({ id, name: itemDef(id).name, got: !!g.shared.museum[id], sub: g.shared.museum[id] ? 'don de ' + g.shared.museum[id] : '' })) : (tab === 'fish' ? FISH : BUGS).map((c) => ({ id: c.id, name: c.name, got: s.caught.includes(c.id), sub: c.seasons.map((x) => SEASON_LABEL[x].slice(0, 3)).join(' ') + (c.night ? ' · nuit' : '') + (c.hours ? ' · ' + hoursLabel(c) : '') + ' · ' + rarity(c), now: c.seasons.includes(se) && hourOk(c, gameTime().h) }));

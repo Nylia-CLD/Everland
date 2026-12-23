@@ -268,7 +268,9 @@ export function abords(g: THREE.Group, w: number, d: number, opts: AbordsOpts = 
         let c = done.get(m);
         if (!c) {
           c = m.clone();
-          (c as any).color.multiply(tint);
+          // ce qui luit (verre des lanternes, lampadaires) n'est pas assombri : il brille davantage la nuit
+          if (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.9 && (m.emissiveIntensity ?? 1) > 0.3) (c as any).emissiveIntensity = Math.max(1.4, (m.emissiveIntensity ?? 1) * 2.5);
+          else (c as any).color.multiply(tint);
           done.set(m, c!);
         }
         return c;
