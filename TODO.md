@@ -608,6 +608,17 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] 10.1 Construire, récolter, ouvrir une maison en même temps sans perte (même case : l'hôte refuse le second objet qui revient dans le sac ; même arbre : fruits une seule fois)
 - [x] 10.3 Coupure et retour : battement de cœur (reconnexion même quand internet coupe sans prévenir), délai de reconnexion plus long, voyages et saisons identiques vérifiés
 - [x] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île (téléphone, Joueurs : « Peut modifier l'île » / « Visite seulement »)
+## 23/12 — nouveautés vérifiées à deux (essai bots/duo/duo8.mjs)
+- [x] Cueillir un légume, des baies, un coquillage, une fleur, déterrer un fossile ou des Poufs, enlever une souche en même temps : les deux recevaient l'objet. Maintenant l'île décide qui arrive la première.
+- [x] L'autre joueuse voyait debout (flottant) celle qui est assise ou couchée : corrigé.
+- [x] Deux joueuses pouvaient s'asseoir au même endroit : message « déjà installée ».
+- [x] Les portes ne s'ouvraient que devant soi, pas devant l'autre : corrigé.
+- [x] Vérifié identique : parvis, couleur d'outil, tenue.
+- [x] Fêtes, événement du samedi, visiteuse, cadeaux et demandes des habitants : propres à chaque joueuse (chacune reçoit son cadeau une fois), comme prévu.
+- [ ] Essai « couchée puis relevée » : réussi seul, mais une fois sur deux dans l'enchaînement de duo8 (à revoir dans l'essai, pas dans le jeu).
+- [ ] Visiteuse : pas de place libre près du camping sur l'île TEST, donc pas vérifiée à deux.
+- [ ] Les habitants se promènent au hasard chez chacune : ils ne sont pas au même endroit sur les deux écrans (gros chantier, pas commencé).
+
 ## 22/12 (soir) — feuille de route 10.8 : ménage du code et poids du jeu
 - [x] Fichier du jeu : 41,7 Mo → 25,7 Mo. Les modèles 3D sont compressés sans perte (gzip) dans la page et décompressés au chargement ; les squelettes du musée (skel.glb, 5,3 → 2 Mo) passent au même format compressé que les autres modèles. Musée vérifié avant/après : identique.
 - [x] Code mort : genac.ts (prototype d'île) et mapdraw.ts (ancienne carte) sortis dans game/archives/ ; bugMeshOld et shellOld (anciens modèles jamais appelés) supprimés.
@@ -726,16 +737,12 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Après le camping, le seul objectif est « Musée : N sur 107 » : prévoir des objectifs intermédiaires (premier projet de l'île, première amitié...).
 - [ ] Partie neuve : poser un bâtiment demande 3 à 8 essais près du départ, même avec l'indice de place libre.
 - [x] Mme Brindille prend toutes les trouvailles d'un coup ; trouvailles de la quête comptées au musée.
-## 23/12 — nouveautés vérifiées à deux (essai bots/duo/duo8.mjs)
-- [x] Cueillir un légume, des baies, un coquillage, une fleur, déterrer un fossile ou des Poufs, enlever une souche en même temps : les deux recevaient l'objet. Maintenant l'île décide qui arrive la première.
-- [x] L'autre joueuse voyait debout (flottant) celle qui est assise ou couchée : corrigé.
-- [x] Deux joueuses pouvaient s'asseoir au même endroit : message « déjà installée ».
-- [x] Les portes ne s'ouvraient que devant soi, pas devant l'autre : corrigé.
-- [x] Vérifié identique : parvis, couleur d'outil, tenue.
-- [x] Fêtes, événement du samedi, visiteuse, cadeaux et demandes des habitants : propres à chaque joueuse (chacune reçoit son cadeau une fois), comme prévu.
-- [ ] Essai « couchée puis relevée » : réussi seul, mais une fois sur deux dans l'enchaînement de duo8 (à revoir dans l'essai, pas dans le jeu).
-- [ ] Visiteuse : pas de place libre près du camping sur l'île TEST, donc pas vérifiée à deux.
-- [ ] Les habitants se promènent au hasard chez chacune : ils ne sont pas au même endroit sur les deux écrans (gros chantier, pas commencé).
+## Partie neuve — à faire plus tard (23/12)
+- [ ] Caméra : claquement réel près de la mairie (2 à 3 sauts de plus de 3,5 m par tour, mesuré par les bots). Ça ne vient pas de la redescente : chercher ce qui change camNeed/camPull d'un coup quand l'angle passe devant le toit. Rapports bots/rapports/2026-12-23-camera-anticlaque-*.
+- [ ] Jours 2 et 3 : rien de nouveau ne se passe (pas de bouteille, pas d'événement vu), argent bloqué à 1 000 alors que les projets de l'île coûtent 3 000 à 5 000 : donner un objectif « vends tes trouvailles à Bastien » ou une première source d'argent guidée.
+- [ ] Après le camping, le seul objectif est « Musée : N sur 107 » : prévoir des objectifs intermédiaires (premier projet de l'île, première amitié...).
+- [ ] Partie neuve : poser un bâtiment demande 3 à 8 essais près du départ, même avec l'indice de place libre.
+- [x] Mme Brindille prend toutes les trouvailles d'un coup ; trouvailles de la quête comptées au musée.
 ## 6.12 Vêtements bien posés sur chaque tête (23/12)
 - [x] Planche 21 espèces × 9 accessoires (3/4, face, dos) et 8 tenues sur 8 morphologies
 - [x] Bonnet qui cachait les yeux sur presque toutes les espèces : basculé vers l'arrière jusqu'à dégager les yeux (aussi casquette, paille, béret, bob, capeline)
