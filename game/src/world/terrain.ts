@@ -104,6 +104,8 @@ function paintRegion(col: Float32Array, i0: number, j0: number, i1: number, j1: 
       PAT_ARR[k * 2 + 1] = best ? Math.min(1, w) : 0; if (q && q.pat) { PAT_C2[k * 3] = q.c2.r; PAT_C2[k * 3 + 1] = q.c2.g; PAT_C2[k * 3 + 2] = q.c2.b; } }
     col[p] = tmp.r; col[p + 1] = tmp.g; col[p + 2] = tmp.b; }
 }
+/** nouvelle île : on oublie les chemins peints sur la précédente (ils réapparaissaient sur les îles de voyage) */
+export function oublierChemins() { PAINT.clear(); }
 function repaintAllPaths(col: Float32Array) { for (const q of PAINT.values()) paintRegion(col, q.i - 1, q.j - 1, q.i + 2, q.j + 2); }
 export function paintPath(i: number, j: number, color: number | null, color2?: number, pat = 0) {
   const key = i + ',' + j; if (color === null) PAINT.delete(key); else PAINT.set(key, { i, j, c: new THREE.Color(color), c2: new THREE.Color(color2 ?? color), pat });

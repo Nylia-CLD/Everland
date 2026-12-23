@@ -27,7 +27,7 @@ const stripEmoji = (t: string) => t.replace(/[\u2600-\u2664\u2666-\u26FF\u2700-\
 const noEmoji = (t: string) => t.replace(/[\u2600-\u26FF\u2700-\u27BF\u2B50\u2B06\u2934\u2935\u{1F000}-\u{1FAFF}\uFE0F\u200D]/gu, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([!?.,:;)»])/g, (m, c) => (c === '!' || c === '?' || c === ':' || c === ';' || c === '»' ? ' ' + c : c)).trim();
 import { objectifsHtml, claimStamp } from './objectifs';
 import { MiniMap } from './minimap';
-import { exporterPartie, importerPartie, lireFichier, type Partie } from '../core/partie';
+import { exporterPartie, importerPartie, lireFichier, copiesDeSecours, type Partie } from '../core/partie';
 const estTest = () => !!(window as any).__ileRawGet;
 
 const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -58,7 +58,7 @@ export class UI {
     setInterval(() => this.updateClock(), 2000); this.updateClock();
     this.buildDock(); if ('ontouchstart' in window || navigator.maxTouchPoints > 0) this.buildJoystick();
     addEventListener('keydown', (e) => {
-      if (this.dialogOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const bs = this.dialog.querySelectorAll<HTMLElement>('.choices button'); if (bs.length) { e.preventDefault(); this.choiceSel = (this.choiceSel + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('sel', i === this.choiceSel)); } }
+      if (this.dialogOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const bs = this.dialog.querySelectorAll<HTMLElement>('.choices button'); if (bs.length) { e.preventDefault(); this.choiceSel = (this.choiceSel + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('sel', i === this.choiceSel)); bs[this.choiceSel]?.scrollIntoView({ block: 'nearest' }); } }
       if (this.panelKind && this.pageCount > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); this.turn(e.key === 'ArrowRight' ? 1 : -1); }
     });
     addEventListener('resize', () => this.rerender?.());
@@ -180,7 +180,8 @@ export class UI {
     setTimeout(() => e.classList.add('out'), big ? 2800 : 2100); setTimeout(() => e.remove(), big ? 3200 : 2500);
     while (this.toasts.children.length > 3) this.toasts.firstChild!.remove();
   }
-  fade(cb: () => void, text = '', vol = false) {
+  /** écran noir ; si « cb » rend une promesse (pièce en préparation), le noir reste jusqu'à ce qu'elle soit prête */
+  fade(cb: () => void | Promise<void>, text = '', vol = false) {
     const f = h('div', vol ? 'fade vol' : 'fade');
     // (22/12, 7.5) vol en avion : ciel, nuages qui défilent et petit avion dessiné qui traverse l'écran (pas d'emoji)
     const plane = `<svg class="avion" viewBox="0 0 120 60" width="180" height="90"><path d="M8 34 Q20 26 60 26 L96 26 Q112 26 114 32 Q112 38 96 38 L60 38 Q20 38 8 34Z" fill="#fbf6ec" stroke="#6a8aa8" stroke-width="2"/><path d="M52 27 L72 6 L80 6 L70 27Z" fill="#f07f72"/><path d="M52 37 L72 56 L80 56 L70 37Z" fill="#f07f72"/><path d="M12 33 L4 18 L12 18 L22 28Z" fill="#78bef0"/><circle cx="80" cy="31" r="2.5" fill="#6a8aa8"/><circle cx="88" cy="31" r="2.5" fill="#6a8aa8"/><circle cx="96" cy="31" r="2.5" fill="#6a8aa8"/><path d="M104 28 Q110 29 111 32 L104 32Z" fill="#9ac8e8"/></svg>`;
@@ -188,7 +189,7 @@ export class UI {
     if (text || vol) f.innerHTML = clouds + (vol ? plane : '') + (text ? `<b>${esc(noEmoji(text))}</b>` : '');
     document.body.append(f);
     requestAnimationFrame(() => f.classList.add('on'));
-    setTimeout(() => { try { cb(); } catch (e) { console.error(e); } if (vol) requestAnimationFrame(() => f.classList.add('go')); setTimeout(() => { f.classList.remove('on'); setTimeout(() => f.remove(), 450); }, vol ? 2400 : text ? 900 : 120); }, 420);
+    setTimeout(async () => { let pret: any; try { pret = cb(); } catch (e) { console.error(e); } if (pret?.then) await pret.catch(() => {}); if (vol) requestAnimationFrame(() => f.classList.add('go')); setTimeout(() => { f.classList.remove('on'); setTimeout(() => f.remove(), 450); }, vol ? 2400 : text ? 900 : 120); }, 420);
   }
   loadingProgress(f: number) { const b = document.querySelector<HTMLElement>('.loading .bar i'); if (b) b.style.width = Math.round(f * 100) + '%'; }
 
@@ -224,6 +225,7 @@ export class UI {
   }
   private showChoices(choices?: [string, () => void][]) {
     const box = this.dialog.querySelector('.choices')!; box.innerHTML = '';
+    box.classList.toggle('many', (choices?.length ?? 0) > 5);   // beaucoup de réponses : 2 colonnes, sinon les premières sortaient par le haut de l'écran
     if (!choices) return;
     this.dialog.querySelector('.nx')!.classList.add('hidden');
     choices.forEach(([label, fn], i) => { const b = h('button', i === 0 ? 'sel' : '', esc(label)); b.onclick = (e) => { e.stopPropagation(); this.queue = []; this.next(); this.pickChoice(label, fn); }; b.onmouseenter = () => { this.choiceSel = i; box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('sel', k === i)); }; box.append(b); });
@@ -270,7 +272,8 @@ export class UI {
       ${this.pageCount > 1 ? `<div class="pager"><button class="pg" data-d="-1" ${this.page === 0 ? 'disabled' : ''}>${icon('left', 22)}</button>${Array.from({ length: this.pageCount }, (_, i) => `<i class="${i === this.page ? 'on' : ''}"></i>`).join('')}<button class="pg" data-d="1" ${this.page >= this.pageCount - 1 ? 'disabled' : ''}>${icon('right', 22)}</button></div>` : ''}`;
     return { html, bind: () => { this.panel.querySelectorAll<HTMLElement>('.pg').forEach((b) => (b.onclick = () => this.turn(+b.dataset.d!))); this.panel.querySelectorAll<HTMLElement>('.card[data-ci]').forEach((el) => { const c = slice[+el.dataset.ci!]; el.querySelectorAll<HTMLElement>('[data-act]').forEach((x) => x.addEventListener('click', (e) => { e.stopPropagation(); (c as any)[x.dataset.act!]?.(); })); if (c.on) el.onclick = () => c.on!(); }); } };
   }
-  private gridFit(minW: number, minH: number, maxCols = 6, maxRows = 4) { const bw = Math.min(900, innerWidth * 0.92) - 60, bh = Math.min(620, innerHeight * 0.86) - 190; return { cols: Math.max(1, Math.min(maxCols, Math.floor(bw / minW))), rows: Math.max(1, Math.min(maxRows, Math.floor(bh / minH))) }; }
+  private gridFit(minW: number, minH: number, maxCols = 6, maxRows = 4) { const tel = innerWidth < 560; if (tel) minW *= 0.7;   // téléphone debout : 2 colonnes et toute la hauteur, au lieu d'une carte par rangée (23/12)
+    const bw = Math.min(900, innerWidth * 0.92) - (tel ? 30 : 60), bh = Math.min(tel ? 900 : 620, innerHeight * 0.86) - 190; return { cols: Math.max(1, Math.min(maxCols, Math.floor(bw / minW))), rows: Math.max(1, Math.min(maxRows, Math.floor(bh / minH))) }; }
   private listWin(kind: string, title: string, ic: string, mk: () => Card[], minW = 200, minH = 150, foot?: () => string, after?: () => void) {
     this.page = 0;
     const draw = () => { const { cols, rows } = this.gridFit(minW, minH); const p = this.pages(mk(), cols, rows); this.open(kind, title, ic, p.html, { foot: foot?.() }); p.bind(); after?.(); };
@@ -397,11 +400,13 @@ export class UI {
     if (tab === 'jeu') body = choice('alwaysDay', 'Lumière', [['0', 'Cycle jour / nuit'], ['1', 'Toujours de jour']], S.alwaysDay ? '1' : '0') + choice('clockAlways', 'Heure et date', [['0', 'Quand je m\'arrête'], ['1', 'Toujours']], (S as any).clockAlways ? '1' : '0') + choice('moneyAlways', 'Poufs', [['0', 'Quand c\'est utile'], ['1', 'Toujours']], (S as any).moneyAlways ? '1' : '0') + choice('textSpeed', 'Vitesse du texte', [['1', 'Lente'], ['2', 'Normale'], ['5', 'Rapide']], String(S.textSpeed)) + choice('hints', 'Aides à l\'écran', [['1', 'Affichées'], ['0', 'Cachées']], S.hints ? '1' : '0');
     if (tab === 'commandes') body = `<div class="keys">${[['ZQSD / flèches', 'Se déplacer'], ['Maj', 'Courir'], ['Espace / E', 'Action, parler, entrer'], ['Tab', 'Roue des outils'], ['F', 'Menu rapide'], ['V', 'Changer de vue (dessus, 3e personne, 1re personne)'], ['Glisser la souris', 'Tourner la caméra'], ['R', 'Tourner un objet (45°)'], ['1 à 9', 'Choisir un outil'], ['I', 'Sac'], ['T', 'Téléphone'], ['M', 'Aménager (déplacer les objets)'], ['R', 'Tourner l\'objet porté'], ['X', 'Ranger l\'objet porté'], ['C', 'Gestes et discussion'], ['Échap', 'Menu / fermer'], ['← →', 'Pages des fenêtres']].map(([k, l]) => `<div><kbd>${k}</kbd><span>${l}</span></div>`).join('')}</div>`;
     if (tab === 'partie') body = `<div class="rz-box pt-box"><h4>Garder ma partie dans un fichier</h4><p>Enregistre ton personnage, ton sac, ta maison et toute l'île dans un petit fichier. Tu pourras la recharger dans une nouvelle version du jeu, un autre navigateur ou un autre ordinateur.</p><div class="pt-btns"><button class="pt-btn" data-export>Exporter ma partie</button><button class="pt-btn" data-import>Importer une partie…</button></div><input type="file" accept=".json,application/json" class="pt-file" hidden></div>` +
+      (() => { const cs = copiesDeSecours(estTest()); return cs.length ? `<div class="rz-box pt-box"><h4>Copies de secours</h4><p>Le jeu garde tout seul une copie de ta partie avant chaque nouvelle version et avant chaque import. Si quelque chose a disparu, tu peux revenir à l'une d'elles.</p><div class="pt-copies">${cs.map((c, i) => `<div class="pt-copie"><span><b>${esc(c.titre)}</b>${c.nom ? ` · ${esc(c.nom)}` : ''}${c.poufs != null ? ` · ${c.poufs.toLocaleString('fr-FR')} Poufs` : ''}</span><button class="pt-btn pt-petit" data-copie="${i}">Revenir à cette copie</button></div>`).join('')}</div></div>` : ''; })() +
       `<div class="rz-box"><h4>Recommencer à zéro</h4><p>Efface ton personnage, ton sac, tes Poufs et toute l'île, puis te ramène au tout début : choix de l'île et création du personnage.</p><button class="rz-btn" data-reset>Recommencer mon île à zéro…</button></div><p class="rz-ver">${(window as any).__ILE_V__ ?? 'version de développement'}</p>`;
     this.open('settings', 'Paramètres', 'gear', `<nav class="tabs">${tabs.map(([k, , l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${setIcon(k, 26)}${l}</button>`).join('')}</nav><div class="sets">${body}</div>`, { cls: 'wide settings' });
     this.panel.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => (b.onclick = () => this.openSettings(b.dataset.tab!)));
     const rb = this.panel.querySelector<HTMLElement>('[data-reset]'); if (rb) rb.onclick = () => this.confirmReset();
     const eb = this.panel.querySelector<HTMLElement>('[data-export]'); if (eb) eb.onclick = () => { try { g.persist(); const r = exporterPartie(estTest()); this.toast(`Partie enregistrée dans « ${r.nom} » (dossier Téléchargements).`); } catch (e) { this.toast('L\'export n\'a pas marché.'); } };
+    this.panel.querySelectorAll<HTMLElement>('[data-copie]').forEach((b) => (b.onclick = () => { const c = copiesDeSecours(estTest())[+b.dataset.copie!]; if (c) this.confirmImport(c.P, c.titre); }));
     const ib = this.panel.querySelector<HTMLElement>('[data-import]'), fi = this.panel.querySelector<HTMLInputElement>('.pt-file');
     if (ib && fi) { ib.onclick = () => fi.click(); fi.onchange = async () => { const f = fi.files?.[0]; if (!f) return; const P = lireFichier(await f.text()); if (typeof P === 'string') { this.toast(P); return; } this.confirmImport(P); }; }
     this.panel.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((r) => (r.oninput = () => { (r.nextElementSibling as HTMLElement).textContent = r.value; g.setSetting(r.dataset.k!, +r.value); }));
@@ -409,11 +414,11 @@ export class UI {
   }
 
   /** recharger une partie depuis un fichier : on montre ce qu'elle contient, on confirme, on garde une copie de secours, on relance */
-  confirmImport(P: Partie) {
+  confirmImport(P: Partie, copie = '') {
     let nom = '', poufs = ''; try { const sv = JSON.parse(P.cles['ile-save']); nom = sv?.name ?? sv?.nom ?? ''; poufs = sv?.money != null ? Number(sv.money).toLocaleString('fr-FR') : ''; } catch { /* */ }
     const quand = (() => { try { return new Date(P.date).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }); } catch { return P.date; } })();
     const m = document.createElement('div'); m.className = 'rz-veil';
-    m.innerHTML = `<div class="rz-card"><h2>Charger cette partie ?</h2><ul>${nom ? `<li>Personnage : <b>${esc(nom)}</b></li>` : ''}${poufs ? `<li>${poufs} Poufs</li>` : ''}<li>Enregistrée le ${esc(quand)}</li>${P.test !== estTest() ? `<li>Elle vient du jeu ${P.test ? 'TEST' : 'normal'} : elle sera chargée ici quand même.</li>` : ''}<li>La partie actuelle est remplacée. Une copie de secours est gardée.</li></ul>
+    m.innerHTML = `<div class="rz-card"><h2>${copie ? 'Revenir à cette copie ?' : 'Charger cette partie ?'}</h2><ul>${copie ? `<li>${esc(copie)}</li>` : ''}${nom ? `<li>Personnage : <b>${esc(nom)}</b></li>` : ''}${poufs ? `<li>${poufs} Poufs</li>` : ''}${P.date ? `<li>Enregistrée le ${esc(quand)}</li>` : ''}${P.test !== estTest() ? `<li>Elle vient du jeu ${P.test ? 'TEST' : 'normal'} : elle sera chargée ici quand même.</li>` : ''}<li>La partie actuelle est remplacée. Une copie de secours est gardée.</li></ul>
       <div class="c2-btns"><button class="no">Annuler</button><button class="yes">Charger la partie</button></div></div>`;
     m.querySelector<HTMLElement>('.no')!.onclick = () => m.remove();
     m.querySelector<HTMLElement>('.yes')!.onclick = () => { try { (this.g.net as any).wiped = true; importerPartie(P, estTest()); m.innerHTML = '<div class="rz-card"><h2>Partie chargée</h2><p>Le jeu redémarre…</p></div>'; setTimeout(() => location.reload(), 500); } catch { m.remove(); this.toast('Le chargement n\'a pas marché (place insuffisante dans le navigateur ?).'); } };

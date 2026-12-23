@@ -57,10 +57,10 @@ export class DetailsVivants {
     if (this.fumee) { this.group.remove(this.fumee); this.fumee.geometry.dispose(); (this.fumee.material as THREE.Material).dispose(); this.fumee = null; } if (!L.length) return;
     const N = 16, P = L.map((b) => sommet(b.group).clone().applyMatrix4(b.group.matrixWorld));
     this.fumee = new THREE.Mesh(quadGeo(P.length * N, (i) => { const p = P[Math.floor(i / N)]; return [p.x, p.y, p.z, (i % N) / N + Math.floor(i / N) * 7]; }), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.u as any,
-      vertexShader: `attribute vec4 d; attribute vec2 cor; uniform float t; varying vec2 vC; varying float vU, vS;
+      vertexShader: `attribute vec4 d; attribute vec2 cor; uniform float t; varying vec2 vC; varying float vU, vS, vP;   // vP : la fumée s'efface près de la caméra (elle mettait un voile blanc sur l'écran)
       void main() { float id = floor(d.w), ph = fract(d.w); float u = fract(t * 0.13 + ph + id * 0.173); vU = u; vS = ph * 20.0 + id; vC = cor; vec3 w = d.xyz + vec3(u * u * 1.5 + 0.12 * sin(t * 0.8 + u * 7.0 + id) * u, u * 2.1 + 0.02, 0.1 * sin(u * 9.0 + id) * u);
-        vec3 r = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]); w += (r * cor.x + up * cor.y) * (0.12 + 0.38 * u); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }`,
-      fragmentShader: `uniform float jour; varying vec2 vC; varying float vU, vS; void main() { float an = atan(vC.y, vC.x); float r = length(vC) * (1.0 + 0.1 * sin(an * 3.0 + vS) + 0.07 * sin(an * 5.0 - vS * 2.0)); float a = (1.0 - smoothstep(0.55, 0.95, r)) * smoothstep(0.0, 0.08, vU) * pow(1.0 - vU, 1.3) * 0.42; if (a < 0.01) discard;
+        vec3 r = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]); w += (r * cor.x + up * cor.y) * (0.12 + 0.38 * u); vP = smoothstep(3.5, 8.0, distance(w, cameraPosition)); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }`,
+      fragmentShader: `uniform float jour; varying vec2 vC; varying float vU, vS, vP; void main() { float an = atan(vC.y, vC.x); float r = length(vC) * (1.0 + 0.1 * sin(an * 3.0 + vS) + 0.07 * sin(an * 5.0 - vS * 2.0)); float a = (1.0 - smoothstep(0.55, 0.95, r)) * smoothstep(0.0, 0.08, vU) * pow(1.0 - vU, 1.3) * 0.42 * vP; if (a < 0.01) discard;
         vec3 q = mix(vec3(0.78, 0.81, 0.88), vec3(1.0), smoothstep(-0.7, 0.5, vC.y + vC.x * 0.3)); gl_FragColor = vec4(q * mix(vec3(0.27, 0.31, 0.46), vec3(1.0), jour), a); }` }));
     this.fumee.frustumCulled = false; this.fumee.renderOrder = 4; this.fumee.userData.noAO = true; this.fumee.raycast = () => {}; this.group.add(this.fumee);
   }

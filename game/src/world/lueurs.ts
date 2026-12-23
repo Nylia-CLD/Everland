@@ -19,7 +19,7 @@ if ( champK > 0.001 ) {
   if ( lc.a > 0.002 ) {
     vec3 ld = vec3( lc.r, lc.b - lwP.y, lc.g ); float lr = length( ld ) + 0.001;
     vec3 lN = ( vec4( normal, 0.0 ) * viewMatrix ).xyz;
-    float lf = lc.a / ( 1.0 + 0.22 * lr * lr ) * smoothstep( -0.12, 0.75, dot( lN, ld / lr ) );
+    float lf = lc.a / ( 1.0 + 0.22 * lr * lr ) * mix( 0.42, 1.0, smoothstep( -0.12, 0.75, dot( lN, ld / lr ) ) );   // 0.42 : le sol éclairé renvoie un peu de lumière, un personnage vu de dos sous une lampe n'est plus tout bleu
     float lum = dot( material.diffuseColor, vec3( 0.333 ) ), lq = lf * champK; lq *= smoothstep( 0.02, 0.5, lq );   // bord de flaque lisible, pas un voile qui s'étale
     float lk = lq / ( 1.0 + ( 0.5 + 1.1 * lum ) * lq );   // la neige et les murs clairs ne saturent pas
     reflectedLight.directDiffuse *= 1.0 - vec3( 0.1, 0.3, 0.75 ) * min( 1.0, lk ); reflectedLight.indirectDiffuse *= 1.0 - vec3( 0.1, 0.3, 0.75 ) * min( 1.0, lk );   // le bleu de la lune s'efface sous la lampe : doré, pas rose

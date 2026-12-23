@@ -1,3 +1,6 @@
+import { insecteMesh } from '../world/insectes3d';
+import { poissonMesh } from '../world/poissons3d';
+import { RayGrid } from '../world/rayGrid';
 import { QualiteAuto, carteGraphique, finesse, type Niveau } from './qualite';
 import { Chemins } from './chemins';
 import { Vie } from './vieHabitants';
@@ -11,7 +14,7 @@ import { VITRINE } from '../world/airport';
 import { DetailsVivants } from '../world/details3d';
 import { PetitsOiseaux } from '../world/oiseaux3d';
 import { ICI } from '../world/vent';
-import { buildTerrain, buildWater, grow26 } from '../world/terrain';
+import { oublierChemins, buildTerrain, buildWater, grow26 } from '../world/terrain';
 import { MATIERE } from '../world/sols';
 import { generate, toCell, toWorld, inside, idx, cell, level, W, H, heightAt, waterAt, SPOTS, coastAt, isWater, RAMP_EDITS, naturalH, worldToUV, getRamps, SEA_Y, ponds, LH, NX, S, hG, mG, wG, NY, landH, lerp, rG, rampAt } from '../world/map';
 import { CAMPEURS } from '../actors/habitants3d';
@@ -348,6 +351,7 @@ export class Game {
   /** construction de l'île découpée en étapes : chaque `yield` donne [avancement 0..1, texte] */
   private *worldSteps(theme): Generator<[number, string?]> {
     yield [0.03, 'Génération du terrain…'];
+    oublierChemins();
     (this.world.clear(),
       this.npcs.forEach((n) => n.toy.root.removeFromParent()),
       (this.npcs = []),
@@ -436,6 +440,8 @@ export class Game {
    *  (23/12 : sans elle, le jeu ne démarrait plus du mercredi au samedi, personnage absent) */
   prepareSave(save: Save, seed = this.seed) {
     if (!save.v || save.v < 2) { save.tools = TOOLS.map((t) => t.id); save.outfits = save.outfits ?? ['tshirt', 'dress', 'overalls', 'sweater', 'none']; save.v = 2; save.x = undefined; save.z = undefined; }
+    // une sauvegarde d'une ancienne version sans numéro d'île garde son sac et ses Poufs (avant : tout était remis à zéro)
+    if (save.island == null && (save as any).created) save.island = seed;
     if (save.island !== seed) { Object.assign(save, { money: 1000, inv: [], upgrades: [], caught: [], friends: {}, daily: {}, housePlan: false, x: undefined, z: undefined, bag: 20, island: seed }); }
     save.tools = TOOLS.map((t) => t.id); save.accs ??= [];
     // sauvegarde ancienne ou incomplète : on complète ce qui manque (sinon parler à un habitant faisait planter la conversation)
@@ -450,7 +456,7 @@ export class Game {
     this.player = new Toy({ ...save.look, wetsuit: !!(save as any).suitOn }); this.scene.add(this.player.root);
     const st = SPOTS.start; const s0 = this.island.at(st.i, st.j); let p = save.x !== undefined ? new THREE.Vector3(save.x, 0, save.z) : s0;
     p = this.island.standNear(p.x, p.z); this.pos.copy(p); this.player.root.position.copy(p); this.facing = Math.PI;
-    this.player.setTool(this.toolKey()); this.started = true; this.persist(); this.ui.refresh();
+    this.player.setTool(this.toolKey()); this.started = true; this.persist(); this.ui.refresh(); this.warmMuseum();
     this.player.setMood('happy', 1.5); this.player.act('wave');
     this.net.myName = save.name;
     // hors de Claude, l'identifiant du joueur changeait à chaque chargement : on rend sa maison à la joueuse (une seule maison « solo » sans propriétaire actuel)
@@ -1708,8 +1714,8 @@ export class Game {
     if (bush) { if (!this.give('buisson')) return; this.doEdit('gone:' + bush.i + ',' + bush.j, 1); this.ui.toast('Buisson déterré : tu peux le replanter ailleurs.'); return; }
     const plant = this.island.things.get('plant:' + i + ',' + j); if (plant) { if (plant.data?.kind === 'bush' && !this.give('buisson')) return; this.doEdit('plant:' + i + ',' + j, null); this.ui.toast(plant.data?.kind === 'bush' ? 'Buisson déterré.' : 'Plante déterrée.'); return; }
     if (this.island.things.get('hole:' + i + ',' + j)) { this.doEdit('hole:' + i + ',' + j, null); return; }
-    if ((cell[k] === 'grass' || cell[k] === 'sand') && this.island.occ[k] === 0 && !this.island.things.get('path:' + i + ',' + j)) this.doEdit('hole:' + i + ',' + j, 1);
-    else this.ui.toast(this.island.things.get('path:' + i + ',' + j) ? 'On ne creuse pas dans un sol posé.' : 'Impossible de creuser ici.');
+    if ((cell[k] === 'grass' || cell[k] === 'sand') && this.island.occ[k] === 0 && !this.island.things.get('path:' + i + ',' + j) && !this.island.parvis.has(i + ',' + j)) this.doEdit('hole:' + i + ',' + j, 1);
+    else this.ui.toast(this.island.things.get('path:' + i + ',' + j) || this.island.parvis.has(i + ',' + j) ? 'On ne creuse pas dans un sol posé.' : 'Impossible de creuser ici.');
   }
   /** taper un rocher : il tremble, le personnage recule, un minerai saute au sol */
   hitRock(rock: any) {
@@ -1992,9 +1998,36 @@ export class Game {
       if (this.interior) return;
       make();
       this.goInside(I, b);
+      return this.prepareRoom();
     });
   }
+  /** prépare en douceur, un par moment libre, les bêtes exposées au musée (sinon toutes à la première visite) */
+  warmMuseum() {
+    const ids = Object.keys(this.shared.museum ?? {}), libre = (f: () => void) => { const w: any = window; w.requestIdleCallback ? w.requestIdleCallback(f) : setTimeout(f, 200); };
+    const un = () => { const id = ids.pop(); if (!id) return; if (!this.interior) try { insecteMesh(id) ?? poissonMesh(id); } catch { /* */ } else ids.push(id); setTimeout(() => libre(un), 120); };
+    setTimeout(() => libre(un), 6000);
+  }
+  private prep = false;
+  /** la carte graphique prépare les matières de la pièce en arrière-plan, sous l'écran noir (avant : tout d'un coup à la première image, le jeu se figeait) */
+  async prepareRoom() {
+    const I = this.interior, r = this.renderer, image = () => new Promise<void>((k) => { requestAnimationFrame(() => k()); setTimeout(k, 400); });
+    this.prep = true;
+    try {
+      await image(); await image();   // la lumière de la pièce est en place, sans dessiner
+      if (this.interior === I && I) {
+        const avant = r.getRenderTarget(); if (this.post) r.setRenderTarget(this.post.composer.renderTarget1);   // mêmes réglages de couleur que le vrai dessin
+        // groupe provisoire « invisible » : sans cela three.js compte deux fois les lampes de la pièce et prépare les mauvaises matières
+        const lot = new THREE.Object3D(); lot.visible = false; lot.children = [I.group, this.player.root, this.intNpc?.root, this.intNpc2?.root].filter(Boolean) as THREE.Object3D[];
+        const pret = r.compileAsync(lot, this.camera, this.scene);
+        r.setRenderTarget(avant);
+        await Promise.race([pret, new Promise((k) => setTimeout(k, 4000))]);
+      }
+    } catch (e) { console.warn(e); } finally { this.prep = false; }
+    await image(); await image();   // première image de la pièce (textures) dessinée encore sous le noir
+  }
   goInside(I, b) {
+    // même nombre de lampes dans toutes les petites pièces : la carte graphique réutilise les matières déjà préparées
+    { let n = 0; I.group.traverse((o: any) => { if (o.isPointLight && o.visible) n++; }); for (; n < 2; n++) { const l = new THREE.PointLight(0xffffff, 0, 1); l.position.y = -5; I.group.add(l); } }
     (woodify(I.group),
       this.cancelPlacing(),
       this.outPos.copy(this.pos),
@@ -3300,6 +3333,22 @@ export class Game {
   cancelPlacing() {
     this.real35 && (this.scene.remove(this.real35), (this.real35 = null)), this.uncarve35?.();
     if (this.topView && !this.deco) this.toggleTopView(false); this.placing = null; if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostKey = ''; } this.ui.setHint(''); this.ui.refresh(); }
+  /** partie neuve : quand l'endroit visé est refusé, dire où se trouve la place libre la plus proche (simple texte, la caméra et le perso ne bougent pas) */
+  freeSpotHint(w: number, h: number, ti: number, tj: number): string {
+    if (this.topView) return ' · Bouge la souris vers une zone dégagée';
+    // on cherche autour de l'aperçu (là où irait le bâtiment), et on dit de combien le déplacer
+    const g0 = this.island.at(ti, tj, w, h); let best: THREE.Vector3 | null = null, bd = 1e9;
+    for (let r = 1; r <= 24 && !best; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) !== r || (di + dj) % 2) continue;
+      if (this.island.canBuild(ti + di, tj + dj, w, h)) continue;
+      const q = this.island.at(ti + di, tj + dj, w, h), d = Math.hypot(q.x - g0.x, q.z - g0.z); if (d < bd) { bd = d; best = q; }
+    }
+    if (!best) return ' · Cherche un grand terrain plat et dégagé';
+    const f = new THREE.Vector3(); this.camera.getWorldDirection(f); f.y = 0; f.normalize();
+    const dx = best.x - g0.x, dz = best.z - g0.z, fwd = dx * f.x + dz * f.z, right = dx * -f.z + dz * f.x;
+    const where = Math.abs(fwd) >= Math.abs(right) ? (fwd > 0 ? 'en avançant' : 'en reculant') : right > 0 ? 'vers la droite' : 'vers la gauche';
+    return ` · Place libre ${Math.max(1, Math.round(bd))} m plus loin ${where}`;
+  }
   buildTarget() {
     const P2 = this.placing!; const kind = P2.bkind === 'parcel' ? 'house' : P2.bkind!; const [w, h] = BSIZE[kind];
     const c = this.frontCell(h / 2 + 1.8); const i0 = c.i - Math.floor(w / 2), j0 = c.j - Math.floor(h / 2);
@@ -3433,7 +3482,7 @@ export class Game {
         const model = t.kind === 'tente' ? mayorTent3() : t.kind === 'house' ? D.playerHouse(0xffffff) : t.kind === 'mairie' ? D.townHall2() : t.kind === 'musee' ? P.museumBuilding() : t.kind === 'boutique' ? P.shopBuilding() : P.tent(0xffffff);
         const g = new THREE.Group(); g.add(P.ghost(model, !t.why)); const pad = new THREE.Mesh(new THREE.BoxGeometry(t.w, 0.06, t.h), new THREE.MeshBasicMaterial({ color: t.why ? 0xff6a6a : 0x6af08a, transparent: true, opacity: 0.5, depthWrite: false })); pad.position.y = 0.05; g.add(pad);
         g.position.copy(this.island.at(t.i0, t.j0, t.w, t.h)); this.scene.add(g); this.ghost = g; this.ghostKey = key;
-        this.ui.setHint(t.why ? '✋ ' + t.why : '✅ Emplacement possible — Espace pour construire · Échap pour annuler');
+        this.ui.setHint(t.why ? '✋ ' + t.why + this.freeSpotHint(t.w, t.h, t.i0, t.j0) : '✅ Emplacement possible — Espace pour construire · Échap pour annuler');
         this.planLook35(g, t);
       }
       return;
@@ -3964,8 +4013,8 @@ export class Game {
       this.safe('caméra', () => this.updateCamera(dt)),
       this.safe('fondu', () => this.fadeOccluders(dt)),
       this.sky.position.copy(this.camera.position),
-      this.post ? this.post.render() : this.renderer.render(this.scene, this.camera),
-      this.qTick(),
+      this.prep || (this.post ? this.post.render() : this.renderer.render(this.scene, this.camera)),
+      this.prep ? (this.qT = 0) : this.qTick(),
       this.keepPrograms(),
       this.started &&
         (this.net.sendPresence({
@@ -4718,7 +4767,7 @@ export class Game {
       want.copy(head).addScaledVector(dir, this.camWallD);
     }
   }
-  private camNear: THREE.Object3D[] = []; private _camRc: THREE.Raycaster | null = null;
+  private camNear: THREE.Object3D[] = [];
   /** distance du point « from » au premier mur ou toit de bâtiment sur le segment vers « to » (Infinity si rien).
    *  Les sols et terrasses (face tournée vers le haut) ne comptent pas, ni les objets transparents. */
   camHit(from: THREE.Vector3, to: THREE.Vector3): number {
@@ -4728,16 +4777,14 @@ export class Game {
   }
   private camHit1(from: THREE.Vector3, to: THREE.Vector3, baseY: number): number {
     if (!this.camNear.length) return Infinity;
-    const rc = (this._camRc ??= new THREE.Raycaster()), len = from.distanceTo(to); if (len < 0.01) return Infinity;
-    rc.set(from, to.clone().sub(from).divideScalar(len)); rc.far = len; rc.near = 0.05;
-    for (const h of rc.intersectObjects(this.camNear, true) as any[]) {
-      const o = h.object; if (!o.visible || o.userData.isSil || !o.isMesh) continue;
-      const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && (m.transparent && (m.opacity ?? 1) < 0.6 || m.visible === false)) continue;
-      if (h.face) { const n = h.face.normal.clone().transformDirection(o.matrixWorld); if (Math.abs(n.y) > 0.75 && h.point.y < baseY + 0.6) continue; }   // sol, ponton, marche
-      return h.distance;
-    }
-    return Infinity;
+    const len = from.distanceTo(to); if (len < 0.01) return Infinity;
+    const dir = to.clone().sub(from).divideScalar(len); let best = Infinity;
+    // sol, ponton, marche : ne comptent pas (face tournée vers le haut, près des pieds)
+    for (const b of this.camNear) best = Math.min(best, this.rayGrid(b).cast(from, dir, 0.05, Math.min(len, best), (h) => !(Math.abs(h.ny) > 0.75 && h.y < baseY + 0.6)));
+    return best;
   }
+  /** grille de rayons d'un bâtiment (faite une fois, refaite s'il change) */
+  rayGrid(o: any): RayGrid { if (!o._ray || o._rayN !== o.children.length || o._rayP !== o.position.x + o.position.z * 1000 + o.rotation.y * 7) { o._ray = new RayGrid(o); o._rayN = o.children.length; o._rayP = o.position.x + o.position.z * 1000 + o.rotation.y * 7; } return o._ray; }
   camObsUpdate(dt: number) {
     if ((this.camObsT -= dt) <= 0 || this.camObsIsl !== this.island) {
       this.camObsT = 0.5; this.camObsIsl = this.island;
