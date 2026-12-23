@@ -640,7 +640,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Planche de tous les chapeaux, lunettes et tenues sur 6 espèces
 - [x] Capuches visibles dans le dos, kimono à col croisé
 - [x] Chemise, jupe plissée, béret, bob (planche 9)
-- [ ] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) ne propose pas encore les nouveaux
+- [x] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) propose maintenant les nouveaux
 - [ ] La grenouille : un bonnet lui cache les yeux
 
 ## 23/12 — couleurs des outils (feuille de route 1.11)
@@ -653,3 +653,4 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Examen « partie neuve » : 2 gels en test sans carte graphique (2,6 s au démarrage, 6,5 s à 75 s de jeu) : à mesurer sur son PC (fil stabilité).
 - [x] 23/12 (créatrice) « Tu peux toujours faire mieux au niveau de toutes les textures » : matière vue de près pour tout le décor des intérieurs (grain.ts). Suite possible : même travail dehors (façades, clôtures, ponts).
 - [x] 23/12 Revue de nuit : fenêtres des lieux publics avec ciel de nuit, lanternes du jardin allumées.
+- [ ] Passeport : vignettes Bob et Jupe plissée cadrées plus gros que les autres

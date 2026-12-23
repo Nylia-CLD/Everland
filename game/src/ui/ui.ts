@@ -675,8 +675,8 @@ export function creator(onDone: (name: string, look: any) => void, current?: { n
   const LIST = PLAYABLE.filter((q) => !['fawn', 'axolotl', 'duckling'].includes(q.id));   // 18 animaux : la grille est pleine
   let sp = current?.look?.species ?? 'fox', outfit = o?.[0] ?? 'tshirt', col = o?.[1] ?? 0x78bef0, col2 = o?.[2] ?? 0xffffff, pat = o?.[3] ?? 'uni', acc = current?.look?.acc?.[0]?.[0] ?? 'none';
   let tab = 'animal';
-  const BASE = [['tshirt', 'T-shirt'], ['dress', 'Robe'], ['overalls', 'Salopette'], ['sweater', 'Pull'], ['hoodie', 'Sweat'], ['none', 'Rien']] as [string, string][];
-  const ACC_LIST: [string, string][] = [['none', 'Rien'], ['strawhat', 'Chapeau de paille'], ['cap', 'Casquette'], ['beanie', 'Bonnet'], ['bow', 'Nœud'], ['glasses', 'Lunettes'], ['flowercrown', 'Couronne'], ['scarf', 'Écharpe']];
+  const BASE = [['tshirt', 'T-shirt'], ['dress', 'Robe'], ['overalls', 'Salopette'], ['sweater', 'Pull'], ['hoodie', 'Sweat'], ['shirt', 'Chemise'], ['skirtset', 'Jupe plissée'], ['none', 'Rien']] as [string, string][];
+  const ACC_LIST: [string, string][] = [['none', 'Rien'], ['strawhat', 'Chapeau de paille'], ['cap', 'Casquette'], ['beanie', 'Bonnet'], ['bow', 'Nœud'], ['glasses', 'Lunettes'], ['flowercrown', 'Couronne'], ['scarf', 'Écharpe'], ['beret', 'Béret'], ['bucket', 'Bob'], ['sunhat', 'Capeline']];
   wrap.innerHTML = `<div class="c2-bg"></div><div class="c2-stage"><canvas width="560" height="620"></canvas>
      <label class="c2-name"><small>Je m'appelle</small><input id="nm" maxlength="16" value="${esc(current?.name ?? '')}" placeholder="Ton prénom"></label></div>
    <div class="c2-panel"><div class="c2-top"><span class="c2-leaf"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-14-1 9-6 15-15 14z" fill="#78c050"/><path d="M6 18c3-4 6-7 10-9" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span>${current ? 'Mon look' : 'Passeport d\'île'}</div>
