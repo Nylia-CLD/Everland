@@ -95,7 +95,9 @@ addEventListener('unhandledrejection', (ev) => showErr((ev as any).reason));
     if (TEST && !cfg) { const sq = /[?&]seed=(\d+)/.exec(location.search); cfg = { seed: sq ? +sq[1] : 84555, name: 'Doudou (test)' }; game.net.setShared('island', cfg); }
     const go = async (save: any, finir?: () => void) => {
       if (!cfg || !cfg.seed) { await doneFirst(); cfg = await new Promise((res) => islandPicker(res)); game.net.setShared('island', cfg); }
-      const base = first ? 0.4 : 0, l2 = first ?? new Loader(String(cfg.name), 'on rejoint ton île…'); if (first) first.retitle(String(cfg.name), 'on rejoint ton île…'); first = null;
+      if (cfg.name === 'Petite Île à Deux') cfg.name = 'Everland';   // ancien nom proposé par défaut (la sauvegarde n'est pas touchée)
+      const sub = cfg.name === 'Everland' ? 'on rejoint ton île…' : `on rejoint ${cfg.name}…`;
+      const base = first ? 0.4 : 0, l2 = first ?? new Loader(sub); if (first) first.retitle(sub); first = null;
       const S = (p: number) => base + p * (1 - base); l2.set(S(0.04), 'Génération du terrain…');
       await new Promise((r) => setTimeout(r, 30));
       // l'île se construit par étapes : la barre avance pour de vrai au lieu de rester bloquée puis de sauter à 100 %

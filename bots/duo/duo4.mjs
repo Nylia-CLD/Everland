@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-const U = 'http://127.0.0.1:8080/Petite%20Ile%20a%20Deux%20-%20TEST.html';
+const U = 'http://127.0.0.1:8080/Everland%20-%20TEST.html';
 const S = 'signal=127.0.0.1:9000';
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const mk = async (name) => { const c = await b.newContext({ viewport: { width: 640, height: 480 } }); const p = await c.newPage(); p.on('pageerror', (e) => console.log(name, 'PAGEERR', e.message)); return p; };

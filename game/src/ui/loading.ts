@@ -1,4 +1,5 @@
 // Écran de chargement : barre de progression par étapes, astuces qui défilent.
+import { LOGO } from './logo';
 
 const TIPS = [
   'Secoue les arbres : il en tombe parfois des fruits… ou des Poufs !',
@@ -36,7 +37,7 @@ const GULL = `<svg class="ld-gull" viewBox="0 0 80 120"><rect x="34" y="66" widt
 
 export class Loader {
   el = document.createElement('div'); private bar!: HTMLElement; private lbl!: HTMLElement; private pct!: HTMLElement; private tipT = 0; private shown = 0; private target = 0; private cap = 0.2; private raf = 0; private tipK = -1;
-  constructor(title = 'Petite Île à Deux', sub = 'une île à partager') {
+  constructor(sub = 'une île à partager') {
     this.el.className = 'loading ld ld2';
     const clouds = [[8, 9, 150, 0], [62, 15, 110, -14], [34, 4, 90, -28], [82, 6, 130, -40]].map(([x, y, w, d]) => `<i class="ld-cloud" style="left:${x}%;top:${y}%;width:${w}px;animation-delay:${d}s">${CLOUD}</i>`).join('');
     this.el.innerHTML = `
@@ -45,7 +46,7 @@ export class Loader {
       <svg class="ld-islet" viewBox="0 0 160 60"><path d="M6 50c18-12 46-16 74-16s56 4 74 16c-24 6-50 8-74 8s-50-2-74-8z" fill="#f3dc9e"/><path d="M34 44c6-20 26-30 46-30s40 10 46 30c-28 4-64 4-92 0z" fill="#8cc66a"/><circle cx="66" cy="30" r="9" fill="#6aae4e"/><circle cx="92" cy="28" r="7" fill="#79b95a"/></svg>
       <i class="ld-bird b1"><svg viewBox="0 0 28 10"><path d="M1 8 Q7 1 14 7 Q21 1 27 8" fill="none" stroke="#4a5a66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i class="ld-bird b2"><svg viewBox="0 0 28 10"><path d="M1 8 Q7 1 14 7 Q21 1 27 8" fill="none" stroke="#4a5a66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i class="ld-bird b3"><svg viewBox="0 0 28 10"><path d="M1 8 Q7 1 14 7 Q21 1 27 8" fill="none" stroke="#4a5a66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
       ${ISLAND}
-      <div class="ld-head"><h1 class="ld-title iv-t">${title.replace(/[<>&]/g, '')}</h1><span class="ld-sub iv-t">${sub.replace(/[<>&]/g, '')}</span></div>
+      <div class="ld-head"><h1 class="ld-title iv-t">${LOGO}</h1><span class="ld-sub iv-t">${sub.replace(/[<>&]/g, '')}</span></div>
       <div class="ld-prog"><div class="ld-row"><span class="ld-lbl">Préparation…</span><b class="ld-pct iv-t">0 %</b></div><div class="ld-track"><i></i></div></div>
       <div class="ld-tipbox">${GULL}<div class="ld-tip"><b>Astuce</b><span></span></div></div>`;
     document.body.append(this.el);
@@ -67,8 +68,8 @@ export class Loader {
     let k = Math.floor(Math.random() * TIPS.length); if (TIPS.length > 1 && k === this.tipK) k = (k + 1) % TIPS.length; this.tipK = k;
     s.textContent = TIPS[k]; s.classList.add('in'); s.animate?.([{ opacity: 0.15 }, { opacity: 1 }], { duration: 350 });
   }
-  /** même écran, nouveau titre : on enchaîne « chargement du jeu » puis « on rejoint ton île » sans repartir de 0 % */
-  retitle(title: string, sub: string) { const t = this.el.querySelector('.ld-title'), u = this.el.querySelector('.ld-sub'); if (t) t.textContent = title; if (u) u.textContent = sub; }
+  /** même écran, nouveau sous-titre (le logo reste) : on enchaîne « chargement du jeu » puis « on rejoint ton île » sans repartir de 0 % */
+  retitle(sub: string) { const u = this.el.querySelector('.ld-sub'); if (u) u.textContent = sub; }
   /** p de 0 à 1 */
   set(p: number, label?: string) { this.target = Math.max(this.target, Math.min(1, p)); this.cap = Math.min(0.97, this.target + 0.14); if (label) this.lbl.textContent = label; }
   async done() {

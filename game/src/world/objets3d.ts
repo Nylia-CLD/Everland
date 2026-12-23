@@ -1,6 +1,6 @@
 // @ts-nocheck — code géométrique écrit en JS simple (pas de types utiles ici)
 /* =====================================================================
-   Petite Île à Deux — OBJETS DU SAC EN VRAIE 3D  (objets3d), 2e lot
+   Everland — OBJETS DU SAC EN VRAIE 3D  (objets3d), 2e lot
    ---------------------------------------------------------------------
    Appelé au tout début de itemMesh() (props.ts). Si l'id n'est pas géré ici,
    on renvoie null et le jeu garde son ancien modèle.
@@ -470,7 +470,7 @@ B.ticket = function () {
     c.fillStyle = '#2e6f8e'; c.fillRect(360, 46, 6, h - 92);
     c.setLineDash([10, 10]); c.strokeStyle = '#8a6a4a'; c.lineWidth = 4; c.beginPath(); c.moveTo(372, 50); c.lineTo(372, h - 50); c.stroke(); c.setLineDash([]);
     c.fillStyle = '#5a3a24'; c.font = 'bold 64px sans-serif'; c.textAlign = 'center'; c.fillText('BILLET', 180, 140);
-    c.font = '28px sans-serif'; c.fillText('Petite Île à Deux', 180, 184);
+    c.font = 'bold 36px sans-serif'; c.fillText('Everland', 180, 186);
     c.font = 'bold 40px sans-serif'; c.fillText('N°', 440, 120); c.fillText('07', 440, 170);
     c.fillStyle = '#e8b84a'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(30 + i * 60, h - 23, 9, 0, 6.3); c.fill(); }
   });

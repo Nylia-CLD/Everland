@@ -1,4 +1,4 @@
-"""Boîte à outils Blender (sans interface) pour les modèles de Petite Île à Deux.
+"""Boîte à outils Blender (sans interface) pour les modèles de Everland.
 Formes fondues (remesh voxel + lissage), dépliage UV, couleurs et ombrage cuits dans une image, export GLB."""
 import bpy, bmesh, math, random
 from mathutils import Vector

@@ -1,6 +1,6 @@
 // GIF : marche puis course sur chaque sol (traces, poussière, éclaboussures)
 import { open } from './base.mjs'; import { prep, step, film, gif } from './lib.mjs';
-const HTML = process.env.HTML || '/tmp/out2/Petite Ile a Deux - TEST.html';
+const HTML = process.env.HTML || '/tmp/out2/Everland - TEST.html';
 const { browser, page } = await open(HTML, 760, 520);
 await prep(page);
 const want = (process.env.SOLS || 'neige,sable,eau,pierre,bois,terre').split(',');

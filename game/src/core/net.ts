@@ -12,7 +12,7 @@ export type NetMode = 'solo' | 'claude' | 'host' | 'guest';
 
 const clone = (v: any) => (v == null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
 const J = (v: any) => { try { return JSON.stringify(v ?? null); } catch { return ''; } };
-/** préfixe des codes d'île sur le serveur de mise en relation PeerJS (le code affiché au joueur est la fin) */
+/** préfixe des codes d'île sur le serveur de mise en relation PeerJS (le code affiché au joueur est la fin) ; ancien nom du jeu gardé exprès */
 const PREFIX = 'petite-ile-a-deux-';
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O ni 1/I/L : facile à dicter
 import { placeLiberee, signalerEchec } from './partie';

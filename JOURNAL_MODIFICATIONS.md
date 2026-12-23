@@ -1,7 +1,12 @@
-# Journal des modifications — Petite Île à Deux
+# Journal des modifications — Everland
 
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
+
+## 23/12 — Le jeu s'appelle Everland
+- Nom affiché changé partout (titre de page, écran de chargement, billet, nom d'île proposé, message d'import, documents). Fichiers : `Everland - jeu.html`, `Everland - TEST.html`, `Everland - projet complet.zip` (contenu du zip inchangé, 19/12).
+- Nouveau logo (écran de chargement) et nouvelle icône d'onglet, fabriqués par `conception/logo/fabriquer.py`. Le logo reste affiché pendant tout le chargement ; le nom de l'île passe dans la pastille.
+- Gardés exprès avec l'ancien nom : `FORMAT` (partie.ts), `PREFIX` (net.ts), la graine `petite-ile-v3-` (island.ts) et les clés `ile-…`. Les changer casserait les parties existantes. Une île nommée « Petite Île à Deux » s'affiche Everland.
 
 ## 23/12 (15 h 30) — dossier complet depuis le début (branche claude/project-thread-6eo4y1)
 - Nouveau `DOSSIER_COMPLET.md` : histoire, ajouts par sujet, ce qui a été enlevé ou refusé, méthodes, en cours, reste à faire, pièges. À lire en premier.

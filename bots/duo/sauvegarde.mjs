@@ -2,7 +2,7 @@
 // import qui échoue à moitié, nouvelle version, navigateur plein). Une seule fenêtre, jeu TEST servi en local :
 //   (cd /dossier/des/html && python3 -m http.server 8080) ; node bots/duo/sauvegarde.mjs
 import { chromium } from 'playwright';
-const U = 'http://127.0.0.1:8080/Petite%20Ile%20a%20Deux%20-%20TEST.html';
+const U = 'http://127.0.0.1:8080/Everland%20-%20TEST.html';
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const c = await b.newContext({ viewport: { width: 480, height: 320 }, acceptDownloads: true });
 const p = await c.newPage();

@@ -3,7 +3,7 @@
 import { chromium, devices } from 'playwright';
 import fs from 'node:fs';
 const OUT = process.argv[2] ?? '/tmp/tactile'; fs.mkdirSync(OUT, { recursive: true });
-const U = 'http://127.0.0.1:8080/Petite%20Ile%20a%20Deux%20-%20TEST.html';
+const U = 'http://127.0.0.1:8080/Everland%20-%20TEST.html';
 const TELS = [['iphone-couche', { ...devices['iPhone 13 landscape'], deviceScaleFactor: 1 }], ['android-petit', { viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }]];
 const SEUL = process.env.TEL;
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

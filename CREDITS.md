@@ -1,4 +1,4 @@
-# Crédits : Petite Île à Deux
+# Crédits : Everland
 
 Toutes les ressources externes sont gratuites et libres.
 

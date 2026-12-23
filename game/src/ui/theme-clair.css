@@ -587,6 +587,7 @@ body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
    ===================================================================== */
 .ld2 .ld-title { font-family: var(--body, 'Nunito'), sans-serif !important; font-variation-settings: normal !important; font-weight: 900 !important; color: #fff !important; -webkit-text-stroke: 0 !important; paint-order: normal !important;
   text-shadow: 0 4px 0 rgba(60, 120, 150, .35), 0 10px 30px rgba(30, 80, 110, .25) !important; letter-spacing: -.5px; text-align: center; padding: 0 16px; font-size: clamp(40px, 9vh, 88px) !important; }
+.ld2 .ld-title svg { display: block; width: min(86vw, 62vh, 620px); height: auto; filter: drop-shadow(0 8px 14px rgba(30, 80, 110, .22)); }
 .ld2 .ld-sub { font-family: var(--body, 'Nunito'), sans-serif !important; font-weight: 900 !important; background: #fff !important; color: var(--cl-ink, #4a3b2e) !important; transform: none !important; border-radius: 999px !important; padding: 6px 20px !important; font-size: 17px !important; box-shadow: 0 4px 14px rgba(30, 80, 110, .18) !important; text-shadow: none !important; }
 .ld2 .ld-sub::before, .ld2 .ld-sub::after { display: none !important; }
 .ld2 .ld-prog { bottom: 6% !important; }

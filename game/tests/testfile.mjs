@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 1000, height: 600 } }); const errs = []; p.on('pageerror', (e) => errs.push('PAGE ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
-const url = 'file:///mnt/user-data/outputs/Petite%20Ile%20a%20Deux%20-%20TEST.html';
+const url = 'file:///mnt/user-data/outputs/Everland%20-%20TEST.html';
 // simule une vieille sauvegarde TEST d'une version précédente
 await p.goto(url); await p.evaluate(() => { localStorage.setItem('TEST:__version', 'vieux'); localStorage.setItem('TEST:ile-save', '{"look":{"species":"bunny"},"name":"Vieille","inv":"cassé"}'); });
 for (let run = 0; run < 2; run++) {

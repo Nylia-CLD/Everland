@@ -1,6 +1,6 @@
 // @ts-nocheck — code géométrique simple
 /* =====================================================================
-   Petite Île à Deux — MEUBLES REFAITS (étape 8.4 de la feuille de route)
+   Everland — MEUBLES REFAITS (étape 8.4 de la feuille de route)
    ---------------------------------------------------------------------
    Même famille que les outils refaits : bois verni chaud, tissus doux
    à grain léger, petites touches dorées, coussins bien rembourrés.

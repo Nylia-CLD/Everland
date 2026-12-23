@@ -20,8 +20,8 @@ const sets = ['nature', 'park', 'house', 'kitchen', 'furniture', 'stylized', 'is
 // Le jeu le décompresse au chargement (models.ts, DecompressionStream).
 const glb = '<script>window.__GLB={' + sets.map((s) => s + ':"data:application/gzip;base64,' + zlib.gzipSync(fs.readFileSync('dist/' + s + '.glb'), { level: 9 }).toString('base64') + '"').join(',') + '};</script>';
 fs.mkdirSync(OUT,{recursive:true});
-{ const d = new Date(); const V = 'version du ' + d.toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); page = page.replace('<title>Petite Île à Deux</title>', '<title>Petite Île à Deux · ' + V + '</title>').replace('<body>', '<body><script>window.__ILE_V__=' + JSON.stringify(V) + '</script>'); }
-fs.writeFileSync(OUT + '/Petite Ile a Deux - jeu.html', page.replace('<body>', '<body>' + glb));
-console.log(page.length, fs.statSync(OUT + '/Petite Ile a Deux - jeu.html').size);
+{ const d = new Date(); const V = 'version du ' + d.toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); page = page.replace('<title>Everland</title>', '<title>Everland · ' + V + '</title>').replace('<body>', '<body><script>window.__ILE_V__=' + JSON.stringify(V) + '</script>'); }
+fs.writeFileSync(OUT + '/Everland - jeu.html', page.replace('<body>', '<body>' + glb));
+console.log(page.length, fs.statSync(OUT + '/Everland - jeu.html').size);
 // VERSION TEST : île terminée, sauvegarde séparée, solo
-fs.writeFileSync(OUT + '/Petite Ile a Deux - TEST.html', page.replace('<body>', '<body><script>window.__ILE_TEST__=true</script>' + glb));
+fs.writeFileSync(OUT + '/Everland - TEST.html', page.replace('<body>', '<body><script>window.__ILE_TEST__=true</script>' + glb));
