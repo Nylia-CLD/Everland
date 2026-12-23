@@ -748,3 +748,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Matières de la faune (écailles des poissons, carapaces, os) : branche claude/matieres-faune poussée, sans PR, pas vérifiée sur planche (les poissons et insectes ne passent pas par la planche d'objets).
 - [ ] Planches ChatGPT prêtes à utiliser : pelle-couleurs.png, lunettes-grenouille.png, sacs.png (dans /mnt/project-files/planches-chatgpt/).
 - [x] Assis sur de vrais sièges en jeu (chaise lune, canapé, fauteuil) avec robe, kimono, ciré : rien ne traverse.
+## Matières des personnages (23/12)
+- [x] Pelage de la joueuse et des habitants : peluche veloutée (reflet doux) et poil fin, même carte de couleurs, même forme (planches/Pelage-planche.jpg, avant à gauche de chaque paire)
+- [ ] Yeux : gardés tels quels (noir verni et deux reflets, style voulu) ; à revoir seulement si la créatrice le demande
+

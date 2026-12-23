@@ -30,6 +30,20 @@ function plush(color: number, rough = 0.78) {
 /** peluche sculptée : couleurs dans les sommets, léger velours */
 function plushV() { let m = matCache.get('pv'); if (!m) { m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.9, sheen: 0.7, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xffffff) }); matCache.set('pv', m); } return m; }
 function plushVC() { let m = matCache.get('pvc'); if (!m) { m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.85, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xffffff) }); matCache.set('pvc', m); } return m; }
+/* 23/12 (matières des personnages) : le pelage des modèles (peint dans Blender, matière standard mate) devient une peluche :
+ * reflet velouté (sheen) et poil fin (sorte 5 de grainMeubles). Même carte de couleurs, même forme. Une copie par matière, en cache. */
+const furCache = new Map<string, THREE.Material>();
+function furMat(m: any): any {
+  if (!m || !m.isMeshStandardMaterial || m.transparent || m.userData?.detail) return m;
+  let w = furCache.get(m.uuid);
+  if (!w) {
+    const p = new THREE.MeshPhysicalMaterial({ map: m.map ?? null, normalMap: m.normalMap ?? null, color: m.color.clone(), vertexColors: !!m.vertexColors, alphaTest: m.alphaTest, side: m.side,
+      roughness: Math.max(0.88, m.roughness ?? 0.9), sheen: m.isMeshPhysicalMaterial ? Math.max(0.45, m.sheen) : 0.45, sheenRoughness: 0.62, sheenColor: new THREE.Color(0xc8c8c8) });   /* reflet doux : plus fort, il faisait briller le noir (oreilles du panda) comme du plastique */
+    p.name = m.name; w = grain(p, 5); furCache.set(m.uuid, w);
+  }
+  return w;
+}
+function furify(o: THREE.Object3D) { o.traverse((x: any) => { if (x.isMesh) x.material = Array.isArray(x.material) ? x.material.map(furMat) : furMat(x.material); }); }
 const sMesh = (g: THREE.BufferGeometry) => { const m = new THREE.Mesh(g, plushV()); m.castShadow = true; m.receiveShadow = true; return m; };
 function gloss(color: number, rough = 0.18) {
   const key = 'g' + color + rough;
@@ -522,6 +536,7 @@ export class Toy {
     const { a, b, c } = this.HR;
     const HG = headGeo(sp); this.headF = HG.f; void a; void b; void c;
     if (hasModel('H_' + sp.id)) { const hm = rawModel('H_' + sp.id); this.head.add(hm); hm.traverse((m: any) => { if (m.isMesh) this.headMesh = new THREE.Mesh(m.geometry); }); } else this.head.add(sMesh(HG.geo));
+    furify(this.body); furify(this.head);   /* pelage en peluche, avant le visage et les vêtements (yeux et habits gardent leur matière) */
     this.head.add(this.face);
     this.buildFace();
     this.buildExtras(F, Bm, L);
@@ -545,7 +560,7 @@ export class Toy {
     this.hand.position.set(P.hand[0], P.hand[1], P.hand[2]); this.armR.add(this.hand); this.hand.add(this.toolSlot);
     this.head.position.set(0, this.HY, 0); this.body.add(this.head); const h = habPart('H', id)!; this.head.add(h); h.traverse((m: any) => { if (m.isMesh && m.material.map) this.headMesh = new THREE.Mesh(m.geometry); }); this.head.add(this.face);
     const t = habPart('T', id); if (t) this.tail.add(t); this.tail.position.set(P.tail[0], P.tail[1], P.tail[2]); this.body.add(this.tail);
-    this.HR = { a: 0.27, b: 0.235, c: 0.232 }; this.buildHabFace(fc); this.setMood('smile');
+    this.HR = { a: 0.27, b: 0.235, c: 0.232 }; furify(this.body); this.buildHabFace(fc); this.setMood('smile');
   }
   private buildHabFace(fc: { eye: [number, number, number]; mouth: [number, number]; brow?: number }) {
     const E = gloss(0x2b1d1a, 0.12), WH = new THREE.MeshBasicMaterial({ color: 0xfffaf4 }), MO = new THREE.MeshStandardMaterial({ color: 0x5a3230, roughness: 0.6 }), BR = plush(0x5e4234);
