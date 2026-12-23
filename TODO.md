@@ -612,6 +612,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Fichier du jeu : 41,7 Mo → 25,7 Mo. Les modèles 3D sont compressés sans perte (gzip) dans la page et décompressés au chargement ; les squelettes du musée (skel.glb, 5,3 → 2 Mo) passent au même format compressé que les autres modèles. Musée vérifié avant/après : identique.
 - [x] Code mort : genac.ts (prototype d'île) et mapdraw.ts (ancienne carte) sortis dans game/archives/ ; bugMeshOld et shellOld (anciens modèles jamais appelés) supprimés.
 - [ ] Possible plus tard : nature.glb pourrait gagner 1,3 Mo, pas fait car il contient les arbres (règle : ne pas toucher aux arbres).
+- [x] 23/12 : 0,8 Mo d'images d'objets découpés jamais affichées (sprites.gen.ts) sorties dans game/archives/ ; 23 fonctions et constantes jamais appelées supprimées (anciens squelettes de dinosaures, ancienne mairie, ancien aéroport, etc.). Fichier : 26,3 → 25,5 Mo. Essai à deux 10/10, 8 démarrages réussis.
 
 ## 22/12 (soir) — caméra : défauts vus par les bots (contrôle de 17 h 30)
 - [x] Toit plat du musée entre la caméra et le personnage sur la place (photo 10) : l'aide ne se coupe plus que sur un vrai geste (souris, molette, doigt) ; avant, toute caméra posée par le jeu ou un test la coupait. Crans de secours plus hauts (jusqu'à presque au-dessus de la tête), puis sous l'auvent si rien ne marche ; dégagement en temps réel. Capture : /mnt/project-files/camera/place-toit-avant-apres.jpg
@@ -734,3 +735,21 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Essai « couchée puis relevée » : réussi seul, mais une fois sur deux dans l'enchaînement de duo8 (à revoir dans l'essai, pas dans le jeu).
 - [ ] Visiteuse : pas de place libre près du camping sur l'île TEST, donc pas vérifiée à deux.
 - [ ] Les habitants se promènent au hasard chez chacune : ils ne sont pas au même endroit sur les deux écrans (gros chantier, pas commencé).
+## 6.12 Vêtements bien posés sur chaque tête (23/12)
+- [x] Planche 21 espèces × 9 accessoires (3/4, face, dos) et 8 tenues sur 8 morphologies
+- [x] Bonnet qui cachait les yeux sur presque toutes les espèces : basculé vers l'arrière jusqu'à dégager les yeux (aussi casquette, paille, béret, bob, capeline)
+- [x] Grenouille : bonnet, casquette, bob couvraient ses yeux : bascule plus forte (planches/Tetes-planche.jpg)
+- [x] Nœud qui flottait à côté de la tête (dépassait de 19 cm) : remonté sur le haut du front, couché sur la tête
+- [x] Tenues assises (pose assise du personnage) : rien ne traverse (planches/Tenues-assis.jpg) ; sur un vrai siège en jeu : pas vérifié
+- [ ] Grenouille : on voit le dessous rouge des chapeaux basculés ; à affiner si gênant
+
+
+## À reprendre plus tard (23/12, mode livraison)
+- [ ] Prises montrées (showOff) : à la caméra normale, abeille, coccinelle, araignée restent minuscules au-dessus de la tête. Un essai de grossissement à 34 cm n'a rien changé (la boîte mesurée est sans doute déjà plus grande : halo ou ombre dans le modèle) : à creuser.
+- [ ] Matières de la faune (écailles des poissons, carapaces, os) : branche claude/matieres-faune poussée, sans PR, pas vérifiée sur planche (les poissons et insectes ne passent pas par la planche d'objets).
+- [ ] Planches ChatGPT prêtes à utiliser : pelle-couleurs.png, lunettes-grenouille.png, sacs.png (dans /mnt/project-files/planches-chatgpt/).
+- [x] Assis sur de vrais sièges en jeu (chaise lune, canapé, fauteuil) avec robe, kimono, ciré : rien ne traverse.
+## Matières des personnages (23/12)
+- [x] Pelage de la joueuse et des habitants : peluche veloutée (reflet doux) et poil fin, même carte de couleurs, même forme (planches/Pelage-planche.jpg, avant à gauche de chaque paire)
+- [ ] Yeux : gardés tels quels (noir verni et deux reflets, style voulu) ; à revoir seulement si la créatrice le demande
+

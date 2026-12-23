@@ -3,6 +3,15 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (matin) — 10.8, 2e passe : code mort (branche claude/leger-108)
+- `world/sprites.gen.ts` + `world/spriteobj.ts` → `game/archives/` (aucun id `sp_…` dans le jeu) ; `ui/thumbs.ts` et `world/interior.ts` n'y font plus appel. Code du jeu 4,11 → 3,29 Mo, chaque HTML 26,3 → 25,5 Mo.
+- Supprimés car exportés mais jamais utilisés nulle part (recherche sur tout le dépôt, tests et bots compris) : PRICES (data), clockOffset (net), mayorTent et airport2 (deco), FACADE_NAME (house2), mannequin20 et potAncien (interior), preview et waterLevel (map), recolor (models), OBJETS3D, PRODUITS3D, grassTuft, moneySpot, townHall, boardwalk, lureBowl, FURN_SIZE, dinoSkeleton (props), unionS (sdf), tRex, triceratops, longNeck (skeleton). Rien de visible ne change (Vite les enlevait déjà du fichier final).
+- Essais : bots/duo/duo.mjs 10/10, game/tests/demarrage.mjs --rapide 8/8.
+## 23/12 (matin) — nouveautés vérifiées à deux (branche claude/duo-solo-verif)
+- `game.ts claimDuo(key, fn)` : à deux sur l'île, l'hôte attribue l'action à la première (net.op('pick')). Utilisé pour légumes, baies, buissons, pickUp (coquillages, objets spéciaux, fleurs, herbes), fossiles, Poufs enterrés, souches.
+- Présence : `sit` et `lie` envoyés, appliqués chez l'autre (anim.sit, rotation.x). `useSeat` refuse une place déjà prise par l'autre.
+- `actors/animPersos.ts doorBrain` : les portes s'ouvrent aussi devant les autres joueuses.
+- Essai : bots/duo/duo8.mjs (11 à 12 sur 13 ; échecs restants = enchaînement de l'essai, voir TODO).
 ## 23/12 — l'eau qui bouge et les îles de voyage (branche claude/project-thread-goumd8)
 - Constat, en filmant le jeu : au bord de la mer, une bande blanche clignotait sur place ; la rivière ne semblait pas couler (rien n'indiquait un sens) ; les îles de voyage se ressemblaient, avec beaucoup d'herbe vide.
 - Mer (`terrain.ts`) : la vague monte sur le sable puis se retire, avec un ourlet d'écume, une fine pellicule d'eau et du sable mouillé derrière elle. La ligne de vague au large est plus fine et morcelée.
@@ -18,11 +27,15 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Neige au sol (`sols.ts`) : petits tas en relief et pistes de bottes, creux plus bleus.
 - Camping : panneau « Réception » monté au-dessus de la traverse.
 - Vérifié : captures hiver jour, crépuscule et nuit, été au crépuscule, sans erreur de shader. Coût inchangé face à la mairie en été, sans carte graphique ; pas mesuré en hiver. Planche : `planches/Decor-20-hiver-et-crepuscule.jpg` (première image = avant).
-## 23/12 (matin) — nouveautés vérifiées à deux (branche claude/duo-solo-verif)
-- `game.ts claimDuo(key, fn)` : à deux sur l'île, l'hôte attribue l'action à la première (net.op('pick')). Utilisé pour légumes, baies, buissons, pickUp (coquillages, objets spéciaux, fleurs, herbes), fossiles, Poufs enterrés, souches.
-- Présence : `sit` et `lie` envoyés, appliqués chez l'autre (anim.sit, rotation.x). `useSeat` refuse une place déjà prise par l'autre.
-- `actors/animPersos.ts doorBrain` : les portes s'ouvrent aussi devant les autres joueuses.
-- Essai : bots/duo/duo8.mjs (11 à 12 sur 13 ; échecs restants = enchaînement de l'essai, voir TODO).
+## 23/12 (matin) — 6.12 : chapeaux et nœud bien posés sur chaque tête (branche claude/vetements-tetes)
+- `actors/toy.ts` `addAccessory` : après la pose, tout couvre-chef (bonnet, casquette, paille, béret, bob, capeline) passe par `clearEyes` et bascule vers l'arrière juste assez pour dégager les yeux (jusqu'à 0,35 rad ; 0,75 pour la grenouille, yeux sur le dessus). `clearEyes` reçoit un 3e paramètre `maxA`.
+- Nœud : remonté sur le haut du front (direction -0.62, 0.64, 0.46) et couché sur la tête ; avant, tourné vers l'avant à la tempe, il dépassait de 19 cm et semblait flotter de face.
+- Vérifié : planches 21 espèces × 9 accessoires, 8 tenues × 8 morphologies (3/4 et dos), tenues en pose assise, Tetes-planche.jpg ; tsc. Pas vérifié : assis sur un vrai siège en jeu.
+## 23/12 (matin) — Pelage des personnages (branche claude/matieres-persos)
+- `world/grainMeubles.ts` : sorte 5 « pelage » (poils courts couchés, touffes douces, discrets de loin).
+- `actors/toy.ts` : `furMat`/`furify` : les matières du corps et de la tête (modèles Blender peints H_/B_/L_/A_, et pièces sculptées) deviennent une peluche MeshPhysical (même carte de couleurs, rugosité ≥ 0,88, reflet velouté doux 0,45 gris clair) avec la sorte 5. Appliqué avant le visage et les vêtements (yeux et habits inchangés), pour la joueuse et les habitants (`buildHab`). Copie par matière, en cache.
+- Reflet velouté gardé doux : à 0,6 blanc il faisait briller le noir (oreilles du panda) comme du plastique.
+- Vérifié : planche Pelage-planche.jpg (panda, renard, hamster, koala de près), un habitant construit sans erreur (8 pièces en pelage), capture en jeu ; tsc. Pas vérifié : coût en images par seconde sur un vrai ordinateur (MeshPhysical avec sheen un peu plus cher).
 ## 23/12 (matin) — 10.7 suite : fenêtres au doigt (branche claude/tactile-107b)
 - Nouveau robot `bots/tactile/audit.mjs` : ouvre 45 écrans (menu, sac, roue, téléphone et ses 17 applis, 5 onglets de Paramètres, boutique, mairie, établi, dialogues…) sur iPhone couché (750×342) et petit Android (740×360), relève boutons hors de l'écran, texte coupé, boutons de moins de 34 px, et prend une photo de chaque écran.
 - `ui/theme-clair.css` (fin) : sur écran bas ou étroit, `.win .body` défile (Paramètres Jeu / Graphismes / Ma partie étaient coupés sans recours) ; `.modebar` caché pendant une fenêtre ; `.seg` 48 px et points du téléphone plus faciles à toucher au doigt ; hauteur du téléphone limitée à l'écran.
@@ -823,6 +836,13 @@ jeu à deux, performance sur son PC.
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
 
+### 23/12 11h : relecture complète des textes (5.12)
+- 141 messages du jeu relus un par un ; 57 réécrits plus courts et plus doux, sans emoji, sans « Impossible », sans parenthèses d'explication (game/game.ts, game/utiles.ts, game/amitie.ts, world/island.ts, ui/ui.ts, core/net.ts). Exemples : « Ton sac est plein ! Le poisson repart dans l'eau. » devient « Sac plein : le poisson repart dans l'eau. » ; « Impossible de creuser ici. » devient « La pelle ne passe pas ici. » ; « On décore notre île, pas celle-ci ! » devient « Ici, on ne décore pas : c'est chez quelqu'un d'autre. »
+- Les paroles des habitants (core/paroles.ts) avaient déjà été relues (PR 88) et ne changent pas ici.
+### 23/12 11h45 : étape 2, sons des actions muettes (2.4) et réglages (2.6)
+- game/src/son/gestes.ts : 13 nouveaux sons calculés (pelle, plouf, arrosage, élan d'outil, miel, fruits qui tombent, envol, fête, bâtiment fini, refus, caméra, apparition, aménagement). Gestes d'outils de la joueuse (dig, chop, swing, water, cast, shoot, recoil, dive, fish, échelle) : son joué seulement si le jeu n'en a pas déjà joué un. Gestes des habitants (arroser, pêcher, creuser…) entendus à moins de 9 m, plus doux avec la distance. Actions du jeu écoutées sans être modifiées : ruche, fruits qui tombent, voyage, bâtiment fini, début de fête, bestiole surprise, changement de vue, pose refusée, entrée et sortie de l'aménagement.
+- Vérifié dans le jeu (journal des sons) : chaque action joue bien son son, aucune erreur. Réglages 2.6 vérifiés : Musique, Ambiance et Bruitages et voix sont indépendants et gardés.
+- Pas testé : l'écoute elle-même. Liste pour la créatrice : /mnt/project-files/sons/A_ECOUTER_23-12.md
 ### 23/12 10h30 : menus des lieux, 2e passe (5.8)
 - Vendre / donner au musée (ui/theme-clair.css) : l'étiquette « Vendre à Bastien… » / « Dons au musée » passe au-dessus de la bulle, sur PC comme au téléphone (elle cachait la première rangée d'objets).
 - Listes des lieux (graines, accessoires, articles spéciaux, couleurs des outils) au téléphone debout : 2 colonnes et toute la hauteur au lieu d'une carte par rangée (ui.ts gridFit) ; textes des cartes un peu plus petits ; titre des fenêtres qui ne passe plus sous la croix.

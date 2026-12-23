@@ -80,13 +80,13 @@ export function brancherUtiles(GP: any) {
   };
   GP.poserTable = function (o: any, page: number) {
     const ids = [...new Set<string>(this.save.inv.filter(Boolean).map((s: any) => s.id))].filter((x) => { const k = itemDef(x)?.kind; return k === 'food' || k === 'fruit'; }).sort((a, b) => +b.startsWith('plat26_') - +a.startsWith('plat26_'));   // les plats cuisinés d'abord
-    if (!ids.length) return this.ui.toast('Tu n\'as rien à manger dans ton sac. Cuisine un plat ou cueille des fruits.');
+    if (!ids.length) return this.ui.toast('Rien à grignoter dans ton sac. Un fruit ou un petit plat ?');
     const n = Math.ceil(ids.length / 3), c: any[] = ids.slice(page * 3, page * 3 + 3).map((x) => [itemDef(x).name, () => { const L = this.surTable(o.id); if (L.length >= PLACES || !this.count(x) || !this.tableLa(o)) return; this.take(x, 1); this.doEdit('table:' + o.id, [...L, x]); this.persist(); this.sfx.play('pop'); this.player.act('pick'); }]);
     if (n > 1) c.push(['Suite', () => this.poserTable(o, (page + 1) % n)]); c.push(['Fermer', () => {}]); this.ui.say('Mettre le couvert', 'Que veux-tu poser sur la table ?', null, 'happy', c);
   };
   GP.servirTable = function (o: any) {
     const L = this.surTable(o.id); this.ui.say('Se servir', 'Qu\'est-ce qui te fait envie ?', null, 'happy', [...L.map((x, i) => [itemDef(x).name, () => {
-      const N = [...this.surTable(o.id)]; if (N[i] !== x) return this.ui.toast('Quelqu\'un vient de se servir.'); if (!this.give(x)) return; N.splice(i, 1); this.doEdit('table:' + o.id, N.length ? N : null);
+      const N = [...this.surTable(o.id)]; if (N[i] !== x) return this.ui.toast('Quelqu\'un vient de se servir juste avant toi.'); if (!this.give(x)) return; N.splice(i, 1); this.doEdit('table:' + o.id, N.length ? N : null);
       const k = itemDef(x).kind; if (k === 'food') this.useItem(this.save.inv.findIndex((s: any) => s?.id === x)); else { this.take(x, 1); this.player.setMood('happy', 2); this.sfx.play('pop'); (window as any).__animPersosAPI?.startEat(this.player, x); this.ui.toast('Miam ! ' + itemDef(x).name); } this.persist(); }]), ['Fermer', () => {}]] as any);
   };
   GP.debarrasser = function (o: any) { const L = [...this.surTable(o.id)]; while (L.length && this.give(L[0])) L.shift(); this.doEdit('table:' + o.id, L.length ? L : null); this.persist(); return !L.length; };

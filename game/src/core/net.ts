@@ -45,7 +45,6 @@ export function setClock(off: number) {
     (globalThis as any).Date = DuoDate;
   }
 }
-export const clockOffset = () => clockOff;
 const dbg = (...a: any[]) => { if ((globalThis as any).__duoLog) console.log('[duo]', ...a); };
 export class Net {
   room: any = null; db: any = null; user: any = null;
@@ -197,7 +196,7 @@ export class Net {
     this.mode = 'guest'; this.code = code; Net.put('ile-rejoindre', code); Net.put('ile-dernier-code', code);
     const ok = await this.connectGuest(true);
     if (!ok) {
-      this.joinError = `Impossible de rejoindre l'île ${code}. Vérifie que ton amie a bien ouvert son île (téléphone, appli Joueurs) et que le code est juste. Tu es sur ta propre île.`;
+      this.joinError = `L'île ${code} ne répond pas. Ton amie doit l'ouvrir depuis l'appli Joueurs, et le code doit être juste. Tu restes sur ton île en attendant.`;
       try { this.peer?.destroy(); } catch { /* */ } this.peer = null; this.hostConn = null;
       Net.put('ile-rejoindre', null); this.mode = 'solo'; this.code = ''; this.online = false;
     }

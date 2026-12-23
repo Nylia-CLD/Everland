@@ -269,19 +269,6 @@ function setup(d: MapDef) {
   // hauteurs des rampes (bas et haut)
   for (const r of ramps) { r.h0 = landH(r.u0, r.v0); r.h1 = landH(r.u1, r.v1); }
 }
-
-/** aperçu rapide d'une île (pour choisir) : couleurs RGBA W×H */
-export function preview(d: MapDef): Uint8ClampedArray {
-  setup(d); const out = new Uint8ClampedArray(W * H * 4);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const u = i + 0.5, v = j + 0.5; let h = landH(u, v); const rp = rampAt(u, v); if (rp) h = lerp(h, rp.h, rp.m); const m = freshMask(u, v) * sst(-0.25, 0.2, h); const dd = coastD(u, v);
-    let c: number[];
-    if (m > 0.5) c = [74, 168, 224]; else if (h < -0.13) c = [92, 200, 220]; else if (dd < sandW(u, v) + 0.45) c = [246, 226, 168]; else if (rp && rp.m > 0.4) c = [200, 160, 112];
-    else { const L = Math.round((h - 0.55) / LH); c = [[134, 212, 106], [108, 188, 88], [88, 160, 76], [70, 140, 64]][Math.max(0, Math.min(3, L))]; }
-    const k = ((H - 1 - j) * W + i) * 4; out[k] = c[0]; out[k + 1] = c[1]; out[k + 2] = c[2]; out[k + 3] = 255;
-  }
-  return out;
-}
 export function generate(d: MapDef = { kind: 'home' }) {
   setup(d);
   for (let gj = 0; gj < NY; gj++) for (let gi = 0; gi < NX; gi++) {
@@ -360,7 +347,6 @@ export function waterAt(x: number, z: number): { kind: 'mer' | 'riviere' | 'etan
   if (heightAt(x, z) < SEA_Y - 0.06) return { kind: 'mer', y: SEA_Y };
   return null;
 }
-export const waterLevel = (k: number) => cell[k] === 'sea' ? SEA_Y : wG[((Math.floor(k / W)) * S + (S >> 1)) * NX + (k % W) * S + (S >> 1)];
 export const isWater = (k: number) => cell[k] === 'sea' || cell[k] === 'river' || cell[k] === 'pond';
 generate();
 
