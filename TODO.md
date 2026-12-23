@@ -651,3 +651,5 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] URGENT : le jeu ne démarrait plus le mercredi (visiteuse de la semaine lue avant la partie) : corrigé.
 - [x] Le ruban du nom cachait la 1re ligne du message de bienvenue (aussi en 960×540) : corrigé.
 - [ ] Examen « partie neuve » : 2 gels en test sans carte graphique (2,6 s au démarrage, 6,5 s à 75 s de jeu) : à mesurer sur son PC (fil stabilité).
+- [x] 23/12 (créatrice) « Tu peux toujours faire mieux au niveau de toutes les textures » : matière vue de près pour tout le décor des intérieurs (grain.ts). Suite possible : même travail dehors (façades, clôtures, ponts).
+- [x] 23/12 Revue de nuit : fenêtres des lieux publics avec ciel de nuit, lanternes du jardin allumées.
