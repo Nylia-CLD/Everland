@@ -45,6 +45,10 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Nuit (`lueurs.ts`) : la lumière orange ajoutée au bleu de la lune donnait du rose sur la neige. Sous une lampe, le bleu s'efface maintenant et la flaque dorée a un bord lisible. Nuit un peu plus sombre (`hemi` dans `game.ts`).
 - Pêche faite au clavier du lancer à la prise (carpe) avec les nouveaux modèles : tout marche.
 - Vérifié par captures, été et hiver. Planche Decor-15-nuit-et-toits.jpg.
+## 23/12 (nuit) — Matière des chapeaux et accessoires (branche claude/matieres-chapeaux)
+- `actors/toy.ts` : `addAccessory` passe chaque pièce ajoutée (modèle Blender ou procédural) par `accWeave` : copie de la matière avec la trame de tissu (sorte 4 de `grainMeubles.ts`), mise en cache. Le béret (feutre) prend le grain fin (sorte 1) : la trame y faisait des marches dans le pli. Les lunettes ne changent pas. Ce qui a déjà une image, de la transparence ou qui luit reste tel quel (le chapeau de paille garde sa paille).
+- Vérifié : planche Chapeaux-matiere.jpg (béret, bob, capeline, paille de près) et planche des 8 accessoires, tsc. Pas vérifié : en jeu.
+
 ## 23/12 (nuit) — Trame de tissu des vêtements (branche claude/tissu-vetements, empilée sur claude/matieres-meubles)
 - `world/grainMeubles.ts` : nouvelle sorte 4 « tissu » (fils qui passent dessus/dessous, sur le plan qui fait face à la surface, et irrégularités du fil).
 - `actors/toy.ts` : `clothMat` (tissus à motifs) et nouveau `weave()` (tissu uni, copie de la peluche avec trame) pour les vêtements. La fourrure des personnages garde `plush()` sans trame.
