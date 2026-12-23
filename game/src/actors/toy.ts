@@ -83,23 +83,46 @@ function plate(m: THREE.Material, outline: [number, number][], depth: number, be
 }
 /** contour lisse : points de contrôle → courbe fermée échantillonnée */
 function smoothOutline(pts: [number, number][], n = 48): [number, number][] { const c = new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))); return c.getPoints(n).map((v) => [v.x, v.y]); }
-/** variantes de couleur des outils (personnalisation à l'établi) : manche, métal, accent */
-export const TOOL_SKINS: { name: string; h: number; m: number; a: number }[] = [
-  { name: 'Naturel', h: 0xc48c56, m: 0xc8ced8, a: -1 }, { name: 'Cerise', h: 0xd9534f, m: 0xd0d6de, a: 0xf6e7c8 }, { name: 'Lagon', h: 0x4f8fd9, m: 0xd0d6de, a: 0xf6d36a },
-  { name: 'Sapin', h: 0x4f9a5a, m: 0xc8ced8, a: 0xe8c070 }, { name: 'Bonbon', h: 0xf29bb8, m: 0xe6eaf0, a: 0x9ad8e8 }, { name: 'Doré', h: 0x7a4f30, m: 0xd8b048, a: 0xd8b048 },
-  { name: 'Forge', h: 0x5e4029, m: 0x5c626b, a: 0xb84a3a }, { name: 'Lilas', h: 0xb49be0, m: 0xe0e4ec, a: 0xf6b0c8 },
+/** variantes de couleur des outils (personnalisation à l'établi). 23/12 : palettes de la planche des couleurs de pelle.
+ *  h = couleur principale (remplace le vert sauge), m = bagues et rivets (remplacent l'or). Le bois, les feuilles et la fleur ne changent pas.
+ *  L'ordre est enregistré dans les sauvegardes (save.toolSkin) : ajouter seulement à la fin. */
+export const TOOL_SKINS: { name: string; h: number; m: number; a: number; rainbow?: boolean }[] = [
+  { name: 'Naturel', h: 0x6f8f5e, m: 0xd4a636, a: -1 }, { name: 'Cerise', h: 0xe88f98, m: 0xf2e4c8, a: -1 }, { name: 'Lagon', h: 0x7fa8d8, m: 0xc9d1dc, a: -1 },
+  { name: 'Sapin', h: 0x3f6e4a, m: 0xd4a636, a: -1 }, { name: 'Bonbon', h: 0xc4a6e6, m: 0xa8dcc8, a: -1, rainbow: true }, { name: 'Doré', h: 0xf3ead8, m: 0xe0b23a, a: -1 },
+  { name: 'Forge', h: 0x7a4a2c, m: 0xc8784a, a: -1 }, { name: 'Lilas', h: 0xb49be0, m: 0xe0e4ec, a: -1 },
 ];
-const TOOL_METALS = new Set([0xc8ced8, 0x8a929e, 0x9aa6b4, 0xdfe6ee, 0xd8d8de]);
-const TOOL_ACCENTS = new Set([0xe0675c, 0x58a8e0, 0xf07f72, 0xf05a5a, 0xe0504a, 0x58b8e8, 0x3f98c8]);
+/* familles de couleurs des outils v3 : vert sauge (couleur principale) et or (bagues, rivets) */
+const SKIN_MAIN = new Set([0x6f8f5e, 0x9cc285, 0x86ad72, 0x7f9f6e, 0x5f7f4e]), SKIN_MAIN_BASE = 0x6f8f5e;
+const SKIN_METAL = new Set([0xd4a636, 0xe0b862, 0xe8c46a, 0xc8962c, 0xe6b84a]), SKIN_METAL_BASE = 0xd4a636;
+/** même écart de clarté que la couleur d'origine avec sa famille, mais teinte et saturation de la palette */
+function skinShift(c: number, base: number, to: number) {
+  const hc = new THREE.Color(c).getHSL({ h: 0, s: 0, l: 0 }), hb = new THREE.Color(base).getHSL({ h: 0, s: 0, l: 0 }), ht = new THREE.Color(to).getHSL({ h: 0, s: 0, l: 0 });
+  const l = Math.min(0.95, Math.max(0.08, ht.l + (hc.l - hb.l) * (ht.l > 0.85 ? 0.45 : 0.9)));
+  return new THREE.Color().setHSL(ht.h, Math.min(1, ht.s * (hb.s > 0 ? hc.s / hb.s : 1)), l);
+}
+const skinCache = new Map<string, THREE.Material>();
 export function toolMesh(key: string): THREE.Group {
   const [kind, vs] = key.split('#'); const g = toolMeshBase(kind); const V = TOOL_SKINS[+vs || 0];
-  if (V && +vs) { const tint = (c: number, to: number, k: number) => new THREE.Color(c).lerp(new THREE.Color(to), k).getHex();
-    g.traverse((o) => { const me = o as THREE.Mesh; if (!me.isMesh) return; const mt = me.material as THREE.MeshPhysicalMaterial; if (!mt?.color || mt.map) return; const c = mt.color.getHex(), r = mt.roughness;
-      const sheen = (mt as any).sheen > 0;
-      if (c === TOOL_COLORS.wood || c === 0xd8b46a || c === 0xa8c870 || c === 0xa8744a) me.material = sheen ? plush(V.h, r) : gloss(V.h, r);
-      else if (c === 0x8a5a36 || c === 0xb08a48 || c === 0x84a454 || c === 0x7a5232) me.material = sheen ? plush(tint(V.h, 0x000000, 0.3), r) : gloss(tint(V.h, 0x000000, 0.3), r);
-      else if (TOOL_METALS.has(c)) me.material = gloss(tint(c, V.m, 0.75), r);
-      else if (V.a >= 0 && TOOL_ACCENTS.has(c)) me.material = sheen ? plush(V.a, r) : gloss(V.a, r); }); }
+  if (!V || !+vs) return g;
+  const fam = (c: number) => SKIN_MAIN.has(c) ? 1 : SKIN_METAL.has(c) ? 2 : 0;
+  const recol = (c: THREE.Color, y = 0) => { const h = c.getHex(), f = fam(h); if (!f) return null;
+    if (f === 1 && V.rainbow) { const r = new THREE.Color().setHSL(((y * 1.6) % 1 + 1) % 1, 0.55, 0.8); return r; }
+    return f === 1 ? skinShift(h, SKIN_MAIN_BASE, V.h) : skinShift(h, SKIN_METAL_BASE, V.m); };
+  g.traverse((o) => { const me = o as THREE.Mesh; if (!me.isMesh) return; const mt = me.material as THREE.MeshPhysicalMaterial; if (!mt) return;
+    if (mt.vertexColors && me.geometry.attributes.color) {   // lames et fers peints dans les sommets : on repeint chaque sommet
+      const geo = me.geometry.clone(), col = geo.attributes.color, pos = geo.attributes.position, c = new THREE.Color(); let any = false;
+      for (let i = 0; i < col.count; i++) { c.setRGB(col.getX(i), col.getY(i), col.getZ(i));
+        /* couleurs des sommets mélangées : on cherche la famille la plus proche */
+        const dM = c.clone().sub(new THREE.Color(0x9cc285)), dG = c.clone().sub(new THREE.Color(0xe0b862)), dm = dM.r * dM.r + dM.g * dM.g + dM.b * dM.b, dg = dG.r * dG.r + dG.g * dG.g + dG.b * dG.b;
+        const isGreen = c.g > c.r && c.g > c.b; if (!isGreen && dg > 0.05) continue;
+        const n = isGreen && dm <= dg ? (V.rainbow ? new THREE.Color().setHSL(((pos.getX(i) * 4 + 0.5) % 1 + 1) % 1, 0.6, 0.78) : skinShift(c.getHex(), SKIN_MAIN_BASE, V.h)) : skinShift(c.getHex(), SKIN_METAL_BASE, V.m);
+        col.setXYZ(i, n.r, n.g, n.b); any = true; }
+      if (any) { col.needsUpdate = true; me.geometry = geo; } return; }
+    if (!mt.color || mt.map) return; const h = mt.color.getHex(); if (!fam(h)) return;
+    const box = new THREE.Box3().setFromObject(me), y = (box.min.y + box.max.y) / 2;
+    const ck = mt.uuid + '|' + vs + (V.rainbow ? '|' + Math.round(y * 20) : ''); let nm = skinCache.get(ck);
+    if (!nm) { nm = mt.clone(); (nm as THREE.MeshPhysicalMaterial).color.copy(recol(mt.color, y)!); skinCache.set(ck, nm); }
+    me.material = nm; });
   return g;
 }
 function varnish(color: number, rough = 0.42) { const key = 'w' + color + rough; let m = matCache.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.45, clearcoatRoughness: 0.35 }); matCache.set(key, m); } return m; }
@@ -234,39 +257,41 @@ function toolMeshBase(kind: string): THREE.Group {
     // origine = la main (sur la poignée) ; canne vers +y, qui ploie vers +z (au repos +z regarde le sol) ; moulinet et anneaux côté +z
     const Wv = varnish(TOOL_COLORS.wood), Sg = satin(0x6f8f5e, 0.45), Au = satin(0xd4a636, 0.25), Cr = varnish(0xf2e4c8, 0.55), Lf = varnish(0x7fa856, 0.5), LfD = varnish(0x5e8a40, 0.5);
     // poignée en liège crème, bagues vert sauge et dorées, talon doré
-    g.add(taper(varnish(0xe6cf9e, 0.75), [[0, -0.1, 0], [0, 0.0, 0], [0, 0.13, 0]], 0.021, 0.019, 10, 14));
-    for (let k = 0; k < 6; k++) { const r2 = torus(varnish(0xd2b47e, 0.8), 0.0205, 0.0018); r2.rotation.x = Math.PI / 2; r2.position.y = -0.085 + k * 0.04; g.add(r2); }   // grain du liège
-    g.add(ell(Au, 0, -0.112, 0, 0.022, 0.016, 0.022));
-    for (const [y, m] of [[0.135, Sg], [0.16, Au]] as [number, THREE.Material][]) { const c = cyl(m, 0.019, 0.024, 0.017, 16); c.position.y = y; g.add(c); }
+    { /* v3 (planche canne.png) : poignée en cuir vert croisé en relief, grosses bagues dorées à rivets, bout en bois arrondi */
+      const SgD = satin(0x4f6e3e, 0.55); g.add(taper(SgD, [[0, -0.1, 0], [0, 0.0, 0], [0, 0.13, 0]], 0.027, 0.025, 10, 14));
+      for (const dir of [1, -1]) for (let w = 0; w < 2; w++) { const pp: [number, number, number][] = []; for (let k = 0; k <= 40; k++) { const t = k / 40, y = -0.095 + t * 0.22, a2 = dir * t * Math.PI * 5 + w * Math.PI; pp.push([Math.sin(a2) * 0.027, y, Math.cos(a2) * 0.027]); } g.add(taper(dir > 0 ? Sg : SgD, pp, 0.0055, 0.0055, 90, 6)); }
+      for (const y of [-0.103, 0.135]) { const b2 = torus(Au, 0.029, 0.008); b2.rotation.x = Math.PI / 2; b2.scale.z = 1.6; b2.position.set(0, y, 0); g.add(b2); for (let k = 0; k < 6; k++) { const a2 = (k / 6) * Math.PI * 2 + 0.3; g.add(ell(Au, Math.sin(a2) * 0.0375, y, Math.cos(a2) * 0.0375, 0.0045, 0.0045, 0.0045)); } }
+      g.add(ell(Wv, 0, -0.118, 0, 0.03, 0.026, 0.03)); }
+    for (const [y, m] of [[0.155, Sg], [0.175, Au]] as [number, THREE.Material][]) { const c = cyl(m, 0.025, 0.024, 0.024, 16); c.position.y = y; g.add(c); }
     // brin en bois verni qui ploie, 5 anneaux dorés côté +z
     const pts: [number, number, number][] = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push([0, 0.17 + t * 1.12, t * t * 0.16]); }
-    g.add(taper(Wv, pts, 0.0165, 0.0055, 50, 10));
+    g.add(taper(Wv, pts, 0.023, 0.0085, 50, 12));
     const cv = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
     const guides: THREE.Vector3[] = [];
-    for (const t of [0.12, 0.33, 0.52, 0.7, 0.86, 0.995]) { const q = cv.getPointAt(t), tg = cv.getTangentAt(t), n = new THREE.Vector3(0, -tg.z, tg.y).normalize(), rr = 0.012 - t * 0.006;
-      const ring = torus(Au, rr, 0.0018); ring.position.copy(q).addScaledVector(n, 0.012 + rr); ring.lookAt(ring.position.clone().add(tg)); g.add(ring);
-      const foot = cyl(Au, 0.002, 0.012); foot.position.copy(q).addScaledVector(n, 0.007); foot.lookAt(foot.position.clone().add(n)); foot.rotateX(Math.PI / 2); g.add(foot); guides.push(ring.position.clone()); }
-    { const tipC = cyl(Au, 0.0055, 0.016, 0.004, 10); tipC.position.copy(cv.getPointAt(1)); g.add(tipC); }
+    for (const t of [0.12, 0.33, 0.52, 0.7, 0.86, 0.995]) { const q = cv.getPointAt(t), tg = cv.getTangentAt(t), n = new THREE.Vector3(0, -tg.z, tg.y).normalize(), rr = 0.015 - t * 0.006;
+      const ring = torus(Au, rr, 0.0036); ring.position.copy(q).addScaledVector(n, 0.015 + rr); ring.lookAt(ring.position.clone().add(tg)); g.add(ring);
+      const foot = cyl(Au, 0.0035, 0.014); foot.position.copy(q).addScaledVector(n, 0.009); foot.lookAt(foot.position.clone().add(n)); foot.rotateX(Math.PI / 2); g.add(foot); guides.push(ring.position.clone()); }
+    { g.add(ell(Wv, cv.getPointAt(1).x, cv.getPointAt(1).y + 0.006, cv.getPointAt(1).z, 0.014, 0.014, 0.014)); const tipC = cyl(Au, 0.0095, 0.012, 0.009, 12); tipC.position.copy(cv.getPointAt(1)); g.add(tipC); }
     // bagues vert sauge le long du brin, liane avec 3 feuilles au-dessus de la poignée
-    for (const t of [0.06, 0.4, 0.62]) { const q = cv.getPointAt(t); const b2 = torus(Sg, 0.0145 - t * 0.008, 0.0028); b2.position.copy(q); b2.lookAt(q.clone().add(cv.getTangentAt(t))); g.add(b2); }
+    for (const t of [0.06, 0.4, 0.62]) { const q = cv.getPointAt(t); const b2 = cyl(Au, 0.0215 - t * 0.011, 0.022, 0.0215 - t * 0.011, 16); b2.rotateX(Math.PI / 2); b2.position.copy(q); b2.lookAt(q.clone().add(cv.getTangentAt(t))); g.add(b2); }
     { const vp: [number, number, number][] = []; for (let k = 0; k <= 18; k++) { const t = k / 18, a = t * Math.PI * 2.6 + 0.3, q = cv.getPointAt(0.04 + t * 0.14), r = 0.017 - t * 0.002; vp.push([q.x + Math.sin(a) * r, q.y, q.z + Math.cos(a) * r]); }
       g.add(taper(Lf, vp, 0.0042, 0.0028, 40, 6));
       for (const [k, d] of [[3, Lf], [9, LfD], [15, Lf]] as [number, THREE.Material][]) { const [x, y, z] = vp[k], a = (k / 18) * Math.PI * 2.6 + 0.3; const l = ell(d, x + Math.sin(a) * 0.014, y + 0.004, z + Math.cos(a) * 0.014, 0.016, 0.007, 0.0038); l.rotation.y = a; l.rotation.z = 0.5; g.add(l); } }
     // moulinet vert sauge et or, côté +z, manivelle à bouton crème
-    const RP = new THREE.Vector3(0, 0.06, 0.05);
-    { const foot = cyl(Au, 0.005, 0.035); foot.rotation.x = Math.PI / 2; foot.position.set(0, 0.06, 0.03); g.add(foot);
-      const drum = cyl(Sg, 0.034, 0.03, 0.034, 24); drum.rotation.z = Math.PI / 2; drum.position.copy(RP); g.add(drum);
-      for (const sx of [-1, 1]) { const rim = torus(Au, 0.034, 0.004); rim.rotation.y = Math.PI / 2; rim.position.set(sx * 0.015, RP.y, RP.z); g.add(rim); }
-      const spool = cyl(Cr, 0.024, 0.026, 0.024, 20); spool.rotation.z = Math.PI / 2; spool.position.copy(RP); g.add(spool);
-      const ax = cyl(Au, 0.006, 0.02); ax.rotation.z = Math.PI / 2; ax.position.set(0.024, RP.y, RP.z); g.add(ax);
-      const arm = cyl(Au, 0.004, 0.04); arm.position.set(0.034, RP.y + 0.016, RP.z); g.add(arm);
-      g.add(ell(Cr, 0.044, RP.y + 0.036, RP.z, 0.008, 0.011, 0.008));
-      const f = new THREE.Group(); f.position.set(-0.018, RP.y, RP.z); f.rotation.y = -Math.PI / 2; f.scale.setScalar(1.1);   // petite fleur crème sur le flanc du moulinet
+    const RP = new THREE.Vector3(0, 0.07, 0.07);
+    { const foot = cyl(Au, 0.008, 0.05); foot.rotation.x = Math.PI / 2; foot.position.set(0, 0.07, 0.035); g.add(foot);
+      const drum = cyl(Sg, 0.052, 0.042, 0.052, 28); drum.rotation.z = Math.PI / 2; drum.position.copy(RP); g.add(drum);
+      for (const sx of [-1, 1]) { const rim = torus(Au, 0.052, 0.006); rim.rotation.y = Math.PI / 2; rim.position.set(sx * 0.021, RP.y, RP.z); g.add(rim); }
+      const spool = cyl(Cr, 0.036, 0.044, 0.036, 20); spool.rotation.z = Math.PI / 2; spool.position.copy(RP); g.add(spool);
+      const ax = cyl(Au, 0.01, 0.024); ax.rotation.z = Math.PI / 2; ax.position.set(0.032, RP.y, RP.z); g.add(ax);
+      const arm = cyl(Au, 0.007, 0.06); arm.position.set(0.045, RP.y - 0.026, RP.z); g.add(arm);
+      g.add(ell(Au, 0.052, RP.y - 0.058, RP.z, 0.014, 0.018, 0.014));
+      const f = new THREE.Group(); f.position.set(-0.028, RP.y, RP.z); f.rotation.y = -Math.PI / 2; f.scale.setScalar(2.6); for (const sz of [-1, 1]) { const l = ell(Lf, -0.028, RP.y + 0.03, RP.z + sz * 0.025, 0.004, 0.009, 0.02); l.rotation.x = sz * 0.6; g.add(l); }   // petite fleur crème sur le flanc du moulinet
       for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; f.add(ell(Cr, Math.sin(a) * 0.009, Math.cos(a) * 0.009, 0, 0.0075, 0.0075, 0.0035)); }
       f.add(ell(Au, 0, 0, 0.003, 0.0042, 0.0042, 0.0035)); g.add(f); }
     { // fil crème du moulinet au bout, en passant par les anneaux
-      const lp = [RP.clone().add(new THREE.Vector3(0, 0.0, 0.026)), ...guides, cv.getPointAt(1).add(new THREE.Vector3(0, 0.004, 0.002))];
-      const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lp), 60, 0.0011, 4, false), varnish(0xfaf4e6, 0.6)); g.add(line); }
+      const lp = [RP.clone().add(new THREE.Vector3(0, 0.0, 0.04)), ...guides, cv.getPointAt(1).add(new THREE.Vector3(0, 0.004, 0.002))];
+      const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lp), 60, 0.0016, 4, false), varnish(0xfaf4e6, 0.6)); g.add(line); }
     g.userData.tip = cv.getPointAt(1);
   }
   else if (kind === 'rod_old') { let y = -0.08; for (let k = 0; k < 6; k++) { const s = cyl(k < 2 ? Wd : W, 0.014 - k * 0.0018, 0.18); s.position.set(0, y + 0.09, k * k * 0.004); s.rotation.x = k * 0.05; g.add(s); y += 0.175; } const reel = cyl(gloss(0xf05a5a), 0.035, 0.03); reel.rotation.z = Math.PI / 2; reel.position.set(0.03, 0.06, 0); g.add(reel); }

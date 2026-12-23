@@ -3,6 +3,12 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 (nuit) — Couleurs des outils (1.11) (branche claude/outils-couleurs)
+- Cause : les 8 couleurs de l'établi (`TOOL_SKINS`, `toolMesh` dans `actors/toy.ts`) repeignaient les anciennes couleurs des outils (bois clair, gris métal, rouge). Les outils refaits en vert sauge et or ne changeaient presque plus.
+- Maintenant chaque couleur remplace le vert sauge (couleur principale, y compris les lames peintes sommet par sommet) et l'or (bagues, rivets), en gardant les ombres et reflets d'origine. Le bois, les feuilles et la fleur crème ne bougent pas, comme sur la planche des 5 pelles. Palettes d'après cette planche : Cerise = rose et crème, Lagon = bleu ciel et argent, Forge = bois sombre et cuivre, Doré = blanc et or, Bonbon = arc-en-ciel pastel. Sapin et Lilas gardés. Mêmes 8 places : les choix déjà enregistrés restent valables.
+- Visible en main et dans les vignettes de l'établi (les deux passent par `toolMesh`). Planche Outils-couleurs.jpg (8 outils × 8 couleurs).
+- Pas vérifié : en jeu sur une vraie carte graphique. L'échelle et la perche changent peu (presque pas de vert sauge dessus).
+
 ## OÙ EN EST LE PROJET (22/12, 23 h 30 UTC) — à lire en premier
 - Version à jouer : les 2 fichiers HTML de /mnt/project-files/jeu/ (identiques à ceux de la racine du dépôt, branche main). Ils pèsent environ 26 Mo (42 Mo avant la PR 98). Ce journal y est copié aussi.
 - Le code source est dans game/ ; les HTML se reconstruisent avec `cd game && npm install && npm run build && node scripts_single.mjs`. Ne jamais modifier les HTML à la main.
@@ -26,6 +32,9 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Bug : la cigale était dans le tronc et les papillons dans les fleurs, car la distance était fixe quelle que soit la taille de l'arbre ou de la fleur. La vraie surface est mesurée. Sur un tronc : tête en haut ; posés, les papillons ouvrent et ferment les ailes doucement.
 - Images du sac : escargot, scorpion, mante, fourmi, chenille et bernards de trois quarts ; fossiles vus de plus haut.
 - Vérifié par captures : chaque modèle, les 107 images du sac, aquariums, tunnel, terrariums et vitrines du musée, quelques insectes sur l'île. Au clavier : poser un plat sur une table, se servir, manger. Filet essayé avec la touche Espace (machaon attrapé, montré, rangé). Saut du poisson et présentation lancés par script (thon, carpe). Pas vérifié : la jauge de pêche (code inchangé), à deux joueurs, fluidité sur une vraie carte graphique. Planches Creatures-*.jpg.
+## 23/12 (nuit) — Canne à pêche v3 (branche claude/canne-v3)
+- `actors/toy.ts`, bloc canne de `toolMeshBase` : refaite d'après la planche interne canne.png (même famille que la pelle, la hache et le filet v3). Poignée en cuir vert croisé en relief avec bagues dorées à rivets et bout en bois rond, canne plus effilée (0,023 → 0,0085), anneaux et pieds plus épais, bout en bille de bois, colliers dorés, moulinet plus gros (tambour 0,052, manivelle à bouton doré, fleur crème et feuilles). Longueur 1,4 m gardée.
+- Vérifié : planche 4 vues avant/après (Canne-v3-avant-apres.jpg), tsc, scen. Pas vérifié : prise en main pendant la pêche sur une vraie carte graphique.
 
 ## 22/12 (soir) — étape 8.8 : papiers peints, sols et tapis (branche claude/project-thread-goumd8)
 - Nouveau `world/matieres.ts` : 12 motifs de mur et 10 de sol, peints en 512 pixels et raccordés (avant : 64 pixels, le parquet ressemblait à des briques et les « parquets tressés » sortaient en moquette car ce motif n'existait pas dans le code). 12 papiers peints et 8 sols en plus au catalogue. Ajouter toujours à la FIN des listes `WALLPAPERS` et `FLOORINGS` : le numéro est enregistré dans les maisons.
@@ -76,6 +85,17 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Falaises de mer (`terrain.ts`, attribut `mer`) : plus de bande verte au milieu de la paroi.
 - Îles de voyage (`buildMystery`, `scatter`) : plus d'arbres, moins de rochers ; bambous en bosquets (une case libre autour de chacun), fleurs rares en massifs d'une couleur, cerisiers en fleurs sur l'île aux fleurs, sol de sous-bois sur l'île aux champignons (`ground: 'foret'`), herbe tropicale moins fluo, plus de fleurs dans la neige de l'île givrée. Mêmes quantités d'objets rares qu'avant.
 - Vu : 4 îles de départ différentes, les 6 îles de voyage, les 4 saisons. Planche : planches/Decor-9-cascades-iles.jpg. Pas vérifié : fluidité sur une vraie carte graphique, île visitée à deux.
+## 23/12 (nuit) — URGENT : le jeu ne démarrait plus du mercredi au vendredi
+- Cause : `visitInfo40()` (visiteuse de la semaine, PR 9.7, du mercredi au vendredi) lisait `this.save.visit40` alors que l'île se charge avant la lecture de la partie (`this.save` vide) → erreur au lancement, jeu bloqué sur le chargement. Le mardi la fonction s'arrêtait avant, d'où un bug invisible jusqu'au mercredi 23/12.
+- Correctif : `if (!this.save) return null;` en tête de visitInfo40 (game.ts). Vérifié : la version TEST démarre (12 s ici), aucune erreur.
+- Dialogue : padding haut 26 → 40 px (theme-clair.css) : le ruban du nom couvrait la 1re ligne, aussi en 960×540.
+
+## 22/12 (nuit) — 3.2 personnage jamais perdu (en cours)
+- `game.ts` updateSilhouette : silhouette aussi quand le feuillage d'un arbre cache tout le personnage (tête et taille) ; la caméra ne bouge pas pour un arbre et rien ne devient transparent.
+- Caméra jamais sous la mer (vue normale et épaule : want.y ≥ max(SEA_Y, sol) + 0,9) : aéroport, la caméra passait sous l'eau en tournant.
+- Rotation à la souris / au doigt : ne coupe plus l'aide anti-toit (camRotT) ; seul le zoom la coupe 2,5 s (camInputT). Pendant la rotation l'aide est plus douce. Avant, la caméra traversait le toit de la mairie en tournant puis remontait d'un coup.
+- Relevé : tests/_rv_cache.mjs (hors dépôt) — 56 endroits × 8 directions ; arbres = principale cause restante (silhouette désormais).
+
 ## 22/12 (soir) — caméra (toit de la place) et 10.7 téléphone
 - `game.ts` : camManual() se base sur camInputT (posé par la souris, la molette, le doigt) ; camClear : crans 0,8 et 0,92 + mode camUnder (sous un auvent) ; camPull et le lissage de la caméra en temps réel ; caméra posée d'un coup si la cible bouge de plus de 4 m (camPrevT) ; fps tourné vers ui.talkingTo en dialogue ; cycleCam() (touche V) ; bindTouchCam() (un doigt tourne, deux doigts zooment) ; slingReady().
 - `ui.ts` buildJoystick : classe .tactile, A sur pointerdown/up (lance-pierre), bouton .vuebtn. `theme-clair.css` : bloc « TÉLÉPHONE ET TABLETTE AU DOIGT » (.ui.tactile …) et dialogue sur écran bas.
@@ -648,6 +668,15 @@ jeu à deux, performance sur son PC.
 
 ## Où en est le projet
 - Voir le « RÉSUMÉ DE LA NUIT » en haut de ce fichier et `TODO.md`.
+
+### 23/12 5h30 : téléphone et ses applis, 2e passe (5.3)
+- Téléphone du jeu plus haut (ui/theme-clair.css) : au téléphone debout, toute la hauteur libre ; sur PC 700 px au lieu de 560. Avant, les cartes du catalogue, des habitants et de l'encyclopédie étaient coupées (noms et prix cachés). Images des cartes plus grandes au téléphone. Titre sur une ligne.
+- Construire : « appuie sur le bouton A » au doigt au lieu de « Espace » (ui/ui.ts).
+- Vérifié une à une au téléphone (390×844) : carte, objectifs, catalogue, garde-robe, habitants, joueurs, encyclopédie, demandes, courrier, réglages, aménager, construire, musée.
+
+### 23/12 5h : sac, 2e passe (5.2)
+- PC : objets plus gros (vignettes 64 px au lieu de 58), bulle descendue pour ne plus être coupée en haut de l'écran (ui/theme-clair.css, colonnes calculées sur 76 px dans ui.ts).
+- Téléphone : 6 colonnes au lieu de 7 (objets plus gros), croix posée sur le bord de la bulle (elle cachait le dernier objet de la 1re rangée), fiche de l'objet jamais hors de l'écran.
 
 ### 23/12 4h45 : le jeu ne démarrait plus du mercredi au vendredi (corrigé)
 - Cause : visitInfo40() (visiteur de passage, game/game.ts) lisait this.save avant que la partie soit chargée. Le visiteur ne vient que du mercredi au vendredi : le 23/12 (mercredi), le démarrage plantait (« Cannot read properties of undefined (reading 'visit40') »), l'île restait vide, sans habitants. Vérifié aussi sur main e90bde4 : même plantage.

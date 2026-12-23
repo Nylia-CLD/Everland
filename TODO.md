@@ -472,6 +472,7 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Maisons d'habitants : à meubler un par un, chacune selon son habitant.
 ## 22/12 — outils un par un : 4. la canne à pêche
 - [x] Modèle 3D refait dans la famille de la pelle (poignée en liège, moulinet vert sauge et or avec fleur crème, brin en bois verni qui ploie, anneaux dorés, fil crème) (planches/Canne-avant-apres.jpg)
+- [x] Canne v3 d'après la planche canne.png : poignée en cuir croisé à rivets, bout en bois, moulinet plus gros avec fleur (planches/Canne-v3-avant-apres.jpg)
 - [x] Prise en main : avant, la canne traînait au sol devant le personnage ; maintenant tenue relevée (toolRest 1.05), le bout ploie vers l'avant
 - [ ] Animations de la canne (lancer, attendre, ferrer, rater) : fil « Animer les outils et les récoltes »
 - [x] Bots (revue 22/12) : « grand arbre en pot au milieu de chaque intérieur » et « arbres vus à travers les murs du camping » = le bug des feuillages du jardin empilés au centre (troncs seuls dehors), corrigé dans la PR 57. Revérifié sur mairie, boutique, camping.
@@ -610,6 +611,12 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [ ] Pêche et construction au doigt à vérifier.
 - [x] 10.4 Autorisations : l'hôte choisit qui peut modifier l'île (téléphone, Joueurs : « Peut modifier l'île » / « Visite seulement »)
 - [x] 7.4 Musée, statues jugées une par une (photos de près) : Louve, Néfertiti et Dogū tournaient le dos aux visiteurs (tournés vers le mur) → retournés ; Néfertiti refaite (buste étroit coupé droit au lieu d'épaules rondes en forme de pot, collier peint seulement sur le devant, uræus sur la couronne) ; Guerrier en terre cuite refait (il ressemblait à une femme en robe longue : cuirasse à plaquettes rivetées tout autour, épaulières, tunique courte, pantalon, jambières, visage sculpté, bras le long du corps et avant-bras tendu). Les 9 squelettes et les 9 autres statues ressemblent à leur modèle : gardés.
+
+## 22/12 (nuit) — feuille de route 3.2 et 3.3
+- [x] 3.2 : silhouette derrière le feuillage qui cache tout le personnage ; caméra jamais sous la mer (aéroport) ; aide anti-toit active pendant la rotation (mairie, boutique). Relevé 56 endroits × 8 vues : 5 cas cachés sans silhouette sur ~450.
+- [x] 3.3 : examen des intérieurs des bots, 0 objet coupé, pas de bande noire (6 bâtiments × 5 endroits).
+- [ ] Gels à l'entrée des bâtiments en test sans carte graphique (1,5 à 3,5 s, musée 15 s pour entrer) : à mesurer sur son PC (fil stabilité).
+- [ ] Lampadaire qui couvre un quart de l'écran en vue épaule près du musée (mineur).
 - [x] 7.3 Musée, tunnel du grand large : reflets d'eau qui ondulent sur le sol du tunnel, colonnes de bulles qui montent des récifs, bassin côté caméra moins haut (on voit enfin la joueuse et le tunnel à travers, au lieu d'un mur d'algues).
 - [x] 7.1 Boutique, vrais vêtements : les 5 mannequins à vendre et les 3 de la vitrine portaient tous la même veste recolorée. Ce sont maintenant des bustes de couturière (lin crème, pied en bois) qui portent le vrai vêtement du jeu, celui que la joueuse aura sur elle : sweat à capuche, chemise à fleurs, yukata avec obi, manteau à double boutonnage, ciré ; vitrine : robe à pois, yukata, manteau.
 
@@ -642,3 +649,11 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Musée : un don de l'autre ne se voyait pas tout de suite à deux (seulement dans Claude). Corrigé.
 - [x] Couvert, papiers peints, sols, rideaux (PR 99, 108) : déjà partagés, vérifié.
 - [x] Pêche et filet avec les nouveaux modèles (PR 111) : seuls les modèles changent, rien à partager.
+## 23/12 — couleurs des outils (feuille de route 1.11)
+- [x] Les 8 couleurs de l'établi repeignent le vert sauge et l'or des outils refaits (palettes de la planche des 5 pelles), bois, feuilles et fleur gardés (planches/Outils-couleurs.jpg)
+- [ ] Échelle et perche : presque pas de couleur principale, la variante se voit peu
+- [ ] Bonbon (arc-en-ciel) : reprendre avec la version nette de la planche quand elle arrive
+## 23/12 (nuit) — partie neuve
+- [x] URGENT : le jeu ne démarrait plus le mercredi (visiteuse de la semaine lue avant la partie) : corrigé.
+- [x] Le ruban du nom cachait la 1re ligne du message de bienvenue (aussi en 960×540) : corrigé.
+- [ ] Examen « partie neuve » : 2 gels en test sans carte graphique (2,6 s au démarrage, 6,5 s à 75 s de jeu) : à mesurer sur son PC (fil stabilité).
