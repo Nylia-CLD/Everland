@@ -1,0 +1,2 @@
+# journal : garder les deux côtés quand deux branches ajoutent une entrée
+JOURNAL_MODIFICATIONS.md merge=union

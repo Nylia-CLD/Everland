@@ -3,6 +3,17 @@
 Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une autre IA puisse reprendre.
 À mettre à jour après chaque changement.
 
+## 23/12 — devant les bâtiments publics (branche claude/project-thread-goumd8)
+- Trouvé en jouant au clavier : herbe nue devant la mairie, le musée et la boutique ; enseigne de la mairie noyée dans le mur ; fumée d'une cheminée proche de la caméra qui mettait un voile blanc sur l'écran.
+- `island.ts` : parvis pavé (`paverParvis`, `parvis`), peint dans le sol. Il suit le bâtiment quand on le déplace. Un chemin posé par le joueur passe par-dessus. On n'y creuse pas et les mauvaises herbes n'y poussent pas.
+- `deco.ts` : enseigne avancée. `details3d.ts` : la fumée s'efface à moins de 8 m de la caméra.
+- Autre bug corrigé : les chemins peints sur l'île restaient en mémoire en partant en voyage (`oublierChemins`).
+- Vérifié : jeu joué au clavier de jour, chemin posé puis retiré, boutique déplacée, départ en voyage. Pas vérifié : jeu à deux. Planche : `planches/Decor-19-parvis.jpg`.
+
+## 23/12 — nuit : personnages et décors sous les lampes (branche claude/project-thread-goumd8)
+- Défaut : sous une lampe, le personnage vu de dos, les bacs de pierre et les fleurs restaient bleus. Cause : la lampe est derrière eux par rapport à la caméra, et rien ne représentait la lumière renvoyée par le sol.
+- `lueurs.ts` : les faces tournées à l'opposé de la lampe reçoivent maintenant 42 % de sa lumière. Aucun calcul en plus.
+- Vérifié par captures, été et hiver, à quatre endroits de l'île.
 ## 23/12 (5 h 40) — entrées de bâtiments et caméra plus fluides (0.2)
 - **Caméra près des bâtiments** : chaque rayon testait les 150 000 à 280 000 triangles du bâtiment (jusqu'à 11 ms, plusieurs fois par image). `world/rayGrid.ts` (nouveau) range les triangles en cases de 50 cm : 0,7 ms au plus, 480 rayons comparés, résultats identiques.
 - **Entrée d'une pièce** : `prepareRoom()` fait préparer les matières par la carte graphique sous l'écran noir, sans figer ; `ui.fade` attend que la pièce soit prête. Le musée montrait une image figée de 2 s après le noir : 0,12 s au plus maintenant. La boutique garde une image de 0,2 à 0,3 s.
