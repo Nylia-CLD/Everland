@@ -7,6 +7,7 @@ import { Toy, Mood } from '../actors/toy';
 import { TOOL_SKINS } from '../actors/toy';
 import { OBJECTS } from '../world/deco';
 import { WALLPAPERS, FLOORINGS } from '../world/interior';
+import { CURTAIN_CHOICES } from '../world/cosy';
 import { vignette } from '../world/matieres';
 import { ACCS, ITEMS, TOOLS, itemDef, FISH, BUGS, seasonOf, SEASON_LABEL, UPGRADES, VILLAGERS, PLAYABLE, SPECIES_BY_ID, THEMES, Theme, OUTFITS, PATTERNS, MUSEUM_IDS, rarity, hourOk, hoursLabel } from '../core/data';
 import { W, H, cell, level, idx, toCell, islandSig } from '../world/map';
@@ -75,12 +76,12 @@ export class UI {
   private clockHtml = ''; private idleT = 0; private moneyT = 0; private lastMoney = -1; private hudLast = 0;
   /** appelé à chaque image : l'horloge n'apparaît que quand on ne bouge plus, l'argent seulement quand il sert */
   topBtn!: HTMLElement;
-  rotBtn!: HTMLElement;   // lot 35 : tourner la rampe / le pont (téléphone, sans touche R)
+  rotBtn!: HTMLElement; annulBtn!: HTMLElement;   // lot 35 : tourner la rampe / le pont (téléphone, sans touche R)
   setTopView(on: boolean) { this.topBtn.classList.toggle('on', on); this.topBtn.querySelector('span')!.textContent = on ? 'Vue normale' : 'Vue de dessus'; }
   tickHud(dt: number, moving: boolean) {
     // minuteries de l'interface en temps réel (le dt du jeu est plafonné quand les images ralentissent : la bulle Objectif et les Poufs restaient affichés bien trop longtemps)
     { const now = performance.now(); dt = Math.min(3, Math.max(0, (now - (this.hudLast || now)) / 1000)); this.hudLast = now; }
-    { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.rotBtn.classList.toggle('hidden', !(((g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior) || (g.carry && g.carry.type !== 'bld')) && !this.blocking())); }
+    { const g: any = this.g; const show = !!(g.placing || g.deco) && !g.interior && !this.blocking(); this.topBtn.classList.toggle('hidden', !show); this.annulBtn.classList.toggle('hidden', !((g.placing || g.carry || g.deco) && !this.blocking() && this.root.classList.contains('tactile'))); this.rotBtn.classList.toggle('hidden', !(((g.placing?.kind === 'plan35' && !g.placing.wait35 && !g.interior) || (g.carry && g.carry.type !== 'bld')) && !this.blocking())); }
     this.idleT = moving || this.blocking() ? 0 : this.idleT + dt;
     const showClock = this.idleT > 1.4 || (!!(this.g.settings as any).clockAlways && !this.blocking());
     this.clock.classList.toggle('show', showClock);
@@ -139,6 +140,8 @@ export class UI {
     const cur = h('button', 'db cur', ''); cur.onclick = () => this.toggleWheel(); this.root.append(cur); this.curBtn = cur;
     const tip = h('button', 'menutip', `<kbd>F</kbd> menu`); tip.onclick = () => this.toggleMenu(); this.root.append(tip);
     this.topBtn = h('button', 'topbtn hidden', `${icon('map', 30)}<span>Vue de dessus</span><kbd>G</kbd>`); this.topBtn.onclick = () => (this.g as any).toggleTopView(); this.root.append(this.topBtn);
+    // 10.7 : au doigt, pas de touche Échap pour annuler une pose ou un déplacement
+    this.annulBtn = h('button', 'topbtn annulbtn hidden', `${icon('close', 28)}<span>Annuler</span>`); this.annulBtn.onclick = () => { const g: any = this.g; if (g.placing) g.cancelPlacing(); else if (g.carry) g.cancelCarry36?.(); else if (g.deco) g.toggleDeco(); }; this.root.append(this.annulBtn);
     this.rotBtn = h('button', 'topbtn rotbtn hidden', `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>Tourner</span><kbd>R</kbd>`);
     this.rotBtn.onclick = (e) => { e.stopPropagation(); const g: any = this.g; g.carry ? g.rotCarry36?.() : g.rotPlan35?.(); };
     this.rotBtn.oncontextmenu = (e) => { e.preventDefault(); const g: any = this.g; g.carry ? g.rotCarry36?.(true) : g.rotPlan35?.(true); };
@@ -171,6 +174,8 @@ export class UI {
   toast(t: string, big = false) {
     // alertes discrètes : sans émoji décoratif au début, jamais en « grosse » alerte (21/12)
     t = noEmoji(String(t ?? ''));
+    // au doigt, pas de clavier : les touches citées deviennent les boutons de l'écran (23/12)
+    if (this.root.classList.contains('tactile')) t = t.replace(/\bavec Espace\b/g, 'avec le bouton A').replace(/\bEspace\b/g, 'Bouton A').replace(/\bÉchap\b/g, 'Annuler');
     const e = h('div', 'toast'); e.textContent = t; this.toasts.append(e);
     setTimeout(() => e.classList.add('out'), big ? 2800 : 2100); setTimeout(() => e.remove(), big ? 3200 : 2500);
     while (this.toasts.children.length > 3) this.toasts.firstChild!.remove();
@@ -438,7 +443,7 @@ export class UI {
     const draw = () => {
       const o = objectifsHtml(this.g);
       this.open('objectifs', 'Objectifs', 'star', o.html, { cls: 'wide objwin' });
-      this.panel.querySelectorAll<HTMLElement>('[data-claim]').forEach((b) => (b.onclick = () => { const gain = claimStamp(this.g, b.dataset.claim!); if (gain) { this.g.sfx.play('coin'); this.toast(`Tampon récupéré : +${money(gain)} Poufs`); this.refresh(); } draw(); }));
+      this.panel.querySelectorAll<HTMLElement>('[data-claim]').forEach((b) => (b.onclick = () => { const gain = claimStamp(this.g, b.dataset.claim!); if (gain) { this.g.sfx.play('coin'); this.toast(`Joli tampon ! +${money(gain)} Poufs`); this.refresh(); } draw(); }));
     };
     this.rerender = draw; draw();
   }
@@ -475,7 +480,7 @@ export class UI {
     const g = this.g; const PRICE = 300;
     this.listWin('skins', 'Personnaliser mes outils', 'star', () => TOOLS.filter((t) => t.id !== 'none').map((t) => { const cur = ((g.save as any).toolSkin ?? {})[t.id] | 0; const c: any = {
       html: `<div class="cthumb">${thumb('tool:' + t.id + (cur ? '#' + cur : ''))}</div><div class="ctitle">${esc(t.name.replace(/ \(.*\)/, ''))}</div><div class="small">${esc(TOOL_SKINS[cur].name)}</div><div class="tswatches">${TOOL_SKINS.map((v, i) => `<button class="sw ${i === cur ? 'on' : ''}" data-act="s${i}" title="${esc(v.name)}" style="background:linear-gradient(135deg,#${v.h.toString(16).padStart(6, '0')} 55%,#${v.m.toString(16).padStart(6, '0')} 55%)"></button>`).join('')}</div>` };
-      TOOL_SKINS.forEach((v, i) => (c['s' + i] = () => { if (i === cur) return; if (g.save.money < PRICE) return this.toast(`Il faut ${PRICE} Poufs pour repeindre un outil.`); g.save.money -= PRICE; g.setToolSkin(t.id, i); this.toast(`${t.name.replace(/ \(.*\)/, '')} : ${v.name} !`); this.refresh(); this.rerender?.(); }));
+      TOOL_SKINS.forEach((v, i) => (c['s' + i] = () => { if (i === cur) return; if (g.save.money < PRICE) return this.toast(`Repeindre un outil coûte ${PRICE} Poufs.`); g.save.money -= PRICE; g.setToolSkin(t.id, i); this.toast(`${t.name.replace(/ \(.*\)/, '')} : ${v.name} !`); this.refresh(); this.rerender?.(); }));
       return c; }), 190, 230, () => `${icon('coin', 22)}<b>${money(g.save.money)}</b> <span class="small">· ${PRICE} Poufs par changement de couleur · aussi au comptoir de la boutique</span>`, () => fillThumbs(this.panel));
   }
   openChest(key: string, nom = 'Coffre') {
@@ -564,7 +569,7 @@ export class UI {
       this.panel.querySelectorAll<HTMLElement>('[data-net]').forEach((b) => (b.onclick = () => {
         const a = b.dataset.net;
         if (a === 'open') { n.openIsland(); this.openPhoneApp('joueurs', 'x'); }
-        else if (a === 'close') { n.closeIsland(); this.toast('Ton île est fermée : tu joues seul·e.'); setTimeout(() => this.openPhoneApp('joueurs', 'x'), 400); }
+        else if (a === 'close') { n.closeIsland(); this.toast('Ton île est fermée. Tu joues en solo.'); setTimeout(() => this.openPhoneApp('joueurs', 'x'), 400); }
         else if (a === 'join') { const c = (this.panel.querySelector<HTMLInputElement>('.duo-in')?.value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return this.toast('Tape le code donné par ton amie.'); if (c === n.code || c === localStorage.getItem('ile-code')) return this.toast('C\'est le code de ta propre île !'); g.persist(); localStorage.setItem('ile-rejoindre', c); this.toast('On part sur l\'île de ton amie…', true); setTimeout(() => location.reload(), 900); }
         else if (a === 'leave') { g.persist(); n.leaveIsland(); this.toast('Retour sur ton île…', true); setTimeout(() => location.reload(), 900); }
       }));
@@ -593,13 +598,15 @@ export class UI {
     }
     if (app === 'catalogue') {   // tout le mobilier et la déco extérieure, en vignettes 3D ; commande livrée dans le sac
       const tab = (this as any).catTab ?? 'in'; const hx = (c: number) => '#' + c.toString(16).padStart(6, '0');
-      const nav = `<nav class="tabs small"><button data-ct="in" class="${tab === 'in' ? 'on' : ''}">Intérieur</button><button data-ct="out" class="${tab === 'out' ? 'on' : ''}">Extérieur</button><button data-ct="murs" class="${tab === 'murs' ? 'on' : ''}">Murs et sols</button><button data-ct="all" class="${tab === 'all' ? 'on' : ''}">Tout</button></nav>`;
+      const nav = `<nav class="tabs small"><button data-ct="in" class="${tab === 'in' ? 'on' : ''}">Intérieur</button><button data-ct="out" class="${tab === 'out' ? 'on' : ''}">Extérieur</button><button data-ct="murs" class="${tab === 'murs' ? 'on' : ''}">Murs, sols, rideaux</button><button data-ct="all" class="${tab === 'all' ? 'on' : ''}">Tout</button></nav>`;
       if (tab === 'murs') {
         const hb = g.island?.buildings.find((b: any) => b.kind === 'house' && b.owner === g.net.me); const st = hb ? (g.edits['style:' + hb.id] ?? {}) : {};
         const pick = (patch: any, price: number, nm: string) => { if (!hb) return this.toast('Il te faut d\'abord ta maison !'); if (g.save.money < price) return this.toast('Il te manque quelques Poufs.'); g.save.money -= price; g.net.edit('style:' + hb.id, { ...(g.edits['style:' + hb.id] ?? {}), ...patch }); this.refresh(); g.persist(); this.toast(`${nm} posé chez toi !`); this.openPhoneApp('catalogue', 'x'); };
         const cards = [...WALLPAPERS.map((w, k) => ({ cls: st.wall === k || (st.wall == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(false, w[1], w[2], w[3])}) center/cover"></div><div class="ctitle">Mur · ${esc((w[0] as any))}</div><small>${w[4] ? money((w[4] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ wall: k }, (w[4] as any), 'Papier peint ' + w[0]) })),
-          ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(true, f[1], f[2], f[4])}) center/cover"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) }))];
-        const p = paged(cards as any, 3, 3); frame('Catalogue · murs et sols', nav + '<p class="small">Touche pour l\'appliquer chez toi.</p>' + p.html); p.bind();
+          ...FLOORINGS.map((f, k) => ({ cls: st.floor === k || (st.floor == null && k === 0) ? 'own' : '', get html() { return `<div class="wallprev" style="background:url(${vignette(true, f[1], f[2], f[4])}) center/cover"></div><div class="ctitle">Sol · ${esc((f[0] as any))}</div><small>${f[3] ? money((f[3] as any)) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ floor: k }, (f[3] as any), 'Sol ' + f[0]) })),
+          ...CURTAIN_CHOICES.map(([nm, c, pr], k) => ({ cls: st.curtain === k ? 'own' : '', get html() { const h = '#' + c.toString(16).padStart(6, '0'); return `<div class="wallprev" style="background:repeating-linear-gradient(90deg, ${h} 0 9px, rgba(0,0,0,0.12) 9px 11px, ${h} 11px 18px), ${h}"></div><div class="ctitle">Rideaux · ${esc(nm)}</div><small>${pr ? money(pr) + ' Poufs' : 'gratuit'}</small>`; }, on: () => pick({ curtain: k }, pr, 'Rideaux ' + nm) }))];
+        cards.forEach((c: any) => (c.cls = 'mur ' + c.cls));   // cartes plus hautes (3 × 2) : la vignette de couleur a la place de s'afficher
+        const p = paged(cards as any, 3, 2); frame('Catalogue · murs, sols et rideaux', nav + '<p class="small">Touche pour l\'appliquer chez toi.</p>' + p.html); p.bind();
         this.panel.querySelectorAll<HTMLElement>('[data-ct]').forEach((b) => (b.onclick = () => { (this as any).catTab = b.dataset.ct; this.page = 0; this.openPhoneApp('catalogue', 'x'); })); return;
       }
       const list = OBJECTS.filter((o) => tab === 'in' ? /^f_/.test(o.id) || !o.outdoor : tab === 'out' ? o.outdoor && !/^f_/.test(o.id) : true).filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i);

@@ -831,3 +831,8 @@ canvas.map { border-radius: 18px; box-shadow: 0 0 0 3px var(--brown), 0 0 0 6px 
 .pt-box { margin-bottom: 14px; }
 /* 22/12 (10.6) : qualité auto */
 .q-auto { margin: -4px 0 10px; font-size: 14px; opacity: .8; }
+
+/* catalogue « Murs, sols, rideaux » : la vignette s'écrasait à 0 px dans les cartes trop basses (flex) */
+.card.mur{padding:8px 10px;gap:2px;align-items:stretch}
+.card.mur .wallprev{flex:0 0 auto;width:100%;height:30px;margin:0 0 2px}
+.card.mur .ctitle{font-size:13px;line-height:1.15}
