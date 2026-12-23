@@ -76,6 +76,11 @@ Ce fichier dit ce qui a été changé, où, et où en est le projet, pour qu'une
 - Falaises de mer (`terrain.ts`, attribut `mer`) : plus de bande verte au milieu de la paroi.
 - Îles de voyage (`buildMystery`, `scatter`) : plus d'arbres, moins de rochers ; bambous en bosquets (une case libre autour de chacun), fleurs rares en massifs d'une couleur, cerisiers en fleurs sur l'île aux fleurs, sol de sous-bois sur l'île aux champignons (`ground: 'foret'`), herbe tropicale moins fluo, plus de fleurs dans la neige de l'île givrée. Mêmes quantités d'objets rares qu'avant.
 - Vu : 4 îles de départ différentes, les 6 îles de voyage, les 4 saisons. Planche : planches/Decor-9-cascades-iles.jpg. Pas vérifié : fluidité sur une vraie carte graphique, île visitée à deux.
+## 23/12 (nuit) — URGENT : le jeu ne démarrait plus du mercredi au vendredi
+- Cause : `visitInfo40()` (visiteuse de la semaine, PR 9.7, du mercredi au vendredi) lisait `this.save.visit40` alors que l'île se charge avant la lecture de la partie (`this.save` vide) → erreur au lancement, jeu bloqué sur le chargement. Le mardi la fonction s'arrêtait avant, d'où un bug invisible jusqu'au mercredi 23/12.
+- Correctif : `if (!this.save) return null;` en tête de visitInfo40 (game.ts). Vérifié : la version TEST démarre (12 s ici), aucune erreur.
+- Dialogue : padding haut 26 → 40 px (theme-clair.css) : le ruban du nom couvrait la 1re ligne, aussi en 960×540.
+
 ## 22/12 (nuit) — 3.2 personnage jamais perdu (en cours)
 - `game.ts` updateSilhouette : silhouette aussi quand le feuillage d'un arbre cache tout le personnage (tête et taille) ; la caméra ne bouge pas pour un arbre et rien ne devient transparent.
 - Caméra jamais sous la mer (vue normale et épaule : want.y ≥ max(SEA_Y, sol) + 0,9) : aéroport, la caméra passait sous l'eau en tournant.

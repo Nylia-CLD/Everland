@@ -997,6 +997,8 @@ export class Game {
   ];
   visitor40: NPC | null = null;
   visitInfo40() {
+    // 23/12 : appelée au chargement de l'île avant que la partie soit lue (this.save vide) → le jeu ne démarrait plus du mercredi au vendredi
+    if (!this.save) return null;
     const now = new Date(), wd = now.getDay(), day = wd - 3; if (day < 0 || day > 2) return null;
     const week = Math.floor((Date.now() / 86400000 + 3) / 7), V = (Game as any).VISIT40, v = V[week % V.length], se = seasonOf();
     const pool = [...FISH, ...BUGS].filter((c) => !c.only && c.seasons.includes(se) && (c.rare ?? 1) >= 0.5 && !c.night).map((c) => c.id).concat(['pomme', 'poire', 'cerise', 'coco']);

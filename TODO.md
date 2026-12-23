@@ -641,3 +641,8 @@ Analyse faite ; règles pour tous les fils : `conception/REGLES_COSY.md`. Ce qui
 - [x] Chemise, jupe plissée, béret, bob (planche 9)
 - [ ] Le menu « Mon look » de création (ui.ts, listes BASE et ACC_LIST) ne propose pas encore les nouveaux
 - [ ] La grenouille : un bonnet lui cache les yeux
+
+## 23/12 (nuit) — partie neuve
+- [x] URGENT : le jeu ne démarrait plus le mercredi (visiteuse de la semaine lue avant la partie) : corrigé.
+- [x] Le ruban du nom cachait la 1re ligne du message de bienvenue (aussi en 960×540) : corrigé.
+- [ ] Examen « partie neuve » : 2 gels en test sans carte graphique (2,6 s au démarrage, 6,5 s à 75 s de jeu) : à mesurer sur son PC (fil stabilité).
