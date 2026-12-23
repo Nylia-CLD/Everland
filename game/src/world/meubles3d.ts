@@ -721,6 +721,36 @@ function oakIronTable() {
   K.box(Fe, W - 0.34, 0.025, 0.025, 0, 0.16, 0, 0.005);
   return K.build();
 }
+/** étagère bois et fer : cadre en cornière noire, croisillon au dos, 4 planches de chêne garnies */
+function oakIronShelf() {
+  const K = new Kit(), Oa = wood(0xc79a62), Fe = ironM(), W = 0.94, D = 0.36, H = 1.42;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.box(Fe, 0.03, H, 0.03, sx * (W / 2 - 0.015), H / 2, sz * (D / 2 - 0.015), 0.005);
+  for (const sx of [-1, 1]) K.box(Fe, 0.02, 0.02, 0.06, sx * (W / 2 - 0.015), 0.01, 0, 0.004);                  // patins
+  const L = Math.hypot(W - 0.06, H - 0.2), a = Math.atan2(H - 0.2, W - 0.06);
+  for (const sg of [-1, 1]) K.box(Fe, L, 0.016, 0.008, 0, H / 2 + 0.03, -D / 2 + 0.01, 0.003, 0, 0, sg * a);      // croisillon
+  const ys = [0.08, 0.44, 0.8, 1.16, H - 0.02];
+  for (const y of ys) { K.box(Oa, W - 0.02, 0.035, D - 0.02, 0, y, 0, 0.008); K.box(Fe, W - 0.04, 0.02, 0.02, 0, y - 0.025, D / 2 - 0.02, 0.004); }
+  // garnitures : livres, plante, bocaux, panier
+  const bc = [0x8a3a44, 0x3c5a86, 0x6f8f5e, 0xd9a441, 0x6a4a32];
+  for (let k = 0; k < 7; k++) K.box(enamel(bc[k % 5]), 0.035, 0.2 + (k % 3) * 0.03, 0.2, -0.38 + k * 0.04, 0.46 + 0.1 + (k % 3) * 0.015, 0, 0.006);
+  K.box(enamel(bc[1]), 0.035, 0.21, 0.2, -0.08, 0.57, 0, 0.006, 0, 0, -0.3);
+  K.turned(enamel(0xe9dcc0), [[0, 0], [0.06, 0], [0.075, 0.12], [0, 0.12]], 0.25, 0.82, 0); for (let k = 0; k < 6; k++) { const t = k * 1.05; K.ball(fabric(0x6f9a52), 0.05, 0.25 + Math.cos(t) * 0.05, 1.0 + (k % 2) * 0.04, Math.sin(t) * 0.04, 0.6, 1.3, 0.6); }
+  for (let k = 0; k < 3; k++) { K.cyl(glassJar(), 0.045, 0.13, -0.3 + k * 0.12, 0.83, 0.02, 0.045); K.cyl(wood(0xa8703e), 0.047, 0.02, -0.3 + k * 0.12, 0.96, 0.02, 0.047); K.cyl(enamel([0xd9a441, 0xd8503a, 0x6f8f5e][k]), 0.04, 0.08, -0.3 + k * 0.12, 0.84, 0.02, 0.04); }
+  K.box(fabric(0xc4ab80), 0.36, 0.18, 0.26, 0.15, 1.27, 0, 0.04); for (let k = 0; k < 5; k++) K.box(fabric(0xa88c5e), 0.37, 0.012, 0.27, 0.15, 1.2 + k * 0.035, 0, 0.004);   // panier tressé
+  K.ball(enamel(0xe9dcc0), 0.05, -0.3, 1.22, 0, 1, 0.9, 1); K.ball(fabric(0x6f9a52), 0.04, -0.3, 1.29, 0, 1.4, 0.7, 1.4);
+  K.box(Oa, 0.3, 0.12, 0.25, 0.2, 0.16, 0, 0.02); K.box(Fe, 0.06, 0.015, 0.01, 0.2, 0.18, 0.13, 0.003);              // caisse en bas
+  return K.build();
+}
+let JAR: THREE.Material | null = null;
+function glassJar() { return JAR ??= (() => { const m = new THREE.MeshPhysicalMaterial({ color: 0xdfeee8, roughness: 0.1, clearcoat: 1, emissive: 0x405048, emissiveIntensity: 0.15 }); softLook(m as any, 0.2); return m; })(); }
+/** tabouret haut bois et fer : assise ronde en chêne, piètement noir à repose-pieds */
+function oakIronStool() {
+  const K = new Kit(), Oa = wood(0xc79a62), Fe = ironM(), H = 0.5;
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; K.tube(Fe, [[Math.sin(a) * 0.1, H - 0.03, Math.cos(a) * 0.1], [Math.sin(a) * 0.17, 0, Math.cos(a) * 0.17]], 0.012, 0, 0, 0, 2); }
+  K.ring(Fe, 0.14, 0.01, 0, 0.18, 0, Math.PI / 2); K.ring(Fe, 0.105, 0.012, 0, H - 0.04, 0, Math.PI / 2);
+  K.cyl(Oa, 0.17, 0.04, 0, H - 0.02, 0, 0.165, 0, 0, 0, 28);
+  return K.build();
+}
 function paperLantern() {
   const K = new Kit(), Wd = wood(0x8a5a36), H = 0.8, w = 0.34;
   let paper = MC.get('washi'); if (!paper) { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d')!; x.fillStyle = '#fbefd6'; x.fillRect(0, 0, 64, 128);
@@ -762,6 +792,58 @@ function shipClock() {
   K.ball(enamel(0x6aa3d2), 0.03, 0.18, 0.13, 0.06, 1, 0.5, 1);                                                                       // petit coquillage bleu sur le socle
   return K.build();
 }
+/** voile : plan (largeur le long de z, hauteur y) gonflé vers +x */
+function sailGeo(w: number, h: number, bulge: number) {
+  const g = new THREE.PlaneGeometry(w, h, 6, 4), P = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < P.count; i++) { const u = P.getX(i) / (w / 2), v = P.getY(i) / (h / 2); P.setZ(i, bulge * (1 - u * u) * (1 - 0.4 * v * v)); }
+  g.rotateY(Math.PI / 2); g.computeVertexNormals(); return g;
+}
+/** copie aux faces retournées (pour voir une surface fine des deux côtés) */
+function flipGeo(g0: THREE.BufferGeometry) {
+  const g = g0.clone(), ix = g.index!.array as Uint16Array | Uint32Array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k]; ix[k] = ix[k + 2]; ix[k + 2] = t; }
+  const nm = g.attributes.normal.array as Float32Array; for (let k = 0; k < nm.length; k++) nm[k] = -nm[k]; return g;
+}
+/** coffre de marin : caisse en bois bleu délavé, ferrures, poignées de corde ; le couvercle s'ouvre sur une carte et des coquillages */
+function seaChest() {
+  const K = new Kit(), B = wood(0x4f7a96, 0.55), Bd = wood(0x3e6480, 0.55), Br = gold(), Rp = fabric(0xd9c39a), W = 0.84, D = 0.46, H = 0.4;
+  K.box(Bd, W, 0.04, D, 0, 0.02, 0, 0.01);
+  K.box(B, W - 0.02, H - 0.04, D - 0.02, 0, 0.04 + (H - 0.04) / 2, 0, 0.015);
+  for (let k = 1; k < 4; k++) K.box(Bd, W - 0.01, 0.008, D - 0.01, 0, 0.04 + k * (H - 0.04) / 4, 0, 0.002);       // joints des planches
+  for (const sx of [-1, 1]) { K.box(Br, 0.03, H, D + 0.008, sx * (W / 2 - 0.12), H / 2, 0, 0.004);                  // ferrures
+    K.tube(Rp, [[sx * (W / 2 + 0.002), H * 0.62, -0.08], [sx * (W / 2 + 0.05), H * 0.5, 0], [sx * (W / 2 + 0.002), H * 0.62, 0.08]], 0.013, 0, 0, 0, 12);   // poignée de corde
+    for (const sz of [-1, 1]) K.ball(Br, 0.014, sx * (W / 2 + 0.002), H * 0.62, sz * 0.08); }
+  K.box(Br, 0.08, 0.1, 0.02, 0, H - 0.07, D / 2 + 0.006, 0.01); K.ball(enamel(0x2a2422), 0.012, 0, H - 0.075, D / 2 + 0.018, 1, 1.4, 0.5);   // serrure
+  const In = new Kit();                                                                                                     // dedans (visible ouvert)
+  In.box(fabric(0x8a3a44), W - 0.08, 0.01, D - 0.08, 0, H - 0.06, 0, 0.003);
+  In.cyl(fabric(0xf2e4c8), 0.03, 0.3, -0.12, H - 0.025, 0.02, 0.03, 0, 0.4, Math.PI / 2, 12);                                 // carte roulée
+  for (let k = 0; k < 7; k++) In.cyl(Br, 0.025, 0.006, 0.12 + (k % 3) * 0.04, H - 0.055 + ((k / 3) | 0) * 0.006, -0.05 + (k % 2) * 0.05, 0.025);   // pièces
+  In.ball(enamel(0xf07f72), 0.04, 0.22, H - 0.04, 0.08, 1, 0.5, 1.1); In.ball(enamel(0xf2e4c8), 0.035, 0.05, H - 0.045, 0.1, 1.2, 0.5, 1);   // coquillages
+  const L = new Kit();                                                                                                      // couvercle bombé
+  L.add(new THREE.CylinderGeometry(D / 2, D / 2, W - 0.01, 24, 1, false, 0, Math.PI), B, 0, H, 0, 0, 0, Math.PI / 2, 0.5, 1, 1);
+  L.box(Bd, W - 0.01, 0.025, D, 0, H + 0.005, 0, 0.006);
+  for (const sx of [-1, 1]) L.add(new THREE.CylinderGeometry(D / 2 + 0.006, D / 2 + 0.006, 0.032, 24, 1, false, 0, Math.PI), Br, sx * (W / 2 - 0.12), H, 0, 0, 0, Math.PI / 2, 0.5, 1, 1);
+  L.ball(fabric(0xd9c39a), 0.03, 0.2, H + 0.075, 0, 1.4, 0.35, 1.4);                                                       // cordage enroulé sur le dessus
+  const g = K.build(); mobile(g, L, 'porte', [0, H, -D / 2], { axis: 'x', angle: -1.15 }); hidden(g, In, 'dedans'); return g;
+}
+/** maquette de voilier sur son support : coque vernie, trois mâts, voiles crème, fanion */
+function shipModel() {
+  const K = new Kit(), Hu = wood(0x8a5a36, 0.35), Hl = wood(0xc49a6a, 0.4), Wt = enamel(0xf2e4c8), Sl = fabric(0xf6eedc), Rd = enamel(0xd83a3a), Br = gold();
+  K.box(wood(0x6a4a32), 0.6, 0.04, 0.18, 0, 0.02, 0, 0.012); K.add(new THREE.BoxGeometry(0.4, 0.012, 0.004), Br, 0, 0.03, 0.092);   // socle et plaque
+  for (const x of [-0.16, 0.16]) K.box(Hl, 0.03, 0.12, 0.08, x, 0.1, 0, 0.008);                                       // berceaux
+  const hull = new THREE.SphereGeometry(0.1, 24, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+  K.add(hull, Hu, 0, 0.2, 0, 0, 0, 0, 3.4, 1.2, 0.85); K.add(hull, Wt, 0, 0.195, 0, 0, 0, 0, 3.3, 0.5, 0.82);     // coque et ligne blanche
+  K.box(Hl, 0.62, 0.012, 0.15, 0, 0.2, 0, 0.004);                                                                     // pont
+  K.box(Hu, 0.14, 0.05, 0.13, -0.24, 0.225, 0, 0.01);                                                                 // château arrière
+  K.cyl(Hu, 0.006, 0.18, 0.37, 0.2, 0, 0.004, 0, 0, -1.2);                                                            // beaupré
+  for (const [x, h] of [[-0.16, 0.38], [0.02, 0.48], [0.2, 0.36]] as const) {
+    K.cyl(Hu, 0.007, h, x, 0.2, 0, 0.005);
+    for (let k = 0; k < 2; k++) { const y = 0.26 + k * h * 0.4, w = 0.2 - k * 0.05;
+      K.cyl(Hu, 0.004, w + 0.02, x, y + h * 0.34, 0, 0.004, Math.PI / 2, 0, 0);                                     // vergue
+      const sg = sailGeo(w, h * 0.34, 0.03); K.add(sg, Sl, x + 0.008, y + h * 0.17, 0); K.add(flipGeo(sg), Sl, x + 0.006, y + h * 0.17, 0); }   // voile gonflée, visible des deux côtés
+    K.add(new THREE.ConeGeometry(0.02, 0.05, 3), Rd, x, 0.2 + h + 0.015, 0.012, Math.PI / 2, 0, 0, 1, 1, 0.2); }
+  K.tube(fabric(0xd9c39a), [[0.47, 0.25, 0], [0.2, 0.55, 0], [0.02, 0.69, 0]], 0.0025, 0, 0, 0, 8);                   // étai
+  return K.build();
+}
 function portBarrel() {
   const K = new Kit(), H = 0.82;
   const staves = canvasMat('douelles', 256, 64, (x, w, h) => { for (let k = 0; k < 16; k++) { x.fillStyle = k % 2 ? '#b07a48' : '#c48c56'; x.fillRect(k * w / 16, 0, w / 16, h); x.fillStyle = 'rgba(60,35,20,0.5)'; x.fillRect(k * w / 16, 0, 1.5, h); }
@@ -781,7 +863,67 @@ function zenCushion() {
   const K = new Kit(), In = fabric(0x3c4f86), Ind = fabric(0x2f3f6c), Au = gold(), Wd = wood(0xa8703e);
   K.add(new RoundedBoxGeometry(0.56, 0.1, 0.56, 4, 0.05), In, 0, 0.06, 0, 0, 0, 0, 1, 1, 1);
   K.ball(Ind, 0.02, 0, 0.11, 0, 1, 0.4, 1); for (const sx of [-1, 1]) for (const sz of [-1, 1]) { K.ring(Au, 0.012, 0.004, sx * 0.27, 0.06, sz * 0.27, 0); K.add(new THREE.ConeGeometry(0.015, 0.06, 8), Au, sx * 0.29, 0.03, sz * 0.29, 0, 0, sx * 0.4); }
-  K.box(Wd, 0.3, 0.03, 0.22, 0.0, 0.015, 0.42, 0.01); K.turned(enamel(0x6f8f5e), [[0, 0], [0.03, 0], [0.04, 0.05], [0, 0.05]], 0.06, 0.03, 0.42); K.cyl(enamel(0xd9c39a), 0.03, 0.004, 0.06, 0.075, 0.42, 0.03);   // plateau et bol de thé
+  K.box(Wd, 0.34, 0.03, 0.24, 0.0, 0.015, 0.42, 0.01); teaSet(K, -0.06, 0.03, 0.42, [[0.08, 0.38], [0.1, 0.48]]);   // plateau, théière et deux tasses (était un bol seul)
+  return K.build();
+}
+/** pierre grise mate, petit grain (lanterne, rochers) */
+function pierre(color = 0x9a958c) { const k = 'p' + color; let m = MC.get(k); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.92 }); softLook(m as any, 0.12); grain(m, 1); MC.set(k, m); } return m; }
+/** théière en fonte (corps tourné, bec, anse, couvercle) et ses tasses sans anse, posées en (x, y, z) */
+function teaSet(K: Kit, x: number, y: number, z: number, cups: [number, number][]) {
+  const T = enamel(0x3e4a44), Td = enamel(0x2c3530), C = enamel(0xe9dcc0), Cg = enamel(0x6f8f5e);
+  K.turned(T, [[0, 0], [0.05, 0], [0.068, 0.025], [0.07, 0.05], [0.055, 0.08], [0.03, 0.09], [0, 0.09]], x, y, z);
+  K.turned(Td, [[0, 0], [0.032, 0], [0.03, 0.012], [0.012, 0.016], [0.012, 0.028], [0, 0.03]], x, y + 0.088, z);          // couvercle et bouton
+  K.tube(T, [[x + 0.06, y + 0.035, z], [x + 0.09, y + 0.06, z], [x + 0.105, y + 0.09, z]], 0.011, 0, 0, 0, 8);            // bec
+  K.ring(fabric(0x8a6a3a), 0.055, 0.006, x, y + 0.1, z, 0, Math.PI, Math.PI / 2);                                         // anse en rotin
+  for (const [cx, cz] of cups) { K.turned(C, [[0, 0], [0.022, 0], [0.03, 0.012], [0.033, 0.045], [0.029, 0.046], [0, 0.01]], cx, y, cz); K.cyl(Cg, 0.028, 0.002, cx, y + 0.036, cz, 0.028); }   // tasses et thé vert
+}
+/** table basse zen : plateau épais aux bords adoucis, ceinture, pieds bas et larges, service à thé */
+function zenTable() {
+  const K = new Kit(), Wd = wood(0x8a5a36, 0.5), Wl = wood(0xb07a48, 0.45), H = 0.3;
+  K.box(Wl, 0.86, 0.045, 0.86, 0, H - 0.022, 0, 0.018);                                            // plateau
+  K.box(Wd, 0.76, 0.06, 0.76, 0, H - 0.075, 0, 0.012);                                             // ceinture
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.box(Wd, 0.08, H - 0.07, 0.08, sx * 0.34, (H - 0.07) / 2, sz * 0.34, 0.012);
+  K.box(fabric(0x6f8f5e), 0.5, 0.004, 0.16, 0, H + 0.002, 0, 0.002);                               // chemin de table en lin
+  teaSet(K, -0.05, H, 0.0, [[0.14, 0.12], [0.18, -0.1]]);
+  K.ball(enamel(0xf4b6c8), 0.018, -0.25, H + 0.008, 0.22, 1, 0.4, 1); K.ball(enamel(0xf8cfdb), 0.014, -0.21, H + 0.006, 0.25, 1, 0.4, 1);   // deux pétales
+  return K.build();
+}
+/** lanterne de pierre de jardin : socle, fût, foyer ajouré allumé, toit aux coins relevés, bouton en bulbe */
+function stoneLantern() {
+  const K = new Kit(), P = pierre(), Pd = pierre(0x85807a), Ms = fabric(0x7fa856);
+  let glow = MC.get('lanterneP'); if (!glow) { glow = new THREE.MeshStandardMaterial({ color: 0xffe2a0, emissive: 0xffb84a, emissiveIntensity: 0.9, roughness: 0.6 }); MC.set('lanterneP', glow); }
+  K.add(new THREE.CylinderGeometry(0.2, 0.23, 0.08, 6), Pd, 0, 0.04, 0);                           // socle hexagonal
+  K.add(new THREE.CylinderGeometry(0.075, 0.09, 0.3, 12), P, 0, 0.23, 0);                          // fût
+  K.ring(Pd, 0.08, 0.012, 0, 0.3, 0, Math.PI / 2);
+  K.add(new THREE.CylinderGeometry(0.17, 0.15, 0.06, 6), Pd, 0, 0.41, 0);                          // plateau du foyer
+  K.add(new THREE.CylinderGeometry(0.1, 0.1, 0.16, 6), glow, 0, 0.52, 0);                          // lumière
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; K.box(P, 0.045, 0.17, 0.045, Math.sin(a) * 0.125, 0.52, Math.cos(a) * 0.125, 0.008, 0, a); }   // montants entre les fenêtres
+  K.add(new THREE.CylinderGeometry(0.06, 0.27, 0.12, 6), P, 0, 0.66, 0);                           // toit
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; K.ball(P, 0.03, Math.sin(a) * 0.26, 0.62, Math.cos(a) * 0.26, 1, 0.7, 1); }   // coins relevés
+  K.ball(Pd, 0.05, 0, 0.75, 0, 1, 0.8, 1); K.add(new THREE.ConeGeometry(0.035, 0.07, 10), Pd, 0, 0.81, 0);   // bulbe
+  for (const [x, z, r] of [[0.12, 0.08, 0.04], [-0.1, 0.12, 0.03], [0.05, -0.15, 0.035]]) K.ball(Ms, r, x, 0.085, z, 1.4, 0.4, 1.2);   // mousse au pied
+  K.ball(Ms, 0.03, 0.18, 0.645, 0.05, 1.4, 0.35, 1);                                               // mousse sur le toit
+  return K.build();
+}
+/** petit jardin de sable ratissé dans un cadre de bois : sillons en cercles autour de 3 pierres, petit râteau */
+function sandGarden() {
+  const K = new Kit(), Wd = wood(0x8a5a36, 0.5), Wl = wood(0xc49a6a, 0.5);
+  const sand = canvasMat('sableZen', 256, 256, (x, w, h) => {
+    x.fillStyle = '#e8dcc2'; x.fillRect(0, 0, w, h);
+    const rocks = [[80, 90, 26], [170, 150, 20], [190, 70, 12]];
+    for (let yy = 0; yy < h; yy += 7) { x.strokeStyle = 'rgba(150,130,100,0.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, yy); x.lineTo(w, yy); x.stroke(); }
+    for (const [cx, cy, r] of rocks) { x.fillStyle = '#e8dcc2'; x.beginPath(); x.arc(cx, cy, r + 30, 0, 7); x.fill(); for (let rr = r + 6; rr < r + 32; rr += 7) { x.strokeStyle = 'rgba(150,130,100,0.38)'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, rr, 0, 7); x.stroke(); } }
+    for (let k = 0; k < 1500; k++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '120,100,70'},0.12)`; x.fillRect(Math.random() * w, Math.random() * h, 1, 1); }
+  }, 1);
+  const S = 0.86, H = 0.12;
+  for (const [sx, sz, w, d] of [[0, 1, S, 0.06], [0, -1, S, 0.06], [1, 0, 0.06, S - 0.12], [-1, 0, 0.06, S - 0.12]] as const) K.box(Wd, w, H, d, sx * (S / 2 - 0.03), H / 2, sz * (S / 2 - 0.03), 0.015);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.box(Wl, 0.075, 0.02, 0.075, sx * (S / 2 - 0.03), H + 0.006, sz * (S / 2 - 0.03), 0.008);   // coins clairs
+  K.add(new THREE.PlaneGeometry(S - 0.12, S - 0.12), sand, 0, H - 0.03, 0, -Math.PI / 2);
+  const sc = (S - 0.12) / 256;
+  for (const [cx, cy, r, c] of [[80, 90, 26, 0x8a857c], [170, 150, 20, 0x9a958c], [190, 70, 12, 0x77726a]]) K.ball(pierre(c), r * sc, (cx - 128) * sc, H - 0.03 + r * sc * 0.4, (cy - 128) * sc, 1.2, 0.8, 1);
+  K.ball(fabric(0x7fa856), 0.02, (80 - 128) * sc + 0.05, H - 0.02, (90 - 128) * sc + 0.03, 1.3, 0.4, 1);   // touffe de mousse
+  K.cyl(Wl, 0.007, 0.36, 0.18, H + 0.01, 0.24, 0.007, 0, 0.5, Math.PI / 2 - 0.15);                        // manche du râteau posé sur le cadre
+  K.box(Wl, 0.12, 0.015, 0.025, 0.02, H - 0.005, 0.31, 0.004, 0, 0.5);
   return K.build();
 }
 function bonsai() {
@@ -818,19 +960,92 @@ function star(K: Kit, m: THREE.Material, x: number, y: number, z: number, r: num
 function starLamp() {
   const K = new Kit(), Au = gold();
   let glow = MC.get('etoile'); if (!glow) { glow = new THREE.MeshStandardMaterial({ color: 0xbfe3f8, emissive: 0x9fd3f2, emissiveIntensity: 0.6, roughness: 0.35 }); MC.set('etoile', glow); }
-  K.turned(wood(0xf2e4c8), [[0, 0], [0.12, 0], [0.12, 0.03], [0.05, 0.05], [0, 0.05]], 0, 0, 0); K.cyl(Au, 0.012, 0.3, 0, 0.2, 0, 0.012);
-  star(K, glow, 0, 0.5, 0, 0.17, 0.5); for (let k = 0; k < 3; k++) star(K, Au, Math.sin(k * 2.1) * 0.16, 0.34 + k * 0.1, Math.cos(k * 2.1) * 0.05 + 0.06, 0.025);
+  // 23/12 : socle en petit nuage (était un disque de bois) et étoile plus bombée
+  const Cl = fabric(0xf6f4ff); for (const [x, z, r] of [[0, 0, 0.11], [0.09, 0.03, 0.08], [-0.09, 0.02, 0.085], [0.02, -0.08, 0.075], [-0.03, 0.08, 0.07]]) K.ball(Cl, r, x, 0.05, z, 1, 0.62, 1);
+  K.cyl(Au, 0.012, 0.3, 0, 0.1, 0, 0.012);
+  star(K, glow, 0, 0.5, 0, 0.17, 0.75); K.ring(Au, 0.022, 0.006, 0, 0.365, 0, Math.PI / 2); for (let k = 0; k < 3; k++) star(K, Au, Math.sin(k * 2.1) * 0.16, 0.34 + k * 0.1, Math.cos(k * 2.1) * 0.05 + 0.06, 0.025);
   return K.build();
 }
 function peachChair() {
-  const K = new Kit(), Pc = fabric(0xf7b3a0), Pc2 = fabric(0xf9c9b4), Cr = fabric(0xfbefd6), Lf = fabric(0x7fa856);
-  const shell = new THREE.SphereGeometry(0.38, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.68);
-  K.add(shell, Pc, 0, 0.55, -0.05, -Math.PI / 2 + 0.45, 0, 0, 1, 1.05, 1);                                                                     // coque ouverte vers l'avant et le haut
-  K.add(new THREE.SphereGeometry(0.37, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.68), Pc2, 0, 0.55, -0.05, -Math.PI / 2 + 0.45, 0, 0, 0.98, 1.03, 0.98);
-  K.add(new THREE.SphereGeometry(0.04, 10, 8), fabric(0xe89888), 0, 0.9, -0.2, 0, 0, 0, 0.5, 2.4, 0.5);                                          // sillon de la pêche
-  K.add(new RoundedBoxGeometry(0.42, 0.1, 0.36, 3, 0.05), Cr, 0, 0.34, 0.05);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.add(new THREE.CylinderGeometry(0.02, 0.016, 0.3, 10), Lf, sx * 0.17, 0.13, sz * 0.15, -sz * 0.3, 0, sx * 0.3);
-  K.add(new THREE.SphereGeometry(0.06, 10, 6), Lf, 0.0, 0.92, -0.08, 0.3, 0, 0, 1.5, 0.3, 0.8);                                             // feuille en haut
+  // 23/12 : refait. Avant : une coque fine posée au-dessus d'un tabouret à pattes vertes (on voyait le bord de la coque, ça faisait coquille vide).
+  // Maintenant : une demi-pêche rembourrée pour s'asseoir, une coque épaisse derrière comme un dossier enveloppant, bourrelet au bord, tige et feuille.
+  const K = new Kit(), Pc = fabric(0xf7b3a0), Pc2 = fabric(0xfbd3bf), Pr = fabric(0xf09a88), Cr = fabric(0xfbefd6), Lf = fabric(0x7fa856), St = wood(0x7a5434, 0.6);
+  K.ball(Pc, 0.37, 0, 0.2, 0, 1, 0.46, 1);                                                            // assise : demi-pêche bombée
+  K.ball(Pr, 0.3, 0, 0.12, 0, 1.18, 0.35, 1.18);                                                      // dessous plus rosé
+  K.add(new THREE.CylinderGeometry(0.31, 0.31, 0.06, 32), Cr, 0, 0.36, 0.02); K.ring(Cr, 0.31, 0.03, 0, 0.36, 0.02);   // galette crème et son boudin
+  K.ball(fabric(0xead9b8), 0.018, 0, 0.395, 0.02, 1, 0.5, 1);                                         // bouton de capiton
+  const R = 0.42, cy = 0.36, cz = -0.04, tM = Math.PI * 0.56;
+  K.add(new THREE.SphereGeometry(R, 32, 16, Math.PI, Math.PI, 0, tM), Pc, 0, cy, cz);                 // coque arrière
+  const gIn = new THREE.SphereGeometry(R - 0.05, 32, 16, Math.PI, Math.PI, 0, tM);                    // garnissage intérieur clair, faces tournées vers le dedans
+  { const ix = gIn.index!.array as Uint16Array | Uint32Array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k]; ix[k] = ix[k + 2]; ix[k + 2] = t; } const nm = gIn.attributes.normal.array as Float32Array; for (let k = 0; k < nm.length; k++) nm[k] = -nm[k]; }
+  K.add(gIn, Pc2, 0, cy, cz);
+  K.ring(Pc, R - 0.025, 0.032, 0, cy, cz, 0, Math.PI);                                                // bourrelet du bord (cache l'épaisseur)
+  const pts: number[][] = []; for (let k = 0; k <= 10; k++) { const t = k / 10 * tM; pts.push([0, cy + Math.cos(t) * (R + 0.004), cz - Math.sin(t) * (R + 0.004)]); }
+  K.tube(Pr, pts, 0.012, 0, 0, 0, 20);                                                                // sillon de la pêche dans le dos
+  K.cyl(St, 0.018, 0.08, 0, cy + R - 0.01, cz - 0.02, 0.012, -0.3);                                   // tige
+  K.ball(Lf, 0.08, 0.06, cy + R + 0.06, cz - 0.04, 1.2, 0.22, 0.55);                                  // feuille
+  K.tube(fabric(0x5f8a46), [[0.0, cy + R + 0.06, cz - 0.04], [0.06, cy + R + 0.072, cz - 0.04], [0.14, cy + R + 0.06, cz - 0.04]], 0.005, 0, 0, 0, 8);   // nervure
+  return K.build();
+}
+/** table champignon : grand chapeau à pois posé sur un pied trapu, mousse et petits champignons au pied */
+function mushroomTable() {
+  const K = new Kit(), Cap = enamel(0xd8503a), Dot = enamel(0xfbefd6), Stem = fabric(0xf2e4c8), Gill = fabric(0xe8d2b0), Ms = fabric(0x7fa856), H = 0.56;
+  K.turned(Stem, [[0, 0], [0.2, 0], [0.22, 0.03], [0.16, 0.1], [0.12, 0.3], [0.13, H - 0.08], [0, H - 0.08]], 0, 0, 0);     // pied trapu
+  K.add(new THREE.CylinderGeometry(0.44, 0.44, 0.02, 40), Gill, 0, H - 0.07, 0);                                          // lamelles
+  K.add(new THREE.SphereGeometry(0.46, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), Cap, 0, H - 0.07, 0, 0, 0, 0, 1, 0.16, 1);   // chapeau bombé
+  K.add(new THREE.CylinderGeometry(0.4, 0.4, 0.01, 40), Cap, 0, H, 0);                                                    // plateau plat pour poser
+  for (let k = 0; k < 9; k++) { const a = k * 2.4, r = 0.13 + (k % 3) * 0.1; K.ball(Dot, 0.035 + (k % 2) * 0.012, Math.cos(a) * r, H + 0.004, Math.sin(a) * r, 1, 0.12, 1); }
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.3; K.ball(Dot, 0.03, Math.cos(a) * 0.43, H - 0.05, Math.sin(a) * 0.43, 1, 0.5, 1); }   // pois sur le bord
+  for (const [x, z, r] of [[0.2, 0.1, 0.06], [-0.18, 0.16, 0.05], [0.05, -0.22, 0.055]]) K.ball(Ms, r, x, 0.02, z, 1.5, 0.35, 1.3);
+  for (const [x, z, h] of [[0.26, -0.06, 0.08], [0.3, 0.02, 0.06]]) { K.cyl(Stem, 0.012, h, x, 0, z, 0.015); K.ball(Cap, 0.03, x, h, z, 1, 0.6, 1); }   // petits champignons
+  return K.build();
+}
+/** miroir de fée : ovale sur pied, cadre en liane dorée, fleurs et feuilles */
+function fairyMirror() {
+  const K = new Kit(), Au = gold(), Lf = fabric(0x7fa856), Wd = wood(0xf2e4c8, 0.45);
+  let glass = MC.get('miroirFee'); if (!glass) { glass = new THREE.MeshPhysicalMaterial({ color: 0xcfe6f2, roughness: 0.06, metalness: 0.2, clearcoat: 1, emissive: 0x8fb8d0, emissiveIntensity: 0.12 }); MC.set('miroirFee', glass); }
+  K.turned(Wd, [[0, 0], [0.18, 0], [0.18, 0.03], [0.07, 0.06], [0, 0.06]], 0, 0, 0);
+  for (const sx of [-1, 1]) K.tube(Wd, [[sx * 0.1, 0.05, 0], [sx * 0.2, 0.3, 0], [sx * 0.27, 0.62, 0]], 0.016, 0, 0, 0, 12);          // pied en lyre
+  const cy = 0.9, a = 0.27, b = 0.38;
+  K.add(new THREE.CircleGeometry(1, 40), glass, 0, cy, 0.01, 0, 0, 0, a, b, 1);
+  K.add(new THREE.CircleGeometry(1, 40), Wd, 0, cy, -0.012, 0, Math.PI, 0, a + 0.02, b + 0.02, 1);                                     // dos
+  K.add(new THREE.TorusGeometry(1, 0.06, 8, 48), Au, 0, cy, 0, 0, 0, 0, a + 0.012, b + 0.012, 0.5);                                   // cadre
+  for (let k = 0; k < 14; k++) { const t = k / 14 * Math.PI * 2, x = Math.sin(t) * (a + 0.02), y = cy + Math.cos(t) * (b + 0.02); K.ball(Lf, 0.03, x, y, 0.02, 1.4, 0.7, 0.4); }   // feuilles de la liane
+  const Fl = [0xf4b6c8, 0xfbe7a0, 0xc9b4f0];
+  for (let k = 0; k < 5; k++) { const t = (k / 5) * Math.PI * 2 + 0.4, x = Math.sin(t) * (a + 0.03), y = cy + Math.cos(t) * (b + 0.03);
+    for (let q = 0; q < 5; q++) { const u = q * Math.PI * 0.4; K.ball(fabric(Fl[k % 3]), 0.022, x + Math.cos(u) * 0.022, y + Math.sin(u) * 0.022, 0.035, 1, 1, 0.4); } K.ball(Au, 0.012, x, y, 0.045); }
+  star(K, Au, 0, cy + b + 0.06, 0, 0.04);
+  return K.build();
+}
+/** lampadaire « atomique » rétro : trépied fin à embouts, tige chromée, trois globes crème sur bras courbés */
+function atomicLamp() {
+  const K = new Kit(), Cr = chrome(), Bk = vinyl(0x2e2a2a), Rd = vinyl(0xd83a3a);
+  let glow = MC.get('globeRetro'); if (!glow) { glow = new THREE.MeshStandardMaterial({ color: 0xfff3d8, emissive: 0xffd890, emissiveIntensity: 0.55, roughness: 0.4 }); MC.set('globeRetro', glow); }
+  for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; K.tube(Bk, [[0, 0.22, 0], [Math.sin(a) * 0.12, 0.1, Math.cos(a) * 0.12], [Math.sin(a) * 0.22, 0.015, Math.cos(a) * 0.22]], 0.011, 0, 0, 0, 10); K.ball(Cr, 0.02, Math.sin(a) * 0.22, 0.015, Math.cos(a) * 0.22, 1, 0.6, 1); }
+  K.cyl(Cr, 0.014, 1.0, 0, 0.7, 0, 0.014); K.ball(Rd, 0.03, 0, 0.62, 0);
+  for (const [a, y, L] of [[0.2, 1.05, 0.22], [2.3, 0.95, 0.24], [4.3, 1.14, 0.18]] as const) {
+    const x = Math.sin(a) * L, z = Math.cos(a) * L;
+    K.tube(Cr, [[0, y - 0.12, 0], [x * 0.5, y - 0.02, z * 0.5], [x, y, z]], 0.008, 0, 0, 0, 10);
+    K.ball(glow, 0.075, x, y + 0.06, z); K.cyl(Bk, 0.03, 0.03, x, y, z, 0.04);                                   // globe et douille
+  }
+  K.ball(Cr, 0.022, 0, 1.2, 0);
+  return K.build();
+}
+/** téléphone rétro à cadran sur un guéridon tulipe */
+function retroPhone() {
+  const K = new Kit(), Cr = chrome(), Wt = vinyl(0xf6ecd8), Mt = vinyl(0x6ab8b0), Mtd = vinyl(0x4f9a92), H = 0.6;
+  K.cyl(Cr, 0.17, 0.025, 0, 0, 0, 0.19, 0, 0, 0, 28); K.turned(Wt, [[0, 0], [0.05, 0], [0.025, 0.15], [0.02, H - 0.12], [0.06, H - 0.03], [0, H - 0.03]], 0, 0.02, 0);   // pied tulipe
+  K.cyl(Wt, 0.24, 0.03, 0, H - 0.03, 0, 0.24, 0, 0, 0, 32); K.ring(Cr, 0.24, 0.008, 0, H - 0.015, 0, Math.PI / 2);   // plateau à jonc chromé
+  const y = H;
+  K.box(Mt, 0.2, 0.08, 0.16, 0, y + 0.04, 0, 0.035, -0.2);                                                       // corps incliné
+  K.cyl(Wt, 0.05, 0.012, 0, y + 0.085, 0.035, 0.05, -0.2 + Math.PI / 2 - Math.PI / 2, 0, 0, 24);
+  K.add(new THREE.CylinderGeometry(0.052, 0.052, 0.012, 24), Wt, 0, y + 0.09, 0.03, -0.2);                        // cadran
+  for (let k = 0; k < 10; k++) { const a = k * 0.55 - 1.2; K.ball(Mtd, 0.007, Math.sin(a) * 0.036, y + 0.098 + Math.cos(a) * 0.036 * Math.sin(0.2) * -1, 0.03 + Math.cos(a) * 0.036 * Math.cos(0.2), 1, 0.5, 1); }   // trous du cadran
+  K.ball(Cr, 0.01, 0, y + 0.098, 0.03);
+  for (const sx of [-1, 1]) K.box(Mtd, 0.03, 0.03, 0.03, sx * 0.075, y + 0.095, -0.05, 0.01);                   // fourches
+  K.cyl(Mt, 0.016, 0.2, 0, y + 0.13, -0.05, 0.016, 0, 0, Math.PI / 2, 12);                                        // combiné
+  for (const sx of [-1, 1]) K.ball(Mt, 0.032, sx * 0.1, y + 0.13, -0.05, 1, 0.7, 1.15);
+  K.tube(vinyl(0x2e2a2a), [[0.1, y + 0.03, -0.07], [0.15, y + 0.01, -0.12], [0.1, y + 0.005, -0.17], [0.13, y + 0.003, -0.2]], 0.005, 0, 0, 0, 16);   // cordon
   return K.build();
 }
 function counterStool() {
@@ -872,6 +1087,34 @@ function anchorStatue() {
   K.tube(Rp, [[0.04, 0.74, 0], [0.12, 0.6, 0.04], [0.02, 0.48, 0.05], [-0.08, 0.4, 0.04], [-0.02, 0.28, 0.03], [0.08, 0.18, 0.06]], 0.012, 0, 0, 0, 40);
   return K.build();
 }
+/** lampe planète : globe à bandes (canvas) avec anneau incliné, sur un pied en croissant de lune, petites étoiles */
+function planetLamp() {
+  const K = new Kit(), Au = gold(), Wd = wood(0x2e3a5a, 0.4);
+  const bands = canvasMat('planete', 128, 64, (x, w, h) => { const c = ['#f2c98a', '#e8a86a', '#f6dcb0', '#d98c5a', '#f2c98a', '#fbe6c4', '#e0a070']; for (let k = 0; k < 7; k++) { x.fillStyle = c[k]; x.fillRect(0, k * h / 7, w, h / 7 + 1); }
+    for (let k = 0; k < 60; k++) { x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(Math.random() * w, Math.random() * h, 6, 1); } x.fillStyle = '#c8704a'; x.beginPath(); x.ellipse(80, 38, 9, 5, 0, 0, 7); x.fill(); }, 0.6);
+  (bands as THREE.MeshStandardMaterial).emissive = new THREE.Color(0xffc880); (bands as THREE.MeshStandardMaterial).emissiveIntensity = 0.35; (bands as THREE.MeshStandardMaterial).emissiveMap = (bands as THREE.MeshStandardMaterial).map;
+  K.cyl(Wd, 0.14, 0.04, 0, 0, 0, 0.15, 0, 0, 0, 28); K.ring(Au, 0.145, 0.008, 0, 0.04, 0, Math.PI / 2);
+  K.turned(Au, [[0, 0], [0.02, 0], [0.014, 0.1], [0.012, 0.26], [0.05, 0.31], [0.06, 0.33], [0, 0.33]], 0, 0.04, 0);   // pied doré et coupelle
+  K.add(new THREE.SphereGeometry(0.15, 32, 20), bands, 0, 0.5, 0, 0, 0, 0.35);
+  K.add(new THREE.TorusGeometry(0.235, 0.035, 6, 48), enamel(0xc9b4f0), 0, 0.5, 0, Math.PI / 2 - 0.6, 0, 0, 1, 1, 0.3);   // anneau
+  for (const [x, y, z] of [[0.12, 0.08, 0.1], [-0.13, 0.06, 0.08]]) star(K, Au, x, y, z, 0.025);
+  return K.build();
+}
+/** lunette astronomique sur trépied en bois, tube bleu nuit à bagues dorées, chercheur */
+function telescope() {
+  const K = new Kit(), Wd = wood(0xa8703e), Tb = enamel(0x2e3a5a), Au = gold(), Bk = enamel(0x2a2422);
+  for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; K.tube(Wd, [[0, 0.62, 0], [Math.sin(a) * 0.28, 0.0, Math.cos(a) * 0.28]], 0.016, 0, 0, 0, 2); K.ball(Bk, 0.02, Math.sin(a) * 0.28, 0.01, Math.cos(a) * 0.28, 1, 0.5, 1); }
+  K.cyl(Wd, 0.012, 0.02, 0, 0.3, 0, 0.012); K.ring(Au, 0.13, 0.006, 0, 0.3, 0, Math.PI / 2);                           // tablette d'accessoires
+  K.cyl(Au, 0.04, 0.06, 0, 0.62, 0, 0.035); K.box(Bk, 0.08, 0.06, 0.06, 0, 0.7, 0, 0.01);                              // monture
+  const tilt = -0.55, L = 0.8, cy = 0.76;
+  const dir = [Math.cos(tilt), -Math.sin(tilt)];   // le long de x, levé vers le ciel
+  K.cyl(Tb, 0.055, L, 0, cy, 0, 0.045, 0, 0, -Math.PI / 2 - tilt);                                                     // tube (plus large devant)
+  for (const t of [-0.38, 0.1, 0.36]) K.cyl(Au, 0.058 + t * 0.012, 0.025, dir[0] * t, cy + dir[1] * t, 0, 0.058 + t * 0.012, 0, 0, -Math.PI / 2 - tilt);   // bagues
+  K.cyl(Bk, 0.064, 0.09, dir[0] * 0.43, cy + dir[1] * 0.43, 0, 0.062, 0, 0, -Math.PI / 2 - tilt);                    // pare-buée
+  K.cyl(Bk, 0.018, 0.08, -dir[0] * 0.44, cy - dir[1] * 0.44, 0, 0.014, 0, 0, -Math.PI / 2 - tilt);                   // oculaire
+  K.cyl(Tb, 0.016, 0.22, dir[0] * 0.05 + 0.03, cy + dir[1] * 0.05 + 0.07, 0, 0.016, 0, 0, -Math.PI / 2 - tilt);      // chercheur
+  return K.build();
+}
 function ufoLamp() {
   const K = new Kit(), Cr = chrome(), Sg = enamel(0x86a874);
   let dome = MC.get('dome'); if (!dome) { dome = new THREE.MeshStandardMaterial({ color: 0xbfe8e0, emissive: 0x9fe0d0, emissiveIntensity: 0.5, roughness: 0.2 }); MC.set('dome', dome); }
@@ -891,6 +1134,38 @@ function toyRocket() {
   let fl = MC.get('flamme'); if (!fl) { fl = new THREE.MeshStandardMaterial({ color: 0xffd07a, emissive: 0xffa040, emissiveIntensity: 0.6 }); MC.set('flamme', fl); }
   K.add(new THREE.ConeGeometry(0.05, 0.1, 12), fl, 0, 0.03, 0, Math.PI, 0, 0);
   star(K, Au, 0, 0.6, 0.105, 0.03);
+  return K.build();
+}
+/** table de banquet du château : épais plateau de chêne sombre, pieds en balustre, entretoise en fer, gobelets, chandelier et pain */
+function banquetTable() {
+  const K = new Kit(), Oa = wood(0x6a4428, 0.5), Ol = wood(0x8a5a36, 0.5), Fe = ironM(), Au = gold(), W = 1.8, D = 0.86, H = 0.6;
+  K.box(Oa, W, 0.07, D, 0, H - 0.035, 0, 0.02); K.box(Ol, W - 0.1, 0.06, D - 0.1, 0, H - 0.1, 0, 0.01);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.turned(Ol, legProf(H - 0.13, 0.045), sx * (W / 2 - 0.14), 0, sz * (D / 2 - 0.14));
+  K.box(Fe, W - 0.3, 0.03, 0.03, 0, 0.12, 0, 0.006); for (const sx of [-1, 1]) K.box(Fe, 0.03, 0.03, D - 0.3, sx * (W / 2 - 0.14), 0.12, 0, 0.006);
+  K.box(fabric(0x8a2a3a), 0.46, 0.006, D + 0.06, 0, H + 0.002, 0, 0.003); for (const sz of [-1, 1]) K.box(Au, 0.46, 0.012, 0.012, 0, H - 0.03, sz * (D / 2 + 0.03), 0.003);   // chemin pourpre à galon doré
+  for (const [x, z] of [[-0.55, 0.22], [0.5, -0.2], [0.62, 0.24]]) { K.turned(Au, [[0, 0], [0.03, 0], [0.012, 0.01], [0.008, 0.05], [0.035, 0.07], [0.04, 0.12], [0, 0.1]], x, H, z); }   // gobelets
+  K.turned(Fe, [[0, 0], [0.08, 0], [0.03, 0.03], [0.015, 0.2], [0.07, 0.24], [0, 0.24]], 0, H, 0);
+  for (const dx of [-0.06, 0, 0.06]) { K.cyl(enamel(0xfbefd6), 0.014, 0.1, dx, H + 0.24, 0, 0.014); }
+  let fl = MC.get('flammeBougie'); if (!fl) { fl = new THREE.MeshBasicMaterial({ color: 0xffb040 }); MC.set('flammeBougie', fl); }
+  for (const dx of [-0.06, 0, 0.06]) K.add(new THREE.ConeGeometry(0.01, 0.035, 8), fl, dx, H + 0.36, 0);
+  K.box(wood(0xa8703e), 0.36, 0.025, 0.24, -0.45, H + 0.012, -0.12, 0.01); K.ball(enamel(0xd9a46c), 0.08, -0.45, H + 0.05, -0.12, 1.3, 0.6, 0.8);   // planche et pain
+  for (let k = 0; k < 5; k++) K.ball(enamel(0xb0443a), 0.025, 0.3 + (k % 3) * 0.04, H + 0.03 + ((k / 3) | 0) * 0.03, 0.05 + (k % 2) * 0.03);       // pommes
+  return K.build();
+}
+/** panoplie : bouclier aux armes de l'île (soleil sur fond bleu et or) et deux épées croisées en bois, sur un pied */
+function shieldStand() {
+  const K = new Kit(), Wd = wood(0x6a4428, 0.5), Au = gold(), Bl = enamel(0x2e4a86), Fe = chrome(), Rd = enamel(0xb0443a);
+  K.box(Wd, 0.46, 0.06, 0.26, 0, 0.03, 0, 0.015); K.box(Wd, 0.08, 1.0, 0.06, 0, 0.53, -0.06, 0.015);
+  for (const sg of [-1, 1]) { const a = sg * 0.55;
+    K.box(Fe, 0.045, 0.9, 0.012, 0, 0.86, -0.01, 0.004, 0, 0, a);                                  // lame
+    K.box(Au, 0.18, 0.03, 0.03, -Math.sin(a) * 0.42, 0.86 - Math.cos(a) * 0.42, -0.01, 0.008, 0, 0, a);               // garde
+    K.cyl(Wd, 0.017, 0.12, -Math.sin(a) * 0.5, 0.86 - Math.cos(a) * 0.5, -0.01, 0.017, 0, 0, a);                  // poignée
+    K.ball(Au, 0.025, -Math.sin(a) * 0.57, 0.86 - Math.cos(a) * 0.57, -0.01); }
+  const sh = new THREE.Shape(); sh.moveTo(-0.2, 0.2); sh.lineTo(0.2, 0.2); sh.lineTo(0.2, 0.02); sh.quadraticCurveTo(0.18, -0.18, 0, -0.27); sh.quadraticCurveTo(-0.18, -0.18, -0.2, 0.02); sh.closePath();
+  const gS = new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.015, bevelSegments: 2 });
+  K.add(gS, Au, 0, 0.78, 0.02, 0, 0, 0, 1.06, 1.06, 1); K.add(gS, Bl, 0, 0.79, 0.04, 0, 0, 0, 0.92, 0.92, 1);
+  K.box(Rd, 0.36, 0.05, 0.02, 0, 0.84, 0.085, 0.006);                                                                 // bande rouge
+  K.cyl(Au, 0.06, 0.02, 0, 0.73, 0.085, 0.06, Math.PI / 2, 0, 0, 20); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; K.add(new THREE.ConeGeometry(0.018, 0.05, 6), Au, Math.sin(a) * 0.085, 0.73 + Math.cos(a) * 0.085, 0.085, 0, 0, -a); }   // soleil
   return K.build();
 }
 function throne() {
@@ -1042,11 +1317,15 @@ function jackLantern() {
   for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; K.ball(Or, 0.15, Math.sin(a) * 0.12, 0.2, Math.cos(a) * 0.12, 0.75, 1, 0.75); }
   K.ball(Or, 0.17, 0, 0.2, 0, 1, 0.95, 1);
   K.cyl(wood(0x6a4a32, 0.8), 0.025, 0.1, 0.01, 0.4, 0, 0.018, 0, 0, 0.2); K.tube(Gn, [[0.02, 0.4, 0], [0.1, 0.44, 0.04], [0.14, 0.4, 0.08]], 0.008, 0, 0, 0, 8); K.ball(Gn, 0.04, 0.15, 0.4, 0.09, 1.4, 0.3, 1);
-  // visage souriant (pas effrayant) : yeux ronds, sourire, petites joues
-  for (const sx of [-1, 1]) K.add(new THREE.CircleGeometry(0.035, 16), inside, sx * 0.07, 0.25, 0.228, -0.15, sx * 0.35, 0);
-  const sm = new THREE.Shape(); sm.absarc(0, 0, 0.09, Math.PI * 1.15, Math.PI * 1.85, false); sm.absarc(0, 0.02, 0.07, Math.PI * 1.8, Math.PI * 1.2, true);
-  K.add(new THREE.ShapeGeometry(sm, 10), inside, 0, 0.215, 0.236, 0.05, 0, 0);
-  for (const sx of [-1, 1]) K.ball(vinyl(0xf07f72), 0.02, sx * 0.13, 0.18, 0.205, 1, 0.6, 0.3);
+  // visage souriant (pas effrayant), creusé : bord sombre et lueur jaune posés sur la courbe du quartier avant
+  // (23/12 : avant, des disques plats crème à moitié rentrés dans la citrouille, le visage se lisait mal et de travers)
+  let glow = MC.get('citrouille_lueur'); if (!glow) { glow = new THREE.MeshBasicMaterial({ color: 0xffb436 }); MC.set('citrouille_lueur', glow); }
+  const dark = enamel(0x4a2208);
+  const zs = (x: number, y: number) => 0.12 + 0.1125 * Math.sqrt(Math.max(0.05, 1 - (x / 0.1125) ** 2 - ((y - 0.2) / 0.15) ** 2));
+  const hole = (x: number, y: number, r: number, sy = 1) => { const z = zs(x, y); K.ball(dark, r * 1.25, x, y, z - 0.004, 1, sy, 0.35); K.ball(glow, r, x, y, z + 0.002, 1, sy, 0.3); };
+  for (const sx of [-1, 1]) hole(sx * 0.045, 0.262, 0.02, 1.35);        // yeux ronds un peu ovales
+  for (let k = 0; k <= 18; k++) { const t = (k / 18 - 0.5) * 2, x = t * 0.065, y = 0.175 - (1 - t * t) * 0.03; hole(x, y, 0.014 + (1 - t * t) * 0.006); }   // sourire
+  for (const sx of [-1, 1]) { const x = sx * 0.085, y = 0.2; K.ball(vinyl(0xf07f72), 0.018, x, y, zs(x, y) - 0.003, 1, 0.6, 0.3); }   // joues
   return K.build();
 }
 function scarecrow() {
@@ -1242,21 +1521,36 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D, st
   ['f_plante_palmier', "Palmier d'appartement", 1500, parlorPalm],
   ['f_radio', 'Radio en bois', 2400, radio],
   ['f_phono', 'Tourne-disque', 3600, phono],
+  ['f_boisfer_etagere', 'Étagère bois et fer', 3600, oakIronShelf, '📚'],
+  ['f_boisfer_tabouret', 'Tabouret bois et fer', 1400, oakIronStool, '🪑'],
   // 8.6 — un ou deux objets par style qui en manquaient (les sièges ont chaise/fauteuil/tabouret dans l'id : useSeat les reconnaît)
   ['f_zen_coussin', 'Coussin zen et bol de thé', 900, zenCushion, '🍵'],
   ['f_zen_bonsai', 'Bonsaï cerisier', 3200, bonsai, '🌸'],
+  ['f_zen_table', 'Table basse zen', 3400, zenTable, '🍵'],
+  ['f_zen_lanterne_pierre', 'Lanterne de pierre', 2800, stoneLantern, '🏮', 1, 1, 'both'],
+  ['f_zen_jardin_sable', 'Jardin de sable', 2600, sandGarden, '🪨'],
   ['f_feerie_chaise_lune', 'Chaise croissant de lune', 3600, moonChair, '🌙'],
   ['f_feerie_etoile', 'Lampe étoile', 1800, starLamp, '⭐'],
   ['f_feerie_fauteuil_peche', 'Fauteuil pêche', 2800, peachChair, '🍑'],
+  ['f_feerie_table_champignon', 'Table champignon', 3000, mushroomTable, '🍄'],
+  ['f_feerie_miroir', 'Miroir de fée', 3800, fairyMirror, '🪞'],
   ['f_retro_tabouret', 'Tabouret de comptoir rétro', 1300, counterStool, '🪑'],
   ['f_retro_jukebox', 'Juke-box', 6800, jukebox, '🎵'],
+  ['f_retro_lampadaire', 'Lampadaire atomique', 2600, atomicLamp, '💡'],
+  ['f_retro_telephone', 'Téléphone rétro sur guéridon', 2200, retroPhone, '📞'],
   ['f_nautique_barre', 'Barre de navire', 2600, shipWheel, '⚓', 1, 1, 'both'],
   ['f_nautique_ancre', 'Ancre sur socle', 2400, anchorStatue, '⚓', 1, 1, 'both'],
+  ['f_nautique_coffre', 'Coffre de marin', 3200, seaChest, '🧰'],
+  ['f_nautique_maquette', 'Maquette de voilier', 4200, shipModel, '⛵'],
   ['f_espace_soucoupe', 'Lampe soucoupe', 2200, ufoLamp, '🛸'],
   ['f_espace_fusee', 'Fusée jouet', 1900, toyRocket, '🚀'],
+  ['f_espace_lampe_planete', 'Lampe planète', 2600, planetLamp, '🪐'],
+  ['f_espace_telescope', 'Lunette astronomique', 4800, telescope, '🔭'],
   ['f_chateau_fauteuil_trone', 'Trône du château', 7200, throne, '👑'],
   ['f_chateau_chandelier', 'Chandelier en fer', 2600, candelabra, '🕯️'],
   ['f_chateau_banniere', 'Bannière du château', 1700, banner, '🚩', 1, 1, 'both'],
+  ['f_chateau_table_banquet', 'Table de banquet', 6400, banquetTable, '🍷', 2, 1],
+  ['f_chateau_panoplie', 'Panoplie bouclier et épées', 3600, shieldStand, '🛡'],
   // 8.7 — saisons et fêtes
   ['f_printemps_branche', 'Branche de cerisier en vase', 1600, springBranch, '🌸'],
   ['f_automne_couronne', "Couronne d'automne", 1400, autumnWreath, '🍁'],

@@ -1373,6 +1373,23 @@ Demande : un rendu extérieur « terminé », au niveau de ses captures. Arbres 
 - Cause : dans la mairie, Mme Brindille propose jusqu'à 9 réponses empilées en une colonne au-dessus du dialogue ; en 960×540 les deux premières (« Pour le musée », « Agrandir l'île ») sortaient par le haut de l'écran. Impossible de donner ses trouvailles à la souris.
 - Correctif : ui.ts showChoices ajoute la classe « many » au-delà de 5 réponses ; theme-clair.css la met sur 2 colonnes (une seule sur téléphone, avec défilement). Les flèches haut/bas font défiler jusqu'à la réponse choisie.
 - Testé : les 9 réponses visibles (haut à 190 px), premier don au musée accepté. Pas testé sur un vrai téléphone.
+## 23/12 — meubles à thème (8.6) : famille bois et fer
+- meubles3d.ts : nouveaux Étagère bois et fer (f_boisfer_etagere, garnie de livres, bocaux, plantes, panier, caisse) et Tabouret bois et fer (f_boisfer_tabouret). Commode, armoire, table et banc de rondins revus : gardés.
+## 23/12 — meubles à thème (8.6) : famille château
+- meubles3d.ts : nouveaux Table de banquet (f_chateau_table_banquet, 2 cases × 1 : gobelets, chandelier allumé, pain, pommes, chemin pourpre) et Panoplie bouclier et épées (f_chateau_panoplie, armes de l'île : soleil doré sur fond bleu). Trône, chandelier et bannière revus : gardés.
+## 23/12 — meubles à thème (8.6) : famille espace
+- meubles3d.ts : nouveaux Lampe planète (f_espace_lampe_planete, globe à bandes lumineux et anneau, s'allume avec le bouton d'action grâce au mot « lampe ») et Lunette astronomique sur trépied (f_espace_telescope). Lampe soucoupe et fusée revues : gardées.
+## 23/12 — meubles à thème (8.6) : famille féerie
+- meubles3d.ts : Fauteuil pêche refait (on voyait une coque fine au-dessus d'un tabouret à pattes vertes ; maintenant demi-pêche rembourrée, coque arrière épaisse garnie dedans, bourrelet, sillon, tige et feuille). Lampe étoile : socle en nuage, étoile plus bombée. Nouveaux : Table champignon (f_feerie_table_champignon) et Miroir de fée (f_feerie_miroir, cadre en liane dorée et fleurs).
+## 23/12 — meubles 8.7 : revue des fêtes, livres, instruments, tableaux, peluches
+- 24 objets revus sur planche : gardés sauf la citrouille d'Halloween. Son visage était fait de disques plats crème à moitié rentrés dans la citrouille et se lisait de travers. Il est maintenant creusé (bord sombre, lueur jaune non éclairée) et posé sur la courbe du quartier avant : yeux ovales, sourire continu, joues roses.
+## 23/12 — meubles à thème (8.6) : famille nautique
+- meubles3d.ts : nouveaux Coffre de marin (f_nautique_coffre : le couvercle s'ouvre avec le bouton d'action, dedans une carte roulée, des pièces et des coquillages ; meubles89.ts OUVRIR étendu à cet id seulement, pour ne pas toucher au coffre de rangement o_coffre) et Maquette de voilier (f_nautique_maquette, voiles gonflées visibles des deux côtés). Helpers sailGeo() et flipGeo(). Barre, ancre, horloge hublot, tonneau, tapis revus : gardés.
+## 23/12 — meubles à thème (8.6) : famille rétro
+- meubles3d.ts : nouveaux Lampadaire atomique (f_retro_lampadaire, trépied, trois globes allumés) et Téléphone rétro sur guéridon tulipe (f_retro_telephone). Tabouret, juke-box, table et banquette de diner revus sur planche : gardés.
+## 23/12 — meubles à thème (8.6) : famille zen
+- meubles3d.ts : nouveaux objets Table basse zen (f_zen_table, service à thé), Lanterne de pierre (f_zen_lanterne_pierre, dedans et dehors, foyer allumé), Jardin de sable (f_zen_jardin_sable, sillons ratissés autour de 3 pierres). Le coussin zen a maintenant une théière et deux tasses sur son plateau (c'était un bol seul). Helpers pierre() et teaSet().
+- Les autres objets zen déjà refaits (lanterne en papier, paravent bambou, bonsaï, pont rouge, tapis sauge) sont gardés : revus sur planche, corrects.
 
 ## 23/12 10 h — Partie neuve, jours 1 à 3 (fil Repérer les problèmes)
 - Cause 1 : Mme Brindille ne prenait qu'une trouvaille par conversation ; avec 4 trouvailles dans le sac il fallait lui reparler 4 fois. Correctif : questMusee prend toutes les trouvailles utiles d'un coup.
