@@ -121,12 +121,51 @@ export function toolMesh(key: string): THREE.Group {
     if (!mt.color || mt.map) return; const h = mt.color.getHex(); if (!fam(h)) return;
     const box = new THREE.Box3().setFromObject(me), y = (box.min.y + box.max.y) / 2;
     const ck = mt.uuid + '|' + vs + (V.rainbow ? '|' + Math.round(y * 20) : ''); let nm = skinCache.get(ck);
-    if (!nm) { nm = mt.clone(); (nm as THREE.MeshPhysicalMaterial).color.copy(recol(mt.color, y)!); skinCache.set(ck, nm); }
+    if (!nm) { nm = mt.clone(); if ((mt as any).customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) { nm.onBeforeCompile = mt.onBeforeCompile; nm.customProgramCacheKey = mt.customProgramCacheKey; } (nm as THREE.MeshPhysicalMaterial).color.copy(recol(mt.color, y)!); skinCache.set(ck, nm); }
     me.material = nm; });
   return g;
 }
-function varnish(color: number, rough = 0.42) { const key = 'w' + color + rough; let m = matCache.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.45, clearcoatRoughness: 0.35 }); matCache.set(key, m); } return m; }
-function satin(color: number, rough = 0.3) { const key = 's' + color + rough; let m = matCache.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 }); matCache.set(key, m); } return m; }
+/* 23/12 — matière des outils : veinage du bois, grain du cuir et de la peinture, brossé de l'or.
+ * Calculé dans le shader à partir de la position dans l'objet (pas besoin d'UV ni d'image) ; s'efface tout seul
+ * quand l'outil est petit à l'écran pour ne pas scintiller. Le vernis (clearcoat) reste lisse par-dessus. */
+const GRAIN_GLSL = `varying vec3 vGp;
+float gH3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float gN3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(gH3(i), gH3(i + vec3(1,0,0)), f.x), mix(gH3(i + vec3(0,1,0)), gH3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(gH3(i + vec3(0,0,1)), gH3(i + vec3(1,0,1)), f.x), mix(gH3(i + vec3(0,1,1)), gH3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float gAA(float fq) { return clamp(1.6 - length(fwidth(vGp)) * fq * 1.6, 0.0, 1.0); }`;
+const GRAIN_CODE = [
+  /* 0 bois : fines fibres le long du manche (axe y), cernes ondulés, pores */
+  `float gw = gN3(vec3(vGp.x * 150.0, vGp.y * 9.0, vGp.z * 150.0)) * gAA(150.0), gw2 = gN3(vec3(vGp.x * 420.0, vGp.y * 25.0, vGp.z * 420.0)) * gAA(420.0);
+   float grg = 0.5 + 0.5 * sin((vGp.x * 0.7 + vGp.z) * 70.0 + gN3(vGp * 18.0) * 9.0);
+   float gH = 0.6 * smoothstep(0.25, 0.75, gw) + 0.15 * gw2 + 0.45 * pow(grg, 2.0) * gAA(70.0);
+   diffuseColor.rgb *= 0.66 + 0.4 * gH; float gR = (0.5 - gw2) * 0.14, gK = 0.8;`,
+  /* 1 cuir / peinture satinée : petit grain régulier */
+  `float gp = gN3(vGp * 300.0) * gAA(300.0), gp2 = gN3(vGp * 90.0) * gAA(90.0);
+   float gH = 0.65 * smoothstep(0.3, 0.7, gp) + 0.35 * gp2;
+   diffuseColor.rgb *= 0.94 + 0.08 * smoothstep(0.25, 0.75, gp2) + 0.04 * gp; float gR = (gp - 0.5) * 0.2, gK = 0.45;`,
+  /* 2 or : brossé fin et petits coups de marteau */
+  `float gb = gN3(vec3(vGp.x * 700.0, vGp.y * 22.0, vGp.z * 700.0)) * gAA(700.0), gm = gN3(vGp * 160.0) * gAA(160.0);
+   float gH = 0.4 * gb + 0.6 * gm;
+   diffuseColor.rgb *= 0.95 + 0.1 * gb; float gR = (gb - 0.5) * 0.16, gK = 0.35;`,
+];
+function grain<T extends THREE.Material>(m: T, kind: 0 | 1 | 2): T {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGp = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRAIN_GLSL)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + GRAIN_CODE[kind])
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + gR, 0.04, 1.0);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 gsx = normalize(dFdx(-vViewPosition)), gsy = normalize(dFdy(-vViewPosition)); vec3 r1 = cross(gsy, normal), r2 = cross(normal, gsx);
+          float gdet = dot(gsx, r1) * faceDirection; vec3 ggr = sign(gdet) * (dFdx(gH) * r1 + dFdy(gH) * r2) * gK; normal = normalize(abs(gdet) * normal - ggr); }`);
+  };
+  m.customProgramCacheKey = () => 'grain' + kind;
+  return m;
+}
+const GOLDISH = (c: number) => { const h = new THREE.Color(c).getHSL({ h: 0, s: 0, l: 0 }); return h.h > 0.08 && h.h < 0.17 && h.s > 0.45; };
+const WOODISH = (c: number) => { const h = new THREE.Color(c).getHSL({ h: 0, s: 0, l: 0 }); return h.h > 0.02 && h.h < 0.13 && h.s > 0.25 && h.l < 0.72; };
+function varnish(color: number, rough = 0.42) { const key = 'w' + color + rough; let m = matCache.get(key); if (!m) { m = grain(new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.45, clearcoatRoughness: 0.35 }), WOODISH(color) ? 0 : 1); matCache.set(key, m); } return m; }
+function satin(color: number, rough = 0.3) { const key = 's' + color + rough; let m = matCache.get(key); if (!m) { m = grain(new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 }), GOLDISH(color) ? 2 : 1); matCache.set(key, m); } return m; }
 function toolMeshBase(kind: string): THREE.Group {
   // outils dessinés pour être reconnaissables ; le manche part de la main (origine) vers +y
   const g = new THREE.Group(); const W = plush(TOOL_COLORS.wood, 0.7), Wd = plush(0x8a5a36, 0.7), M = gloss(TOOL_COLORS.metal, 0.3);
@@ -169,7 +208,7 @@ function toolMeshBase(kind: string): THREE.Group {
       for (let j = 0; j < NY; j++) { edge(j * R + R + 0, j * R + 0); edge(j * R + NX, j * R + R + NX); }
       for (let i = 0; i < NX; i++) { edge(i, i + 1); edge(NY * R + i + 1, NY * R + i); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-      const blade = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.4 })); blade.castShadow = true; g.add(blade); }
+      const blade = new THREE.Mesh(geo, grain(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.4 }), 1)); blade.castShadow = true; g.add(blade); }
     const out = [...hc.map((v) => [v.x, v.y] as [number, number]), ...hc.slice(0, -1).reverse().map((v) => [-v.x, v.y] as [number, number])];
     g.add(taper(satin(0xe0b862, 0.3), out.filter(([, y]) => y > 0.79).map(([x, y]) => [x * 0.985, y, zAt(x * 0.985, y) - 0.006] as [number, number, number]), 0.0066, 0.0066, 60, 6));   // tranche arrondie
     g.add(taper(Sg, [-0.122, -0.06, 0, 0.06, 0.122].map((x) => [x, 0.745 + Math.abs(x) * 0.05, zAt(x, 0.75) - 0.004] as [number, number, number]), 0.0085, 0.0085, 30, 8)); // épaule
@@ -235,7 +274,7 @@ function toolMeshBase(kind: string): THREE.Group {
       const n0 = pos.length / 3; pos.push(0, S[0].ym, S[0].z - 0.002); col.push(cB.r, cB.g, cB.b); for (let k = 0; k < NA; k++) idx.push(n0, k, (k + 1) % NA);
       const L2 = S.length - 1, n1 = pos.length / 3; pos.push(0, S[L2].ym, S[L2].z + 0.003); col.push(cE.r, cE.g, cE.b); for (let k = 0; k < NA; k++) idx.push(n1, L2 * NA + ((k + 1) % NA), L2 * NA + k);
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-      const head = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.25, clearcoat: 0.5, clearcoatRoughness: 0.3 })); head.castShadow = true; g.add(head); }
+      const head = new THREE.Mesh(geo, grain(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.25, clearcoat: 0.5, clearcoatRoughness: 0.3 }), 1)); head.castShadow = true; g.add(head); }
     // bagues dorées de part et d'autre de l'œil, coin doré au sommet du manche, rivets
     for (const y of [YH - 0.058, YH + 0.055]) { const b2 = torus(Au, 0.026, 0.0075); b2.rotation.x = Math.PI / 2; b2.position.set(0, y, -0.001); g.add(b2); }
     { const cap = cyl(Wv, 0.024, 0.02, 0.022, 16); cap.position.set(0, 0.708, -0.004); g.add(cap); }
