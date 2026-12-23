@@ -762,6 +762,58 @@ function shipClock() {
   K.ball(enamel(0x6aa3d2), 0.03, 0.18, 0.13, 0.06, 1, 0.5, 1);                                                                       // petit coquillage bleu sur le socle
   return K.build();
 }
+/** voile : plan (largeur le long de z, hauteur y) gonflé vers +x */
+function sailGeo(w: number, h: number, bulge: number) {
+  const g = new THREE.PlaneGeometry(w, h, 6, 4), P = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < P.count; i++) { const u = P.getX(i) / (w / 2), v = P.getY(i) / (h / 2); P.setZ(i, bulge * (1 - u * u) * (1 - 0.4 * v * v)); }
+  g.rotateY(Math.PI / 2); g.computeVertexNormals(); return g;
+}
+/** copie aux faces retournées (pour voir une surface fine des deux côtés) */
+function flipGeo(g0: THREE.BufferGeometry) {
+  const g = g0.clone(), ix = g.index!.array as Uint16Array | Uint32Array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k]; ix[k] = ix[k + 2]; ix[k + 2] = t; }
+  const nm = g.attributes.normal.array as Float32Array; for (let k = 0; k < nm.length; k++) nm[k] = -nm[k]; return g;
+}
+/** coffre de marin : caisse en bois bleu délavé, ferrures, poignées de corde ; le couvercle s'ouvre sur une carte et des coquillages */
+function seaChest() {
+  const K = new Kit(), B = wood(0x4f7a96, 0.55), Bd = wood(0x3e6480, 0.55), Br = gold(), Rp = fabric(0xd9c39a), W = 0.84, D = 0.46, H = 0.4;
+  K.box(Bd, W, 0.04, D, 0, 0.02, 0, 0.01);
+  K.box(B, W - 0.02, H - 0.04, D - 0.02, 0, 0.04 + (H - 0.04) / 2, 0, 0.015);
+  for (let k = 1; k < 4; k++) K.box(Bd, W - 0.01, 0.008, D - 0.01, 0, 0.04 + k * (H - 0.04) / 4, 0, 0.002);       // joints des planches
+  for (const sx of [-1, 1]) { K.box(Br, 0.03, H, D + 0.008, sx * (W / 2 - 0.12), H / 2, 0, 0.004);                  // ferrures
+    K.tube(Rp, [[sx * (W / 2 + 0.002), H * 0.62, -0.08], [sx * (W / 2 + 0.05), H * 0.5, 0], [sx * (W / 2 + 0.002), H * 0.62, 0.08]], 0.013, 0, 0, 0, 12);   // poignée de corde
+    for (const sz of [-1, 1]) K.ball(Br, 0.014, sx * (W / 2 + 0.002), H * 0.62, sz * 0.08); }
+  K.box(Br, 0.08, 0.1, 0.02, 0, H - 0.07, D / 2 + 0.006, 0.01); K.ball(enamel(0x2a2422), 0.012, 0, H - 0.075, D / 2 + 0.018, 1, 1.4, 0.5);   // serrure
+  const In = new Kit();                                                                                                     // dedans (visible ouvert)
+  In.box(fabric(0x8a3a44), W - 0.08, 0.01, D - 0.08, 0, H - 0.06, 0, 0.003);
+  In.cyl(fabric(0xf2e4c8), 0.03, 0.3, -0.12, H - 0.025, 0.02, 0.03, 0, 0.4, Math.PI / 2, 12);                                 // carte roulée
+  for (let k = 0; k < 7; k++) In.cyl(Br, 0.025, 0.006, 0.12 + (k % 3) * 0.04, H - 0.055 + ((k / 3) | 0) * 0.006, -0.05 + (k % 2) * 0.05, 0.025);   // pièces
+  In.ball(enamel(0xf07f72), 0.04, 0.22, H - 0.04, 0.08, 1, 0.5, 1.1); In.ball(enamel(0xf2e4c8), 0.035, 0.05, H - 0.045, 0.1, 1.2, 0.5, 1);   // coquillages
+  const L = new Kit();                                                                                                      // couvercle bombé
+  L.add(new THREE.CylinderGeometry(D / 2, D / 2, W - 0.01, 24, 1, false, 0, Math.PI), B, 0, H, 0, 0, 0, Math.PI / 2, 0.5, 1, 1);
+  L.box(Bd, W - 0.01, 0.025, D, 0, H + 0.005, 0, 0.006);
+  for (const sx of [-1, 1]) L.add(new THREE.CylinderGeometry(D / 2 + 0.006, D / 2 + 0.006, 0.032, 24, 1, false, 0, Math.PI), Br, sx * (W / 2 - 0.12), H, 0, 0, 0, Math.PI / 2, 0.5, 1, 1);
+  L.ball(fabric(0xd9c39a), 0.03, 0.2, H + 0.075, 0, 1.4, 0.35, 1.4);                                                       // cordage enroulé sur le dessus
+  const g = K.build(); mobile(g, L, 'porte', [0, H, -D / 2], { axis: 'x', angle: -1.15 }); hidden(g, In, 'dedans'); return g;
+}
+/** maquette de voilier sur son support : coque vernie, trois mâts, voiles crème, fanion */
+function shipModel() {
+  const K = new Kit(), Hu = wood(0x8a5a36, 0.35), Hl = wood(0xc49a6a, 0.4), Wt = enamel(0xf2e4c8), Sl = fabric(0xf6eedc), Rd = enamel(0xd83a3a), Br = gold();
+  K.box(wood(0x6a4a32), 0.6, 0.04, 0.18, 0, 0.02, 0, 0.012); K.add(new THREE.BoxGeometry(0.4, 0.012, 0.004), Br, 0, 0.03, 0.092);   // socle et plaque
+  for (const x of [-0.16, 0.16]) K.box(Hl, 0.03, 0.12, 0.08, x, 0.1, 0, 0.008);                                       // berceaux
+  const hull = new THREE.SphereGeometry(0.1, 24, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+  K.add(hull, Hu, 0, 0.2, 0, 0, 0, 0, 3.4, 1.2, 0.85); K.add(hull, Wt, 0, 0.195, 0, 0, 0, 0, 3.3, 0.5, 0.82);     // coque et ligne blanche
+  K.box(Hl, 0.62, 0.012, 0.15, 0, 0.2, 0, 0.004);                                                                     // pont
+  K.box(Hu, 0.14, 0.05, 0.13, -0.24, 0.225, 0, 0.01);                                                                 // château arrière
+  K.cyl(Hu, 0.006, 0.18, 0.37, 0.2, 0, 0.004, 0, 0, -1.2);                                                            // beaupré
+  for (const [x, h] of [[-0.16, 0.38], [0.02, 0.48], [0.2, 0.36]] as const) {
+    K.cyl(Hu, 0.007, h, x, 0.2, 0, 0.005);
+    for (let k = 0; k < 2; k++) { const y = 0.26 + k * h * 0.4, w = 0.2 - k * 0.05;
+      K.cyl(Hu, 0.004, w + 0.02, x, y + h * 0.34, 0, 0.004, Math.PI / 2, 0, 0);                                     // vergue
+      const sg = sailGeo(w, h * 0.34, 0.03); K.add(sg, Sl, x + 0.008, y + h * 0.17, 0); K.add(flipGeo(sg), Sl, x + 0.006, y + h * 0.17, 0); }   // voile gonflée, visible des deux côtés
+    K.add(new THREE.ConeGeometry(0.02, 0.05, 3), Rd, x, 0.2 + h + 0.015, 0.012, Math.PI / 2, 0, 0, 1, 1, 0.2); }
+  K.tube(fabric(0xd9c39a), [[0.47, 0.25, 0], [0.2, 0.55, 0], [0.02, 0.69, 0]], 0.0025, 0, 0, 0, 8);                   // étai
+  return K.build();
+}
 function portBarrel() {
   const K = new Kit(), H = 0.82;
   const staves = canvasMat('douelles', 256, 64, (x, w, h) => { for (let k = 0; k < 16; k++) { x.fillStyle = k % 2 ? '#b07a48' : '#c48c56'; x.fillRect(k * w / 16, 0, w / 16, h); x.fillStyle = 'rgba(60,35,20,0.5)'; x.fillRect(k * w / 16, 0, 1.5, h); }
@@ -1252,6 +1304,8 @@ export const MEUBLES_NOUVEAUX: [string, string, number, () => THREE.Object3D, st
   ['f_retro_jukebox', 'Juke-box', 6800, jukebox, '🎵'],
   ['f_nautique_barre', 'Barre de navire', 2600, shipWheel, '⚓', 1, 1, 'both'],
   ['f_nautique_ancre', 'Ancre sur socle', 2400, anchorStatue, '⚓', 1, 1, 'both'],
+  ['f_nautique_coffre', 'Coffre de marin', 3200, seaChest, '🧰'],
+  ['f_nautique_maquette', 'Maquette de voilier', 4200, shipModel, '⛵'],
   ['f_espace_soucoupe', 'Lampe soucoupe', 2200, ufoLamp, '🛸'],
   ['f_espace_fusee', 'Fusée jouet', 1900, toyRocket, '🚀'],
   ['f_chateau_fauteuil_trone', 'Trône du château', 7200, throne, '👑'],

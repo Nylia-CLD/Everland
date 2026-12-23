@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 
 const LAMPE = /^f_lamp|lampe|lanterne|bougie|etoile|soucoupe|chandelier/;
-const OUVRIR = /^f_fridge|^f_cabinet/;
+const OUVRIR = /^f_fridge|^f_cabinet|^f_nautique_coffre/;
 const FEUX = /^f_stove/;
 const MUSIQUE = /^f_radio|^f_phono|jukebox/;
 const SIEGE = /banc|tabouret|chaise|chair|canape|sofa|couch|fauteuil|armchair|stool|bench|(^|_)lit|bed/;
