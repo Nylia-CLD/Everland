@@ -750,3 +750,21 @@ body:has(.ui.tactile) .pecheJ kbd { display: none !important; }
   .b2-label { top: -4px !important; left: 50% !important; transform: translate(-50%, -100%); white-space: nowrap; }
   .bag2:has(.b2-label) { top: 62px !important; }
 }
+/* =====================================================================
+   10.7 suite (23/12, audit bots/tactile/audit.mjs sur téléphone couché 750×342 et 740×360)
+   ===================================================================== */
+/* sur écran bas, le bas des fenêtres était coupé sans pouvoir défiler : Paramètres (Vitesse du texte, Aides, Plein écran,
+   Recommencer), établi (bouton Fabriquer), sac (bouton rond) : le contenu défile maintenant au doigt */
+@media (max-height: 520px), (max-width: 520px) {
+  .win:not(.phone) .body { overflow-y: auto !important; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .win.settings .sets { flex: none; }
+}
+/* le bandeau « Aménagement / Construction » passait par-dessus le titre des fenêtres */
+.ui.modal .modebar { display: none !important; }
+/* au doigt, fenêtres rapetissées : boutons de choix et points des pages du téléphone assez grands pour le pouce (Retour laissé : plus grand, il sortait de l'écran) */
+.ui.tactile .win .seg button { min-height: 48px; }
+.ui.tactile .ph-dots button { padding: 10px; background-clip: content-box !important; box-sizing: content-box; }
+/* téléphone couché de 342 px de haut : 560 px × 0,62 = 347 px, le bas (Retour, bouton rond) sortait de l'écran */
+@media (max-height: 460px) { .win.phone:not(.hidden) { height: min(560px, calc(96vh / .62)) !important; } }
+/* sac au téléphone couché : la croix cachait l'objet de la 10e case (la 2e passe du sac l'avait réglé seulement au téléphone debout) */
+@media (max-height: 460px) and (min-width: 701px) { .b2-x { right: -10px !important; top: -4px !important; } }
